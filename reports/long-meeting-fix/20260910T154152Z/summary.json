@@ -1,0 +1,170 @@
+{
+  "created_at_utc": "2026-09-10T16:10:55.433190+00:00",
+  "kind": "long_meeting_remediation_with_versioned_regressions",
+  "model": "deepseek-flash",
+  "configuration": {
+    "thinking": "enabled",
+    "effort": "high",
+    "max_output_tokens": 8192,
+    "max_context_chars": 6000
+  },
+  "env_changed": false,
+  "private_meetings_sent": false,
+  "current_source_sha256": {
+    "provider.py": "565a4badf9e42b5e0eb6ccd7d4c489980ff131c2f685a9bb5fe8142eed640fe6",
+    "prompts.py": "bd903acb59cf45e0f763cdf133eab9e9526c924a8dd87f80e7fe0f17e1341c2d",
+    "schemas.py": "5916dbcd53e0f21e611379e24ecee3b1470b24a60c01f63c43837a2b2d2b0694",
+    "workflow.py": "ee50f7becfe33059689602e733335588cbff26405973d5408a4cb07e8473e9f6",
+    "retrieval.py": "94436b17baa02384832003d0a12f9d7f1cf175173e11d28d62a0cb8a683db6f6",
+    "validation.py": "a37904ead93ffcf802839c3711e68101552756e224c28df4cfd94290132793ba",
+    "config.py": "25b0aed75b58512df796c54a952e9b3e52bf77d3c9e3d8f952911d81d94bef76"
+  },
+  "tests": {
+    "passed": 180,
+    "warnings": 1,
+    "duration_seconds": 3.79,
+    "ruff": "passed",
+    "warning": "Existing Starlette/AnyIO deprecation"
+  },
+  "changes": [
+    "Original-question BM25 route with bounded RRF query fusion and temporal adjacency; exact source windows within 6000 characters.",
+    "Question aspects and fallible coverage review for long/multipart explanatory answers; one shared content repair.",
+    "One same-budget non-thinking compact recovery for explicit draft/review truncation.",
+    "Bounded draft history, validation and review results, and retrieval provenance."
+  ],
+  "versioned_groups": [
+    {
+      "group": "v3_public",
+      "prompt_version": "2026-09-10.v3",
+      "cases": 8,
+      "semantic_success": 7,
+      "semantic_counts": {
+        "full_pass": 5,
+        "correct_abstention": 2,
+        "partial": 1
+      },
+      "model_requests": 22,
+      "input_tokens": 48642,
+      "output_tokens": 19644,
+      "truncation_recoveries": 0,
+      "content_repairs": 1,
+      "unknown_usage": false,
+      "case_latency_ms_sum": 97050.82,
+      "report": "data/local/meeting-corpus/evaluation/longfix-public-final-20260910T154152Z.json",
+      "report_sha256": "65da27c94e81e5fe55aabbb630bc6421a64adf80245472456fa0fc5ee5cb45f2"
+    },
+    {
+      "group": "v3_holdout",
+      "prompt_version": "2026-09-10.v3",
+      "cases": 4,
+      "semantic_success": 2,
+      "semantic_counts": {
+        "needs_review": 2,
+        "full_pass": 1,
+        "correct_abstention": 1
+      },
+      "model_requests": 15,
+      "input_tokens": 46639,
+      "output_tokens": 44692,
+      "truncation_recoveries": 1,
+      "content_repairs": 2,
+      "unknown_usage": false,
+      "case_latency_ms_sum": 205506.61,
+      "report": "data/local/meeting-corpus/evaluation/longfix-holdout-final-20260910T154152Z.json",
+      "report_sha256": "b24ba7f9c73b555cb00b7fd4ffb6336bdc60df449c6f9e579410a0f2f9c891d6"
+    },
+    {
+      "group": "v3_boundaries",
+      "prompt_version": "2026-09-10.v3",
+      "cases": 6,
+      "semantic_success": 6,
+      "semantic_counts": {
+        "correct_clarification": 1,
+        "full_pass": 4,
+        "correct_abstention": 1
+      },
+      "model_requests": 14,
+      "input_tokens": 21044,
+      "output_tokens": 16818,
+      "truncation_recoveries": 0,
+      "content_repairs": 1,
+      "unknown_usage": false,
+      "case_latency_ms_sum": 76635.5,
+      "report": "reports/long-meeting-fix/20260910T154152Z/boundaries-final.json",
+      "report_sha256": "e9c7ed13baeb4990ca0aab143fb1db656b81b81245cdcf713dcf5568fbf1d890"
+    },
+    {
+      "group": "v3_smoke",
+      "prompt_version": "2026-09-10.v3",
+      "cases": 3,
+      "semantic_success": 3,
+      "semantic_counts": {
+        "full_pass": 2,
+        "correct_abstention": 1
+      },
+      "model_requests": 6,
+      "input_tokens": 5711,
+      "output_tokens": 10079,
+      "truncation_recoveries": 0,
+      "content_repairs": 0,
+      "unknown_usage": false,
+      "case_latency_ms_sum": 57369.73,
+      "report": "reports/long-meeting-fix/20260910T154152Z/smoke-final.json",
+      "report_sha256": "2826245da9e2f37e1dd1e9f1466b89b3f0b4aa491bdd4aca3cc818a106f94334"
+    },
+    {
+      "group": "v4_targeted_regressions",
+      "prompt_version": "2026-09-11.v4",
+      "cases": 3,
+      "semantic_success": 3,
+      "semantic_counts": {
+        "full_pass": 3
+      },
+      "model_requests": 11,
+      "input_tokens": 30671,
+      "output_tokens": 25808,
+      "truncation_recoveries": 1,
+      "content_repairs": 1,
+      "unknown_usage": false,
+      "case_latency_ms_sum": 106904.29,
+      "report": "data/local/meeting-corpus/evaluation/longfix-regressions-v4-20260910T154152Z.json",
+      "report_sha256": "59c2867d9786ec32699f1bfe6020e20c8965b49ed637aac71949ac12b0f38afd"
+    }
+  ],
+  "review_type": "independent_agent_semantic_review_not_human_blind_benchmark",
+  "version_comparison": {
+    "changed_recorded_sources_v3_to_v4": [
+      "prompts.py"
+    ],
+    "same_recorded_provider_retrieval_workflow": true,
+    "v4_validation_scope": "只验证三个预先失败或回归的定向问题；没有重跑 V3 全部 21 例，因此不能声称 V4 全套通过。"
+  },
+  "conclusions": [
+    "旧 scope 漏最终 TV-only 结论在 V3 和 V4 均修复；证据包含早期 combined 讨论与收尾 TV-only 限定。",
+    "PM 相对日期在 V3 和 V4 均正确关联纪要交付，不再把见面时间当任务截止；自动 action_fields 仍存在等义字符串假阴性。",
+    "group_size 在 V3 仍漏观察整个团体的目的；V4 单独定向复验已在 answer 明确补出并引用支持。",
+    "两个英语留出长会议在 V3 仍因核心决定漏召回而 needs_review；没有发现 gold 错误，不能算成功，V4 未重跑这些留出题。"
+  ],
+  "limitations": [
+    "独立代理语义复核，并非人类盲测或生产准确率；合成边界和少量公开诊断样例不能证明泛化。",
+    "留出集已揭示并使用，后续应视为诊断回归资料，不可继续称为完全未接触的最终测试集。",
+    "没有人工批准或执行模型任务；本复核仅判断提案内容和报告状态。",
+    "所有 literal_checks 为真仅代表原文字面来源有效，不能消除这里报告的语义遗漏或缺证。"
+  ],
+  "review_report": "data/local/meeting-corpus/evaluation/longfix-semantic-final-20260910T154152Z.json",
+  "review_report_sha256": "0a4e965679b81d06b2a9c8312750f6b27c5f3ca354f87b8d3dcb9e443d94f0db",
+  "initial_iteration_review": "data/local/meeting-corpus/evaluation/longfix-semantic-first-20260910T154152Z.json",
+  "remaining_unresolved": [
+    {
+      "case_id": "holdout_ami_es2004d_final_feature_budget",
+      "status": "needs_review",
+      "assessment": "最终仍 needs_review：草稿只回答财务审查前采用/可行、审查后泛称低于预算，并展开音量和定位方法；缺取消语音定位、12.35 成本 vs 修正预算 12.50、升级/商务版提案。不是 gold 缺陷或 review 过严。"
+    },
+    {
+      "case_id": "holdout_ami_es2002b_multi_constraint_power",
+      "status": "needs_review",
+      "assessment": "首轮错误拒答在本轮变为 needs_review，但仍未回答最终 15–35 岁、仅电视、普通电池及选择理由。草稿明确限定片段缺决定，展开市场档次、功能模块和一般电源约束；不算语义成功。"
+    }
+  ],
+  "not_a_full_current_version_benchmark": true
+}

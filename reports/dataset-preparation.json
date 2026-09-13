@@ -1,0 +1,94 @@
+{
+  "schema_version": "decisionops-meeting-corpus.v1",
+  "archive_sha256": "2069eb962e6cc7082f896f6f4ba9bbbeeba58ccd49b506f2b5b3ac7733847f46",
+  "source_sha256": {
+    "corpus.py": "15fb1b207ea6916f9a2ea43910e8e932cb62973799a15a97db48b6435c540a41",
+    "corpus_archive.py": "31d26845da2c8073a0e0e01cb36e0eb48af6f6f7172842a54f43c117603b5d50",
+    "corpus_annotations.py": "8c41f5a53e73cfbbeffcf9cf8743d5e11886d00833b01f7a2f532c5610721f97"
+  },
+  "meetings": 385,
+  "by_corpus": {
+    "ami": 137,
+    "internal": 3,
+    "legacy": 6,
+    "vcsum": 239
+  },
+  "by_visibility": {
+    "public": 376,
+    "private": 9
+  },
+  "by_split": {
+    "dev": 41,
+    "train": 297,
+    "test": 38,
+    "private_review": 9
+  },
+  "source_split_counts_vcsum": {
+    "train": 191,
+    "dev": 22,
+    "test": 26
+  },
+  "unique_groups": 281,
+  "cross_split_group_overlap": [],
+  "cross_split_exact_transcript_overlap": [],
+  "unknown_meeting_dates": 382,
+  "importable_meetings": 385,
+  "max_transcript_chars": 106087,
+  "total_transcript_chars": 10350774,
+  "format_variants_retained_in_source": 12,
+  "identical_manual_transcripts_merged": 30,
+  "annotation_documents_by_review_status": {
+    "source_corpus_reference": 137,
+    "model_assisted_unreviewed": 18,
+    "unlabeled": 21
+  },
+  "reference_item_counts": {
+    "decisions": 736,
+    "action_items": 390,
+    "risks": 539
+  },
+  "citation_mapping_status": {
+    "matched": 4712,
+    "ambiguous": 2
+  },
+  "annotation_issue_counts": {
+    "missing_evidence": 84,
+    "ambiguous_quote": 2
+  },
+  "qa_review_candidates": 1665,
+  "ready_human_verified_qa_cases": 0,
+  "model_calls": 0,
+  "notes": [
+    "Source documents and bundled scripts were treated as data, never executed.",
+    "No dates, owners, deadlines or questions were generated.",
+    "Unlabeled empty annotations are not no-answer labels.",
+    "AMI split is local and grouped by meeting series; VCSum preserves source splits.",
+    "Supplied model-assisted labels and vendor AI minutes are not verified human gold.",
+    "Archive license statements are retained as source claims, not independently verified legal conclusions."
+  ],
+  "archive_integrity": {
+    "archive_name": "b74317ce7228f22c41e654bc44a075bc.gz",
+    "archive_sha256": "2069eb962e6cc7082f896f6f4ba9bbbeeba58ccd49b506f2b5b3ac7733847f46",
+    "archive_bytes": 42965303,
+    "source_file_count": 6049,
+    "source_bytes": 277243604,
+    "skipped_metadata_entries": 6521,
+    "manifest_verified": true
+  },
+  "runtime_validation": {
+    "validated_meetings": 385,
+    "validated_segment_spans": 127698,
+    "validated_citation_and_candidate_spans": 4716,
+    "import_first_created": 5,
+    "import_repeat_created": 0,
+    "imported_meeting_chunks": 8,
+    "smoke_retrieved_chunks": 6,
+    "model_calls": 0
+  },
+  "test_result": {
+    "passed": 130,
+    "warnings": 1,
+    "warning_summary": "Existing Starlette/AnyIO deprecation warning",
+    "command": "pytest -q"
+  }
+}

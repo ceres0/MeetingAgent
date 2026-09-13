@@ -1,0 +1,24 @@
+{
+  "model": "bge-m3",
+  "ollama_version": "0.12.9",
+  "test_input": "first 900 characters of public vcsum-18371085 transcript",
+  "input_not_truncated": true,
+  "default_options": {
+    "num_ctx": 8192
+  },
+  "default_result": {
+    "status": 500,
+    "failure": "runner /embedding EOF"
+  },
+  "cpu_options": {
+    "num_ctx": 8192,
+    "num_gpu": 0
+  },
+  "cpu_result": {
+    "status": 200,
+    "vectors": 1,
+    "dimension": 1024,
+    "duration_ns": 2448935417
+  },
+  "interpretation": "The same input succeeded on CPU; this does not fully establish the lower-level cause of the default runner failure. Final comparison will pin CPU for every document and query under a distinct fingerprint."
+}

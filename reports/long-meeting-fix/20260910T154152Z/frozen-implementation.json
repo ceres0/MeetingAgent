@@ -1,0 +1,17 @@
+{
+  "source_sha256": {
+    "provider.py": "565a4badf9e42b5e0eb6ccd7d4c489980ff131c2f685a9bb5fe8142eed640fe6",
+    "prompts.py": "b84d3237e076e7aee6c66bb64377092dd8665db18824374dd3b3444da93ba2a8",
+    "schemas.py": "5916dbcd53e0f21e611379e24ecee3b1470b24a60c01f63c43837a2b2d2b0694",
+    "workflow.py": "a91f05f6742e85fb01ec88040ffdb0b167a4faa599dd14d59f0cad344ddfa869",
+    "retrieval.py": "27725460b901c0328158c46065366e8699f05a8f92ec23d8e0b86f200ac79daa",
+    "validation.py": "a37904ead93ffcf802839c3711e68101552756e224c28df4cfd94290132793ba",
+    "config.py": "25b0aed75b58512df796c54a952e9b3e52bf77d3c9e3d8f952911d81d94bef76"
+  },
+  "model": "deepseek-flash",
+  "thinking": "enabled",
+  "effort": "high",
+  "max_output_tokens": 8192,
+  "max_context_chars": 6000,
+  "holdout_sha256": "8669deb8d29e1e3352505df533b97dfb667a35116acac0859ff934882adc1ca9"
+}

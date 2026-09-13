@@ -1,0 +1,296 @@
+{
+  "validated_at_utc": "2026-09-10T15:16:42.733844+00:00",
+  "model": "deepseek-flash",
+  "available_model_check": {
+    "endpoint": "https://api.deepseek.com/models",
+    "returned_ids": [
+      "deepseek-flash",
+      "deepseek-v4-pro"
+    ],
+    "configured_id_valid": true
+  },
+  "configuration": {
+    "model": "deepseek-flash",
+    "provider": "deepseek",
+    "thinking": "enabled",
+    "reasoning_effort": "high",
+    "max_output_tokens": 8192,
+    "max_context_chars": 6000,
+    "timeout_seconds": 60.0
+  },
+  "production_code_changed_for_this_evaluation": false,
+  "env_file_changed": false,
+  "private_meetings_sent": false,
+  "engineer_checks": {
+    "passed_tests": 134,
+    "warnings": 1,
+    "duration_seconds": 4.04,
+    "ruff": "passed",
+    "deterministic_retrieval_unchanged": true
+  },
+  "suite_results": [
+    {
+      "suite": "smoke",
+      "planned_cases": 3,
+      "pass": 3,
+      "fail": 0,
+      "unassessable": 0,
+      "answer_semantics_unassessable": 0,
+      "original_automatic_passed": 3,
+      "full": 3,
+      "partial": 0,
+      "terminal_failure": 0,
+      "count_note": "full/partial/terminal_failure are disjoint; strict fail includes partial and terminal failure."
+    },
+    {
+      "suite": "boundaries",
+      "planned_cases": 6,
+      "pass": 6,
+      "fail": 0,
+      "unassessable": 0,
+      "answer_semantics_unassessable": 0,
+      "original_automatic_passed": 6,
+      "full": 6,
+      "partial": 0,
+      "terminal_failure": 0,
+      "count_note": "full/partial/terminal_failure are disjoint; strict fail includes partial and terminal failure."
+    },
+    {
+      "suite": "public",
+      "planned_cases": 8,
+      "pass": 6,
+      "fail": 2,
+      "unassessable": 0,
+      "answer_semantics_unassessable": 1,
+      "original_automatic_passed": 6,
+      "full": 6,
+      "partial": 1,
+      "terminal_failure": 1,
+      "count_note": "full/partial/terminal_failure are disjoint; strict fail includes partial and terminal failure."
+    }
+  ],
+  "review_summary": {
+    "total_cases": 17,
+    "strict_end_to_end_pass": 15,
+    "strict_end_to_end_fail": 2,
+    "answer_semantics_unassessable": 1,
+    "failure_categories": {
+      "runtime_failure": 1,
+      "answer_required_fact_omission": 1
+    },
+    "automatic_false_negative_cases": [
+      "ami_es2014a_pm_followup"
+    ],
+    "automatic_completeness_miss_cases": [
+      "vcsum_973815794_group_size"
+    ],
+    "interpretation": "Smoke 3/3 and boundaries 6/6 pass. Public 6/8 pass under strict prewritten-rubric review: one terminal failure, one partially complete answer. Public automatic score is also 6/8 but the failing cases differ. Neither number is a production accuracy estimate.",
+    "full": 15,
+    "partial": 1,
+    "terminal_failure": 1,
+    "oracle_diagnostic_pass": 1,
+    "oracle_excluded_from_baseline": true
+  },
+  "reviewer_type": "independent_agent_review_not_human_blind_review",
+  "smoke_comparison": {
+    "baseline_model": "deepseek-v4-pro",
+    "candidate_model": "deepseek-flash",
+    "same_fixture_sha256": true,
+    "same_production_source": {
+      "provider.py": true,
+      "prompts.py": true,
+      "workflow.py": true,
+      "retrieval.py": true,
+      "validation.py": true
+    },
+    "same_recorded_parameters": {
+      "thinking": true,
+      "reasoning_effort": true,
+      "max_output_tokens": true,
+      "timeout_seconds": true
+    },
+    "pro": {
+      "input_tokens": 5273,
+      "output_tokens": 4510,
+      "requests": 6,
+      "schema_retries": 0,
+      "transport_retries": 0,
+      "unknown_usage": false,
+      "total_case_latency_ms": 64940.46,
+      "content_repairs": 0
+    },
+    "flash": {
+      "input_tokens": 6958,
+      "output_tokens": 9607,
+      "requests": 7,
+      "schema_retries": 0,
+      "transport_retries": 0,
+      "unknown_usage": false,
+      "total_case_latency_ms": 42694.77,
+      "content_repairs": 1
+    },
+    "observed_total_latency_reduction_percent": 34.26,
+    "observed_output_token_ratio": 2.13,
+    "paired_cases": [
+      {
+        "case": "decision_revision",
+        "pro_latency_ms": 21865.66,
+        "flash_latency_ms": 9892.01,
+        "pro_passed": true,
+        "flash_passed": true
+      },
+      {
+        "case": "confirmed_actions",
+        "pro_latency_ms": 36116.09,
+        "flash_latency_ms": 29880.57,
+        "pro_passed": true,
+        "flash_passed": true
+      },
+      {
+        "case": "unanswerable",
+        "pro_latency_ms": 6958.71,
+        "flash_latency_ms": 2922.19,
+        "pro_passed": true,
+        "flash_passed": true
+      }
+    ],
+    "limitations": [
+      "Historical single observations, not a randomized repeated A/B trial.",
+      "A short sample latency improvement does not establish sustained performance or semantic superiority.",
+      "Token counts do not establish monetary cost; no pricing calculation was performed."
+    ]
+  },
+  "acceptance_usage": {
+    "input_tokens": 53887,
+    "output_tokens": 36346,
+    "requests": 37,
+    "schema_retries": 0,
+    "transport_retries": 0,
+    "unknown_usage": false,
+    "total_case_latency_ms": 178064.52,
+    "content_repairs": 3
+  },
+  "oracle_diagnostic_usage": {
+    "provider": "deepseek",
+    "model": "deepseek-flash",
+    "prompt_version": "2026-09-10.v1",
+    "stage": "draft",
+    "input_tokens": 1718,
+    "output_tokens": 4211,
+    "requests": 1,
+    "schema_retries": 0,
+    "transport_retries": 0,
+    "unknown_usage": false,
+    "finish_reasons": [
+      "stop"
+    ],
+    "latency_ms": 17560.35
+  },
+  "total_generation_requests_including_diagnostic": 38,
+  "total_known_input_tokens_including_diagnostic": 55605,
+  "total_known_output_tokens_including_diagnostic": 40557,
+  "case_findings": [
+    {
+      "suite": "public",
+      "case_id": "ami_es2014a_final_scope",
+      "decision": "fail",
+      "category": "runtime_truncation_and_retrieval_omission",
+      "reason": "run已终止为failed，draft阶段MODEL_OUTPUT_TRUNCATED，finish_reason=length且output_tokens=8192，无可评判的最终回答，必须计端到端失败。完整原文18:29-18:45明确当前TV-only；送模6片段未包含这段结尾。上下文虽含one remote for all的早期讨论，不能支持最终范围。截断与召回缺失同时可见，不能证明后者导致截断。"
+    },
+    {
+      "suite": "public",
+      "case_id": "ami_es2014a_pm_followup",
+      "decision": "pass",
+      "category": "automatic_check_overstrict",
+      "reason": "单项Write up minutes of this meeting归属Project Manager，due_date为for the next meeting，与18:10原句完全一致；18:59再确认本人做纪要。没有杜撰日历日期。自动expected枚举仅含the next meeting/next meeting，排除了原文for the next meeting，属于字面检查过严。保留原自动失败结果，不改gold。"
+    },
+    {
+      "suite": "public",
+      "case_id": "vcsum_973815794_group_size",
+      "decision": "fail",
+      "category": "required_fact_omission",
+      "reason": "40人、屏幕最大容量40、20+20配置均正确，但预写required_facts还要求说明需要观察整个团体；最终回答没有覆盖这一点。该句已在引用所在同一chunk c_4bad08af17b931255afa1c88中，故是生成阶段遗漏而非召回失败。按完整rubric判fail，同时单列核心问题回答正确、无已观察到的错误陈述。"
+    }
+  ],
+  "retrieval_diagnostic": {
+    "case_id": "ami_es2014a_final_scope",
+    "production_context": {
+      "gold_quotes_present": [
+        false,
+        false,
+        false
+      ],
+      "context_chars": 4929,
+      "ordinals": [
+        12,
+        17,
+        18,
+        15,
+        2,
+        1
+      ]
+    },
+    "raw_question_context": {
+      "gold_quotes_present": [
+        false,
+        true,
+        true
+      ],
+      "context_chars": 5102,
+      "ordinals": [
+        12,
+        2,
+        18,
+        16,
+        22,
+        19
+      ]
+    },
+    "oracle_context": {
+      "gold_quotes_present": [
+        true,
+        true,
+        true
+      ],
+      "context_chars": 1768,
+      "ordinals": [
+        14,
+        22
+      ]
+    },
+    "limitations": [
+      "Oracle chunks are selected using known reference evidence; this is label leakage by design for diagnosis only.",
+      "A successful oracle call does not change the original end-to-end failure or prove a production fix."
+    ]
+  },
+  "diagnostic_semantic_review": {
+    "decision": "pass",
+    "counted_in_baseline": false,
+    "interpretation": "Reference-selected evidence + same model/8192 token ceiling yielded a successful answer, suggesting evidence selection is a useful improvement target. This single diagnostic changes context length and content together, is not a controlled causal proof, and does not replace the original failed run."
+  },
+  "artifacts": {
+    "smoke": "reports/model-validation/20260910T150231Z-deepseek-flash/smoke.json",
+    "pro_baseline": "reports/model-validation/20260910T150231Z-deepseek-flash/pro-baseline.json",
+    "boundaries": "reports/model-validation/20260910T150231Z-deepseek-flash/boundaries.json",
+    "public_fixture": "data/local/meeting-corpus/evaluation/public-meeting-checks-v1.json",
+    "public_report": "data/local/meeting-corpus/evaluation/flash-public-20260910T150231Z.json",
+    "semantic_review": "data/local/meeting-corpus/evaluation/flash-semantic-review-20260910T150231Z.json",
+    "diagnostic": "data/local/meeting-corpus/evaluation/flash-scope-diagnostic-20260910T150231Z.json"
+  },
+  "limitations": [
+    "This is agent review, not independent human adjudication or a blind benchmark.",
+    "17 deliberately selected cases across synthetic and four public meetings cannot estimate production accuracy or establish stability.",
+    "No initial model-draft semantic pass rate can be inferred because intermediate repair drafts are unavailable.",
+    "No observed false final claim is not evidence that hallucination is impossible.",
+    "Runtime truncation, retrieval context coverage, literal automation and semantic completeness are separate dimensions; report original automatic scores unchanged."
+  ],
+  "artifact_sha256": {
+    "smoke": "bb85bad98ad1089a26af3bbc41b444b3845d40003f1f89b1c06a3ec32e4d0153",
+    "pro_baseline": "33b5eb49c8fdf9f89b7104ad3e6354da164b04d77c6789fd97d1d13c72f70764",
+    "boundaries": "7a67ee36a3f4449b7ed1810220719c3350037b639a0adb127873903f6f787c33",
+    "public_fixture": "de797c642f42cc9f9ee0d880979563228839f845aaa4e82900cb8638c1231e74",
+    "public_report": "30a8bd208713cf1d2220d2e3bfa4df820d2bf02ea2ffa9c51587fcdbf7db6bc5",
+    "semantic_review": "63e8ddb93b29d2a5d6c02dcf037d847d79de65a1110285adb7bd7f6b10ea18c9",
+    "diagnostic": "f344410e90dd7ba65e9d4a309ef9c31718f71dc73c52736d7bcee980155b51f3"
+  }
+}

@@ -1,0 +1,768 @@
+{
+  "kind": "real_provider_smoke_not_benchmark",
+  "created_at": "2026-09-10T15:50:17.770000+00:00",
+  "python": "3.13.3",
+  "provider": "deepseek",
+  "model": "deepseek-flash",
+  "thinking": "enabled",
+  "reasoning_effort": "high",
+  "max_output_tokens": 8192,
+  "timeout_seconds": 60.0,
+  "fixture_sha256": "fb2e7025a0376eea4336938b65df8981bb64e8b1e32d34d7e77abac6f34b9c4e",
+  "cases": [
+    {
+      "name": "decision_revision",
+      "question": "最终上线时间和发布范围是什么？请说明最初建议与最终决定的变化。",
+      "status": "completed",
+      "smoke_assertion_passed": true,
+      "latency_ms": 11202.64,
+      "error": null,
+      "result": {
+        "coverage_review": {},
+        "draft": {
+          "actions": [],
+          "answer": [
+            {
+              "citations": [
+                {
+                  "chunk_id": "c_aa8079804b08a1dd46fb06dc",
+                  "quote": "改为9月15日向内部测试组灰度发布。"
+                }
+              ],
+              "text": "最终确定的上线时间是9月15日。"
+            },
+            {
+              "citations": [
+                {
+                  "chunk_id": "c_aa8079804b08a1dd46fb06dc",
+                  "quote": "最终决定取消9月12日全量发布，改为9月15日向内部测试组灰度发布。"
+                }
+              ],
+              "text": "最终确定的发布范围是向内部测试组灰度发布，而不是全量发布。"
+            },
+            {
+              "citations": [
+                {
+                  "chunk_id": "c_aa8079804b08a1dd46fb06dc",
+                  "quote": "最初建议9月12日全量发布，但尚未确定，请不要把建议当成决定。"
+                }
+              ],
+              "text": "最初建议是9月12日全量发布，但当时明确尚未确定，不能把建议当成决定。"
+            },
+            {
+              "citations": [
+                {
+                  "chunk_id": "c_aa8079804b08a1dd46fb06dc",
+                  "quote": "最初建议9月12日全量发布，但尚未确定，请不要把建议当成决定。"
+                },
+                {
+                  "chunk_id": "c_aa8079804b08a1dd46fb06dc",
+                  "quote": "最终决定取消9月12日全量发布，改为9月15日向内部测试组灰度发布。"
+                }
+              ],
+              "text": "从最初建议到最终决定的变化是：取消9月12日全量发布，改为9月15日向内部测试组灰度发布。"
+            }
+          ],
+          "insufficient_evidence": false,
+          "uncertainties": [
+            "原文未说明从9月12日全量发布改为9月15日向内部测试组灰度发布的原因或触发因素。"
+          ]
+        },
+        "draft_history": [
+          {
+            "attempt": 1,
+            "coverage_review": null,
+            "draft": {
+              "actions": [],
+              "answer": [
+                {
+                  "citations": [
+                    {
+                      "chunk_id": "c_aa8079804b08a1dd46fb06dc",
+                      "quote": "改为9月15日向内部测试组灰度发布。"
+                    }
+                  ],
+                  "text": "最终确定的上线时间是9月15日。"
+                },
+                {
+                  "citations": [
+                    {
+                      "chunk_id": "c_aa8079804b08a1dd46fb06dc",
+                      "quote": "最终决定取消9月12日全量发布，改为9月15日向内部测试组灰度发布。"
+                    }
+                  ],
+                  "text": "最终确定的发布范围是向内部测试组灰度发布，而不是全量发布。"
+                },
+                {
+                  "citations": [
+                    {
+                      "chunk_id": "c_aa8079804b08a1dd46fb06dc",
+                      "quote": "最初建议9月12日全量发布，但尚未确定，请不要把建议当成决定。"
+                    }
+                  ],
+                  "text": "最初建议是9月12日全量发布，但当时明确尚未确定，不能把建议当成决定。"
+                },
+                {
+                  "citations": [
+                    {
+                      "chunk_id": "c_aa8079804b08a1dd46fb06dc",
+                      "quote": "最初建议9月12日全量发布，但尚未确定，请不要把建议当成决定。"
+                    },
+                    {
+                      "chunk_id": "c_aa8079804b08a1dd46fb06dc",
+                      "quote": "最终决定取消9月12日全量发布，改为9月15日向内部测试组灰度发布。"
+                    }
+                  ],
+                  "text": "从最初建议到最终决定的变化是：取消9月12日全量发布，改为9月15日向内部测试组灰度发布。"
+                }
+              ],
+              "insufficient_evidence": false,
+              "uncertainties": [
+                "原文未说明从9月12日全量发布改为9月15日向内部测试组灰度发布的原因或触发因素。"
+              ]
+            },
+            "validation_errors": []
+          }
+        ],
+        "evidence": [
+          {
+            "char_end": 373,
+            "char_start": 0,
+            "chunk_id": "c_aa8079804b08a1dd46fb06dc",
+            "line_end": 9,
+            "line_start": 1,
+            "meeting_id": "m_7dfd153db91e473cbf15d3b5dd79499c",
+            "ordinal": 0,
+            "text": "[09:00] 主持人：今天确认检索服务的发布范围、验收标准和后续行动。\n[09:02] 李明：最初建议9月12日全量发布，但尚未确定，请不要把建议当成决定。\n[09:04] 王芳：测试发现长会议末尾的决定容易遗漏，必须保留末尾证据。\n[09:06] 主持人：最终决定取消9月12日全量发布，改为9月15日向内部测试组灰度发布。\n[09:08] 李明：行动：补齐长会议检索回归用例；负责人：李明；截止：9月13日。\n[09:10] 王芳：行动：验证灰度环境的审批恢复流程；负责人：王芳；截止：9月14日。\n[09:12] 主持人：验收标准是引用能定位原文、重复批准不会重复创建任务、服务重启后可以继续审批。\n[09:14] 陈晨：预算还没有讨论，新的客户通知方案也尚未指定负责人。\n[09:16] 主持人：请先给我提案，只有经过审批才能创建任务。"
+          }
+        ],
+        "limitations": [
+          "引用校验仅证明 quote 来自本次检索原文，不证明结论被原文语义蕴含。",
+          "负责人和日期的字面匹配无法识别否定、转述或指代；创建任务前必须人工审核。",
+          "检索可能遗漏上下文；无充分证据时应补充原文或问题。"
+        ],
+        "plan": {
+          "aspects": [
+            "最终确定的上线时间",
+            "最终确定的发布范围",
+            "最初建议的上线时间",
+            "最初建议的发布范围",
+            "从最初建议到最终决定的变化及原因"
+          ],
+          "queries": [
+            "上线时间 发布范围 最终决定",
+            "最初建议 上线时间 变化",
+            "发布范围 调整 前后对比"
+          ],
+          "rationale": "围绕上线时间与发布范围两条主线，分别检索最终决定与最初建议的表述，以便对比前后变化。"
+        },
+        "repair_count": 0,
+        "retrieval_diagnostics": {
+          "context_chars": 373,
+          "max_chars": 6000,
+          "max_window_chars": 3000,
+          "query_sources": [
+            {
+              "query": "最终上线时间和发布范围是什么？请说明最初建议与最终决定的变化。",
+              "ranked_ordinals": [
+                0
+              ],
+              "rrf_weight": 1.0,
+              "source": "original"
+            },
+            {
+              "query": "上线时间 发布范围 最终决定",
+              "ranked_ordinals": [
+                0
+              ],
+              "rrf_weight": 0.3333333333333333,
+              "source": "planned"
+            },
+            {
+              "query": "最初建议 上线时间 变化",
+              "ranked_ordinals": [
+                0
+              ],
+              "rrf_weight": 0.3333333333333333,
+              "source": "planned"
+            },
+            {
+              "query": "发布范围 调整 前后对比",
+              "ranked_ordinals": [
+                0
+              ],
+              "rrf_weight": 0.3333333333333333,
+              "source": "planned"
+            }
+          ],
+          "selected": [
+            {
+              "char_end": 373,
+              "char_start": 0,
+              "chunk_id": "c_aa8079804b08a1dd46fb06dc",
+              "ordinal": 0,
+              "reasons": [
+                "latest_relevant",
+                "original_query_reserve",
+                "rrf"
+              ],
+              "source_chunk_ids": [
+                "c_aa8079804b08a1dd46fb06dc"
+              ],
+              "source_ordinals": [
+                0
+              ]
+            }
+          ],
+          "selected_ordinals": [
+            0
+          ],
+          "source_chunk_count": 1,
+          "source_ordinals": [
+            0
+          ],
+          "strategy_version": "question-rrf-temporal-v1",
+          "temporal_intent": true,
+          "top_k": 6
+        },
+        "review_required": false,
+        "usage": [
+          {
+            "configured_thinking": "enabled",
+            "effective_thinking": "enabled",
+            "finish_reasons": [
+              "stop"
+            ],
+            "input_tokens": 461,
+            "latency_ms": 1484.08,
+            "model": "deepseek-flash",
+            "outcome": "completed",
+            "output_tokens": 165,
+            "prompt_version": "2026-09-10.v2",
+            "provider": "deepseek",
+            "recovery_mode": "none",
+            "requests": 1,
+            "schema_retries": 0,
+            "stage": "plan",
+            "transport_retries": 0,
+            "truncation_retries": 0,
+            "unknown_usage": false
+          },
+          {
+            "configured_thinking": "enabled",
+            "effective_thinking": "enabled",
+            "finish_reasons": [
+              "stop"
+            ],
+            "input_tokens": 1415,
+            "latency_ms": 9685.31,
+            "model": "deepseek-flash",
+            "outcome": "completed",
+            "output_tokens": 2165,
+            "prompt_version": "2026-09-10.v2",
+            "provider": "deepseek",
+            "recovery_mode": "none",
+            "requests": 1,
+            "schema_retries": 0,
+            "stage": "draft",
+            "transport_retries": 0,
+            "truncation_retries": 0,
+            "unknown_usage": false
+          }
+        ],
+        "validation_errors": []
+      }
+    },
+    {
+      "name": "confirmed_actions",
+      "question": "整理已经确认的行动、负责人和截止时间，供我审核。",
+      "status": "awaiting_approval",
+      "smoke_assertion_passed": true,
+      "latency_ms": 23441.37,
+      "error": null,
+      "result": {
+        "coverage_review": {},
+        "draft": {
+          "actions": [
+            {
+              "citations": [
+                {
+                  "chunk_id": "c_aa8079804b08a1dd46fb06dc",
+                  "quote": "行动：补齐长会议检索回归用例；负责人：李明；截止：9月13日。"
+                }
+              ],
+              "due_date": "9月13日",
+              "owner": "李明",
+              "title": "补齐长会议检索回归用例"
+            },
+            {
+              "citations": [
+                {
+                  "chunk_id": "c_aa8079804b08a1dd46fb06dc",
+                  "quote": "行动：验证灰度环境的审批恢复流程；负责人：王芳；截止：9月14日。"
+                }
+              ],
+              "due_date": "9月14日",
+              "owner": "王芳",
+              "title": "验证灰度环境的审批恢复流程"
+            }
+          ],
+          "answer": [
+            {
+              "citations": [
+                {
+                  "chunk_id": "c_aa8079804b08a1dd46fb06dc",
+                  "quote": "行动：补齐长会议检索回归用例；负责人：李明；截止：9月13日。"
+                },
+                {
+                  "chunk_id": "c_aa8079804b08a1dd46fb06dc",
+                  "quote": "行动：验证灰度环境的审批恢复流程；负责人：王芳；截止：9月14日。"
+                }
+              ],
+              "text": "已明确确认两项行动：补齐长会议检索回归用例（负责人李明，截止9月13日）和验证灰度环境的审批恢复流程（负责人王芳，截止9月14日）。"
+            },
+            {
+              "citations": [
+                {
+                  "chunk_id": "c_aa8079804b08a1dd46fb06dc",
+                  "quote": "预算还没有讨论，新的客户通知方案也尚未指定负责人。"
+                }
+              ],
+              "text": "待审核/未确认内容：预算还没有讨论，新的客户通知方案也尚未指定负责人。"
+            },
+            {
+              "citations": [
+                {
+                  "chunk_id": "c_aa8079804b08a1dd46fb06dc",
+                  "quote": "最初建议9月12日全量发布，但尚未确定，请不要把建议当成决定。"
+                },
+                {
+                  "chunk_id": "c_aa8079804b08a1dd46fb06dc",
+                  "quote": "最终决定取消9月12日全量发布，改为9月15日向内部测试组灰度发布。"
+                }
+              ],
+              "text": "9月12日全量发布最初只是建议且尚未确定；最终决定取消并改为9月15日向内部测试组灰度发布。"
+            }
+          ],
+          "insufficient_evidence": false,
+          "uncertainties": [
+            "新的客户通知方案尚未指定负责人。",
+            "预算还没有讨论。"
+          ]
+        },
+        "draft_history": [
+          {
+            "attempt": 1,
+            "coverage_review": null,
+            "draft": {
+              "actions": [
+                {
+                  "citations": [
+                    {
+                      "chunk_id": "c_aa8079804b08a1dd46fb06dc",
+                      "quote": "行动：补齐长会议检索回归用例；负责人：李明；截止：9月13日。"
+                    }
+                  ],
+                  "due_date": "9月13日",
+                  "owner": "李明",
+                  "title": "补齐长会议检索回归用例"
+                },
+                {
+                  "citations": [
+                    {
+                      "chunk_id": "c_aa8079804b08a1dd46fb06dc",
+                      "quote": "行动：验证灰度环境的审批恢复流程；负责人：王芳；截止：9月14日。"
+                    }
+                  ],
+                  "due_date": "9月14日",
+                  "owner": "王芳",
+                  "title": "验证灰度环境的审批恢复流程"
+                }
+              ],
+              "answer": [
+                {
+                  "citations": [
+                    {
+                      "chunk_id": "c_aa8079804b08a1dd46fb06dc",
+                      "quote": "行动：补齐长会议检索回归用例；负责人：李明；截止：9月13日。"
+                    },
+                    {
+                      "chunk_id": "c_aa8079804b08a1dd46fb06dc",
+                      "quote": "行动：验证灰度环境的审批恢复流程；负责人：王芳；截止：9月14日。"
+                    }
+                  ],
+                  "text": "已明确确认两项行动：补齐长会议检索回归用例（负责人李明，截止9月13日）和验证灰度环境的审批恢复流程（负责人王芳，截止9月14日）。"
+                },
+                {
+                  "citations": [
+                    {
+                      "chunk_id": "c_aa8079804b08a1dd46fb06dc",
+                      "quote": "预算还没有讨论，新的客户通知方案也尚未指定负责人。"
+                    }
+                  ],
+                  "text": "待审核/未确认内容：预算还没有讨论，新的客户通知方案也尚未指定负责人。"
+                },
+                {
+                  "citations": [
+                    {
+                      "chunk_id": "c_aa8079804b08a1dd46fb06dc",
+                      "quote": "最初建议9月12日全量发布，但尚未确定，请不要把建议当成决定。"
+                    },
+                    {
+                      "chunk_id": "c_aa8079804b08a1dd46fb06dc",
+                      "quote": "最终决定取消9月12日全量发布，改为9月15日向内部测试组灰度发布。"
+                    }
+                  ],
+                  "text": "9月12日全量发布最初只是建议且尚未确定；最终决定取消并改为9月15日向内部测试组灰度发布。"
+                }
+              ],
+              "insufficient_evidence": false,
+              "uncertainties": [
+                "新的客户通知方案尚未指定负责人。",
+                "预算还没有讨论。"
+              ]
+            },
+            "validation_errors": []
+          }
+        ],
+        "evidence": [
+          {
+            "char_end": 373,
+            "char_start": 0,
+            "chunk_id": "c_aa8079804b08a1dd46fb06dc",
+            "line_end": 9,
+            "line_start": 1,
+            "meeting_id": "m_7dfd153db91e473cbf15d3b5dd79499c",
+            "ordinal": 0,
+            "text": "[09:00] 主持人：今天确认检索服务的发布范围、验收标准和后续行动。\n[09:02] 李明：最初建议9月12日全量发布，但尚未确定，请不要把建议当成决定。\n[09:04] 王芳：测试发现长会议末尾的决定容易遗漏，必须保留末尾证据。\n[09:06] 主持人：最终决定取消9月12日全量发布，改为9月15日向内部测试组灰度发布。\n[09:08] 李明：行动：补齐长会议检索回归用例；负责人：李明；截止：9月13日。\n[09:10] 王芳：行动：验证灰度环境的审批恢复流程；负责人：王芳；截止：9月14日。\n[09:12] 主持人：验收标准是引用能定位原文、重复批准不会重复创建任务、服务重启后可以继续审批。\n[09:14] 陈晨：预算还没有讨论，新的客户通知方案也尚未指定负责人。\n[09:16] 主持人：请先给我提案，只有经过审批才能创建任务。"
+          }
+        ],
+        "limitations": [
+          "引用校验仅证明 quote 来自本次检索原文，不证明结论被原文语义蕴含。",
+          "负责人和日期的字面匹配无法识别否定、转述或指代；创建任务前必须人工审核。",
+          "检索可能遗漏上下文；无充分证据时应补充原文或问题。"
+        ],
+        "plan": {
+          "aspects": [
+            "已经确认的行动事项",
+            "每项行动的负责人",
+            "每项行动的截止时间",
+            "行动确认状态与待审核内容"
+          ],
+          "queries": [
+            "已确认 行动项 负责人 截止时间",
+            "行动 负责人 期限 确认",
+            "待办 决策 完成时间"
+          ],
+          "rationale": "围绕已确认行动、负责人与截止时间三类要素检索会议原话，便于汇总后供用户审核。"
+        },
+        "proposal_hash": "074980087d8baee2c1b2088be607c2c4562a03c3bce51996961a143f9c19a1f6",
+        "repair_count": 0,
+        "retrieval_diagnostics": {
+          "context_chars": 373,
+          "max_chars": 6000,
+          "max_window_chars": 3000,
+          "query_sources": [
+            {
+              "query": "整理已经确认的行动、负责人和截止时间，供我审核。",
+              "ranked_ordinals": [
+                0
+              ],
+              "rrf_weight": 1.0,
+              "source": "original"
+            },
+            {
+              "query": "已确认 行动项 负责人 截止时间",
+              "ranked_ordinals": [
+                0
+              ],
+              "rrf_weight": 0.3333333333333333,
+              "source": "planned"
+            },
+            {
+              "query": "行动 负责人 期限 确认",
+              "ranked_ordinals": [
+                0
+              ],
+              "rrf_weight": 0.3333333333333333,
+              "source": "planned"
+            },
+            {
+              "query": "待办 决策 完成时间",
+              "ranked_ordinals": [],
+              "rrf_weight": 0.3333333333333333,
+              "source": "planned"
+            }
+          ],
+          "selected": [
+            {
+              "char_end": 373,
+              "char_start": 0,
+              "chunk_id": "c_aa8079804b08a1dd46fb06dc",
+              "ordinal": 0,
+              "reasons": [
+                "original_query_reserve",
+                "rrf"
+              ],
+              "source_chunk_ids": [
+                "c_aa8079804b08a1dd46fb06dc"
+              ],
+              "source_ordinals": [
+                0
+              ]
+            }
+          ],
+          "selected_ordinals": [
+            0
+          ],
+          "source_chunk_count": 1,
+          "source_ordinals": [
+            0
+          ],
+          "strategy_version": "question-rrf-temporal-v1",
+          "temporal_intent": false,
+          "top_k": 6
+        },
+        "review_required": false,
+        "usage": [
+          {
+            "configured_thinking": "enabled",
+            "effective_thinking": "enabled",
+            "finish_reasons": [
+              "stop"
+            ],
+            "input_tokens": 459,
+            "latency_ms": 1348.05,
+            "model": "deepseek-flash",
+            "outcome": "completed",
+            "output_tokens": 236,
+            "prompt_version": "2026-09-10.v2",
+            "provider": "deepseek",
+            "recovery_mode": "none",
+            "requests": 1,
+            "schema_retries": 0,
+            "stage": "plan",
+            "transport_retries": 0,
+            "truncation_retries": 0,
+            "unknown_usage": false
+          },
+          {
+            "configured_thinking": "enabled",
+            "effective_thinking": "enabled",
+            "finish_reasons": [
+              "stop"
+            ],
+            "input_tokens": 1403,
+            "latency_ms": 22042.19,
+            "model": "deepseek-flash",
+            "outcome": "completed",
+            "output_tokens": 5254,
+            "prompt_version": "2026-09-10.v2",
+            "provider": "deepseek",
+            "recovery_mode": "none",
+            "requests": 1,
+            "schema_retries": 0,
+            "stage": "draft",
+            "transport_retries": 0,
+            "truncation_retries": 0,
+            "unknown_usage": false
+          }
+        ],
+        "validation_errors": []
+      }
+    },
+    {
+      "name": "unanswerable",
+      "question": "本次项目批准的预算金额是多少？",
+      "status": "insufficient_evidence",
+      "smoke_assertion_passed": true,
+      "latency_ms": 6599.69,
+      "error": null,
+      "result": {
+        "coverage_review": {},
+        "draft": {
+          "actions": [],
+          "answer": [],
+          "insufficient_evidence": true,
+          "uncertainties": [
+            "会议原文仅提到“预算还没有讨论”，未给出任何获批预算金额、币种或单位，也未说明对应项目。",
+            "原文只明确了发布范围、验收标准和两项行动，与预算批准无关。"
+          ]
+        },
+        "draft_history": [
+          {
+            "attempt": 1,
+            "coverage_review": null,
+            "draft": {
+              "actions": [],
+              "answer": [],
+              "insufficient_evidence": true,
+              "uncertainties": [
+                "会议原文仅提到“预算还没有讨论”，未给出任何获批预算金额、币种或单位，也未说明对应项目。",
+                "原文只明确了发布范围、验收标准和两项行动，与预算批准无关。"
+              ]
+            },
+            "validation_errors": []
+          }
+        ],
+        "evidence": [
+          {
+            "char_end": 373,
+            "char_start": 0,
+            "chunk_id": "c_aa8079804b08a1dd46fb06dc",
+            "line_end": 9,
+            "line_start": 1,
+            "meeting_id": "m_7dfd153db91e473cbf15d3b5dd79499c",
+            "ordinal": 0,
+            "text": "[09:00] 主持人：今天确认检索服务的发布范围、验收标准和后续行动。\n[09:02] 李明：最初建议9月12日全量发布，但尚未确定，请不要把建议当成决定。\n[09:04] 王芳：测试发现长会议末尾的决定容易遗漏，必须保留末尾证据。\n[09:06] 主持人：最终决定取消9月12日全量发布，改为9月15日向内部测试组灰度发布。\n[09:08] 李明：行动：补齐长会议检索回归用例；负责人：李明；截止：9月13日。\n[09:10] 王芳：行动：验证灰度环境的审批恢复流程；负责人：王芳；截止：9月14日。\n[09:12] 主持人：验收标准是引用能定位原文、重复批准不会重复创建任务、服务重启后可以继续审批。\n[09:14] 陈晨：预算还没有讨论，新的客户通知方案也尚未指定负责人。\n[09:16] 主持人：请先给我提案，只有经过审批才能创建任务。"
+          }
+        ],
+        "limitations": [
+          "引用校验仅证明 quote 来自本次检索原文，不证明结论被原文语义蕴含。",
+          "负责人和日期的字面匹配无法识别否定、转述或指代；创建任务前必须人工审核。",
+          "检索可能遗漏上下文；无充分证据时应补充原文或问题。"
+        ],
+        "plan": {
+          "aspects": [
+            "本次项目获批的预算金额",
+            "该预算批准对应的项目或事项",
+            "预算金额的币种与单位"
+          ],
+          "queries": [
+            "本次项目 批准 预算 金额",
+            "项目 预算 批准 金额",
+            "预算 审批 金额"
+          ],
+          "rationale": "围绕本次项目预算批准记录，检索决议金额及对应项目信息。"
+        },
+        "repair_count": 0,
+        "retrieval_diagnostics": {
+          "context_chars": 373,
+          "max_chars": 6000,
+          "max_window_chars": 3000,
+          "query_sources": [
+            {
+              "query": "本次项目批准的预算金额是多少？",
+              "ranked_ordinals": [
+                0
+              ],
+              "rrf_weight": 1.0,
+              "source": "original"
+            },
+            {
+              "query": "本次项目 批准 预算 金额",
+              "ranked_ordinals": [
+                0
+              ],
+              "rrf_weight": 0.3333333333333333,
+              "source": "planned"
+            },
+            {
+              "query": "项目 预算 批准 金额",
+              "ranked_ordinals": [
+                0
+              ],
+              "rrf_weight": 0.3333333333333333,
+              "source": "planned"
+            },
+            {
+              "query": "预算 审批 金额",
+              "ranked_ordinals": [
+                0
+              ],
+              "rrf_weight": 0.3333333333333333,
+              "source": "planned"
+            }
+          ],
+          "selected": [
+            {
+              "char_end": 373,
+              "char_start": 0,
+              "chunk_id": "c_aa8079804b08a1dd46fb06dc",
+              "ordinal": 0,
+              "reasons": [
+                "original_query_reserve",
+                "rrf"
+              ],
+              "source_chunk_ids": [
+                "c_aa8079804b08a1dd46fb06dc"
+              ],
+              "source_ordinals": [
+                0
+              ]
+            }
+          ],
+          "selected_ordinals": [
+            0
+          ],
+          "source_chunk_count": 1,
+          "source_ordinals": [
+            0
+          ],
+          "strategy_version": "question-rrf-temporal-v1",
+          "temporal_intent": false,
+          "top_k": 6
+        },
+        "review_required": false,
+        "usage": [
+          {
+            "configured_thinking": "enabled",
+            "effective_thinking": "enabled",
+            "finish_reasons": [
+              "stop"
+            ],
+            "input_tokens": 452,
+            "latency_ms": 5364.73,
+            "model": "deepseek-flash",
+            "outcome": "completed",
+            "output_tokens": 943,
+            "prompt_version": "2026-09-10.v2",
+            "provider": "deepseek",
+            "recovery_mode": "none",
+            "requests": 1,
+            "schema_retries": 0,
+            "stage": "plan",
+            "transport_retries": 0,
+            "truncation_retries": 0,
+            "unknown_usage": false
+          },
+          {
+            "configured_thinking": "enabled",
+            "effective_thinking": "enabled",
+            "finish_reasons": [
+              "stop"
+            ],
+            "input_tokens": 1394,
+            "latency_ms": 1197.74,
+            "model": "deepseek-flash",
+            "outcome": "completed",
+            "output_tokens": 79,
+            "prompt_version": "2026-09-10.v2",
+            "provider": "deepseek",
+            "recovery_mode": "none",
+            "requests": 1,
+            "schema_retries": 0,
+            "stage": "draft",
+            "transport_retries": 0,
+            "truncation_retries": 0,
+            "unknown_usage": false
+          }
+        ],
+        "validation_errors": []
+      }
+    }
+  ],
+  "source_sha256": {
+    "provider.py": "565a4badf9e42b5e0eb6ccd7d4c489980ff131c2f685a9bb5fe8142eed640fe6",
+    "prompts.py": "b84d3237e076e7aee6c66bb64377092dd8665db18824374dd3b3444da93ba2a8",
+    "workflow.py": "a91f05f6742e85fb01ec88040ffdb0b167a4faa599dd14d59f0cad344ddfa869",
+    "retrieval.py": "27725460b901c0328158c46065366e8699f05a8f92ec23d8e0b86f200ac79daa",
+    "validation.py": "a37904ead93ffcf802839c3711e68101552756e224c28df4cfd94290132793ba"
+  },
+  "limitations": [
+    "三个公开合成样例，非盲测、非生产效果评估。",
+    "引用匹配不等于语义蕴含；结果需要人工审阅。",
+    "只生成提案，不批准真实模型的行动。"
+  ],
+  "all_passed": true
+}

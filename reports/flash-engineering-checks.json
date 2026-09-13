@@ -1,0 +1,236 @@
+{
+  "generated_at_utc": "2026-09-10T15:02:07.181244+00:00",
+  "scope": "Engineering regression and deterministic retrieval diagnostics only; no LLM calls or model-effectiveness claims.",
+  "model_calls": 0,
+  "baseline_path": "reports/retrieval-eval.json",
+  "current_retrieval_report_path": "reports/flash-retrieval-check.json",
+  "hash_comparison": {
+    "dataset_sha256": {
+      "previous": "b406e5e1a40c4fb6dc9723e4f6e931ac341ebd9ac4d617ac6c83fd0bd730869f",
+      "current": "b406e5e1a40c4fb6dc9723e4f6e931ac341ebd9ac4d617ac6c83fd0bd730869f",
+      "unchanged": true
+    },
+    "retriever_source_sha256": {
+      "previous": "a090128e6f877b5dcb992db6c5c23b825292fb8ab686202a8750bcc80709248e",
+      "current": "a090128e6f877b5dcb992db6c5c23b825292fb8ab686202a8750bcc80709248e",
+      "unchanged": true
+    },
+    "evaluator_source_sha256": {
+      "previous": "650b77306499a0a3d080861e1c30722c5177331f77a5a69411be90037de092be",
+      "current": "650b77306499a0a3d080861e1c30722c5177331f77a5a69411be90037de092be",
+      "unchanged": true
+    }
+  },
+  "retrieval_comparison": {
+    "head": {
+      "summary_unchanged": true,
+      "all_case_results_unchanged": true,
+      "summary": {
+        "case_count": 36,
+        "answerable_count": 30,
+        "unanswerable_count": 6,
+        "multi_evidence_count": 6,
+        "recall_at_k": 0.7,
+        "mrr": 0.7,
+        "hit_rate": 0.8,
+        "all_evidence_hit_rate": 0.6,
+        "quote_recall": 0.7,
+        "multi_evidence_all_hit_rate": 0.0,
+        "unanswerable_rejection_rate": 0.0,
+        "answerable_false_rejection_rate": 0.0,
+        "mean_context_chars": 1800.0,
+        "mean_retrieved_chunks": 3.0,
+        "failed_evidence_case_ids": [
+          "auth-03",
+          "auth-04",
+          "payment-03",
+          "payment-04",
+          "rag-03",
+          "rag-04",
+          "routing-03",
+          "routing-04",
+          "analytics-03",
+          "analytics-04",
+          "release-03",
+          "release-04"
+        ],
+        "false_accept_case_ids": [
+          "auth-06",
+          "payment-06",
+          "rag-06",
+          "routing-06",
+          "analytics-06",
+          "release-06"
+        ],
+        "by_tag": {
+          "decision_change": {
+            "case_count": 6,
+            "answerable_count": 6,
+            "all_evidence_hit_rate": 0.0,
+            "unanswerable_rejection_rate": null
+          },
+          "early": {
+            "case_count": 12,
+            "answerable_count": 12,
+            "all_evidence_hit_rate": 0.5,
+            "unanswerable_rejection_rate": null
+          },
+          "english": {
+            "case_count": 8,
+            "answerable_count": 8,
+            "all_evidence_hit_rate": 0.875,
+            "unanswerable_rejection_rate": null
+          },
+          "in_domain": {
+            "case_count": 4,
+            "answerable_count": 0,
+            "all_evidence_hit_rate": null,
+            "unanswerable_rejection_rate": 0.0
+          },
+          "late": {
+            "case_count": 12,
+            "answerable_count": 12,
+            "all_evidence_hit_rate": 0.0,
+            "unanswerable_rejection_rate": null
+          },
+          "middle": {
+            "case_count": 12,
+            "answerable_count": 12,
+            "all_evidence_hit_rate": 1.0,
+            "unanswerable_rejection_rate": null
+          },
+          "out_of_domain": {
+            "case_count": 2,
+            "answerable_count": 0,
+            "all_evidence_hit_rate": null,
+            "unanswerable_rejection_rate": 0.0
+          },
+          "owner_date": {
+            "case_count": 6,
+            "answerable_count": 6,
+            "all_evidence_hit_rate": 1.0,
+            "unanswerable_rejection_rate": null
+          },
+          "paraphrase": {
+            "case_count": 8,
+            "answerable_count": 8,
+            "all_evidence_hit_rate": 0.75,
+            "unanswerable_rejection_rate": null
+          },
+          "unanswerable": {
+            "case_count": 6,
+            "answerable_count": 0,
+            "all_evidence_hit_rate": null,
+            "unanswerable_rejection_rate": 0.0
+          }
+        }
+      }
+    },
+    "bm25": {
+      "summary_unchanged": true,
+      "all_case_results_unchanged": true,
+      "summary": {
+        "case_count": 36,
+        "answerable_count": 30,
+        "unanswerable_count": 6,
+        "multi_evidence_count": 6,
+        "recall_at_k": 0.9666666666666667,
+        "mrr": 0.9111111111111111,
+        "hit_rate": 0.9666666666666667,
+        "all_evidence_hit_rate": 0.9666666666666667,
+        "quote_recall": 0.9666666666666667,
+        "multi_evidence_all_hit_rate": 1.0,
+        "unanswerable_rejection_rate": 0.16666666666666666,
+        "answerable_false_rejection_rate": 0.0,
+        "mean_context_chars": 1558.1944444444443,
+        "mean_retrieved_chunks": 2.4444444444444446,
+        "failed_evidence_case_ids": [
+          "rag-03"
+        ],
+        "false_accept_case_ids": [
+          "auth-06",
+          "payment-06",
+          "rag-06",
+          "routing-06",
+          "analytics-06"
+        ],
+        "by_tag": {
+          "decision_change": {
+            "case_count": 6,
+            "answerable_count": 6,
+            "all_evidence_hit_rate": 1.0,
+            "unanswerable_rejection_rate": null
+          },
+          "early": {
+            "case_count": 12,
+            "answerable_count": 12,
+            "all_evidence_hit_rate": 1.0,
+            "unanswerable_rejection_rate": null
+          },
+          "english": {
+            "case_count": 8,
+            "answerable_count": 8,
+            "all_evidence_hit_rate": 1.0,
+            "unanswerable_rejection_rate": null
+          },
+          "in_domain": {
+            "case_count": 4,
+            "answerable_count": 0,
+            "all_evidence_hit_rate": null,
+            "unanswerable_rejection_rate": 0.0
+          },
+          "late": {
+            "case_count": 12,
+            "answerable_count": 12,
+            "all_evidence_hit_rate": 0.9166666666666666,
+            "unanswerable_rejection_rate": null
+          },
+          "middle": {
+            "case_count": 12,
+            "answerable_count": 12,
+            "all_evidence_hit_rate": 1.0,
+            "unanswerable_rejection_rate": null
+          },
+          "out_of_domain": {
+            "case_count": 2,
+            "answerable_count": 0,
+            "all_evidence_hit_rate": null,
+            "unanswerable_rejection_rate": 0.5
+          },
+          "owner_date": {
+            "case_count": 6,
+            "answerable_count": 6,
+            "all_evidence_hit_rate": 1.0,
+            "unanswerable_rejection_rate": null
+          },
+          "paraphrase": {
+            "case_count": 8,
+            "answerable_count": 8,
+            "all_evidence_hit_rate": 0.875,
+            "unanswerable_rejection_rate": null
+          },
+          "unanswerable": {
+            "case_count": 6,
+            "answerable_count": 0,
+            "all_evidence_hit_rate": null,
+            "unanswerable_rejection_rate": 0.16666666666666666
+          }
+        }
+      }
+    }
+  },
+  "ruff": {
+    "command": ".venv/bin/ruff check .",
+    "exit_code": 0,
+    "result": "All checks passed!"
+  },
+  "pytest": {
+    "command": ".venv/bin/pytest -q",
+    "exit_code": 0,
+    "passed": 130,
+    "warning_count": 1,
+    "elapsed_seconds": 3.63,
+    "warning": "starlette.testclient uses deprecated anyio.abc.BlockingPortal alias; recommends anyio.from_thread.BlockingPortal",
+    "result": "130 passed, 1 warning in 3.63s"
+  }
+}

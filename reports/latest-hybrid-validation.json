@@ -1,0 +1,302 @@
+{
+  "kind": "local_hybrid_retrieval_delivery",
+  "runtime": {
+    "qdrant": {
+      "title": "qdrant - vector search engine",
+      "version": "1.19.1",
+      "commit": "6ab21cac18ebb6f4ae29102c7f8f5cc11affd5de"
+    },
+    "qdrant_image": "qdrant/qdrant@sha256:12364fe851b9f17356fc88189fc06d1b521262e04659ec7345975b00c9246a10",
+    "qdrant_platform": "linux/arm64",
+    "qdrant_container": "meeting-agent-qdrant",
+    "ollama": {
+      "version": "0.12.9"
+    },
+    "model": "bge-m3",
+    "model_details": {
+      "parent_model": "",
+      "format": "gguf",
+      "family": "bert",
+      "families": [
+        "bert"
+      ],
+      "parameter_size": "566.70M",
+      "quantization_level": "F16"
+    },
+    "ports": {
+      "ollama": "127.0.0.1:11434",
+      "qdrant_http": "127.0.0.1:6333",
+      "qdrant_grpc": "127.0.0.1:6334"
+    }
+  },
+  "embedding": {
+    "provider": "ollama",
+    "model": "bge-m3",
+    "digest": "7907646426070047a77226ac3e684fbbe8410524f7b4a74d02837e43f2146bab",
+    "dimension": 1024,
+    "fingerprint": "ollama:000f7e87dfabd8af4327f593fe93084f9b92d5d1049867845d550c848ffcea51",
+    "normalization": "l2-float32-le-v1",
+    "truncate": false,
+    "options": {
+      "num_ctx": 8192,
+      "num_gpu": 0
+    },
+    "request_version": "ollama-api-embed-dense-v1",
+    "cache_enabled": true
+  },
+  "dataset": {
+    "dataset_id": "hybrid-qa-v1",
+    "sha256": "cc810d6cdeaab633c6d12765880947db8899ab35a288cf0059898881ebc57d79",
+    "selected_split": "all",
+    "total_meeting_count": 12,
+    "total_case_count": 36,
+    "selected_meeting_count": 12,
+    "selected_case_count": 36,
+    "annotation_provenance": "agent-authored/source-checked",
+    "human_verified": false,
+    "frozen_before_retrieval_results": true,
+    "isolation_validated": true
+  },
+  "protocol": {
+    "modes": [
+      "bm25",
+      "dense",
+      "hybrid"
+    ],
+    "query_policy": "original_question_only",
+    "planned_queries": [],
+    "candidate_limit": 20,
+    "rrf_constant": 60,
+    "exact": true,
+    "top_k": 6,
+    "max_context_chars": 6000,
+    "fallback": false,
+    "common_packer": "shared-whole-context-v1",
+    "strategy_version": "scoped-dense-bm25-rrf-v1",
+    "chunker_contract": "speaker-lines-v1:python-char-half-open:source-chunks-only",
+    "bm25_baseline": "controlled_common_packer; not the existing enhanced online BM25 workflow",
+    "parameter_tuning": "none; dev and test use the same frozen protocol",
+    "timing": "Query prewarm embedding is separate. Warm retrieval includes metadata/cache/search/packing overhead; excludes query inference and is not cold end-to-end latency."
+  },
+  "results": {
+    "bm25": {
+      "summary": {
+        "case_count": 36,
+        "success_count": 36,
+        "error_count": 0,
+        "answerable_count": 24,
+        "evaluated_answerable_count": 24,
+        "evaluated_abstain_count": 12,
+        "candidate_macro_span_recall_at_20": 0.7388888888888889,
+        "context_macro_span_recall": 0.675,
+        "candidate_all_evidence_rate": 0.625,
+        "context_all_evidence_rate": 0.5,
+        "first_complete_gold_mrr_at_20": 0.7003968253968254,
+        "abstain_nonempty_context_rate": 1,
+        "mean_context_chars": 5522.027777777777,
+        "mean_warm_retrieval_ms": 3.674916666666667,
+        "error_case_ids": []
+      },
+      "by_split": {
+        "dev": {
+          "case_count": 18,
+          "success_count": 18,
+          "error_count": 0,
+          "answerable_count": 12,
+          "evaluated_answerable_count": 12,
+          "evaluated_abstain_count": 6,
+          "candidate_macro_span_recall_at_20": 0.6666666666666666,
+          "context_macro_span_recall": 0.6111111111111112,
+          "candidate_all_evidence_rate": 0.5833333333333334,
+          "context_all_evidence_rate": 0.5,
+          "first_complete_gold_mrr_at_20": 0.5952380952380952,
+          "abstain_nonempty_context_rate": 1,
+          "mean_context_chars": 5441.888888888889,
+          "mean_warm_retrieval_ms": 3.792111111111111,
+          "error_case_ids": []
+        },
+        "test": {
+          "case_count": 18,
+          "success_count": 18,
+          "error_count": 0,
+          "answerable_count": 12,
+          "evaluated_answerable_count": 12,
+          "evaluated_abstain_count": 6,
+          "candidate_macro_span_recall_at_20": 0.8111111111111111,
+          "context_macro_span_recall": 0.7388888888888889,
+          "candidate_all_evidence_rate": 0.6666666666666666,
+          "context_all_evidence_rate": 0.5,
+          "first_complete_gold_mrr_at_20": 0.8055555555555556,
+          "abstain_nonempty_context_rate": 1,
+          "mean_context_chars": 5602.166666666667,
+          "mean_warm_retrieval_ms": 3.557722222222222,
+          "error_case_ids": []
+        }
+      }
+    },
+    "dense": {
+      "summary": {
+        "case_count": 36,
+        "success_count": 36,
+        "error_count": 0,
+        "answerable_count": 24,
+        "evaluated_answerable_count": 24,
+        "evaluated_abstain_count": 12,
+        "candidate_macro_span_recall_at_20": 0.9291666666666667,
+        "context_macro_span_recall": 0.58125,
+        "candidate_all_evidence_rate": 0.7916666666666666,
+        "context_all_evidence_rate": 0.4166666666666667,
+        "first_complete_gold_mrr_at_20": 0.6618416305916306,
+        "abstain_nonempty_context_rate": 1,
+        "mean_context_chars": 5685.222222222223,
+        "mean_warm_retrieval_ms": 7.9438611111111115,
+        "error_case_ids": []
+      },
+      "by_split": {
+        "dev": {
+          "case_count": 18,
+          "success_count": 18,
+          "error_count": 0,
+          "answerable_count": 12,
+          "evaluated_answerable_count": 12,
+          "evaluated_abstain_count": 6,
+          "candidate_macro_span_recall_at_20": 0.9027777777777778,
+          "context_macro_span_recall": 0.4652777777777778,
+          "candidate_all_evidence_rate": 0.75,
+          "context_all_evidence_rate": 0.25,
+          "first_complete_gold_mrr_at_20": 0.573051948051948,
+          "abstain_nonempty_context_rate": 1,
+          "mean_context_chars": 5717.722222222223,
+          "mean_warm_retrieval_ms": 8.123833333333334,
+          "error_case_ids": []
+        },
+        "test": {
+          "case_count": 18,
+          "success_count": 18,
+          "error_count": 0,
+          "answerable_count": 12,
+          "evaluated_answerable_count": 12,
+          "evaluated_abstain_count": 6,
+          "candidate_macro_span_recall_at_20": 0.9555555555555556,
+          "context_macro_span_recall": 0.6972222222222222,
+          "candidate_all_evidence_rate": 0.8333333333333334,
+          "context_all_evidence_rate": 0.5833333333333334,
+          "first_complete_gold_mrr_at_20": 0.7506313131313131,
+          "abstain_nonempty_context_rate": 1,
+          "mean_context_chars": 5652.722222222223,
+          "mean_warm_retrieval_ms": 7.763888888888888,
+          "error_case_ids": []
+        }
+      }
+    },
+    "hybrid": {
+      "summary": {
+        "case_count": 36,
+        "success_count": 36,
+        "error_count": 0,
+        "answerable_count": 24,
+        "evaluated_answerable_count": 24,
+        "evaluated_abstain_count": 12,
+        "candidate_macro_span_recall_at_20": 0.9055555555555556,
+        "context_macro_span_recall": 0.7284722222222222,
+        "candidate_all_evidence_rate": 0.8333333333333334,
+        "context_all_evidence_rate": 0.5833333333333334,
+        "first_complete_gold_mrr_at_20": 0.635515873015873,
+        "abstain_nonempty_context_rate": 1,
+        "mean_context_chars": 5715.444444444444,
+        "mean_warm_retrieval_ms": 10.664138888888889,
+        "error_case_ids": []
+      },
+      "by_split": {
+        "dev": {
+          "case_count": 18,
+          "success_count": 18,
+          "error_count": 0,
+          "answerable_count": 12,
+          "evaluated_answerable_count": 12,
+          "evaluated_abstain_count": 6,
+          "candidate_macro_span_recall_at_20": 0.8611111111111112,
+          "context_macro_span_recall": 0.5763888888888888,
+          "candidate_all_evidence_rate": 0.75,
+          "context_all_evidence_rate": 0.4166666666666667,
+          "first_complete_gold_mrr_at_20": 0.5210317460317461,
+          "abstain_nonempty_context_rate": 1,
+          "mean_context_chars": 5685,
+          "mean_warm_retrieval_ms": 10.563944444444445,
+          "error_case_ids": []
+        },
+        "test": {
+          "case_count": 18,
+          "success_count": 18,
+          "error_count": 0,
+          "answerable_count": 12,
+          "evaluated_answerable_count": 12,
+          "evaluated_abstain_count": 6,
+          "candidate_macro_span_recall_at_20": 0.95,
+          "context_macro_span_recall": 0.8805555555555555,
+          "candidate_all_evidence_rate": 0.9166666666666666,
+          "context_all_evidence_rate": 0.75,
+          "first_complete_gold_mrr_at_20": 0.75,
+          "abstain_nonempty_context_rate": 1,
+          "mean_context_chars": 5745.888888888889,
+          "mean_warm_retrieval_ms": 10.764333333333333,
+          "error_case_ids": []
+        }
+      }
+    }
+  },
+  "builds": {
+    "ready": 12,
+    "source_chunks": 395,
+    "total_ms": 162865.294
+  },
+  "query_embedding_ms": {
+    "mean": 146.72261111111112,
+    "p95_nearest_rank": 224.325
+  },
+  "tests": {
+    "passed": 383,
+    "warnings": 1,
+    "ruff": "passed"
+  },
+  "api_smoke": {
+    "real_embedding_and_qdrant": true,
+    "generation_model": "fake",
+    "not_a_generation_quality_test": true,
+    "index_status": "ready",
+    "force_status": "ready",
+    "forced": true,
+    "repeat_reused": true,
+    "foreign_index_http": 404,
+    "run_status": "completed",
+    "actual_retrieval_mode": "hybrid",
+    "fallback": false,
+    "task_count": 0
+  },
+  "default_retrieval_mode": "bm25",
+  "reason_default_unchanged": "Controlled hybrid improves overall/test complete evidence but dev is lower than controlled BM25; no answer-model benchmark or production SLO proof. Existing enhanced BM25 is a different baseline.",
+  "no_external_llm_calls_for_this_round": true,
+  "artifacts": {
+    "full_report": "reports/hybrid-retrieval-cpu-v1.json",
+    "initial_runtime_failure": "reports/hybrid-retrieval-v1-initial-ollama-failure.json",
+    "runtime_diagnostic": "reports/ollama-runner-diagnostic.json",
+    "dataset": "data/local/meeting-corpus/evaluation/hybrid-qa-v1.json",
+    "dataset_audit": "data/local/meeting-corpus/evaluation/hybrid-qa-v1-audit.json"
+  },
+  "limitations": [
+    "Small purposive source-checked fixture; these retrieval metrics are not production answer accuracy.",
+    "Gold spans are one annotated sufficient evidence set, not every semantically equivalent passage.",
+    "Strict complete-span coverage can miss useful partial or alternative evidence.",
+    "Abstain nonempty-context rate measures retrieval behavior, not answer error or refusal accuracy.",
+    "Errors are excluded from metric denominators and separately reported; compare paired successful cases.",
+    "No answer model, planner, semantic answer judge or test-driven parameter changes are used.",
+    "Reports omit questions, quoted evidence and transcript text; source detail remains in the local fixture."
+  ],
+  "artifact_sha256": {
+    "full_report": "377f4fcca77b76406b7a6411d7b270dbceabfc038d57247c5dc5a2916e7b80bb",
+    "initial_runtime_failure": "23f8861821deacbf4e46e224e2d8abde35a0851a593429f701ade26af681775d",
+    "runtime_diagnostic": "a8a220fda372a20568b807558cf66a5261a57a71132f4551877b89d47d3b4004",
+    "dataset": "cc810d6cdeaab633c6d12765880947db8899ab35a288cf0059898881ebc57d79",
+    "dataset_audit": "ffda4c39401154c8e90d738969b3f21686869ba18f305b9a705e28c3353debb0"
+  }
+}

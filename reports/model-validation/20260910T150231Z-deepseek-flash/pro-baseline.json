@@ -1,0 +1,306 @@
+{
+  "kind": "real_provider_smoke_not_benchmark",
+  "created_at": "2026-09-09T17:41:55.733228+00:00",
+  "python": "3.13.3",
+  "provider": "deepseek",
+  "model": "deepseek-v4-pro",
+  "thinking": "enabled",
+  "reasoning_effort": "high",
+  "max_output_tokens": 8192,
+  "timeout_seconds": 60.0,
+  "fixture_sha256": "fb2e7025a0376eea4336938b65df8981bb64e8b1e32d34d7e77abac6f34b9c4e",
+  "cases": [
+    {
+      "name": "decision_revision",
+      "question": "最终上线时间和发布范围是什么？请说明最初建议与最终决定的变化。",
+      "status": "completed",
+      "smoke_assertion_passed": true,
+      "latency_ms": 21865.66,
+      "error": null,
+      "result": {
+        "draft": {
+          "actions": [],
+          "answer": [
+            {
+              "citations": [
+                {
+                  "chunk_id": "c_4857e094cf8a1965942921a7",
+                  "quote": "最终决定取消9月12日全量发布，改为9月15日向内部测试组灰度发布。"
+                },
+                {
+                  "chunk_id": "c_4857e094cf8a1965942921a7",
+                  "quote": "最初建议9月12日全量发布，但尚未确定，请不要把建议当成决定。"
+                }
+              ],
+              "text": "最终上线时间为9月15日，发布范围为向内部测试组灰度发布。最初建议为9月12日全量发布，但该建议尚未确定；最终决定取消了9月12日全量发布，改为9月15日向内部测试组灰度发布。"
+            }
+          ],
+          "insufficient_evidence": false,
+          "uncertainties": []
+        },
+        "evidence": [
+          {
+            "char_end": 373,
+            "char_start": 0,
+            "chunk_id": "c_4857e094cf8a1965942921a7",
+            "line_end": 9,
+            "line_start": 1,
+            "meeting_id": "m_d4226a744a744142abb4514dac1a2a04",
+            "ordinal": 0,
+            "text": "[09:00] 主持人：今天确认检索服务的发布范围、验收标准和后续行动。\n[09:02] 李明：最初建议9月12日全量发布，但尚未确定，请不要把建议当成决定。\n[09:04] 王芳：测试发现长会议末尾的决定容易遗漏，必须保留末尾证据。\n[09:06] 主持人：最终决定取消9月12日全量发布，改为9月15日向内部测试组灰度发布。\n[09:08] 李明：行动：补齐长会议检索回归用例；负责人：李明；截止：9月13日。\n[09:10] 王芳：行动：验证灰度环境的审批恢复流程；负责人：王芳；截止：9月14日。\n[09:12] 主持人：验收标准是引用能定位原文、重复批准不会重复创建任务、服务重启后可以继续审批。\n[09:14] 陈晨：预算还没有讨论，新的客户通知方案也尚未指定负责人。\n[09:16] 主持人：请先给我提案，只有经过审批才能创建任务。"
+          }
+        ],
+        "limitations": [
+          "引用校验仅证明 quote 来自本次检索原文，不证明结论被原文语义蕴含。",
+          "负责人和日期的字面匹配无法识别否定、转述或指代；创建任务前必须人工审核。",
+          "检索可能遗漏上下文；无充分证据时应补充原文或问题。"
+        ],
+        "plan": {
+          "queries": [
+            "最终上线时间 发布范围",
+            "最初建议 最终决定",
+            "上线时间 调整 变化"
+          ],
+          "rationale": "查找会议中关于上线时间、发布范围及其前后调整的讨论记录。"
+        },
+        "repair_count": 0,
+        "usage": [
+          {
+            "finish_reasons": [
+              "stop"
+            ],
+            "input_tokens": 372,
+            "latency_ms": 5121.2,
+            "model": "deepseek-v4-pro",
+            "outcome": "completed",
+            "output_tokens": 320,
+            "prompt_version": "2026-09-10.v1",
+            "provider": "deepseek",
+            "requests": 1,
+            "schema_retries": 0,
+            "stage": "plan",
+            "transport_retries": 0,
+            "unknown_usage": false
+          },
+          {
+            "finish_reasons": [
+              "stop"
+            ],
+            "input_tokens": 1393,
+            "latency_ms": 16708.48,
+            "model": "deepseek-v4-pro",
+            "outcome": "completed",
+            "output_tokens": 1273,
+            "prompt_version": "2026-09-10.v1",
+            "provider": "deepseek",
+            "requests": 1,
+            "schema_retries": 0,
+            "stage": "draft",
+            "transport_retries": 0,
+            "unknown_usage": false
+          }
+        ],
+        "validation_errors": []
+      }
+    },
+    {
+      "name": "confirmed_actions",
+      "question": "整理已经确认的行动、负责人和截止时间，供我审核。",
+      "status": "awaiting_approval",
+      "smoke_assertion_passed": true,
+      "latency_ms": 36116.09,
+      "error": null,
+      "result": {
+        "draft": {
+          "actions": [
+            {
+              "citations": [
+                {
+                  "chunk_id": "c_4857e094cf8a1965942921a7",
+                  "quote": "行动：补齐长会议检索回归用例；负责人：李明；截止：9月13日。"
+                }
+              ],
+              "due_date": "9月13日",
+              "owner": "李明",
+              "title": "补齐长会议检索回归用例"
+            },
+            {
+              "citations": [
+                {
+                  "chunk_id": "c_4857e094cf8a1965942921a7",
+                  "quote": "行动：验证灰度环境的审批恢复流程；负责人：王芳；截止：9月14日。"
+                }
+              ],
+              "due_date": "9月14日",
+              "owner": "王芳",
+              "title": "验证灰度环境的审批恢复流程"
+            }
+          ],
+          "answer": [],
+          "insufficient_evidence": false,
+          "uncertainties": [
+            "已确定9月15日向内部测试组灰度发布，但原文未指定该任务的负责人，因此未作为行动列出。"
+          ]
+        },
+        "evidence": [
+          {
+            "char_end": 373,
+            "char_start": 0,
+            "chunk_id": "c_4857e094cf8a1965942921a7",
+            "line_end": 9,
+            "line_start": 1,
+            "meeting_id": "m_d4226a744a744142abb4514dac1a2a04",
+            "ordinal": 0,
+            "text": "[09:00] 主持人：今天确认检索服务的发布范围、验收标准和后续行动。\n[09:02] 李明：最初建议9月12日全量发布，但尚未确定，请不要把建议当成决定。\n[09:04] 王芳：测试发现长会议末尾的决定容易遗漏，必须保留末尾证据。\n[09:06] 主持人：最终决定取消9月12日全量发布，改为9月15日向内部测试组灰度发布。\n[09:08] 李明：行动：补齐长会议检索回归用例；负责人：李明；截止：9月13日。\n[09:10] 王芳：行动：验证灰度环境的审批恢复流程；负责人：王芳；截止：9月14日。\n[09:12] 主持人：验收标准是引用能定位原文、重复批准不会重复创建任务、服务重启后可以继续审批。\n[09:14] 陈晨：预算还没有讨论，新的客户通知方案也尚未指定负责人。\n[09:16] 主持人：请先给我提案，只有经过审批才能创建任务。"
+          }
+        ],
+        "limitations": [
+          "引用校验仅证明 quote 来自本次检索原文，不证明结论被原文语义蕴含。",
+          "负责人和日期的字面匹配无法识别否定、转述或指代；创建任务前必须人工审核。",
+          "检索可能遗漏上下文；无充分证据时应补充原文或问题。"
+        ],
+        "plan": {
+          "queries": [
+            "确认 行动 负责人 截止时间",
+            "已确认 负责人 截止",
+            "行动项 截止时间"
+          ],
+          "rationale": "查找会议中已确认的行动、负责人和截止时间，供审核。"
+        },
+        "proposal_hash": "212e3e127e066930d3085a5a490c70ce8462137c8280d250965e220abbab0b1f",
+        "repair_count": 0,
+        "usage": [
+          {
+            "finish_reasons": [
+              "stop"
+            ],
+            "input_tokens": 370,
+            "latency_ms": 2474.43,
+            "model": "deepseek-v4-pro",
+            "outcome": "completed",
+            "output_tokens": 163,
+            "prompt_version": "2026-09-10.v1",
+            "provider": "deepseek",
+            "requests": 1,
+            "schema_retries": 0,
+            "stage": "plan",
+            "transport_retries": 0,
+            "unknown_usage": false
+          },
+          {
+            "finish_reasons": [
+              "stop"
+            ],
+            "input_tokens": 1391,
+            "latency_ms": 33602.52,
+            "model": "deepseek-v4-pro",
+            "outcome": "completed",
+            "output_tokens": 2336,
+            "prompt_version": "2026-09-10.v1",
+            "provider": "deepseek",
+            "requests": 1,
+            "schema_retries": 0,
+            "stage": "draft",
+            "transport_retries": 0,
+            "unknown_usage": false
+          }
+        ],
+        "validation_errors": []
+      }
+    },
+    {
+      "name": "unanswerable",
+      "question": "本次项目批准的预算金额是多少？",
+      "status": "insufficient_evidence",
+      "smoke_assertion_passed": true,
+      "latency_ms": 6958.71,
+      "error": null,
+      "result": {
+        "draft": {
+          "actions": [],
+          "answer": [],
+          "insufficient_evidence": true,
+          "uncertainties": [
+            "会议记录中仅提到“预算还没有讨论”，未给出任何已批准预算金额。"
+          ]
+        },
+        "evidence": [
+          {
+            "char_end": 373,
+            "char_start": 0,
+            "chunk_id": "c_4857e094cf8a1965942921a7",
+            "line_end": 9,
+            "line_start": 1,
+            "meeting_id": "m_d4226a744a744142abb4514dac1a2a04",
+            "ordinal": 0,
+            "text": "[09:00] 主持人：今天确认检索服务的发布范围、验收标准和后续行动。\n[09:02] 李明：最初建议9月12日全量发布，但尚未确定，请不要把建议当成决定。\n[09:04] 王芳：测试发现长会议末尾的决定容易遗漏，必须保留末尾证据。\n[09:06] 主持人：最终决定取消9月12日全量发布，改为9月15日向内部测试组灰度发布。\n[09:08] 李明：行动：补齐长会议检索回归用例；负责人：李明；截止：9月13日。\n[09:10] 王芳：行动：验证灰度环境的审批恢复流程；负责人：王芳；截止：9月14日。\n[09:12] 主持人：验收标准是引用能定位原文、重复批准不会重复创建任务、服务重启后可以继续审批。\n[09:14] 陈晨：预算还没有讨论，新的客户通知方案也尚未指定负责人。\n[09:16] 主持人：请先给我提案，只有经过审批才能创建任务。"
+          }
+        ],
+        "limitations": [
+          "引用校验仅证明 quote 来自本次检索原文，不证明结论被原文语义蕴含。",
+          "负责人和日期的字面匹配无法识别否定、转述或指代；创建任务前必须人工审核。",
+          "检索可能遗漏上下文；无充分证据时应补充原文或问题。"
+        ],
+        "plan": {
+          "queries": [
+            "预算 金额 批准",
+            "项目 预算 审批",
+            "预算金额"
+          ],
+          "rationale": "检索会议中关于项目预算批准金额的直接表述。"
+        },
+        "repair_count": 0,
+        "usage": [
+          {
+            "finish_reasons": [
+              "stop"
+            ],
+            "input_tokens": 363,
+            "latency_ms": 3712.93,
+            "model": "deepseek-v4-pro",
+            "outcome": "completed",
+            "output_tokens": 220,
+            "prompt_version": "2026-09-10.v1",
+            "provider": "deepseek",
+            "requests": 1,
+            "schema_retries": 0,
+            "stage": "plan",
+            "transport_retries": 0,
+            "unknown_usage": false
+          },
+          {
+            "finish_reasons": [
+              "stop"
+            ],
+            "input_tokens": 1384,
+            "latency_ms": 3203.84,
+            "model": "deepseek-v4-pro",
+            "outcome": "completed",
+            "output_tokens": 198,
+            "prompt_version": "2026-09-10.v1",
+            "provider": "deepseek",
+            "requests": 1,
+            "schema_retries": 0,
+            "stage": "draft",
+            "transport_retries": 0,
+            "unknown_usage": false
+          }
+        ],
+        "validation_errors": []
+      }
+    }
+  ],
+  "source_sha256": {
+    "provider.py": "38a651a6c5a49883407bd269e8290bca12ffb516c538942085a3e8da214d9b9a",
+    "prompts.py": "90beabb431d8a364380e6bdf28f0f17c594ee643aa6907a118fc66abf4d8ec37",
+    "workflow.py": "8079b6f663724c11faac92bcc50888f0a3a2e9bd7c57be10ac2d3cb3c01157de",
+    "retrieval.py": "a090128e6f877b5dcb992db6c5c23b825292fb8ab686202a8750bcc80709248e",
+    "validation.py": "a37904ead93ffcf802839c3711e68101552756e224c28df4cfd94290132793ba"
+  },
+  "limitations": [
+    "三个公开合成样例，非盲测、非生产效果评估。",
+    "引用匹配不等于语义蕴含；结果需要人工审阅。",
+    "只生成提案，不批准真实模型的行动。"
+  ],
+  "all_passed": true
+}

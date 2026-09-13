@@ -1,0 +1,14 @@
+{
+  "real_embedding_and_qdrant": true,
+  "generation_model": "fake",
+  "not_a_generation_quality_test": true,
+  "index_status": "ready",
+  "force_status": "ready",
+  "forced": true,
+  "repeat_reused": true,
+  "foreign_index_http": 404,
+  "run_status": "completed",
+  "actual_retrieval_mode": "hybrid",
+  "fallback": false,
+  "task_count": 0
+}

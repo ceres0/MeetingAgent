@@ -1,0 +1,65 @@
+{
+  "verified_at_utc": "2026-09-09T17:44:26.520964+00:00",
+  "python": "3.13.3",
+  "platform": "Darwin arm64",
+  "dependencies": {
+    "langgraph": "1.2.11",
+    "langgraph-checkpoint-sqlite": "3.1.1",
+    "langchain-openai": "1.6.1",
+    "langchain-core": "1.6.2",
+    "fastapi": "0.141.1",
+    "pydantic": "2.13.5",
+    "pytest": "9.1.1",
+    "ruff": "0.16.6"
+  },
+  "pytest_output": "........................................................................ [ 96%]\n...                                                                      [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.13/site-packages/starlette/testclient.py:53\n  /Users/ceres/CodingRepository/MeetingAgent/.venv/lib/python3.13/site-packages/starlette/testclient.py:53: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.\n    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n75 passed, 1 warning in 3.41s\n",
+  "ruff": "All checks passed!",
+  "offline_demo": {
+    "success": true,
+    "restart_recovery": true,
+    "tasks_after_repeat_approval": 2
+  },
+  "live_smoke": {
+    "all_passed": true,
+    "cases": 3,
+    "synthetic_only": true
+  },
+  "source_sha256": {
+    "src/meeting_agent/__init__.py": "4c33ac85cc1915a2acc25967033572e1597238db0b89c811aa65b5810e538611",
+    "src/meeting_agent/api.py": "9a4873904e1467027ee36136ef995091dfedf3c1d075ff8bb84fca8ed0422d36",
+    "src/meeting_agent/cli.py": "0fac4cc65a037eff2ec81e5a8ff9cabb93ff688e650ed440a4ef192a401e63aa",
+    "src/meeting_agent/config.py": "25b0aed75b58512df796c54a952e9b3e52bf77d3c9e3d8f952911d81d94bef76",
+    "src/meeting_agent/evaluation.py": "650b77306499a0a3d080861e1c30722c5177331f77a5a69411be90037de092be",
+    "src/meeting_agent/prompts.py": "90beabb431d8a364380e6bdf28f0f17c594ee643aa6907a118fc66abf4d8ec37",
+    "src/meeting_agent/provider.py": "38a651a6c5a49883407bd269e8290bca12ffb516c538942085a3e8da214d9b9a",
+    "src/meeting_agent/retrieval.py": "a090128e6f877b5dcb992db6c5c23b825292fb8ab686202a8750bcc80709248e",
+    "src/meeting_agent/schemas.py": "6bc345a145d6ac264b74c99b6889259bfe49b57ad3c18d0d1b12e324e08778ce",
+    "src/meeting_agent/storage.py": "0856b338451bcda2e98c2212509e74fbfe005ccdb58b8632e9910a06521784f5",
+    "src/meeting_agent/validation.py": "a37904ead93ffcf802839c3711e68101552756e224c28df4cfd94290132793ba",
+    "src/meeting_agent/workflow.py": "8079b6f663724c11faac92bcc50888f0a3a2e9bd7c57be10ac2d3cb3c01157de",
+    "tests/test_api.py": "0060eb2b9a607341df4d109f6db355aa34a96ef0ff5fd181531019d04797e657",
+    "tests/test_evaluation.py": "1b2ee0feeab4543aa19b6d2a2b959192c4c3af44133809d2bade68229e387bea",
+    "tests/test_provider.py": "547baddfa43b9eb6f7bb4ca259612aa682195d0a4e92438a9f67d36ea5fd7654",
+    "tests/test_retrieval.py": "66d92b7e8ca30fa0185f961ce3f2e92451db00bcfe17a6655fe00a62a56d1cac",
+    "tests/test_storage.py": "49c99b0532fa77f1ea3ee28c361a7de70b454d8a6eb44676e2cab993b3bd8dad",
+    "tests/test_validation.py": "f337bd9ca6d020d776d7cc25191ede460447cdf71b0a53d9acb65d4066f5c729",
+    "tests/test_workflow.py": "77e3d35e66bc54e227a0fb20970b44af6660a90450e1012d3890cb545ed66d3e",
+    "scripts/live_smoke.py": "874e2cc41e75f445418af023cb12b49c3325419fff21b4948ffe7d1b0158c72e"
+  },
+  "not_verified": [
+    "Public deployment or production throughput",
+    "GitHub Actions execution on a remote repository",
+    "Unannounced SIGKILL in all crash windows or filesystem corruption",
+    "Real-world blind LLM quality benchmark",
+    "External task/notification delivery"
+  ],
+  "http_smoke": {
+    "bind": "127.0.0.1:8765",
+    "provider": "fake",
+    "health": {
+      "status": "ok",
+      "version": "0.1.0"
+    },
+    "swagger_http_status": 200
+  }
+}
