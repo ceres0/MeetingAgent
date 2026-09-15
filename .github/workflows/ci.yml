@@ -11,7 +11,22 @@ jobs:
         with:
           python-version: "3.13"
       - run: uv sync --frozen
+      - run: mkdir -p reports/ci
       - run: uv run ruff check .
-      - run: uv run pytest -q
-      - run: uv run meeting-agent demo
-      - run: uv run meeting-agent eval
+      - run: uv run pytest -q --junitxml=reports/ci/pytest.xml
+      - run: uv run meeting-agent demo > reports/ci/offline-demo.json
+      - run: uv run meeting-agent eval --output reports/ci/retrieval-eval.json > /dev/null
+      - name: Enforce frozen retrieval quality baseline
+        run: >-
+          uv run python scripts/check_eval_gate.py
+          --report reports/ci/retrieval-eval.json
+          --baseline data/eval/retrieval-baseline-v1.json
+          --output reports/ci/retrieval-gate.json
+      - name: Preserve reports even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: offline-evaluation-${{ github.run_id }}-${{ github.run_attempt }}
+          path: reports/ci/
+          if-no-files-found: warn
+          retention-days: 30
