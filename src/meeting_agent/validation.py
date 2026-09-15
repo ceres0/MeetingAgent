@@ -23,6 +23,7 @@ def validate_draft(
     evidence: Sequence[Chunk | dict],
     *,
     mode: Literal["qa", "actions"] = "qa",
+    response_kind: Literal["answer", "actions", "abstain", "clarify"] | None = None,
 ) -> list[str]:
     """Return bounded, stable error codes without echoing untrusted model content.
 
@@ -39,12 +40,20 @@ def validate_draft(
         for item in [raw if isinstance(raw, Chunk) else Chunk.model_validate(raw)]
     }
     errors: list[str] = []
-    if not chunks and not parsed.insufficient_evidence:
+    if not chunks and not parsed.insufficient_evidence and response_kind != "clarify":
         errors.append("draft.no_evidence_requires_abstention")
     if parsed.insufficient_evidence and (parsed.answer or parsed.actions):
         errors.append("draft.abstention_must_not_assert_content")
-    if not parsed.insufficient_evidence and not parsed.answer and not parsed.actions:
+    if not parsed.insufficient_evidence and not parsed.answer and not parsed.actions and response_kind != "clarify":
         errors.append("draft.empty_without_abstention")
+    if response_kind == "clarify" and (parsed.answer or parsed.actions or parsed.insufficient_evidence):
+        errors.append("draft.clarification_must_not_assert_content")
+    if response_kind is not None and parsed.insufficient_evidence != (response_kind == "abstain"):
+        errors.append("draft.response_kind_mismatch")
+    if response_kind == "answer" and (not parsed.answer or parsed.actions):
+        errors.append("draft.answer_kind_requires_answer_only")
+    if response_kind == "actions" and not parsed.actions:
+        errors.append("draft.actions_kind_requires_actions")
     if mode == "qa" and parsed.actions:
         errors.append("qa.actions_forbidden")
 

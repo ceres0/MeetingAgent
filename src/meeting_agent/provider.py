@@ -17,14 +17,27 @@ from openai import (
 from pydantic import ValidationError
 
 from meeting_agent.config import Settings
+from meeting_agent.evidence_units import resolve_model_draft
 from meeting_agent.prompts import (
+    ANCHORED_REVIEW_PROMPT,
     DRAFT_PROMPT,
+    EVIDENCE_DRAFT_PROMPT,
+    ISSUE_REVIEW_PROMPT,
     PLAN_PROMPT,
     PROMPT_VERSION,
+    RESPONSE_REVIEW_PROMPT,
     REVIEW_PROMPT,
     TRUNCATION_RECOVERY_PROMPT,
 )
-from meeting_agent.schemas import CoverageReview, Draft, Plan
+from meeting_agent.review_anchors import validate_review_anchors
+from meeting_agent.schemas import (
+    AnchoredCoverageReview,
+    CoverageReview,
+    Draft,
+    ModelCoverageReview,
+    ModelDraft,
+    Plan,
+)
 
 
 class ModelPort(Protocol):
@@ -40,6 +53,10 @@ class ModelError(RuntimeError):
 
 
 class DeepSeekModel:
+    uses_evidence_units = True
+    review_contract = "anchored-issues-v2"
+    review_all_replies = True
+
     def __init__(self, settings: Settings, *, client=None):
         if client is None and not settings.api_key.get_secret_value():
             raise ValueError("DEEPSEEK_API_KEY is required for the deepseek provider")
@@ -62,11 +79,29 @@ class DeepSeekModel:
     def complete(self, stage: str, payload: dict) -> tuple[dict, dict]:
         if stage not in {"plan", "draft", "review"}:
             raise ValueError("unknown model stage")
-        schema = {"plan": Plan, "draft": Draft, "review": CoverageReview}[stage]
-        prompt = {"plan": PLAN_PROMPT, "draft": DRAFT_PROMPT, "review": REVIEW_PROMPT}[stage]
+        unit_contract = stage == "draft" and "evidence_units" in payload
+        anchor_contract = stage == "review" and payload.get("review_contract") == "anchored-issues-v2"
+        issue_contract = stage == "review" and payload.get("review_contract") in {"issues-v1", "anchored-issues-v2"}
+        schema = {"plan": Plan, "draft": ModelDraft if unit_contract else Draft,
+                  "review": AnchoredCoverageReview if anchor_contract else ModelCoverageReview if issue_contract else CoverageReview}[stage]
+        prompt = {"plan": PLAN_PROMPT, "draft": EVIDENCE_DRAFT_PROMPT if unit_contract else DRAFT_PROMPT,
+                  "review": REVIEW_PROMPT}[stage]
+        if stage == "review" and payload.get("response") is not None:
+            prompt += "\n" + RESPONSE_REVIEW_PROMPT
+        if issue_contract:
+            prompt += "\n" + ISSUE_REVIEW_PROMPT
+        if anchor_contract:
+            prompt += "\n" + ANCHORED_REVIEW_PROMPT
+        model_payload = dict(payload)
+        if unit_contract:
+            model_payload.pop("evidence", None)
+            model_payload["evidence_units"] = [{"unit_id": unit["unit_id"], "quote": unit["quote"],
+                                                "source_start": unit["char_start"]}
+                                               for unit in payload["evidence_units"]]
+        kind_lock = payload.get("required_response_kind") if unit_contract else None
         messages = [
             SystemMessage(content=prompt + "\nJSON schema:\n" + json.dumps(schema.model_json_schema(), ensure_ascii=False)),
-            HumanMessage(content=json.dumps(payload, ensure_ascii=False)),
+            HumanMessage(content=json.dumps(model_payload, ensure_ascii=False)),
         ]
         started = time.monotonic()
         usage = {
@@ -76,6 +111,7 @@ class DeepSeekModel:
             "finish_reasons": [], "truncation_retries": 0,
             "configured_thinking": self.settings.thinking,
             "effective_thinking": self.settings.thinking, "recovery_mode": "none",
+            "schema_diagnostics": [],
         }
         client = self.client
 
@@ -150,12 +186,62 @@ class DeepSeekModel:
                 continue
             try:
                 # Do not retain reasoning_content, raw prompts or raw malformed responses in telemetry.
+                observed_kind = None
+                raw = None
+                if unit_contract:
+                    raw = json.loads(response.content)
+                    response_info = raw.get("response") if isinstance(raw, dict) else None
+                    observed_kind = response_info.get("kind") if isinstance(response_info, dict) else None
+                    if kind_lock is None and isinstance(observed_kind, str) and observed_kind in {"answer", "actions", "abstain", "clarify"}:
+                        kind_lock = observed_kind
+                    if kind_lock is not None and observed_kind != kind_lock:
+                        raise ValueError("format repair cannot change the response kind")
+                    parsed = ModelDraft.model_validate(raw).model_dump(mode="json")
+                    selection = {group: [item["evidence_ids"] for item in parsed[group]]
+                                 for group in ("answer", "actions")}
+                    resolved = resolve_model_draft(parsed, payload["evidence_units"])
+                    reply = resolved.pop("response")
+                    resolved["insufficient_evidence"] = reply["kind"] == "abstain"
+                    draft = Draft.model_validate(resolved).model_dump(mode="json")
+                    return {**draft, "response": reply, "citation_selection": selection}, finish()
                 data = schema.model_validate_json(response.content)
+                if issue_contract:
+                    for issue in data.issues:
+                        for index, group in [(issue.claim_index, "answer"), (issue.action_index, "actions")]:
+                            if index is not None and index >= len(payload.get("draft", {}).get(group, [])):
+                                raise ValueError("review issue index is outside the reviewed draft")
+                if anchor_contract:
+                    validate_review_anchors(data.model_dump(mode="json"), payload)
                 return data.model_dump(mode="json"), finish()
-            except (ValidationError, TypeError, ValueError):
+            except (ValidationError, TypeError, ValueError) as invalid:
+                code = "schema_validation"
+                if isinstance(invalid, json.JSONDecodeError):
+                    code = "json_syntax"
+                elif str(invalid) == "format repair cannot change the response kind":
+                    code = "response_kind_changed"
+                elif str(invalid).startswith("REVIEW_"):
+                    code = "review_anchor_invalid"
+                error_types = ([error["type"] for error in invalid.errors(include_input=False)]
+                               if isinstance(invalid, ValidationError) else [])
+                usage["schema_diagnostics"].append({
+                    "error": code, "observed_kind": observed_kind if isinstance(observed_kind, str) and observed_kind in {"answer", "actions", "clarify", "abstain"} else None,
+                    "locked_kind": kind_lock if isinstance(kind_lock, str) and kind_lock in {"answer", "actions", "clarify", "abstain"} else None,
+                    "answer_items": len(raw["answer"]) if isinstance(raw, dict) and isinstance(raw.get("answer"), list) else None,
+                    "action_items": len(raw["actions"]) if isinstance(raw, dict) and isinstance(raw.get("actions"), list) else None,
+                    "error_types": [kind for kind in error_types if kind in {
+                        "missing", "value_error", "literal_error", "extra_forbidden", "string_type", "list_type",
+                        "dict_type", "too_short", "too_long", "model_type", "string_too_short", "string_too_long"}][:8],
+                })
                 if usage["schema_retries"] == 0:
                     usage["schema_retries"] += 1
-                    messages.append(HumanMessage(content="上一次响应未通过 JSON/schema 校验。请重新生成完整 JSON，严格遵循字段类型、必填项、长度和示例；不要输出 Markdown。"))
+                    instruction = "上一次响应未通过 JSON/schema 或证据选择校验。请重新生成完整 JSON，严格遵循字段类型、必填项、长度和示例；不要输出 Markdown。"
+                    if unit_contract:
+                        instruction += " 只选择本轮提供的unit_id，不要生成quote/citations。"
+                        if kind_lock is not None:
+                            instruction += f" 本次是格式修复，response.kind必须保持为{kind_lock}；修正与该类型不兼容的字段，不得翻转类型规避校验。"
+                    if anchor_contract:
+                        instruction += " 审核问题必须引用实际答复短句作为assertion_quote，需求锚点来自用户问题；证据里出现但答复没说的内容不能作为答复错误。"
+                    messages.append(HumanMessage(content=instruction))
                     continue
                 raise ModelError("MODEL_SCHEMA_INVALID", finish()) from None
 

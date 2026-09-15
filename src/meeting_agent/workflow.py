@@ -20,10 +20,21 @@ from langgraph.errors import GraphInterrupt
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Command, interrupt
 
+from meeting_agent.evidence_units import build_evidence_units
 from meeting_agent.hybrid_retrieval import RetrieverPort
 from meeting_agent.provider import ModelPort
 from meeting_agent.retrieval import retrieve_for_question
-from meeting_agent.schemas import ApprovalRequest, CoverageReview, Draft, Plan, RunRequest
+from meeting_agent.review_anchors import validate_review_anchors
+from meeting_agent.schemas import (
+    AnchoredReviewIssue,
+    ApprovalRequest,
+    CoverageReview,
+    Draft,
+    Plan,
+    ResponseInfo,
+    ReviewIssue,
+    RunRequest,
+)
 from meeting_agent.storage import Conflict, Store
 from meeting_agent.validation import GROUNDING_LIMITATIONS, validate_draft
 
@@ -50,6 +61,9 @@ class AgentState(TypedDict, total=False):
     reviewed_attempt: int
     coverage_review: dict
     draft_history: list[dict]
+    response: dict
+    citation_selection: dict
+    evidence_units: list[dict]
 
 
 class NodeExecutionError(RuntimeError):
@@ -160,6 +174,22 @@ class Workflow:
             "PROVIDER_TRANSIENT_ERROR", "PROVIDER_REQUEST_REJECTED", "PROVIDER_CLIENT_ERROR",
         }:
             safe["error_code"] = raw["error_code"]
+        if isinstance(raw.get("schema_diagnostics"), list):
+            safe["schema_diagnostics"] = []
+            for item in raw["schema_diagnostics"][:3]:
+                if not isinstance(item, dict):
+                    continue
+                record = {"error": item.get("error") if isinstance(item.get("error"), str) and item["error"] in {
+                    "schema_validation", "json_syntax", "response_kind_changed", "review_anchor_invalid"} else "schema_validation"}
+                for key in ["observed_kind", "locked_kind"]:
+                    record[key] = item.get(key) if isinstance(item.get(key), str) and item[key] in {"answer", "actions", "abstain", "clarify"} else None
+                for key in ["answer_items", "action_items"]:
+                    record[key] = item.get(key) if type(item.get(key)) is int and 0 <= item[key] <= 100 else None
+                types = item.get("error_types") if isinstance(item.get("error_types"), list) else []
+                record["error_types"] = [kind for kind in types if isinstance(kind, str) and kind in {
+                    "missing", "value_error", "literal_error", "extra_forbidden", "string_type", "list_type",
+                    "dict_type", "too_short", "too_long", "model_type", "string_too_short", "string_too_long"}][:8]
+                safe["schema_diagnostics"].append(record)
         return safe
 
     def _guard(self, name: str, node: Callable) -> Callable:
@@ -215,27 +245,56 @@ class Workflow:
                           state["question"], flags=re.IGNORECASE) is not None)
         return {"evidence": [chunk.model_dump() for chunk in evidence],
                 "retrieval_diagnostics": diagnostics,
-                "review_required": (sum(len(chunk.text) for chunk in chunks) > self.max_context_chars
+                "review_required": (getattr(self.model, "review_all_replies", False)
+                                    or sum(len(chunk.text) for chunk in chunks) > self.max_context_chars
                                     or multi_part_explanation)}
 
     def _draft(self, state: AgentState) -> dict:
         if not state.get("evidence"):
-            return {"draft": Draft(
+            update = {"draft": Draft(
                 insufficient_evidence=True,
                 uncertainties=["未检索到足够证据，请补充原文或更具体的问题。"],
             ).model_dump()}
-        output, usage = self._complete(state, "draft", {
+            if getattr(self.model, "uses_evidence_units", False):
+                update["response"] = ResponseInfo(kind="abstain", missing_information=["缺少问题所需的原文证据"]).model_dump()
+            return update
+        payload = {
             "question": state["question"], "mode": state["mode"],
             "evidence": state["evidence"], "errors": state.get("validation_errors", []),
             "aspects": state["plan"].get("aspects", []),
             "previous_draft": state.get("draft"),
-        })
+        }
+        units = None
+        if getattr(self.model, "uses_evidence_units", False):
+            payload["request_context"] = {"conversation_history_available": False}
+            units = build_evidence_units(state["evidence"], max_unit_chars=400)
+            payload["evidence_units"] = units
+            payload["previous_response"] = state.get("response")
+            previous_kind = (state.get("response") or {}).get("kind")
+            if previous_kind in {"abstain", "clarify"}:
+                payload["required_response_kind"] = previous_kind
+        output, usage = self._complete(state, "draft", payload)
+        output = dict(output)
+        reply = output.pop("response", None)
+        selection = output.pop("citation_selection", None)
+        if units is not None and reply is None:
+            raise ValueError("evidence-unit generation requires an explicit response contract")
+        if reply is not None:
+            reply = ResponseInfo.model_validate(reply).model_dump()
         draft = Draft.model_validate(output).model_dump()
-        history = [*state.get("draft_history", []), {
+        record = {
             "attempt": state.get("repair_count", 0) + 1, "draft": draft,
             "validation_errors": [], "coverage_review": None,
-        }][-2:]
-        return {"draft": draft, "usage": usage, "draft_history": history, "coverage_review": {}}
+        }
+        extra = {}
+        if reply is not None:
+            record["response"] = reply
+            record["citation_selection"] = selection
+            extra.update(response=reply, citation_selection=selection)
+        if units is not None:
+            extra["evidence_units"] = units
+        history = [*state.get("draft_history", []), record][-2:]
+        return {"draft": draft, "usage": usage, "draft_history": history, "coverage_review": {}, **extra}
 
     @staticmethod
     def _audit_history(state: AgentState, **fields) -> list[dict]:
@@ -245,7 +304,9 @@ class Workflow:
         return history
 
     def _validate(self, state: AgentState) -> dict:
-        errors = validate_draft(state["draft"], state.get("evidence", []), mode=state["mode"])
+        response_kind = (state.get("response") or {}).get("kind")
+        errors = validate_draft(state["draft"], state.get("evidence", []), mode=state["mode"],
+                                response_kind=response_kind)
         history = self._audit_history(state, validation_errors=errors)
         self._event(state, "validation.checked", {
             "attempt": state.get("repair_count", 0) + 1, "errors": errors,
@@ -269,22 +330,43 @@ class Workflow:
                 "draft_history": history}
 
     def _review(self, state: AgentState) -> dict:
-        output, usage = self._complete(state, "review", {
+        contract = getattr(self.model, "review_contract", "issues-v1")
+        payload = {
             "question": state["question"], "mode": state["mode"],
             "aspects": state["plan"].get("aspects", []),
             "evidence": state["evidence"], "draft": state["draft"],
-        })
+            **({"response": state["response"]} if state.get("response") is not None else {}),
+            **({"review_contract": contract} if getattr(self.model, "uses_evidence_units", False) else {}),
+            **({"request_context": {"conversation_history_available": False}}
+               if getattr(self.model, "uses_evidence_units", False) else {}),
+        }
+        output, usage = self._complete(state, "review", payload)
+        output = dict(output)
+        raw_issues = output.pop("issues", None)
         review = CoverageReview.model_validate(output).model_dump()
+        issue_type = AnchoredReviewIssue if contract == "anchored-issues-v2" else ReviewIssue
+        issues = [issue_type.model_validate(item).model_dump() for item in (raw_issues or [])]
+        if contract == "anchored-issues-v2":
+            validate_review_anchors({**review, "issues": issues}, payload)
+        for issue in issues:
+            for key, group in [("claim_index", "answer"), ("action_index", "actions")]:
+                if issue[key] is not None and issue[key] >= len(state["draft"].get(group, [])):
+                    raise ValueError("review issue points outside the reviewed draft")
+        if raw_issues is not None:
+            review["issues"] = issues
+        if issues and review["assessment"] == "complete":
+            review["assessment"] = "incomplete"
         self._event(state, "coverage.checked", {
             "attempt": state.get("repair_count", 0) + 1, **review,
         })
         update = {"usage": usage, "coverage_review": review,
                   "reviewed_attempt": state.get("repair_count", 0),
                   "draft_history": self._audit_history(state, coverage_review=review)}
-        if ((review["assessment"] == "complete" and not review["missing_aspects"])
-                or (review["assessment"] == "insufficient" and state["draft"]["insufficient_evidence"])):
+        if not issues and ((review["assessment"] == "complete" and not review["missing_aspects"])
+                           or (review["assessment"] == "insufficient" and state["draft"]["insufficient_evidence"])):
             return update | {"next_step": "validated"}
-        errors = [f"coverage.{review['assessment']}", *review["missing_aspects"]]
+        errors = [f"coverage.{review['assessment']}", *review["missing_aspects"],
+                  *(f"review.{issue['code']}: {issue['detail']}" for issue in issues)]
         # The model reviewer is a fallible quality check, not an authorization source.
         # Missing source evidence cannot be repaired by inventing another answer.
         if review["assessment"] == "insufficient" or state.get("repair_count", 0) >= 1:
@@ -325,6 +407,7 @@ class Workflow:
             "plan", "evidence", "draft", "validation_errors", "repair_count",
             "proposal_hash", "decision", "tasks",
             "retrieval_diagnostics", "coverage_review", "draft_history", "review_required",
+            "response", "citation_selection", "evidence_units",
         ]
         result = {key: state[key] for key in keys if key in state}
         # Events survive a crash between model completion and graph checkpointing.
