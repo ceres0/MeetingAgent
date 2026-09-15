@@ -1,0 +1,150 @@
+{
+  "created_at": "2026-09-14T02:39:46.911152+00:00",
+  "kind": "five_step_evaluation_implementation_status",
+  "implementation_complete": true,
+  "real_model_quality_validation_complete": true,
+  "human_gold_complete": false,
+  "steps": {
+    "1_dataset": {
+      "tooling": "implemented",
+      "cases": 24,
+      "meetings": 8,
+      "groups": 8,
+      "gold_source_spans": 66,
+      "split_counts": {
+        "dev": 12,
+        "test": 12
+      },
+      "human_verified": false,
+      "independent_test": false,
+      "annotation_provenance": "agent-authored/source-checked",
+      "status": "agent_source_audited_awaiting_human_review",
+      "source_audit_cases": 24,
+      "question_wording_issues": 1,
+      "gold_evidence_sets_to_complete": 6
+    },
+    "2_metrics": {
+      "tooling": "implemented",
+      "automatic_human_agent_separate": true,
+      "one_to_one_actions": true,
+      "planned_denominators": true,
+      "blind_export_and_bound_import": true,
+      "status": "72_outputs_agent_reviewed_human_review_pending",
+      "agent_full": 41,
+      "agent_partial": 29,
+      "agent_fail": 2,
+      "human_reviewed": 0
+    },
+    "3_end_to_end": {
+      "tooling": "implemented",
+      "planned_runs": 72,
+      "real_generation_runs_executed": 75,
+      "modes": [
+        "bm25",
+        "dense",
+        "hybrid"
+      ],
+      "local_service_integration_runs": 3,
+      "local_service_integration_completed": 3,
+      "local_service_integration_fallbacks": 0,
+      "generation_provider_for_local_integration": "fake",
+      "fake_is_quality_measurement": false,
+      "status": "completed",
+      "synthetic_pilot_automatic_passed": 3,
+      "public_matrix_recorded_runs": 72,
+      "automatic_passed": 68,
+      "runtime_failed": 0,
+      "fallbacks": 0
+    },
+    "4_diagnostics": {
+      "tooling": "implemented",
+      "historical_arms_replayed": 108,
+      "hybrid_candidate_all_evidence": {
+        "numerator": 20,
+        "denominator": 24
+      },
+      "hybrid_context_all_evidence": {
+        "numerator": 14,
+        "denominator": 24
+      },
+      "hybrid_candidate_to_context_loss_cases": 6,
+      "lost_gold_spans": 16,
+      "dev_experiments": {
+        "disable_neighbor_priority": "no hybrid all-evidence improvement",
+        "context_6000_to_9000": {
+          "before": "5/12",
+          "after": "7/12",
+          "is_answer_quality_result": false
+        }
+      },
+      "production_retrieval_changed": false,
+      "new_public_diagnosis_complete": true,
+      "failure_queue_runs": 31,
+      "failure_queue_distinct_cases": 15
+    },
+    "5_quality_gates": {
+      "tooling": "implemented",
+      "ci_updated": true,
+      "offline_gate": "passed",
+      "semantic_gate": "blocked_pending_human_review_and_hard_contract_fixes",
+      "baseline_auto_update": false
+    }
+  },
+  "verification": {
+    "pytest_passed": 566,
+    "pytest_warnings": 1,
+    "pytest_duration_seconds": 7.91,
+    "ruff": "passed",
+    "git_diff_check": "passed",
+    "offline_demo": "passed",
+    "retrieval_gate": "passed",
+    "live_data_and_source_hashes_unchanged": true,
+    "live_model_runs_complete": 75,
+    "live_proposal_tasks_created": 0,
+    "agent_annotations_imported": 72,
+    "formal_semantic_gate": "blocked as expected without human review and with four contract failures"
+  },
+  "external_approval": {
+    "status": "authorized_and_executed",
+    "destination": "https://api.deepseek.com",
+    "model": "deepseek-flash",
+    "requested_scope": "3 synthetic pilot runs plus 24 public cases x 3 retrieval modes; no internal meetings",
+    "automatic_review_rejection": "The earlier attempt was blocked; the user explicitly authorized the destination and public/synthetic scope, after which the permitted campaign completed.",
+    "authorization_note": "User answered 允许 and subsequently asked to continue the previous work."
+  },
+  "artifacts": {
+    "runbook": "docs/agent-evaluation-runbook.md",
+    "dataset_manifest": "data/eval/agent-quality-v1.manifest.json",
+    "local_dataset": "data/local/meeting-corpus/evaluation/agent-quality-v1.json",
+    "source_review_packet": "data/local/meeting-corpus/evaluation/agent-quality-v1-review.md",
+    "packing_diagnosis": "reports/evaluation-improvement/packing-diagnosis-v2.json",
+    "local_services": "reports/evaluation-improvement/local-services-fake-three-modes-20260914.json",
+    "semantic_readiness": "reports/evaluation-improvement/semantic-readiness-after-live.json",
+    "offline_gate": "reports/ci/retrieval-gate.json",
+    "campaign_results": "reports/evaluation-improvement/campaign-results-20260914.json",
+    "results_document": "docs/agent-evaluation-results-20260914.md",
+    "agent_reviews": "data/local/meeting-corpus/evaluation/public-review-20260914/all-agent-reviews.json",
+    "failure_queue": "data/local/meeting-corpus/evaluation/agent-quality-failure-queue-20260914.json",
+    "public_evaluation_report": "data/local/meeting-corpus/evaluation/agent-quality-v1-e2e-20260914.json",
+    "frozen_plan_summary": "reports/evaluation-improvement/planned-evaluation-summary.json"
+  },
+  "sha256": {
+    "dataset": "58004a24d95c168698ff14a351860fc4487815d7a6984a9e2196c26b3213cec2",
+    "public_report": "6467a530524ca1fd992a9227731f57ebd0a06fb5b2d8a047c79f2ed70852891e",
+    "frozen_plan_before_execution": "ae3255af08f3730080d42adc9efadb3fa374b92a3fa4989c4ad9fb9b00bb27f3"
+  },
+  "limitations": [
+    "Single generation per case/condition; no human judge calibration or repeated-run stability estimate.",
+    "Full is a strict all-required-facts/citations/actions/status contract, not a production factual-accuracy estimate.",
+    "Some required facts may be additional context beyond the narrow user question; human review must calibrate necessity.",
+    "One question has fewer/smaller-button wording ambiguity; six VCSum gold span sets do not cover all required-fact support. Original frozen labels are preserved.",
+    "Claim metrics use answer-array items; a single false subclaim marks the whole item incorrect.",
+    "Strong full-task abstention metric also requires every rubric fact; inspect actual abstention expression and state separately.",
+    "Small-group bootstrap intervals are diagnostic and cannot establish population gains.",
+    "No output proposal was approved or executed.",
+    "Only public/synthetic data were sent to the explicitly authorized DeepSeek endpoint; no internal meetings were used.",
+    "API monetary cost is unknown without a verified applicable pricing/cache schedule."
+  ],
+  "updated_at": "2026-09-14T03:57:12.392301+00:00",
+  "quality_evidence_level": "agent-reviewed diagnostic, not human blind benchmark"
+}

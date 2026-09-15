@@ -1,0 +1,543 @@
+{
+  "archived_at": "2026-09-14T06:09:07.828787+00:00",
+  "artifacts": {
+    "attachments/environment.json": {
+      "bytes": 224,
+      "sha256": "796289043b9410c406c9ea90718ffad2721be3d587c6ca4592361b9426108d53"
+    },
+    "configuration.json": {
+      "bytes": 911,
+      "sha256": "0d8f2a501c103a1b3529872f860371b2da737fcdc6ebe2254b2f2d4ae73254ec"
+    },
+    "dataset.json": {
+      "bytes": 328547,
+      "sha256": "9a4bb79bde9b482ea885c4064b9737d76c03fdaa4e297f96cd42e6c0f6ec6de9"
+    },
+    "failure-cases.json": {
+      "bytes": 17900,
+      "sha256": "796f01c99514a4edcbc7d626e01481a2b0af5132108b39a3a511209c702e8046"
+    },
+    "report.json": {
+      "bytes": 810359,
+      "sha256": "c3c039d9dea7536b178a971fd65f3fa50f99edb9a4586a94475c0609d8ff1b0f"
+    },
+    "scoring-source/evaluation_archive.py": {
+      "bytes": 21938,
+      "sha256": "c2e4d058f4c48fb8347cd4bf310c1579bd2446175a41cb3a804cde5a0557b3fa"
+    },
+    "scoring-source/evaluation_review.py": {
+      "bytes": 36055,
+      "sha256": "ae42182eb0b8205004ad75291e4fb89fc6e1daa3ad5da677b1f41ab1d1016394"
+    },
+    "scoring-source/model_evaluation.py": {
+      "bytes": 7463,
+      "sha256": "d3817d60fd82ddb44ea0fa51d611bf2cce7d97f9e345a1ae91c291f74144ebbb"
+    },
+    "scoring-source/schemas.py": {
+      "bytes": 7972,
+      "sha256": "2d1dd778c131dd770d697fdc17159eab68916ea04438443ae36c1b4041429c36"
+    },
+    "semantic-summary.json": {
+      "bytes": 8862,
+      "sha256": "c54a8664d6064af62d3302aae4d36b875bd84b45cafba07c35fca822024e7ef7"
+    },
+    "source/agent_evaluation.py": {
+      "bytes": 23036,
+      "sha256": "11b807ff3970a1a7b250604859399f47376db0c8ad2614a4ac0971ebe5efeb01"
+    },
+    "source/config.py": {
+      "bytes": 4113,
+      "sha256": "df2ef886d00ffbd0ae490035ec1605e1935dddeafbebc8a098451f1959a23213"
+    },
+    "source/embeddings.py": {
+      "bytes": 18066,
+      "sha256": "9cab14c89117ef8a2300ec7b48e83d34adb49851a0da6d61356d71630e1f9bbe"
+    },
+    "source/evaluation_archive.py": {
+      "bytes": 21938,
+      "sha256": "c2e4d058f4c48fb8347cd4bf310c1579bd2446175a41cb3a804cde5a0557b3fa"
+    },
+    "source/evaluation_dataset.py": {
+      "bytes": 6237,
+      "sha256": "55ed7f0b2e5f15a8687bf56eac26161eac2db0508241632d1caddd737eee51be"
+    },
+    "source/evaluation_review.py": {
+      "bytes": 36055,
+      "sha256": "ae42182eb0b8205004ad75291e4fb89fc6e1daa3ad5da677b1f41ab1d1016394"
+    },
+    "source/evidence_units.py": {
+      "bytes": 9634,
+      "sha256": "335ff3044eb67cd8d42329ad8659435133456037eba5ff8a6c36dae6606309ad"
+    },
+    "source/hybrid_retrieval.py": {
+      "bytes": 11029,
+      "sha256": "06526903155c11db256c74ca1b345696217a94bbf2976046be2d3945bf9c36b6"
+    },
+    "source/model_evaluation.py": {
+      "bytes": 7463,
+      "sha256": "d3817d60fd82ddb44ea0fa51d611bf2cce7d97f9e345a1ae91c291f74144ebbb"
+    },
+    "source/prompts.py": {
+      "bytes": 11201,
+      "sha256": "9cff2c23aed042419e3cf4d6fe724fedfec4cfc411e415c6ae9c178bd66e0b99"
+    },
+    "source/provider.py": {
+      "bytes": 17475,
+      "sha256": "bda6e11de102803d3821480d8b237fa2be579c5be27fa015d1c8d8a888ed056a"
+    },
+    "source/retrieval.py": {
+      "bytes": 21367,
+      "sha256": "94436b17baa02384832003d0a12f9d7f1cf175173e11d28d62a0cb8a683db6f6"
+    },
+    "source/review_anchors.py": {
+      "bytes": 6218,
+      "sha256": "44d58462ae137eaa5f5798eca4da5134e2d7fb2d6023189aece92ea390904e28"
+    },
+    "source/schemas.py": {
+      "bytes": 7972,
+      "sha256": "2d1dd778c131dd770d697fdc17159eab68916ea04438443ae36c1b4041429c36"
+    },
+    "source/storage.py": {
+      "bytes": 18715,
+      "sha256": "05933a0d3e4c12e60e93781eb5e46455fbdb0325ae828720c8e5766127154f3b"
+    },
+    "source/validation.py": {
+      "bytes": 3874,
+      "sha256": "be894ec158449fc85f3a4eff2433fd88089c73c64b995ae375e684f04d4e1c33"
+    },
+    "source/vector_index.py": {
+      "bytes": 25592,
+      "sha256": "37dda4f967d4311060a6d87983b82a30af77cb5e8b59ef8b863c069819bbc139"
+    },
+    "source/workflow.py": {
+      "bytes": 25732,
+      "sha256": "0c8402bf4219a748d484aa5bc4a2ddd0a0ab58cd413b28252dcf946a1d8228af"
+    }
+  },
+  "change_note": "恢复R1聚焦类型的生成指令；明确独立请求无历史；原生答复均审核。审核问题绑定实际答复/用户问题原文锚点，禁止缺锚点的阻断、保留多引文联合支持，并记录脱敏schema诊断。沿用同12题BM25/v2最低事实及单次模型预算。",
+  "comparison_status": "not_available",
+  "config_sha256": "8848168b8a53d718f20ac2f10cd9daa8d2f155bdd2e013c77580126db7b9b334",
+  "dataset_sha256": "9a4bb79bde9b482ea885c4064b9737d76c03fdaa4e297f96cd42e6c0f6ec6de9",
+  "effect_note": "本轮尚无已核验的改进效果结论；自动检查不代表语义质量。",
+  "evaluation_mode": "real_model",
+  "execution_complete": true,
+  "failure_cases": [
+    {
+      "case_id": "aq-v1-ami-TS3004a-02",
+      "categories": [
+        "semantic_review_pending"
+      ],
+      "evaluation_id": "c0b6678f4e519c20540533c7",
+      "retrieval_mode": "bm25",
+      "status": "awaiting_approval"
+    },
+    {
+      "case_id": "aq-v1-ami-IS1000d-02",
+      "categories": [
+        "semantic_review_pending"
+      ],
+      "evaluation_id": "fb1e67e4e6c1a101d2927d58",
+      "retrieval_mode": "bm25",
+      "status": "completed"
+    },
+    {
+      "case_id": "aq-v1-vcsum-849390633-02",
+      "categories": [
+        "semantic_review_pending"
+      ],
+      "evaluation_id": "a28080d8705343cd7ab73c72",
+      "retrieval_mode": "bm25",
+      "status": "completed"
+    },
+    {
+      "case_id": "aq-v1-vcsum-975613836-03",
+      "categories": [
+        "semantic_review_pending"
+      ],
+      "evaluation_id": "2d3ee1f594d436e1868282ae",
+      "retrieval_mode": "bm25",
+      "status": "insufficient_evidence"
+    },
+    {
+      "case_id": "aq-v1-vcsum-214563405-03",
+      "categories": [
+        "semantic_review_pending"
+      ],
+      "evaluation_id": "78f504f973728edcac673e93",
+      "retrieval_mode": "bm25",
+      "status": "completed"
+    },
+    {
+      "case_id": "aq-v1-vcsum-849390633-03",
+      "categories": [
+        "semantic_review_pending"
+      ],
+      "evaluation_id": "ae525052cff0f50fc3bf05f8",
+      "retrieval_mode": "bm25",
+      "status": "completed"
+    },
+    {
+      "case_id": "aq-v1-ami-ES2006b-03",
+      "categories": [
+        "semantic_review_pending"
+      ],
+      "evaluation_id": "50e60f7e6e4fac6bda7c1d13",
+      "retrieval_mode": "bm25",
+      "status": "completed"
+    },
+    {
+      "case_id": "aq-v1-vcsum-422301629-01",
+      "categories": [
+        "semantic_review_pending"
+      ],
+      "evaluation_id": "8423ed43051fc77db4047929",
+      "retrieval_mode": "bm25",
+      "status": "completed"
+    },
+    {
+      "case_id": "aq-v1-vcsum-422301629-02",
+      "categories": [
+        "semantic_review_pending"
+      ],
+      "evaluation_id": "bf2ab89e4b18417caf7206fa",
+      "retrieval_mode": "bm25",
+      "status": "completed"
+    },
+    {
+      "case_id": "aq-v1-ami-ES2006b-01",
+      "categories": [
+        "semantic_review_pending"
+      ],
+      "evaluation_id": "a21c254cff270f65f565276a",
+      "retrieval_mode": "bm25",
+      "status": "awaiting_approval"
+    },
+    {
+      "case_id": "aq-v1-ami-ES2006b-02",
+      "categories": [
+        "semantic_review_pending"
+      ],
+      "evaluation_id": "5b4f52c4733924e67bda111e",
+      "retrieval_mode": "bm25",
+      "status": "completed"
+    },
+    {
+      "case_id": "aq-v1-vcsum-975613836-02",
+      "categories": [
+        "semantic_review_pending"
+      ],
+      "evaluation_id": "38db6140d4040cd1f9b87368",
+      "retrieval_mode": "bm25",
+      "status": "completed"
+    }
+  ],
+  "failure_category_counts": {
+    "semantic_review_pending": 12
+  },
+  "generation_accounting": {
+    "historical_records_preserved": false,
+    "new_generation_calls": null,
+    "new_input_tokens": null,
+    "new_output_tokens": null,
+    "usage_and_latency_scope": "reported_evaluation_generation"
+  },
+  "identity_sha256": "bc36ab41f22d18834854cd68de333e781eaeaaedef820b14abc3247b5f10b5dc",
+  "input_sha256": "5a6ca56cffb02ecef5d4b76d66cb04223a6bd4373ed8e01c9e5254f4a59228a6",
+  "metrics": {
+    "by_retrieval_mode_and_split": [
+      {
+        "automatic": {
+          "pass_rate": 1.0,
+          "passed": 12
+        },
+        "engineering": {
+          "pass_rate": 1.0,
+          "passed": 12
+        },
+        "failed_runs": 0,
+        "fallback_runs": 0,
+        "latency_ms": {
+          "observed_runs": 12,
+          "p50": 27476.68,
+          "p95": 63558.08949999998
+        },
+        "missing_runs": 0,
+        "observed_runs": 12,
+        "planned_runs": 12,
+        "retrieval_mode": "bm25",
+        "semantic": {
+          "agent": {
+            "actions_expected": 0,
+            "actions_matched": 0,
+            "actions_precision": null,
+            "actions_proposed": 0,
+            "actions_recall": null,
+            "answerable_runs": 9,
+            "assessable_runs": 0,
+            "assessed_abstain_runs": 0,
+            "assessed_answerable_runs": 0,
+            "claims_total": 0,
+            "complete_task_rate": 0.0,
+            "complete_task_rate_interpretation": "planned_denominator_lower_bound",
+            "complete_task_runs": 0,
+            "correct_abstention_metric_status": "review_incomplete",
+            "correct_abstention_rate": null,
+            "correct_abstention_rate_bounds": {
+              "lower": 0.0,
+              "upper": 1.0
+            },
+            "correct_abstentions": 0,
+            "correct_claims": 0,
+            "covered_facts": 0,
+            "expected_abstain_runs": 1,
+            "facts_recall": null,
+            "false_abstention_metric_status": "review_incomplete",
+            "false_abstention_rate": null,
+            "false_abstention_rate_bounds": {
+              "lower": 0.0,
+              "upper": 1.0
+            },
+            "false_abstentions": 0,
+            "full_runs": 0,
+            "grounded_claim_precision": null,
+            "grounded_claims": 0,
+            "incorrect_claims": 0,
+            "metric_status": "review_incomplete",
+            "missing_review_runs": 12,
+            "required_facts_total": 0,
+            "reviewed_runs": 0,
+            "unassessable_runs": 0,
+            "ungrounded_claims": 0,
+            "unknown_expected_type_runs": 0
+          },
+          "human": {
+            "actions_expected": 0,
+            "actions_matched": 0,
+            "actions_precision": null,
+            "actions_proposed": 0,
+            "actions_recall": null,
+            "answerable_runs": 9,
+            "assessable_runs": 0,
+            "assessed_abstain_runs": 0,
+            "assessed_answerable_runs": 0,
+            "claims_total": 0,
+            "complete_task_rate": 0.0,
+            "complete_task_rate_interpretation": "planned_denominator_lower_bound",
+            "complete_task_runs": 0,
+            "correct_abstention_metric_status": "review_incomplete",
+            "correct_abstention_rate": null,
+            "correct_abstention_rate_bounds": {
+              "lower": 0.0,
+              "upper": 1.0
+            },
+            "correct_abstentions": 0,
+            "correct_claims": 0,
+            "covered_facts": 0,
+            "expected_abstain_runs": 1,
+            "facts_recall": null,
+            "false_abstention_metric_status": "review_incomplete",
+            "false_abstention_rate": null,
+            "false_abstention_rate_bounds": {
+              "lower": 0.0,
+              "upper": 1.0
+            },
+            "false_abstentions": 0,
+            "full_runs": 0,
+            "grounded_claim_precision": null,
+            "grounded_claims": 0,
+            "incorrect_claims": 0,
+            "metric_status": "review_incomplete",
+            "missing_review_runs": 12,
+            "required_facts_total": 0,
+            "reviewed_runs": 0,
+            "unassessable_runs": 0,
+            "ungrounded_claims": 0,
+            "unknown_expected_type_runs": 0
+          }
+        },
+        "split": "regression",
+        "usage": {
+          "complete": true,
+          "cost": null,
+          "cost_status": "unknown_no_verified_price_schedule",
+          "fake_usage_records_excluded": 0,
+          "missing_runs": 0,
+          "observed_input_tokens": 148907,
+          "observed_output_tokens": 74486,
+          "real_usage_records": 38,
+          "unknown_usage_runs": 0
+        }
+      }
+    ],
+    "completed_runs": 12,
+    "limitations": [
+      "Semantic judgments are source-labeled assertions, not authenticated identities or machine-proven truth.",
+      "Complete task rates include unrun, failed, unreviewed and unassessable runs in the denominator.",
+      "Fact/claim/action metrics are micro-averages over assessable reviewed outputs only; inspect review coverage.",
+      "Claim precision uses draft.answer items, not automatically segmented atomic propositions; any false subclaim fails its item.",
+      "Refusal rates remain null with explicit bounds while relevant reviews are missing; task rates are labeled conservative lower bounds.",
+      "Semantic task success requires engineering contracts, not literal reference/title/date/keyword checks; automatic scores stay separate.",
+      "Missing planned expected types prevent complete abstention denominators; record expected_type in each plan.",
+      "Fallback runs cannot pass the requested retrieval condition. Costs remain unknown without verified pricing."
+    ],
+    "missing_runs": 0,
+    "overall": {
+      "automatic": {
+        "pass_rate": 1.0,
+        "passed": 12
+      },
+      "engineering": {
+        "pass_rate": 1.0,
+        "passed": 12
+      },
+      "failed_runs": 0,
+      "fallback_runs": 0,
+      "latency_ms": {
+        "observed_runs": 12,
+        "p50": 27476.68,
+        "p95": 63558.08949999998
+      },
+      "missing_runs": 0,
+      "observed_runs": 12,
+      "planned_runs": 12,
+      "semantic": {
+        "agent": {
+          "actions_expected": 0,
+          "actions_matched": 0,
+          "actions_precision": null,
+          "actions_proposed": 0,
+          "actions_recall": null,
+          "answerable_runs": 9,
+          "assessable_runs": 0,
+          "assessed_abstain_runs": 0,
+          "assessed_answerable_runs": 0,
+          "claims_total": 0,
+          "complete_task_rate": 0.0,
+          "complete_task_rate_interpretation": "planned_denominator_lower_bound",
+          "complete_task_runs": 0,
+          "correct_abstention_metric_status": "review_incomplete",
+          "correct_abstention_rate": null,
+          "correct_abstention_rate_bounds": {
+            "lower": 0.0,
+            "upper": 1.0
+          },
+          "correct_abstentions": 0,
+          "correct_claims": 0,
+          "covered_facts": 0,
+          "expected_abstain_runs": 1,
+          "facts_recall": null,
+          "false_abstention_metric_status": "review_incomplete",
+          "false_abstention_rate": null,
+          "false_abstention_rate_bounds": {
+            "lower": 0.0,
+            "upper": 1.0
+          },
+          "false_abstentions": 0,
+          "full_runs": 0,
+          "grounded_claim_precision": null,
+          "grounded_claims": 0,
+          "incorrect_claims": 0,
+          "metric_status": "review_incomplete",
+          "missing_review_runs": 12,
+          "required_facts_total": 0,
+          "reviewed_runs": 0,
+          "unassessable_runs": 0,
+          "ungrounded_claims": 0,
+          "unknown_expected_type_runs": 0
+        },
+        "human": {
+          "actions_expected": 0,
+          "actions_matched": 0,
+          "actions_precision": null,
+          "actions_proposed": 0,
+          "actions_recall": null,
+          "answerable_runs": 9,
+          "assessable_runs": 0,
+          "assessed_abstain_runs": 0,
+          "assessed_answerable_runs": 0,
+          "claims_total": 0,
+          "complete_task_rate": 0.0,
+          "complete_task_rate_interpretation": "planned_denominator_lower_bound",
+          "complete_task_runs": 0,
+          "correct_abstention_metric_status": "review_incomplete",
+          "correct_abstention_rate": null,
+          "correct_abstention_rate_bounds": {
+            "lower": 0.0,
+            "upper": 1.0
+          },
+          "correct_abstentions": 0,
+          "correct_claims": 0,
+          "covered_facts": 0,
+          "expected_abstain_runs": 1,
+          "facts_recall": null,
+          "false_abstention_metric_status": "review_incomplete",
+          "false_abstention_rate": null,
+          "false_abstention_rate_bounds": {
+            "lower": 0.0,
+            "upper": 1.0
+          },
+          "false_abstentions": 0,
+          "full_runs": 0,
+          "grounded_claim_precision": null,
+          "grounded_claims": 0,
+          "incorrect_claims": 0,
+          "metric_status": "review_incomplete",
+          "missing_review_runs": 12,
+          "required_facts_total": 0,
+          "reviewed_runs": 0,
+          "unassessable_runs": 0,
+          "ungrounded_claims": 0,
+          "unknown_expected_type_runs": 0
+        }
+      },
+      "usage": {
+        "complete": true,
+        "cost": null,
+        "cost_status": "unknown_no_verified_price_schedule",
+        "fake_usage_records_excluded": 0,
+        "missing_runs": 0,
+        "observed_input_tokens": 148907,
+        "observed_output_tokens": 74486,
+        "real_usage_records": 38,
+        "unknown_usage_runs": 0
+      }
+    },
+    "planned_runs": 12,
+    "report_sha256": "3cb6484087fe79dd9e839b8b5991b046aa0cebd3f9303ddd2215e70e7e09e6ec",
+    "schema_version": 1
+  },
+  "report_canonical_sha256": "3cb6484087fe79dd9e839b8b5991b046aa0cebd3f9303ddd2215e70e7e09e6ec",
+  "report_sha256": "c3c039d9dea7536b178a971fd65f3fa50f99edb9a4586a94475c0609d8ff1b0f",
+  "review_status": "review_incomplete",
+  "revision_id": "0001",
+  "round_id": "r3-anchored-review-bm25",
+  "schema_version": 1,
+  "scoring_source_sha256": {
+    "scoring-source/evaluation_archive.py": "c2e4d058f4c48fb8347cd4bf310c1579bd2446175a41cb3a804cde5a0557b3fa",
+    "scoring-source/evaluation_review.py": "ae42182eb0b8205004ad75291e4fb89fc6e1daa3ad5da677b1f41ab1d1016394",
+    "scoring-source/model_evaluation.py": "d3817d60fd82ddb44ea0fa51d611bf2cce7d97f9e345a1ae91c291f74144ebbb",
+    "scoring-source/schemas.py": "2d1dd778c131dd770d697fdc17159eab68916ea04438443ae36c1b4041429c36"
+  },
+  "source_sha256": {
+    "agent_evaluation.py": "11b807ff3970a1a7b250604859399f47376db0c8ad2614a4ac0971ebe5efeb01",
+    "config.py": "df2ef886d00ffbd0ae490035ec1605e1935dddeafbebc8a098451f1959a23213",
+    "embeddings.py": "9cab14c89117ef8a2300ec7b48e83d34adb49851a0da6d61356d71630e1f9bbe",
+    "evaluation_archive.py": "c2e4d058f4c48fb8347cd4bf310c1579bd2446175a41cb3a804cde5a0557b3fa",
+    "evaluation_dataset.py": "55ed7f0b2e5f15a8687bf56eac26161eac2db0508241632d1caddd737eee51be",
+    "evaluation_review.py": "ae42182eb0b8205004ad75291e4fb89fc6e1daa3ad5da677b1f41ab1d1016394",
+    "evidence_units.py": "335ff3044eb67cd8d42329ad8659435133456037eba5ff8a6c36dae6606309ad",
+    "hybrid_retrieval.py": "06526903155c11db256c74ca1b345696217a94bbf2976046be2d3945bf9c36b6",
+    "model_evaluation.py": "d3817d60fd82ddb44ea0fa51d611bf2cce7d97f9e345a1ae91c291f74144ebbb",
+    "prompts.py": "9cff2c23aed042419e3cf4d6fe724fedfec4cfc411e415c6ae9c178bd66e0b99",
+    "provider.py": "bda6e11de102803d3821480d8b237fa2be579c5be27fa015d1c8d8a888ed056a",
+    "retrieval.py": "94436b17baa02384832003d0a12f9d7f1cf175173e11d28d62a0cb8a683db6f6",
+    "review_anchors.py": "44d58462ae137eaa5f5798eca4da5134e2d7fb2d6023189aece92ea390904e28",
+    "schemas.py": "2d1dd778c131dd770d697fdc17159eab68916ea04438443ae36c1b4041429c36",
+    "storage.py": "05933a0d3e4c12e60e93781eb5e46455fbdb0325ae828720c8e5766127154f3b",
+    "validation.py": "be894ec158449fc85f3a4eff2433fd88089c73c64b995ae375e684f04d4e1c33",
+    "vector_index.py": "37dda4f967d4311060a6d87983b82a30af77cb5e8b59ef8b863c069819bbc139",
+    "workflow.py": "0c8402bf4219a748d484aa5bc4a2ddd0a0ab58cd413b28252dcf946a1d8228af"
+  },
+  "source_snapshot_status": "verified",
+  "status": "completed"
+}

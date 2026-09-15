@@ -1,0 +1,560 @@
+{
+  "schema_version": 1,
+  "kind": "evaluation_iteration_progress",
+  "created_at": "2026-09-14T06:23:18.382424+00:00",
+  "scope": "Visible regression diagnostic: same calibrated 12 cases, 7 meeting groups, BM25, one generation per round; not independent held-out testing.",
+  "rounds": [
+    {
+      "round_id": "r0-calibrated-bm25-12",
+      "change_note": "使用 v2 最低事实重新审核旧输出；不重新生成；原始 72 次结果保留。",
+      "generation_mode": "historical_rescore",
+      "new_evaluation_runs": 0,
+      "planned_runs": 12,
+      "recorded_runs": 12,
+      "missing_runs": 0,
+      "runtime_failed": 0,
+      "automatic": {
+        "passed": 11,
+        "pass_rate": 0.9166666666666666
+      },
+      "engineering": {
+        "passed": 11,
+        "pass_rate": 0.9166666666666666
+      },
+      "agent": {
+        "metric_status": "review_complete",
+        "reviewed_runs": 12,
+        "complete_task_runs": 5,
+        "complete_task_rate": 0.4166666666666667,
+        "required_facts_total": 22,
+        "covered_facts": 19,
+        "claims_total": 54,
+        "correct_claims": 51,
+        "grounded_claims": 51,
+        "actions_expected": 2,
+        "actions_proposed": 2,
+        "actions_matched": 2
+      },
+      "human_reviewed_runs": 0,
+      "recorded_original_generation_usage": {
+        "real_usage_records": 36,
+        "fake_usage_records_excluded": 0,
+        "observed_input_tokens": 108165,
+        "observed_output_tokens": 85919,
+        "unknown_usage_runs": 0,
+        "missing_runs": 0,
+        "complete": true,
+        "cost": null,
+        "cost_status": "unknown_no_verified_price_schedule",
+        "observed_requests": 37,
+        "requests_complete": true
+      },
+      "recorded_original_generation_latency_ms": {
+        "p50": 28313.82,
+        "p95": 63442.643499999984,
+        "observed_runs": 12
+      },
+      "source_sha256": {
+        "agent_evaluation.py": "a82d696ba3e067d0886e017f4f0e0ac0e84f23c1a73e8e36e3a4616627c47ed7",
+        "evaluation_dataset.py": "55ed7f0b2e5f15a8687bf56eac26161eac2db0508241632d1caddd737eee51be",
+        "model_evaluation.py": "65565e008ee6555aa2f3a9a2a469b1378b6a7f1ab3850bf373b050297eb1efa1",
+        "provider.py": "565a4badf9e42b5e0eb6ccd7d4c489980ff131c2f685a9bb5fe8142eed640fe6",
+        "prompts.py": "bd903acb59cf45e0f763cdf133eab9e9526c924a8dd87f80e7fe0f17e1341c2d",
+        "workflow.py": "8f55aad4bb16633ed7016229af4d674ccf8b4be84c86a4ee4927cbd80dfaa36d",
+        "retrieval.py": "94436b17baa02384832003d0a12f9d7f1cf175173e11d28d62a0cb8a683db6f6",
+        "hybrid_retrieval.py": "06526903155c11db256c74ca1b345696217a94bbf2976046be2d3945bf9c36b6",
+        "embeddings.py": "9cab14c89117ef8a2300ec7b48e83d34adb49851a0da6d61356d71630e1f9bbe",
+        "vector_index.py": "37dda4f967d4311060a6d87983b82a30af77cb5e8b59ef8b863c069819bbc139",
+        "storage.py": "05933a0d3e4c12e60e93781eb5e46455fbdb0325ae828720c8e5766127154f3b",
+        "schemas.py": "5916dbcd53e0f21e611379e24ecee3b1470b24a60c01f63c43837a2b2d2b0694",
+        "validation.py": "a37904ead93ffcf802839c3711e68101552756e224c28df4cfd94290132793ba",
+        "config.py": "df2ef886d00ffbd0ae490035ec1605e1935dddeafbebc8a098451f1959a23213"
+      },
+      "dataset_sha256": "9a4bb79bde9b482ea885c4064b9737d76c03fdaa4e297f96cd42e6c0f6ec6de9",
+      "report_canonical_sha256": "50bcdb7c15e8a7b7399386350ba66390a1cbef60fb187c5ae1f38ef70a32ffbf",
+      "archive": "reports/evaluation-rounds/r0-calibrated-bm25-12/README.md",
+      "generator_prompt_version": "2026-09-11.v4"
+    },
+    {
+      "round_id": "r1-response-evidence-bm25",
+      "change_note": "显式 answer/actions/abstain/clarify；模型选择证据 ID，由程序提取原文引用。",
+      "generation_mode": "real_model",
+      "new_evaluation_runs": 12,
+      "planned_runs": 12,
+      "recorded_runs": 12,
+      "missing_runs": 0,
+      "runtime_failed": 0,
+      "automatic": {
+        "passed": 11,
+        "pass_rate": 0.9166666666666666
+      },
+      "engineering": {
+        "passed": 12,
+        "pass_rate": 1.0
+      },
+      "agent": {
+        "metric_status": "review_complete",
+        "reviewed_runs": 12,
+        "complete_task_runs": 7,
+        "complete_task_rate": 0.5833333333333334,
+        "required_facts_total": 22,
+        "covered_facts": 20,
+        "claims_total": 30,
+        "correct_claims": 26,
+        "grounded_claims": 26,
+        "actions_expected": 2,
+        "actions_proposed": 3,
+        "actions_matched": 1
+      },
+      "human_reviewed_runs": 0,
+      "recorded_original_generation_usage": {
+        "real_usage_records": 33,
+        "fake_usage_records_excluded": 0,
+        "observed_input_tokens": 98546,
+        "observed_output_tokens": 54846,
+        "unknown_usage_runs": 0,
+        "missing_runs": 0,
+        "complete": true,
+        "cost": null,
+        "cost_status": "unknown_no_verified_price_schedule",
+        "observed_requests": 33,
+        "requests_complete": true
+      },
+      "recorded_original_generation_latency_ms": {
+        "p50": 21395.155,
+        "p95": 39915.057499999995,
+        "observed_runs": 12
+      },
+      "source_sha256": {
+        "agent_evaluation.py": "7aef1bbeb926a403330d0a0aaae316022b0b6c172ddd5a56f580ac298f9a8120",
+        "evaluation_dataset.py": "55ed7f0b2e5f15a8687bf56eac26161eac2db0508241632d1caddd737eee51be",
+        "model_evaluation.py": "d3817d60fd82ddb44ea0fa51d611bf2cce7d97f9e345a1ae91c291f74144ebbb",
+        "provider.py": "16d5da8e046d98e1839db13d80a6177edf7f68e3298952bad451103b22c90dd2",
+        "prompts.py": "93ac4357561c0621a84510c2a237d2b4c99d509ba5a3d40e9d13f4601a29e22c",
+        "workflow.py": "8d3a583ecd89d223602907a43b7cc78763878cd0ce5d0ee74a7d5c6e53c7314b",
+        "retrieval.py": "94436b17baa02384832003d0a12f9d7f1cf175173e11d28d62a0cb8a683db6f6",
+        "hybrid_retrieval.py": "06526903155c11db256c74ca1b345696217a94bbf2976046be2d3945bf9c36b6",
+        "embeddings.py": "9cab14c89117ef8a2300ec7b48e83d34adb49851a0da6d61356d71630e1f9bbe",
+        "vector_index.py": "37dda4f967d4311060a6d87983b82a30af77cb5e8b59ef8b863c069819bbc139",
+        "storage.py": "05933a0d3e4c12e60e93781eb5e46455fbdb0325ae828720c8e5766127154f3b",
+        "schemas.py": "e6c5c0141bd9c2dc0c341b204630b38dea58b00fe863e6615a8cf9ada385f863",
+        "validation.py": "be894ec158449fc85f3a4eff2433fd88089c73c64b995ae375e684f04d4e1c33",
+        "config.py": "df2ef886d00ffbd0ae490035ec1605e1935dddeafbebc8a098451f1959a23213",
+        "evidence_units.py": "335ff3044eb67cd8d42329ad8659435133456037eba5ff8a6c36dae6606309ad",
+        "evaluation_archive.py": "c2e4d058f4c48fb8347cd4bf310c1579bd2446175a41cb3a804cde5a0557b3fa",
+        "evaluation_review.py": "ae42182eb0b8205004ad75291e4fb89fc6e1daa3ad5da677b1f41ab1d1016394"
+      },
+      "dataset_sha256": "9a4bb79bde9b482ea885c4064b9737d76c03fdaa4e297f96cd42e6c0f6ec6de9",
+      "report_canonical_sha256": "af5ab9d5e182f22206aeac9ca88767a83546d6c5f971c7cd995579b1ee027cf6",
+      "archive": "reports/evaluation-rounds/r1-response-evidence-bm25/README.md",
+      "generator_prompt_version": "2026-09-14.r1-response-evidence"
+    },
+    {
+      "round_id": "r2-consistency-bm25",
+      "change_note": "增加纠正、矛盾、范围等结构化审核问题；出现误阻断、类型退化和一次 schema 运行失败。",
+      "generation_mode": "real_model",
+      "new_evaluation_runs": 12,
+      "planned_runs": 12,
+      "recorded_runs": 12,
+      "missing_runs": 0,
+      "runtime_failed": 1,
+      "automatic": {
+        "passed": 8,
+        "pass_rate": 0.6666666666666666
+      },
+      "engineering": {
+        "passed": 8,
+        "pass_rate": 0.6666666666666666
+      },
+      "agent": {
+        "metric_status": "review_complete",
+        "reviewed_runs": 12,
+        "complete_task_runs": 6,
+        "complete_task_rate": 0.5,
+        "required_facts_total": 22,
+        "covered_facts": 18,
+        "claims_total": 30,
+        "correct_claims": 28,
+        "grounded_claims": 28,
+        "actions_expected": 2,
+        "actions_proposed": 2,
+        "actions_matched": 2
+      },
+      "human_reviewed_runs": 0,
+      "recorded_original_generation_usage": {
+        "real_usage_records": 35,
+        "fake_usage_records_excluded": 0,
+        "observed_input_tokens": 123431,
+        "observed_output_tokens": 70641,
+        "unknown_usage_runs": 0,
+        "missing_runs": 0,
+        "complete": true,
+        "cost": null,
+        "cost_status": "unknown_no_verified_price_schedule",
+        "observed_requests": 37,
+        "requests_complete": true
+      },
+      "recorded_original_generation_latency_ms": {
+        "p50": 20582.975,
+        "p95": 77173.41099999993,
+        "observed_runs": 12
+      },
+      "source_sha256": {
+        "agent_evaluation.py": "7aef1bbeb926a403330d0a0aaae316022b0b6c172ddd5a56f580ac298f9a8120",
+        "evaluation_dataset.py": "55ed7f0b2e5f15a8687bf56eac26161eac2db0508241632d1caddd737eee51be",
+        "model_evaluation.py": "d3817d60fd82ddb44ea0fa51d611bf2cce7d97f9e345a1ae91c291f74144ebbb",
+        "provider.py": "1a6be74c9f8f2afdf6d6ab16394b1c0726c484a7b0ff74c0381a957ab27083c2",
+        "prompts.py": "98cabb27c4af0fb14dbc9622778185be1538404546ccd1b75c5c3436693a62d6",
+        "workflow.py": "8c4bf1d9de4a0897c0b72a6cda00ab484abec4c3095228ee2cfe65f82229978b",
+        "retrieval.py": "94436b17baa02384832003d0a12f9d7f1cf175173e11d28d62a0cb8a683db6f6",
+        "hybrid_retrieval.py": "06526903155c11db256c74ca1b345696217a94bbf2976046be2d3945bf9c36b6",
+        "embeddings.py": "9cab14c89117ef8a2300ec7b48e83d34adb49851a0da6d61356d71630e1f9bbe",
+        "vector_index.py": "37dda4f967d4311060a6d87983b82a30af77cb5e8b59ef8b863c069819bbc139",
+        "storage.py": "05933a0d3e4c12e60e93781eb5e46455fbdb0325ae828720c8e5766127154f3b",
+        "schemas.py": "4f66932002b966691c863118431838fb6eaad0f032c6af40d78d0b90e5f5abdf",
+        "validation.py": "be894ec158449fc85f3a4eff2433fd88089c73c64b995ae375e684f04d4e1c33",
+        "config.py": "df2ef886d00ffbd0ae490035ec1605e1935dddeafbebc8a098451f1959a23213",
+        "evidence_units.py": "335ff3044eb67cd8d42329ad8659435133456037eba5ff8a6c36dae6606309ad",
+        "evaluation_archive.py": "c2e4d058f4c48fb8347cd4bf310c1579bd2446175a41cb3a804cde5a0557b3fa",
+        "evaluation_review.py": "ae42182eb0b8205004ad75291e4fb89fc6e1daa3ad5da677b1f41ab1d1016394"
+      },
+      "dataset_sha256": "9a4bb79bde9b482ea885c4064b9737d76c03fdaa4e297f96cd42e6c0f6ec6de9",
+      "report_canonical_sha256": "3a03bd3f90cab03c962e9acbfb8993393345475c81c7b00827c1f93447af87f3",
+      "archive": "reports/evaluation-rounds/r2-consistency-bm25/README.md",
+      "generator_prompt_version": "2026-09-14.r2-consistency"
+    },
+    {
+      "round_id": "r3-anchored-review-bm25",
+      "change_note": "恢复聚焦类型的生成指令；所有有证据的原生回复接受审核；问题必须绑定答复或用户问题锚点。",
+      "generation_mode": "real_model",
+      "new_evaluation_runs": 12,
+      "planned_runs": 12,
+      "recorded_runs": 12,
+      "missing_runs": 0,
+      "runtime_failed": 0,
+      "automatic": {
+        "passed": 12,
+        "pass_rate": 1.0
+      },
+      "engineering": {
+        "passed": 12,
+        "pass_rate": 1.0
+      },
+      "agent": {
+        "metric_status": "review_complete",
+        "reviewed_runs": 12,
+        "complete_task_runs": 11,
+        "complete_task_rate": 0.9166666666666666,
+        "required_facts_total": 22,
+        "covered_facts": 22,
+        "claims_total": 30,
+        "correct_claims": 30,
+        "grounded_claims": 30,
+        "actions_expected": 2,
+        "actions_proposed": 2,
+        "actions_matched": 2
+      },
+      "human_reviewed_runs": 0,
+      "recorded_original_generation_usage": {
+        "real_usage_records": 38,
+        "fake_usage_records_excluded": 0,
+        "observed_input_tokens": 148907,
+        "observed_output_tokens": 74486,
+        "unknown_usage_runs": 0,
+        "missing_runs": 0,
+        "complete": true,
+        "cost": null,
+        "cost_status": "unknown_no_verified_price_schedule",
+        "observed_requests": 40,
+        "requests_complete": true
+      },
+      "recorded_original_generation_latency_ms": {
+        "p50": 27476.68,
+        "p95": 63558.08949999998,
+        "observed_runs": 12
+      },
+      "source_sha256": {
+        "agent_evaluation.py": "11b807ff3970a1a7b250604859399f47376db0c8ad2614a4ac0971ebe5efeb01",
+        "evaluation_dataset.py": "55ed7f0b2e5f15a8687bf56eac26161eac2db0508241632d1caddd737eee51be",
+        "model_evaluation.py": "d3817d60fd82ddb44ea0fa51d611bf2cce7d97f9e345a1ae91c291f74144ebbb",
+        "provider.py": "bda6e11de102803d3821480d8b237fa2be579c5be27fa015d1c8d8a888ed056a",
+        "prompts.py": "9cff2c23aed042419e3cf4d6fe724fedfec4cfc411e415c6ae9c178bd66e0b99",
+        "workflow.py": "0c8402bf4219a748d484aa5bc4a2ddd0a0ab58cd413b28252dcf946a1d8228af",
+        "retrieval.py": "94436b17baa02384832003d0a12f9d7f1cf175173e11d28d62a0cb8a683db6f6",
+        "hybrid_retrieval.py": "06526903155c11db256c74ca1b345696217a94bbf2976046be2d3945bf9c36b6",
+        "embeddings.py": "9cab14c89117ef8a2300ec7b48e83d34adb49851a0da6d61356d71630e1f9bbe",
+        "vector_index.py": "37dda4f967d4311060a6d87983b82a30af77cb5e8b59ef8b863c069819bbc139",
+        "storage.py": "05933a0d3e4c12e60e93781eb5e46455fbdb0325ae828720c8e5766127154f3b",
+        "schemas.py": "2d1dd778c131dd770d697fdc17159eab68916ea04438443ae36c1b4041429c36",
+        "validation.py": "be894ec158449fc85f3a4eff2433fd88089c73c64b995ae375e684f04d4e1c33",
+        "config.py": "df2ef886d00ffbd0ae490035ec1605e1935dddeafbebc8a098451f1959a23213",
+        "evidence_units.py": "335ff3044eb67cd8d42329ad8659435133456037eba5ff8a6c36dae6606309ad",
+        "evaluation_archive.py": "c2e4d058f4c48fb8347cd4bf310c1579bd2446175a41cb3a804cde5a0557b3fa",
+        "evaluation_review.py": "ae42182eb0b8205004ad75291e4fb89fc6e1daa3ad5da677b1f41ab1d1016394",
+        "review_anchors.py": "44d58462ae137eaa5f5798eca4da5134e2d7fb2d6023189aece92ea390904e28"
+      },
+      "dataset_sha256": "9a4bb79bde9b482ea885c4064b9737d76c03fdaa4e297f96cd42e6c0f6ec6de9",
+      "report_canonical_sha256": "3cb6484087fe79dd9e839b8b5991b046aa0cebd3f9303ddd2215e70e7e09e6ec",
+      "archive": "reports/evaluation-rounds/r3-anchored-review-bm25/README.md",
+      "generator_prompt_version": "2026-09-14.r3-anchored-review"
+    }
+  ],
+  "case_matrix": [
+    {
+      "case_id": "aq-v1-ami-ES2006b-01",
+      "r0": true,
+      "r1": false,
+      "r2": true,
+      "r3": true
+    },
+    {
+      "case_id": "aq-v1-ami-ES2006b-02",
+      "r0": true,
+      "r1": false,
+      "r2": false,
+      "r3": true
+    },
+    {
+      "case_id": "aq-v1-ami-ES2006b-03",
+      "r0": false,
+      "r1": false,
+      "r2": true,
+      "r3": true
+    },
+    {
+      "case_id": "aq-v1-ami-IS1000d-02",
+      "r0": false,
+      "r1": true,
+      "r2": true,
+      "r3": true
+    },
+    {
+      "case_id": "aq-v1-ami-TS3004a-02",
+      "r0": false,
+      "r1": true,
+      "r2": false,
+      "r3": true
+    },
+    {
+      "case_id": "aq-v1-vcsum-214563405-03",
+      "r0": false,
+      "r1": true,
+      "r2": false,
+      "r3": true
+    },
+    {
+      "case_id": "aq-v1-vcsum-422301629-01",
+      "r0": false,
+      "r1": false,
+      "r2": false,
+      "r3": false
+    },
+    {
+      "case_id": "aq-v1-vcsum-422301629-02",
+      "r0": true,
+      "r1": false,
+      "r2": true,
+      "r3": true
+    },
+    {
+      "case_id": "aq-v1-vcsum-849390633-02",
+      "r0": false,
+      "r1": true,
+      "r2": true,
+      "r3": true
+    },
+    {
+      "case_id": "aq-v1-vcsum-849390633-03",
+      "r0": false,
+      "r1": true,
+      "r2": false,
+      "r3": true
+    },
+    {
+      "case_id": "aq-v1-vcsum-975613836-02",
+      "r0": true,
+      "r1": true,
+      "r2": true,
+      "r3": true
+    },
+    {
+      "case_id": "aq-v1-vcsum-975613836-03",
+      "r0": true,
+      "r1": true,
+      "r2": false,
+      "r3": true
+    }
+  ],
+  "transitions": {
+    "r1_vs_r0": {
+      "resolved": [
+        "aq-v1-ami-IS1000d-02",
+        "aq-v1-ami-TS3004a-02",
+        "aq-v1-vcsum-214563405-03",
+        "aq-v1-vcsum-849390633-02",
+        "aq-v1-vcsum-849390633-03"
+      ],
+      "regressed": [
+        "aq-v1-ami-ES2006b-01",
+        "aq-v1-ami-ES2006b-02",
+        "aq-v1-vcsum-422301629-02"
+      ],
+      "still_failed": [
+        "aq-v1-ami-ES2006b-03",
+        "aq-v1-vcsum-422301629-01"
+      ],
+      "passed_both": [
+        "aq-v1-vcsum-975613836-02",
+        "aq-v1-vcsum-975613836-03"
+      ],
+      "paired_run_counts": {
+        "resolved": 5,
+        "regressed": 3,
+        "still_failed": 2,
+        "passed_both": 2
+      }
+    },
+    "r2_vs_r1": {
+      "resolved": [
+        "aq-v1-ami-ES2006b-01",
+        "aq-v1-ami-ES2006b-03",
+        "aq-v1-vcsum-422301629-02"
+      ],
+      "regressed": [
+        "aq-v1-ami-TS3004a-02",
+        "aq-v1-vcsum-214563405-03",
+        "aq-v1-vcsum-849390633-03",
+        "aq-v1-vcsum-975613836-03"
+      ],
+      "still_failed": [
+        "aq-v1-ami-ES2006b-02",
+        "aq-v1-vcsum-422301629-01"
+      ],
+      "passed_both": [
+        "aq-v1-ami-IS1000d-02",
+        "aq-v1-vcsum-849390633-02",
+        "aq-v1-vcsum-975613836-02"
+      ],
+      "paired_run_counts": {
+        "resolved": 3,
+        "regressed": 4,
+        "still_failed": 2,
+        "passed_both": 3
+      }
+    },
+    "r3_vs_r2": {
+      "resolved": [
+        "aq-v1-ami-ES2006b-02",
+        "aq-v1-ami-TS3004a-02",
+        "aq-v1-vcsum-214563405-03",
+        "aq-v1-vcsum-849390633-03",
+        "aq-v1-vcsum-975613836-03"
+      ],
+      "regressed": [],
+      "still_failed": [
+        "aq-v1-vcsum-422301629-01"
+      ],
+      "passed_both": [
+        "aq-v1-ami-ES2006b-01",
+        "aq-v1-ami-ES2006b-03",
+        "aq-v1-ami-IS1000d-02",
+        "aq-v1-vcsum-422301629-02",
+        "aq-v1-vcsum-849390633-02",
+        "aq-v1-vcsum-975613836-02"
+      ],
+      "paired_run_counts": {
+        "resolved": 5,
+        "regressed": 0,
+        "still_failed": 1,
+        "passed_both": 6
+      }
+    },
+    "r3_vs_r0": {
+      "resolved": [
+        "aq-v1-ami-ES2006b-03",
+        "aq-v1-ami-IS1000d-02",
+        "aq-v1-ami-TS3004a-02",
+        "aq-v1-vcsum-214563405-03",
+        "aq-v1-vcsum-849390633-02",
+        "aq-v1-vcsum-849390633-03"
+      ],
+      "regressed": [],
+      "still_failed": [
+        "aq-v1-vcsum-422301629-01"
+      ],
+      "passed_both": [
+        "aq-v1-ami-ES2006b-01",
+        "aq-v1-ami-ES2006b-02",
+        "aq-v1-vcsum-422301629-02",
+        "aq-v1-vcsum-975613836-02",
+        "aq-v1-vcsum-975613836-03"
+      ],
+      "paired_run_counts": {
+        "resolved": 6,
+        "regressed": 0,
+        "still_failed": 1,
+        "passed_both": 5
+      }
+    }
+  },
+  "latest_failure_cases": [
+    {
+      "case_id": "aq-v1-vcsum-422301629-01",
+      "category": "insufficient_citation_support",
+      "severity": "partial",
+      "assertion_correct": true,
+      "assertion_grounded": true,
+      "missing_required_facts": 0,
+      "failed_citation": {
+        "answer_index": 6,
+        "citation_index": 0
+      },
+      "reason": "一条附加引用只涉及个人成长与风险分层，不能支持该条学员群体特征声明；另一条引用充分支持声明。",
+      "next_change": "对每条引用验证至少支持一个子断言，并检查引用组合完整支持；移除无贡献引用，保留必要的联合证据。",
+      "private_detail": "data/local/evaluation-archives/r3-anchored-review-bm25/revisions/0002/failure-cases.json"
+    }
+  ],
+  "new_generation_totals": {
+    "evaluation_runs": 36,
+    "real_usage_records": 106,
+    "observed_input_tokens": 370884,
+    "observed_output_tokens": 199973,
+    "cost": null,
+    "cost_status": "unknown_no_verified_price_schedule",
+    "usage_aggregation": "count each real-generation report once; exclude historical rescore and archive revisions",
+    "observed_requests": 110,
+    "requests_complete": true
+  },
+  "latest_citation_support": {
+    "supported": 50,
+    "total": 51,
+    "reviewer_type": "agent"
+  },
+  "verification": {
+    "pytest_passed": 970,
+    "pytest_warnings": 1,
+    "pytest_duration_seconds": 11.14,
+    "ruff": "passed",
+    "git_diff_check": "passed",
+    "formal_semantic_gate": "blocked_pending_human_source_and_output_reviews",
+    "human_reviewed_runs": 0,
+    "archive_integrity": {
+      "status": "passed",
+      "revision_count": 9,
+      "artifact_count": 257,
+      "audit_path": "data/local/evaluation-staging/final-integrity-20260914.json",
+      "audit_sha256": "4134708aade95c8e6c6d7ddc6b3d2b6a5337735fa5790733c413842d85d92d5c",
+      "original_v1_dataset_and_report_unchanged": true,
+      "executed_tasks": 0,
+      "approved_proposals": 0
+    }
+  },
+  "limitations": [
+    "Agent labels and output reviews have no human calibration.",
+    "These 12 cases were repeatedly inspected during improvement; gains cannot establish generalization.",
+    "One sample per case/round does not establish repeatability.",
+    "R3 changes several workflow components together; no ablation establishes the cause of the gain.",
+    "Original three-mode 72-run score 41/72 uses a different rubric and scope; never compare directly to 11/12.",
+    "Archive preflight/accounting fixes landed after R3 generation; offline tests cover them and R3 uses its frozen generation source."
+  ]
+}

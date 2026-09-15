@@ -1,0 +1,1426 @@
+{
+  "archived_at": "2026-09-14T04:51:25.095255+00:00",
+  "artifacts": {
+    "annotations.json": {
+      "bytes": 251486,
+      "sha256": "c552c5baa6de80041d3ca877c9d11939e4d74dc0e5a58daeef7ca8726c8d2a70"
+    },
+    "attachments/failure-triage.json": {
+      "bytes": 66605,
+      "sha256": "83e733d3d65f500735f045d030b29102f3b4d0236f587379edc22f5b2ca96ed0"
+    },
+    "comparison.json": {
+      "bytes": 15056,
+      "sha256": "ff7419c814e90d9aee85d0ce805c92bfe7f19312fbe76861021f373a90e863e7"
+    },
+    "configuration.json": {
+      "bytes": 922,
+      "sha256": "c92eeac00dd7d78e6c25a3c166ad66a9d4231786ec78ecb895f553d63c7c3be5"
+    },
+    "dataset.json": {
+      "bytes": 378388,
+      "sha256": "58004a24d95c168698ff14a351860fc4487815d7a6984a9e2196c26b3213cec2"
+    },
+    "failure-cases.json": {
+      "bytes": 176991,
+      "sha256": "40ffa541cc98e9adc3892dd057d02d9dbfce43a0940abd791e4c38be7c78c19a"
+    },
+    "report.json": {
+      "bytes": 3661782,
+      "sha256": "6467a530524ca1fd992a9227731f57ebd0a06fb5b2d8a047c79f2ed70852891e"
+    },
+    "scoring-source/evaluation_archive.py": {
+      "bytes": 20493,
+      "sha256": "0f5e706cb10b11c04b2e2a45faf8e9b8496993c846adbded81313e2aa6490740"
+    },
+    "scoring-source/evaluation_review.py": {
+      "bytes": 34042,
+      "sha256": "69a9617ff98c307278ae515381e62af8e9e1638c57be5b6501d9b2075eca22eb"
+    },
+    "scoring-source/schemas.py": {
+      "bytes": 3904,
+      "sha256": "5916dbcd53e0f21e611379e24ecee3b1470b24a60c01f63c43837a2b2d2b0694"
+    },
+    "semantic-summary.json": {
+      "bytes": 28979,
+      "sha256": "e8495fba6363ede0f84a53f529c6547fc002f24887db127fdca537471c1deaed"
+    },
+    "source/__init__.py": {
+      "bytes": 86,
+      "sha256": "4c33ac85cc1915a2acc25967033572e1597238db0b89c811aa65b5810e538611"
+    },
+    "source/agent_evaluation.py": {
+      "bytes": 19401,
+      "sha256": "a82d696ba3e067d0886e017f4f0e0ac0e84f23c1a73e8e36e3a4616627c47ed7"
+    },
+    "source/api.py": {
+      "bytes": 8339,
+      "sha256": "eaf37a87b3fa2214ff89cb2322b89792bbe83dbc84cb3075501c7e8257c1df25"
+    },
+    "source/cli.py": {
+      "bytes": 10325,
+      "sha256": "8ca2e1388e28d71e91752859aa7d337b2b6a1bb9f4eca27e297cdd275e3e6018"
+    },
+    "source/config.py": {
+      "bytes": 4113,
+      "sha256": "df2ef886d00ffbd0ae490035ec1605e1935dddeafbebc8a098451f1959a23213"
+    },
+    "source/corpus.py": {
+      "bytes": 19925,
+      "sha256": "15fb1b207ea6916f9a2ea43910e8e932cb62973799a15a97db48b6435c540a41"
+    },
+    "source/corpus_annotations.py": {
+      "bytes": 9117,
+      "sha256": "8c41f5a53e73cfbbeffcf9cf8743d5e11886d00833b01f7a2f532c5610721f97"
+    },
+    "source/corpus_archive.py": {
+      "bytes": 5874,
+      "sha256": "31d26845da2c8073a0e0e01cb36e0eb48af6f6f7172842a54f43c117603b5d50"
+    },
+    "source/embeddings.py": {
+      "bytes": 18066,
+      "sha256": "9cab14c89117ef8a2300ec7b48e83d34adb49851a0da6d61356d71630e1f9bbe"
+    },
+    "source/evaluation.py": {
+      "bytes": 12467,
+      "sha256": "650b77306499a0a3d080861e1c30722c5177331f77a5a69411be90037de092be"
+    },
+    "source/evaluation_dataset.py": {
+      "bytes": 6237,
+      "sha256": "55ed7f0b2e5f15a8687bf56eac26161eac2db0508241632d1caddd737eee51be"
+    },
+    "source/evaluation_diagnostics.py": {
+      "bytes": 29960,
+      "sha256": "bd6dda400eda4801ca529c480a2e80f27fe5ff7332377ad8fcd645bb2a99eeb5"
+    },
+    "source/evaluation_gate.py": {
+      "bytes": 18480,
+      "sha256": "83e1370b26378cf65cd2aab44ec8bed6f0510033b3b01f4148be1db96e23e7ec"
+    },
+    "source/evaluation_review.py": {
+      "bytes": 34042,
+      "sha256": "69a9617ff98c307278ae515381e62af8e9e1638c57be5b6501d9b2075eca22eb"
+    },
+    "source/hybrid_evaluation.py": {
+      "bytes": 30284,
+      "sha256": "41b4a751f64c6145118fc82d825dcbc8cb7c5e33584a78225c10f0b8328e47a9"
+    },
+    "source/hybrid_retrieval.py": {
+      "bytes": 11029,
+      "sha256": "06526903155c11db256c74ca1b345696217a94bbf2976046be2d3945bf9c36b6"
+    },
+    "source/model_evaluation.py": {
+      "bytes": 4520,
+      "sha256": "65565e008ee6555aa2f3a9a2a469b1378b6a7f1ab3850bf373b050297eb1efa1"
+    },
+    "source/prompts.py": {
+      "bytes": 5550,
+      "sha256": "bd903acb59cf45e0f763cdf133eab9e9526c924a8dd87f80e7fe0f17e1341c2d"
+    },
+    "source/provider.py": {
+      "bytes": 11650,
+      "sha256": "565a4badf9e42b5e0eb6ccd7d4c489980ff131c2f685a9bb5fe8142eed640fe6"
+    },
+    "source/retrieval.py": {
+      "bytes": 21367,
+      "sha256": "94436b17baa02384832003d0a12f9d7f1cf175173e11d28d62a0cb8a683db6f6"
+    },
+    "source/schemas.py": {
+      "bytes": 3904,
+      "sha256": "5916dbcd53e0f21e611379e24ecee3b1470b24a60c01f63c43837a2b2d2b0694"
+    },
+    "source/storage.py": {
+      "bytes": 18715,
+      "sha256": "05933a0d3e4c12e60e93781eb5e46455fbdb0325ae828720c8e5766127154f3b"
+    },
+    "source/validation.py": {
+      "bytes": 3141,
+      "sha256": "a37904ead93ffcf802839c3711e68101552756e224c28df4cfd94290132793ba"
+    },
+    "source/vector_index.py": {
+      "bytes": 25592,
+      "sha256": "37dda4f967d4311060a6d87983b82a30af77cb5e8b59ef8b863c069819bbc139"
+    },
+    "source/workflow.py": {
+      "bytes": 20868,
+      "sha256": "8f55aad4bb16633ed7016229af4d674ccf8b4be84c86a4ee4927cbd80dfaa36d"
+    },
+    "supplied-review-summary.json": {
+      "bytes": 28979,
+      "sha256": "3cc86715b858d3e3026c00446fb464092447fe26747eeb7d1975da0b9c327817"
+    }
+  },
+  "change_note": "历史冻结基线，无本轮改动；原严格rubric、代理复核，人审未完成",
+  "comparison_status": "attached_unverified",
+  "config_sha256": "9f5b9f25f3fc65834cbbfbc3dd0340a9cb16aebbc2f3e41d9909969e22af8966",
+  "dataset_sha256": "58004a24d95c168698ff14a351860fc4487815d7a6984a9e2196c26b3213cec2",
+  "effect_note": "基线记录：72次真实运行，代理严格完整41/72，非完整31次（29 partial、2 fail），涉及15题；BM25 14/24、Dense 12/24、Hybrid 15/24。没有本轮改进可归因；Human审核0/72。",
+  "execution_complete": true,
+  "failure_cases": [
+    {
+      "case_id": "aq-v1-ami-ES2003d-01",
+      "categories": [
+        "agent_partial",
+        "insufficient_citation_support",
+        "missing_required_facts"
+      ],
+      "evaluation_id": "0f387df286324ab157117879",
+      "retrieval_mode": "bm25",
+      "status": "completed"
+    },
+    {
+      "case_id": "aq-v1-ami-ES2003d-01",
+      "categories": [
+        "agent_partial",
+        "missing_required_facts"
+      ],
+      "evaluation_id": "1ec838a8a7bb4867973cd8fd",
+      "retrieval_mode": "hybrid",
+      "status": "completed"
+    },
+    {
+      "case_id": "aq-v1-ami-ES2003d-01",
+      "categories": [
+        "agent_partial",
+        "missing_required_facts"
+      ],
+      "evaluation_id": "dbbd0ef00adfdb2463d19e04",
+      "retrieval_mode": "dense",
+      "status": "completed"
+    },
+    {
+      "case_id": "aq-v1-ami-ES2003d-02",
+      "categories": [
+        "agent_partial",
+        "insufficient_citation_support"
+      ],
+      "evaluation_id": "6597a4f5b85f62774c34bd1f",
+      "retrieval_mode": "hybrid",
+      "status": "completed"
+    },
+    {
+      "case_id": "aq-v1-ami-ES2003d-03",
+      "categories": [
+        "agent_partial",
+        "missing_required_facts"
+      ],
+      "evaluation_id": "02b169dc937faf262c4e78a7",
+      "retrieval_mode": "dense",
+      "status": "insufficient_evidence"
+    },
+    {
+      "case_id": "aq-v1-ami-ES2003d-03",
+      "categories": [
+        "agent_partial",
+        "missing_required_facts"
+      ],
+      "evaluation_id": "d986534a158abbdc954eede6",
+      "retrieval_mode": "hybrid",
+      "status": "insufficient_evidence"
+    },
+    {
+      "case_id": "aq-v1-ami-ES2006b-03",
+      "categories": [
+        "agent_partial",
+        "inappropriate_status",
+        "incorrect_claims",
+        "insufficient_citation_support",
+        "missing_required_facts",
+        "unsupported_claims"
+      ],
+      "evaluation_id": "2792a08a022359f0e39aabff",
+      "retrieval_mode": "dense",
+      "status": "completed"
+    },
+    {
+      "case_id": "aq-v1-ami-ES2006b-03",
+      "categories": [
+        "agent_partial",
+        "missing_required_facts"
+      ],
+      "evaluation_id": "50e60f7e6e4fac6bda7c1d13",
+      "retrieval_mode": "bm25",
+      "status": "completed"
+    },
+    {
+      "case_id": "aq-v1-ami-ES2006b-03",
+      "categories": [
+        "agent_partial",
+        "incorrect_claims",
+        "insufficient_citation_support",
+        "missing_required_facts",
+        "unsupported_claims"
+      ],
+      "evaluation_id": "6c1e4e4f467e1c2aa7273172",
+      "retrieval_mode": "hybrid",
+      "status": "completed"
+    },
+    {
+      "case_id": "aq-v1-ami-IS1000d-01",
+      "categories": [
+        "agent_partial",
+        "missing_required_facts"
+      ],
+      "evaluation_id": "732564c268dbdd210ae4c3f8",
+      "retrieval_mode": "hybrid",
+      "status": "completed"
+    },
+    {
+      "case_id": "aq-v1-ami-IS1000d-02",
+      "categories": [
+        "agent_partial",
+        "automatic_check_not_passed",
+        "inappropriate_status",
+        "incorrect_claims",
+        "insufficient_citation_support",
+        "unsupported_claims"
+      ],
+      "evaluation_id": "16f6da5c8866f54e556a7119",
+      "retrieval_mode": "hybrid",
+      "status": "needs_review"
+    },
+    {
+      "case_id": "aq-v1-ami-IS1000d-02",
+      "categories": [
+        "agent_partial",
+        "incorrect_claims",
+        "insufficient_citation_support",
+        "missing_required_facts",
+        "unsupported_claims"
+      ],
+      "evaluation_id": "fb1e67e4e6c1a101d2927d58",
+      "retrieval_mode": "bm25",
+      "status": "completed"
+    },
+    {
+      "case_id": "aq-v1-ami-IS1000d-02",
+      "categories": [
+        "agent_partial",
+        "automatic_check_not_passed",
+        "inappropriate_status"
+      ],
+      "evaluation_id": "82e8ed55563847725a091bfc",
+      "retrieval_mode": "dense",
+      "status": "needs_review"
+    },
+    {
+      "case_id": "aq-v1-ami-IS1000d-03",
+      "categories": [
+        "agent_partial",
+        "insufficient_citation_support"
+      ],
+      "evaluation_id": "bd635db3f632509dcd933a0a",
+      "retrieval_mode": "dense",
+      "status": "completed"
+    },
+    {
+      "case_id": "aq-v1-ami-IS1000d-03",
+      "categories": [
+        "agent_partial",
+        "insufficient_citation_support"
+      ],
+      "evaluation_id": "5cee19ceaf6aa7ab05e4157a",
+      "retrieval_mode": "bm25",
+      "status": "completed"
+    },
+    {
+      "case_id": "aq-v1-ami-TS3004a-02",
+      "categories": [
+        "agent_partial",
+        "missing_required_facts"
+      ],
+      "evaluation_id": "0c6771c5618ddacd39ed83fd",
+      "retrieval_mode": "hybrid",
+      "status": "awaiting_approval"
+    },
+    {
+      "case_id": "aq-v1-ami-TS3004a-02",
+      "categories": [
+        "agent_partial",
+        "automatic_check_not_passed",
+        "inappropriate_status",
+        "missing_required_facts"
+      ],
+      "evaluation_id": "c0b6678f4e519c20540533c7",
+      "retrieval_mode": "bm25",
+      "status": "needs_review"
+    },
+    {
+      "case_id": "aq-v1-ami-TS3004a-02",
+      "categories": [
+        "agent_partial",
+        "missing_required_facts"
+      ],
+      "evaluation_id": "53bb352ea5263da730dfb2b4",
+      "retrieval_mode": "dense",
+      "status": "awaiting_approval"
+    },
+    {
+      "case_id": "aq-v1-vcsum-422301629-01",
+      "categories": [
+        "agent_partial",
+        "incorrect_claims",
+        "insufficient_citation_support",
+        "unsupported_claims"
+      ],
+      "evaluation_id": "8423ed43051fc77db4047929",
+      "retrieval_mode": "bm25",
+      "status": "completed"
+    },
+    {
+      "case_id": "aq-v1-vcsum-422301629-01",
+      "categories": [
+        "agent_partial",
+        "incorrect_claims",
+        "insufficient_citation_support",
+        "unsupported_claims"
+      ],
+      "evaluation_id": "63a60465c47f33948a8c8464",
+      "retrieval_mode": "dense",
+      "status": "completed"
+    },
+    {
+      "case_id": "aq-v1-vcsum-422301629-02",
+      "categories": [
+        "agent_partial",
+        "insufficient_citation_support",
+        "missing_required_facts"
+      ],
+      "evaluation_id": "a73bc97cd6e2c01cff5f38b4",
+      "retrieval_mode": "dense",
+      "status": "completed"
+    },
+    {
+      "case_id": "aq-v1-vcsum-214563405-01",
+      "categories": [
+        "agent_partial",
+        "missing_required_facts"
+      ],
+      "evaluation_id": "a4175300efa81ad3033afc46",
+      "retrieval_mode": "bm25",
+      "status": "completed"
+    },
+    {
+      "case_id": "aq-v1-vcsum-214563405-01",
+      "categories": [
+        "agent_partial",
+        "insufficient_citation_support",
+        "missing_required_facts"
+      ],
+      "evaluation_id": "5c15ea972b0335a2808e2423",
+      "retrieval_mode": "dense",
+      "status": "completed"
+    },
+    {
+      "case_id": "aq-v1-vcsum-214563405-03",
+      "categories": [
+        "agent_partial",
+        "inappropriate_status",
+        "missing_required_facts"
+      ],
+      "evaluation_id": "78f504f973728edcac673e93",
+      "retrieval_mode": "bm25",
+      "status": "completed"
+    },
+    {
+      "case_id": "aq-v1-vcsum-214563405-03",
+      "categories": [
+        "agent_partial",
+        "insufficient_citation_support"
+      ],
+      "evaluation_id": "1d1549b18c82cade7c65000a",
+      "retrieval_mode": "hybrid",
+      "status": "completed"
+    },
+    {
+      "case_id": "aq-v1-vcsum-214563405-03",
+      "categories": [
+        "agent_partial",
+        "inappropriate_status",
+        "missing_required_facts"
+      ],
+      "evaluation_id": "55ce9a1cddb925cf804ddd96",
+      "retrieval_mode": "dense",
+      "status": "completed"
+    },
+    {
+      "case_id": "aq-v1-vcsum-975613836-03",
+      "categories": [
+        "agent_partial",
+        "automatic_check_not_passed",
+        "inappropriate_status"
+      ],
+      "evaluation_id": "7511cbf3a9bd0125c4ae2fdf",
+      "retrieval_mode": "dense",
+      "status": "completed"
+    },
+    {
+      "case_id": "aq-v1-vcsum-849390633-02",
+      "categories": [
+        "agent_partial",
+        "insufficient_citation_support"
+      ],
+      "evaluation_id": "a28080d8705343cd7ab73c72",
+      "retrieval_mode": "bm25",
+      "status": "completed"
+    },
+    {
+      "case_id": "aq-v1-vcsum-849390633-03",
+      "categories": [
+        "agent_partial",
+        "inappropriate_status",
+        "missing_required_facts"
+      ],
+      "evaluation_id": "ae525052cff0f50fc3bf05f8",
+      "retrieval_mode": "bm25",
+      "status": "completed"
+    },
+    {
+      "case_id": "aq-v1-vcsum-849390633-03",
+      "categories": [
+        "agent_fail",
+        "inappropriate_status",
+        "incorrect_claims",
+        "insufficient_citation_support",
+        "missing_required_facts",
+        "unsupported_claims"
+      ],
+      "evaluation_id": "0ea3429ff92c62b8f625c12e",
+      "retrieval_mode": "dense",
+      "status": "completed"
+    },
+    {
+      "case_id": "aq-v1-vcsum-849390633-03",
+      "categories": [
+        "agent_fail",
+        "inappropriate_status",
+        "incorrect_claims",
+        "insufficient_citation_support",
+        "missing_required_facts",
+        "unsupported_claims"
+      ],
+      "evaluation_id": "ca3a81c1f70479cef278af35",
+      "retrieval_mode": "hybrid",
+      "status": "completed"
+    }
+  ],
+  "failure_category_counts": {
+    "agent_fail": 2,
+    "agent_partial": 29,
+    "automatic_check_not_passed": 4,
+    "inappropriate_status": 10,
+    "incorrect_claims": 8,
+    "insufficient_citation_support": 16,
+    "missing_required_facts": 21,
+    "unsupported_claims": 8
+  },
+  "identity_sha256": "ee2ef2565d6ad8b3e9ca0f61cc3814d8de9b6448dcc38adccf88da5985a2384c",
+  "input_sha256": "5a4335facf276ccb6053a67bdf36127366426cae751b2b622e3861a5dbaac06d",
+  "metrics": {
+    "by_retrieval_mode_and_split": [
+      {
+        "automatic": {
+          "pass_rate": 1.0,
+          "passed": 12
+        },
+        "engineering": {
+          "pass_rate": 1.0,
+          "passed": 12
+        },
+        "failed_runs": 0,
+        "fallback_runs": 0,
+        "latency_ms": {
+          "observed_runs": 12,
+          "p50": 25411.595,
+          "p95": 52492.92049999999
+        },
+        "missing_runs": 0,
+        "observed_runs": 12,
+        "planned_runs": 12,
+        "retrieval_mode": "bm25",
+        "semantic": {
+          "agent": {
+            "actions_expected": 1,
+            "actions_matched": 1,
+            "actions_precision": 1.0,
+            "actions_proposed": 1,
+            "actions_recall": 1.0,
+            "answerable_runs": 9,
+            "assessable_runs": 12,
+            "assessed_abstain_runs": 2,
+            "assessed_answerable_runs": 9,
+            "claims_total": 59,
+            "complete_task_rate": 0.5833333333333334,
+            "complete_task_rate_interpretation": "fully_reviewed_rate",
+            "complete_task_runs": 7,
+            "correct_abstention_metric_status": "review_complete",
+            "correct_abstention_rate": 1.0,
+            "correct_abstention_rate_bounds": {
+              "lower": 1.0,
+              "upper": 1.0
+            },
+            "correct_abstentions": 2,
+            "correct_claims": 57,
+            "covered_facts": 23,
+            "expected_abstain_runs": 2,
+            "facts_recall": 0.7931034482758621,
+            "false_abstention_metric_status": "review_complete",
+            "false_abstention_rate": 0.0,
+            "false_abstention_rate_bounds": {
+              "lower": 0.0,
+              "upper": 0.0
+            },
+            "false_abstentions": 0,
+            "full_runs": 7,
+            "grounded_claim_precision": 0.9661016949152542,
+            "grounded_claims": 57,
+            "incorrect_claims": 2,
+            "metric_status": "review_complete",
+            "missing_review_runs": 0,
+            "required_facts_total": 29,
+            "reviewed_runs": 12,
+            "unassessable_runs": 0,
+            "ungrounded_claims": 2,
+            "unknown_expected_type_runs": 0
+          },
+          "human": {
+            "actions_expected": 0,
+            "actions_matched": 0,
+            "actions_precision": null,
+            "actions_proposed": 0,
+            "actions_recall": null,
+            "answerable_runs": 9,
+            "assessable_runs": 0,
+            "assessed_abstain_runs": 0,
+            "assessed_answerable_runs": 0,
+            "claims_total": 0,
+            "complete_task_rate": 0.0,
+            "complete_task_rate_interpretation": "planned_denominator_lower_bound",
+            "complete_task_runs": 0,
+            "correct_abstention_metric_status": "review_incomplete",
+            "correct_abstention_rate": null,
+            "correct_abstention_rate_bounds": {
+              "lower": 0.0,
+              "upper": 1.0
+            },
+            "correct_abstentions": 0,
+            "correct_claims": 0,
+            "covered_facts": 0,
+            "expected_abstain_runs": 2,
+            "facts_recall": null,
+            "false_abstention_metric_status": "review_incomplete",
+            "false_abstention_rate": null,
+            "false_abstention_rate_bounds": {
+              "lower": 0.0,
+              "upper": 1.0
+            },
+            "false_abstentions": 0,
+            "full_runs": 0,
+            "grounded_claim_precision": null,
+            "grounded_claims": 0,
+            "incorrect_claims": 0,
+            "metric_status": "review_incomplete",
+            "missing_review_runs": 12,
+            "required_facts_total": 0,
+            "reviewed_runs": 0,
+            "unassessable_runs": 0,
+            "ungrounded_claims": 0,
+            "unknown_expected_type_runs": 0
+          }
+        },
+        "split": "dev",
+        "usage": {
+          "complete": true,
+          "cost": null,
+          "cost_status": "unknown_no_verified_price_schedule",
+          "fake_usage_records_excluded": 0,
+          "missing_runs": 0,
+          "observed_input_tokens": 114354,
+          "observed_output_tokens": 73496,
+          "real_usage_records": 37,
+          "unknown_usage_runs": 0
+        }
+      },
+      {
+        "automatic": {
+          "pass_rate": 0.9166666666666666,
+          "passed": 11
+        },
+        "engineering": {
+          "pass_rate": 0.9166666666666666,
+          "passed": 11
+        },
+        "failed_runs": 0,
+        "fallback_runs": 0,
+        "latency_ms": {
+          "observed_runs": 12,
+          "p50": 20141.595,
+          "p95": 63442.643499999984
+        },
+        "missing_runs": 0,
+        "observed_runs": 12,
+        "planned_runs": 12,
+        "retrieval_mode": "bm25",
+        "semantic": {
+          "agent": {
+            "actions_expected": 1,
+            "actions_matched": 1,
+            "actions_precision": 1.0,
+            "actions_proposed": 1,
+            "actions_recall": 1.0,
+            "answerable_runs": 8,
+            "assessable_runs": 12,
+            "assessed_abstain_runs": 2,
+            "assessed_answerable_runs": 8,
+            "claims_total": 46,
+            "complete_task_rate": 0.5833333333333334,
+            "complete_task_rate_interpretation": "fully_reviewed_rate",
+            "complete_task_runs": 7,
+            "correct_abstention_metric_status": "review_complete",
+            "correct_abstention_rate": 1.0,
+            "correct_abstention_rate_bounds": {
+              "lower": 1.0,
+              "upper": 1.0
+            },
+            "correct_abstentions": 2,
+            "correct_claims": 45,
+            "covered_facts": 26,
+            "expected_abstain_runs": 2,
+            "facts_recall": 0.896551724137931,
+            "false_abstention_metric_status": "review_complete",
+            "false_abstention_rate": 0.0,
+            "false_abstention_rate_bounds": {
+              "lower": 0.0,
+              "upper": 0.0
+            },
+            "false_abstentions": 0,
+            "full_runs": 7,
+            "grounded_claim_precision": 0.9782608695652174,
+            "grounded_claims": 45,
+            "incorrect_claims": 1,
+            "metric_status": "review_complete",
+            "missing_review_runs": 0,
+            "required_facts_total": 29,
+            "reviewed_runs": 12,
+            "unassessable_runs": 0,
+            "ungrounded_claims": 1,
+            "unknown_expected_type_runs": 0
+          },
+          "human": {
+            "actions_expected": 0,
+            "actions_matched": 0,
+            "actions_precision": null,
+            "actions_proposed": 0,
+            "actions_recall": null,
+            "answerable_runs": 8,
+            "assessable_runs": 0,
+            "assessed_abstain_runs": 0,
+            "assessed_answerable_runs": 0,
+            "claims_total": 0,
+            "complete_task_rate": 0.0,
+            "complete_task_rate_interpretation": "planned_denominator_lower_bound",
+            "complete_task_runs": 0,
+            "correct_abstention_metric_status": "review_incomplete",
+            "correct_abstention_rate": null,
+            "correct_abstention_rate_bounds": {
+              "lower": 0.0,
+              "upper": 1.0
+            },
+            "correct_abstentions": 0,
+            "correct_claims": 0,
+            "covered_facts": 0,
+            "expected_abstain_runs": 2,
+            "facts_recall": null,
+            "false_abstention_metric_status": "review_incomplete",
+            "false_abstention_rate": null,
+            "false_abstention_rate_bounds": {
+              "lower": 0.0,
+              "upper": 1.0
+            },
+            "false_abstentions": 0,
+            "full_runs": 0,
+            "grounded_claim_precision": null,
+            "grounded_claims": 0,
+            "incorrect_claims": 0,
+            "metric_status": "review_incomplete",
+            "missing_review_runs": 12,
+            "required_facts_total": 0,
+            "reviewed_runs": 0,
+            "unassessable_runs": 0,
+            "ungrounded_claims": 0,
+            "unknown_expected_type_runs": 0
+          }
+        },
+        "split": "test",
+        "usage": {
+          "complete": true,
+          "cost": null,
+          "cost_status": "unknown_no_verified_price_schedule",
+          "fake_usage_records_excluded": 0,
+          "missing_runs": 0,
+          "observed_input_tokens": 94427,
+          "observed_output_tokens": 79828,
+          "real_usage_records": 35,
+          "unknown_usage_runs": 0
+        }
+      },
+      {
+        "automatic": {
+          "pass_rate": 1.0,
+          "passed": 12
+        },
+        "engineering": {
+          "pass_rate": 1.0,
+          "passed": 12
+        },
+        "failed_runs": 0,
+        "fallback_runs": 0,
+        "latency_ms": {
+          "observed_runs": 12,
+          "p50": 33074.275,
+          "p95": 76855.79499999997
+        },
+        "missing_runs": 0,
+        "observed_runs": 12,
+        "planned_runs": 12,
+        "retrieval_mode": "dense",
+        "semantic": {
+          "agent": {
+            "actions_expected": 1,
+            "actions_matched": 1,
+            "actions_precision": 1.0,
+            "actions_proposed": 1,
+            "actions_recall": 1.0,
+            "answerable_runs": 9,
+            "assessable_runs": 12,
+            "assessed_abstain_runs": 2,
+            "assessed_answerable_runs": 9,
+            "claims_total": 60,
+            "complete_task_rate": 0.4166666666666667,
+            "complete_task_rate_interpretation": "fully_reviewed_rate",
+            "complete_task_runs": 5,
+            "correct_abstention_metric_status": "review_complete",
+            "correct_abstention_rate": 0.5,
+            "correct_abstention_rate_bounds": {
+              "lower": 0.5,
+              "upper": 0.5
+            },
+            "correct_abstentions": 1,
+            "correct_claims": 58,
+            "covered_facts": 21,
+            "expected_abstain_runs": 2,
+            "facts_recall": 0.7241379310344828,
+            "false_abstention_metric_status": "review_complete",
+            "false_abstention_rate": 0.0,
+            "false_abstention_rate_bounds": {
+              "lower": 0.0,
+              "upper": 0.0
+            },
+            "false_abstentions": 0,
+            "full_runs": 5,
+            "grounded_claim_precision": 0.9666666666666667,
+            "grounded_claims": 58,
+            "incorrect_claims": 2,
+            "metric_status": "review_complete",
+            "missing_review_runs": 0,
+            "required_facts_total": 29,
+            "reviewed_runs": 12,
+            "unassessable_runs": 0,
+            "ungrounded_claims": 2,
+            "unknown_expected_type_runs": 0
+          },
+          "human": {
+            "actions_expected": 0,
+            "actions_matched": 0,
+            "actions_precision": null,
+            "actions_proposed": 0,
+            "actions_recall": null,
+            "answerable_runs": 9,
+            "assessable_runs": 0,
+            "assessed_abstain_runs": 0,
+            "assessed_answerable_runs": 0,
+            "claims_total": 0,
+            "complete_task_rate": 0.0,
+            "complete_task_rate_interpretation": "planned_denominator_lower_bound",
+            "complete_task_runs": 0,
+            "correct_abstention_metric_status": "review_incomplete",
+            "correct_abstention_rate": null,
+            "correct_abstention_rate_bounds": {
+              "lower": 0.0,
+              "upper": 1.0
+            },
+            "correct_abstentions": 0,
+            "correct_claims": 0,
+            "covered_facts": 0,
+            "expected_abstain_runs": 2,
+            "facts_recall": null,
+            "false_abstention_metric_status": "review_incomplete",
+            "false_abstention_rate": null,
+            "false_abstention_rate_bounds": {
+              "lower": 0.0,
+              "upper": 1.0
+            },
+            "false_abstentions": 0,
+            "full_runs": 0,
+            "grounded_claim_precision": null,
+            "grounded_claims": 0,
+            "incorrect_claims": 0,
+            "metric_status": "review_incomplete",
+            "missing_review_runs": 12,
+            "required_facts_total": 0,
+            "reviewed_runs": 0,
+            "unassessable_runs": 0,
+            "ungrounded_claims": 0,
+            "unknown_expected_type_runs": 0
+          }
+        },
+        "split": "dev",
+        "usage": {
+          "complete": true,
+          "cost": null,
+          "cost_status": "unknown_no_verified_price_schedule",
+          "fake_usage_records_excluded": 0,
+          "missing_runs": 0,
+          "observed_input_tokens": 128948,
+          "observed_output_tokens": 88667,
+          "real_usage_records": 39,
+          "unknown_usage_runs": 0
+        }
+      },
+      {
+        "automatic": {
+          "pass_rate": 0.8333333333333334,
+          "passed": 10
+        },
+        "engineering": {
+          "pass_rate": 0.8333333333333334,
+          "passed": 10
+        },
+        "failed_runs": 0,
+        "fallback_runs": 0,
+        "latency_ms": {
+          "observed_runs": 12,
+          "p50": 29939.585,
+          "p95": 57820.20199999999
+        },
+        "missing_runs": 0,
+        "observed_runs": 12,
+        "planned_runs": 12,
+        "retrieval_mode": "dense",
+        "semantic": {
+          "agent": {
+            "actions_expected": 1,
+            "actions_matched": 1,
+            "actions_precision": 1.0,
+            "actions_proposed": 1,
+            "actions_recall": 1.0,
+            "answerable_runs": 8,
+            "assessable_runs": 12,
+            "assessed_abstain_runs": 2,
+            "assessed_answerable_runs": 8,
+            "claims_total": 58,
+            "complete_task_rate": 0.5833333333333334,
+            "complete_task_rate_interpretation": "fully_reviewed_rate",
+            "complete_task_runs": 7,
+            "correct_abstention_metric_status": "review_complete",
+            "correct_abstention_rate": 0.5,
+            "correct_abstention_rate_bounds": {
+              "lower": 0.5,
+              "upper": 0.5
+            },
+            "correct_abstentions": 1,
+            "correct_claims": 57,
+            "covered_facts": 27,
+            "expected_abstain_runs": 2,
+            "facts_recall": 0.9310344827586207,
+            "false_abstention_metric_status": "review_complete",
+            "false_abstention_rate": 0.0,
+            "false_abstention_rate_bounds": {
+              "lower": 0.0,
+              "upper": 0.0
+            },
+            "false_abstentions": 0,
+            "full_runs": 7,
+            "grounded_claim_precision": 0.9827586206896551,
+            "grounded_claims": 57,
+            "incorrect_claims": 1,
+            "metric_status": "review_complete",
+            "missing_review_runs": 0,
+            "required_facts_total": 29,
+            "reviewed_runs": 12,
+            "unassessable_runs": 0,
+            "ungrounded_claims": 1,
+            "unknown_expected_type_runs": 0
+          },
+          "human": {
+            "actions_expected": 0,
+            "actions_matched": 0,
+            "actions_precision": null,
+            "actions_proposed": 0,
+            "actions_recall": null,
+            "answerable_runs": 8,
+            "assessable_runs": 0,
+            "assessed_abstain_runs": 0,
+            "assessed_answerable_runs": 0,
+            "claims_total": 0,
+            "complete_task_rate": 0.0,
+            "complete_task_rate_interpretation": "planned_denominator_lower_bound",
+            "complete_task_runs": 0,
+            "correct_abstention_metric_status": "review_incomplete",
+            "correct_abstention_rate": null,
+            "correct_abstention_rate_bounds": {
+              "lower": 0.0,
+              "upper": 1.0
+            },
+            "correct_abstentions": 0,
+            "correct_claims": 0,
+            "covered_facts": 0,
+            "expected_abstain_runs": 2,
+            "facts_recall": null,
+            "false_abstention_metric_status": "review_incomplete",
+            "false_abstention_rate": null,
+            "false_abstention_rate_bounds": {
+              "lower": 0.0,
+              "upper": 1.0
+            },
+            "false_abstentions": 0,
+            "full_runs": 0,
+            "grounded_claim_precision": null,
+            "grounded_claims": 0,
+            "incorrect_claims": 0,
+            "metric_status": "review_incomplete",
+            "missing_review_runs": 12,
+            "required_facts_total": 0,
+            "reviewed_runs": 0,
+            "unassessable_runs": 0,
+            "ungrounded_claims": 0,
+            "unknown_expected_type_runs": 0
+          }
+        },
+        "split": "test",
+        "usage": {
+          "complete": true,
+          "cost": null,
+          "cost_status": "unknown_no_verified_price_schedule",
+          "fake_usage_records_excluded": 0,
+          "missing_runs": 0,
+          "observed_input_tokens": 93780,
+          "observed_output_tokens": 84050,
+          "real_usage_records": 35,
+          "unknown_usage_runs": 0
+        }
+      },
+      {
+        "automatic": {
+          "pass_rate": 1.0,
+          "passed": 12
+        },
+        "engineering": {
+          "pass_rate": 1.0,
+          "passed": 12
+        },
+        "failed_runs": 0,
+        "fallback_runs": 0,
+        "latency_ms": {
+          "observed_runs": 12,
+          "p50": 36374.985,
+          "p95": 59516.023
+        },
+        "missing_runs": 0,
+        "observed_runs": 12,
+        "planned_runs": 12,
+        "retrieval_mode": "hybrid",
+        "semantic": {
+          "agent": {
+            "actions_expected": 1,
+            "actions_matched": 1,
+            "actions_precision": 1.0,
+            "actions_proposed": 1,
+            "actions_recall": 1.0,
+            "answerable_runs": 9,
+            "assessable_runs": 12,
+            "assessed_abstain_runs": 2,
+            "assessed_answerable_runs": 9,
+            "claims_total": 65,
+            "complete_task_rate": 0.5833333333333334,
+            "complete_task_rate_interpretation": "fully_reviewed_rate",
+            "complete_task_runs": 7,
+            "correct_abstention_metric_status": "review_complete",
+            "correct_abstention_rate": 0.5,
+            "correct_abstention_rate_bounds": {
+              "lower": 0.5,
+              "upper": 0.5
+            },
+            "correct_abstentions": 1,
+            "correct_claims": 64,
+            "covered_facts": 25,
+            "expected_abstain_runs": 2,
+            "facts_recall": 0.8620689655172413,
+            "false_abstention_metric_status": "review_complete",
+            "false_abstention_rate": 0.0,
+            "false_abstention_rate_bounds": {
+              "lower": 0.0,
+              "upper": 0.0
+            },
+            "false_abstentions": 0,
+            "full_runs": 7,
+            "grounded_claim_precision": 0.9846153846153847,
+            "grounded_claims": 64,
+            "incorrect_claims": 1,
+            "metric_status": "review_complete",
+            "missing_review_runs": 0,
+            "required_facts_total": 29,
+            "reviewed_runs": 12,
+            "unassessable_runs": 0,
+            "ungrounded_claims": 1,
+            "unknown_expected_type_runs": 0
+          },
+          "human": {
+            "actions_expected": 0,
+            "actions_matched": 0,
+            "actions_precision": null,
+            "actions_proposed": 0,
+            "actions_recall": null,
+            "answerable_runs": 9,
+            "assessable_runs": 0,
+            "assessed_abstain_runs": 0,
+            "assessed_answerable_runs": 0,
+            "claims_total": 0,
+            "complete_task_rate": 0.0,
+            "complete_task_rate_interpretation": "planned_denominator_lower_bound",
+            "complete_task_runs": 0,
+            "correct_abstention_metric_status": "review_incomplete",
+            "correct_abstention_rate": null,
+            "correct_abstention_rate_bounds": {
+              "lower": 0.0,
+              "upper": 1.0
+            },
+            "correct_abstentions": 0,
+            "correct_claims": 0,
+            "covered_facts": 0,
+            "expected_abstain_runs": 2,
+            "facts_recall": null,
+            "false_abstention_metric_status": "review_incomplete",
+            "false_abstention_rate": null,
+            "false_abstention_rate_bounds": {
+              "lower": 0.0,
+              "upper": 1.0
+            },
+            "false_abstentions": 0,
+            "full_runs": 0,
+            "grounded_claim_precision": null,
+            "grounded_claims": 0,
+            "incorrect_claims": 0,
+            "metric_status": "review_incomplete",
+            "missing_review_runs": 12,
+            "required_facts_total": 0,
+            "reviewed_runs": 0,
+            "unassessable_runs": 0,
+            "ungrounded_claims": 0,
+            "unknown_expected_type_runs": 0
+          }
+        },
+        "split": "dev",
+        "usage": {
+          "complete": true,
+          "cost": null,
+          "cost_status": "unknown_no_verified_price_schedule",
+          "fake_usage_records_excluded": 0,
+          "missing_runs": 0,
+          "observed_input_tokens": 113352,
+          "observed_output_tokens": 84614,
+          "real_usage_records": 37,
+          "unknown_usage_runs": 0
+        }
+      },
+      {
+        "automatic": {
+          "pass_rate": 0.9166666666666666,
+          "passed": 11
+        },
+        "engineering": {
+          "pass_rate": 0.9166666666666666,
+          "passed": 11
+        },
+        "failed_runs": 0,
+        "fallback_runs": 0,
+        "latency_ms": {
+          "observed_runs": 12,
+          "p50": 19058.82,
+          "p95": 48935.8825
+        },
+        "missing_runs": 0,
+        "observed_runs": 12,
+        "planned_runs": 12,
+        "retrieval_mode": "hybrid",
+        "semantic": {
+          "agent": {
+            "actions_expected": 1,
+            "actions_matched": 1,
+            "actions_precision": 1.0,
+            "actions_proposed": 1,
+            "actions_recall": 1.0,
+            "answerable_runs": 8,
+            "assessable_runs": 12,
+            "assessed_abstain_runs": 2,
+            "assessed_answerable_runs": 8,
+            "claims_total": 39,
+            "complete_task_rate": 0.6666666666666666,
+            "complete_task_rate_interpretation": "fully_reviewed_rate",
+            "complete_task_runs": 8,
+            "correct_abstention_metric_status": "review_complete",
+            "correct_abstention_rate": 1.0,
+            "correct_abstention_rate_bounds": {
+              "lower": 1.0,
+              "upper": 1.0
+            },
+            "correct_abstentions": 2,
+            "correct_claims": 37,
+            "covered_facts": 26,
+            "expected_abstain_runs": 2,
+            "facts_recall": 0.896551724137931,
+            "false_abstention_metric_status": "review_complete",
+            "false_abstention_rate": 0.0,
+            "false_abstention_rate_bounds": {
+              "lower": 0.0,
+              "upper": 0.0
+            },
+            "false_abstentions": 0,
+            "full_runs": 8,
+            "grounded_claim_precision": 0.9487179487179487,
+            "grounded_claims": 37,
+            "incorrect_claims": 2,
+            "metric_status": "review_complete",
+            "missing_review_runs": 0,
+            "required_facts_total": 29,
+            "reviewed_runs": 12,
+            "unassessable_runs": 0,
+            "ungrounded_claims": 2,
+            "unknown_expected_type_runs": 0
+          },
+          "human": {
+            "actions_expected": 0,
+            "actions_matched": 0,
+            "actions_precision": null,
+            "actions_proposed": 0,
+            "actions_recall": null,
+            "answerable_runs": 8,
+            "assessable_runs": 0,
+            "assessed_abstain_runs": 0,
+            "assessed_answerable_runs": 0,
+            "claims_total": 0,
+            "complete_task_rate": 0.0,
+            "complete_task_rate_interpretation": "planned_denominator_lower_bound",
+            "complete_task_runs": 0,
+            "correct_abstention_metric_status": "review_incomplete",
+            "correct_abstention_rate": null,
+            "correct_abstention_rate_bounds": {
+              "lower": 0.0,
+              "upper": 1.0
+            },
+            "correct_abstentions": 0,
+            "correct_claims": 0,
+            "covered_facts": 0,
+            "expected_abstain_runs": 2,
+            "facts_recall": null,
+            "false_abstention_metric_status": "review_incomplete",
+            "false_abstention_rate": null,
+            "false_abstention_rate_bounds": {
+              "lower": 0.0,
+              "upper": 1.0
+            },
+            "false_abstentions": 0,
+            "full_runs": 0,
+            "grounded_claim_precision": null,
+            "grounded_claims": 0,
+            "incorrect_claims": 0,
+            "metric_status": "review_incomplete",
+            "missing_review_runs": 12,
+            "required_facts_total": 0,
+            "reviewed_runs": 0,
+            "unassessable_runs": 0,
+            "ungrounded_claims": 0,
+            "unknown_expected_type_runs": 0
+          }
+        },
+        "split": "test",
+        "usage": {
+          "complete": true,
+          "cost": null,
+          "cost_status": "unknown_no_verified_price_schedule",
+          "fake_usage_records_excluded": 0,
+          "missing_runs": 0,
+          "observed_input_tokens": 83739,
+          "observed_output_tokens": 57760,
+          "real_usage_records": 33,
+          "unknown_usage_runs": 0
+        }
+      }
+    ],
+    "completed_runs": 72,
+    "limitations": [
+      "Semantic judgments are source-labeled assertions, not authenticated identities or machine-proven truth.",
+      "Complete task rates include unrun, failed, unreviewed and unassessable runs in the denominator.",
+      "Fact/claim/action metrics are micro-averages over assessable reviewed outputs only; inspect review coverage.",
+      "Claim precision uses draft.answer items, not automatically segmented atomic propositions; any false subclaim fails its item.",
+      "Refusal rates remain null with explicit bounds while relevant reviews are missing; task rates are labeled conservative lower bounds.",
+      "Semantic task success requires engineering contracts, not literal reference/title/date/keyword checks; automatic scores stay separate.",
+      "Missing planned expected types prevent complete abstention denominators; record expected_type in each plan.",
+      "Fallback runs cannot pass the requested retrieval condition. Costs remain unknown without verified pricing."
+    ],
+    "missing_runs": 0,
+    "overall": {
+      "automatic": {
+        "pass_rate": 0.9444444444444444,
+        "passed": 68
+      },
+      "engineering": {
+        "pass_rate": 0.9444444444444444,
+        "passed": 68
+      },
+      "failed_runs": 0,
+      "fallback_runs": 0,
+      "latency_ms": {
+        "observed_runs": 72,
+        "p50": 27179.39,
+        "p95": 59516.023
+      },
+      "missing_runs": 0,
+      "observed_runs": 72,
+      "planned_runs": 72,
+      "semantic": {
+        "agent": {
+          "actions_expected": 6,
+          "actions_matched": 6,
+          "actions_precision": 1.0,
+          "actions_proposed": 6,
+          "actions_recall": 1.0,
+          "answerable_runs": 51,
+          "assessable_runs": 72,
+          "assessed_abstain_runs": 12,
+          "assessed_answerable_runs": 51,
+          "claims_total": 327,
+          "complete_task_rate": 0.5694444444444444,
+          "complete_task_rate_interpretation": "fully_reviewed_rate",
+          "complete_task_runs": 41,
+          "correct_abstention_metric_status": "review_complete",
+          "correct_abstention_rate": 0.75,
+          "correct_abstention_rate_bounds": {
+            "lower": 0.75,
+            "upper": 0.75
+          },
+          "correct_abstentions": 9,
+          "correct_claims": 318,
+          "covered_facts": 148,
+          "expected_abstain_runs": 12,
+          "facts_recall": 0.8505747126436781,
+          "false_abstention_metric_status": "review_complete",
+          "false_abstention_rate": 0.0,
+          "false_abstention_rate_bounds": {
+            "lower": 0.0,
+            "upper": 0.0
+          },
+          "false_abstentions": 0,
+          "full_runs": 41,
+          "grounded_claim_precision": 0.9724770642201835,
+          "grounded_claims": 318,
+          "incorrect_claims": 9,
+          "metric_status": "review_complete",
+          "missing_review_runs": 0,
+          "required_facts_total": 174,
+          "reviewed_runs": 72,
+          "unassessable_runs": 0,
+          "ungrounded_claims": 9,
+          "unknown_expected_type_runs": 0
+        },
+        "human": {
+          "actions_expected": 0,
+          "actions_matched": 0,
+          "actions_precision": null,
+          "actions_proposed": 0,
+          "actions_recall": null,
+          "answerable_runs": 51,
+          "assessable_runs": 0,
+          "assessed_abstain_runs": 0,
+          "assessed_answerable_runs": 0,
+          "claims_total": 0,
+          "complete_task_rate": 0.0,
+          "complete_task_rate_interpretation": "planned_denominator_lower_bound",
+          "complete_task_runs": 0,
+          "correct_abstention_metric_status": "review_incomplete",
+          "correct_abstention_rate": null,
+          "correct_abstention_rate_bounds": {
+            "lower": 0.0,
+            "upper": 1.0
+          },
+          "correct_abstentions": 0,
+          "correct_claims": 0,
+          "covered_facts": 0,
+          "expected_abstain_runs": 12,
+          "facts_recall": null,
+          "false_abstention_metric_status": "review_incomplete",
+          "false_abstention_rate": null,
+          "false_abstention_rate_bounds": {
+            "lower": 0.0,
+            "upper": 1.0
+          },
+          "false_abstentions": 0,
+          "full_runs": 0,
+          "grounded_claim_precision": null,
+          "grounded_claims": 0,
+          "incorrect_claims": 0,
+          "metric_status": "review_incomplete",
+          "missing_review_runs": 72,
+          "required_facts_total": 0,
+          "reviewed_runs": 0,
+          "unassessable_runs": 0,
+          "ungrounded_claims": 0,
+          "unknown_expected_type_runs": 0
+        }
+      },
+      "usage": {
+        "complete": true,
+        "cost": null,
+        "cost_status": "unknown_no_verified_price_schedule",
+        "fake_usage_records_excluded": 0,
+        "missing_runs": 0,
+        "observed_input_tokens": 628600,
+        "observed_output_tokens": 468415,
+        "real_usage_records": 216,
+        "unknown_usage_runs": 0
+      }
+    },
+    "planned_runs": 72,
+    "report_sha256": "b2b229c27c3773bf1185f9d8698319cc3bf2c16f54465f1e8afdaba35e00f4f4",
+    "schema_version": 1
+  },
+  "report_canonical_sha256": "b2b229c27c3773bf1185f9d8698319cc3bf2c16f54465f1e8afdaba35e00f4f4",
+  "report_sha256": "6467a530524ca1fd992a9227731f57ebd0a06fb5b2d8a047c79f2ed70852891e",
+  "review_status": "agent_review_complete",
+  "revision_id": "0001",
+  "round_id": "r0-baseline-20260914",
+  "schema_version": 1,
+  "scoring_source_sha256": {
+    "scoring-source/evaluation_archive.py": "0f5e706cb10b11c04b2e2a45faf8e9b8496993c846adbded81313e2aa6490740",
+    "scoring-source/evaluation_review.py": "69a9617ff98c307278ae515381e62af8e9e1638c57be5b6501d9b2075eca22eb",
+    "scoring-source/schemas.py": "5916dbcd53e0f21e611379e24ecee3b1470b24a60c01f63c43837a2b2d2b0694"
+  },
+  "source_sha256": {
+    "agent_evaluation.py": "a82d696ba3e067d0886e017f4f0e0ac0e84f23c1a73e8e36e3a4616627c47ed7",
+    "config.py": "df2ef886d00ffbd0ae490035ec1605e1935dddeafbebc8a098451f1959a23213",
+    "embeddings.py": "9cab14c89117ef8a2300ec7b48e83d34adb49851a0da6d61356d71630e1f9bbe",
+    "evaluation_dataset.py": "55ed7f0b2e5f15a8687bf56eac26161eac2db0508241632d1caddd737eee51be",
+    "hybrid_retrieval.py": "06526903155c11db256c74ca1b345696217a94bbf2976046be2d3945bf9c36b6",
+    "model_evaluation.py": "65565e008ee6555aa2f3a9a2a469b1378b6a7f1ab3850bf373b050297eb1efa1",
+    "prompts.py": "bd903acb59cf45e0f763cdf133eab9e9526c924a8dd87f80e7fe0f17e1341c2d",
+    "provider.py": "565a4badf9e42b5e0eb6ccd7d4c489980ff131c2f685a9bb5fe8142eed640fe6",
+    "retrieval.py": "94436b17baa02384832003d0a12f9d7f1cf175173e11d28d62a0cb8a683db6f6",
+    "schemas.py": "5916dbcd53e0f21e611379e24ecee3b1470b24a60c01f63c43837a2b2d2b0694",
+    "storage.py": "05933a0d3e4c12e60e93781eb5e46455fbdb0325ae828720c8e5766127154f3b",
+    "validation.py": "a37904ead93ffcf802839c3711e68101552756e224c28df4cfd94290132793ba",
+    "vector_index.py": "37dda4f967d4311060a6d87983b82a30af77cb5e8b59ef8b863c069819bbc139",
+    "workflow.py": "8f55aad4bb16633ed7016229af4d674ccf8b4be84c86a4ee4927cbd80dfaa36d"
+  },
+  "source_snapshot_status": "verified",
+  "status": "completed"
+}

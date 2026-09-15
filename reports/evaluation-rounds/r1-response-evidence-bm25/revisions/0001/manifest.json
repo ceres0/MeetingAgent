@@ -1,0 +1,540 @@
+{
+  "archived_at": "2026-09-14T05:09:49.573878+00:00",
+  "artifacts": {
+    "attachments/environment.json": {
+      "bytes": 224,
+      "sha256": "796289043b9410c406c9ea90718ffad2721be3d587c6ca4592361b9426108d53"
+    },
+    "configuration.json": {
+      "bytes": 913,
+      "sha256": "23289253f17b166d1e3d0b19998809baa6e9247a9c0c3ca48954d4de9951d4fa"
+    },
+    "dataset.json": {
+      "bytes": 328547,
+      "sha256": "9a4bb79bde9b482ea885c4064b9737d76c03fdaa4e297f96cd42e6c0f6ec6de9"
+    },
+    "failure-cases.json": {
+      "bytes": 17938,
+      "sha256": "4da4dea5e3ca3cc318a3fe9bb0cdf5d281ec58d7b84078682580dd5ef2cc8b62"
+    },
+    "report.json": {
+      "bytes": 774593,
+      "sha256": "01ef4a9340645517283071744008382a23ea1a28b6465b7fc42ee814bd330dcf"
+    },
+    "scoring-source/evaluation_archive.py": {
+      "bytes": 21938,
+      "sha256": "c2e4d058f4c48fb8347cd4bf310c1579bd2446175a41cb3a804cde5a0557b3fa"
+    },
+    "scoring-source/evaluation_review.py": {
+      "bytes": 36055,
+      "sha256": "ae42182eb0b8205004ad75291e4fb89fc6e1daa3ad5da677b1f41ab1d1016394"
+    },
+    "scoring-source/model_evaluation.py": {
+      "bytes": 7463,
+      "sha256": "d3817d60fd82ddb44ea0fa51d611bf2cce7d97f9e345a1ae91c291f74144ebbb"
+    },
+    "scoring-source/schemas.py": {
+      "bytes": 6750,
+      "sha256": "e6c5c0141bd9c2dc0c341b204630b38dea58b00fe863e6615a8cf9ada385f863"
+    },
+    "semantic-summary.json": {
+      "bytes": 8894,
+      "sha256": "a9095a20b840ac4749f9a1bde3c627a0c8da7d3b04d2aca8c98404c5332a6fbc"
+    },
+    "source/agent_evaluation.py": {
+      "bytes": 23011,
+      "sha256": "7aef1bbeb926a403330d0a0aaae316022b0b6c172ddd5a56f580ac298f9a8120"
+    },
+    "source/config.py": {
+      "bytes": 4113,
+      "sha256": "df2ef886d00ffbd0ae490035ec1605e1935dddeafbebc8a098451f1959a23213"
+    },
+    "source/embeddings.py": {
+      "bytes": 18066,
+      "sha256": "9cab14c89117ef8a2300ec7b48e83d34adb49851a0da6d61356d71630e1f9bbe"
+    },
+    "source/evaluation_archive.py": {
+      "bytes": 21938,
+      "sha256": "c2e4d058f4c48fb8347cd4bf310c1579bd2446175a41cb3a804cde5a0557b3fa"
+    },
+    "source/evaluation_dataset.py": {
+      "bytes": 6237,
+      "sha256": "55ed7f0b2e5f15a8687bf56eac26161eac2db0508241632d1caddd737eee51be"
+    },
+    "source/evaluation_review.py": {
+      "bytes": 36055,
+      "sha256": "ae42182eb0b8205004ad75291e4fb89fc6e1daa3ad5da677b1f41ab1d1016394"
+    },
+    "source/evidence_units.py": {
+      "bytes": 9634,
+      "sha256": "335ff3044eb67cd8d42329ad8659435133456037eba5ff8a6c36dae6606309ad"
+    },
+    "source/hybrid_retrieval.py": {
+      "bytes": 11029,
+      "sha256": "06526903155c11db256c74ca1b345696217a94bbf2976046be2d3945bf9c36b6"
+    },
+    "source/model_evaluation.py": {
+      "bytes": 7463,
+      "sha256": "d3817d60fd82ddb44ea0fa51d611bf2cce7d97f9e345a1ae91c291f74144ebbb"
+    },
+    "source/prompts.py": {
+      "bytes": 8227,
+      "sha256": "93ac4357561c0621a84510c2a237d2b4c99d509ba5a3d40e9d13f4601a29e22c"
+    },
+    "source/provider.py": {
+      "bytes": 14272,
+      "sha256": "16d5da8e046d98e1839db13d80a6177edf7f68e3298952bad451103b22c90dd2"
+    },
+    "source/retrieval.py": {
+      "bytes": 21367,
+      "sha256": "94436b17baa02384832003d0a12f9d7f1cf175173e11d28d62a0cb8a683db6f6"
+    },
+    "source/schemas.py": {
+      "bytes": 6750,
+      "sha256": "e6c5c0141bd9c2dc0c341b204630b38dea58b00fe863e6615a8cf9ada385f863"
+    },
+    "source/storage.py": {
+      "bytes": 18715,
+      "sha256": "05933a0d3e4c12e60e93781eb5e46455fbdb0325ae828720c8e5766127154f3b"
+    },
+    "source/validation.py": {
+      "bytes": 3874,
+      "sha256": "be894ec158449fc85f3a4eff2433fd88089c73c64b995ae375e684f04d4e1c33"
+    },
+    "source/vector_index.py": {
+      "bytes": 25592,
+      "sha256": "37dda4f967d4311060a6d87983b82a30af77cb5e8b59ef8b863c069819bbc139"
+    },
+    "source/workflow.py": {
+      "bytes": 22756,
+      "sha256": "8d3a583ecd89d223602907a43b7cc78763878cd0ce5d0ee74a7d5c6e53c7314b"
+    }
+  },
+  "change_note": "新增显式response.kind和澄清问题；以证据ID确定提取原文引用；格式修复保持答复类型。固定12题BM25诊断，Flash/6000字符/8192输出额度，v2最低事实规则与历史对照一致。",
+  "comparison_status": "not_available",
+  "config_sha256": "e2419811fc268dadac5448d8446366d121f0e21a0fc5d68dea8023f719d00632",
+  "dataset_sha256": "9a4bb79bde9b482ea885c4064b9737d76c03fdaa4e297f96cd42e6c0f6ec6de9",
+  "effect_note": "本轮尚无已核验的改进效果结论；自动检查不代表语义质量。",
+  "evaluation_mode": "real_model",
+  "execution_complete": true,
+  "failure_cases": [
+    {
+      "case_id": "aq-v1-ami-TS3004a-02",
+      "categories": [
+        "semantic_review_pending"
+      ],
+      "evaluation_id": "c0b6678f4e519c20540533c7",
+      "retrieval_mode": "bm25",
+      "status": "awaiting_approval"
+    },
+    {
+      "case_id": "aq-v1-ami-IS1000d-02",
+      "categories": [
+        "semantic_review_pending"
+      ],
+      "evaluation_id": "fb1e67e4e6c1a101d2927d58",
+      "retrieval_mode": "bm25",
+      "status": "completed"
+    },
+    {
+      "case_id": "aq-v1-vcsum-849390633-02",
+      "categories": [
+        "semantic_review_pending"
+      ],
+      "evaluation_id": "a28080d8705343cd7ab73c72",
+      "retrieval_mode": "bm25",
+      "status": "completed"
+    },
+    {
+      "case_id": "aq-v1-vcsum-975613836-03",
+      "categories": [
+        "semantic_review_pending"
+      ],
+      "evaluation_id": "2d3ee1f594d436e1868282ae",
+      "retrieval_mode": "bm25",
+      "status": "insufficient_evidence"
+    },
+    {
+      "case_id": "aq-v1-vcsum-214563405-03",
+      "categories": [
+        "semantic_review_pending"
+      ],
+      "evaluation_id": "78f504f973728edcac673e93",
+      "retrieval_mode": "bm25",
+      "status": "completed"
+    },
+    {
+      "case_id": "aq-v1-vcsum-849390633-03",
+      "categories": [
+        "semantic_review_pending"
+      ],
+      "evaluation_id": "ae525052cff0f50fc3bf05f8",
+      "retrieval_mode": "bm25",
+      "status": "completed"
+    },
+    {
+      "case_id": "aq-v1-ami-ES2006b-03",
+      "categories": [
+        "semantic_review_pending"
+      ],
+      "evaluation_id": "50e60f7e6e4fac6bda7c1d13",
+      "retrieval_mode": "bm25",
+      "status": "completed"
+    },
+    {
+      "case_id": "aq-v1-vcsum-422301629-01",
+      "categories": [
+        "semantic_review_pending"
+      ],
+      "evaluation_id": "8423ed43051fc77db4047929",
+      "retrieval_mode": "bm25",
+      "status": "completed"
+    },
+    {
+      "case_id": "aq-v1-vcsum-422301629-02",
+      "categories": [
+        "semantic_review_pending"
+      ],
+      "evaluation_id": "bf2ab89e4b18417caf7206fa",
+      "retrieval_mode": "bm25",
+      "status": "completed"
+    },
+    {
+      "case_id": "aq-v1-ami-ES2006b-01",
+      "categories": [
+        "automatic_check_not_passed",
+        "semantic_review_pending"
+      ],
+      "evaluation_id": "a21c254cff270f65f565276a",
+      "retrieval_mode": "bm25",
+      "status": "awaiting_approval"
+    },
+    {
+      "case_id": "aq-v1-ami-ES2006b-02",
+      "categories": [
+        "semantic_review_pending"
+      ],
+      "evaluation_id": "5b4f52c4733924e67bda111e",
+      "retrieval_mode": "bm25",
+      "status": "completed"
+    },
+    {
+      "case_id": "aq-v1-vcsum-975613836-02",
+      "categories": [
+        "semantic_review_pending"
+      ],
+      "evaluation_id": "38db6140d4040cd1f9b87368",
+      "retrieval_mode": "bm25",
+      "status": "completed"
+    }
+  ],
+  "failure_category_counts": {
+    "automatic_check_not_passed": 1,
+    "semantic_review_pending": 12
+  },
+  "generation_accounting": {
+    "historical_records_preserved": false,
+    "new_generation_calls": null,
+    "new_input_tokens": null,
+    "new_output_tokens": null,
+    "usage_and_latency_scope": "reported_evaluation_generation"
+  },
+  "identity_sha256": "922ce0002e4da6ec57ad2995b8cd80193833cdb7d0b8f67d630d3d76e34433a3",
+  "input_sha256": "6864079853b875a348cda59f47893f1698994c793fd77b27edec2175fc606dd8",
+  "metrics": {
+    "by_retrieval_mode_and_split": [
+      {
+        "automatic": {
+          "pass_rate": 0.9166666666666666,
+          "passed": 11
+        },
+        "engineering": {
+          "pass_rate": 1.0,
+          "passed": 12
+        },
+        "failed_runs": 0,
+        "fallback_runs": 0,
+        "latency_ms": {
+          "observed_runs": 12,
+          "p50": 21395.155,
+          "p95": 39915.057499999995
+        },
+        "missing_runs": 0,
+        "observed_runs": 12,
+        "planned_runs": 12,
+        "retrieval_mode": "bm25",
+        "semantic": {
+          "agent": {
+            "actions_expected": 0,
+            "actions_matched": 0,
+            "actions_precision": null,
+            "actions_proposed": 0,
+            "actions_recall": null,
+            "answerable_runs": 9,
+            "assessable_runs": 0,
+            "assessed_abstain_runs": 0,
+            "assessed_answerable_runs": 0,
+            "claims_total": 0,
+            "complete_task_rate": 0.0,
+            "complete_task_rate_interpretation": "planned_denominator_lower_bound",
+            "complete_task_runs": 0,
+            "correct_abstention_metric_status": "review_incomplete",
+            "correct_abstention_rate": null,
+            "correct_abstention_rate_bounds": {
+              "lower": 0.0,
+              "upper": 1.0
+            },
+            "correct_abstentions": 0,
+            "correct_claims": 0,
+            "covered_facts": 0,
+            "expected_abstain_runs": 1,
+            "facts_recall": null,
+            "false_abstention_metric_status": "review_incomplete",
+            "false_abstention_rate": null,
+            "false_abstention_rate_bounds": {
+              "lower": 0.0,
+              "upper": 1.0
+            },
+            "false_abstentions": 0,
+            "full_runs": 0,
+            "grounded_claim_precision": null,
+            "grounded_claims": 0,
+            "incorrect_claims": 0,
+            "metric_status": "review_incomplete",
+            "missing_review_runs": 12,
+            "required_facts_total": 0,
+            "reviewed_runs": 0,
+            "unassessable_runs": 0,
+            "ungrounded_claims": 0,
+            "unknown_expected_type_runs": 0
+          },
+          "human": {
+            "actions_expected": 0,
+            "actions_matched": 0,
+            "actions_precision": null,
+            "actions_proposed": 0,
+            "actions_recall": null,
+            "answerable_runs": 9,
+            "assessable_runs": 0,
+            "assessed_abstain_runs": 0,
+            "assessed_answerable_runs": 0,
+            "claims_total": 0,
+            "complete_task_rate": 0.0,
+            "complete_task_rate_interpretation": "planned_denominator_lower_bound",
+            "complete_task_runs": 0,
+            "correct_abstention_metric_status": "review_incomplete",
+            "correct_abstention_rate": null,
+            "correct_abstention_rate_bounds": {
+              "lower": 0.0,
+              "upper": 1.0
+            },
+            "correct_abstentions": 0,
+            "correct_claims": 0,
+            "covered_facts": 0,
+            "expected_abstain_runs": 1,
+            "facts_recall": null,
+            "false_abstention_metric_status": "review_incomplete",
+            "false_abstention_rate": null,
+            "false_abstention_rate_bounds": {
+              "lower": 0.0,
+              "upper": 1.0
+            },
+            "false_abstentions": 0,
+            "full_runs": 0,
+            "grounded_claim_precision": null,
+            "grounded_claims": 0,
+            "incorrect_claims": 0,
+            "metric_status": "review_incomplete",
+            "missing_review_runs": 12,
+            "required_facts_total": 0,
+            "reviewed_runs": 0,
+            "unassessable_runs": 0,
+            "ungrounded_claims": 0,
+            "unknown_expected_type_runs": 0
+          }
+        },
+        "split": "regression",
+        "usage": {
+          "complete": true,
+          "cost": null,
+          "cost_status": "unknown_no_verified_price_schedule",
+          "fake_usage_records_excluded": 0,
+          "missing_runs": 0,
+          "observed_input_tokens": 98546,
+          "observed_output_tokens": 54846,
+          "real_usage_records": 33,
+          "unknown_usage_runs": 0
+        }
+      }
+    ],
+    "completed_runs": 12,
+    "limitations": [
+      "Semantic judgments are source-labeled assertions, not authenticated identities or machine-proven truth.",
+      "Complete task rates include unrun, failed, unreviewed and unassessable runs in the denominator.",
+      "Fact/claim/action metrics are micro-averages over assessable reviewed outputs only; inspect review coverage.",
+      "Claim precision uses draft.answer items, not automatically segmented atomic propositions; any false subclaim fails its item.",
+      "Refusal rates remain null with explicit bounds while relevant reviews are missing; task rates are labeled conservative lower bounds.",
+      "Semantic task success requires engineering contracts, not literal reference/title/date/keyword checks; automatic scores stay separate.",
+      "Missing planned expected types prevent complete abstention denominators; record expected_type in each plan.",
+      "Fallback runs cannot pass the requested retrieval condition. Costs remain unknown without verified pricing."
+    ],
+    "missing_runs": 0,
+    "overall": {
+      "automatic": {
+        "pass_rate": 0.9166666666666666,
+        "passed": 11
+      },
+      "engineering": {
+        "pass_rate": 1.0,
+        "passed": 12
+      },
+      "failed_runs": 0,
+      "fallback_runs": 0,
+      "latency_ms": {
+        "observed_runs": 12,
+        "p50": 21395.155,
+        "p95": 39915.057499999995
+      },
+      "missing_runs": 0,
+      "observed_runs": 12,
+      "planned_runs": 12,
+      "semantic": {
+        "agent": {
+          "actions_expected": 0,
+          "actions_matched": 0,
+          "actions_precision": null,
+          "actions_proposed": 0,
+          "actions_recall": null,
+          "answerable_runs": 9,
+          "assessable_runs": 0,
+          "assessed_abstain_runs": 0,
+          "assessed_answerable_runs": 0,
+          "claims_total": 0,
+          "complete_task_rate": 0.0,
+          "complete_task_rate_interpretation": "planned_denominator_lower_bound",
+          "complete_task_runs": 0,
+          "correct_abstention_metric_status": "review_incomplete",
+          "correct_abstention_rate": null,
+          "correct_abstention_rate_bounds": {
+            "lower": 0.0,
+            "upper": 1.0
+          },
+          "correct_abstentions": 0,
+          "correct_claims": 0,
+          "covered_facts": 0,
+          "expected_abstain_runs": 1,
+          "facts_recall": null,
+          "false_abstention_metric_status": "review_incomplete",
+          "false_abstention_rate": null,
+          "false_abstention_rate_bounds": {
+            "lower": 0.0,
+            "upper": 1.0
+          },
+          "false_abstentions": 0,
+          "full_runs": 0,
+          "grounded_claim_precision": null,
+          "grounded_claims": 0,
+          "incorrect_claims": 0,
+          "metric_status": "review_incomplete",
+          "missing_review_runs": 12,
+          "required_facts_total": 0,
+          "reviewed_runs": 0,
+          "unassessable_runs": 0,
+          "ungrounded_claims": 0,
+          "unknown_expected_type_runs": 0
+        },
+        "human": {
+          "actions_expected": 0,
+          "actions_matched": 0,
+          "actions_precision": null,
+          "actions_proposed": 0,
+          "actions_recall": null,
+          "answerable_runs": 9,
+          "assessable_runs": 0,
+          "assessed_abstain_runs": 0,
+          "assessed_answerable_runs": 0,
+          "claims_total": 0,
+          "complete_task_rate": 0.0,
+          "complete_task_rate_interpretation": "planned_denominator_lower_bound",
+          "complete_task_runs": 0,
+          "correct_abstention_metric_status": "review_incomplete",
+          "correct_abstention_rate": null,
+          "correct_abstention_rate_bounds": {
+            "lower": 0.0,
+            "upper": 1.0
+          },
+          "correct_abstentions": 0,
+          "correct_claims": 0,
+          "covered_facts": 0,
+          "expected_abstain_runs": 1,
+          "facts_recall": null,
+          "false_abstention_metric_status": "review_incomplete",
+          "false_abstention_rate": null,
+          "false_abstention_rate_bounds": {
+            "lower": 0.0,
+            "upper": 1.0
+          },
+          "false_abstentions": 0,
+          "full_runs": 0,
+          "grounded_claim_precision": null,
+          "grounded_claims": 0,
+          "incorrect_claims": 0,
+          "metric_status": "review_incomplete",
+          "missing_review_runs": 12,
+          "required_facts_total": 0,
+          "reviewed_runs": 0,
+          "unassessable_runs": 0,
+          "ungrounded_claims": 0,
+          "unknown_expected_type_runs": 0
+        }
+      },
+      "usage": {
+        "complete": true,
+        "cost": null,
+        "cost_status": "unknown_no_verified_price_schedule",
+        "fake_usage_records_excluded": 0,
+        "missing_runs": 0,
+        "observed_input_tokens": 98546,
+        "observed_output_tokens": 54846,
+        "real_usage_records": 33,
+        "unknown_usage_runs": 0
+      }
+    },
+    "planned_runs": 12,
+    "report_sha256": "af5ab9d5e182f22206aeac9ca88767a83546d6c5f971c7cd995579b1ee027cf6",
+    "schema_version": 1
+  },
+  "report_canonical_sha256": "af5ab9d5e182f22206aeac9ca88767a83546d6c5f971c7cd995579b1ee027cf6",
+  "report_sha256": "01ef4a9340645517283071744008382a23ea1a28b6465b7fc42ee814bd330dcf",
+  "review_status": "review_incomplete",
+  "revision_id": "0001",
+  "round_id": "r1-response-evidence-bm25",
+  "schema_version": 1,
+  "scoring_source_sha256": {
+    "scoring-source/evaluation_archive.py": "c2e4d058f4c48fb8347cd4bf310c1579bd2446175a41cb3a804cde5a0557b3fa",
+    "scoring-source/evaluation_review.py": "ae42182eb0b8205004ad75291e4fb89fc6e1daa3ad5da677b1f41ab1d1016394",
+    "scoring-source/model_evaluation.py": "d3817d60fd82ddb44ea0fa51d611bf2cce7d97f9e345a1ae91c291f74144ebbb",
+    "scoring-source/schemas.py": "e6c5c0141bd9c2dc0c341b204630b38dea58b00fe863e6615a8cf9ada385f863"
+  },
+  "source_sha256": {
+    "agent_evaluation.py": "7aef1bbeb926a403330d0a0aaae316022b0b6c172ddd5a56f580ac298f9a8120",
+    "config.py": "df2ef886d00ffbd0ae490035ec1605e1935dddeafbebc8a098451f1959a23213",
+    "embeddings.py": "9cab14c89117ef8a2300ec7b48e83d34adb49851a0da6d61356d71630e1f9bbe",
+    "evaluation_archive.py": "c2e4d058f4c48fb8347cd4bf310c1579bd2446175a41cb3a804cde5a0557b3fa",
+    "evaluation_dataset.py": "55ed7f0b2e5f15a8687bf56eac26161eac2db0508241632d1caddd737eee51be",
+    "evaluation_review.py": "ae42182eb0b8205004ad75291e4fb89fc6e1daa3ad5da677b1f41ab1d1016394",
+    "evidence_units.py": "335ff3044eb67cd8d42329ad8659435133456037eba5ff8a6c36dae6606309ad",
+    "hybrid_retrieval.py": "06526903155c11db256c74ca1b345696217a94bbf2976046be2d3945bf9c36b6",
+    "model_evaluation.py": "d3817d60fd82ddb44ea0fa51d611bf2cce7d97f9e345a1ae91c291f74144ebbb",
+    "prompts.py": "93ac4357561c0621a84510c2a237d2b4c99d509ba5a3d40e9d13f4601a29e22c",
+    "provider.py": "16d5da8e046d98e1839db13d80a6177edf7f68e3298952bad451103b22c90dd2",
+    "retrieval.py": "94436b17baa02384832003d0a12f9d7f1cf175173e11d28d62a0cb8a683db6f6",
+    "schemas.py": "e6c5c0141bd9c2dc0c341b204630b38dea58b00fe863e6615a8cf9ada385f863",
+    "storage.py": "05933a0d3e4c12e60e93781eb5e46455fbdb0325ae828720c8e5766127154f3b",
+    "validation.py": "be894ec158449fc85f3a4eff2433fd88089c73c64b995ae375e684f04d4e1c33",
+    "vector_index.py": "37dda4f967d4311060a6d87983b82a30af77cb5e8b59ef8b863c069819bbc139",
+    "workflow.py": "8d3a583ecd89d223602907a43b7cc78763878cd0ce5d0ee74a7d5c6e53c7314b"
+  },
+  "source_snapshot_status": "verified",
+  "status": "completed"
+}

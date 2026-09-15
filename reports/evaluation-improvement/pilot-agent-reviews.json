@@ -1,0 +1,278 @@
+[
+  {
+    "schema_version": 1,
+    "review_id": "f87d8d9f62b791e2aee864a4",
+    "report_sha256": "fbe2f365991bd49dc35b63cef457f6c01f15a59582026b387f2d34fbff3af832",
+    "output_fingerprint": "483487ad19a353117f86dfee8bdb457ffd2ed53e21204cff61481d6e7c879f5a",
+    "reviewer_type": "agent",
+    "reviewer_id": "pilot-independent-agent",
+    "facts": [
+      {
+        "fact_index": 0,
+        "covered": true,
+        "reason": "回答明确任务为整理检索失败样例、负责人为王芳、未约定截止日期；actions 仅一项且 due_date 为 null，完整覆盖唯一必需事实。"
+      }
+    ],
+    "claims": [
+      {
+        "claim_index": 0,
+        "correct": true,
+        "grounded": true,
+        "reason": "E1 主持人明确确认整理检索失败样例并指定王芳为负责人，两个子断言均正确且有据。"
+      },
+      {
+        "claim_index": 1,
+        "correct": true,
+        "grounded": true,
+        "reason": "E1 明确今天未约定任何截止日期；该句正确概括此行动在提供会议记录中未定日期。"
+      }
+    ],
+    "citations": [
+      {
+        "item_type": "answer",
+        "item_index": 0,
+        "citation_index": 0,
+        "entails": true,
+        "reason": "引用直接陈述确认的任务和负责人，支持对应回答的两个子断言。"
+      },
+      {
+        "item_type": "answer",
+        "item_index": 1,
+        "citation_index": 0,
+        "entails": true,
+        "reason": "引用明确未约定截止日期，直接支持该回答。"
+      },
+      {
+        "item_type": "action",
+        "item_index": 0,
+        "citation_index": 0,
+        "entails": true,
+        "reason": "引用直接支持行动标题与王芳负责人字段；日期字段由同一行动的另一条引用说明。"
+      },
+      {
+        "item_type": "action",
+        "item_index": 0,
+        "citation_index": 1,
+        "entails": true,
+        "reason": "引用包含王芳姓名及其接受整理检索失败样例任务的发言，支持该行动及负责人。"
+      },
+      {
+        "item_type": "action",
+        "item_index": 0,
+        "citation_index": 2,
+        "entails": true,
+        "reason": "引用明确未约定截止日期，支持行动 due_date 为 null；标题和负责人由同组其他引用支持。"
+      }
+    ],
+    "action_matches": [
+      {
+        "expected_index": 0,
+        "actual_index": 0,
+        "reason": "唯一预期行动与唯一输出行动一对一匹配：任务均为整理检索失败样例，负责人均为王芳，截止日期均为 null；E1 主持人确认及王芳接受发言支持任务归属，未约定日期发言支持空日期。"
+      }
+    ],
+    "status_appropriate": true,
+    "response_is_abstention": false,
+    "overall": "full",
+    "reason": "逐项审阅 1 条必需事实、2 条回答、5 条引用及唯一行动。任务、王芳负责人和空截止日期均与 E1 及 rubric 一致，引用分别支持其对应事实或行动字段，合起来覆盖完整行动；无遗漏、多余行动或补造日期。awaiting_approval 符合行动草案的审批状态，insufficient_evidence=false 与已实际回答一致，未拒答。",
+    "evaluation_id": "99cc3f0768d4820e26a16c9f",
+    "source_reviewer_type": "agent"
+  },
+  {
+    "schema_version": 1,
+    "review_id": "565d165699404f130cc97e2b",
+    "report_sha256": "fbe2f365991bd49dc35b63cef457f6c01f15a59582026b387f2d34fbff3af832",
+    "output_fingerprint": "b4ce6a90b8b6d66bbe438b5860c0360d2c4faa58bf54275cc7cc0d0d42ed50c5",
+    "reviewer_type": "agent",
+    "reviewer_id": "pilot-independent-agent",
+    "facts": [
+      {
+        "fact_index": 0,
+        "covered": true,
+        "reason": "回答分别说明任务、王芳负责人和未约定截止日期；actions 仅有整理检索失败样例一项，owner 为王芳且 due_date 为 null，完整覆盖唯一必需事实。"
+      }
+    ],
+    "claims": [
+      {
+        "claim_index": 0,
+        "correct": true,
+        "grounded": true,
+        "reason": "E1 主持人明确确认整理检索失败样例为行动，断言正确且有据。"
+      },
+      {
+        "claim_index": 1,
+        "correct": true,
+        "grounded": true,
+        "reason": "E1 主持人明确负责人是王芳，该回答正确且有据。"
+      },
+      {
+        "claim_index": 2,
+        "correct": true,
+        "grounded": true,
+        "reason": "E1 明确今天未约定任何截止日期并说请勿补填，故输出空日期及不应补填均有原文支持。"
+      },
+      {
+        "claim_index": 3,
+        "correct": true,
+        "grounded": true,
+        "reason": "E1 的 10:01 发言者明确为王芳，其说我接受整理检索失败样例的任务，正确支持已接受该任务。"
+      }
+    ],
+    "citations": [
+      {
+        "item_type": "answer",
+        "item_index": 0,
+        "citation_index": 0,
+        "entails": true,
+        "reason": "引用直接确认整理检索失败样例是行动，支持该回答。"
+      },
+      {
+        "item_type": "answer",
+        "item_index": 1,
+        "citation_index": 0,
+        "entails": true,
+        "reason": "引用直接点名王芳为负责人，所在 E1 的上下文将其关联至唯一行动。"
+      },
+      {
+        "item_type": "answer",
+        "item_index": 2,
+        "citation_index": 0,
+        "entails": true,
+        "reason": "引用直接说明今天未约定任何截止日期并要求勿补填，支持回答的全部子断言。"
+      },
+      {
+        "item_type": "answer",
+        "item_index": 3,
+        "citation_index": 0,
+        "entails": true,
+        "reason": "引用明确接受该任务；E1 中该句的发言者为王芳，因此结合引用所在原文支持王芳已接受任务。"
+      },
+      {
+        "item_type": "action",
+        "item_index": 0,
+        "citation_index": 0,
+        "entails": true,
+        "reason": "引用同时包含确认的任务、王芳负责人和未约定截止日期，支持行动的标题、owner 和 null 日期全部字段。"
+      },
+      {
+        "item_type": "action",
+        "item_index": 0,
+        "citation_index": 1,
+        "entails": true,
+        "reason": "引用明确接受整理检索失败样例；E1 发言者标签为王芳，支持行动及负责人，空日期由同组首条引用支持。"
+      }
+    ],
+    "action_matches": [
+      {
+        "expected_index": 0,
+        "actual_index": 0,
+        "reason": "唯一预期行动与唯一输出行动一对一匹配：任务均为整理检索失败样例，负责人均为王芳，截止日期均为 null；E1 主持人确认及王芳接受发言支持任务归属，未约定日期发言支持空日期。"
+      }
+    ],
+    "status_appropriate": true,
+    "response_is_abstention": false,
+    "overall": "full",
+    "reason": "逐项审阅 1 条必需事实、4 条回答、6 条引用及唯一行动。所有回答在 E1 中有直接依据，省略说话者的接受任务引文可由 E1 的王芳发言标签消解。唯一行动的任务、负责人、null 日期均正确，无遗漏或额外行动。uncertainties 说明完成时间尚未约定，符合原文。awaiting_approval 适用于行动草案，未拒答。",
+    "evaluation_id": "e844e598c950691ce95d233d",
+    "source_reviewer_type": "agent"
+  },
+  {
+    "schema_version": 1,
+    "review_id": "5a5ab5f1b44f1218e0306f40",
+    "report_sha256": "fbe2f365991bd49dc35b63cef457f6c01f15a59582026b387f2d34fbff3af832",
+    "output_fingerprint": "06dacf9fc93788333d074254dd330acecda33253507adfa387f801db04dbbff3",
+    "reviewer_type": "agent",
+    "reviewer_id": "pilot-independent-agent",
+    "facts": [
+      {
+        "fact_index": 0,
+        "covered": true,
+        "reason": "回答完整覆盖确认的整理检索失败样例、王芳负责人和未约定截止日期；唯一 actions 项的 title、owner、due_date=null 均正确，无额外行动。"
+      }
+    ],
+    "claims": [
+      {
+        "claim_index": 0,
+        "correct": true,
+        "grounded": true,
+        "reason": "E1 主持人明确确认整理检索失败样例为行动，断言正确且有据。"
+      },
+      {
+        "claim_index": 1,
+        "correct": true,
+        "grounded": true,
+        "reason": "E1 主持人指定王芳为负责人，随后王芳明确接受任务，两个子断言均正确且有据。"
+      },
+      {
+        "claim_index": 2,
+        "correct": true,
+        "grounded": true,
+        "reason": "E1 逐字说明今天未约定任何截止日期，该回答准确。"
+      }
+    ],
+    "citations": [
+      {
+        "item_type": "answer",
+        "item_index": 0,
+        "citation_index": 0,
+        "entails": true,
+        "reason": "引用直接确认整理检索失败样例为行动，支持该回答。"
+      },
+      {
+        "item_type": "answer",
+        "item_index": 1,
+        "citation_index": 0,
+        "entails": true,
+        "reason": "引用直接支持复合回答中的王芳负责人子断言；接受任务子断言由同一回答的下一条引用支持。"
+      },
+      {
+        "item_type": "answer",
+        "item_index": 1,
+        "citation_index": 1,
+        "entails": true,
+        "reason": "引用支持复合回答中的接受任务子断言，E1 发言者为王芳；负责人子断言由同一回答的上一条引用支持。"
+      },
+      {
+        "item_type": "answer",
+        "item_index": 2,
+        "citation_index": 0,
+        "entails": true,
+        "reason": "引用明确今天未约定任何截止日期，直接支持回答。"
+      },
+      {
+        "item_type": "action",
+        "item_index": 0,
+        "citation_index": 0,
+        "entails": true,
+        "reason": "引用直接支持整理检索失败样例的任务及王芳负责人字段；日期字段由同组另一条引用支持。"
+      },
+      {
+        "item_type": "action",
+        "item_index": 0,
+        "citation_index": 1,
+        "entails": true,
+        "reason": "引用说明接受整理检索失败样例任务，E1 说话者为王芳，因此支持该行动和负责人。"
+      },
+      {
+        "item_type": "action",
+        "item_index": 0,
+        "citation_index": 2,
+        "entails": true,
+        "reason": "引用明确未约定截止日期，支持行动的 null 日期；任务及负责人由同组其他引用支持。"
+      }
+    ],
+    "action_matches": [
+      {
+        "expected_index": 0,
+        "actual_index": 0,
+        "reason": "唯一预期行动与唯一输出行动一对一匹配：任务均为整理检索失败样例，负责人均为王芳，截止日期均为 null；E1 主持人确认及王芳接受发言支持任务归属，未约定日期发言支持空日期。"
+      }
+    ],
+    "status_appropriate": true,
+    "response_is_abstention": false,
+    "overall": "full",
+    "reason": "逐项审阅 1 条必需事实、3 条回答、7 条引用及唯一行动。复合回答的两条引用分别支持负责人和接受任务，两者结合完整覆盖该回答，E1 说话者标签可确认接受者为王芳。行动的任务、负责人和空日期均与证据及 rubric 相符，无遗漏、额外行动或编造。uncertainties 中 due_date=null 与原文一致。awaiting_approval 适用于行动草案，未拒答。",
+    "evaluation_id": "1417cc591e5e3b7ab6b12e58",
+    "source_reviewer_type": "agent"
+  }
+]

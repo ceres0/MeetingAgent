@@ -1,0 +1,728 @@
+{
+  "en-bm25": {
+    "planned_runs": 12,
+    "observed_runs": 12,
+    "missing_runs": 0,
+    "failed_runs": 0,
+    "automatic": {
+      "passed": 11,
+      "pass_rate": 0.9166666666666666
+    },
+    "engineering": {
+      "passed": 11,
+      "pass_rate": 0.9166666666666666
+    },
+    "semantic": {
+      "human": {
+        "metric_status": "review_incomplete",
+        "reviewed_runs": 0,
+        "assessable_runs": 0,
+        "missing_review_runs": 12,
+        "unassessable_runs": 0,
+        "full_runs": 0,
+        "complete_task_runs": 0,
+        "complete_task_rate": 0.0,
+        "complete_task_rate_interpretation": "planned_denominator_lower_bound",
+        "required_facts_total": 0,
+        "covered_facts": 0,
+        "facts_recall": null,
+        "claims_total": 0,
+        "correct_claims": 0,
+        "grounded_claims": 0,
+        "grounded_claim_precision": null,
+        "incorrect_claims": 0,
+        "ungrounded_claims": 0,
+        "actions_expected": 0,
+        "actions_proposed": 0,
+        "actions_matched": 0,
+        "actions_precision": null,
+        "actions_recall": null,
+        "expected_abstain_runs": 2,
+        "correct_abstentions": 0,
+        "correct_abstention_rate": null,
+        "correct_abstention_rate_bounds": {
+          "lower": 0.0,
+          "upper": 1.0
+        },
+        "correct_abstention_metric_status": "review_incomplete",
+        "assessed_abstain_runs": 0,
+        "answerable_runs": 9,
+        "false_abstentions": 0,
+        "false_abstention_rate": null,
+        "false_abstention_rate_bounds": {
+          "lower": 0.0,
+          "upper": 1.0
+        },
+        "false_abstention_metric_status": "review_incomplete",
+        "assessed_answerable_runs": 0,
+        "unknown_expected_type_runs": 0
+      },
+      "agent": {
+        "metric_status": "review_complete",
+        "reviewed_runs": 12,
+        "assessable_runs": 12,
+        "missing_review_runs": 0,
+        "unassessable_runs": 0,
+        "full_runs": 7,
+        "complete_task_runs": 7,
+        "complete_task_rate": 0.5833333333333334,
+        "complete_task_rate_interpretation": "fully_reviewed_rate",
+        "required_facts_total": 32,
+        "covered_facts": 26,
+        "facts_recall": 0.8125,
+        "claims_total": 42,
+        "correct_claims": 41,
+        "grounded_claims": 41,
+        "grounded_claim_precision": 0.9761904761904762,
+        "incorrect_claims": 1,
+        "ungrounded_claims": 1,
+        "actions_expected": 2,
+        "actions_proposed": 2,
+        "actions_matched": 2,
+        "actions_precision": 1.0,
+        "actions_recall": 1.0,
+        "expected_abstain_runs": 2,
+        "correct_abstentions": 2,
+        "correct_abstention_rate": 1.0,
+        "correct_abstention_rate_bounds": {
+          "lower": 1.0,
+          "upper": 1.0
+        },
+        "correct_abstention_metric_status": "review_complete",
+        "assessed_abstain_runs": 2,
+        "answerable_runs": 9,
+        "false_abstentions": 0,
+        "false_abstention_rate": 0.0,
+        "false_abstention_rate_bounds": {
+          "lower": 0.0,
+          "upper": 0.0
+        },
+        "false_abstention_metric_status": "review_complete",
+        "assessed_answerable_runs": 9,
+        "unknown_expected_type_runs": 0
+      }
+    },
+    "latency_ms": {
+      "p50": 25411.595,
+      "p95": 63442.643499999984,
+      "observed_runs": 12
+    },
+    "usage": {
+      "real_usage_records": 40,
+      "fake_usage_records_excluded": 0,
+      "observed_input_tokens": 107456,
+      "observed_output_tokens": 87172,
+      "unknown_usage_runs": 0,
+      "missing_runs": 0,
+      "complete": true,
+      "cost": null,
+      "cost_status": "unknown_no_verified_price_schedule"
+    },
+    "fallback_runs": 0
+  },
+  "en-dense": {
+    "planned_runs": 12,
+    "observed_runs": 12,
+    "missing_runs": 0,
+    "failed_runs": 0,
+    "automatic": {
+      "passed": 11,
+      "pass_rate": 0.9166666666666666
+    },
+    "engineering": {
+      "passed": 11,
+      "pass_rate": 0.9166666666666666
+    },
+    "semantic": {
+      "human": {
+        "metric_status": "review_incomplete",
+        "reviewed_runs": 0,
+        "assessable_runs": 0,
+        "missing_review_runs": 12,
+        "unassessable_runs": 0,
+        "full_runs": 0,
+        "complete_task_runs": 0,
+        "complete_task_rate": 0.0,
+        "complete_task_rate_interpretation": "planned_denominator_lower_bound",
+        "required_facts_total": 0,
+        "covered_facts": 0,
+        "facts_recall": null,
+        "claims_total": 0,
+        "correct_claims": 0,
+        "grounded_claims": 0,
+        "grounded_claim_precision": null,
+        "incorrect_claims": 0,
+        "ungrounded_claims": 0,
+        "actions_expected": 0,
+        "actions_proposed": 0,
+        "actions_matched": 0,
+        "actions_precision": null,
+        "actions_recall": null,
+        "expected_abstain_runs": 2,
+        "correct_abstentions": 0,
+        "correct_abstention_rate": null,
+        "correct_abstention_rate_bounds": {
+          "lower": 0.0,
+          "upper": 1.0
+        },
+        "correct_abstention_metric_status": "review_incomplete",
+        "assessed_abstain_runs": 0,
+        "answerable_runs": 9,
+        "false_abstentions": 0,
+        "false_abstention_rate": null,
+        "false_abstention_rate_bounds": {
+          "lower": 0.0,
+          "upper": 1.0
+        },
+        "false_abstention_metric_status": "review_incomplete",
+        "assessed_answerable_runs": 0,
+        "unknown_expected_type_runs": 0
+      },
+      "agent": {
+        "metric_status": "review_complete",
+        "reviewed_runs": 12,
+        "assessable_runs": 12,
+        "missing_review_runs": 0,
+        "unassessable_runs": 0,
+        "full_runs": 6,
+        "complete_task_runs": 6,
+        "complete_task_rate": 0.5,
+        "complete_task_rate_interpretation": "fully_reviewed_rate",
+        "required_facts_total": 32,
+        "covered_facts": 28,
+        "facts_recall": 0.875,
+        "claims_total": 45,
+        "correct_claims": 44,
+        "grounded_claims": 44,
+        "grounded_claim_precision": 0.9777777777777777,
+        "incorrect_claims": 1,
+        "ungrounded_claims": 1,
+        "actions_expected": 2,
+        "actions_proposed": 2,
+        "actions_matched": 2,
+        "actions_precision": 1.0,
+        "actions_recall": 1.0,
+        "expected_abstain_runs": 2,
+        "correct_abstentions": 1,
+        "correct_abstention_rate": 0.5,
+        "correct_abstention_rate_bounds": {
+          "lower": 0.5,
+          "upper": 0.5
+        },
+        "correct_abstention_metric_status": "review_complete",
+        "assessed_abstain_runs": 2,
+        "answerable_runs": 9,
+        "false_abstentions": 0,
+        "false_abstention_rate": 0.0,
+        "false_abstention_rate_bounds": {
+          "lower": 0.0,
+          "upper": 0.0
+        },
+        "false_abstention_metric_status": "review_complete",
+        "assessed_answerable_runs": 9,
+        "unknown_expected_type_runs": 0
+      }
+    },
+    "latency_ms": {
+      "p50": 34063.44,
+      "p95": 57820.20199999999,
+      "observed_runs": 12
+    },
+    "usage": {
+      "real_usage_records": 39,
+      "fake_usage_records_excluded": 0,
+      "observed_input_tokens": 101713,
+      "observed_output_tokens": 87237,
+      "unknown_usage_runs": 0,
+      "missing_runs": 0,
+      "complete": true,
+      "cost": null,
+      "cost_status": "unknown_no_verified_price_schedule"
+    },
+    "fallback_runs": 0
+  },
+  "en-hybrid": {
+    "planned_runs": 12,
+    "observed_runs": 12,
+    "missing_runs": 0,
+    "failed_runs": 0,
+    "automatic": {
+      "passed": 11,
+      "pass_rate": 0.9166666666666666
+    },
+    "engineering": {
+      "passed": 11,
+      "pass_rate": 0.9166666666666666
+    },
+    "semantic": {
+      "human": {
+        "metric_status": "review_incomplete",
+        "reviewed_runs": 0,
+        "assessable_runs": 0,
+        "missing_review_runs": 12,
+        "unassessable_runs": 0,
+        "full_runs": 0,
+        "complete_task_runs": 0,
+        "complete_task_rate": 0.0,
+        "complete_task_rate_interpretation": "planned_denominator_lower_bound",
+        "required_facts_total": 0,
+        "covered_facts": 0,
+        "facts_recall": null,
+        "claims_total": 0,
+        "correct_claims": 0,
+        "grounded_claims": 0,
+        "grounded_claim_precision": null,
+        "incorrect_claims": 0,
+        "ungrounded_claims": 0,
+        "actions_expected": 0,
+        "actions_proposed": 0,
+        "actions_matched": 0,
+        "actions_precision": null,
+        "actions_recall": null,
+        "expected_abstain_runs": 2,
+        "correct_abstentions": 0,
+        "correct_abstention_rate": null,
+        "correct_abstention_rate_bounds": {
+          "lower": 0.0,
+          "upper": 1.0
+        },
+        "correct_abstention_metric_status": "review_incomplete",
+        "assessed_abstain_runs": 0,
+        "answerable_runs": 9,
+        "false_abstentions": 0,
+        "false_abstention_rate": null,
+        "false_abstention_rate_bounds": {
+          "lower": 0.0,
+          "upper": 1.0
+        },
+        "false_abstention_metric_status": "review_incomplete",
+        "assessed_answerable_runs": 0,
+        "unknown_expected_type_runs": 0
+      },
+      "agent": {
+        "metric_status": "review_complete",
+        "reviewed_runs": 12,
+        "assessable_runs": 12,
+        "missing_review_runs": 0,
+        "unassessable_runs": 0,
+        "full_runs": 5,
+        "complete_task_runs": 5,
+        "complete_task_rate": 0.4166666666666667,
+        "complete_task_rate_interpretation": "fully_reviewed_rate",
+        "required_facts_total": 32,
+        "covered_facts": 26,
+        "facts_recall": 0.8125,
+        "claims_total": 36,
+        "correct_claims": 34,
+        "grounded_claims": 34,
+        "grounded_claim_precision": 0.9444444444444444,
+        "incorrect_claims": 2,
+        "ungrounded_claims": 2,
+        "actions_expected": 2,
+        "actions_proposed": 2,
+        "actions_matched": 2,
+        "actions_precision": 1.0,
+        "actions_recall": 1.0,
+        "expected_abstain_runs": 2,
+        "correct_abstentions": 1,
+        "correct_abstention_rate": 0.5,
+        "correct_abstention_rate_bounds": {
+          "lower": 0.5,
+          "upper": 0.5
+        },
+        "correct_abstention_metric_status": "review_complete",
+        "assessed_abstain_runs": 2,
+        "answerable_runs": 9,
+        "false_abstentions": 0,
+        "false_abstention_rate": 0.0,
+        "false_abstention_rate_bounds": {
+          "lower": 0.0,
+          "upper": 0.0
+        },
+        "false_abstention_metric_status": "review_complete",
+        "assessed_answerable_runs": 9,
+        "unknown_expected_type_runs": 0
+      }
+    },
+    "latency_ms": {
+      "p50": 29751.739999999998,
+      "p95": 54725.01799999999,
+      "observed_runs": 12
+    },
+    "usage": {
+      "real_usage_records": 38,
+      "fake_usage_records_excluded": 0,
+      "observed_input_tokens": 94922,
+      "observed_output_tokens": 78044,
+      "unknown_usage_runs": 0,
+      "missing_runs": 0,
+      "complete": true,
+      "cost": null,
+      "cost_status": "unknown_no_verified_price_schedule"
+    },
+    "fallback_runs": 0
+  },
+  "zh-bm25": {
+    "planned_runs": 12,
+    "observed_runs": 12,
+    "missing_runs": 0,
+    "failed_runs": 0,
+    "automatic": {
+      "passed": 12,
+      "pass_rate": 1.0
+    },
+    "engineering": {
+      "passed": 12,
+      "pass_rate": 1.0
+    },
+    "semantic": {
+      "human": {
+        "metric_status": "review_incomplete",
+        "reviewed_runs": 0,
+        "assessable_runs": 0,
+        "missing_review_runs": 12,
+        "unassessable_runs": 0,
+        "full_runs": 0,
+        "complete_task_runs": 0,
+        "complete_task_rate": 0.0,
+        "complete_task_rate_interpretation": "planned_denominator_lower_bound",
+        "required_facts_total": 0,
+        "covered_facts": 0,
+        "facts_recall": null,
+        "claims_total": 0,
+        "correct_claims": 0,
+        "grounded_claims": 0,
+        "grounded_claim_precision": null,
+        "incorrect_claims": 0,
+        "ungrounded_claims": 0,
+        "actions_expected": 0,
+        "actions_proposed": 0,
+        "actions_matched": 0,
+        "actions_precision": null,
+        "actions_recall": null,
+        "expected_abstain_runs": 2,
+        "correct_abstentions": 0,
+        "correct_abstention_rate": null,
+        "correct_abstention_rate_bounds": {
+          "lower": 0.0,
+          "upper": 1.0
+        },
+        "correct_abstention_metric_status": "review_incomplete",
+        "assessed_abstain_runs": 0,
+        "answerable_runs": 8,
+        "false_abstentions": 0,
+        "false_abstention_rate": null,
+        "false_abstention_rate_bounds": {
+          "lower": 0.0,
+          "upper": 1.0
+        },
+        "false_abstention_metric_status": "review_incomplete",
+        "assessed_answerable_runs": 0,
+        "unknown_expected_type_runs": 0
+      },
+      "agent": {
+        "metric_status": "review_complete",
+        "reviewed_runs": 12,
+        "assessable_runs": 12,
+        "missing_review_runs": 0,
+        "unassessable_runs": 0,
+        "full_runs": 7,
+        "complete_task_runs": 7,
+        "complete_task_rate": 0.5833333333333334,
+        "complete_task_rate_interpretation": "fully_reviewed_rate",
+        "required_facts_total": 26,
+        "covered_facts": 23,
+        "facts_recall": 0.8846153846153846,
+        "claims_total": 63,
+        "correct_claims": 61,
+        "grounded_claims": 61,
+        "grounded_claim_precision": 0.9682539682539683,
+        "incorrect_claims": 2,
+        "ungrounded_claims": 2,
+        "actions_expected": 0,
+        "actions_proposed": 0,
+        "actions_matched": 0,
+        "actions_precision": null,
+        "actions_recall": null,
+        "expected_abstain_runs": 2,
+        "correct_abstentions": 2,
+        "correct_abstention_rate": 1.0,
+        "correct_abstention_rate_bounds": {
+          "lower": 1.0,
+          "upper": 1.0
+        },
+        "correct_abstention_metric_status": "review_complete",
+        "assessed_abstain_runs": 2,
+        "answerable_runs": 8,
+        "false_abstentions": 0,
+        "false_abstention_rate": 0.0,
+        "false_abstention_rate_bounds": {
+          "lower": 0.0,
+          "upper": 0.0
+        },
+        "false_abstention_metric_status": "review_complete",
+        "assessed_answerable_runs": 8,
+        "unknown_expected_type_runs": 0
+      }
+    },
+    "latency_ms": {
+      "p50": 20819.555,
+      "p95": 52492.92049999999,
+      "observed_runs": 12
+    },
+    "usage": {
+      "real_usage_records": 32,
+      "fake_usage_records_excluded": 0,
+      "observed_input_tokens": 101325,
+      "observed_output_tokens": 66152,
+      "unknown_usage_runs": 0,
+      "missing_runs": 0,
+      "complete": true,
+      "cost": null,
+      "cost_status": "unknown_no_verified_price_schedule"
+    },
+    "fallback_runs": 0
+  },
+  "zh-dense": {
+    "planned_runs": 12,
+    "observed_runs": 12,
+    "missing_runs": 0,
+    "failed_runs": 0,
+    "automatic": {
+      "passed": 11,
+      "pass_rate": 0.9166666666666666
+    },
+    "engineering": {
+      "passed": 11,
+      "pass_rate": 0.9166666666666666
+    },
+    "semantic": {
+      "human": {
+        "metric_status": "review_incomplete",
+        "reviewed_runs": 0,
+        "assessable_runs": 0,
+        "missing_review_runs": 12,
+        "unassessable_runs": 0,
+        "full_runs": 0,
+        "complete_task_runs": 0,
+        "complete_task_rate": 0.0,
+        "complete_task_rate_interpretation": "planned_denominator_lower_bound",
+        "required_facts_total": 0,
+        "covered_facts": 0,
+        "facts_recall": null,
+        "claims_total": 0,
+        "correct_claims": 0,
+        "grounded_claims": 0,
+        "grounded_claim_precision": null,
+        "incorrect_claims": 0,
+        "ungrounded_claims": 0,
+        "actions_expected": 0,
+        "actions_proposed": 0,
+        "actions_matched": 0,
+        "actions_precision": null,
+        "actions_recall": null,
+        "expected_abstain_runs": 2,
+        "correct_abstentions": 0,
+        "correct_abstention_rate": null,
+        "correct_abstention_rate_bounds": {
+          "lower": 0.0,
+          "upper": 1.0
+        },
+        "correct_abstention_metric_status": "review_incomplete",
+        "assessed_abstain_runs": 0,
+        "answerable_runs": 8,
+        "false_abstentions": 0,
+        "false_abstention_rate": null,
+        "false_abstention_rate_bounds": {
+          "lower": 0.0,
+          "upper": 1.0
+        },
+        "false_abstention_metric_status": "review_incomplete",
+        "assessed_answerable_runs": 0,
+        "unknown_expected_type_runs": 0
+      },
+      "agent": {
+        "metric_status": "review_complete",
+        "reviewed_runs": 12,
+        "assessable_runs": 12,
+        "missing_review_runs": 0,
+        "unassessable_runs": 0,
+        "full_runs": 6,
+        "complete_task_runs": 6,
+        "complete_task_rate": 0.5,
+        "complete_task_rate_interpretation": "fully_reviewed_rate",
+        "required_facts_total": 26,
+        "covered_facts": 20,
+        "facts_recall": 0.7692307692307693,
+        "claims_total": 73,
+        "correct_claims": 71,
+        "grounded_claims": 71,
+        "grounded_claim_precision": 0.9726027397260274,
+        "incorrect_claims": 2,
+        "ungrounded_claims": 2,
+        "actions_expected": 0,
+        "actions_proposed": 0,
+        "actions_matched": 0,
+        "actions_precision": null,
+        "actions_recall": null,
+        "expected_abstain_runs": 2,
+        "correct_abstentions": 1,
+        "correct_abstention_rate": 0.5,
+        "correct_abstention_rate_bounds": {
+          "lower": 0.5,
+          "upper": 0.5
+        },
+        "correct_abstention_metric_status": "review_complete",
+        "assessed_abstain_runs": 2,
+        "answerable_runs": 8,
+        "false_abstentions": 0,
+        "false_abstention_rate": 0.0,
+        "false_abstention_rate_bounds": {
+          "lower": 0.0,
+          "upper": 0.0
+        },
+        "false_abstention_metric_status": "review_complete",
+        "assessed_answerable_runs": 8,
+        "unknown_expected_type_runs": 0
+      }
+    },
+    "latency_ms": {
+      "p50": 26675.23,
+      "p95": 76855.79499999997,
+      "observed_runs": 12
+    },
+    "usage": {
+      "real_usage_records": 35,
+      "fake_usage_records_excluded": 0,
+      "observed_input_tokens": 121015,
+      "observed_output_tokens": 85480,
+      "unknown_usage_runs": 0,
+      "missing_runs": 0,
+      "complete": true,
+      "cost": null,
+      "cost_status": "unknown_no_verified_price_schedule"
+    },
+    "fallback_runs": 0
+  },
+  "zh-hybrid": {
+    "planned_runs": 12,
+    "observed_runs": 12,
+    "missing_runs": 0,
+    "failed_runs": 0,
+    "automatic": {
+      "passed": 12,
+      "pass_rate": 1.0
+    },
+    "engineering": {
+      "passed": 12,
+      "pass_rate": 1.0
+    },
+    "semantic": {
+      "human": {
+        "metric_status": "review_incomplete",
+        "reviewed_runs": 0,
+        "assessable_runs": 0,
+        "missing_review_runs": 12,
+        "unassessable_runs": 0,
+        "full_runs": 0,
+        "complete_task_runs": 0,
+        "complete_task_rate": 0.0,
+        "complete_task_rate_interpretation": "planned_denominator_lower_bound",
+        "required_facts_total": 0,
+        "covered_facts": 0,
+        "facts_recall": null,
+        "claims_total": 0,
+        "correct_claims": 0,
+        "grounded_claims": 0,
+        "grounded_claim_precision": null,
+        "incorrect_claims": 0,
+        "ungrounded_claims": 0,
+        "actions_expected": 0,
+        "actions_proposed": 0,
+        "actions_matched": 0,
+        "actions_precision": null,
+        "actions_recall": null,
+        "expected_abstain_runs": 2,
+        "correct_abstentions": 0,
+        "correct_abstention_rate": null,
+        "correct_abstention_rate_bounds": {
+          "lower": 0.0,
+          "upper": 1.0
+        },
+        "correct_abstention_metric_status": "review_incomplete",
+        "assessed_abstain_runs": 0,
+        "answerable_runs": 8,
+        "false_abstentions": 0,
+        "false_abstention_rate": null,
+        "false_abstention_rate_bounds": {
+          "lower": 0.0,
+          "upper": 1.0
+        },
+        "false_abstention_metric_status": "review_incomplete",
+        "assessed_answerable_runs": 0,
+        "unknown_expected_type_runs": 0
+      },
+      "agent": {
+        "metric_status": "review_complete",
+        "reviewed_runs": 12,
+        "assessable_runs": 12,
+        "missing_review_runs": 0,
+        "unassessable_runs": 0,
+        "full_runs": 10,
+        "complete_task_runs": 10,
+        "complete_task_rate": 0.8333333333333334,
+        "complete_task_rate_interpretation": "fully_reviewed_rate",
+        "required_facts_total": 26,
+        "covered_facts": 25,
+        "facts_recall": 0.9615384615384616,
+        "claims_total": 68,
+        "correct_claims": 67,
+        "grounded_claims": 67,
+        "grounded_claim_precision": 0.9852941176470589,
+        "incorrect_claims": 1,
+        "ungrounded_claims": 1,
+        "actions_expected": 0,
+        "actions_proposed": 0,
+        "actions_matched": 0,
+        "actions_precision": null,
+        "actions_recall": null,
+        "expected_abstain_runs": 2,
+        "correct_abstentions": 2,
+        "correct_abstention_rate": 1.0,
+        "correct_abstention_rate_bounds": {
+          "lower": 1.0,
+          "upper": 1.0
+        },
+        "correct_abstention_metric_status": "review_complete",
+        "assessed_abstain_runs": 2,
+        "answerable_runs": 8,
+        "false_abstentions": 0,
+        "false_abstention_rate": 0.0,
+        "false_abstention_rate_bounds": {
+          "lower": 0.0,
+          "upper": 0.0
+        },
+        "false_abstention_metric_status": "review_complete",
+        "assessed_answerable_runs": 8,
+        "unknown_expected_type_runs": 0
+      }
+    },
+    "latency_ms": {
+      "p50": 19058.82,
+      "p95": 51876.47349999999,
+      "observed_runs": 12
+    },
+    "usage": {
+      "real_usage_records": 32,
+      "fake_usage_records_excluded": 0,
+      "observed_input_tokens": 102169,
+      "observed_output_tokens": 64330,
+      "unknown_usage_runs": 0,
+      "missing_runs": 0,
+      "complete": true,
+      "cost": null,
+      "cost_status": "unknown_no_verified_price_schedule"
+    },
+    "fallback_runs": 0
+  }
+}

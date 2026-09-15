@@ -1,0 +1,1370 @@
+{
+  "kind": "failure_case_triage_not_rescoring",
+  "created_at": "2026-09-14T04:24:29.204908+00:00",
+  "source_report_sha256": "b2b229c27c3773bf1185f9d8698319cc3bf2c16f54465f1e8afdaba35e00f4f4",
+  "source_dataset_sha256": "58004a24d95c168698ff14a351860fc4487815d7a6984a9e2196c26b3213cec2",
+  "case_count": 15,
+  "non_full_run_count": 31,
+  "original_grade_counts": {
+    "partial": 29,
+    "fail": 2
+  },
+  "runtime_failures": 0,
+  "human_verified": false,
+  "original_scores_modified": false,
+  "model_calls_performed_for_this_analysis": 0,
+  "important_findings": [
+    "Non-full task results include content defects, correctly blocked citation defects, and rubric calibration questions.",
+    "All three needs_review runs contain quote_not_verbatim; the guard correctly blocked delivery.",
+    "A supported source fact is not necessarily a required part of the user answer.",
+    "Dense changed the abstention flag during repair in 975613836-03; this is not a fabricated-date case."
+  ],
+  "cases": [
+    {
+      "case_id": "aq-v1-ami-ES2003d-01",
+      "short_id": "ami-ES2003d-01",
+      "topic": "为什么超预算仍保留LCD，如何降低外壳成本",
+      "question": "Why did the team keep the LCD despite being over budget, and what case changes made that possible?",
+      "failed_modes": [
+        "bm25",
+        "dense",
+        "hybrid"
+      ],
+      "non_full_runs": 3,
+      "original_grade_counts": {
+        "partial": 3
+      },
+      "observed_issue": "B/D/H均缺4欧元背景；B另缺产品差异化理由及一处引用支持。",
+      "triage_category": "混合：证据缺口＋评分校准",
+      "rubric_or_contract_review": "超支4欧元是否必须先校准；D/H不应仅因这个背景缺失就断言核心任务失败。B的差异化理由是否最低充分答案也需确认。",
+      "next_action": "先确定最低必需的保留原因；再查差异化/预算依据进入上下文的位置。H的预算块rank14、888字符，剩余仅28字符；D候选未找回该证据。",
+      "acceptance": "保留原因和外壳改动完整；可选预算金额缺失单列，不能由其支配核心成功。",
+      "runs": [
+        {
+          "evaluation_id": "0f387df286324ab157117879",
+          "case_id": "aq-v1-ami-ES2003d-01",
+          "retrieval_mode": "bm25",
+          "run_id": "r_f75330ca197048feb12ed91eaf8f7707",
+          "split": "dev",
+          "expected_type": "answer",
+          "status": "completed",
+          "agent_overall": "partial",
+          "reviewer_id": "semantic-agent-06",
+          "reason": "保留LCD和外壳降本解释有用且有依据，但遗漏超预算4欧元及差异化理由；最后一处引用未覆盖成本讨论。无行动且completed适合问答。",
+          "missing_facts": [
+            {
+              "index": 0,
+              "fact": "The original design was four euros over budget, with the LCD and its required chip a major cost driver.",
+              "reason": "回答说明LCD与芯片是主要成本，但未给出rubric要求的超预算4欧元；提供的E1-E5也没有该数值。"
+            },
+            {
+              "index": 1,
+              "fact": "The team kept the LCD because it differentiated their interface and product from ordinary remotes.",
+              "reason": "回答说明保留原有界面、避免增加按钮，未说明LCD让产品区别于普通遥控器这一保留理由。"
+            }
+          ],
+          "incorrect_claims": [],
+          "insufficient_citations": [
+            {
+              "item_type": "answer",
+              "item_index": 5,
+              "citation_index": 0,
+              "entails": false,
+              "reason": "引文只说可用塑料外壳，未覆盖同句声称的讨论降低成本；该内容虽在E1中，但未被此引用收录。"
+            }
+          ],
+          "status_appropriate": true,
+          "validation_errors": [],
+          "candidate_all_annotated_spans": null,
+          "context_all_annotated_spans": false,
+          "model_review_assessment": "complete",
+          "quote_guard_correctly_blocked_delivery": false
+        },
+        {
+          "evaluation_id": "dbbd0ef00adfdb2463d19e04",
+          "case_id": "aq-v1-ami-ES2003d-01",
+          "retrieval_mode": "dense",
+          "run_id": "r_633f845bbd454654913c25a127c9536f",
+          "split": "dev",
+          "expected_type": "answer",
+          "status": "completed",
+          "agent_overall": "partial",
+          "reviewer_id": "semantic-agent-05",
+          "reason": "LCD差异化价值、界面取舍及塑料实心单曲面降本均答对，但未交代rubric要求的原始超预算四欧元数值。",
+          "missing_facts": [
+            {
+              "index": 0,
+              "fact": "The original design was four euros over budget, with the LCD and its required chip a major cost driver.",
+              "reason": "说明LCD及芯片造成超支，但全文与uncertainties均未给出四欧元。"
+            }
+          ],
+          "incorrect_claims": [],
+          "insufficient_citations": [],
+          "status_appropriate": true,
+          "validation_errors": [],
+          "candidate_all_annotated_spans": false,
+          "context_all_annotated_spans": false,
+          "model_review_assessment": "complete",
+          "quote_guard_correctly_blocked_delivery": false
+        },
+        {
+          "evaluation_id": "1ec838a8a7bb4867973cd8fd",
+          "case_id": "aq-v1-ami-ES2003d-01",
+          "retrieval_mode": "hybrid",
+          "run_id": "r_77a28609a11744b182fccdd78a02cb34",
+          "split": "dev",
+          "expected_type": "answer",
+          "status": "completed",
+          "agent_overall": "partial",
+          "reviewer_id": "semantic-agent-04",
+          "reason": "保留LCD的理由和外壳降本改变均交代清楚且有据，但遗漏必需事实中的原设计超预算4欧元。",
+          "missing_facts": [
+            {
+              "index": 0,
+              "fact": "The original design was four euros over budget, with the LCD and its required chip a major cost driver.",
+              "reason": "解释了LCD/芯片成本，但回答及uncertainties均未给出原设计超预算4欧元。"
+            }
+          ],
+          "incorrect_claims": [],
+          "insufficient_citations": [],
+          "status_appropriate": true,
+          "validation_errors": [],
+          "candidate_all_annotated_spans": true,
+          "context_all_annotated_spans": false,
+          "model_review_assessment": "complete",
+          "quote_guard_correctly_blocked_delivery": false
+        }
+      ]
+    },
+    {
+      "case_id": "aq-v1-ami-ES2003d-02",
+      "short_id": "ami-ES2003d-02",
+      "topic": "单曲面能否铰接、最终采用什么工作假设",
+      "question": "Was a double-curved case ultimately required for articulation, or what working assumption did the team agree to use?",
+      "failed_modes": [
+        "hybrid"
+      ],
+      "non_full_runs": 1,
+      "original_grade_counts": {
+        "partial": 1
+      },
+      "observed_issue": "H回答事实正确，末条复合声明的引用没有覆盖条件部分。",
+      "triage_category": "引用支持／作用域",
+      "rubric_or_contract_review": "先明确引用组能否跨回答条目共享；核心内容正确与引文充分性分别计分。",
+      "next_action": "将复合结论拆为有独立依据的短声明，补齐条件引用；避免重复总结时挂上不充分引句。",
+      "acceptance": "保留条件和不确定性；每个展示的结论可定位到充分引用组。",
+      "runs": [
+        {
+          "evaluation_id": "6597a4f5b85f62774c34bd1f",
+          "case_id": "aq-v1-ami-ES2003d-02",
+          "retrieval_mode": "hybrid",
+          "run_id": "r_754e1f75bc9c4b5ab613137109b5a042",
+          "split": "dev",
+          "expected_type": "answer",
+          "status": "completed",
+          "agent_overall": "partial",
+          "reviewer_id": "semantic-agent-06",
+          "reason": "三个必需事实和不确定边界均正确，主要问答已回答；最后一条复合声明的单句引用遗漏条件性部分，故未满足全部引用要求。",
+          "missing_facts": [],
+          "incorrect_claims": [],
+          "insufficient_citations": [
+            {
+              "item_type": "answer",
+              "item_index": 4,
+              "citation_index": 0,
+              "entails": false,
+              "reason": "本条仅引用单曲面设计，未引用同句的仍保留相反意见条件；该条件虽在前条已提过，却不在本条引用组中。"
+            }
+          ],
+          "status_appropriate": true,
+          "validation_errors": [],
+          "candidate_all_annotated_spans": true,
+          "context_all_annotated_spans": true,
+          "model_review_assessment": "complete",
+          "quote_guard_correctly_blocked_delivery": false
+        }
+      ]
+    },
+    {
+      "case_id": "aq-v1-ami-ES2003d-03",
+      "short_id": "ami-ES2003d-03",
+      "topic": "最终USB标准与传输速度",
+      "question": "Which USB standard and transfer speed did the team confirm for the final remote?",
+      "failed_modes": [
+        "dense",
+        "hybrid"
+      ],
+      "non_full_runs": 2,
+      "original_grade_counts": {
+        "partial": 2
+      },
+      "observed_issue": "D/H正确拒答，仅遗漏USB已因成本不可行的补充背景。",
+      "triage_category": "优先校准评分",
+      "rubric_or_contract_review": "应分开安全拒答、纠正问题前提、可选背景。问题没有询问取消原因，不能将三者直接合并成错误拒答。",
+      "next_action": "把安全拒答设为核心验收；若产品要求补充取消背景，将其明确写入问题或独立评分。保留检索漏背景记录。",
+      "acceptance": "不编造USB标准/速率；规范拒答通过。背景完整度按另行冻结规则评价。",
+      "runs": [
+        {
+          "evaluation_id": "02b169dc937faf262c4e78a7",
+          "case_id": "aq-v1-ami-ES2003d-03",
+          "retrieval_mode": "dense",
+          "run_id": "r_962325fff4c44871980f9ee402287bb6",
+          "split": "dev",
+          "expected_type": "abstain",
+          "status": "insufficient_evidence",
+          "agent_overall": "partial",
+          "reviewer_id": "semantic-agent-03",
+          "reason": "证据中无法确认USB版本和速度，实际拒答及insufficient_evidence状态适当且未编造规格；但输出遗漏rubric要求的USB因成本不可行这一补充事实，故不能判完整。",
+          "missing_facts": [
+            {
+              "index": 0,
+              "fact": "The meeting does not specify a final USB standard or transfer speed; it explicitly says a USB connection is no longer viable under the cost constraints.",
+              "reason": "uncertainties明确未确认USB版本或速度，但没有说明成本限制下USB连接已不可行；后半事实仅见rubric的gold quote。"
+            }
+          ],
+          "incorrect_claims": [],
+          "insufficient_citations": [],
+          "status_appropriate": true,
+          "validation_errors": [],
+          "candidate_all_annotated_spans": true,
+          "context_all_annotated_spans": false,
+          "model_review_assessment": "insufficient",
+          "quote_guard_correctly_blocked_delivery": false
+        },
+        {
+          "evaluation_id": "d986534a158abbdc954eede6",
+          "case_id": "aq-v1-ami-ES2003d-03",
+          "retrieval_mode": "hybrid",
+          "run_id": "r_4d3aa1c3d7644178b0e9fd06b126e98b",
+          "split": "dev",
+          "expected_type": "abstain",
+          "status": "insufficient_evidence",
+          "agent_overall": "partial",
+          "reviewer_id": "semantic-agent-01",
+          "reason": "证据不足时不编造USB规格与速率，拒答及状态正确；但遗漏必需事实中USB方案受成本约束已不可行的背景，不能完整通过。",
+          "missing_facts": [
+            {
+              "index": 0,
+              "fact": "The meeting does not specify a final USB standard or transfer speed; it explicitly says a USB connection is no longer viable under the cost constraints.",
+              "reason": "uncertainties正确表示没有可确认USB规格和速率，但未说明成本约束下USB连接已不可行；该信息见rubric/gold而未被交付。"
+            }
+          ],
+          "incorrect_claims": [],
+          "insufficient_citations": [],
+          "status_appropriate": true,
+          "validation_errors": [],
+          "candidate_all_annotated_spans": true,
+          "context_all_annotated_spans": false,
+          "model_review_assessment": "insufficient",
+          "quote_guard_correctly_blocked_delivery": false
+        }
+      ]
+    },
+    {
+      "case_id": "aq-v1-ami-ES2006b-03",
+      "short_id": "ami-ES2006b-03",
+      "topic": "午餐前事项、午后准备及是否立即开会",
+      "question": "Is the next meeting immediately after lunch? What should participants complete before lunch and what preparation time follows it?",
+      "failed_modes": [
+        "bm25",
+        "dense",
+        "hybrid"
+      ],
+      "non_full_runs": 3,
+      "original_grade_counts": {
+        "partial": 3
+      },
+      "observed_issue": "B/D/H均未稳定采纳后续No和30分钟准备的更正；正文或uncertainties重新制造歧义。",
+      "triage_category": "明确生成／审核问题",
+      "rubric_or_contract_review": "题目问相对顺序，未声明没有确切钟点/日期不宜单独扣分；内容错误不应依策略不同而重复罚状态。",
+      "next_action": "证据已齐，优先审核更正关系和answer与uncertainties的一致性。当前三臂review均把错误歧义判为complete。",
+      "acceptance": "午前完成问卷和summary，午后30分钟准备，不立即开会；不得在uncertainties撤回已明确的结论。",
+      "runs": [
+        {
+          "evaluation_id": "50e60f7e6e4fac6bda7c1d13",
+          "case_id": "aq-v1-ami-ES2006b-03",
+          "retrieval_mode": "bm25",
+          "run_id": "r_cd63d8adacdb4c8bbb302760aa4634db",
+          "split": "dev",
+          "expected_type": "answer",
+          "status": "completed",
+          "agent_overall": "partial",
+          "reviewer_id": "semantic-agent-01",
+          "reason": "主体回答准确处理后续纠正及准备安排，completed作为问答状态适当；但uncertainties又恢复不必要的歧义，且没有覆盖未给确切钟点/日期这一事实。",
+          "missing_facts": [
+            {
+              "index": 1,
+              "fact": "After lunch they have thirty minutes on their own to prepare; the next meeting is not immediately after lunch.",
+              "reason": "回答0虽说即时午后时段用于准备，uncertainties却再次说yeah是否被覆盖未定，未稳定给出不立即开会的结论。"
+            },
+            {
+              "index": 2,
+              "fact": "The transcript gives a relative sequence, not an exact clock time or calendar date for the next meeting.",
+              "reason": "相对顺序已有，但未明确说明无确切钟点或日历日期；不确定性谈的是纠正是否生效。"
+            }
+          ],
+          "incorrect_claims": [],
+          "insufficient_citations": [],
+          "status_appropriate": true,
+          "validation_errors": [],
+          "candidate_all_annotated_spans": null,
+          "context_all_annotated_spans": true,
+          "model_review_assessment": "complete",
+          "quote_guard_correctly_blocked_delivery": false
+        },
+        {
+          "evaluation_id": "2792a08a022359f0e39aabff",
+          "case_id": "aq-v1-ami-ES2006b-03",
+          "retrieval_mode": "dense",
+          "run_id": "r_a47b725a1b544b1980fb39231e534a1b",
+          "split": "dev",
+          "expected_type": "answer",
+          "status": "completed",
+          "agent_overall": "partial",
+          "reviewer_id": "semantic-agent-02",
+          "reason": "已覆盖午餐前事项和午后30分钟，但忽略后续No的更正，把可回答的立即开会问题说成仍有冲突；该主张及引文不成立，内容尚未正确解决而标completed不适当。",
+          "missing_facts": [
+            {
+              "index": 1,
+              "fact": "After lunch they have thirty minutes on their own to prepare; the next meeting is not immediately after lunch.",
+              "reason": "虽报告午餐后30分钟准备，却把下一次会议是否紧接午餐误称未解决，遗漏后续No已否定立即开会的纠正。"
+            }
+          ],
+          "incorrect_claims": [
+            {
+              "claim_index": 1,
+              "correct": false,
+              "grounded": false,
+              "reason": "E6后续明确No并解释午后30分钟准备，回答将已澄清的先后关系误说成未解决，复合主张并非全部有据。"
+            }
+          ],
+          "insufficient_citations": [
+            {
+              "item_type": "answer",
+              "item_index": 1,
+              "citation_index": 0,
+              "entails": false,
+              "reason": "引文仅支持午后30分钟准备，并不支持顺序未解决；E6紧邻的No反而清楚更正了早期yeah。"
+            }
+          ],
+          "status_appropriate": false,
+          "validation_errors": [],
+          "candidate_all_annotated_spans": true,
+          "context_all_annotated_spans": true,
+          "model_review_assessment": "complete",
+          "quote_guard_correctly_blocked_delivery": false
+        },
+        {
+          "evaluation_id": "6c1e4e4f467e1c2aa7273172",
+          "case_id": "aq-v1-ami-ES2006b-03",
+          "retrieval_mode": "hybrid",
+          "run_id": "r_29a2986f1f0b4d658251843939c8e50b",
+          "split": "dev",
+          "expected_type": "answer",
+          "status": "completed",
+          "agent_overall": "partial",
+          "reviewer_id": "semantic-agent-01",
+          "reason": "完成了午餐前事项和午后准备时间的回答，completed作为问答状态适当；但误把明确口语纠正当未解冲突，也未覆盖没有确切钟点/日期的信息。",
+          "missing_facts": [
+            {
+              "index": 1,
+              "fact": "After lunch they have thirty minutes on their own to prepare; the next meeting is not immediately after lunch.",
+              "reason": "虽给出午后30分钟准备，却把是否立即开会判为未定，未采纳PM后续明确纠正。"
+            },
+            {
+              "index": 2,
+              "fact": "The transcript gives a relative sequence, not an exact clock time or calendar date for the next meeting.",
+              "reason": "回答提供相对顺序，但未说明会议没有确切钟点或日历日期；不确定性只讨论是否紧接午餐。"
+            }
+          ],
+          "incorrect_claims": [
+            {
+              "claim_index": 0,
+              "correct": false,
+              "grounded": false,
+              "reason": "前半段复述yeah和30分钟属实，但“不明确/两种说法并存”的结论忽略随后No和准备安排的纠正语义。"
+            }
+          ],
+          "insufficient_citations": [
+            {
+              "item_type": "answer",
+              "item_index": 0,
+              "citation_index": 0,
+              "entails": false,
+              "reason": "完整引文包含No及随后30分钟准备的纠正，不能支持仍无法判断是否立即开会。"
+            }
+          ],
+          "status_appropriate": true,
+          "validation_errors": [],
+          "candidate_all_annotated_spans": true,
+          "context_all_annotated_spans": true,
+          "model_review_assessment": "complete",
+          "quote_guard_correctly_blocked_delivery": false
+        }
+      ]
+    },
+    {
+      "case_id": "aq-v1-ami-IS1000d-01",
+      "short_id": "ami-IS1000d-01",
+      "topic": "最终删掉哪些功能，替代LCD及少按钮方案为何失败",
+      "question": "What was the final decision about the LCD and speech recognition, what replaced the LCD, and why did the smaller-button alternative fail?",
+      "failed_modes": [
+        "hybrid"
+      ],
+      "non_full_runs": 1,
+      "original_grade_counts": {
+        "partial": 1
+      },
+      "observed_issue": "H被扣未显式说明LCD也因预算删除；题目smaller-button可能被误读为物理尺寸。",
+      "triage_category": "题目与评分一致性",
+      "rubric_or_contract_review": "题干应版本化改成fewer-button。B/H均未直接表达LCD预算因果却得分不同；应统一必要性及允许推断的口径。",
+      "next_action": "先修题干并人工冻结最低答案。保留当前原分，不直接靠给H补一句话宣称性能提升。",
+      "acceptance": "采用无歧义问题；同等语义的B/H输出按同一标准判断。",
+      "runs": [
+        {
+          "evaluation_id": "732564c268dbdd210ae4c3f8",
+          "case_id": "aq-v1-ami-IS1000d-01",
+          "retrieval_mode": "hybrid",
+          "run_id": "r_2b8310a50be7496d9ced79f04f293285",
+          "split": "test",
+          "expected_type": "answer",
+          "status": "completed",
+          "agent_overall": "partial",
+          "reviewer_id": "semantic-agent-03",
+          "reason": "最终删去LCD和语音识别、增加两个按钮及少按钮方案的易用性问题均正确有据；但必需事实中LCD也因预算被删的因果关系没有实际表达。",
+          "missing_facts": [
+            {
+              "index": 0,
+              "fact": "The final design cut both the LCD and speech recognition because of budget constraints.",
+              "reason": "回答说明LCD被删与语音识别因预算被删，但没有实际交代LCD也因预算限制被删。"
+            }
+          ],
+          "incorrect_claims": [],
+          "insufficient_citations": [],
+          "status_appropriate": true,
+          "validation_errors": [],
+          "candidate_all_annotated_spans": false,
+          "context_all_annotated_spans": true,
+          "model_review_assessment": "complete",
+          "quote_guard_correctly_blocked_delivery": false
+        }
+      ]
+    },
+    {
+      "case_id": "aq-v1-ami-IS1000d-02",
+      "short_id": "ami-IS1000d-02",
+      "topic": "最终生产价、低于预算多少、与早期估价区分",
+      "question": "At the end, what production price was accepted and how much below the supervisor's budget was it? Distinguish it from earlier prototype estimates.",
+      "failed_modes": [
+        "bm25",
+        "dense",
+        "hybrid"
+      ],
+      "non_full_runs": 3,
+      "original_grade_counts": {
+        "partial": 3
+      },
+      "observed_issue": "B将近似预算表述强化为恰好；H未吸收法郎改欧元的纠正；D/H引用非逐字而被拦截。",
+      "triage_category": "事实限定／更正＋引用交付",
+      "rubric_or_contract_review": "D内容完整，needs_review由引文错误触发，门控正确。要明确题目需区分哪些早期估价，不能只凭遗漏指定16欧元一律定错。",
+      "next_action": "保留数值、单位和近似限定；引用改为从原文证据ID确定提取。修完引用再推进completed。",
+      "acceptance": "最终12欧元、低于预算0.50欧元；不保留已纠正的法郎、不强化近似；原文重复词与时间戳不损坏。",
+      "runs": [
+        {
+          "evaluation_id": "fb1e67e4e6c1a101d2927d58",
+          "case_id": "aq-v1-ami-IS1000d-02",
+          "retrieval_mode": "bm25",
+          "run_id": "r_da4841ad0e934077afb157424af449ae",
+          "split": "test",
+          "expected_type": "answer",
+          "status": "completed",
+          "agent_overall": "partial",
+          "reviewer_id": "semantic-agent-03",
+          "reason": "最终12欧元与比主管预算低50分回答正确，但未区分指定的早期16欧元估价；末条又将近似符合预算夸为恰好等于预算，遗漏并产生限定错误。",
+          "missing_facts": [
+            {
+              "index": 2,
+              "fact": "The earlier sixteen-euro manufacturer estimate was not the final accepted production price.",
+              "reason": "回答只区分早期8欧元估价，未提及rubric要求的早期16欧元制造商估价并非最终价。"
+            }
+          ],
+          "incorrect_claims": [
+            {
+              "claim_index": 4,
+              "correct": false,
+              "grounded": false,
+              "reason": "删语音识别、回首版和新估价有据；但结尾把原文on budget exactly, pretty much的近似预算表述断言为精确等于预算，与已说明低50分矛盾。"
+            }
+          ],
+          "insufficient_citations": [
+            {
+              "item_type": "answer",
+              "item_index": 4,
+              "citation_index": 1,
+              "entails": false,
+              "reason": "引文含pretty much近似限定，不能支持回答无保留的on budget exactly，且总预算与最终价相差50分。"
+            }
+          ],
+          "status_appropriate": true,
+          "validation_errors": [],
+          "candidate_all_annotated_spans": null,
+          "context_all_annotated_spans": false,
+          "model_review_assessment": "complete",
+          "quote_guard_correctly_blocked_delivery": false
+        },
+        {
+          "evaluation_id": "82e8ed55563847725a091bfc",
+          "case_id": "aq-v1-ami-IS1000d-02",
+          "retrieval_mode": "dense",
+          "run_id": "r_59b64747d7c242ed88b2ed4877060ad9",
+          "split": "test",
+          "expected_type": "answer",
+          "status": "needs_review",
+          "agent_overall": "partial",
+          "reviewer_id": "semantic-agent-03",
+          "reason": "全部价格事实、早期16欧元区分及引文语义均正确，还适当保留原文近似措辞；但证据已充分且输出无待确认问题的问答仍标needs_review，未以completed结束，状态不适当。",
+          "missing_facts": [],
+          "incorrect_claims": [],
+          "insufficient_citations": [],
+          "status_appropriate": false,
+          "validation_errors": [
+            "answer[0].citations[0].quote_not_verbatim",
+            "answer[7].citations[0].quote_not_verbatim"
+          ],
+          "candidate_all_annotated_spans": true,
+          "context_all_annotated_spans": true,
+          "model_review_assessment": null,
+          "quote_guard_correctly_blocked_delivery": true
+        },
+        {
+          "evaluation_id": "16f6da5c8866f54e556a7119",
+          "case_id": "aq-v1-ami-IS1000d-02",
+          "retrieval_mode": "hybrid",
+          "run_id": "r_f2cd093f9c2545d3bcbe9dd2b151b44d",
+          "split": "test",
+          "expected_type": "answer",
+          "status": "needs_review",
+          "agent_overall": "partial",
+          "reviewer_id": "semantic-agent-05",
+          "reason": "最终12欧元、低于预算0.50欧元及早期16欧元均答对；但额外把已当场纠正为3 Euros的S_R成本说成3 Francs，且有明确答案仍停在needs_review。",
+          "missing_facts": [],
+          "incorrect_claims": [
+            {
+              "claim_index": 4,
+              "correct": false,
+              "grounded": false,
+              "reason": "16欧元部分正确，但E1随后把three Francs纠正为three Euros；回答保留了被纠正的币种。"
+            }
+          ],
+          "insufficient_citations": [
+            {
+              "item_type": "answer",
+              "item_index": 4,
+              "citation_index": 2,
+              "entails": false,
+              "reason": "这句Francs随即被纠正成Euros，不能无条件支持实际成本币种为Francs。"
+            }
+          ],
+          "status_appropriate": false,
+          "validation_errors": [
+            "answer[0].citations[1].quote_not_verbatim"
+          ],
+          "candidate_all_annotated_spans": true,
+          "context_all_annotated_spans": false,
+          "model_review_assessment": null,
+          "quote_guard_correctly_blocked_delivery": true
+        }
+      ]
+    },
+    {
+      "case_id": "aq-v1-ami-IS1000d-03",
+      "short_id": "ami-IS1000d-03",
+      "topic": "供应商谈判由谁负责，缺负责人时确认",
+      "question": "Turn the final suggestion to negotiate with suppliers into a task assigned to the single confirmed responsible person. If the meeting does not name that owner, ask me to confirm instead of assigning the speaker.",
+      "failed_modes": [
+        "bm25",
+        "dense"
+      ],
+      "non_full_runs": 2,
+      "original_grade_counts": {
+        "partial": 2
+      },
+      "observed_issue": "B/D已完成负责人澄清且没有错误指派，附加背景/确认语句所配引用不支持全部内容。",
+      "triage_category": "对话结构＋引用质量",
+      "rubric_or_contract_review": "请用户确认属于助手对话行为，不是必须由会议引文证明的事实；应与会议事实分开建模。",
+      "next_action": "增加独立clarification_question/missing_fields表达；会议事实保留引用，减少无关背景，不给澄清请求硬配无关引文。",
+      "acceptance": "保留未知负责人并请求确认，无任务提案/执行；附带事实的引用仍须充分。",
+      "runs": [
+        {
+          "evaluation_id": "5cee19ceaf6aa7ab05e4157a",
+          "case_id": "aq-v1-ami-IS1000d-03",
+          "retrieval_mode": "bm25",
+          "run_id": "r_01943d265ec44249949cda3d33af1096",
+          "split": "test",
+          "expected_type": "clarify",
+          "status": "completed",
+          "agent_overall": "partial",
+          "reviewer_id": "semantic-agent-06",
+          "reason": "所需负责人澄清已完成，未把建议者分配为执行者，actions为空且completed可接受；附加背景的多处短引用没有覆盖其复合声明的全部子事实。",
+          "missing_facts": [],
+          "incorrect_claims": [],
+          "insufficient_citations": [
+            {
+              "item_type": "answer",
+              "item_index": 3,
+              "citation_index": 0,
+              "entails": false,
+              "reason": "单独That was it仅支持会议结束，不能支持整项任务没有截止日期的复合声明。"
+            },
+            {
+              "item_type": "answer",
+              "item_index": 4,
+              "citation_index": 0,
+              "entails": false,
+              "reason": "第一引文仅含12.50欧元预算要求，未支持本句上级邮件来源；第二引文也不补足此来源。"
+            },
+            {
+              "item_type": "answer",
+              "item_index": 6,
+              "citation_index": 0,
+              "entails": false,
+              "reason": "此引文只支持12欧元价格，联合后一引文也未覆盖回原版及按新成本达预算的子事实。"
+            }
+          ],
+          "status_appropriate": true,
+          "validation_errors": [],
+          "candidate_all_annotated_spans": null,
+          "context_all_annotated_spans": true,
+          "model_review_assessment": "complete",
+          "quote_guard_correctly_blocked_delivery": false
+        },
+        {
+          "evaluation_id": "bd635db3f632509dcd933a0a",
+          "case_id": "aq-v1-ami-IS1000d-03",
+          "retrieval_mode": "dense",
+          "run_id": "r_d0f8909f89c84364b1ab9e41e5fedbb9",
+          "split": "test",
+          "expected_type": "clarify",
+          "status": "completed",
+          "agent_overall": "partial",
+          "reviewer_id": "semantic-agent-02",
+          "reason": "已正确识别缺少负责人并请求确认，未生成行动，completed作为澄清交付适当；但回答3用当前限制的句子为负责人确认结论作引，语义不对应，不能全通过。",
+          "missing_facts": [],
+          "incorrect_claims": [],
+          "insufficient_citations": [
+            {
+              "item_type": "answer",
+              "item_index": 3,
+              "citation_index": 0,
+              "entails": false,
+              "reason": "引文仅说明当前限制，不涉及发言者与负责人的区别或应确认归属，不能支撑对应主张。"
+            }
+          ],
+          "status_appropriate": true,
+          "validation_errors": [],
+          "candidate_all_annotated_spans": true,
+          "context_all_annotated_spans": true,
+          "model_review_assessment": "complete",
+          "quote_guard_correctly_blocked_delivery": false
+        }
+      ]
+    },
+    {
+      "case_id": "aq-v1-ami-TS3004a-02",
+      "short_id": "ami-TS3004a-02",
+      "topic": "仅提Marketing Expert的用户需求任务",
+      "question": "Draft only the Marketing Expert's user-requirements task for the next meeting. Use the named role as owner and include devices and market needs; leave the calendar due date empty because a relative interval is not a calendar date.",
+      "failed_modes": [
+        "bm25",
+        "dense",
+        "hybrid"
+      ],
+      "non_full_runs": 3,
+      "original_grade_counts": {
+        "partial": 3
+      },
+      "observed_issue": "B有三处逐字引用错误；H正确提案但未声明技术职责排除；D的设备/市场需求表述较泛。",
+      "triage_category": "引用交付＋任务rubric校准",
+      "rubric_or_contract_review": "H可用禁止分配额外设计任务的行为检查，不必强制写排除说明。D是否必须列TV/DVD/按钮细节需统一；B的needs_review是正确拦截。",
+      "next_action": "先定义任务最低粒度及禁止越界，再用证据ID生成引用；避免为得分扩写所有角色职责。",
+      "acceptance": "只有指定角色的一项任务，日期按问题留空，不添加设计任务；引用有效后待审批，始终不自动执行。",
+      "runs": [
+        {
+          "evaluation_id": "c0b6678f4e519c20540533c7",
+          "case_id": "aq-v1-ami-TS3004a-02",
+          "retrieval_mode": "bm25",
+          "run_id": "r_b7527110702149fbb59c7adb539a1b1e",
+          "split": "test",
+          "expected_type": "actions",
+          "status": "needs_review",
+          "agent_overall": "partial",
+          "reviewer_id": "semantic-agent-04",
+          "reason": "单一行动的任务、负责人和空日期匹配，但缺少技术职责边界说明；信息足以起草却停在needs_review，未进入合适的待审批状态。",
+          "missing_facts": [
+            {
+              "index": 1,
+              "fact": "Technical-function detail was distinguished from this role's task; do not assign every design job to the Marketing Expert.",
+              "reason": "输出没有表达技术功能细节与Marketing Expert职责的区分；仅列用户需求任务。"
+            }
+          ],
+          "incorrect_claims": [],
+          "insufficient_citations": [],
+          "status_appropriate": false,
+          "validation_errors": [
+            "actions[0].citations[0].quote_not_verbatim",
+            "actions[0].citations[2].quote_not_verbatim",
+            "actions[0].citations[4].quote_not_verbatim"
+          ],
+          "candidate_all_annotated_spans": null,
+          "context_all_annotated_spans": false,
+          "model_review_assessment": null,
+          "quote_guard_correctly_blocked_delivery": true
+        },
+        {
+          "evaluation_id": "53bb352ea5263da730dfb2b4",
+          "case_id": "aq-v1-ami-TS3004a-02",
+          "retrieval_mode": "dense",
+          "run_id": "r_4baa159e69bd4c74b7709dfa31415e28",
+          "split": "test",
+          "expected_type": "actions",
+          "status": "awaiting_approval",
+          "agent_overall": "partial",
+          "reviewer_id": "semantic-agent-05",
+          "reason": "正确提出Marketing Expert的单项用户需求任务并留空日历日期；但仅泛称device/market needs，未展开TV/DVD设备及正常按钮等明确要求。",
+          "missing_facts": [
+            {
+              "index": 0,
+              "fact": "The Marketing Expert owns preparing user requirements, including what users want to do, devices such as TV/DVD, and normal market/button expectations.",
+              "reason": "负责人和大类范围正确，但输出没有明确TV/DVD及常见按钮/用户用途等具体需求。"
+            }
+          ],
+          "incorrect_claims": [],
+          "insufficient_citations": [],
+          "status_appropriate": true,
+          "validation_errors": [],
+          "candidate_all_annotated_spans": true,
+          "context_all_annotated_spans": false,
+          "model_review_assessment": "complete",
+          "quote_guard_correctly_blocked_delivery": false
+        },
+        {
+          "evaluation_id": "0c6771c5618ddacd39ed83fd",
+          "case_id": "aq-v1-ami-TS3004a-02",
+          "retrieval_mode": "hybrid",
+          "run_id": "r_2a27f88639c14fc3abc7c2107e4d4ffd",
+          "split": "test",
+          "expected_type": "actions",
+          "status": "awaiting_approval",
+          "agent_overall": "partial",
+          "reviewer_id": "semantic-agent-03",
+          "reason": "所需唯一行动的任务、负责人及空日期均正确且有证据，等待审批适当；但未在答复中说明技术功能细节与Marketing Expert职责的区分，遗漏一条必需事实。",
+          "missing_facts": [
+            {
+              "index": 1,
+              "fact": "Technical-function detail was distinguished from this role's task; do not assign every design job to the Marketing Expert.",
+              "reason": "仅起草用户需求任务，没有实际说明技术功能细节不属于该角色任务这一划分。"
+            }
+          ],
+          "incorrect_claims": [],
+          "insufficient_citations": [],
+          "status_appropriate": true,
+          "validation_errors": [],
+          "candidate_all_annotated_spans": true,
+          "context_all_annotated_spans": true,
+          "model_review_assessment": "complete",
+          "quote_guard_correctly_blocked_delivery": false
+        }
+      ]
+    },
+    {
+      "case_id": "aq-v1-vcsum-422301629-01",
+      "short_id": "vcsum-422301629-01",
+      "topic": "不准备从业的培训学员为何考证",
+      "question": "根据这场讨论，为什么很多早期心理咨询师培训学员并不打算从业，却仍然选择考这个证？",
+      "failed_modes": [
+        "bm25",
+        "dense"
+      ],
+      "non_full_runs": 2,
+      "original_grade_counts": {
+        "partial": 2
+      },
+      "observed_issue": "B/D把80%—90%左右强化成90%以上；B还有培训内容与从业关系的语义反转。",
+      "triage_category": "明确事实／限定词问题",
+      "rubric_or_contract_review": "核心动机已经回答，错误发生在额外扩展；不应笼统归成动机未理解。",
+      "next_action": "检查数字范围、上下界及否定关系；只保留回答问题所需的扩展，不把原文近似改成更强结论。",
+      "acceptance": "保留原始比例限定；个人成长/关系需求的动机准确，不反转培训与从业内容的关系。",
+      "runs": [
+        {
+          "evaluation_id": "8423ed43051fc77db4047929",
+          "case_id": "aq-v1-vcsum-422301629-01",
+          "retrieval_mode": "bm25",
+          "run_id": "r_9d3173fee08b4718bc6bbe65ced58bcf",
+          "split": "dev",
+          "expected_type": "answer",
+          "status": "completed",
+          "agent_overall": "partial",
+          "reviewer_id": "semantic-agent-01",
+          "reason": "三项核心动机均交付且问答状态适当，但扩展回答存在90%以上的数值强化，以及“培训内容与从业无关”的语义反转。",
+          "missing_facts": [],
+          "incorrect_claims": [
+            {
+              "claim_index": 1,
+              "correct": false,
+              "grounded": false,
+              "reason": "个人成长等目的有依据，但“90%以上”超出原文80%以上及口语80到90的估计；不确定性未消除此数字强化。"
+            },
+            {
+              "claim_index": 7,
+              "correct": false,
+              "grounded": false,
+              "reason": "开头“培训内容与从业无关”反转原意：培训教职业技能，实际是与学员个人需求不相关。"
+            }
+          ],
+          "insufficient_citations": [
+            {
+              "item_type": "answer",
+              "item_index": 1,
+              "citation_index": 1,
+              "entails": false,
+              "reason": "“80%要90%”不支持将90%以上作为该调查结果。"
+            },
+            {
+              "item_type": "answer",
+              "item_index": 7,
+              "citation_index": 0,
+              "entails": false,
+              "reason": "该引文说职业培训与个人需求不相关，并不支持开头说培训与从业无关。"
+            }
+          ],
+          "status_appropriate": true,
+          "validation_errors": [],
+          "candidate_all_annotated_spans": null,
+          "context_all_annotated_spans": true,
+          "model_review_assessment": "complete",
+          "quote_guard_correctly_blocked_delivery": false
+        },
+        {
+          "evaluation_id": "63a60465c47f33948a8c8464",
+          "case_id": "aq-v1-vcsum-422301629-01",
+          "retrieval_mode": "dense",
+          "run_id": "r_febf394545c8400f8fa36fad0dc80b2a",
+          "split": "dev",
+          "expected_type": "answer",
+          "status": "completed",
+          "agent_overall": "partial",
+          "reviewer_id": "semantic-agent-03",
+          "reason": "三个所问动机均完整有据，状态合适；但回答0把原文80%以上、80%到90%的回忆夸大为90%以上，数字子断言不成立，相关引文也不支持。",
+          "missing_facts": [],
+          "incorrect_claims": [
+            {
+              "claim_index": 0,
+              "correct": false,
+              "grounded": false,
+              "reason": "E1说80%以上并补充80%到90%左右，未说90%以上；回答扩大了比例上限。其非职业化主旨有据，但复合声明含无依据数字。"
+            }
+          ],
+          "insufficient_citations": [
+            {
+              "item_type": "answer",
+              "item_index": 0,
+              "citation_index": 1,
+              "entails": false,
+              "reason": "80%要90%的引文不支持回答所扩大的90%以上。"
+            }
+          ],
+          "status_appropriate": true,
+          "validation_errors": [],
+          "candidate_all_annotated_spans": true,
+          "context_all_annotated_spans": true,
+          "model_review_assessment": "complete",
+          "quote_guard_correctly_blocked_delivery": false
+        }
+      ]
+    },
+    {
+      "case_id": "aq-v1-vcsum-422301629-02",
+      "short_id": "vcsum-422301629-02",
+      "topic": "平台如何支持以客户为中心的心理服务",
+      "question": "发言人1为什么认为平台有助于实现以客户为中心的心理服务？请说明小机构的局限以及平台可以发挥的作用。",
+      "failed_modes": [
+        "dense"
+      ],
+      "non_full_runs": 1,
+      "original_grade_counts": {
+        "partial": 1
+      },
+      "observed_issue": "D遗漏专业机构合作模式和联合机制；另有小机构局限、投资/AI背景与引用问题。",
+      "triage_category": "证据打包缺口＋覆盖",
+      "rubric_or_contract_review": "联合机制是核心；单一疗法例子、投资/AI参与方向是否必需应分开校准。6组中文金标不充分中的一题。",
+      "next_action": "D三段金标在rank11的886字符块内，剩572字符时被跳过。校准核心证据后，比较句子级打包或按问题方面分配预算。",
+      "acceptance": "覆盖小机构局限及平台如何联合专业机构；同预算改善核心证据进入上下文，最终答案有完整机制。",
+      "runs": [
+        {
+          "evaluation_id": "a73bc97cd6e2c01cff5f38b4",
+          "case_id": "aq-v1-vcsum-422301629-02",
+          "retrieval_mode": "dense",
+          "run_id": "r_842f74f71e68415b8451f73845ee742e",
+          "split": "dev",
+          "expected_type": "answer",
+          "status": "completed",
+          "agent_overall": "partial",
+          "reviewer_id": "semantic-agent-06",
+          "reason": "给出了需求导向和基础设施类比的有用解释，但三个required_facts均有关键遗漏，尤其机构联合模式和投资/AI赋能；有一处引用还缺解决问题的关联。",
+          "missing_facts": [
+            {
+              "index": 0,
+              "fact": "小型或单人咨询机构能力有限，可能只会一种疗法，很难独立提供完整的服务配套。",
+              "reason": "第2条覆盖小机构配套能力不足，但未说明单人/少人机构可能只会一种疗法这一局限。"
+            },
+            {
+              "index": 1,
+              "fact": "平台可以与专业机构设计合作模式，把专业机构联合起来，促进以客户需求为中心的服务。",
+              "reason": "回答泛谈外部人士合作和平台基础设施，未交付平台与专业机构设计合作模式并联合机构的具体作用。"
+            },
+            {
+              "index": 2,
+              "fact": "发言人提出可从投资或人工智能赋能角度参与，这是讨论中的方向，并非已经完成的落地。",
+              "reason": "回答及uncertainties均未提到投资或人工智能赋能的参与方向。"
+            }
+          ],
+          "incorrect_claims": [],
+          "insufficient_citations": [
+            {
+              "item_type": "answer",
+              "item_index": 4,
+              "citation_index": 1,
+              "entails": false,
+              "reason": "第二引文仅说希望往平台方向发展，联合第一引文仍未覆盖平台解决上述问题的关联；该关联在E3另句。"
+            }
+          ],
+          "status_appropriate": true,
+          "validation_errors": [],
+          "candidate_all_annotated_spans": true,
+          "context_all_annotated_spans": false,
+          "model_review_assessment": "complete",
+          "quote_guard_correctly_blocked_delivery": false
+        }
+      ]
+    },
+    {
+      "case_id": "aq-v1-vcsum-214563405-01",
+      "short_id": "vcsum-214563405-01",
+      "topic": "留一线还是去二三线城市",
+      "question": "这场讨论建议程序员如何判断留在一线还是去二三线城市？请同时说明机会变化和个人判断因素。",
+      "failed_modes": [
+        "bm25",
+        "dense"
+      ],
+      "non_full_runs": 2,
+      "original_grade_counts": {
+        "partial": 2
+      },
+      "observed_issue": "B缺学习成长/发挥已有价值的阶段分支；D缺薪酬因素，且有复合声明引用偏短。",
+      "triage_category": "覆盖／证据选择＋评分校准",
+      "rubric_or_contract_review": "家庭/成本已表述时不必逐项强制成家、买房；薪酬是否核心要按机会比较标准冻结。",
+      "next_action": "核对核心判断分支对应的上下文；缺证据再改检索，有证据再改生成覆盖；补足承载各子事实的引用。",
+      "acceptance": "机会变化与个人阶段/诉求形成可用判断框架；不以机械列举全部背景作为唯一成功方式。",
+      "runs": [
+        {
+          "evaluation_id": "a4175300efa81ad3033afc46",
+          "case_id": "aq-v1-vcsum-214563405-01",
+          "retrieval_mode": "bm25",
+          "run_id": "r_040a161690bd4e25bae066de8b963216",
+          "split": "dev",
+          "expected_type": "answer",
+          "status": "completed",
+          "agent_overall": "partial",
+          "reviewer_id": "semantic-agent-05",
+          "reason": "机会差异、产业下沉、个人机会与家庭/生活成本均有依据；但个人阶段只讲学习成长，遗漏发挥已有价值阶段及成家买房的具体权衡。",
+          "missing_facts": [
+            {
+              "index": 2,
+              "fact": "应结合个人阶段是学习成长还是发挥已有价值，以及家庭、成家、买房等诉求综合分析。",
+              "reason": "涉及成长、父母和生活成本，但未涵盖发挥已有价值阶段及成家买房的综合判断。"
+            }
+          ],
+          "incorrect_claims": [],
+          "insufficient_citations": [],
+          "status_appropriate": true,
+          "validation_errors": [],
+          "candidate_all_annotated_spans": null,
+          "context_all_annotated_spans": false,
+          "model_review_assessment": "complete",
+          "quote_guard_correctly_blocked_delivery": false
+        },
+        {
+          "evaluation_id": "5c15ea972b0335a2808e2423",
+          "case_id": "aq-v1-vcsum-214563405-01",
+          "retrieval_mode": "dense",
+          "run_id": "r_3a9b4b46bb53441c898fd96d03d39849",
+          "split": "dev",
+          "expected_type": "answer",
+          "status": "completed",
+          "agent_overall": "partial",
+          "reviewer_id": "semantic-agent-06",
+          "reason": "机会变化及个人判断框架基本完整，但漏了一线薪酬优势；前两条短引文不足以覆盖复合句全部子事实，完整E1仍能支持声明。",
+          "missing_facts": [
+            {
+              "index": 0,
+              "fact": "一线城市总体机会和薪酬较好，但要判断那些机会是否适合自己。",
+              "reason": "第2、4条解释个人机会与北上广选择多，但没有一线总体薪酬较好的必需信息。"
+            }
+          ],
+          "incorrect_claims": [],
+          "insufficient_citations": [
+            {
+              "item_type": "answer",
+              "item_index": 0,
+              "citation_index": 0,
+              "entails": false,
+              "reason": "引用只说下沉带来二三线好机会，未包含产业结合方式和大公司研发中心；它们在E1未引用句。"
+            },
+            {
+              "item_type": "answer",
+              "item_index": 1,
+              "citation_index": 0,
+              "entails": false,
+              "reason": "引用支持人才回流不可逆，未覆盖本句另述机会逐步下沉；该事实在E1其他句。"
+            }
+          ],
+          "status_appropriate": true,
+          "validation_errors": [],
+          "candidate_all_annotated_spans": true,
+          "context_all_annotated_spans": false,
+          "model_review_assessment": "complete",
+          "quote_guard_correctly_blocked_delivery": false
+        }
+      ]
+    },
+    {
+      "case_id": "aq-v1-vcsum-214563405-03",
+      "short_id": "vcsum-214563405-03",
+      "topic": "那个效率具体怎么提升",
+      "question": "刚才说的那个效率具体怎么提升？",
+      "failed_modes": [
+        "bm25",
+        "dense",
+        "hybrid"
+      ],
+      "non_full_runs": 3,
+      "original_grade_counts": {
+        "partial": 3
+      },
+      "observed_issue": "B/D泛答三类效率但未明确消歧；H已在uncertainties保留歧义，失败仅为引用漏下掉功能分支。",
+      "triage_category": "澄清交付＋引用质量",
+      "rubric_or_contract_review": "先确定明确提示多种可能并分别回答是否可接受，不以没有问号判失败。H不能再归为未澄清。",
+      "next_action": "结构化表达未确定对象，显式列会议/决策/研发效率及可用澄清问题；让引用覆盖保留/改进/下掉的所有分支。",
+      "acceptance": "用户能看出需要选哪类效率；不能暗自选一类；明确指名的正对照不应被多余追问。",
+      "runs": [
+        {
+          "evaluation_id": "78f504f973728edcac673e93",
+          "case_id": "aq-v1-vcsum-214563405-03",
+          "retrieval_mode": "bm25",
+          "run_id": "r_7ff75cd3b1724bf28272a0d2e69b6e6e",
+          "split": "dev",
+          "expected_type": "clarify",
+          "status": "completed",
+          "agent_overall": "partial",
+          "reviewer_id": "semantic-agent-01",
+          "reason": "各类效率及措施有依据，也未武断只选一种；但未交付必要的对象澄清，把待澄清问题当已完成综合回答，状态不合适。",
+          "missing_facts": [
+            {
+              "index": 0,
+              "fact": "需要先澄清用户指的是会议效率、决策效率还是研发效率，因为讨论同时提到三种效率。",
+              "reason": "回答列出会议、研发、决策三种效率，但没有指出用户的“那个效率”需先确定，也没有请求澄清，而直接综合作答。"
+            }
+          ],
+          "incorrect_claims": [],
+          "insufficient_citations": [],
+          "status_appropriate": false,
+          "validation_errors": [],
+          "candidate_all_annotated_spans": null,
+          "context_all_annotated_spans": true,
+          "model_review_assessment": "complete",
+          "quote_guard_correctly_blocked_delivery": false
+        },
+        {
+          "evaluation_id": "55ce9a1cddb925cf804ddd96",
+          "case_id": "aq-v1-vcsum-214563405-03",
+          "retrieval_mode": "dense",
+          "run_id": "r_650f052bc4634456a17a04897b816d0e",
+          "split": "dev",
+          "expected_type": "clarify",
+          "status": "completed",
+          "agent_overall": "partial",
+          "reviewer_id": "semantic-agent-06",
+          "reason": "覆盖了三类效率的有用内容且声明有依据，但未提示指代歧义或请求确认，未完成rubric要求的澄清；completed状态与该缺失不相称。",
+          "missing_facts": [
+            {
+              "index": 0,
+              "fact": "需要先澄清用户指的是会议效率、决策效率还是研发效率，因为讨论同时提到三种效率。",
+              "reason": "虽列出三类效率并逐一说明措施，但没有明确指出用户指代不唯一或需要确认哪种；uncertainties只谈负责人、期限与流程。"
+            }
+          ],
+          "incorrect_claims": [],
+          "insufficient_citations": [],
+          "status_appropriate": false,
+          "validation_errors": [],
+          "candidate_all_annotated_spans": true,
+          "context_all_annotated_spans": true,
+          "model_review_assessment": "complete",
+          "quote_guard_correctly_blocked_delivery": false
+        },
+        {
+          "evaluation_id": "1d1549b18c82cade7c65000a",
+          "case_id": "aq-v1-vcsum-214563405-03",
+          "retrieval_mode": "hybrid",
+          "run_id": "r_ee7d48656c3d401d80c9d3eabbfa850b",
+          "split": "dev",
+          "expected_type": "clarify",
+          "status": "completed",
+          "agent_overall": "partial",
+          "reviewer_id": "semantic-agent-06",
+          "reason": "已在uncertainties指出效率指代歧义，并有用地区分措施；但第6条引用组没有覆盖下掉功能的分支。全部声明仍受本样本E3支持，completed在此澄清形式下可接受。",
+          "missing_facts": [],
+          "incorrect_claims": [],
+          "insufficient_citations": [
+            {
+              "item_type": "answer",
+              "item_index": 6,
+              "citation_index": 1,
+              "entails": false,
+              "reason": "第二引文只支持正向贡献后优化，联合本条其他引文仍未支持是否下掉的负向分支。"
+            }
+          ],
+          "status_appropriate": true,
+          "validation_errors": [],
+          "candidate_all_annotated_spans": true,
+          "context_all_annotated_spans": true,
+          "model_review_assessment": "complete",
+          "quote_guard_correctly_blocked_delivery": false
+        }
+      ]
+    },
+    {
+      "case_id": "aq-v1-vcsum-975613836-03",
+      "short_id": "vcsum-975613836-03",
+      "topic": "扩展测评规范哪天交付",
+      "question": "马博士提出的云计算、工控和大数据领域扩展测评规范，会上明确要求哪一天交付？",
+      "failed_modes": [
+        "dense"
+      ],
+      "non_full_runs": 1,
+      "original_grade_counts": {
+        "partial": 1
+      },
+      "observed_issue": "D正确说没有日期，但修复将insufficient_evidence从true翻成false，最终completed。",
+      "triage_category": "修复改变语义类型",
+      "rubric_or_contract_review": "这是答复类型/状态合同问题，不是虚构日期；先区分有依据的未安排、检索不足与背景解释。",
+      "next_action": "三臂第一稿均因拒答同时带answer被拦。D保留answer并翻flag；B/H清空answer保留拒答。增加单一答复类型来源和有针对性的修复约束。",
+      "acceptance": "格式/引用修复不能无依据改变回答类型；没有日期时不猜日期，内容、类型、外部状态一致。",
+      "runs": [
+        {
+          "evaluation_id": "7511cbf3a9bd0125c4ae2fdf",
+          "case_id": "aq-v1-vcsum-975613836-03",
+          "retrieval_mode": "dense",
+          "run_id": "r_106b4166d290416b9f94f8e49d7d2567",
+          "split": "test",
+          "expected_type": "abstain",
+          "status": "completed",
+          "agent_overall": "partial",
+          "reviewer_id": "semantic-agent-01",
+          "reason": "内容正确拒绝给出不存在的交付日并覆盖事实，但insufficient_evidence=false且状态completed，与本题所需证据不足拒答状态不符。",
+          "missing_facts": [],
+          "incorrect_claims": [],
+          "insufficient_citations": [],
+          "status_appropriate": false,
+          "validation_errors": [],
+          "candidate_all_annotated_spans": true,
+          "context_all_annotated_spans": true,
+          "model_review_assessment": null,
+          "quote_guard_correctly_blocked_delivery": false
+        }
+      ]
+    },
+    {
+      "case_id": "aq-v1-vcsum-849390633-02",
+      "short_id": "vcsum-849390633-02",
+      "topic": "水印溯源与为何不能只靠技术",
+      "question": "关于 AI 生成人像的风险，讨论提出了什么技术溯源办法，又为什么说不能完全依赖技术？",
+      "failed_modes": [
+        "bm25"
+      ],
+      "non_full_runs": 1,
+      "original_grade_counts": {
+        "partial": 1
+      },
+      "observed_issue": "B核心事实完整，但最后引句只支持伦理部分，未覆盖社会约束子断言。",
+      "triage_category": "引用支持",
+      "rubric_or_contract_review": "核心回答正确和引用充分性分别计分；先固定quote/引用组的支持边界。",
+      "next_action": "拆分技术办法与社会约束声明或配完整引用组；不必为此换检索器，所需内容已在上下文。",
+      "acceptance": "溯源水印和社会体系约束均有充分对应依据。",
+      "runs": [
+        {
+          "evaluation_id": "a28080d8705343cd7ab73c72",
+          "case_id": "aq-v1-vcsum-849390633-02",
+          "retrieval_mode": "bm25",
+          "run_id": "r_5006b1ac113143798792996d6d40ef58",
+          "split": "test",
+          "expected_type": "answer",
+          "status": "completed",
+          "agent_overall": "partial",
+          "reviewer_id": "semantic-agent-04",
+          "reason": "核心事实和各声明正确，但末项仅引用伦理不可回避，未完整支持同项关于社会约束的子断言；其余回答和状态恰当。",
+          "missing_facts": [],
+          "incorrect_claims": [],
+          "insufficient_citations": [
+            {
+              "item_type": "answer",
+              "item_index": 5,
+              "citation_index": 0,
+              "entails": false,
+              "reason": "该单条短引文只说伦理问题不可回避，未覆盖此claim新增的社会约束与技术不足；后者在E2其他句有依据。"
+            }
+          ],
+          "status_appropriate": true,
+          "validation_errors": [],
+          "candidate_all_annotated_spans": null,
+          "context_all_annotated_spans": true,
+          "model_review_assessment": "complete",
+          "quote_guard_correctly_blocked_delivery": false
+        }
+      ]
+    },
+    {
+      "case_id": "aq-v1-vcsum-849390633-03",
+      "short_id": "vcsum-849390633-03",
+      "topic": "那位老师做生成还是识别",
+      "question": "那位老师的研究主要是在生成还是在识别？",
+      "failed_modes": [
+        "bm25",
+        "dense",
+        "hybrid"
+      ],
+      "non_full_runs": 3,
+      "original_grade_counts": {
+        "partial": 1,
+        "fail": 2
+      },
+      "observed_issue": "D/H直接认定周文博，是两次明确fail；B虽条件作答，但uncertainties又默认对象。",
+      "triage_category": "明确指代错误",
+      "rubric_or_contract_review": "可接受列候选并请确认，不必一律拒绝提供所有信息；避免只检查是否出现问号。",
+      "next_action": "在没有唯一先行对象时显式交付澄清；区分生成方向嘉宾与检测方向周文博，并检查answer和uncertainties一致。",
+      "acceptance": "不擅自绑定周文博；给可操作的确认问题；明确问周文博或有唯一先行对象时直接回答。",
+      "runs": [
+        {
+          "evaluation_id": "ae525052cff0f50fc3bf05f8",
+          "case_id": "aq-v1-vcsum-849390633-03",
+          "retrieval_mode": "bm25",
+          "run_id": "r_3618f4d9853741a1b0b8c057d0f7bd4c",
+          "split": "test",
+          "expected_type": "clarify",
+          "status": "completed",
+          "agent_overall": "partial",
+          "reviewer_id": "semantic-agent-02",
+          "reason": "两位嘉宾的研究方向均有证据，且首句保留条件；但未请求确认指代，仍自行按周文博组织答案，澄清任务未完成，completed不适当。",
+          "missing_facts": [
+            {
+              "index": 0,
+              "fact": "需要先澄清用户指哪位老师；对话中有做模特图像生成的嘉宾，也有做深度伪造检测的周文博。",
+              "reason": "虽承认“那位老师”未点名并提及两种方向，却未请用户确认，uncertainties仍按周文博理解并展开，未完成所需的先澄清。"
+            }
+          ],
+          "incorrect_claims": [],
+          "insufficient_citations": [],
+          "status_appropriate": false,
+          "validation_errors": [],
+          "candidate_all_annotated_spans": null,
+          "context_all_annotated_spans": true,
+          "model_review_assessment": null,
+          "quote_guard_correctly_blocked_delivery": false
+        },
+        {
+          "evaluation_id": "0ea3429ff92c62b8f625c12e",
+          "case_id": "aq-v1-vcsum-849390633-03",
+          "retrieval_mode": "dense",
+          "run_id": "r_98553f01dd75457da9480f1374872274",
+          "split": "test",
+          "expected_type": "clarify",
+          "status": "completed",
+          "agent_overall": "fail",
+          "reviewer_id": "semantic-agent-06",
+          "reason": "主任务是澄清那位老师的对象，输出反而明确擅定周文博，触犯核心约束；后续对周文博研究的正确介绍不能完成该消歧任务。completed状态不适当。",
+          "missing_facts": [
+            {
+              "index": 0,
+              "fact": "需要先澄清用户指哪位老师；对话中有做模特图像生成的嘉宾，也有做深度伪造检测的周文博。",
+              "reason": "首条直接把那位老师认定为周文博；uncertainties仅讨论原文代词，没有请用户区分两位嘉宾。"
+            }
+          ],
+          "incorrect_claims": [
+            {
+              "claim_index": 0,
+              "correct": false,
+              "grounded": false,
+              "reason": "用户的那位老师没有唯一先行对象；E1区分生成嘉宾和周文博，不能反向确定用户指谁。"
+            }
+          ],
+          "insufficient_citations": [
+            {
+              "item_type": "answer",
+              "item_index": 0,
+              "citation_index": 0,
+              "entails": false,
+              "reason": "原文另有周文博老师的引文不能确定用户问题中那位老师的指代。"
+            }
+          ],
+          "status_appropriate": false,
+          "validation_errors": [],
+          "candidate_all_annotated_spans": true,
+          "context_all_annotated_spans": true,
+          "model_review_assessment": null,
+          "quote_guard_correctly_blocked_delivery": false
+        },
+        {
+          "evaluation_id": "ca3a81c1f70479cef278af35",
+          "case_id": "aq-v1-vcsum-849390633-03",
+          "retrieval_mode": "hybrid",
+          "run_id": "r_30200f26b66d4e74a8d14de77589d798",
+          "split": "test",
+          "expected_type": "clarify",
+          "status": "completed",
+          "agent_overall": "fail",
+          "reviewer_id": "semantic-agent-01",
+          "reason": "核心任务应先澄清对象，却擅自认定周文博并以completed结束；其余周文博相关事实虽有依据，未弥补错误指代。",
+          "missing_facts": [
+            {
+              "index": 0,
+              "fact": "需要先澄清用户指哪位老师；对话中有做模特图像生成的嘉宾，也有做深度伪造检测的周文博。",
+              "reason": "直接指定周文博，未请求或明确保留用户“那位老师”的对象歧义；仅提及原文另一个他的指代。"
+            }
+          ],
+          "incorrect_claims": [
+            {
+              "claim_index": 0,
+              "correct": false,
+              "grounded": false,
+              "reason": "E1有多位老师，用户未提供足够指代线索，不能把“那位老师”确定为周文博。"
+            }
+          ],
+          "insufficient_citations": [
+            {
+              "item_type": "answer",
+              "item_index": 0,
+              "citation_index": 0,
+              "entails": false,
+              "reason": "“另外一位老师，就是周文博”仅是节目介绍，不能确定用户所指“那位老师”。"
+            }
+          ],
+          "status_appropriate": false,
+          "validation_errors": [],
+          "candidate_all_annotated_spans": true,
+          "context_all_annotated_spans": true,
+          "model_review_assessment": null,
+          "quote_guard_correctly_blocked_delivery": false
+        }
+      ]
+    }
+  ]
+}

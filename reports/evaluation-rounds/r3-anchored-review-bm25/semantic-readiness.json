@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "kind": "semantic_gate_readiness",
+  "round_id": "r3-anchored-review-bm25",
+  "status": "blocked",
+  "semantic_quality_verified": false,
+  "reviewer_type": "agent",
+  "human_reviewed_runs": 0,
+  "reasons": [
+    "Every planned run requires an imported human semantic review",
+    "Every planned human review must be assessable",
+    "Dataset source labels have not been verified by a human",
+    "Missing approved human source-label reviews: c0b6678f4e519c20540533c7, fb1e67e4e6c1a101d2927d58, a28080d8705343cd7ab73c72, 2d3ee1f594d436e1868282ae, 78f504f973728edcac673e93, ae525052cff0f50fc3bf05f8, 50e60f7e6e4fac6bda7c1d13, 8423ed43051fc77db4047929, bf2ab89e4b18417caf7206fa, a21c254cff270f65f565276a, 5b4f52c4733924e67bda111e, 38db6140d4040cd1f9b87368"
+  ],
+  "baseline_created": false
+}

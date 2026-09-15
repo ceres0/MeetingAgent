@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "kind": "evaluation_regression_gate",
+  "status": "blocked",
+  "reasons": [
+    "Semantic baseline is not ready: Some planned runs have not been observed; they remain in the denominator; Every planned run requires an imported human semantic review; Every planned human review must be assessable; Dataset source labels have not been verified by a human; Every planned run must pass all engineering hard constraints before freezing a baseline"
+  ],
+  "checks": [],
+  "semantic_quality_verified": false
+}
