@@ -1,0 +1,482 @@
+{
+  "schema_version": 1,
+  "kind": "retrieval_regression_baseline",
+  "created_at_utc": "2026-09-14T02:21:02.862216+00:00",
+  "source_report_sha256": "84a1adec055b8bd4e5f6a7cf1eab2fc4b7173a2eb06747b23ecab9748903fd69",
+  "source_generated_at_utc": "2026-09-14T02:07:57.736102+00:00",
+  "source_implementation": {
+    "retriever_source_sha256": "94436b17baa02384832003d0a12f9d7f1cf175173e11d28d62a0cb8a683db6f6",
+    "evaluator_source_sha256": "650b77306499a0a3d080861e1c30722c5177331f77a5a69411be90037de092be",
+    "python_version": "3.13.3"
+  },
+  "scope": "Exact-evidence retrieval regression on a visible synthetic fixture; not semantic agent quality or a held-out score.",
+  "config": {
+    "chunk_max_chars": 900,
+    "top_k": 3,
+    "max_context_chars": 1800,
+    "bm25_min_score": 0.2,
+    "query_source": "original question only; no labels, model, or query rewrite",
+    "budget_unit": "Python characters of chunk text; excludes prompts and metadata",
+    "same_count_and_character_caps": true
+  },
+  "dataset_sha256": "b406e5e1a40c4fb6dc9723e4f6e931ac341ebd9ac4d617ac6c83fd0bd730869f",
+  "config_sha256": "ed35ee1312aa7057c9e37afddcc953dba42d3c7652dc8a62289228af9b535e07",
+  "strategies": {
+    "head": {
+      "case_manifest": [
+        {
+          "case_id": "analytics-01",
+          "meeting_id": "eval-analytics",
+          "answerable": true,
+          "label_sha256": "dcacedfdf4f2443bc26915b65b631b136f76188756b7106df679d1249c1c11e4"
+        },
+        {
+          "case_id": "analytics-02",
+          "meeting_id": "eval-analytics",
+          "answerable": true,
+          "label_sha256": "a37318d6a3b038c2c2ddd945449fa87cbc783f3800c4bd355472e149d293011d"
+        },
+        {
+          "case_id": "analytics-03",
+          "meeting_id": "eval-analytics",
+          "answerable": true,
+          "label_sha256": "2b7e3b0724a13cf67173737b9ffc03b08636213304350fc3b69016ac11d3460d"
+        },
+        {
+          "case_id": "analytics-04",
+          "meeting_id": "eval-analytics",
+          "answerable": true,
+          "label_sha256": "adcaa90b6b4f2cb18b623066a67af2bcc8c5188104a8c1b92e508ac3268a3e03"
+        },
+        {
+          "case_id": "analytics-05",
+          "meeting_id": "eval-analytics",
+          "answerable": true,
+          "label_sha256": "4fe4119109db799708060446943ccce297827cb5b0ac980c9b42f8b51c6cc18d"
+        },
+        {
+          "case_id": "analytics-06",
+          "meeting_id": "eval-analytics",
+          "answerable": false,
+          "label_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "case_id": "auth-01",
+          "meeting_id": "eval-auth",
+          "answerable": true,
+          "label_sha256": "19214b81590b207cea043fe543a9c979ec25f1e1b77b9274f7bf81bfab371145"
+        },
+        {
+          "case_id": "auth-02",
+          "meeting_id": "eval-auth",
+          "answerable": true,
+          "label_sha256": "d9b4420709289d670a3622f567c6b9ad7f83a0b1e991d3a33f5e2bdb0608ff68"
+        },
+        {
+          "case_id": "auth-03",
+          "meeting_id": "eval-auth",
+          "answerable": true,
+          "label_sha256": "fab614e469c04e0343972c33d5eed806c74cfb2eaabc425753b91dd43238be12"
+        },
+        {
+          "case_id": "auth-04",
+          "meeting_id": "eval-auth",
+          "answerable": true,
+          "label_sha256": "71d2cd812ec55d624f055e05cee8258fe69aef1dde326ab56cbb1ad686b59f41"
+        },
+        {
+          "case_id": "auth-05",
+          "meeting_id": "eval-auth",
+          "answerable": true,
+          "label_sha256": "4847f3385ad5189cc2fbb506703c0eb520b87cdff6574de0449863664953a534"
+        },
+        {
+          "case_id": "auth-06",
+          "meeting_id": "eval-auth",
+          "answerable": false,
+          "label_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "case_id": "payment-01",
+          "meeting_id": "eval-payment",
+          "answerable": true,
+          "label_sha256": "8a5accf76af1f60d17d9df18929f17a8932f17d503ec3c10f507664a80214f08"
+        },
+        {
+          "case_id": "payment-02",
+          "meeting_id": "eval-payment",
+          "answerable": true,
+          "label_sha256": "83f801ddc7799715015dfc946a569ce2b431b9739b335bd56098ef966b14f2f5"
+        },
+        {
+          "case_id": "payment-03",
+          "meeting_id": "eval-payment",
+          "answerable": true,
+          "label_sha256": "dfcfa2e9e7c50caec62514537d61d0840b7bc07de16a8f784e8b50f41c108f20"
+        },
+        {
+          "case_id": "payment-04",
+          "meeting_id": "eval-payment",
+          "answerable": true,
+          "label_sha256": "71ea362b8930a71d64a967a94db2d0ead0e9c2c57c4b2155b4beb8328fbf8b04"
+        },
+        {
+          "case_id": "payment-05",
+          "meeting_id": "eval-payment",
+          "answerable": true,
+          "label_sha256": "2c03b9fba4f45f36cb19fcf837bdc6a1b7a8e189a1be4e03ece96f96ddc6e8c7"
+        },
+        {
+          "case_id": "payment-06",
+          "meeting_id": "eval-payment",
+          "answerable": false,
+          "label_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "case_id": "rag-01",
+          "meeting_id": "eval-rag",
+          "answerable": true,
+          "label_sha256": "63197c1c61e6366e20418aee0775ba6d67e71b2244cd2ceb2a3103b17b968038"
+        },
+        {
+          "case_id": "rag-02",
+          "meeting_id": "eval-rag",
+          "answerable": true,
+          "label_sha256": "35ec8c31d55915477edc006bf40d0d7e57a46b5d8fe3e27db7035d4c4bb603d3"
+        },
+        {
+          "case_id": "rag-03",
+          "meeting_id": "eval-rag",
+          "answerable": true,
+          "label_sha256": "a0556b0739fd31d243d6877369d6f8323a8d2bdd11f6cbdc6b977cb962039504"
+        },
+        {
+          "case_id": "rag-04",
+          "meeting_id": "eval-rag",
+          "answerable": true,
+          "label_sha256": "74842cbb6279b622deab1ecfa529eaac26ac16c636c0f2b602fd2afea42974a0"
+        },
+        {
+          "case_id": "rag-05",
+          "meeting_id": "eval-rag",
+          "answerable": true,
+          "label_sha256": "4a7e2a5228e03e5f8591fbe42efc66ddc9da8f588e581b90a7fbe53b873fe332"
+        },
+        {
+          "case_id": "rag-06",
+          "meeting_id": "eval-rag",
+          "answerable": false,
+          "label_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "case_id": "release-01",
+          "meeting_id": "eval-release",
+          "answerable": true,
+          "label_sha256": "5213e65d7c1ec58625a22f678b38cfafa0c29c8d477f326e73c591e097412760"
+        },
+        {
+          "case_id": "release-02",
+          "meeting_id": "eval-release",
+          "answerable": true,
+          "label_sha256": "82cc139d82e68df583f19f611210b0ad8dfea9327e9a9d8586433e1cb4296450"
+        },
+        {
+          "case_id": "release-03",
+          "meeting_id": "eval-release",
+          "answerable": true,
+          "label_sha256": "398f0afc4d2e513efed1575e248d9d9262d5416904e24089e737a68cf5440f4c"
+        },
+        {
+          "case_id": "release-04",
+          "meeting_id": "eval-release",
+          "answerable": true,
+          "label_sha256": "59eb6d4fc7c5764e51ca7dbe603c22ac473f82cc6c615388a49fae8e1d636bfe"
+        },
+        {
+          "case_id": "release-05",
+          "meeting_id": "eval-release",
+          "answerable": true,
+          "label_sha256": "ff5b5c9c99672728b87b8425364158d8a866f7a77be627a5aef57d24554cd116"
+        },
+        {
+          "case_id": "release-06",
+          "meeting_id": "eval-release",
+          "answerable": false,
+          "label_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "case_id": "routing-01",
+          "meeting_id": "eval-routing",
+          "answerable": true,
+          "label_sha256": "cda55b5c6aef706f482fc4ca450cdf56a6ca235a33cb6a2eb22b54d7001634a2"
+        },
+        {
+          "case_id": "routing-02",
+          "meeting_id": "eval-routing",
+          "answerable": true,
+          "label_sha256": "4bf20aacdb73e7fef2cc71c967da49c0305ffc6fd72db0bf413fee9ab02812d9"
+        },
+        {
+          "case_id": "routing-03",
+          "meeting_id": "eval-routing",
+          "answerable": true,
+          "label_sha256": "314e525e003f0682e58a898681fe3bd1becf01d9f404952363952388f62621b7"
+        },
+        {
+          "case_id": "routing-04",
+          "meeting_id": "eval-routing",
+          "answerable": true,
+          "label_sha256": "58c1fd67708a6b222e51c47b3a5846807ecd30f3bda7b60c52f6c31341216118"
+        },
+        {
+          "case_id": "routing-05",
+          "meeting_id": "eval-routing",
+          "answerable": true,
+          "label_sha256": "5d46833730e553cd1e07e11b5023502753627ff453c140ded70a528d0350e696"
+        },
+        {
+          "case_id": "routing-06",
+          "meeting_id": "eval-routing",
+          "answerable": false,
+          "label_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        }
+      ],
+      "metrics": {
+        "case_count": 36,
+        "answerable_count": 30,
+        "unanswerable_count": 6,
+        "all_evidence_hit_rate": 0.6,
+        "unanswerable_rejection_rate": 0.0,
+        "answerable_false_rejection_rate": 0.0
+      }
+    },
+    "bm25": {
+      "case_manifest": [
+        {
+          "case_id": "analytics-01",
+          "meeting_id": "eval-analytics",
+          "answerable": true,
+          "label_sha256": "dcacedfdf4f2443bc26915b65b631b136f76188756b7106df679d1249c1c11e4"
+        },
+        {
+          "case_id": "analytics-02",
+          "meeting_id": "eval-analytics",
+          "answerable": true,
+          "label_sha256": "a37318d6a3b038c2c2ddd945449fa87cbc783f3800c4bd355472e149d293011d"
+        },
+        {
+          "case_id": "analytics-03",
+          "meeting_id": "eval-analytics",
+          "answerable": true,
+          "label_sha256": "2b7e3b0724a13cf67173737b9ffc03b08636213304350fc3b69016ac11d3460d"
+        },
+        {
+          "case_id": "analytics-04",
+          "meeting_id": "eval-analytics",
+          "answerable": true,
+          "label_sha256": "adcaa90b6b4f2cb18b623066a67af2bcc8c5188104a8c1b92e508ac3268a3e03"
+        },
+        {
+          "case_id": "analytics-05",
+          "meeting_id": "eval-analytics",
+          "answerable": true,
+          "label_sha256": "4fe4119109db799708060446943ccce297827cb5b0ac980c9b42f8b51c6cc18d"
+        },
+        {
+          "case_id": "analytics-06",
+          "meeting_id": "eval-analytics",
+          "answerable": false,
+          "label_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "case_id": "auth-01",
+          "meeting_id": "eval-auth",
+          "answerable": true,
+          "label_sha256": "19214b81590b207cea043fe543a9c979ec25f1e1b77b9274f7bf81bfab371145"
+        },
+        {
+          "case_id": "auth-02",
+          "meeting_id": "eval-auth",
+          "answerable": true,
+          "label_sha256": "d9b4420709289d670a3622f567c6b9ad7f83a0b1e991d3a33f5e2bdb0608ff68"
+        },
+        {
+          "case_id": "auth-03",
+          "meeting_id": "eval-auth",
+          "answerable": true,
+          "label_sha256": "fab614e469c04e0343972c33d5eed806c74cfb2eaabc425753b91dd43238be12"
+        },
+        {
+          "case_id": "auth-04",
+          "meeting_id": "eval-auth",
+          "answerable": true,
+          "label_sha256": "71d2cd812ec55d624f055e05cee8258fe69aef1dde326ab56cbb1ad686b59f41"
+        },
+        {
+          "case_id": "auth-05",
+          "meeting_id": "eval-auth",
+          "answerable": true,
+          "label_sha256": "4847f3385ad5189cc2fbb506703c0eb520b87cdff6574de0449863664953a534"
+        },
+        {
+          "case_id": "auth-06",
+          "meeting_id": "eval-auth",
+          "answerable": false,
+          "label_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "case_id": "payment-01",
+          "meeting_id": "eval-payment",
+          "answerable": true,
+          "label_sha256": "8a5accf76af1f60d17d9df18929f17a8932f17d503ec3c10f507664a80214f08"
+        },
+        {
+          "case_id": "payment-02",
+          "meeting_id": "eval-payment",
+          "answerable": true,
+          "label_sha256": "83f801ddc7799715015dfc946a569ce2b431b9739b335bd56098ef966b14f2f5"
+        },
+        {
+          "case_id": "payment-03",
+          "meeting_id": "eval-payment",
+          "answerable": true,
+          "label_sha256": "dfcfa2e9e7c50caec62514537d61d0840b7bc07de16a8f784e8b50f41c108f20"
+        },
+        {
+          "case_id": "payment-04",
+          "meeting_id": "eval-payment",
+          "answerable": true,
+          "label_sha256": "71ea362b8930a71d64a967a94db2d0ead0e9c2c57c4b2155b4beb8328fbf8b04"
+        },
+        {
+          "case_id": "payment-05",
+          "meeting_id": "eval-payment",
+          "answerable": true,
+          "label_sha256": "2c03b9fba4f45f36cb19fcf837bdc6a1b7a8e189a1be4e03ece96f96ddc6e8c7"
+        },
+        {
+          "case_id": "payment-06",
+          "meeting_id": "eval-payment",
+          "answerable": false,
+          "label_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "case_id": "rag-01",
+          "meeting_id": "eval-rag",
+          "answerable": true,
+          "label_sha256": "63197c1c61e6366e20418aee0775ba6d67e71b2244cd2ceb2a3103b17b968038"
+        },
+        {
+          "case_id": "rag-02",
+          "meeting_id": "eval-rag",
+          "answerable": true,
+          "label_sha256": "35ec8c31d55915477edc006bf40d0d7e57a46b5d8fe3e27db7035d4c4bb603d3"
+        },
+        {
+          "case_id": "rag-03",
+          "meeting_id": "eval-rag",
+          "answerable": true,
+          "label_sha256": "a0556b0739fd31d243d6877369d6f8323a8d2bdd11f6cbdc6b977cb962039504"
+        },
+        {
+          "case_id": "rag-04",
+          "meeting_id": "eval-rag",
+          "answerable": true,
+          "label_sha256": "74842cbb6279b622deab1ecfa529eaac26ac16c636c0f2b602fd2afea42974a0"
+        },
+        {
+          "case_id": "rag-05",
+          "meeting_id": "eval-rag",
+          "answerable": true,
+          "label_sha256": "4a7e2a5228e03e5f8591fbe42efc66ddc9da8f588e581b90a7fbe53b873fe332"
+        },
+        {
+          "case_id": "rag-06",
+          "meeting_id": "eval-rag",
+          "answerable": false,
+          "label_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "case_id": "release-01",
+          "meeting_id": "eval-release",
+          "answerable": true,
+          "label_sha256": "5213e65d7c1ec58625a22f678b38cfafa0c29c8d477f326e73c591e097412760"
+        },
+        {
+          "case_id": "release-02",
+          "meeting_id": "eval-release",
+          "answerable": true,
+          "label_sha256": "82cc139d82e68df583f19f611210b0ad8dfea9327e9a9d8586433e1cb4296450"
+        },
+        {
+          "case_id": "release-03",
+          "meeting_id": "eval-release",
+          "answerable": true,
+          "label_sha256": "398f0afc4d2e513efed1575e248d9d9262d5416904e24089e737a68cf5440f4c"
+        },
+        {
+          "case_id": "release-04",
+          "meeting_id": "eval-release",
+          "answerable": true,
+          "label_sha256": "59eb6d4fc7c5764e51ca7dbe603c22ac473f82cc6c615388a49fae8e1d636bfe"
+        },
+        {
+          "case_id": "release-05",
+          "meeting_id": "eval-release",
+          "answerable": true,
+          "label_sha256": "ff5b5c9c99672728b87b8425364158d8a866f7a77be627a5aef57d24554cd116"
+        },
+        {
+          "case_id": "release-06",
+          "meeting_id": "eval-release",
+          "answerable": false,
+          "label_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "case_id": "routing-01",
+          "meeting_id": "eval-routing",
+          "answerable": true,
+          "label_sha256": "cda55b5c6aef706f482fc4ca450cdf56a6ca235a33cb6a2eb22b54d7001634a2"
+        },
+        {
+          "case_id": "routing-02",
+          "meeting_id": "eval-routing",
+          "answerable": true,
+          "label_sha256": "4bf20aacdb73e7fef2cc71c967da49c0305ffc6fd72db0bf413fee9ab02812d9"
+        },
+        {
+          "case_id": "routing-03",
+          "meeting_id": "eval-routing",
+          "answerable": true,
+          "label_sha256": "314e525e003f0682e58a898681fe3bd1becf01d9f404952363952388f62621b7"
+        },
+        {
+          "case_id": "routing-04",
+          "meeting_id": "eval-routing",
+          "answerable": true,
+          "label_sha256": "58c1fd67708a6b222e51c47b3a5846807ecd30f3bda7b60c52f6c31341216118"
+        },
+        {
+          "case_id": "routing-05",
+          "meeting_id": "eval-routing",
+          "answerable": true,
+          "label_sha256": "5d46833730e553cd1e07e11b5023502753627ff453c140ded70a528d0350e696"
+        },
+        {
+          "case_id": "routing-06",
+          "meeting_id": "eval-routing",
+          "answerable": false,
+          "label_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        }
+      ],
+      "metrics": {
+        "case_count": 36,
+        "answerable_count": 30,
+        "unanswerable_count": 6,
+        "all_evidence_hit_rate": 0.9666666666666667,
+        "unanswerable_rejection_rate": 0.16666666666666666,
+        "answerable_false_rejection_rate": 0.0
+      }
+    }
+  }
+}

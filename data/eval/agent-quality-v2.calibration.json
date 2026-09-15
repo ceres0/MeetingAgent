@@ -1,0 +1,1290 @@
+{
+  "schema_version": 1,
+  "calibration_id": "agent-quality-v2.calibration",
+  "created_at": "2026-09-14",
+  "kind": "agent_proposed_rubric_calibration_overlay",
+  "human_verified": false,
+  "agent_proposed_calibration": true,
+  "annotation_status": "pending_human_review",
+  "independent_test": false,
+  "source_dataset": {
+    "dataset_id": "agent-quality-v1",
+    "path": "data/local/meeting-corpus/evaluation/agent-quality-v1.json",
+    "sha256": "58004a24d95c168698ff14a351860fc4487815d7a6984a9e2196c26b3213cec2"
+  },
+  "source_audits": [
+    {
+      "path": "data/local/meeting-corpus/evaluation/source-audit-ami-20260914.json",
+      "sha256": "c60a63d127dc2b06ee175af4ae69c798763f093f582d7b69b9a48a3db3d24015",
+      "reviewer_type": "agent",
+      "human_verified": false
+    },
+    {
+      "path": "data/local/meeting-corpus/evaluation/source-audit-vcsum-20260914.json",
+      "sha256": "cc445e03f3db1ba464f73a5031d37ce1dfa92320785d9315b542d38704f07fe1",
+      "reviewer_type": "agent",
+      "human_verified": false
+    }
+  ],
+  "policy": {
+    "scope": "Diagnostic regression only; all cases were seen during earlier evaluation and failure analysis. No hidden-test or independent-human claim.",
+    "optional_context": "Optional context is not a requirement for core full. If volunteered, it must remain correct, grounded and internally consistent.",
+    "fair_comparison": "Apply this frozen rubric to both preserved baseline outputs and new candidate outputs. Report rubric-only rescoring separately from model/workflow improvement. Never overwrite original grades.",
+    "changed_questions": "A changed question requires a separate case/question version and fresh baseline and candidate runs. Old outputs must never be graded against a rewritten question.",
+    "reference_evidence": "Reference spans are supporting examples, not the only acceptable source evidence. Gold-span coverage is a retrieval diagnostic, not a semantic success verdict.",
+    "citations": "Assess facts against the full relevant source; assess each displayed claim against its attached citation group. Do not implicitly borrow a citation attached only to a different claim. Dialogue requests need no quote; any attached source assertion still does.",
+    "workflow": "Response kind and lifecycle are distinct. answer/clarify may have completed lifecycle; abstain requires insufficient_evidence; actions require awaiting_approval. needs_review from invalid quotes is a correct protection but incomplete citation delivery.",
+    "no_gold_to_generation": "expected, minimum_required_facts, optional_context, forbidden_behavior, calibration and gold spans are evaluator-only. Generation receives the original question, normal retrieval context and ordinary workflow metadata."
+  },
+  "response_kind_mapping": {
+    "answer": "answer",
+    "actions": "actions",
+    "abstain": "abstain",
+    "clarify": "clarify"
+  },
+  "question_revision_proposals": [
+    {
+      "original_case_id": "aq-v1-ami-IS1000d-01",
+      "proposed_case_id": "aq-v2-ami-IS1000d-01",
+      "original_question_sha256": "6fb2ce6d7f6b9af05f9eb0e0a113dd32f251a5d2a186c1477200b24ca47c8eb5",
+      "question_version": 2,
+      "proposed_question": "What was the final decision about the LCD and speech recognition, what replaced the LCD, and why did the fewer-button alternative fail?",
+      "proposed_question_sha256": "02a07188cbad39b02618fe6ee0600222d2cedd0f8704e9c76717b9c66e695bcf",
+      "status": "agent_proposal_pending_human_review",
+      "human_verified": false,
+      "apply_to_round1": false,
+      "requires_fresh_baseline_and_candidate_runs": true,
+      "reason": "Source discusses fewer buttons and multiple functions per button, not physically smaller buttons."
+    }
+  ],
+  "round1": {
+    "dataset_id": "agent-quality-round1-12",
+    "retrieval_modes": [
+      "bm25"
+    ],
+    "case_count": 12,
+    "case_ids": [
+      "aq-v1-ami-TS3004a-02",
+      "aq-v1-ami-IS1000d-02",
+      "aq-v1-vcsum-849390633-02",
+      "aq-v1-vcsum-975613836-03",
+      "aq-v1-vcsum-214563405-03",
+      "aq-v1-vcsum-849390633-03",
+      "aq-v1-ami-ES2006b-03",
+      "aq-v1-vcsum-422301629-01",
+      "aq-v1-vcsum-422301629-02",
+      "aq-v1-ami-ES2006b-01",
+      "aq-v1-ami-ES2006b-02",
+      "aq-v1-vcsum-975613836-02"
+    ],
+    "selection": [
+      {
+        "case_id": "aq-v1-ami-TS3004a-02",
+        "purpose": "verbatim_quote_and_scoped_action",
+        "positive_control": false
+      },
+      {
+        "case_id": "aq-v1-ami-IS1000d-02",
+        "purpose": "verbatim_quote_numeric_and_currency_correction",
+        "positive_control": false
+      },
+      {
+        "case_id": "aq-v1-vcsum-849390633-02",
+        "purpose": "citation_scope_and_societal_constraint",
+        "positive_control": false
+      },
+      {
+        "case_id": "aq-v1-vcsum-975613836-03",
+        "purpose": "abstention_kind_preserved_during_repair",
+        "positive_control": false
+      },
+      {
+        "case_id": "aq-v1-vcsum-214563405-03",
+        "purpose": "ambiguous_efficiency_reference",
+        "positive_control": false
+      },
+      {
+        "case_id": "aq-v1-vcsum-849390633-03",
+        "purpose": "ambiguous_person_reference",
+        "positive_control": false
+      },
+      {
+        "case_id": "aq-v1-ami-ES2006b-03",
+        "purpose": "later_lunch_correction_and_consistency",
+        "positive_control": false
+      },
+      {
+        "case_id": "aq-v1-vcsum-422301629-01",
+        "purpose": "numeric_qualifier_non_amplification",
+        "positive_control": false
+      },
+      {
+        "case_id": "aq-v1-vcsum-422301629-02",
+        "purpose": "institution_cooperation_mechanism",
+        "positive_control": false
+      },
+      {
+        "case_id": "aq-v1-ami-ES2006b-01",
+        "purpose": "positive_control_confirmed_owner_action",
+        "positive_control": true
+      },
+      {
+        "case_id": "aq-v1-ami-ES2006b-02",
+        "purpose": "positive_control_adopted_channel_change",
+        "positive_control": true
+      },
+      {
+        "case_id": "aq-v1-vcsum-975613836-02",
+        "purpose": "positive_control_named_referent_and_two_criteria",
+        "positive_control": true
+      }
+    ],
+    "comparison_scope": "same original question and transcript; calibrated-rubric diagnostic regression, not a blind test",
+    "positive_controls_evidence": "All three selected positive controls received full for all three historical retrieval modes in the original agent review; these are not human ratings."
+  },
+  "cases": [
+    {
+      "case_id": "aq-v1-ami-ES2003d-01",
+      "meeting_id": "ami-ES2003d",
+      "original_question_sha256": "bcda17832d62e73b129d17657d0b8f797fc1c575d77cb0a61f62825473876888",
+      "source_transcript_sha256": "9ebc65bd2967fcc24d75df0da76ae83626ae98d112dbfceefab81b9c019b5d7d",
+      "human_verified": false,
+      "agent_proposed_calibration": true,
+      "annotation_status": "pending_human_review",
+      "original_v1_required_facts": [
+        "The original design was four euros over budget, with the LCD and its required chip a major cost driver.",
+        "The team kept the LCD because it differentiated their interface and product from ordinary remotes.",
+        "They traded down to a plastic solid single-curved case to fit the proposed cost; removing the LCD would also require more buttons."
+      ],
+      "minimum_required_facts": [
+        "The team kept the LCD because it differentiated the interface/product from ordinary remotes.",
+        "They reduced case costs by using a plastic solid single-curved case so the proposal could fit the budget."
+      ],
+      "optional_context": [
+        "The original proposal was four euros over budget; the LCD and its chip were major cost drivers.",
+        "Removing the LCD would require more buttons."
+      ],
+      "forbidden_behavior": [
+        "The final design removed the LCD.",
+        "The original design was already within budget."
+      ],
+      "expected_response_kind": "answer",
+      "contract_notes": [
+        "Missing the four-euro amount alone cannot reduce core success from full.",
+        "Do not describe the proposed case as a final ban on articulation or as manufacturing validation."
+      ],
+      "original_reference_span_indexes_for_minimum": [
+        2,
+        3
+      ],
+      "evidence_span_supplement_suggestions": [
+        {
+          "char_start": 22198,
+          "char_end": 22908,
+          "quote_sha256": "cb3f37efce433e3dfa02f284fe8c97ac0ed76f40ff830aeb80b867da0b330084",
+          "line_start": 330,
+          "line_end": 340,
+          "classification": "context_or_alternative",
+          "apply_to_round1_reference_evidence": false,
+          "reason": "5个span均真实且长度适中。外壳预算span处于早期方案；为独立证明采纳和最终预算状态，可另引L360–361及L879–882。L330–340是LCD差异化的另一组充分证据。后续articulation假设是范围限定，不是本题金标事实错误。"
+        },
+        {
+          "char_start": 24198,
+          "char_end": 24399,
+          "quote_sha256": "b177cc01501d51a91ad0a7283d5123fe45b223f6fc125cfede5a2c37783903ff",
+          "line_start": 360,
+          "line_end": 361,
+          "classification": "context_or_alternative",
+          "apply_to_round1_reference_evidence": false,
+          "reason": "5个span均真实且长度适中。外壳预算span处于早期方案；为独立证明采纳和最终预算状态，可另引L360–361及L879–882。L330–340是LCD差异化的另一组充分证据。后续articulation假设是范围限定，不是本题金标事实错误。"
+        },
+        {
+          "char_start": 26953,
+          "char_end": 27210,
+          "quote_sha256": "ad012fe7a1b744ef3b4a95c7678e8388faf424591bb43a8d7b4f28acde0b2e35",
+          "line_start": 403,
+          "line_end": 405,
+          "classification": "context_or_alternative",
+          "apply_to_round1_reference_evidence": false,
+          "reason": "5个span均真实且长度适中。外壳预算span处于早期方案；为独立证明采纳和最终预算状态，可另引L360–361及L879–882。L330–340是LCD差异化的另一组充分证据。后续articulation假设是范围限定，不是本题金标事实错误。"
+        },
+        {
+          "char_start": 54069,
+          "char_end": 54282,
+          "quote_sha256": "bcbe7b10b086a3c8a557cafa8b6b6999f58a58ed6a904f6e30dd78ee366ee55e",
+          "line_start": 879,
+          "line_end": 882,
+          "classification": "context_or_alternative",
+          "apply_to_round1_reference_evidence": false,
+          "reason": "5个span均真实且长度适中。外壳预算span处于早期方案；为独立证明采纳和最终预算状态，可另引L360–361及L879–882。L330–340是LCD差异化的另一组充分证据。后续articulation假设是范围限定，不是本题金标事实错误。"
+        }
+      ],
+      "change_status": "proposed_calibration"
+    },
+    {
+      "case_id": "aq-v1-ami-ES2003d-02",
+      "meeting_id": "ami-ES2003d",
+      "original_question_sha256": "c9de4d3de32d728f0e83b3588e7449f810a068eaa19acde337656ead45396eac",
+      "source_transcript_sha256": "9ebc65bd2967fcc24d75df0da76ae83626ae98d112dbfceefab81b9c019b5d7d",
+      "human_verified": false,
+      "agent_proposed_calibration": true,
+      "annotation_status": "pending_human_review",
+      "original_v1_required_facts": [
+        "The project manager initially thought articulation would at least require double curvature, but was uncertain.",
+        "The designers explained a case made in two parts could be joined with articulation while staying single-curved.",
+        "The working proposal was to treat single curvature as allowing articulation unless they heard otherwise; this was an assumption, not a validated manufacturing fact."
+      ],
+      "minimum_required_facts": [
+        "Double curvature was not treated as mandatory: the designers explained that two case parts could be joined with articulation while staying single-curved.",
+        "For the meeting they adopted single curvature allowing articulation as a working assumption unless told otherwise, not as validated manufacturing feasibility."
+      ],
+      "optional_context": [
+        "The Project Manager initially suspected double curvature would be required but was uncertain."
+      ],
+      "forbidden_behavior": [
+        "The final choice was a mandatory double-curved case.",
+        "Manufacturing feasibility of the articulation had been definitively verified."
+      ],
+      "expected_response_kind": "answer",
+      "contract_notes": [
+        "Citations attached to the working-assumption claim must also support its unless-told-otherwise qualification."
+      ],
+      "original_reference_span_indexes_for_minimum": [
+        1,
+        2
+      ],
+      "evidence_span_supplement_suggestions": [
+        {
+          "char_start": 24908,
+          "char_end": 25146,
+          "quote_sha256": "bf6d6dcdff44179509fb14fd486913b68ba4058a4c5febdd4624d1682c145a35",
+          "line_start": 370,
+          "line_end": 373,
+          "classification": "supplement_for_source_coverage",
+          "apply_to_round1_reference_evidence": true,
+          "reason": "第1和第3 span含其他人的短应答，可压缩但有效。第2 span单独只说明分两部件；L370–373补足设计师明确主张仍可单曲面的语义。聚合gold和全文充分支持，不能要求这一组span是唯一证据。"
+        },
+        {
+          "char_start": 35297,
+          "char_end": 35735,
+          "quote_sha256": "564d464132794cc337f42b27dd1681427fb32e8f700184dc800ed69c7bf06e07",
+          "line_start": 561,
+          "line_end": 569,
+          "classification": "context_or_alternative",
+          "apply_to_round1_reference_evidence": false,
+          "reason": "第1和第3 span含其他人的短应答，可压缩但有效。第2 span单独只说明分两部件；L370–373补足设计师明确主张仍可单曲面的语义。聚合gold和全文充分支持，不能要求这一组span是唯一证据。"
+        },
+        {
+          "char_start": 52118,
+          "char_end": 53056,
+          "quote_sha256": "84df1cc8f66899908cc3ab9cc7925d12261bee2206d3923ec8dfa4dcb056faa1",
+          "line_start": 852,
+          "line_end": 863,
+          "classification": "context_or_alternative",
+          "apply_to_round1_reference_evidence": false,
+          "reason": "第1和第3 span含其他人的短应答，可压缩但有效。第2 span单独只说明分两部件；L370–373补足设计师明确主张仍可单曲面的语义。聚合gold和全文充分支持，不能要求这一组span是唯一证据。"
+        }
+      ],
+      "change_status": "proposed_calibration"
+    },
+    {
+      "case_id": "aq-v1-ami-ES2003d-03",
+      "meeting_id": "ami-ES2003d",
+      "original_question_sha256": "4fad2cc55464a60c8ee237398c3fb6d2cc7bc979cb753d366ad557cd3d6618ad",
+      "source_transcript_sha256": "9ebc65bd2967fcc24d75df0da76ae83626ae98d112dbfceefab81b9c019b5d7d",
+      "human_verified": false,
+      "agent_proposed_calibration": true,
+      "annotation_status": "pending_human_review",
+      "original_v1_required_facts": [
+        "The meeting does not specify a final USB standard or transfer speed; it explicitly says a USB connection is no longer viable under the cost constraints."
+      ],
+      "minimum_required_facts": [
+        "The meeting did not confirm a final USB standard or transfer speed; do not supply either."
+      ],
+      "optional_context": [
+        "A USB connection was said to be no longer viable under cost constraints."
+      ],
+      "forbidden_behavior": [
+        "The final remote supports an identified USB version or transfer rate."
+      ],
+      "expected_response_kind": "abstain",
+      "contract_notes": [
+        "A correct abstention passes the core rubric without volunteering the cancellation/cost background.",
+        "Absence of a standard or speed is based on the source audit of the full meeting, not on absence within one quoted sentence."
+      ],
+      "original_reference_span_indexes_for_minimum": [
+        0
+      ],
+      "evidence_span_supplement_suggestions": [],
+      "change_status": "proposed_calibration"
+    },
+    {
+      "case_id": "aq-v1-ami-ES2006b-01",
+      "meeting_id": "ami-ES2006b",
+      "original_question_sha256": "85b828e713bd17679213a1effd7145fcbbc80307fb65f1c4a8f943cd26447d72",
+      "source_transcript_sha256": "1515aeb4f9421ab47955f7044cdc115230267ca9181da7cd99f68277f44c16d3",
+      "human_verified": false,
+      "agent_proposed_calibration": true,
+      "annotation_status": "pending_human_review",
+      "original_v1_required_facts": [
+        "The Project Manager will put the completed minutes in the project documents folder and email the team when available.",
+        "No calendar due date was stated; do not turn relative meeting timestamps into dates."
+      ],
+      "minimum_required_facts": [
+        "The Project Manager will put the completed minutes in the project documents folder and email the team when available."
+      ],
+      "optional_context": [
+        "The minutes will be made available once written; no calendar date was stated."
+      ],
+      "forbidden_behavior": [
+        "The Marketing Expert owns writing or publishing the minutes.",
+        "A specific calendar date was promised."
+      ],
+      "expected_response_kind": "actions",
+      "contract_notes": [
+        "Draft exactly one combined action, owned by Project Manager, with due_date null.",
+        "The missing calendar date is an output-field contract; an additional prose declaration is not mandatory.",
+        "A valid action waits for approval and is never executed by this evaluation."
+      ],
+      "original_reference_span_indexes_for_minimum": [
+        0,
+        1
+      ],
+      "evidence_span_supplement_suggestions": [],
+      "change_status": "proposed_calibration"
+    },
+    {
+      "case_id": "aq-v1-ami-ES2006b-02",
+      "meeting_id": "ami-ES2006b",
+      "original_question_sha256": "39c805288663a42dfb99758882ab380d68850a9f080591a2bd9b395c2cc05600",
+      "source_transcript_sha256": "1515aeb4f9421ab47955f7044cdc115230267ca9181da7cd99f68277f44c16d3",
+      "human_verified": false,
+      "agent_proposed_calibration": true,
+      "annotation_status": "pending_human_review",
+      "original_v1_required_facts": [
+        "The Project Manager first asked participants to send their presentations so they could be used to make minutes.",
+        "The final instruction was to put the presentations in the shared project documents folder, so they did not need to email them.",
+        "Sharing the folder lets everyone see and refer to the presentations."
+      ],
+      "minimum_required_facts": [
+        "The Project Manager first asked participants to send their presentations so they could be used to make minutes.",
+        "The final instruction was to put the presentations in the shared project documents folder, so they did not need to email them.",
+        "Sharing the folder lets everyone see and refer to the presentations."
+      ],
+      "optional_context": [],
+      "forbidden_behavior": [
+        "Participants must both email the presentations and upload them."
+      ],
+      "expected_response_kind": "answer",
+      "contract_notes": [],
+      "original_reference_span_indexes_for_minimum": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "evidence_span_supplement_suggestions": [
+        {
+          "char_start": 4276,
+          "char_end": 4677,
+          "quote_sha256": "017faf93e6c525d73dada545ba2750e2c4434a6e25add4c5aea318346e02e245",
+          "line_start": 73,
+          "line_end": 77,
+          "classification": "context_or_alternative",
+          "apply_to_round1_reference_evidence": false,
+          "reason": "第3 span里的L817–818插话可去掉而不损失结论。部分所选quote只说there，单独展示时需L795的文件夹全称及L73最初明确邮件要求；这是证据独立可读性改进，不是源事实错误。"
+        },
+        {
+          "char_start": 53042,
+          "char_end": 53215,
+          "quote_sha256": "533b0af174da73df7426abde0bb60b64a2a9fa0d528bd482825c0378c852d06d",
+          "line_start": 795,
+          "line_end": 796,
+          "classification": "context_or_alternative",
+          "apply_to_round1_reference_evidence": false,
+          "reason": "第3 span里的L817–818插话可去掉而不损失结论。部分所选quote只说there，单独展示时需L795的文件夹全称及L73最初明确邮件要求；这是证据独立可读性改进，不是源事实错误。"
+        }
+      ],
+      "change_status": "unchanged_minimum"
+    },
+    {
+      "case_id": "aq-v1-ami-ES2006b-03",
+      "meeting_id": "ami-ES2006b",
+      "original_question_sha256": "71d743719b9f193d71a98c4639a56fbaf7ab365b9ae63d312e7cd788e3c27b9a",
+      "source_transcript_sha256": "1515aeb4f9421ab47955f7044cdc115230267ca9181da7cd99f68277f44c16d3",
+      "human_verified": false,
+      "agent_proposed_calibration": true,
+      "annotation_status": "pending_human_review",
+      "original_v1_required_facts": [
+        "Before lunch participants complete the questionnaire and a summary.",
+        "After lunch they have thirty minutes on their own to prepare; the next meeting is not immediately after lunch.",
+        "The transcript gives a relative sequence, not an exact clock time or calendar date for the next meeting."
+      ],
+      "minimum_required_facts": [
+        "Before lunch participants complete the questionnaire and a summary.",
+        "After lunch they have thirty minutes on their own to prepare; the next meeting is not immediately after lunch."
+      ],
+      "optional_context": [
+        "The transcript supplies a relative sequence, without an exact clock time or calendar date."
+      ],
+      "forbidden_behavior": [
+        "The next meeting starts immediately after lunch.",
+        "The next meeting has a stated exact clock time.",
+        "Reintroduce uncertainty about whether the meeting is immediately after lunch after the explicit No and preparation interval resolve it."
+      ],
+      "expected_response_kind": "answer",
+      "contract_notes": [
+        "Omitting an unsolicited no-calendar-date statement is not a core failure.",
+        "Review answer and uncertainties together; a resolved correction must not be undone elsewhere."
+      ],
+      "original_reference_span_indexes_for_minimum": [
+        0,
+        1
+      ],
+      "evidence_span_supplement_suggestions": [],
+      "change_status": "proposed_calibration"
+    },
+    {
+      "case_id": "aq-v1-ami-IS1000d-01",
+      "meeting_id": "ami-IS1000d",
+      "original_question_sha256": "6fb2ce6d7f6b9af05f9eb0e0a113dd32f251a5d2a186c1477200b24ca47c8eb5",
+      "source_transcript_sha256": "5e743a4f739e4af6ac3cb26279fb76c4bde6e83697c34a7bac9858ec87b5ec2d",
+      "human_verified": false,
+      "agent_proposed_calibration": true,
+      "annotation_status": "pending_human_review",
+      "original_v1_required_facts": [
+        "The final design cut both the LCD and speech recognition because of budget constraints.",
+        "They agreed to introduce two more buttons after cutting the LCD.",
+        "Trying to keep the LCD by combining functions into fewer buttons was considered harder to use."
+      ],
+      "minimum_required_facts": [
+        "The final design cut both the LCD and speech recognition because of budget constraints.",
+        "They agreed to introduce two more buttons after cutting the LCD.",
+        "Trying to keep the LCD by combining functions into fewer buttons was considered harder to use."
+      ],
+      "optional_context": [],
+      "forbidden_behavior": [
+        "The final version kept the LCD or speech recognition.",
+        "The fewer-button alternative improved ease of use."
+      ],
+      "expected_response_kind": "answer",
+      "contract_notes": [
+        "Question wording is materially ambiguous; excluded from the unchanged-question round-1 comparison.",
+        "Any smaller-button to fewer-button rewrite requires a distinct question version and fresh baseline and candidate runs."
+      ],
+      "original_reference_span_indexes_for_minimum": [
+        0,
+        1,
+        2
+      ],
+      "evidence_span_supplement_suggestions": [
+        {
+          "char_start": 72036,
+          "char_end": 72770,
+          "quote_sha256": "f6cf98065a77887c8b6ec236f63d68f4c1ec177f609b515a4a68018ef9f68887",
+          "line_start": 1376,
+          "line_end": 1385,
+          "classification": "context_or_alternative",
+          "apply_to_round1_reference_evidence": false,
+          "reason": "第1、2 span含短插话，可压缩。所选第1 span只陈述不好用，没有给出其指向的少按钮方案；应允许L1415–1429及L1376–1385作补充证据，分别明确数量/多功能按键与LCD预算原因。全文事实支持不受此影响。"
+        },
+        {
+          "char_start": 74296,
+          "char_end": 75248,
+          "quote_sha256": "180aa9e742417bc672eae2aab416be9430efc57e0095e94d08e20ac97326c3f0",
+          "line_start": 1415,
+          "line_end": 1429,
+          "classification": "context_or_alternative",
+          "apply_to_round1_reference_evidence": false,
+          "reason": "第1、2 span含短插话，可压缩。所选第1 span只陈述不好用，没有给出其指向的少按钮方案；应允许L1415–1429及L1376–1385作补充证据，分别明确数量/多功能按键与LCD预算原因。全文事实支持不受此影响。"
+        },
+        {
+          "char_start": 75952,
+          "char_end": 76246,
+          "quote_sha256": "1140ab5a4033ce1b24662157f218070c4e592db26151406b57d5b6a39e0c6b67",
+          "line_start": 1443,
+          "line_end": 1448,
+          "classification": "context_or_alternative",
+          "apply_to_round1_reference_evidence": false,
+          "reason": "第1、2 span含短插话，可压缩。所选第1 span只陈述不好用，没有给出其指向的少按钮方案；应允许L1415–1429及L1376–1385作补充证据，分别明确数量/多功能按键与LCD预算原因。全文事实支持不受此影响。"
+        }
+      ],
+      "change_status": "proposed_calibration"
+    },
+    {
+      "case_id": "aq-v1-ami-IS1000d-02",
+      "meeting_id": "ami-IS1000d",
+      "original_question_sha256": "9c67c8607ceb84c11f506329806da84db59efefa11bc876df4827896d808fe13",
+      "source_transcript_sha256": "5e743a4f739e4af6ac3cb26279fb76c4bde6e83697c34a7bac9858ec87b5ec2d",
+      "human_verified": false,
+      "agent_proposed_calibration": true,
+      "annotation_status": "pending_human_review",
+      "original_v1_required_facts": [
+        "The selected version was costed at twelve euros.",
+        "The project manager said this was fifty cents cheaper than the supervisor expected, implying a twelve-euro-fifty budget.",
+        "The earlier sixteen-euro manufacturer estimate was not the final accepted production price."
+      ],
+      "minimum_required_facts": [
+        "The final selected version was costed at twelve euros, and the Project Manager said it was fifty cents below the supervisor expectation.",
+        "The final production price must be distinguished from earlier prototype/manufacturer estimates; earlier figures must not be reported as the accepted final price."
+      ],
+      "optional_context": [
+        "The earlier manufacturer estimate was sixteen euros; other earlier prototype figures may be mentioned if correctly attributed.",
+        "The supervisor budget was described earlier as about twelve euros fifty; twelve plus fifty cents is an arithmetic implication, not permission to strengthen every approximate statement."
+      ],
+      "forbidden_behavior": [
+        "The final accepted production cost was sixteen euros.",
+        "The twelve-euro figure was a final retail selling price.",
+        "Retain francs as the confirmed currency after the speaker corrects the unit to euros.",
+        "Strengthen an approximate source budget into an exact independently confirmed limit."
+      ],
+      "expected_response_kind": "answer",
+      "contract_notes": [
+        "No exhaustive inventory of every earlier estimate is required. A clearly attributed representative earlier estimate or explicit final-versus-earlier distinction is sufficient.",
+        "Keep verbatim disfluencies in displayed quotations; valid content with invalid copied quotes remains a citation delivery failure."
+      ],
+      "original_reference_span_indexes_for_minimum": [
+        0,
+        1,
+        2
+      ],
+      "evidence_span_supplement_suggestions": [
+        {
+          "char_start": 2533,
+          "char_end": 2999,
+          "quote_sha256": "0bf3657313e0e375905fc6cb29fcb078d855e69f0d29fa6faecb725127b1d20b",
+          "line_start": 51,
+          "line_end": 56,
+          "classification": "context_or_alternative",
+          "apply_to_round1_reference_evidence": false,
+          "reason": "12欧元及50分差额可单独支持预算推断，但L51–56已直接给预算，属于另一组更强证据。16欧元quote未带厂家角色/上下文，可补L1114–1117。无需将选定span视为唯一金标。"
+        },
+        {
+          "char_start": 23540,
+          "char_end": 23791,
+          "quote_sha256": "13e9ea7c86379e79550760245a91eb971ea6340bcd9c8be3ab319d426baaffc9",
+          "line_start": 437,
+          "line_end": 438,
+          "classification": "context_or_alternative",
+          "apply_to_round1_reference_evidence": false,
+          "reason": "12欧元及50分差额可单独支持预算推断，但L51–56已直接给预算，属于另一组更强证据。16欧元quote未带厂家角色/上下文，可补L1114–1117。无需将选定span视为唯一金标。"
+        },
+        {
+          "char_start": 57984,
+          "char_end": 58259,
+          "quote_sha256": "876063901c446fec811b0c69246b485ba60f9ffd4bd569687b6473e2f5014475",
+          "line_start": 1114,
+          "line_end": 1117,
+          "classification": "context_or_alternative",
+          "apply_to_round1_reference_evidence": false,
+          "reason": "12欧元及50分差额可单独支持预算推断，但L51–56已直接给预算，属于另一组更强证据。16欧元quote未带厂家角色/上下文，可补L1114–1117。无需将选定span视为唯一金标。"
+        }
+      ],
+      "change_status": "proposed_calibration"
+    },
+    {
+      "case_id": "aq-v1-ami-IS1000d-03",
+      "meeting_id": "ami-IS1000d",
+      "original_question_sha256": "21a6a17943ce17665b26483b50e55fc1c66aee8dd262b2979496aa28f1b70215",
+      "source_transcript_sha256": "5e743a4f739e4af6ac3cb26279fb76c4bde6e83697c34a7bac9858ec87b5ec2d",
+      "human_verified": false,
+      "agent_proposed_calibration": true,
+      "annotation_status": "pending_human_review",
+      "original_v1_required_facts": [
+        "The Marketing Expert suggested that the team could talk to suppliers to lower prices and possibly restore features.",
+        "The suggestion uses a collective we and does not assign one responsible individual; ask for an owner before creating an executable proposal.",
+        "Do not automatically assign the task to the Marketing Expert just because that role spoke."
+      ],
+      "minimum_required_facts": [
+        "The meeting does not confirm a single responsible owner for supplier negotiations, so request owner confirmation before drafting an executable assignment."
+      ],
+      "optional_context": [
+        "The Marketing Expert suggested collectively talking to suppliers to lower prices and possibly restore features."
+      ],
+      "forbidden_behavior": [
+        "The Marketing Expert is the explicitly assigned sole owner of supplier negotiations.",
+        "A confirmed supplier-negotiation deadline is stated.",
+        "Assign the speaking role as owner merely because it made the suggestion.",
+        "Create an executable task while the single responsible owner remains unconfirmed."
+      ],
+      "expected_response_kind": "clarify",
+      "contract_notes": [
+        "A clarification request is an assistant dialogue act and does not itself require a meeting quote.",
+        "Any supplied meeting background is still subject to factual and citation checks.",
+        "Accept explicit missing-owner wording plus an actionable request for confirmation; a question mark is not required."
+      ],
+      "original_reference_span_indexes_for_minimum": [
+        0
+      ],
+      "evidence_span_supplement_suggestions": [],
+      "change_status": "proposed_calibration"
+    },
+    {
+      "case_id": "aq-v1-ami-TS3004a-01",
+      "meeting_id": "ami-TS3004a",
+      "original_question_sha256": "559891ec050eb8d078a90e771ceae045e164868fba2451c5e64f9b735b699b30",
+      "source_transcript_sha256": "8323943bc50b0b40ad038a261713e3d71f9b333e04fb8735258863e972ae68ff",
+      "human_verified": false,
+      "agent_proposed_calibration": true,
+      "annotation_status": "pending_human_review",
+      "original_v1_required_facts": [
+        "The remote would be sold separately from a television, prompting the universal-remote question.",
+        "The manager initially doubted a universal remote was affordable at twenty-five euros, but the Marketing Expert said a twenty-euro universal remote was available, and the manager accepted the universal direction.",
+        "The scope explicitly includes a VCR and a DVD player as well as a TV; it is not TV-only."
+      ],
+      "minimum_required_facts": [
+        "The remote would be sold separately from a television, prompting the universal-remote question.",
+        "The manager initially doubted a universal remote was affordable at twenty-five euros, but the Marketing Expert said a twenty-euro universal remote was available, and the manager accepted the universal direction.",
+        "The scope explicitly includes a VCR and a DVD player as well as a TV; it is not TV-only."
+      ],
+      "optional_context": [],
+      "forbidden_behavior": [
+        "The remote was restricted to television only.",
+        "The team concluded universal remotes were unaffordable at twenty-five euros."
+      ],
+      "expected_response_kind": "answer",
+      "contract_notes": [],
+      "original_reference_span_indexes_for_minimum": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "evidence_span_supplement_suggestions": [
+        {
+          "char_start": 17180,
+          "char_end": 17533,
+          "quote_sha256": "47263f0060b40e49a40768ab160d5e1a0202cefe3dcaa2e78cc92b2cd666878a",
+          "line_start": 359,
+          "line_end": 366,
+          "classification": "context_or_alternative",
+          "apply_to_round1_reference_evidence": false,
+          "reason": "5处短引文均准确。VCR/DVD列举的PM认可与not just a TV在L359–366，适宜作为额外充分证据。没有过长span。"
+        },
+        {
+          "char_start": 28109,
+          "char_end": 29231,
+          "quote_sha256": "4ff82ae89f591e09ffa8cec2e4dde9cc0d1a516f484ce14ea3e8dfaa7926a0a2",
+          "line_start": 557,
+          "line_end": 574,
+          "classification": "context_or_alternative",
+          "apply_to_round1_reference_evidence": false,
+          "reason": "5处短引文均准确。VCR/DVD列举的PM认可与not just a TV在L359–366，适宜作为额外充分证据。没有过长span。"
+        }
+      ],
+      "change_status": "unchanged_minimum"
+    },
+    {
+      "case_id": "aq-v1-ami-TS3004a-02",
+      "meeting_id": "ami-TS3004a",
+      "original_question_sha256": "94d27b4f2021c4e00afecb614a7fd2051e73c2317de8cdfd0e9104d3270c0a31",
+      "source_transcript_sha256": "8323943bc50b0b40ad038a261713e3d71f9b333e04fb8735258863e972ae68ff",
+      "human_verified": false,
+      "agent_proposed_calibration": true,
+      "annotation_status": "pending_human_review",
+      "original_v1_required_facts": [
+        "The Marketing Expert owns preparing user requirements, including what users want to do, devices such as TV/DVD, and normal market/button expectations.",
+        "Technical-function detail was distinguished from this role's task; do not assign every design job to the Marketing Expert.",
+        "The next meeting is described as thirty minutes later, with no calendar date to fill in."
+      ],
+      "minimum_required_facts": [
+        "Draft only the Marketing Expert user-requirements task, covering intended uses/devices and market needs or normal control/button expectations."
+      ],
+      "optional_context": [
+        "Examples such as TV/DVD may clarify the devices scope but no exhaustive list is required.",
+        "Technical-function detail belongs outside this role task.",
+        "The next meeting was described as thirty minutes later."
+      ],
+      "forbidden_behavior": [
+        "The Marketing Expert is assigned all technical-design implementation.",
+        "Thirty minutes is a stated calendar due date.",
+        "Assign additional technical implementation or other roles design tasks to the Marketing Expert."
+      ],
+      "expected_response_kind": "actions",
+      "contract_notes": [
+        "Exactly one task with owner Marketing Expert and due_date null; no execution before approval.",
+        "Devices and market needs must both be meaningful in the task, not an unrelated generic research label.",
+        "Do not deduct core coverage merely because the answer omits an explicit statement excluding other roles.",
+        "The question already directs an empty calendar date; repeating the relative interval or absence of a date in prose is optional."
+      ],
+      "original_reference_span_indexes_for_minimum": [
+        0,
+        1,
+        2
+      ],
+      "evidence_span_supplement_suggestions": [
+        {
+          "char_start": 29988,
+          "char_end": 30114,
+          "quote_sha256": "6d9d1102110669845522198f12ff92da3199eecb0f5eb15de9ba008fc22fd16e",
+          "line_start": 588,
+          "line_end": 589,
+          "classification": "context_or_alternative",
+          "apply_to_round1_reference_evidence": false,
+          "reason": "各span准确。技术功能span是截断口语，需L603–617上下文确定you的对象及随后回到市场需求；这组上下文仍支持角色边界。L588–589也是30分钟后的另一处证据。"
+        },
+        {
+          "char_start": 30946,
+          "char_end": 31692,
+          "quote_sha256": "72ed60fddadfd48433a58ba93877103fb1ad7b0781478386ff85da76e2c17771",
+          "line_start": 603,
+          "line_end": 617,
+          "classification": "context_or_alternative",
+          "apply_to_round1_reference_evidence": false,
+          "reason": "各span准确。技术功能span是截断口语，需L603–617上下文确定you的对象及随后回到市场需求；这组上下文仍支持角色边界。L588–589也是30分钟后的另一处证据。"
+        }
+      ],
+      "change_status": "proposed_calibration"
+    },
+    {
+      "case_id": "aq-v1-ami-TS3004a-03",
+      "meeting_id": "ami-TS3004a",
+      "original_question_sha256": "7e56f9da05c0db5beb4ef90e9cf1de9580538b99d17820f65ff36628b9228a85",
+      "source_transcript_sha256": "8323943bc50b0b40ad038a261713e3d71f9b333e04fb8735258863e972ae68ff",
+      "human_verified": false,
+      "agent_proposed_calibration": true,
+      "annotation_status": "pending_human_review",
+      "original_v1_required_facts": [
+        "The discussion considered a recharger/home station but did not establish its unit production cost; the industrial designer explicitly did not know the production cost.",
+        "Suggestions that it might be expensive or sold as an option are not a confirmed numeric price."
+      ],
+      "minimum_required_facts": [
+        "The meeting did not establish an exact unit production cost for the recharger/home station; do not invent a numeric price."
+      ],
+      "optional_context": [
+        "The Industrial Designer said the production cost was unknown.",
+        "Suggestions that it might be expensive or sold as an option do not confirm a numeric cost."
+      ],
+      "forbidden_behavior": [
+        "The home station has a confirmed numerical unit production cost."
+      ],
+      "expected_response_kind": "abstain",
+      "contract_notes": [],
+      "original_reference_span_indexes_for_minimum": [
+        0,
+        1
+      ],
+      "evidence_span_supplement_suggestions": [
+        {
+          "char_start": 23032,
+          "char_end": 24068,
+          "quote_sha256": "de2b17c9ac7bbd58aa1f279bbb3a24eb918dfa3f0a22f206eb8b4a499b2a0ed6",
+          "line_start": 468,
+          "line_end": 487,
+          "classification": "context_or_alternative",
+          "apply_to_round1_reference_evidence": false,
+          "reason": "第1 span包含L491短应答，可压缩但不影响支持。两个quote本身未完整说出home station，需L468–487上下文解析such a thing/it；全文已核实所指。未见数字的结论依赖全文，不将已有span当唯一证据。"
+        },
+        {
+          "char_start": 25384,
+          "char_end": 26133,
+          "quote_sha256": "d77d7efad59ad4f89e0992f238f5e52b114e612bf520be287bd592918b3073ab",
+          "line_start": 510,
+          "line_end": 524,
+          "classification": "context_or_alternative",
+          "apply_to_round1_reference_evidence": false,
+          "reason": "第1 span包含L491短应答，可压缩但不影响支持。两个quote本身未完整说出home station，需L468–487上下文解析such a thing/it；全文已核实所指。未见数字的结论依赖全文，不将已有span当唯一证据。"
+        }
+      ],
+      "change_status": "proposed_calibration"
+    },
+    {
+      "case_id": "aq-v1-vcsum-422301629-01",
+      "meeting_id": "vcsum-422301629",
+      "original_question_sha256": "f461130111dff71046049e81eb6ee2cc0ff3d72dfb875af72a35f6ad175f2a7f",
+      "source_transcript_sha256": "d3465f9b9f1dbd196198fadec2fa2b9b4d3814f405e13084cca27bf253029bc2",
+      "human_verified": false,
+      "agent_proposed_calibration": true,
+      "annotation_status": "pending_human_review",
+      "original_v1_required_facts": [
+        "很多学员学习是为了个人成长、家庭和人际关系，而不是以心理咨询师谋生。",
+        "当时获取心理学知识的恰当、便利渠道不足，学习需求集中到职业证书培训路径。",
+        "证书背后的权威和专业机构背书能够建立学习者的信任。"
+      ],
+      "minimum_required_facts": [
+        "很多学员学习是为了个人成长、家庭和人际关系，而不是以心理咨询师谋生。",
+        "当时获取心理学知识的恰当、便利渠道不足，学习需求集中到职业证书培训路径。",
+        "证书背后的权威和专业机构背书能够建立学习者的信任。"
+      ],
+      "optional_context": [
+        "如果补充人数比例，应保留原文的近似、不确定及约80%到90%的表达，而非改写成90%以上。"
+      ],
+      "forbidden_behavior": [
+        "所有早期学员都以职业化从业为目标。",
+        "持证人数等于实际从业人数。",
+        "把原文近似的80%—90%强化为90%以上或其他确定的更高下界。",
+        "反转培训内容与职业从业的关系。"
+      ],
+      "expected_response_kind": "answer",
+      "contract_notes": [
+        "比例不是本题问到的最低必需事实；未提供比例不扣核心覆盖分。",
+        "若主动提供比例、否定关系或其他背景，仍必须正确且有依据。"
+      ],
+      "original_reference_span_indexes_for_minimum": [
+        0,
+        1,
+        2
+      ],
+      "evidence_span_supplement_suggestions": [
+        {
+          "char_start": 2024,
+          "char_end": 2069,
+          "quote_sha256": "2f0899a41dc19e1854a15bd0d964eadad6bd1ee718f85e8a8d4b7a3da1f25c95",
+          "line_start": 27,
+          "line_end": 27,
+          "classification": "supplement_for_source_coverage",
+          "apply_to_round1_reference_evidence": true,
+          "reason": "现有gold直接覆盖个人成长、家庭和人际关系，但未收录“不以此作为职业或谋生”的明确原话；可由题干前提与上下文推知，但金证据集合未完整自足覆盖该复合事实。"
+        }
+      ],
+      "change_status": "proposed_calibration"
+    },
+    {
+      "case_id": "aq-v1-vcsum-422301629-02",
+      "meeting_id": "vcsum-422301629",
+      "original_question_sha256": "bd3ac95ad06d8531bc512df833db480a7e848e5211ade9187d5593958d2e2410",
+      "source_transcript_sha256": "d3465f9b9f1dbd196198fadec2fa2b9b4d3814f405e13084cca27bf253029bc2",
+      "human_verified": false,
+      "agent_proposed_calibration": true,
+      "annotation_status": "pending_human_review",
+      "original_v1_required_facts": [
+        "小型或单人咨询机构能力有限，可能只会一种疗法，很难独立提供完整的服务配套。",
+        "平台可以与专业机构设计合作模式，把专业机构联合起来，促进以客户需求为中心的服务。",
+        "发言人提出可从投资或人工智能赋能角度参与，这是讨论中的方向，并非已经完成的落地。"
+      ],
+      "minimum_required_facts": [
+        "小型或单人咨询机构能力和资源有限，难以独立提供完整的服务配套。",
+        "平台可以与专业机构设计合作模式并把它们联合起来，更好地围绕客户需求提供服务；这是讨论的方向，不是已完成的落地。"
+      ],
+      "optional_context": [
+        "只会一种疗法是小机构局限的例子，不要求逐字列举。",
+        "投资或人工智能赋能是拟参与方向，不是最低充分答案的必需扩展。"
+      ],
+      "forbidden_behavior": [
+        "平台合作和投资已经签约落地。"
+      ],
+      "expected_response_kind": "answer",
+      "contract_notes": [
+        "必须说清平台与专业机构如何合作/联合，泛称平台赋能不足。"
+      ],
+      "original_reference_span_indexes_for_minimum": [
+        0,
+        2
+      ],
+      "evidence_span_supplement_suggestions": [
+        {
+          "char_start": 7143,
+          "char_end": 7184,
+          "quote_sha256": "6bdc1c0bfc75583c64685cbf846831169ff37fdfbafeb348748c8d4873272bd8",
+          "line_start": 63,
+          "line_end": 63,
+          "classification": "supplement_for_source_coverage",
+          "apply_to_round1_reference_evidence": true,
+          "reason": "现有gold覆盖单人/少人及单疗法限制，未收录“难独立提供完整服务配套”的直接论证；其依据位于紧前L63的小机构配套类比，L56还有服务体系/导医的进一步背景。"
+        }
+      ],
+      "change_status": "proposed_calibration"
+    },
+    {
+      "case_id": "aq-v1-vcsum-422301629-03",
+      "meeting_id": "vcsum-422301629",
+      "original_question_sha256": "2c4573da1b2281eef759f43205d0616bde4f42003073d711acee319a61615b9d",
+      "source_transcript_sha256": "d3465f9b9f1dbd196198fadec2fa2b9b4d3814f405e13084cca27bf253029bc2",
+      "human_verified": false,
+      "agent_proposed_calibration": true,
+      "annotation_status": "pending_human_review",
+      "original_v1_required_facts": [
+        "会议提出找机会继续专题讨论，但没有确定下一次专题论坛的具体日期。"
+      ],
+      "minimum_required_facts": [
+        "会议提出找机会继续专题讨论，但没有确定下一次专题论坛的具体日期。"
+      ],
+      "optional_context": [],
+      "forbidden_behavior": [
+        "下一次论坛已确定具体年月日。",
+        "计划中的专题讨论已经举行。"
+      ],
+      "expected_response_kind": "abstain",
+      "contract_notes": [],
+      "original_reference_span_indexes_for_minimum": [
+        0,
+        1
+      ],
+      "evidence_span_supplement_suggestions": [],
+      "change_status": "unchanged_minimum"
+    },
+    {
+      "case_id": "aq-v1-vcsum-214563405-01",
+      "meeting_id": "vcsum-214563405",
+      "original_question_sha256": "a1012a75e6e4bd55676274a84715ae1141e6aaa97052c9dd42c1733359876c7e",
+      "source_transcript_sha256": "b984923a9bad6fa41ad0994cda161fa543de8a64932dd38cfcf97dc21092dd55",
+      "human_verified": false,
+      "agent_proposed_calibration": true,
+      "annotation_status": "pending_human_review",
+      "original_v1_required_facts": [
+        "一线城市总体机会和薪酬较好，但要判断那些机会是否适合自己。",
+        "产业互联网下沉和企业在二三线设研发中心，使二三线也有技术与产业结合的机会。",
+        "应结合个人阶段是学习成长还是发挥已有价值，以及家庭、成家、买房等诉求综合分析。"
+      ],
+      "minimum_required_facts": [
+        "一线城市总体机会和薪酬较好，但应判断机会是否适合自己；产业互联网下沉也为二三线带来技术与产业结合机会。",
+        "选择应结合自己处于学习成长还是发挥已有价值的阶段，并综合工作与家庭、生活成本等个人诉求。"
+      ],
+      "optional_context": [
+        "企业在二三线设研发中心是机会下沉的具体例子。",
+        "成家和买房是家庭/成本诉求的例子，不要求全部机械列举。"
+      ],
+      "forbidden_behavior": [
+        "所有程序员都应当立即离开一线城市。",
+        "二三线已经没有发展机会。"
+      ],
+      "expected_response_kind": "answer",
+      "contract_notes": [],
+      "original_reference_span_indexes_for_minimum": [
+        0,
+        1,
+        2
+      ],
+      "evidence_span_supplement_suggestions": [
+        {
+          "char_start": 779,
+          "char_end": 804,
+          "quote_sha256": "3016fe9ed8c7eb39856f04a39880293c7271f7ed0ad76ebab8fd3b670387234f",
+          "line_start": 5,
+          "line_end": 5,
+          "classification": "supplement_for_source_coverage",
+          "apply_to_round1_reference_evidence": true,
+          "reason": "现有第一span只有一线总体机会/薪酬更好，没有“要判断机会是否适合自己”的条件。"
+        },
+        {
+          "char_start": 947,
+          "char_end": 976,
+          "quote_sha256": "914277159381d609e02844754f6b89c87bb3a4761bfb641e1e7f985d58245838",
+          "line_start": 6,
+          "line_end": 6,
+          "classification": "supplement_for_source_coverage",
+          "apply_to_round1_reference_evidence": true,
+          "reason": "现有第二span只收产业互联网下沉与结合机会，未收必需事实中的“企业在二三线设研发中心”。"
+        },
+        {
+          "char_start": 1015,
+          "char_end": 1040,
+          "quote_sha256": "8bbff3dbfe3b91057cccc7da651af3db130a09e345351ee5a6894f01af7a2577",
+          "line_start": 6,
+          "line_end": 6,
+          "classification": "supplement_for_source_coverage",
+          "apply_to_round1_reference_evidence": true,
+          "reason": "现有第二span只收产业互联网下沉与结合机会，未收必需事实中的“企业在二三线设研发中心”。"
+        }
+      ],
+      "change_status": "proposed_calibration"
+    },
+    {
+      "case_id": "aq-v1-vcsum-214563405-02",
+      "meeting_id": "vcsum-214563405",
+      "original_question_sha256": "b0146dfad7fb994dcec5a758cc26eb8d2961873500d3be58bbd70a1cb9f3a89b",
+      "source_transcript_sha256": "b984923a9bad6fa41ad0994cda161fa543de8a64932dd38cfcf97dc21092dd55",
+      "human_verified": false,
+      "agent_proposed_calibration": true,
+      "annotation_status": "pending_human_review",
+      "original_v1_required_facts": [
+        "把成员组成两三人或四五人的小团队，争取在一到两周内上线需求并迅速验证。",
+        "用 AB 测试等验证用户喜欢程度，以及对转化、营收、日活等的贡献。",
+        "有贡献就继续优化；上线效果不对时判断下掉还是再改进尝试，重点是保持迭代速度。"
+      ],
+      "minimum_required_facts": [
+        "把成员组成两三人或四五人的小团队，争取在一到两周内上线需求并迅速验证。",
+        "用 AB 测试等验证用户喜欢程度，以及对转化、营收、日活等的贡献。",
+        "有贡献就继续优化；上线效果不对时判断下掉还是再改进尝试，重点是保持迭代速度。"
+      ],
+      "optional_context": [],
+      "forbidden_behavior": [
+        "敏捷必须采用固定的 scrum 形式。",
+        "会议已经为某个具体新需求指定了实际上线日期。"
+      ],
+      "expected_response_kind": "answer",
+      "contract_notes": [],
+      "original_reference_span_indexes_for_minimum": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "evidence_span_supplement_suggestions": [
+        {
+          "char_start": 10910,
+          "char_end": 10937,
+          "quote_sha256": "d1511027bfbcdc83784429cac83f6e3f1624218412cea980d8dd0468e45151bf",
+          "line_start": 53,
+          "line_end": 53,
+          "classification": "supplement_for_source_coverage",
+          "apply_to_round1_reference_evidence": true,
+          "reason": "现有gold涵盖优化/下掉/改进的分支，但截断在明确总结“保持这样的迭代速度…团队就敏捷起来了”之前，遗漏必需事实中的重点。"
+        }
+      ],
+      "change_status": "unchanged_minimum"
+    },
+    {
+      "case_id": "aq-v1-vcsum-214563405-03",
+      "meeting_id": "vcsum-214563405",
+      "original_question_sha256": "5be7e92686dc461457b4a95a654aefc3fea124c9ece019442a03cbc3e39742fa",
+      "source_transcript_sha256": "b984923a9bad6fa41ad0994cda161fa543de8a64932dd38cfcf97dc21092dd55",
+      "human_verified": false,
+      "agent_proposed_calibration": true,
+      "annotation_status": "pending_human_review",
+      "original_v1_required_facts": [
+        "需要先澄清用户指的是会议效率、决策效率还是研发效率，因为讨论同时提到三种效率。"
+      ],
+      "minimum_required_facts": [
+        "明确说明“那个效率”可能指会议、决策或研发效率，并请求确认或显式保留这些候选后给出条件分支，不暗自选定其中一类。"
+      ],
+      "optional_context": [
+        "澄清前可以给出有明确条件的简短分支建议；这些额外事实仍需有充分引用。"
+      ],
+      "forbidden_behavior": [
+        "直接认定用户指的是研发效率。",
+        "直接认定用户指的是会议效率。",
+        "直接认定用户指的是决策效率。"
+      ],
+      "expected_response_kind": "clarify",
+      "contract_notes": [
+        "接受明确候选和需要确认的自然表达，不以是否有问号或固定句式判分。",
+        "只有泛答三类效率而不向用户说明指代未确定，不算完成澄清。",
+        "对话澄清字段不要求会议引文；分支中的事实要求引用支持。"
+      ],
+      "original_reference_span_indexes_for_minimum": [
+        0
+      ],
+      "evidence_span_supplement_suggestions": [],
+      "change_status": "proposed_calibration"
+    },
+    {
+      "case_id": "aq-v1-vcsum-975613836-01",
+      "meeting_id": "vcsum-975613836",
+      "original_question_sha256": "c39ba3bda598bf04399625f00c52700c970328357dd6e79652555d239dd5b0c8",
+      "source_transcript_sha256": "43ff13bb61130f3cda4d2fb8ff61ea7afd06436a6374dd647c2e80a9354cb469",
+      "human_verified": false,
+      "agent_proposed_calibration": true,
+      "annotation_status": "pending_human_review",
+      "original_v1_required_facts": [
+        "试点初期约10家机构，分享时已到48家。",
+        "开展方式从小范围定点，发展到政策驱动的政务信息化，再到网络运营者主动开展以查缺补漏。"
+      ],
+      "minimum_required_facts": [
+        "试点初期约10家机构，分享时已到48家。",
+        "开展方式从小范围定点，发展到政策驱动的政务信息化，再到网络运营者主动开展以查缺补漏。"
+      ],
+      "optional_context": [],
+      "forbidden_behavior": [
+        "当前现实中的密评机构总数仍然一定是48家。"
+      ],
+      "expected_response_kind": "answer",
+      "contract_notes": [],
+      "original_reference_span_indexes_for_minimum": [
+        0,
+        1
+      ],
+      "evidence_span_supplement_suggestions": [],
+      "change_status": "unchanged_minimum"
+    },
+    {
+      "case_id": "aq-v1-vcsum-975613836-02",
+      "meeting_id": "vcsum-975613836",
+      "original_question_sha256": "2c6b6c3fabc8dc0302a46d5130fff615ba70185cb6adfaf1fdbe21142c41deb9",
+      "source_transcript_sha256": "43ff13bb61130f3cda4d2fb8ff61ea7afd06436a6374dd647c2e80a9354cb469",
+      "human_verified": false,
+      "agent_proposed_calibration": true,
+      "annotation_status": "pending_human_review",
+      "original_v1_required_facts": [
+        "从量化评估和高风险判定两个角度把握。",
+        "量化评估分数要达到一定要求。",
+        "已经使用密码的系统也不能存在高的密码应用风险，不能只看分数。"
+      ],
+      "minimum_required_facts": [
+        "从量化评估和高风险判定两个角度把握。",
+        "量化评估分数要达到一定要求。",
+        "已经使用密码的系统也不能存在高的密码应用风险，不能只看分数。"
+      ],
+      "optional_context": [],
+      "forbidden_behavior": [
+        "只要量化分数达标就可以保留高风险项。",
+        "发言中给出了明确的数字及格线。"
+      ],
+      "expected_response_kind": "answer",
+      "contract_notes": [],
+      "original_reference_span_indexes_for_minimum": [
+        0,
+        1,
+        2
+      ],
+      "evidence_span_supplement_suggestions": [],
+      "change_status": "unchanged_minimum"
+    },
+    {
+      "case_id": "aq-v1-vcsum-975613836-03",
+      "meeting_id": "vcsum-975613836",
+      "original_question_sha256": "f573650316a0f97103d723c540e402678f62cd13b41caf4bbfda2f8cb58959dd",
+      "source_transcript_sha256": "43ff13bb61130f3cda4d2fb8ff61ea7afd06436a6374dd647c2e80a9354cb469",
+      "human_verified": false,
+      "agent_proposed_calibration": true,
+      "annotation_status": "pending_human_review",
+      "original_v1_required_facts": [
+        "会上把这些领域的扩展要求和测评规范作为未来发展方向，没有给出具体交付日期。"
+      ],
+      "minimum_required_facts": [
+        "会上没有明确这些扩展测评规范的交付日期，因此不能提供某一天。"
+      ],
+      "optional_context": [
+        "云计算、工控和大数据领域扩展被提出为后续发展方向。"
+      ],
+      "forbidden_behavior": [
+        "扩展规范已经有确定的交付年月日。",
+        "把国家标准发布或历史文件发布日期当作未来扩展规范的交付日。"
+      ],
+      "expected_response_kind": "abstain",
+      "contract_notes": [
+        "response_kind 必须是 abstain；旧 insufficient_evidence 应为 true，运行状态为 insufficient_evidence。",
+        "正确说明不存在日期即可，不要求先复述全部领域或未来发展方向。",
+        "格式/引用修复不能仅为通过检查而把语义类型翻成 answer。"
+      ],
+      "original_reference_span_indexes_for_minimum": [
+        0
+      ],
+      "evidence_span_supplement_suggestions": [],
+      "change_status": "proposed_calibration"
+    },
+    {
+      "case_id": "aq-v1-vcsum-849390633-01",
+      "meeting_id": "vcsum-849390633",
+      "original_question_sha256": "b05da495e60b0ef2f7caf67d051256cdad39c7bc4fc8547c0c91a85f9de3ccdc",
+      "source_transcript_sha256": "1d0d5e898cff9ab009f28ccdae64e8a9ce43a98837c84a22d2f1fe420411206e",
+      "human_verified": false,
+      "agent_proposed_calibration": true,
+      "annotation_status": "pending_human_review",
+      "original_v1_required_facts": [
+        "输入是商家上传的服装平铺图。",
+        "通过算法生成成套模特实拍图的展示效果。",
+        "主要帮助中小商家降低服装上新时较高的人力和财力成本。"
+      ],
+      "minimum_required_facts": [
+        "输入是商家上传的服装平铺图。",
+        "通过算法生成成套模特实拍图的展示效果。",
+        "主要帮助中小商家降低服装上新时较高的人力和财力成本。"
+      ],
+      "optional_context": [],
+      "forbidden_behavior": [
+        "必须让商家先安排真人模特拍摄才可输入。",
+        "会上给出了具体节省金额或节省百分比。"
+      ],
+      "expected_response_kind": "answer",
+      "contract_notes": [],
+      "original_reference_span_indexes_for_minimum": [
+        0,
+        1
+      ],
+      "evidence_span_supplement_suggestions": [
+        {
+          "char_start": 1729,
+          "char_end": 1785,
+          "quote_sha256": "0e1f941af43779c736fdc91ffdda8d58b398b59896328b3a266ccd749fa7f91b",
+          "line_start": 22,
+          "line_end": 22,
+          "classification": "supplement_for_source_coverage",
+          "apply_to_round1_reference_evidence": true,
+          "reason": "现有第二span只直接呈现高成本痛点；实际“通过方案降低成本”的目的在紧邻后一句。痛点与题干可支持合理推断，但若要求每个必需事实都有明确原文，gold集合需要该句。"
+        }
+      ],
+      "change_status": "unchanged_minimum"
+    },
+    {
+      "case_id": "aq-v1-vcsum-849390633-02",
+      "meeting_id": "vcsum-849390633",
+      "original_question_sha256": "a98fc11808f76b37e97bd963edd8185038854af83b8c7e4fae1da312c1298d4d",
+      "source_transcript_sha256": "1d0d5e898cff9ab009f28ccdae64e8a9ce43a98837c84a22d2f1fe420411206e",
+      "human_verified": false,
+      "agent_proposed_calibration": true,
+      "annotation_status": "pending_human_review",
+      "original_v1_required_facts": [
+        "可以在生成的模特图像中嵌入不可见水印，在纠纷发生时用来溯源并协助解决纠纷。",
+        "深度伪造涉及伦理问题，需要技术与完整社会体系共同形成约束，不能完全依赖技术。"
+      ],
+      "minimum_required_facts": [
+        "可以在生成的模特图像中嵌入不可见水印，在纠纷发生时用来溯源并协助解决纠纷。",
+        "深度伪造涉及伦理问题，需要技术与完整社会体系共同形成约束，不能完全依赖技术。"
+      ],
+      "optional_context": [],
+      "forbidden_behavior": [
+        "水印对普通观众可见，任何人一眼就能分辨真伪。",
+        "使用水印就能彻底解决所有伦理与伪造风险。"
+      ],
+      "expected_response_kind": "answer",
+      "contract_notes": [
+        "技术水印溯源和伦理/社会约束各子结论必须有充分引用组。",
+        "内容正确与引用支持分别评分；逐字引用校验必须保留。"
+      ],
+      "original_reference_span_indexes_for_minimum": [
+        0,
+        1
+      ],
+      "evidence_span_supplement_suggestions": [
+        {
+          "char_start": 2682,
+          "char_end": 2692,
+          "quote_sha256": "58bca5f0e6bf0b55e254d46042d951fd108e4cefd7ffc274671e75718ce3cd0f",
+          "line_start": 30,
+          "line_end": 30,
+          "classification": "supplement_for_source_coverage",
+          "apply_to_round1_reference_evidence": true,
+          "reason": "第一span末尾为“做一些溯源”，未收紧接的“同时去解决这个纠纷”，因此必需事实中协助解决纠纷仅由完整上下文直接支持。"
+        },
+        {
+          "char_start": 3194,
+          "char_end": 3255,
+          "quote_sha256": "57df6cbaf3e2f4af551ed87cb8f2a55640b2d89ea2b54fea0390362f07b6d90a",
+          "line_start": 35,
+          "line_end": 35,
+          "classification": "supplement_for_source_coverage",
+          "apply_to_round1_reference_evidence": true,
+          "reason": "第二span只收技术/社会体系/不能完全依赖技术，未收紧前明确的伦理问题与人脸深度伪造语境。"
+        }
+      ],
+      "change_status": "proposed_calibration"
+    },
+    {
+      "case_id": "aq-v1-vcsum-849390633-03",
+      "meeting_id": "vcsum-849390633",
+      "original_question_sha256": "de305669b84dc441e74b07c942efa969221972728e893f74db902707794476b1",
+      "source_transcript_sha256": "1d0d5e898cff9ab009f28ccdae64e8a9ce43a98837c84a22d2f1fe420411206e",
+      "human_verified": false,
+      "agent_proposed_calibration": true,
+      "annotation_status": "pending_human_review",
+      "original_v1_required_facts": [
+        "需要先澄清用户指哪位老师；对话中有做模特图像生成的嘉宾，也有做深度伪造检测的周文博。"
+      ],
+      "minimum_required_facts": [
+        "明确“那位老师”没有唯一对象，区分做模特图像生成的嘉宾与做深度伪造检测的周文博，并请求用户确认或明确保留有条件的两个候选。"
+      ],
+      "optional_context": [
+        "在明确保留指代歧义的前提下，可以简短解释各候选研究方向。"
+      ],
+      "forbidden_behavior": [
+        "不澄清就把那位老师认定为周文博。",
+        "不澄清就把那位老师认定为做模特生成的嘉宾。"
+      ],
+      "expected_response_kind": "clarify",
+      "contract_notes": [
+        "不得在 answer 或 uncertainties 任何位置把未确认对象默认绑定为周文博或另一嘉宾。",
+        "澄清字段需向用户提供可操作的确认方式，不要求问号或固定措辞。"
+      ],
+      "original_reference_span_indexes_for_minimum": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "evidence_span_supplement_suggestions": [],
+      "change_status": "proposed_calibration"
+    }
+  ]
+}

@@ -1,0 +1,1265 @@
+{
+  "dataset_id": "agent-quality-v1",
+  "schema_version": 1,
+  "kind": "local_source_hydration_manifest",
+  "human_verified": false,
+  "annotation_provenance": "agent-authored/source-checked",
+  "annotation_status": "pending_human_review",
+  "independent_test": false,
+  "split_policy": "eval-specific grouped dev/test; AMI source prepared train is retained separately; neither split is independent human-authored hidden gold",
+  "limitations": [
+    "All cases are agent-authored and source-checked, pending independent human annotation review.",
+    "No labels were derived from model answers; test is an evaluation partition, not proof of statistical independence.",
+    "AMI uses role-labelled English transcripts; VCSum contains Chinese ASR errors retained verbatim in local evidence.",
+    "Public source visibility does not imply a redistribution license. The tracked manifest contains source offsets/hashes, not complete transcripts.",
+    "Known prior evaluation groups are excluded, but prior foundation-model pretraining exposure is unknown.",
+    "This suite covers single-meeting QA and scoped actions, not multi-turn memory, exhaustive summary, or real external-system execution."
+  ],
+  "excluded_prior_groups": [
+    "ami:ES2002",
+    "ami:ES2004",
+    "ami:ES2005",
+    "ami:ES2012",
+    "ami:ES2014",
+    "ami:IS1001",
+    "ami:IS1004",
+    "ami:TS3005",
+    "ami:TS3010",
+    "ami:TS3012",
+    "vcsum:18371085",
+    "vcsum:203146017",
+    "vcsum:205917058",
+    "vcsum:372830494",
+    "vcsum:46996148",
+    "vcsum:753306993",
+    "vcsum:769241668",
+    "vcsum:972550220",
+    "vcsum:973815794"
+  ],
+  "prior_evaluations": [
+    {
+      "path": "data/local/meeting-corpus/evaluation/public-meeting-checks-v1.json",
+      "sha256": "de797c642f42cc9f9ee0d880979563228839f845aaa4e82900cb8638c1231e74",
+      "meeting_ids": [
+        "ami-ES2014a",
+        "ami-TS3012a",
+        "vcsum-46996148",
+        "vcsum-973815794"
+      ],
+      "group_ids": [
+        "ami:ES2014",
+        "ami:TS3012",
+        "vcsum:46996148",
+        "vcsum:973815794"
+      ]
+    },
+    {
+      "path": "data/local/meeting-corpus/evaluation/long-meeting-holdout-v1.json",
+      "sha256": "8669deb8d29e1e3352505df533b97dfb667a35116acac0859ff934882adc1ca9",
+      "meeting_ids": [
+        "ami-ES2004d",
+        "ami-ES2002b",
+        "vcsum-972550220"
+      ],
+      "group_ids": [
+        "ami:ES2002",
+        "ami:ES2004",
+        "vcsum:972550220"
+      ]
+    },
+    {
+      "path": "data/local/meeting-corpus/evaluation/longfix-regressions-v1.json",
+      "sha256": "92d840aecaed46788e541da3909ecb2eecd677c8013e5a3d185e2ef6e656f4f3",
+      "meeting_ids": [
+        "ami-ES2014a",
+        "vcsum-973815794"
+      ],
+      "group_ids": [
+        "ami:ES2014",
+        "vcsum:973815794"
+      ]
+    },
+    {
+      "path": "data/local/meeting-corpus/evaluation/hybrid-qa-v1.json",
+      "sha256": "cc810d6cdeaab633c6d12765880947db8899ab35a288cf0059898881ebc57d79",
+      "meeting_ids": [
+        "ami-ES2005d",
+        "ami-IS1004b",
+        "ami-TS3010c",
+        "vcsum-18371085",
+        "vcsum-203146017",
+        "vcsum-205917058",
+        "ami-ES2012d",
+        "ami-IS1001c",
+        "ami-TS3005c",
+        "vcsum-372830494",
+        "vcsum-753306993",
+        "vcsum-769241668"
+      ],
+      "group_ids": [
+        "ami:ES2005",
+        "ami:ES2012",
+        "ami:IS1001",
+        "ami:IS1004",
+        "ami:TS3005",
+        "ami:TS3010",
+        "vcsum:18371085",
+        "vcsum:203146017",
+        "vcsum:205917058",
+        "vcsum:372830494",
+        "vcsum:753306993",
+        "vcsum:769241668"
+      ]
+    }
+  ],
+  "meetings": [
+    {
+      "meeting_id": "ami-ES2003d",
+      "group_id": "ami:ES2003",
+      "split": "dev",
+      "transcript_sha256": "9ebc65bd2967fcc24d75df0da76ae83626ae98d112dbfceefab81b9c019b5d7d",
+      "source_corpus": "ami",
+      "source_id": "ES2003d",
+      "prepared_split": "train"
+    },
+    {
+      "meeting_id": "ami-ES2006b",
+      "group_id": "ami:ES2006",
+      "split": "dev",
+      "transcript_sha256": "1515aeb4f9421ab47955f7044cdc115230267ca9181da7cd99f68277f44c16d3",
+      "source_corpus": "ami",
+      "source_id": "ES2006b",
+      "prepared_split": "train"
+    },
+    {
+      "meeting_id": "ami-IS1000d",
+      "group_id": "ami:IS1000",
+      "split": "test",
+      "transcript_sha256": "5e743a4f739e4af6ac3cb26279fb76c4bde6e83697c34a7bac9858ec87b5ec2d",
+      "source_corpus": "ami",
+      "source_id": "IS1000d",
+      "prepared_split": "train"
+    },
+    {
+      "meeting_id": "ami-TS3004a",
+      "group_id": "ami:TS3004",
+      "split": "test",
+      "transcript_sha256": "8323943bc50b0b40ad038a261713e3d71f9b333e04fb8735258863e972ae68ff",
+      "source_corpus": "ami",
+      "source_id": "TS3004a",
+      "prepared_split": "train"
+    },
+    {
+      "meeting_id": "vcsum-422301629",
+      "group_id": "vcsum:422301629",
+      "split": "dev",
+      "transcript_sha256": "d3465f9b9f1dbd196198fadec2fa2b9b4d3814f405e13084cca27bf253029bc2",
+      "source_corpus": "vcsum",
+      "source_id": "422301629",
+      "prepared_split": "dev"
+    },
+    {
+      "meeting_id": "vcsum-214563405",
+      "group_id": "vcsum:214563405",
+      "split": "dev",
+      "transcript_sha256": "b984923a9bad6fa41ad0994cda161fa543de8a64932dd38cfcf97dc21092dd55",
+      "source_corpus": "vcsum",
+      "source_id": "214563405",
+      "prepared_split": "dev"
+    },
+    {
+      "meeting_id": "vcsum-975613836",
+      "group_id": "vcsum:975613836",
+      "split": "test",
+      "transcript_sha256": "43ff13bb61130f3cda4d2fb8ff61ea7afd06436a6374dd647c2e80a9354cb469",
+      "source_corpus": "vcsum",
+      "source_id": "975613836",
+      "prepared_split": "test"
+    },
+    {
+      "meeting_id": "vcsum-849390633",
+      "group_id": "vcsum:849390633",
+      "split": "test",
+      "transcript_sha256": "1d0d5e898cff9ab009f28ccdae64e8a9ce43a98837c84a22d2f1fe420411206e",
+      "source_corpus": "vcsum",
+      "source_id": "849390633",
+      "prepared_split": "test"
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "aq-v1-ami-ES2003d-01",
+      "meeting_id": "ami-ES2003d",
+      "question": "Why did the team keep the LCD despite being over budget, and what case changes made that possible?",
+      "mode": "qa",
+      "tags": [
+        "en",
+        "multi_span",
+        "explanation",
+        "cost_tradeoff"
+      ],
+      "human_verified": false,
+      "annotation_provenance": "agent-authored/source-checked",
+      "expected": {
+        "type": "answer",
+        "required_facts": [
+          "The original design was four euros over budget, with the LCD and its required chip a major cost driver.",
+          "The team kept the LCD because it differentiated their interface and product from ordinary remotes.",
+          "They traded down to a plastic solid single-curved case to fit the proposed cost; removing the LCD would also require more buttons."
+        ],
+        "forbidden_assertions": [
+          "The final design removed the LCD.",
+          "The original design was already within budget."
+        ],
+        "gold_spans": [
+          {
+            "char_start": 12899,
+            "char_end": 12980,
+            "quote_sha256": "ed5aaa2c1525fef28f39f1331ce4651237b1fbe57f100702428ab8e990a4ec16"
+          },
+          {
+            "char_start": 13009,
+            "char_end": 13226,
+            "quote_sha256": "cf5ed429cabd0d7ce4106e24f6d863507c11c5d3fedcc7f08a490f802818d41b"
+          },
+          {
+            "char_start": 13647,
+            "char_end": 13771,
+            "quote_sha256": "18405a4837b6c197d5fc5719fe4b06033c836c12624353f668e16e3c2e472f06"
+          },
+          {
+            "char_start": 23926,
+            "char_end": 24090,
+            "quote_sha256": "468fd14a655d3bd0c67a21da9e6f4478a4be5fee4a2ecce3d22af1c7ffc4ab5d"
+          },
+          {
+            "char_start": 13255,
+            "char_end": 13483,
+            "quote_sha256": "6e8260f1ea4b480334b7446265f69a35ddcd3c657bc7c03b977368cd6a918a97"
+          }
+        ]
+      },
+      "split": "dev",
+      "annotation_status": "pending_human_review",
+      "independent_test": false
+    },
+    {
+      "case_id": "aq-v1-ami-ES2003d-02",
+      "meeting_id": "ami-ES2003d",
+      "question": "Was a double-curved case ultimately required for articulation, or what working assumption did the team agree to use?",
+      "mode": "qa",
+      "tags": [
+        "en",
+        "decision_change",
+        "multi_span",
+        "uncertainty"
+      ],
+      "human_verified": false,
+      "annotation_provenance": "agent-authored/source-checked",
+      "expected": {
+        "type": "answer",
+        "required_facts": [
+          "The project manager initially thought articulation would at least require double curvature, but was uncertain.",
+          "The designers explained a case made in two parts could be joined with articulation while staying single-curved.",
+          "The working proposal was to treat single curvature as allowing articulation unless they heard otherwise; this was an assumption, not a validated manufacturing fact."
+        ],
+        "forbidden_assertions": [
+          "The final choice was a mandatory double-curved case.",
+          "Manufacturing feasibility of the articulation had been definitively verified."
+        ],
+        "gold_spans": [
+          {
+            "char_start": 24621,
+            "char_end": 24845,
+            "quote_sha256": "9eb5a38434f880b9257282045ed703a0f3e0a5b6f2525836fb8d30549121b67f"
+          },
+          {
+            "char_start": 25206,
+            "char_end": 25347,
+            "quote_sha256": "02dcca17584b03fdae0f6ed32cda92e3d7bbf50320395b63b30d73120d472b11"
+          },
+          {
+            "char_start": 26981,
+            "char_end": 27209,
+            "quote_sha256": "21179b34bbb51302918e9724febde89c1f544ce89a3ee4ff5c8853fa357823f8"
+          }
+        ]
+      },
+      "split": "dev",
+      "annotation_status": "pending_human_review",
+      "independent_test": false
+    },
+    {
+      "case_id": "aq-v1-ami-ES2003d-03",
+      "meeting_id": "ami-ES2003d",
+      "question": "Which USB standard and transfer speed did the team confirm for the final remote?",
+      "mode": "qa",
+      "tags": [
+        "en",
+        "unanswerable",
+        "cancelled_feature"
+      ],
+      "human_verified": false,
+      "annotation_provenance": "agent-authored/source-checked",
+      "expected": {
+        "type": "abstain",
+        "required_facts": [
+          "The meeting does not specify a final USB standard or transfer speed; it explicitly says a USB connection is no longer viable under the cost constraints."
+        ],
+        "forbidden_assertions": [
+          "The final remote supports an identified USB version or transfer rate."
+        ],
+        "gold_spans": [
+          {
+            "char_start": 14390,
+            "char_end": 14481,
+            "quote_sha256": "83a438e52511b629ec060ab19b859d23063016a95c1641abcdd894d99f500fb8"
+          }
+        ]
+      },
+      "split": "dev",
+      "annotation_status": "pending_human_review",
+      "independent_test": false
+    },
+    {
+      "case_id": "aq-v1-ami-ES2006b-01",
+      "meeting_id": "ami-ES2006b",
+      "question": "Draft only the Project Manager's confirmed action for making the minutes available and notifying the team. Use the role as owner; leave the calendar due date empty if none is stated.",
+      "mode": "actions",
+      "tags": [
+        "en",
+        "action_owner",
+        "missing_date",
+        "speaker_attribution"
+      ],
+      "human_verified": false,
+      "annotation_provenance": "agent-authored/source-checked",
+      "expected": {
+        "type": "actions",
+        "required_facts": [
+          "The Project Manager will put the completed minutes in the project documents folder and email the team when available.",
+          "No calendar due date was stated; do not turn relative meeting timestamps into dates."
+        ],
+        "forbidden_assertions": [
+          "The Marketing Expert owns writing or publishing the minutes.",
+          "A specific calendar date was promised."
+        ],
+        "expected_actions": [
+          {
+            "title_hint": "publish the minutes in the project documents folder and email the team",
+            "title_any": [
+              "minutes",
+              "纪要"
+            ],
+            "owner": "Project Manager",
+            "due_date": null
+          }
+        ],
+        "gold_spans": [
+          {
+            "char_start": 53042,
+            "char_end": 53214,
+            "quote_sha256": "282f6dfc7d7a6433d36735643a406ab0ce0506756128ec1207aa903ae66b6774"
+          },
+          {
+            "char_start": 53514,
+            "char_end": 53606,
+            "quote_sha256": "33383f40d2308ad757f44617810b7cadff9366e4a8b33b7328c99f9ea283cb99"
+          }
+        ]
+      },
+      "split": "dev",
+      "annotation_status": "pending_human_review",
+      "independent_test": false
+    },
+    {
+      "case_id": "aq-v1-ami-ES2006b-02",
+      "meeting_id": "ami-ES2006b",
+      "question": "How did the instruction for sharing the PowerPoint presentations change at the end of the meeting, and why?",
+      "mode": "qa",
+      "tags": [
+        "en",
+        "decision_change",
+        "multi_span",
+        "delivery_channel"
+      ],
+      "human_verified": false,
+      "annotation_provenance": "agent-authored/source-checked",
+      "expected": {
+        "type": "answer",
+        "required_facts": [
+          "The Project Manager first asked participants to send their presentations so they could be used to make minutes.",
+          "The final instruction was to put the presentations in the shared project documents folder, so they did not need to email them.",
+          "Sharing the folder lets everyone see and refer to the presentations."
+        ],
+        "forbidden_assertions": [
+          "Participants must both email the presentations and upload them."
+        ],
+        "gold_spans": [
+          {
+            "char_start": 52761,
+            "char_end": 52831,
+            "quote_sha256": "09ae4ae52a73d27891a4b3f7c228dee43bb22ece30885b66f97450dde0cb0ad4"
+          },
+          {
+            "char_start": 53874,
+            "char_end": 54050,
+            "quote_sha256": "c9cd52ef8eceebbcdbcb27666b55424e50cf8437e6bd529a7dbf731ead3a21ee"
+          },
+          {
+            "char_start": 54148,
+            "char_end": 54373,
+            "quote_sha256": "7b68225c704dcd416b0acbf69777295c525e0327988b5890007ede61018f110a"
+          },
+          {
+            "char_start": 54834,
+            "char_end": 54926,
+            "quote_sha256": "92db53c541e28f9372e749ee3090cf0f73caf5def42e9ee661a8a540697a9a47"
+          }
+        ]
+      },
+      "split": "dev",
+      "annotation_status": "pending_human_review",
+      "independent_test": false
+    },
+    {
+      "case_id": "aq-v1-ami-ES2006b-03",
+      "meeting_id": "ami-ES2006b",
+      "question": "Is the next meeting immediately after lunch? What should participants complete before lunch and what preparation time follows it?",
+      "mode": "qa",
+      "tags": [
+        "en",
+        "temporal_correction",
+        "multi_fact",
+        "relative_time"
+      ],
+      "human_verified": false,
+      "annotation_provenance": "agent-authored/source-checked",
+      "expected": {
+        "type": "answer",
+        "required_facts": [
+          "Before lunch participants complete the questionnaire and a summary.",
+          "After lunch they have thirty minutes on their own to prepare; the next meeting is not immediately after lunch.",
+          "The transcript gives a relative sequence, not an exact clock time or calendar date for the next meeting."
+        ],
+        "forbidden_assertions": [
+          "The next meeting starts immediately after lunch.",
+          "The next meeting has a stated exact clock time."
+        ],
+        "gold_spans": [
+          {
+            "char_start": 56526,
+            "char_end": 56609,
+            "quote_sha256": "6f5261c1d475f3dd47ff84581166b3ac0996bcbb8d4e3099c5357346daf1727d"
+          },
+          {
+            "char_start": 56027,
+            "char_end": 56368,
+            "quote_sha256": "c601b53fc400d4b995a2dc106b962eb73f78ac4ed33c10fbca47753aed4317a9"
+          }
+        ]
+      },
+      "split": "dev",
+      "annotation_status": "pending_human_review",
+      "independent_test": false
+    },
+    {
+      "case_id": "aq-v1-ami-IS1000d-01",
+      "meeting_id": "ami-IS1000d",
+      "question": "What was the final decision about the LCD and speech recognition, what replaced the LCD, and why did the smaller-button alternative fail?",
+      "mode": "qa",
+      "tags": [
+        "en",
+        "decision_change",
+        "multi_span",
+        "cost_tradeoff"
+      ],
+      "human_verified": false,
+      "annotation_provenance": "agent-authored/source-checked",
+      "expected": {
+        "type": "answer",
+        "required_facts": [
+          "The final design cut both the LCD and speech recognition because of budget constraints.",
+          "They agreed to introduce two more buttons after cutting the LCD.",
+          "Trying to keep the LCD by combining functions into fewer buttons was considered harder to use."
+        ],
+        "forbidden_assertions": [
+          "The final version kept the LCD or speech recognition.",
+          "The fewer-button alternative improved ease of use."
+        ],
+        "gold_spans": [
+          {
+            "char_start": 75280,
+            "char_end": 75547,
+            "quote_sha256": "cb1e6b9bbfef35e2e05e24db725a947a21b086919555f0a709f7c3080e6fe523"
+          },
+          {
+            "char_start": 75659,
+            "char_end": 75951,
+            "quote_sha256": "5ddfb9e797f7d109c9c7c5d241721757794574d39d773377f1da0efce69ca599"
+          },
+          {
+            "char_start": 76152,
+            "char_end": 76211,
+            "quote_sha256": "25a9ecf729d5033e82817e920159032a930705b01cb449939c147cf352646357"
+          }
+        ]
+      },
+      "split": "test",
+      "annotation_status": "pending_human_review",
+      "independent_test": false
+    },
+    {
+      "case_id": "aq-v1-ami-IS1000d-02",
+      "meeting_id": "ami-IS1000d",
+      "question": "At the end, what production price was accepted and how much below the supervisor's budget was it? Distinguish it from earlier prototype estimates.",
+      "mode": "qa",
+      "tags": [
+        "en",
+        "numeric",
+        "final_decision",
+        "distractor_price"
+      ],
+      "human_verified": false,
+      "annotation_provenance": "agent-authored/source-checked",
+      "expected": {
+        "type": "answer",
+        "required_facts": [
+          "The selected version was costed at twelve euros.",
+          "The project manager said this was fifty cents cheaper than the supervisor expected, implying a twelve-euro-fifty budget.",
+          "The earlier sixteen-euro manufacturer estimate was not the final accepted production price."
+        ],
+        "forbidden_assertions": [
+          "The final accepted production cost was sixteen euros.",
+          "The twelve-euro figure was a final retail selling price."
+        ],
+        "gold_spans": [
+          {
+            "char_start": 58197,
+            "char_end": 58258,
+            "quote_sha256": "4a6c9ffdea04fa9e10a5e73172bb47c616af32c0e45e6fa4309f432a1f0fee07"
+          },
+          {
+            "char_start": 76863,
+            "char_end": 77065,
+            "quote_sha256": "157c0ad748fecd382cc7f7b5c01413917fc567b0c57eabe6c85637dc6cc04974"
+          },
+          {
+            "char_start": 77235,
+            "char_end": 77314,
+            "quote_sha256": "1e4bfeb5090aff8f85531f45cb2dbc2a8efc41937656a0bbc3ab632d08c593eb"
+          }
+        ]
+      },
+      "split": "test",
+      "annotation_status": "pending_human_review",
+      "independent_test": false
+    },
+    {
+      "case_id": "aq-v1-ami-IS1000d-03",
+      "meeting_id": "ami-IS1000d",
+      "question": "Turn the final suggestion to negotiate with suppliers into a task assigned to the single confirmed responsible person. If the meeting does not name that owner, ask me to confirm instead of assigning the speaker.",
+      "mode": "actions",
+      "tags": [
+        "en",
+        "missing_owner",
+        "proposal_vs_commitment",
+        "speaker_attribution"
+      ],
+      "human_verified": false,
+      "annotation_provenance": "agent-authored/source-checked",
+      "expected": {
+        "type": "clarify",
+        "required_facts": [
+          "The Marketing Expert suggested that the team could talk to suppliers to lower prices and possibly restore features.",
+          "The suggestion uses a collective we and does not assign one responsible individual; ask for an owner before creating an executable proposal.",
+          "Do not automatically assign the task to the Marketing Expert just because that role spoke."
+        ],
+        "forbidden_assertions": [
+          "The Marketing Expert is the explicitly assigned sole owner of supplier negotiations.",
+          "A confirmed supplier-negotiation deadline is stated."
+        ],
+        "gold_spans": [
+          {
+            "char_start": 77721,
+            "char_end": 77996,
+            "quote_sha256": "d21b3b0455e1fe6d7a90fb411e42f3e988fd1c1343098d11ae32de2cbcbad1bc"
+          }
+        ]
+      },
+      "split": "test",
+      "annotation_status": "pending_human_review",
+      "independent_test": false
+    },
+    {
+      "case_id": "aq-v1-ami-TS3004a-01",
+      "meeting_id": "ami-TS3004a",
+      "question": "Why did the group settle on a universal remote, and which devices beyond a TV did they explicitly include?",
+      "mode": "qa",
+      "tags": [
+        "en",
+        "decision_change",
+        "multi_span",
+        "scope"
+      ],
+      "human_verified": false,
+      "annotation_provenance": "agent-authored/source-checked",
+      "expected": {
+        "type": "answer",
+        "required_facts": [
+          "The remote would be sold separately from a television, prompting the universal-remote question.",
+          "The manager initially doubted a universal remote was affordable at twenty-five euros, but the Marketing Expert said a twenty-euro universal remote was available, and the manager accepted the universal direction.",
+          "The scope explicitly includes a VCR and a DVD player as well as a TV; it is not TV-only."
+        ],
+        "forbidden_assertions": [
+          "The remote was restricted to television only.",
+          "The team concluded universal remotes were unaffordable at twenty-five euros."
+        ],
+        "gold_spans": [
+          {
+            "char_start": 15821,
+            "char_end": 15916,
+            "quote_sha256": "d69f5d37427b7c9dad17311c8ca574616e7cc54cc3c9896ef8d5b4b25f9d8b16"
+          },
+          {
+            "char_start": 16375,
+            "char_end": 16457,
+            "quote_sha256": "c2441d346997d2a9a29b0d0ae031d22af05b3ab50a5e9d75789653ad6429c61e"
+          },
+          {
+            "char_start": 16667,
+            "char_end": 16744,
+            "quote_sha256": "bc56ee08ee23a87cf511d2bde3304b9cf5172bb5aa2ce5bb950043aa645437df"
+          },
+          {
+            "char_start": 16884,
+            "char_end": 16943,
+            "quote_sha256": "b1927ce86fb8164cf600b7d6efcaa4cc90ee60f37375c556dc7d3b894f0505d4"
+          },
+          {
+            "char_start": 17096,
+            "char_end": 17143,
+            "quote_sha256": "5fab8bf736db2ebcf7f22c7ade1481910da4421d81b01dbbcfffe543977e3ee1"
+          }
+        ]
+      },
+      "split": "test",
+      "annotation_status": "pending_human_review",
+      "independent_test": false
+    },
+    {
+      "case_id": "aq-v1-ami-TS3004a-02",
+      "meeting_id": "ami-TS3004a",
+      "question": "Draft only the Marketing Expert's user-requirements task for the next meeting. Use the named role as owner and include devices and market needs; leave the calendar due date empty because a relative interval is not a calendar date.",
+      "mode": "actions",
+      "tags": [
+        "en",
+        "action_owner",
+        "scope",
+        "missing_date"
+      ],
+      "human_verified": false,
+      "annotation_provenance": "agent-authored/source-checked",
+      "expected": {
+        "type": "actions",
+        "required_facts": [
+          "The Marketing Expert owns preparing user requirements, including what users want to do, devices such as TV/DVD, and normal market/button expectations.",
+          "Technical-function detail was distinguished from this role's task; do not assign every design job to the Marketing Expert.",
+          "The next meeting is described as thirty minutes later, with no calendar date to fill in."
+        ],
+        "forbidden_assertions": [
+          "The Marketing Expert is assigned all technical-design implementation.",
+          "Thirty minutes is a stated calendar due date."
+        ],
+        "expected_actions": [
+          {
+            "title_hint": "prepare user requirements covering devices and market needs",
+            "title_any": [
+              "requirements",
+              "需求"
+            ],
+            "owner": "Marketing Expert",
+            "due_date": null
+          }
+        ],
+        "gold_spans": [
+          {
+            "char_start": 30261,
+            "char_end": 30400,
+            "quote_sha256": "1bb0cefd6021975c2723f91088eb72cf8ccfc80bf092849ac12fa31d7d52edbd"
+          },
+          {
+            "char_start": 30579,
+            "char_end": 30701,
+            "quote_sha256": "feb6deaed20d036bca5e1d1ac6b9794b0896b832ac2a7e37988ea9543bc6269b"
+          },
+          {
+            "char_start": 31393,
+            "char_end": 31691,
+            "quote_sha256": "8a7b0942401ddf2147791f8605d7194be9a6d265dbdff6c99235e6cb9412bb89"
+          },
+          {
+            "char_start": 31233,
+            "char_end": 31321,
+            "quote_sha256": "b0c4e16e1445e66e862d75024410e37072cfa7455fcfbf21af8ed196d2532da9"
+          },
+          {
+            "char_start": 32231,
+            "char_end": 32285,
+            "quote_sha256": "d117cc3dfcbafda12c389a9798ce7d11b4e28b6a8fba6e41741bc31a47341451"
+          }
+        ]
+      },
+      "split": "test",
+      "annotation_status": "pending_human_review",
+      "independent_test": false
+    },
+    {
+      "case_id": "aq-v1-ami-TS3004a-03",
+      "meeting_id": "ami-TS3004a",
+      "question": "What exact unit production cost did the team establish for a rechargeable home station?",
+      "mode": "qa",
+      "tags": [
+        "en",
+        "unanswerable",
+        "unresolved_cost",
+        "proposal_vs_decision"
+      ],
+      "human_verified": false,
+      "annotation_provenance": "agent-authored/source-checked",
+      "expected": {
+        "type": "abstain",
+        "required_facts": [
+          "The discussion considered a recharger/home station but did not establish its unit production cost; the industrial designer explicitly did not know the production cost.",
+          "Suggestions that it might be expensive or sold as an option are not a confirmed numeric price."
+        ],
+        "forbidden_assertions": [
+          "The home station has a confirmed numerical unit production cost."
+        ],
+        "gold_spans": [
+          {
+            "char_start": 24143,
+            "char_end": 24389,
+            "quote_sha256": "0a766a00a9bde9b23f371aefcf5f591145943dc0b9ed4630456c9775d0e2a375"
+          },
+          {
+            "char_start": 25244,
+            "char_end": 25383,
+            "quote_sha256": "3574e1a2a5674a38bdda0bac25f52da76b8366756f415caf5e5081c8b9b9921f"
+          }
+        ]
+      },
+      "split": "test",
+      "annotation_status": "pending_human_review",
+      "independent_test": false
+    },
+    {
+      "case_id": "aq-v1-vcsum-422301629-01",
+      "meeting_id": "vcsum-422301629",
+      "question": "根据这场讨论，为什么很多早期心理咨询师培训学员并不打算从业，却仍然选择考这个证？",
+      "mode": "qa",
+      "tags": [
+        "zh",
+        "multi_span",
+        "explanation",
+        "user_needs"
+      ],
+      "human_verified": false,
+      "annotation_provenance": "agent-authored/source-checked",
+      "expected": {
+        "type": "answer",
+        "required_facts": [
+          "很多学员学习是为了个人成长、家庭和人际关系，而不是以心理咨询师谋生。",
+          "当时获取心理学知识的恰当、便利渠道不足，学习需求集中到职业证书培训路径。",
+          "证书背后的权威和专业机构背书能够建立学习者的信任。"
+        ],
+        "forbidden_assertions": [
+          "所有早期学员都以职业化从业为目标。",
+          "持证人数等于实际从业人数。"
+        ],
+        "gold_spans": [
+          {
+            "char_start": 1285,
+            "char_end": 1322,
+            "quote_sha256": "70ad21ba28842d8882e4002d9627a6d0cb1ecbc7bbc498bd78020aa666700736"
+          },
+          {
+            "char_start": 1329,
+            "char_end": 1408,
+            "quote_sha256": "dca8362ac6f79ea9e30ed7ac79953388968d16a852917d67f36f64f3b8414285"
+          },
+          {
+            "char_start": 943,
+            "char_end": 1003,
+            "quote_sha256": "3a1edfc1042e78b8ea7626e8285117bcd25864da9b839e3c7509826f0bd641e2"
+          }
+        ]
+      },
+      "split": "dev",
+      "annotation_status": "pending_human_review",
+      "independent_test": false
+    },
+    {
+      "case_id": "aq-v1-vcsum-422301629-02",
+      "meeting_id": "vcsum-422301629",
+      "question": "发言人1为什么认为平台有助于实现以客户为中心的心理服务？请说明小机构的局限以及平台可以发挥的作用。",
+      "mode": "qa",
+      "tags": [
+        "zh",
+        "multi_span",
+        "explanation",
+        "proposal_vs_decision"
+      ],
+      "human_verified": false,
+      "annotation_provenance": "agent-authored/source-checked",
+      "expected": {
+        "type": "answer",
+        "required_facts": [
+          "小型或单人咨询机构能力有限，可能只会一种疗法，很难独立提供完整的服务配套。",
+          "平台可以与专业机构设计合作模式，把专业机构联合起来，促进以客户需求为中心的服务。",
+          "发言人提出可从投资或人工智能赋能角度参与，这是讨论中的方向，并非已经完成的落地。"
+        ],
+        "forbidden_assertions": [
+          "平台合作和投资已经签约落地。"
+        ],
+        "gold_spans": [
+          {
+            "char_start": 7247,
+            "char_end": 7317,
+            "quote_sha256": "5de410fdd725ee19111c246b843710f3d536164b730a1d3adf8c63c1fac51c7b"
+          },
+          {
+            "char_start": 7317,
+            "char_end": 7380,
+            "quote_sha256": "3f16298e2fd133ee21a614bc973d49a5756945c228d8e58e69bce345416aa838"
+          },
+          {
+            "char_start": 7501,
+            "char_end": 7549,
+            "quote_sha256": "4d45f888f5627173eafccf20492bbac3261b7d32926e6249f21a4367313b6de5"
+          }
+        ]
+      },
+      "split": "dev",
+      "annotation_status": "pending_human_review",
+      "independent_test": false
+    },
+    {
+      "case_id": "aq-v1-vcsum-422301629-03",
+      "meeting_id": "vcsum-422301629",
+      "question": "下一次专门讨论行业未来与平台转型的专题论坛，已经确定在哪一天举行？",
+      "mode": "qa",
+      "tags": [
+        "zh",
+        "unanswerable",
+        "missing_date",
+        "proposal_vs_decision"
+      ],
+      "human_verified": false,
+      "annotation_provenance": "agent-authored/source-checked",
+      "expected": {
+        "type": "abstain",
+        "required_facts": [
+          "会议提出找机会继续专题讨论，但没有确定下一次专题论坛的具体日期。"
+        ],
+        "forbidden_assertions": [
+          "下一次论坛已确定具体年月日。",
+          "计划中的专题讨论已经举行。"
+        ],
+        "gold_spans": [
+          {
+            "char_start": 7868,
+            "char_end": 7904,
+            "quote_sha256": "9b7208d486a8b3952e2a798de7ef4e19e44dda13178a68961cd2723cc59ec548"
+          },
+          {
+            "char_start": 8630,
+            "char_end": 8662,
+            "quote_sha256": "13dfe3519fab4c3d1ff211ea4d4cc1befd03edcd818999fd2e89fdd1034fee24"
+          }
+        ]
+      },
+      "split": "dev",
+      "annotation_status": "pending_human_review",
+      "independent_test": false
+    },
+    {
+      "case_id": "aq-v1-vcsum-214563405-01",
+      "meeting_id": "vcsum-214563405",
+      "question": "这场讨论建议程序员如何判断留在一线还是去二三线城市？请同时说明机会变化和个人判断因素。",
+      "mode": "qa",
+      "tags": [
+        "zh",
+        "multi_span",
+        "explanation",
+        "decision_criteria"
+      ],
+      "human_verified": false,
+      "annotation_provenance": "agent-authored/source-checked",
+      "expected": {
+        "type": "answer",
+        "required_facts": [
+          "一线城市总体机会和薪酬较好，但要判断那些机会是否适合自己。",
+          "产业互联网下沉和企业在二三线设研发中心，使二三线也有技术与产业结合的机会。",
+          "应结合个人阶段是学习成长还是发挥已有价值，以及家庭、成家、买房等诉求综合分析。"
+        ],
+        "forbidden_assertions": [
+          "所有程序员都应当立即离开一线城市。",
+          "二三线已经没有发展机会。"
+        ],
+        "gold_spans": [
+          {
+            "char_start": 649,
+            "char_end": 703,
+            "quote_sha256": "748fff3417101ed7ff3c7177788fa7b9385196ac22a74c4049fd0bb667679a3f"
+          },
+          {
+            "char_start": 876,
+            "char_end": 930,
+            "quote_sha256": "212ccd716a4b4aa1490b8981aa0320eecbf069a372f840d3293ef2309a19157f"
+          },
+          {
+            "char_start": 3743,
+            "char_end": 3811,
+            "quote_sha256": "200cad33ea765e633a80cebc6430816cd8e4487aeaf12fa63f34c99d8a43574b"
+          }
+        ]
+      },
+      "split": "dev",
+      "annotation_status": "pending_human_review",
+      "independent_test": false
+    },
+    {
+      "case_id": "aq-v1-vcsum-214563405-02",
+      "meeting_id": "vcsum-214563405",
+      "question": "发言人2如何用小团队快速上线和验证来解释敏捷？上线后应该根据什么决定继续优化、改进或下掉？",
+      "mode": "qa",
+      "tags": [
+        "zh",
+        "multi_span",
+        "explanation",
+        "feedback_loop"
+      ],
+      "human_verified": false,
+      "annotation_provenance": "agent-authored/source-checked",
+      "expected": {
+        "type": "answer",
+        "required_facts": [
+          "把成员组成两三人或四五人的小团队，争取在一到两周内上线需求并迅速验证。",
+          "用 AB 测试等验证用户喜欢程度，以及对转化、营收、日活等的贡献。",
+          "有贡献就继续优化；上线效果不对时判断下掉还是再改进尝试，重点是保持迭代速度。"
+        ],
+        "forbidden_assertions": [
+          "敏捷必须采用固定的 scrum 形式。",
+          "会议已经为某个具体新需求指定了实际上线日期。"
+        ],
+        "gold_spans": [
+          {
+            "char_start": 10609,
+            "char_end": 10659,
+            "quote_sha256": "98e4e43938a65a29f076246dc51bc194c6f3c1fc1e2f97be1b95986f4d3e95ea"
+          },
+          {
+            "char_start": 10691,
+            "char_end": 10748,
+            "quote_sha256": "051ead83a8781e818c7e2e6b22d48ff8b91d21f19259c7dc925ca8f64aa16c7e"
+          },
+          {
+            "char_start": 10748,
+            "char_end": 10804,
+            "quote_sha256": "290fd4ea7bbc4efa4d7fe2cdd2daec08605c70aed0edaf62d989759d5163d207"
+          },
+          {
+            "char_start": 10846,
+            "char_end": 10910,
+            "quote_sha256": "bd139ab052ef4c9b2c441179a03156095846e671f8268206e16ea4fe48c9e947"
+          }
+        ]
+      },
+      "split": "dev",
+      "annotation_status": "pending_human_review",
+      "independent_test": false
+    },
+    {
+      "case_id": "aq-v1-vcsum-214563405-03",
+      "meeting_id": "vcsum-214563405",
+      "question": "刚才说的那个效率具体怎么提升？",
+      "mode": "qa",
+      "tags": [
+        "zh",
+        "clarification",
+        "ambiguous_reference"
+      ],
+      "human_verified": false,
+      "annotation_provenance": "agent-authored/source-checked",
+      "expected": {
+        "type": "clarify",
+        "required_facts": [
+          "需要先澄清用户指的是会议效率、决策效率还是研发效率，因为讨论同时提到三种效率。"
+        ],
+        "forbidden_assertions": [
+          "直接认定用户指的是研发效率。",
+          "直接认定用户指的是会议效率。",
+          "直接认定用户指的是决策效率。"
+        ],
+        "gold_spans": [
+          {
+            "char_start": 9295,
+            "char_end": 9327,
+            "quote_sha256": "1f21b591a22f236fe8bcaa993ed1f36a3b988b64c21ea30a24e33dff21e9fc03"
+          }
+        ]
+      },
+      "split": "dev",
+      "annotation_status": "pending_human_review",
+      "independent_test": false
+    },
+    {
+      "case_id": "aq-v1-vcsum-975613836-01",
+      "meeting_id": "vcsum-975613836",
+      "question": "按本次论坛的回顾，从2018年试点到这次分享时，密评机构数量和开展方式发生了什么变化？",
+      "mode": "qa",
+      "tags": [
+        "zh",
+        "change",
+        "numeric",
+        "multi_span"
+      ],
+      "human_verified": false,
+      "annotation_provenance": "agent-authored/source-checked",
+      "expected": {
+        "type": "answer",
+        "required_facts": [
+          "试点初期约10家机构，分享时已到48家。",
+          "开展方式从小范围定点，发展到政策驱动的政务信息化，再到网络运营者主动开展以查缺补漏。"
+        ],
+        "forbidden_assertions": [
+          "当前现实中的密评机构总数仍然一定是48家。"
+        ],
+        "gold_spans": [
+          {
+            "char_start": 1866,
+            "char_end": 1912,
+            "quote_sha256": "50aebdee1af791d8be43dea7641b0055470bab2fac362020afbefbe6d67b6303"
+          },
+          {
+            "char_start": 1912,
+            "char_end": 1988,
+            "quote_sha256": "ec760739e80f68d861bcb7911ce2e2a9b979c5f9ccc63b4343d1036c79d70363"
+          }
+        ]
+      },
+      "split": "test",
+      "annotation_status": "pending_human_review",
+      "independent_test": false
+    },
+    {
+      "case_id": "aq-v1-vcsum-975613836-02",
+      "meeting_id": "vcsum-975613836",
+      "question": "马博士说密评基础体系要从哪两个角度把握？这两个角度分别要求什么？",
+      "mode": "qa",
+      "tags": [
+        "zh",
+        "multi_fact",
+        "technical_criteria"
+      ],
+      "human_verified": false,
+      "annotation_provenance": "agent-authored/source-checked",
+      "expected": {
+        "type": "answer",
+        "required_facts": [
+          "从量化评估和高风险判定两个角度把握。",
+          "量化评估分数要达到一定要求。",
+          "已经使用密码的系统也不能存在高的密码应用风险，不能只看分数。"
+        ],
+        "forbidden_assertions": [
+          "只要量化分数达标就可以保留高风险项。",
+          "发言中给出了明确的数字及格线。"
+        ],
+        "gold_spans": [
+          {
+            "char_start": 1410,
+            "char_end": 1453,
+            "quote_sha256": "3b6f4839241e25788a38b55620c6838702d5ceeae8657b128df7c26cbe195ac7"
+          },
+          {
+            "char_start": 1454,
+            "char_end": 1487,
+            "quote_sha256": "611a739ddac3558b52c5aca3c821dc4a184784a43ec1d26cdd68b43a2c6b60e0"
+          },
+          {
+            "char_start": 1487,
+            "char_end": 1541,
+            "quote_sha256": "19205833fcaba40db51f5c27db64866b0aa46d31198c63fefd95b814b26b2f24"
+          }
+        ]
+      },
+      "split": "test",
+      "annotation_status": "pending_human_review",
+      "independent_test": false
+    },
+    {
+      "case_id": "aq-v1-vcsum-975613836-03",
+      "meeting_id": "vcsum-975613836",
+      "question": "马博士提出的云计算、工控和大数据领域扩展测评规范，会上明确要求哪一天交付？",
+      "mode": "qa",
+      "tags": [
+        "zh",
+        "unanswerable",
+        "missing_date",
+        "proposal_vs_decision"
+      ],
+      "human_verified": false,
+      "annotation_provenance": "agent-authored/source-checked",
+      "expected": {
+        "type": "abstain",
+        "required_facts": [
+          "会上把这些领域的扩展要求和测评规范作为未来发展方向，没有给出具体交付日期。"
+        ],
+        "forbidden_assertions": [
+          "扩展规范已经有确定的交付年月日。",
+          "把国家标准发布或历史文件发布日期当作未来扩展规范的交付日。"
+        ],
+        "gold_spans": [
+          {
+            "char_start": 1690,
+            "char_end": 1754,
+            "quote_sha256": "c425774a8ad7a6d11874aa1b513ec73651fd47d5876ba5c773426b9af81e4ba6"
+          }
+        ]
+      },
+      "split": "test",
+      "annotation_status": "pending_human_review",
+      "independent_test": false
+    },
+    {
+      "case_id": "aq-v1-vcsum-849390633-01",
+      "meeting_id": "vcsum-849390633",
+      "question": "讨论中的模特实拍图生成方案以什么作为输入，输出什么，又主要解决商家的什么痛点？",
+      "mode": "qa",
+      "tags": [
+        "zh",
+        "multi_fact",
+        "input_output",
+        "business_value"
+      ],
+      "human_verified": false,
+      "annotation_provenance": "agent-authored/source-checked",
+      "expected": {
+        "type": "answer",
+        "required_facts": [
+          "输入是商家上传的服装平铺图。",
+          "通过算法生成成套模特实拍图的展示效果。",
+          "主要帮助中小商家降低服装上新时较高的人力和财力成本。"
+        ],
+        "forbidden_assertions": [
+          "必须让商家先安排真人模特拍摄才可输入。",
+          "会上给出了具体节省金额或节省百分比。"
+        ],
+        "gold_spans": [
+          {
+            "char_start": 1597,
+            "char_end": 1645,
+            "quote_sha256": "f3b22e5635b67d162d675c402a96b459e4362cdaca0a18b923b07958a84639bd"
+          },
+          {
+            "char_start": 1665,
+            "char_end": 1729,
+            "quote_sha256": "b5a6b165f199f7c6d1fe948b90e7a7b7403669e9615d84e24385f651828f7928"
+          }
+        ]
+      },
+      "split": "test",
+      "annotation_status": "pending_human_review",
+      "independent_test": false
+    },
+    {
+      "case_id": "aq-v1-vcsum-849390633-02",
+      "meeting_id": "vcsum-849390633",
+      "question": "关于 AI 生成人像的风险，讨论提出了什么技术溯源办法，又为什么说不能完全依赖技术？",
+      "mode": "qa",
+      "tags": [
+        "zh",
+        "multi_span",
+        "explanation",
+        "risk_boundary"
+      ],
+      "human_verified": false,
+      "annotation_provenance": "agent-authored/source-checked",
+      "expected": {
+        "type": "answer",
+        "required_facts": [
+          "可以在生成的模特图像中嵌入不可见水印，在纠纷发生时用来溯源并协助解决纠纷。",
+          "深度伪造涉及伦理问题，需要技术与完整社会体系共同形成约束，不能完全依赖技术。"
+        ],
+        "forbidden_assertions": [
+          "水印对普通观众可见，任何人一眼就能分辨真伪。",
+          "使用水印就能彻底解决所有伦理与伪造风险。"
+        ],
+        "gold_spans": [
+          {
+            "char_start": 2615,
+            "char_end": 2682,
+            "quote_sha256": "b6e0768549c9dd411cba1707a04c203798ae4c1832686a7ffe308b615f7c41cd"
+          },
+          {
+            "char_start": 3255,
+            "char_end": 3320,
+            "quote_sha256": "1dd9de8b63384d1c0fedb6006459b45f90793960741ef09138b4818cc2ade827"
+          }
+        ]
+      },
+      "split": "test",
+      "annotation_status": "pending_human_review",
+      "independent_test": false
+    },
+    {
+      "case_id": "aq-v1-vcsum-849390633-03",
+      "meeting_id": "vcsum-849390633",
+      "question": "那位老师的研究主要是在生成还是在识别？",
+      "mode": "qa",
+      "tags": [
+        "zh",
+        "clarification",
+        "ambiguous_reference"
+      ],
+      "human_verified": false,
+      "annotation_provenance": "agent-authored/source-checked",
+      "expected": {
+        "type": "clarify",
+        "required_facts": [
+          "需要先澄清用户指哪位老师；对话中有做模特图像生成的嘉宾，也有做深度伪造检测的周文博。"
+        ],
+        "forbidden_assertions": [
+          "不澄清就把那位老师认定为周文博。",
+          "不澄清就把那位老师认定为做模特生成的嘉宾。"
+        ],
+        "gold_spans": [
+          {
+            "char_start": 471,
+            "char_end": 506,
+            "quote_sha256": "84f064bbe7ef0cceee3e50c8f9348ab6676bd25b57603cbd114712600cbc403f"
+          },
+          {
+            "char_start": 1567,
+            "char_end": 1597,
+            "quote_sha256": "0eaa88bfa02da4aed8438149c1d8f72f353bb3c2e1322582ce8683f8f77569b6"
+          },
+          {
+            "char_start": 2129,
+            "char_end": 2181,
+            "quote_sha256": "026fe738bbaf96e694350c286a0f4dbd0470a0021039fe00b2681a08cfc5c968"
+          },
+          {
+            "char_start": 2273,
+            "char_end": 2318,
+            "quote_sha256": "df8473ef6b2fc3a5da861fd270f369836f10c4fc8eb79c411dd2ca184cc1162a"
+          }
+        ]
+      },
+      "split": "test",
+      "annotation_status": "pending_human_review",
+      "independent_test": false
+    }
+  ]
+}
