@@ -21,6 +21,8 @@ jobs:
         run: uv run --extra codex python -m scripts.public_eval.speech_report
       - name: Check anonymous suggestion denominators and abstentions
         run: uv run --extra codex python -m scripts.public_eval.speaker_report
+      - name: Verify reviewed meeting collections and line boundaries
+        run: uv run --extra codex python -m scripts.public_eval.community_boundaries
       - run: uv run --extra codex ruff check .
       - run: uv run --extra codex pytest -q --junitxml=reports/ci/pytest.xml
       - name: Evaluate fixed synthetic meeting locally

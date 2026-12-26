@@ -60,6 +60,8 @@ def day(year, month, number):
 
 
 def stamped(m):
+    if (m[2], m[4]) not in {("年", "月"), ("/", "/"), (".", "."), ("-", "-"), ("-", "--")}:
+        return None
     return day(m[1], m[3], m[5])
 
 
@@ -99,7 +101,8 @@ def headers(lines):
                 continue
             date_label = stamped(hit) if hit else None
             strong = _MEETING.search(rest) or re.search(
-                r"会议(?:[：:\s（(]|$)|评审$|议题申报|专题分享|能力介绍", rest
+                r"会议(?:[：:\s（(]|$)|评审$|议题申报|(?:专题|技术|工程|产品|进展|能力|系统).{0,20}(?:介绍|交流|分享|报告)",
+                rest,
             )
             if strong or (hit and not rest.strip("：:")):
                 reason = "date_title" if strong else "bare"
@@ -124,6 +127,17 @@ def headers(lines):
                 found.append(
                     Header(number, title, value, "metadata" if field else "heading", not value)
                 )
+    # A collection header is not an extra session. Keep it in the first
+    # body if a pair of subordinate dated meeting titles establishes a series.
+    if (
+        len(found) >= 3
+        and found[0].reason == "heading"
+        and found[1].line <= 10
+        and all(h.day for h in found[1:3])
+    ):
+        levels = [_HEADING.match(lines[h.line - 1].lstrip()) for h in found[:3]]
+        if all(levels) and all(len(item[1]) > len(levels[0][1]) for item in levels[1:]):
+            found = found[1:]
     return found
 
 

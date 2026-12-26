@@ -36,6 +36,7 @@ import {
   spacer,
 } from "./ui.js";
 
+import { collectionImport } from "./collections.js";
 import { editPages, pageBadge } from "./pages.js";
 import {
   audioPanel,
@@ -225,6 +226,28 @@ export function openImport(project = "", preset = null) {
   }
   for (const ctrl of [title, when, zone, paste, format, projectBox])
     ctrl.addEventListener("input", preserve);
+  async function split(part) {
+    if (reading) return fieldError("请等待当前文件读取完成。");
+    if (part.format !== "text")
+      return fieldError("请使用纯文本或 Markdown 格式的汇编。");
+    const stamp = ++order;
+    const draft = snapshot();
+    preserve();
+    await collectionImport(
+      part,
+      draft,
+      () => openImport(draft.project, draft),
+      () => {
+        if (stamp !== order || !dialog.open || !source.isConnected)
+          return false;
+        if (JSON.stringify(draft) !== JSON.stringify(snapshot())) {
+          fieldError("输入已变化，请重新拆分。");
+          return false;
+        }
+        return true;
+      },
+    );
+  }
   function drawFiles() {
     preserve();
     list.replaceChildren(
@@ -232,6 +255,9 @@ export function openImport(project = "", preset = null) {
         row(
           icon("file", 16),
           span("ellipsis", f.name),
+          f.format === "text" &&
+            files.length === 1 &&
+            btn("按会议拆分", () => split(f), "plain sm link", "calendar"),
           rangeAction(f, (next) => {
             const state = snapshot();
             if (next) state.files[i] = next;
@@ -423,9 +449,24 @@ export function openImport(project = "", preset = null) {
     } else if (mode === "paste") {
       source.replaceChildren(
         paste,
-        row(
+        div(
+          "row paste-tools",
           format,
           spacer(),
+          btn(
+            "按会议拆分",
+            () =>
+              split({
+                name: "粘贴汇编",
+                format:
+                  format.value === "auto"
+                    ? guess(paste.value.trim())
+                    : format.value,
+                content: paste.value,
+              }),
+            "plain link sm",
+            "calendar",
+          ),
           btn(
             "填入示例",
             async () => {
@@ -456,7 +497,9 @@ export function openImport(project = "", preset = null) {
         sub(
           "PDF 选取后交由当前工作台提取文字，不上传到模型，不保存文件。单份最多 8 MB、120 页，所有文字合计 850 KB。",
         ),
-        sub("按列表顺序合并为同一场会议。每个文件的时间从各自录音起点计算。"),
+        sub(
+          "多个文件按顺序合并到同一场。单份 TXT 或 Markdown 汇编可选“按会议拆分”，预览后分场保存。",
+        ),
       );
       drawFiles();
     }

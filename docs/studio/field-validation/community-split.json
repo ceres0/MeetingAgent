@@ -1,0 +1,668 @@
+{
+  "manifest": "69015ffe8074f238e2fbc559fbdd89cf37a88b06210d3cdf6dd531326d56d084",
+  "community-boundaries": "8e4d73c920c2f640d0bfdb5021b33a8dc4a56a602a4e35dd954e92e567e71d1b",
+  "community-external-first": "2bc702f17255ab859e6409b9a13cc33f12cc39692634afde24c04b3e669694ec",
+  "community-external-final": "1c80d232b56fcfddb22dda5e11313f9d0b91a3c4aa597fc707ceab849ba85eb5",
+  "detector": "dcb1b594607ddd107ebb57959f4b683dbe61853a6662d0975e103d6c93f45b54",
+  "files": {
+    "harmony-288": {
+      "split": "external",
+      "lines": 340,
+      "chars": 7846,
+      "reference": 11,
+      "old": {
+        "hits": 0,
+        "misses": 10,
+        "extra": 0,
+        "exact": 0
+      },
+      "naive": {
+        "hits": 10,
+        "misses": 0,
+        "extra": 1,
+        "exact": 0
+      },
+      "current": {
+        "hits": 10,
+        "misses": 0,
+        "extra": 0,
+        "exact": 1
+      },
+      "date_correct": 11,
+      "known_dates": 11,
+      "undated": 0,
+      "warnings": {},
+      "excluded": [],
+      "created": 11,
+      "replayed": 11,
+      "preserved": true
+    },
+    "harmony-289": {
+      "split": "external",
+      "lines": 2464,
+      "chars": 58000,
+      "reference": 42,
+      "old": {
+        "hits": 0,
+        "misses": 41,
+        "extra": 0,
+        "exact": 0
+      },
+      "naive": {
+        "hits": 41,
+        "misses": 0,
+        "extra": 1,
+        "exact": 0
+      },
+      "current": {
+        "hits": 41,
+        "misses": 0,
+        "extra": 0,
+        "exact": 1
+      },
+      "date_correct": 42,
+      "known_dates": 42,
+      "undated": 0,
+      "warnings": {},
+      "excluded": [],
+      "created": 42,
+      "replayed": 42,
+      "preserved": true
+    },
+    "harmony-290": {
+      "split": "external",
+      "lines": 1881,
+      "chars": 45760,
+      "reference": 43,
+      "old": {
+        "hits": 0,
+        "misses": 42,
+        "extra": 0,
+        "exact": 0
+      },
+      "naive": {
+        "hits": 42,
+        "misses": 0,
+        "extra": 1,
+        "exact": 0
+      },
+      "current": {
+        "hits": 42,
+        "misses": 0,
+        "extra": 0,
+        "exact": 1
+      },
+      "date_correct": 43,
+      "known_dates": 43,
+      "undated": 0,
+      "warnings": {},
+      "excluded": [],
+      "created": 43,
+      "replayed": 43,
+      "preserved": true
+    },
+    "harmony-291": {
+      "split": "external",
+      "lines": 1465,
+      "chars": 37144,
+      "reference": 40,
+      "old": {
+        "hits": 0,
+        "misses": 39,
+        "extra": 0,
+        "exact": 0
+      },
+      "naive": {
+        "hits": 39,
+        "misses": 0,
+        "extra": 1,
+        "exact": 0
+      },
+      "current": {
+        "hits": 39,
+        "misses": 0,
+        "extra": 0,
+        "exact": 1
+      },
+      "date_correct": 40,
+      "known_dates": 40,
+      "undated": 0,
+      "warnings": {},
+      "excluded": [],
+      "created": 40,
+      "replayed": 40,
+      "preserved": true
+    },
+    "harmony-485": {
+      "split": "external",
+      "lines": 934,
+      "chars": 20330,
+      "reference": 27,
+      "old": {
+        "hits": 0,
+        "misses": 26,
+        "extra": 0,
+        "exact": 0
+      },
+      "naive": {
+        "hits": 26,
+        "misses": 0,
+        "extra": 1,
+        "exact": 0
+      },
+      "current": {
+        "hits": 26,
+        "misses": 0,
+        "extra": 0,
+        "exact": 1
+      },
+      "date_correct": 27,
+      "known_dates": 27,
+      "undated": 0,
+      "warnings": {},
+      "excluded": [],
+      "created": 27,
+      "replayed": 27,
+      "preserved": true
+    },
+    "eulertc-000": {
+      "split": "dev",
+      "lines": 88,
+      "chars": 2641,
+      "reference": 2,
+      "old": {
+        "hits": 0,
+        "misses": 1,
+        "extra": 0,
+        "exact": 0
+      },
+      "naive": {
+        "hits": 1,
+        "misses": 0,
+        "extra": 0,
+        "exact": 1
+      },
+      "current": {
+        "hits": 1,
+        "misses": 0,
+        "extra": 0,
+        "exact": 1
+      },
+      "date_correct": 2,
+      "known_dates": 0,
+      "undated": 2,
+      "warnings": {
+        "verify_date": 2
+      },
+      "excluded": [],
+      "created": 2,
+      "replayed": 2,
+      "preserved": true
+    },
+    "eulertc-001": {
+      "split": "dev",
+      "lines": 1534,
+      "chars": 47907,
+      "reference": 27,
+      "old": {
+        "hits": 0,
+        "misses": 26,
+        "extra": 0,
+        "exact": 0
+      },
+      "naive": {
+        "hits": 23,
+        "misses": 3,
+        "extra": 0,
+        "exact": 0
+      },
+      "current": {
+        "hits": 26,
+        "misses": 0,
+        "extra": 0,
+        "exact": 1
+      },
+      "date_correct": 27,
+      "known_dates": 26,
+      "undated": 1,
+      "warnings": {
+        "verify_date": 3,
+        "notice": 1
+      },
+      "excluded": [
+        940
+      ],
+      "created": 26,
+      "replayed": 26,
+      "preserved": true
+    },
+    "eulertc-015": {
+      "split": "test",
+      "lines": 590,
+      "chars": 17495,
+      "reference": 12,
+      "old": {
+        "hits": 0,
+        "misses": 11,
+        "extra": 0,
+        "exact": 0
+      },
+      "naive": {
+        "hits": 11,
+        "misses": 0,
+        "extra": 1,
+        "exact": 0
+      },
+      "current": {
+        "hits": 11,
+        "misses": 0,
+        "extra": 0,
+        "exact": 1
+      },
+      "date_correct": 12,
+      "known_dates": 12,
+      "undated": 0,
+      "warnings": {},
+      "excluded": [],
+      "created": 12,
+      "replayed": 12,
+      "preserved": true
+    },
+    "release-000": {
+      "split": "dev",
+      "lines": 68,
+      "chars": 2263,
+      "reference": 4,
+      "old": {
+        "hits": 0,
+        "misses": 3,
+        "extra": 0,
+        "exact": 0
+      },
+      "naive": {
+        "hits": 3,
+        "misses": 0,
+        "extra": 1,
+        "exact": 0
+      },
+      "current": {
+        "hits": 3,
+        "misses": 0,
+        "extra": 0,
+        "exact": 1
+      },
+      "date_correct": 4,
+      "known_dates": 4,
+      "undated": 0,
+      "warnings": {},
+      "excluded": [],
+      "created": 4,
+      "replayed": 4,
+      "preserved": true
+    },
+    "release-001": {
+      "split": "dev",
+      "lines": 758,
+      "chars": 24757,
+      "reference": 27,
+      "old": {
+        "hits": 0,
+        "misses": 26,
+        "extra": 0,
+        "exact": 0
+      },
+      "naive": {
+        "hits": 26,
+        "misses": 0,
+        "extra": 1,
+        "exact": 0
+      },
+      "current": {
+        "hits": 26,
+        "misses": 0,
+        "extra": 0,
+        "exact": 1
+      },
+      "date_correct": 27,
+      "known_dates": 27,
+      "undated": 0,
+      "warnings": {},
+      "excluded": [],
+      "created": 27,
+      "replayed": 27,
+      "preserved": true
+    },
+    "release-002": {
+      "split": "test",
+      "lines": 651,
+      "chars": 23463,
+      "reference": 22,
+      "old": {
+        "hits": 0,
+        "misses": 21,
+        "extra": 0,
+        "exact": 0
+      },
+      "naive": {
+        "hits": 21,
+        "misses": 0,
+        "extra": 0,
+        "exact": 1
+      },
+      "current": {
+        "hits": 21,
+        "misses": 0,
+        "extra": 0,
+        "exact": 1
+      },
+      "date_correct": 22,
+      "known_dates": 22,
+      "undated": 0,
+      "warnings": {},
+      "excluded": [],
+      "created": 22,
+      "replayed": 22,
+      "preserved": true
+    },
+    "release-003": {
+      "split": "test",
+      "lines": 933,
+      "chars": 34978,
+      "reference": 22,
+      "old": {
+        "hits": 0,
+        "misses": 21,
+        "extra": 0,
+        "exact": 0
+      },
+      "naive": {
+        "hits": 21,
+        "misses": 0,
+        "extra": 0,
+        "exact": 1
+      },
+      "current": {
+        "hits": 21,
+        "misses": 0,
+        "extra": 0,
+        "exact": 1
+      },
+      "date_correct": 22,
+      "known_dates": 22,
+      "undated": 0,
+      "warnings": {},
+      "excluded": [],
+      "created": 22,
+      "replayed": 22,
+      "preserved": true
+    },
+    "release-004": {
+      "split": "test",
+      "lines": 699,
+      "chars": 19556,
+      "reference": 23,
+      "old": {
+        "hits": 0,
+        "misses": 22,
+        "extra": 0,
+        "exact": 0
+      },
+      "naive": {
+        "hits": 22,
+        "misses": 0,
+        "extra": 1,
+        "exact": 0
+      },
+      "current": {
+        "hits": 22,
+        "misses": 0,
+        "extra": 0,
+        "exact": 1
+      },
+      "date_correct": 23,
+      "known_dates": 23,
+      "undated": 0,
+      "warnings": {},
+      "excluded": [],
+      "created": 23,
+      "replayed": 23,
+      "preserved": true
+    },
+    "compass-000": {
+      "split": "dev",
+      "lines": 139,
+      "chars": 17688,
+      "reference": 2,
+      "old": {
+        "hits": 0,
+        "misses": 1,
+        "extra": 0,
+        "exact": 0
+      },
+      "naive": {
+        "hits": 0,
+        "misses": 1,
+        "extra": 0,
+        "exact": 0
+      },
+      "current": {
+        "hits": 1,
+        "misses": 0,
+        "extra": 0,
+        "exact": 1
+      },
+      "date_correct": 2,
+      "known_dates": 2,
+      "undated": 0,
+      "warnings": {},
+      "excluded": [],
+      "created": 2,
+      "replayed": 2,
+      "preserved": true
+    },
+    "compass-001": {
+      "split": "dev",
+      "lines": 1073,
+      "chars": 99870,
+      "reference": 36,
+      "old": {
+        "hits": 0,
+        "misses": 35,
+        "extra": 0,
+        "exact": 0
+      },
+      "naive": {
+        "hits": 35,
+        "misses": 0,
+        "extra": 1,
+        "exact": 0
+      },
+      "current": {
+        "hits": 35,
+        "misses": 0,
+        "extra": 0,
+        "exact": 1
+      },
+      "date_correct": 36,
+      "known_dates": 36,
+      "undated": 0,
+      "warnings": {},
+      "excluded": [],
+      "created": 36,
+      "replayed": 36,
+      "preserved": true
+    },
+    "compass-002": {
+      "split": "test",
+      "lines": 863,
+      "chars": 95724,
+      "reference": 34,
+      "old": {
+        "hits": 0,
+        "misses": 33,
+        "extra": 0,
+        "exact": 0
+      },
+      "naive": {
+        "hits": 33,
+        "misses": 0,
+        "extra": 0,
+        "exact": 1
+      },
+      "current": {
+        "hits": 33,
+        "misses": 0,
+        "extra": 0,
+        "exact": 1
+      },
+      "date_correct": 34,
+      "known_dates": 34,
+      "undated": 0,
+      "warnings": {},
+      "excluded": [],
+      "created": 34,
+      "replayed": 34,
+      "preserved": true
+    },
+    "compass-003": {
+      "split": "test",
+      "lines": 70,
+      "chars": 7788,
+      "reference": 1,
+      "old": {
+        "hits": 0,
+        "misses": 0,
+        "extra": 0,
+        "exact": 1
+      },
+      "naive": {
+        "hits": 0,
+        "misses": 0,
+        "extra": 0,
+        "exact": 1
+      },
+      "current": {
+        "hits": 0,
+        "misses": 0,
+        "extra": 0,
+        "exact": 1
+      },
+      "date_correct": 1,
+      "known_dates": 1,
+      "undated": 0,
+      "warnings": {},
+      "excluded": [],
+      "created": 1,
+      "replayed": 1,
+      "preserved": true
+    },
+    "compass-004": {
+      "split": "test",
+      "lines": 518,
+      "chars": 75804,
+      "reference": 25,
+      "old": {
+        "hits": 0,
+        "misses": 24,
+        "extra": 0,
+        "exact": 0
+      },
+      "naive": {
+        "hits": 24,
+        "misses": 0,
+        "extra": 1,
+        "exact": 0
+      },
+      "current": {
+        "hits": 24,
+        "misses": 0,
+        "extra": 0,
+        "exact": 1
+      },
+      "date_correct": 25,
+      "known_dates": 25,
+      "undated": 0,
+      "warnings": {},
+      "excluded": [],
+      "created": 25,
+      "replayed": 25,
+      "preserved": true
+    },
+    "compass-005": {
+      "split": "test",
+      "lines": 50,
+      "chars": 9520,
+      "reference": 1,
+      "old": {
+        "hits": 0,
+        "misses": 0,
+        "extra": 0,
+        "exact": 1
+      },
+      "naive": {
+        "hits": 0,
+        "misses": 0,
+        "extra": 0,
+        "exact": 1
+      },
+      "current": {
+        "hits": 0,
+        "misses": 0,
+        "extra": 0,
+        "exact": 1
+      },
+      "date_correct": 1,
+      "known_dates": 1,
+      "undated": 0,
+      "warnings": {},
+      "excluded": [],
+      "created": 1,
+      "replayed": 1,
+      "preserved": true
+    },
+    "compass-006": {
+      "split": "test",
+      "lines": 420,
+      "chars": 55868,
+      "reference": 18,
+      "old": {
+        "hits": 0,
+        "misses": 17,
+        "extra": 0,
+        "exact": 0
+      },
+      "naive": {
+        "hits": 17,
+        "misses": 0,
+        "extra": 0,
+        "exact": 1
+      },
+      "current": {
+        "hits": 17,
+        "misses": 0,
+        "extra": 0,
+        "exact": 1
+      },
+      "date_correct": 18,
+      "known_dates": 18,
+      "undated": 0,
+      "warnings": {
+        "possible_duplicate": 1
+      },
+      "excluded": [
+        77
+      ],
+      "created": 17,
+      "replayed": 17,
+      "preserved": true
+    }
+  },
+  "controls": {
+    "controls": 649,
+    "controls_split": 0,
+    "limited": 0,
+    "empty": 1,
+    "sidecar": 1,
+    "saved": 417
+  }
+}

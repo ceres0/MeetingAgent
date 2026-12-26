@@ -1309,3 +1309,92 @@ select {
 .group-history .muted {
   overflow-wrap: anywhere;
 }
+
+.paste-tools select {
+  width: auto;
+  max-width: 44%;
+}
+.paste-tools {
+  flex-wrap: wrap;
+}
+.collection-modal .dialog-body {
+  gap: 12px;
+}
+.collection-toolbar,
+.collection-meta {
+  display: grid;
+  gap: 9px;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) 158px;
+}
+.collection-toolbar .choice {
+  font-size: 13px;
+}
+.collection-items {
+  overflow: auto;
+  overscroll-behavior: contain;
+  max-height: min(48vh, 500px);
+  border: 1px solid var(--stroke);
+  border-radius: 12px;
+}
+.collection-item,
+.collection-line,
+.collection-result {
+  display: grid;
+  gap: 8px;
+  padding: 13px;
+  border-bottom: 1px solid var(--stroke);
+  grid-template-columns: minmax(0, 1fr);
+}
+.collection-items > *:last-child {
+  border-bottom: 0;
+}
+.collection-item input:not([type="checkbox"]) {
+  padding: 8px;
+}
+.collection-item .details {
+  padding: 0;
+}
+.collection-line p {
+  margin: 0;
+  font-size: 14px;
+}
+.collection-line.line-cut {
+  background: var(--tint);
+  border-left: 4px solid var(--accent);
+}
+.collection-modal .row input[type="number"] {
+  max-width: 92px;
+}
+.collection-modal .badge {
+  white-space: normal;
+}
+.collection-modal .form-actions {
+  gap: 8px;
+}
+@media (max-width: 540px) {
+  .collection-toolbar,
+  .collection-meta {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .collection-modal .form-actions .muted {
+    width: 100%;
+    font-size: 12px;
+  }
+  .collection-modal .row {
+    gap: 5px;
+  }
+  .collection-modal .btn.sm {
+    padding: 6px 8px;
+  }
+  .collection-modal .collection-items {
+    max-height: 37dvh;
+  }
+  .paste-tools {
+    gap: 4px;
+  }
+  .paste-tools select {
+    max-width: 100%;
+    width: 100%;
+  }
+}

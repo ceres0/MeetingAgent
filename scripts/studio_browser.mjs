@@ -19,7 +19,11 @@ const withPublic = process.argv.includes("--public-journey");
 const withPdf = process.argv.includes("--public-pdf");
 const withScribe = process.argv.includes("--public-scribe");
 const withAudio = process.argv.includes("--public-audio");
-if (live && (withPublic || withPdf || withScribe || withAudio))
+const withCollection = process.argv.includes("--public-collection");
+if (
+  live &&
+  (withPublic || withPdf || withScribe || withAudio || withCollection)
+)
   throw Error("Public fixture journeys must use the offline server.");
 if (live && !process.env.BOHRIUM_API_KEY)
   throw Error("--live requires BOHRIUM_API_KEY in the process environment");
@@ -206,6 +210,139 @@ function silentWave(rate = 8000, frames = 3 * rate) {
   b.write("data", 36);
   b.writeUInt32LE(b.length - 44, 40);
   return b;
+}
+
+async function collectionJourney(real = false) {
+  const archive = [
+    "# 研发周会年度会议纪要",
+    "",
+    "## 2025-03-04 研发例会",
+    "最终决定先完成试用。",
+    "2025-03-07 之前完成测试。",
+    "## 2025-03-11 研发例会",
+    "因假期冲突，会议顺延一周。",
+    "",
+    "## 2025-03-18 研发例会",
+    "阶段总结。",
+  ].join("\n");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const count = async () => (await get("/v1/studio/library")).meetings.length;
+  const before = await count();
+  await click("导入会议");
+  if (real) {
+    usingPublic = true;
+    const manifest = JSON.parse(
+      await readFile(
+        join(root, "docs/studio/field-validation/community-files.json"),
+        "utf8",
+      ),
+    );
+    const entry = manifest.release.files[1];
+    const buffer = await readFile(
+      join(
+        root,
+        "data/local/studio-next-20261226/community/documents/release/" +
+          entry[1] +
+          ".txt",
+      ),
+    );
+    assert.equal(buffer.length, entry[2]);
+    const { createHash } = await import("node:crypto");
+    assert(
+      createHash("sha1")
+        .update("blob " + buffer.length + "\0")
+        .update(buffer)
+        .digest("hex") === entry[1],
+    );
+    await click("导入文件");
+    await dialog()
+      .locator("input[type=file]")
+      .setInputFiles({ name: "archive.txt", mimeType: "text/plain", buffer });
+  } else {
+    await dialog().locator("textarea").fill(archive);
+  }
+  await click("按会议拆分");
+  await button("预览所选会议").waitFor();
+  const total = real ? 27 : 2;
+  assert.equal(await count(), before);
+  if (!real) {
+    await text("已选 2 / 3 段", dialog()).waitFor();
+    await widthCheck("collection split desktop");
+    await capture("collection");
+    await audit("collection");
+    await dialog().getByLabel("只看有提醒的段落").check();
+    assert.equal(await dialog().locator(".collection-item").count(), 1);
+    await dialog().getByLabel("只看有提醒的段落").uncheck();
+    await dialog()
+      .getByLabel("标题 · 第 1 行", { exact: true })
+      .fill("独立周会甲");
+    await dialog()
+      .getByLabel("标题 · 第 9 行", { exact: true })
+      .fill("独立周会乙");
+    await click("调整边界");
+    await click("从第 5 行分场");
+    await click("应用边界");
+    await text("已选 3 / 4 段", dialog()).waitFor();
+    await click("调整边界");
+    await click("合并第 5 行到上段");
+    await click("应用边界");
+    await text("已选 2 / 3 段", dialog()).waitFor();
+    assert.equal(
+      await dialog().getByLabel("标题 · 第 9 行").inputValue(),
+      "独立周会乙",
+    );
+    await dialog()
+      .getByLabel("标题 · 第 1 行", { exact: true })
+      .fill("独立周会甲");
+    await page.setViewportSize({ width: 360, height: 790 });
+    await widthCheck("mobile split preview");
+    await capture("collection-mobile");
+  } else {
+    await text("已选 27 / 27 段", dialog()).waitFor();
+    await click("下一页", dialog());
+    await dialog().locator("details summary").first().click();
+    await dialog().locator("pre.preview").first().waitFor();
+  }
+  await click("预览所选会议");
+  await button("确认分场导入").waitFor();
+  assert.equal(await dialog().locator(".collection-result").count(), total);
+  assert.equal(await count(), before);
+  await widthCheck("collection confirmation");
+  await click("返回调整");
+  await click("预览所选会议");
+  const req = page.waitForRequest(
+    (r) => r.url() === url + "/v1/studio/collections",
+  );
+  await click("确认分场导入");
+  await waitClosed();
+  const payload = (await req).postDataJSON();
+  assert.equal(await count(), before + total);
+  const repeated = await (
+    await fetch(url + "/v1/studio/collections", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(payload),
+    })
+  ).json();
+  assert(repeated.replayed && repeated.meetings.length === total);
+  assert.equal(await count(), before + total);
+  if (!real) {
+    const second = await get(
+      "/v1/studio/meetings/" + repeated.meetings[1].meeting_id,
+    );
+    assert.equal(second.title, "独立周会乙");
+    assert.equal(second.meeting_date, "2025-03-18");
+    assert(!JSON.stringify(second.turns).includes("试用"));
+    assert(!JSON.stringify(second.turns).includes("假期"));
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(url + "/#/meetings/sample");
+  await ready();
+  mark(
+    real
+      ? "public annual engineering record: 27 reviewed meetings, source evidence and retry"
+      : "collection: calendar, exclusions, explicit boundary editing, scoped content and atomic retry",
+  );
 }
 
 async function audioJourney(real) {
@@ -1369,7 +1506,9 @@ try {
   mark(
     "closure matching, no preselected outcome and only the verified original task updated",
   );
+  if (!live) await collectionJourney();
   if (!live) await audioJourney(withAudio);
+  if (withCollection) await collectionJourney(true);
   if (withScribe) {
     usingPublic = true;
     const base = join(root, "data/local/studio-next-20261226/sources");

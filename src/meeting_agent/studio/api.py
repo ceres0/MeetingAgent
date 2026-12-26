@@ -24,6 +24,15 @@ from meeting_agent.studio.library import SCHEMA as LIBRARY_SCHEMA
 from meeting_agent.studio.library import catalog, ingest
 from meeting_agent.studio.minutes import answer, local_minutes
 from meeting_agent.studio.pdf_import import PdfError, convert_pdf
+from meeting_agent.studio.series_import import SCHEMA as COLLECTION_SCHEMA
+from meeting_agent.studio.series_import import (
+    Collection,
+    SaveSelection,
+    Selection,
+    inspect_collection,
+    preview_collection,
+    save_collection,
+)
 from meeting_agent.studio.sources import ImportRequest, Intake, SourceError, normalize
 from meeting_agent.studio.speech_import import MIME, SpeechError
 from meeting_agent.studio.speech_packet import Mode
@@ -38,7 +47,15 @@ from meeting_agent.studio.transcript import (
     sample_input,
 )
 
-SCHEMA = LIBRARY_SCHEMA + EDIT_SCHEMA + TASK_SCHEMA + JOB_SCHEMA + FLAGS_SCHEMA + FOLLOWUPS_SCHEMA
+SCHEMA = (
+    LIBRARY_SCHEMA
+    + EDIT_SCHEMA
+    + TASK_SCHEMA
+    + JOB_SCHEMA
+    + FLAGS_SCHEMA
+    + FOLLOWUPS_SCHEMA
+    + COLLECTION_SCHEMA
+)
 
 
 class Manuscript(Versioned):
@@ -149,6 +166,19 @@ def install_studio(app, workspace):
                 {"error": "INVALID_SOURCE", "code": exc.code},
                 status_code=503 if exc.code == "speech_busy" else 422,
             )
+
+    @router.post("/collections/inspect")
+    def find_meetings(payload: Collection, _scope: str = Depends(workspace)):
+        """Suggest line boundaries without storing the collection."""
+        return inspect_collection(payload)
+
+    @router.post("/collections/preview")
+    def plan_meetings(payload: Selection, request: Request, scope: str = Depends(workspace)):
+        return preview_collection(request.app.state.store, scope, payload)
+
+    @router.post("/collections")
+    def import_meetings(payload: SaveSelection, request: Request, scope: str = Depends(workspace)):
+        return save_collection(request.app.state.store, scope, payload)
 
     @router.post("/imports/preview")
     def preview(payload: Intake, request: Request, scope: str = Depends(workspace)):
