@@ -20,6 +20,7 @@ from meeting_agent.studio.constraints import cautious
 from meeting_agent.studio.dialogue import exchange, scope_mismatch, within_period
 from meeting_agent.studio.evidence import EvidenceIndex, excerpt_for_question, terms
 from meeting_agent.studio.multipart import with_parts
+from meeting_agent.studio.outcomes import agenda, lookup
 from meeting_agent.studio.overview import overview
 from meeting_agent.studio.promises import request_cues, review_cues
 from meeting_agent.studio.records import filings, source_record
@@ -389,6 +390,7 @@ class Commitments:
 
 def local_minutes(doc):
     groups = {key: [] for key in KINDS}
+    agenda_records = agenda(doc["turns"])
     topics = []
     promised = set()
     commitments = Commitments(doc)
@@ -490,6 +492,7 @@ def local_minutes(doc):
     return {
         "engine": "local",
         "summary": summary,
+        **({"agenda": agenda_records} if agenda_records else {}),
         "review_cues": review,
         **({"request_cues": requests} if requests else {}),
         **groups,
@@ -597,6 +600,8 @@ def _answer(doc, question, minutes, *, reranker=None, allow_order=False):
             "scanned_turns": 0,
         }
     question = within_period(doc, question)
+    if response := lookup(question, minutes):
+        return response
     if response := exchange(doc["turns"], question, allow_order=allow_order):
         return with_corrections(doc, question, response)
     # A deictic question with several possible targets must not return one
