@@ -30,6 +30,7 @@ HOSTS = {
     "opendev": "meetings.opendev.org",
     "outofsample": "meetings.opendev.org",
     "press": "www.stats.gov.cn",
+    "environment": "www.mee.gov.cn",
     "debian": "meetbot.debian.net",
     "series": "meetbot.debian.net",
     "w3c": "www.w3.org",
@@ -165,6 +166,15 @@ def verify(client, source):
             url = f"https://huggingface.co/{repo}/resolve/{revision}/{name}"
             checkout(client, url, HOME / "models" / source / Path(name).name, key, 1_100_000_000)
         return
+    if source == "environment":
+        from scripts.public_eval.environment import check
+
+        archive_files(client, source)
+        listed = load("environment")
+        actual = check(listed["files"])
+        if any(listed[k] != actual[k] for k in ("counts", "signature", "files")):
+            raise ValueError("unexpected meeting inputs")
+        return
     if source == "press":
         from scripts.public_eval.press import check
 
@@ -226,7 +236,7 @@ def main():
     p.add_argument(
         "--sources",
         nargs="+",
-        choices=[*DEFAULT, "outofsample", "press", "e5", "cross", "qwen"],
+        choices=[*DEFAULT, "outofsample", "press", "environment", "e5", "cross", "qwen"],
         default=DEFAULT,
     )
     args = p.parse_args()

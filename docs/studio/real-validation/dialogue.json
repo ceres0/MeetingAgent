@@ -1,0 +1,408 @@
+{
+  "ablation": {
+    "dev": {
+      "0": {
+        "abstained": 19,
+        "controls": 46,
+        "questions": 105,
+        "rejected": 27,
+        "top1": 58,
+        "top5": 82
+      },
+      "1": {
+        "abstained": 19,
+        "controls": 46,
+        "questions": 105,
+        "rejected": 27,
+        "top1": 60,
+        "top5": 82
+      },
+      "2": {
+        "abstained": 19,
+        "controls": 46,
+        "questions": 105,
+        "rejected": 27,
+        "top1": 60,
+        "top5": 79
+      },
+      "3": {
+        "abstained": 19,
+        "controls": 46,
+        "questions": 105,
+        "rejected": 27,
+        "top1": 60,
+        "top5": 69
+      },
+      "4": {
+        "abstained": 19,
+        "controls": 46,
+        "questions": 105,
+        "rejected": 27,
+        "top1": 60,
+        "top5": 63
+      },
+      "initial_echo": {
+        "full": {
+          "count": 105,
+          "hit1": 104,
+          "hit5": 105,
+          "self_at_one": 1
+        },
+        "no_question": {
+          "count": 105,
+          "hit1": 58,
+          "hit5": 82,
+          "self_at_one": 0
+        },
+        "short": {
+          "count": 79,
+          "hit1": 77,
+          "hit5": 78,
+          "self_at_one": 1
+        }
+      },
+      "pass-2-12-0.22": {
+        "abstained": 10,
+        "controls": 46,
+        "questions": 105,
+        "rejected": 25,
+        "top1": 67,
+        "top5": 87
+      }
+    },
+    "train": {
+      "0": {
+        "abstained": 53,
+        "controls": 146,
+        "questions": 232,
+        "rejected": 77,
+        "top1": 121,
+        "top5": 172
+      },
+      "1": {
+        "abstained": 53,
+        "controls": 146,
+        "questions": 232,
+        "rejected": 77,
+        "top1": 126,
+        "top5": 172
+      },
+      "2": {
+        "abstained": 53,
+        "controls": 146,
+        "questions": 232,
+        "rejected": 77,
+        "top1": 129,
+        "top5": 170
+      },
+      "3": {
+        "abstained": 53,
+        "controls": 146,
+        "questions": 232,
+        "rejected": 77,
+        "top1": 128,
+        "top5": 152
+      },
+      "4": {
+        "abstained": 53,
+        "controls": 146,
+        "questions": 232,
+        "rejected": 77,
+        "top1": 129,
+        "top5": 137
+      },
+      "initial_echo": {
+        "full": {
+          "count": 232,
+          "hit1": 230,
+          "hit5": 231,
+          "self_at_one": 1
+        },
+        "no_question": {
+          "count": 232,
+          "hit1": 121,
+          "hit5": 172,
+          "self_at_one": 0
+        },
+        "short": {
+          "count": 177,
+          "hit1": 176,
+          "hit5": 176,
+          "self_at_one": 0
+        }
+      },
+      "pass-2-12-0.22": {
+        "abstained": 43,
+        "controls": 146,
+        "questions": 232,
+        "rejected": 71,
+        "top1": 134,
+        "top5": 178
+      }
+    }
+  },
+  "dev": {
+    "baseline": {
+      "code": "eadc37079d4cfdfadcd1997c14641ca855b8386a2bb28e51db4966e6ce56a9f3",
+      "paired_controls": {
+        "abstained": 27,
+        "count": 46
+      },
+      "selection": "61e33ac05ae4dfd3beb0c27e853836771181d6487c7be62140c9db6fab46eb3d",
+      "split": "dev",
+      "stats": {
+        "full": {
+          "count": 105,
+          "hit1": 0,
+          "hit5": 103,
+          "linked_reply": 0,
+          "mrr5": 0.441111,
+          "no_answer": 0,
+          "self_at_one": 105
+        },
+        "no_question": {
+          "count": 105,
+          "hit1": 58,
+          "hit5": 82,
+          "linked_reply": 0,
+          "mrr5": 0.645556,
+          "no_answer": 19,
+          "self_at_one": 0
+        },
+        "short": {
+          "count": 79,
+          "hit1": 0,
+          "hit5": 56,
+          "linked_reply": 0,
+          "mrr5": 0.298312,
+          "no_answer": 0,
+          "self_at_one": 77
+        }
+      },
+      "wrong_period": {
+        "abstained": 38,
+        "count": 105,
+        "explained": 0
+      }
+    },
+    "candidate": {
+      "code": "218c63c3236f88f5139c5ab3188977dd3d5c58691d79f2b2241f3112546aad2f",
+      "paired_controls": {
+        "abstained": 27,
+        "count": 46
+      },
+      "selection": "61e33ac05ae4dfd3beb0c27e853836771181d6487c7be62140c9db6fab46eb3d",
+      "split": "dev",
+      "stats": {
+        "full": {
+          "count": 105,
+          "hit1": 105,
+          "hit5": 105,
+          "linked_reply": 105,
+          "mrr5": 1.0,
+          "no_answer": 0,
+          "self_at_one": 0
+        },
+        "no_question": {
+          "count": 105,
+          "hit1": 60,
+          "hit5": 82,
+          "linked_reply": 0,
+          "mrr5": 0.652698,
+          "no_answer": 19,
+          "self_at_one": 0
+        },
+        "short": {
+          "count": 79,
+          "hit1": 79,
+          "hit5": 79,
+          "linked_reply": 79,
+          "mrr5": 1.0,
+          "no_answer": 0,
+          "self_at_one": 0
+        }
+      },
+      "wrong_period": {
+        "abstained": 105,
+        "count": 105,
+        "explained": 105
+      }
+    }
+  },
+  "test": {
+    "baseline": {
+      "code": "eadc37079d4cfdfadcd1997c14641ca855b8386a2bb28e51db4966e6ce56a9f3",
+      "paired_controls": {
+        "abstained": 14,
+        "count": 57
+      },
+      "selection": "103d3ee0fbb58ad8dd97e5bf65c4cabac6264e0e57192db6b710e831affbee5f",
+      "split": "test",
+      "stats": {
+        "full": {
+          "count": 103,
+          "hit1": 0,
+          "hit5": 99,
+          "linked_reply": 0,
+          "mrr5": 0.444337,
+          "no_answer": 0,
+          "self_at_one": 103
+        },
+        "no_question": {
+          "count": 103,
+          "hit1": 70,
+          "hit5": 94,
+          "linked_reply": 0,
+          "mrr5": 0.778964,
+          "no_answer": 6,
+          "self_at_one": 0
+        },
+        "short": {
+          "count": 88,
+          "hit1": 1,
+          "hit5": 74,
+          "linked_reply": 0,
+          "mrr5": 0.358523,
+          "no_answer": 0,
+          "self_at_one": 87
+        }
+      },
+      "wrong_period": {
+        "abstained": 41,
+        "count": 103,
+        "explained": 0
+      }
+    },
+    "candidate": {
+      "code": "218c63c3236f88f5139c5ab3188977dd3d5c58691d79f2b2241f3112546aad2f",
+      "paired_controls": {
+        "abstained": 14,
+        "count": 57
+      },
+      "selection": "103d3ee0fbb58ad8dd97e5bf65c4cabac6264e0e57192db6b710e831affbee5f",
+      "split": "test",
+      "stats": {
+        "full": {
+          "count": 103,
+          "hit1": 103,
+          "hit5": 103,
+          "linked_reply": 103,
+          "mrr5": 1.0,
+          "no_answer": 0,
+          "self_at_one": 0
+        },
+        "no_question": {
+          "count": 103,
+          "hit1": 75,
+          "hit5": 92,
+          "linked_reply": 0,
+          "mrr5": 0.797249,
+          "no_answer": 6,
+          "self_at_one": 0
+        },
+        "short": {
+          "count": 88,
+          "hit1": 88,
+          "hit5": 88,
+          "linked_reply": 88,
+          "mrr5": 1.0,
+          "no_answer": 0,
+          "self_at_one": 0
+        }
+      },
+      "wrong_period": {
+        "abstained": 103,
+        "count": 103,
+        "explained": 103
+      }
+    }
+  },
+  "train": {
+    "baseline": {
+      "code": "eadc37079d4cfdfadcd1997c14641ca855b8386a2bb28e51db4966e6ce56a9f3",
+      "paired_controls": {
+        "abstained": 77,
+        "count": 146
+      },
+      "selection": "c841f8c1be07e472954c1c8887e8fabbb1acadf83b38dfa4a50406569bb48a57",
+      "split": "train",
+      "stats": {
+        "full": {
+          "count": 232,
+          "hit1": 0,
+          "hit5": 221,
+          "linked_reply": 0,
+          "mrr5": 0.429957,
+          "no_answer": 0,
+          "self_at_one": 232
+        },
+        "no_question": {
+          "count": 232,
+          "hit1": 121,
+          "hit5": 172,
+          "linked_reply": 0,
+          "mrr5": 0.617601,
+          "no_answer": 53,
+          "self_at_one": 0
+        },
+        "short": {
+          "count": 177,
+          "hit1": 1,
+          "hit5": 135,
+          "linked_reply": 0,
+          "mrr5": 0.31742,
+          "no_answer": 0,
+          "self_at_one": 175
+        }
+      },
+      "wrong_period": {
+        "abstained": 56,
+        "count": 107,
+        "explained": 0
+      }
+    },
+    "candidate": {
+      "code": "218c63c3236f88f5139c5ab3188977dd3d5c58691d79f2b2241f3112546aad2f",
+      "paired_controls": {
+        "abstained": 77,
+        "count": 146
+      },
+      "selection": "c841f8c1be07e472954c1c8887e8fabbb1acadf83b38dfa4a50406569bb48a57",
+      "split": "train",
+      "stats": {
+        "full": {
+          "count": 232,
+          "hit1": 232,
+          "hit5": 232,
+          "linked_reply": 232,
+          "mrr5": 1.0,
+          "no_answer": 0,
+          "self_at_one": 0
+        },
+        "no_question": {
+          "count": 232,
+          "hit1": 126,
+          "hit5": 172,
+          "linked_reply": 0,
+          "mrr5": 0.627658,
+          "no_answer": 53,
+          "self_at_one": 0
+        },
+        "short": {
+          "count": 177,
+          "hit1": 177,
+          "hit5": 177,
+          "linked_reply": 177,
+          "mrr5": 1.0,
+          "no_answer": 0,
+          "self_at_one": 0
+        }
+      },
+      "wrong_period": {
+        "abstained": 107,
+        "count": 107,
+        "explained": 107
+      }
+    }
+  }
+}
