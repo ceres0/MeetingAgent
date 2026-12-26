@@ -227,7 +227,7 @@ def brief(store, workspace, agenda: Agenda):
                         prompts.append(
                             {
                                 "text": (
-                                    "这项遗留问题还有待处理的部分吗？ "
+                                    "这项遗留工作进展如何？ "
                                     if hit["kind"] == "pending"
                                     else "这项情况有新进展吗？ "
                                 )

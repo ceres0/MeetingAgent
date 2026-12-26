@@ -3,6 +3,7 @@
 import json
 import re
 
+from meeting_agent.studio.issues import issue_key
 from meeting_agent.studio.outcomes import complete_heading
 from meeting_agent.studio.transcript import read_document
 
@@ -62,7 +63,10 @@ def window(text, location):
 
 
 def possible(db, workspace, project, needle, eligible):
-    return possible_any(db, workspace, project, (needle,), eligible)
+    identifier = issue_key(needle)
+    return possible_any(
+        db, workspace, project, identifier.terms if identifier else (needle,), eligible
+    )
 
 
 def _checker(words):
@@ -124,6 +128,23 @@ def possible_any(db, workspace, project, needles, eligible):
 
 def relevant(doc, needle):
     # Prefer a whole agenda heading to a passing mention. Preserve all meetings.
+    if target := issue_key(needle):
+        pattern = target.pattern()
+        full = []
+        short = []
+        for t in doc["turns"]:
+            found = list(pattern.finditer(t["text"]))
+            if not found:
+                continue
+            url = next((m for m in found if m[0].lower().startswith(("https://", "http://"))), None)
+            choices = full if url else short
+            if len(choices) < 2:
+                choices.append(
+                    ({**t, "snapshot": doc["content_revision"]}, (url or found[0]).span())
+                )
+            if len(full) == 2:
+                break
+        return (full + short)[:2], False
     headings = []
     direct = []
     speakers = []
@@ -155,7 +176,12 @@ def display_matches(meeting, found, kind, hit, needle):
         else:
             item["by_speaker"] = True
         quotes.append(item)
-    title_hit = bool(_bounds(meeting["title"], needle))
+    identifier = issue_key(needle)
+    title_hit = bool(
+        identifier.pattern().search(meeting["title"])
+        if identifier
+        else _bounds(meeting["title"], needle)
+    )
     return {
         **meeting,
         "exact": bool(found or title_hit),
@@ -167,6 +193,8 @@ def display_matches(meeting, found, kind, hit, needle):
 
 def exact_results(store, db, workspace, query, meetings, hit):
     needle = query.query.casefold()
+    identifier = issue_key(needle)
+    pattern = identifier.pattern() if identifier else None
     maybe = (
         possible(db, workspace, query.project_id, needle, {v["meeting_id"] for v in meetings})
         if meetings
@@ -182,7 +210,7 @@ def exact_results(store, db, workspace, query, meetings, hit):
     for m in meetings:
         title = m["title"].casefold()
         found, heading = verify(m)
-        if not found and not _bounds(title, needle):
+        if not found and not (pattern.search(title) if pattern else _bounds(title, needle)):
             continue
         kind = "title" if title == needle else "topic" if heading else "mention"
         group = groups[kind]
@@ -199,6 +227,7 @@ def exact_results(store, db, workspace, query, meetings, hit):
         matched += len(group)
     return {
         "mode": "exact",
+        "reference": bool(identifier),
         "meetings": output,
         "total": len(meetings),
         "checked": len(meetings),

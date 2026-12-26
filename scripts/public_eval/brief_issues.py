@@ -144,6 +144,8 @@ def evaluate(store, data, partition, arm):
                     totals.update(readable=1)
             else:
                 totals.update(unsupported=1)
+                if hit.get("kind") == "reference_short" and title in hit["text"].casefold():
+                    totals.update(short_only=1)
                 if m not in mids:
                     totals.update(other_record=1)
                 if any(k[2] == ticket[2] and k != ticket for k in links):

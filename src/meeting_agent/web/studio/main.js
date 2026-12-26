@@ -24,7 +24,8 @@ import {
 } from "./ui.js";
 import { openImport, newProject, settings } from "./intake.js";
 import { meetingPage, meetingTools } from "./meeting.js";
-import { library, projectsPage, briefPage } from "./workspace.js";
+import { library, projectsPage } from "./workspace.js";
+import { briefPage, fromBrief } from "./brief.js";
 import { searchBox, fromSearch } from "./archive.js";
 import { taskPage } from "./tasks.js";
 import { assistant, restoreJobs } from "./assistant.js";
@@ -308,6 +309,7 @@ async function load() {
     });
     connectMedia(doc);
     fromSearch(doc, focus);
+    fromBrief(doc, focus);
     if (!S.gateway.models.includes(S.model))
       S.model = S.gateway.models[0] || "";
     if (doc) {

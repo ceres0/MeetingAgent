@@ -29,7 +29,7 @@ class Issue:
     def pattern(self):
         key = re.escape(self.slug)
         return re.compile(
-            rf"(?<![a-z0-9_.:/@-])(?:https?://github\.com/{key}/(?:issues|pull)/|{key}#){self.number}(?![a-z0-9_])",
+            rf"(?<![a-z0-9_./@-])(?:https?://github\.com/{key}/(?:issues|pull)/|{key}#){self.number}(?![a-z0-9_])",
             re.ASCII | re.I,
         )
 

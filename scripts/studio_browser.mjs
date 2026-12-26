@@ -390,6 +390,117 @@ async function timeChoice(post) {
   );
 }
 
+async function historicalBrief(post) {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const resp = await fetch(url + "/v1/product/projects", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ name: "取件体验升级" }),
+  });
+  assert.equal(resp.status, 201);
+  const project = (await resp.json()).project_id;
+  const ids = [];
+  const ticket = "demo-studio/kiosk#17";
+  for (let i = 1; i <= 15; i++) {
+    const day = "2026-01-" + String(i).padStart(2, "0");
+    const note =
+      "记录第 " + i + " 次进度 https://github.com/demo-studio/kiosk/issues/17";
+    const extra =
+      i === 1
+        ? "\n\n## 会议纪要\n**议题1、门店取件试点**\n会议结论：原则同意在两家门店试行。\n需要先补齐无障碍检查。\n遗留问题：补充验收表。"
+        : "";
+    const packet = {
+      title: "产品周会 · " + String(i).padStart(2, "0"),
+      meeting_date: day,
+      project_id: project,
+      parts: [{ format: "text", content: note + extra }],
+    };
+    const plan = await post("/v1/studio/imports/preview", packet);
+    const saved = await post("/v1/studio/imports", {
+      ...packet,
+      preview_hash: plan.preview_hash,
+      idempotency_key: "historical" + i,
+    });
+    ids.push(saved.meeting_id);
+  }
+  await page.goto(url + "/#/brief/" + project);
+  const input = page.locator(".panel-form textarea");
+  await input.fill("门店取件试点\n" + ticket);
+  await click("生成会前简报");
+  await page.locator(".brief-topic").first().waitFor();
+  assert.equal(await page.locator(".brief-topic").count(), 2);
+  const first = page.locator(".brief-topic").first();
+  await first.getByText("历史补查", { exact: true }).waitFor();
+  await first.getByText("限制条件", { exact: true }).waitFor();
+  await first
+    .getByText(/补充验收表/)
+    .first()
+    .waitFor();
+  await page.getByText("所查最早", { exact: true }).waitFor();
+  assert.equal(
+    await page.locator(".brief-topic").last().locator(".brief-hit").count(),
+    12,
+  );
+  await page.locator(".brief-banner").scrollIntoViewIfNeeded();
+  await page.waitForTimeout(250);
+  await widthCheck("supplemental evidence");
+  await audit("historical preparation");
+  await capture("prepare-history");
+  await page.setViewportSize({ width: 350, height: 790 });
+  await first.scrollIntoViewIfNeeded();
+  await widthCheck("brief on mobile");
+  await capture("prepare-mobile");
+  await first
+    .locator(".brief-hit")
+    .filter({ hasText: "补充验收表" })
+    .first()
+    .click();
+  await button("返回会前简报").waitFor();
+  assert(page.url().includes(ids[0]));
+  await click("返回会前简报");
+  await button("查看此编号的全部记录").waitFor();
+  assert.equal(await input.inputValue(), "门店取件试点\n" + ticket);
+  await click("查看此编号的全部记录");
+  await dialog()
+    .getByText(/15 场含此编号或链接/)
+    .waitFor();
+  assert.equal(await dialog().locator(".search-section").count(), 15);
+  assert.equal(await dialog().getByLabel("搜索范围").inputValue(), project);
+  await dialog().locator(".search-excerpt").nth(4).click();
+  await page.locator(".archive-match").waitFor();
+  await click("返回会前简报");
+  await page.locator(".brief-topic").first().waitFor();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const readDownload = page.waitForEvent("download");
+  await click("下载", page.locator(".brief-body"));
+  const exported = await readFile(await (await readDownload).path(), "utf-8");
+  assert.match(exported, /补充验收表/);
+  assert.match(exported, /另有 3 场/);
+  assert.match(exported, /限制条件/);
+  await page.locator(".panel-form details summary").click();
+  const box = page.locator(".scope-list").getByRole("checkbox").first();
+  await box.check();
+  assert(await page.getByLabel("按议题补查更早的会议").isDisabled());
+  assert.equal(await page.locator(".brief-topic").count(), 0);
+  await click("生成会前简报");
+  await page
+    .locator(".brief-scope")
+    .getByText(/仅查手动指定的 1 场/)
+    .waitFor();
+  assert.equal(
+    await page.locator(".brief-topic").last().locator(".brief-hit").count(),
+    1,
+  );
+  assert.equal(await button("查看此编号的全部记录").count(), 0);
+  await input.fill("新议题");
+  assert.equal(await page.locator(".brief-topic").count(), 0);
+  await page.goto(url + "/#/meetings/sample");
+  await ready();
+  mark(
+    "preparation: 15 sessions, explicit field and condition, issue drilldown, return, download and manual scope",
+  );
+}
+
 async function agendaJourney() {
   await page.setViewportSize({ width: 1440, height: 900 });
   const source = await readFile(
@@ -1967,6 +2078,7 @@ try {
     await click("关闭", dialog());
     mark("a conflicting filename never overrides a reviewed meeting date");
   }
+  if (!live) await historicalBrief(post);
   if (!live) await timeChoice(post);
   if (!live) await agendaJourney();
   if (!live) await collectionJourney();

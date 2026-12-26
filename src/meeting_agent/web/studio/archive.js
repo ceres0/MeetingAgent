@@ -39,6 +39,8 @@ function snippet(t) {
 
 function visit(t, params) {
   const { highlight, position } = t;
+  if (params.brief)
+    S.pendingBrief = { ...params.brief, meeting: t.meeting_id, ref: t.ref };
   S.pendingSearch = {
     params,
     revision: t.content_revision,
@@ -175,7 +177,7 @@ function tasks(params, allowed) {
     );
 }
 
-function openArchive(saved = {}) {
+export function openArchive(saved = {}) {
   let timer = null,
     ticket = 0,
     active;
@@ -297,7 +299,11 @@ function openArchive(saved = {}) {
       const actions = tasks(params, new Set(matches.map((m) => m.meeting_id)));
       const isExact = result.mode === "exact";
       const note = isExact
-        ? "已查 " + result.checked + " 场 · " + result.matched + " 场包含原词"
+        ? "已查 " +
+          result.checked +
+          " 场 · " +
+          result.matched +
+          (result.reference ? " 场含此编号或链接" : " 场包含原词")
         : "相关线索按日期分批查找 · 本页查了 " +
           result.checked +
           " / " +
@@ -333,7 +339,9 @@ function openArchive(saved = {}) {
       output.replaceChildren(
         h("p", { role: "status", class: "archive-tally" }, note),
         ...actions,
-        ...result.meetings.map((m) => resultRow(m, params)),
+        ...result.meetings.map((m) =>
+          resultRow(m, { ...params, brief: saved.brief }),
+        ),
         ...(!result.meetings.length
           ? [
               empty(

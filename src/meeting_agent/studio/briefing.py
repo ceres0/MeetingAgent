@@ -1,10 +1,11 @@
 """Pick cited history for an agenda without displacing the most recent action scope."""
 
+import re
 from dataclasses import dataclass, field
 from itertools import zip_longest
 
 from meeting_agent.studio.archive_search import _bounds, possible_any, window
-from meeting_agent.studio.issues import issue_key
+from meeting_agent.studio.issues import Issue, issue_key
 from meeting_agent.studio.minutes import excerpt, local_minutes, rank
 from meeting_agent.studio.outcomes import agenda
 from meeting_agent.studio.transcript import read_document
@@ -17,7 +18,8 @@ POINTS = ("proposals", "actions", "risks", "questions", "decisions", "changes")
 @dataclass
 class Topic:
     title: str
-    issue: object = field(init=False)
+    issue: Issue | None = field(init=False)
+    pattern: re.Pattern | None = field(init=False)
     needle: str = field(init=False)
     candidates: list = field(default_factory=list)
 
@@ -103,30 +105,52 @@ def quote(m, t, kind, position=None):
 
 
 def fields(meeting, topic, section, catalog):
-    """Only use the actual related lines in this section. A condition travels with the outcome."""
-    candidates = [(section["ref"], "heading")]
-    if section["outcome"]:
-        decision = section["outcome"][0]["refs"][0]
-        candidates.append((decision, "outcome"))
-        caveat = next((k for k in section["caveats"] if k != decision), None)
-        if caveat:
-            candidates.append((caveat, "condition"))
-    elif section["notes"]:
-        candidates.append((section["notes"][0]["refs"][0], "notes"))
-    if section["pending"]:
-        pending = section["pending"][0]["refs"][0]
-        candidates.append((pending, "none_pending" if section["explicit_empty"] else "pending"))
-    rows = []
-    seen = set()
-    for ref, kind in candidates:
-        if ref in seen:
-            continue
-        t = catalog[ref]
-        rows.append(
-            quote(meeting, t, kind, topic.location(t["text"]) if kind == "heading" else None)
+    """Use the current structured fields. Never reinsert original text over a correction."""
+    heading = catalog[section["ref"]]
+    title = section["title"]
+    rows = [
+        quote(
+            meeting, {**heading, "text": title, "speaker": None}, "heading", topic.location(title)
         )
-        seen.add(ref)
+    ]
+    candidates = []
+    if section["outcome"]:
+        decision = section["outcome"][0]
+        candidates.append((decision, "outcome"))
+        later = next(
+            (r for r in section["outcome"][1:] if r["refs"][0] in section["caveats"]), None
+        )
+        if later:
+            candidates.append((later, "condition"))
+    elif section["notes"]:
+        candidates.append((section["notes"][0], "notes"))
+    if section["pending"]:
+        candidates.append(
+            (section["pending"][0], "none_pending" if section["explicit_empty"] else "pending")
+        )
+    for item, kind in candidates:
+        t = catalog[item["refs"][0]]
+        row = quote(meeting, t, kind)
+        # Agenda parsing consumes the corrected reading view. An apparent
+        # speaker prefix can be part of the field ("API choice: ...").
+        row["text"] = excerpt(item["text"], 320)
+        if t["speaker"] and row["text"].startswith(t["speaker"]):
+            row["speaker"] = None
+        rows.append(row)
+    hidden = sum(len(section[k]) for k in ("outcome", "pending", "notes")) - len(candidates)
+    rows[0]["remaining_lines"] = hidden
     return rows
+
+
+def reference_row(meeting, topic, rows):
+    short = None
+    for t in rows:
+        for m in topic.pattern.finditer(t["text"]):
+            if m[0].casefold().startswith(("https://", "http://")):
+                return quote(meeting, t, "reference", m.span())
+            if not short:
+                short = quote(meeting, t, "reference_short", m.span())
+    return short
 
 
 def classify(doc):
@@ -176,10 +200,8 @@ def evidence(store, db, workspace, request, meetings, core):
             if mid in historical and not any(m["meeting_id"] == mid for m, _ in topic.candidates):
                 continue
             if topic.issue:
-                for t in rows:
-                    if position := topic.location(t["text"]):
-                        hits.append((meeting, 0, [quote(meeting, t, "reference", position)]))
-                        break
+                if row := reference_row(meeting, topic, rows):
+                    hits.append((meeting, 0, [row]))
                 continue
             if sections is None:
                 sections = agenda(rows)
@@ -218,14 +240,28 @@ def evidence(store, db, workspace, request, meetings, core):
                 if m["meeting_id"] in historical:
                     hit["historical"] = True
             result.extend(passages)
+        if topic.issue:
+            dated = [v for v in result if v["meeting_date"]]
+            if len(dated) > 1 and dated[0]["meeting_date"] != min(v["meeting_date"] for v in dated):
+                dated[0]["when"] = "latest"
+                min(dated, key=lambda v: v["meeting_date"])["when"] = "earliest"
+        included = sum(m["meeting_id"] in historical for m, _ in topic.candidates)
+        more_records = (
+            max(0, len(groups) - len(result)) + len(topic.candidates) - included
+            if topic.issue
+            else 0
+        )
         topics.append(
             {
                 "title": topic.title,
                 "evidence": result,
                 "total_matches": sum(len(g) for _, _, g in groups),
                 "direct_only": bool(topic.issue),
+                "related_only": bool(view and view[0][1] == 3),
+                "shown_meetings": len({v["meeting_id"] for v in result}),
                 "history_matches": len(topic.candidates),
-                "history_read": sum(m["meeting_id"] in historical for m, _ in topic.candidates),
+                "history_read": included,
+                "more_records": more_records,
             }
         )
     info = {
