@@ -2,7 +2,7 @@
 
 **把会议里的决定和承诺，带到下一次会议。** 一套本地优先的中文会议助手。导入转写即可使用，支持校正发言人、带出处的问答、发布前核对、行动审批和跨会议跟进。模型服务按需开启。
 
-[离线交互报告](docs/studio/scorecard.html) · [公开会议实测](docs/studio/real-evaluation.md) · [复现实验](docs/studio/reproduce.md) · [使用指南](docs/studio/guide.md) · [产品迭代与实测](docs/studio/iterations.md) · [调研依据](docs/studio/research.md) · [接入协议](docs/studio/connectors.md) · [版本记录](CHANGELOG.md)
+[离线交互报告](docs/studio/scorecard.html) · [现场文件与失败回放](docs/studio/field-evaluation.md) · [首次大规模评测](docs/studio/real-evaluation.md) · [复现实验](docs/studio/reproduce.md) · [使用指南](docs/studio/guide.md) · [产品迭代与实测](docs/studio/iterations.md) · [调研依据](docs/studio/research.md) · [接入协议](docs/studio/connectors.md) · [版本记录](CHANGELOG.md)
 
 ![桌面工作台。可从决定和行动项的时间标记回看原话，右侧提供本场问答。](docs/studio/images/desktop.png)
 
@@ -26,13 +26,15 @@ uv run --frozen meeting-agent studio --offline --data-dir runtime/studio
 
 ## 真实资料暴露了什么
 
-目前累计覆盖 **932 场去重公开会议、讨论、发布会和技术文字会议**，另测 6,892 个市议会议题片段。137 场角色扮演与合成回归分开。下载并用浏览器打开[交互报告](docs/studio/scorecard.html)可以离线切换指标和来源。
+首阶段覆盖 **932 场去重公开会议、讨论、发布会和技术文字会议**，另测 6,892 个市议会议题片段。137 场角色扮演与合成回归分开。下载并用浏览器打开[交互报告](docs/studio/scorecard.html)可以离线切换指标和来源。
 
 第一轮在 15 场学术组和委员会的 115 道留出问题上，前五处引用至少一条落在标注区间的从 **71 题增至 87 题**。可选本机语义增强为 88 题。首位命中分别为 52、60 和 67 题。用户仍需要回看上下文，位置命中不代表答案正确。
 
-第二轮新取了 120 场技术文字会议。对两个版本提出的 82 段无标记候选做隐藏版本的助手复核，11 条试探性表态里仍在行动区的从 11 条降至 2 条，另有 3 条较明确的承诺也被降到复核区。完整记录包含数据重叠、退步、模型失败和待验证项目。详见[公开会议实测](docs/studio/real-evaluation.md)。
+第二轮新取了 120 场技术文字会议。对两个版本提出的 82 段无标记候选做隐藏版本的助手复核，11 条试探性表态里仍在行动区的从 11 条降至 2 条，另有 3 条较明确的承诺也被降到复核区。完整记录包含数据重叠、退步、模型失败和待验证项目。详见[现场文件与失败回放](docs/studio/field-evaluation.md) · [首次大规模评测](docs/studio/real-evaluation.md)。
 
-新增 23 场独立领域发布会中，谨慎查证让 193 个构造的错会问题多拒答 29 个，但 203 道原问题里也少找回 16 道。可以在右侧切换“谨慎查证”，检查百分比、引号术语和版本号等是否出现在返回的依据中。
+1.13 新增的 23 场独立领域发布会中，谨慎查证让 193 个构造的错会问题多拒答 29 个，但 203 道原问题里也少找回 16 道。可以在右侧切换“谨慎查证”，检查百分比、引号术语和版本号等是否出现在返回的依据中。
+
+1.14 用额外 41 场、860 道中文提问检查长问题漏答，首条命中从 296 到 302，错会拒答维持 454/478。1.15 用 1,113 条真实原句构造 2,646 个单点改动，2,493 个能给出与原句一致的修订。真实改述、跨段拼接和未命中的原因见[分组评测](docs/studio/field-evaluation.md)。
 
 ## 能力与边界
 

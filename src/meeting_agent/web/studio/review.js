@@ -39,7 +39,7 @@ import {
   titleRow,
 } from "./ui.js";
 import { samplePrompt } from "./intake.js";
-import { citations, cloud } from "./assistant.js";
+import { citations, cloud, evidence } from "./assistant.js";
 import { prepareTasks } from "./tasks.js";
 
 const categories = {
@@ -518,6 +518,78 @@ function finalDraft(draft, review) {
       chars.splice(line.start, line.end - line.start, line.suggestion);
   return chars.join("");
 }
+function quantityReview(line) {
+  if (!line.quantity_issues?.length) return null;
+  const kinds = {
+    direction: "升降方向",
+    unit: "计量单位",
+    binding: "对应事项",
+    value: "数值",
+    missing: "未在引文中找到",
+    ambiguous: "存在多个口径",
+  };
+  return div(
+    "quantity-issues",
+    line.quantity_issues.map((issue) => {
+      const before = Array.from(line.text)
+        .slice(0, issue.start)
+        .join("")
+        .split(/[，,。！？!?；;：:\n、]/u)
+        .at(-1)
+        .trim();
+      const context = Array.from(before).slice(-18).join("");
+      const pos = issue.location;
+      const turn = pos && S.byId.get(pos.ref);
+      return div(
+        "quantity-issue",
+        span(
+          "quantity-label",
+          context
+            ? [h("strong", {}, context), " · ", kinds[issue.kind]]
+            : kinds[issue.kind],
+        ),
+        div(
+          "row wrap",
+          span("quantity-claim", "草稿 " + issue.claim),
+          issue.source && span("quantity-original", "原话 " + issue.source),
+          turn &&
+            btn(
+              stamp(turn),
+              () => evidence(turn.id, pos),
+              "cite compact",
+              null,
+              {
+                "aria-label":
+                  "核对原话「" + issue.source + "」 · " + stamp(turn),
+              },
+            ),
+        ),
+      );
+    }),
+  );
+}
+function markedClaim(line) {
+  if (!line.quantity_issues?.length) return line.text;
+  const text = Array.from(line.text);
+  const parts = [];
+  let cursor = 0;
+  for (const { start, end } of line.quantity_issues) {
+    if (
+      !Number.isInteger(start) ||
+      !Number.isInteger(end) ||
+      start < cursor ||
+      end <= start ||
+      end > text.length
+    )
+      return line.text;
+    parts.push(
+      text.slice(cursor, start).join(""),
+      h("mark", {}, text.slice(start, end).join("")),
+    );
+    cursor = end;
+  }
+  return [...parts, text.slice(cursor).join("")];
+}
 export function verify() {
   const doc = S.doc;
   const id = doc.meeting_id;
@@ -630,8 +702,9 @@ export function verify() {
                   ? badge("保留原句")
                   : null,
             ),
-            h("strong", "flow-text", line.text),
+            h("strong", "flow-text", markedClaim(line)),
             sub(line.reason),
+            quantityReview(line),
             line.suggestion &&
               div("suggestion", h("strong", {}, "建议改为　"), line.suggestion),
             line.kind !== "aligned" &&
@@ -692,7 +765,9 @@ export function verify() {
       btn("读取草稿", () => file.click(), "plain link sm", "file"),
       "shield",
     ),
-    sub("逐条检查负责人、时间、执行前提和后续更正。草稿与修订结果可单独下载。"),
+    sub(
+      "核对数值、负责人、时间、执行前提和后续更正。草稿与修订结果可单独下载。",
+    ),
     file,
     area,
     div(
@@ -716,7 +791,7 @@ export function verify() {
     ),
     !valid &&
       hint(
-        "本地模式只比对原文与关键词，最多 60 行。关闭页面前请导出需要保存的草稿和核对记录。",
+        "每行一个说法，最多 60 行。数值按原话核对，不会自动换算单位。关闭页面前请导出需要保存的草稿和核对记录。",
       ),
     results,
   );

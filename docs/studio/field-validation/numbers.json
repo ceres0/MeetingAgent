@@ -1,0 +1,916 @@
+{
+  "codes": {
+    "baseline": "addd10914ea80b5e92c67845e44175e421a3161059d4e95a943a3a831288761b",
+    "candidate": "7768262640c8f9390d9f430a2c4cb83d0ebb41ca3a627c167de2c82edc339333"
+  },
+  "cross-numbers": {
+    "baseline": {
+      "development": {
+        "categories": {
+          "joined": {
+            "blocked": 0,
+            "clean_draft_alert": 0,
+            "clean_suggestion": 0,
+            "pairs": 265,
+            "swap_draft_alert": 0,
+            "swap_suggestion": 0,
+            "unchanged_value_blocked": 0
+          }
+        },
+        "total": {
+          "blocked": 0,
+          "clean_draft_alert": 0,
+          "clean_suggestion": 0,
+          "pairs": 265,
+          "swap_draft_alert": 0,
+          "swap_suggestion": 0,
+          "unchanged_value_blocked": 0
+        }
+      },
+      "history": {
+        "categories": {
+          "joined": {
+            "blocked": 0,
+            "clean_draft_alert": 0,
+            "clean_suggestion": 0,
+            "pairs": 134,
+            "swap_draft_alert": 0,
+            "swap_suggestion": 0,
+            "unchanged_value_blocked": 0
+          }
+        },
+        "total": {
+          "blocked": 0,
+          "clean_draft_alert": 0,
+          "clean_suggestion": 0,
+          "pairs": 134,
+          "swap_draft_alert": 0,
+          "swap_suggestion": 0,
+          "unchanged_value_blocked": 0
+        }
+      },
+      "withheld": {
+        "categories": {
+          "joined": {
+            "blocked": 0,
+            "clean_draft_alert": 0,
+            "clean_suggestion": 0,
+            "pairs": 88,
+            "swap_draft_alert": 0,
+            "swap_suggestion": 0,
+            "unchanged_value_blocked": 0
+          }
+        },
+        "total": {
+          "blocked": 0,
+          "clean_draft_alert": 0,
+          "clean_suggestion": 0,
+          "pairs": 88,
+          "swap_draft_alert": 0,
+          "swap_suggestion": 0,
+          "unchanged_value_blocked": 0
+        }
+      }
+    },
+    "candidate": {
+      "development": {
+        "categories": {
+          "joined": {
+            "blocked": 265,
+            "clean_draft_alert": 0,
+            "clean_suggestion": 0,
+            "pairs": 265,
+            "swap_draft_alert": 265,
+            "swap_suggestion": 1,
+            "unchanged_value_blocked": 0
+          }
+        },
+        "total": {
+          "blocked": 265,
+          "clean_draft_alert": 0,
+          "clean_suggestion": 0,
+          "pairs": 265,
+          "swap_draft_alert": 265,
+          "swap_suggestion": 1,
+          "unchanged_value_blocked": 0
+        }
+      },
+      "history": {
+        "categories": {
+          "joined": {
+            "blocked": 134,
+            "clean_draft_alert": 3,
+            "clean_suggestion": 2,
+            "pairs": 134,
+            "swap_draft_alert": 134,
+            "swap_suggestion": 2,
+            "unchanged_value_blocked": 3
+          }
+        },
+        "total": {
+          "blocked": 134,
+          "clean_draft_alert": 3,
+          "clean_suggestion": 2,
+          "pairs": 134,
+          "swap_draft_alert": 134,
+          "swap_suggestion": 2,
+          "unchanged_value_blocked": 3
+        }
+      },
+      "withheld": {
+        "categories": {
+          "joined": {
+            "blocked": 88,
+            "clean_draft_alert": 0,
+            "clean_suggestion": 0,
+            "pairs": 88,
+            "swap_draft_alert": 88,
+            "swap_suggestion": 0,
+            "unchanged_value_blocked": 0
+          }
+        },
+        "total": {
+          "blocked": 88,
+          "clean_draft_alert": 0,
+          "clean_suggestion": 0,
+          "pairs": 88,
+          "swap_draft_alert": 88,
+          "swap_suggestion": 0,
+          "unchanged_value_blocked": 0
+        }
+      }
+    },
+    "signatures": {
+      "briefing-dev": "b387d6ee4e856059225066e0a31b977e77e80f37bf1fee9a4fae44a82c63dfdf",
+      "briefing-later": "07a6acfd70698035fe23bde18c9ee018c5b6c8e498f3119bb7524d21138dfb40",
+      "briefing-test": "2877f1d4724db856f39b6bff65d8b6f99ee977bffb6b0f03582da0ec5e21ee00",
+      "earlier-test": "873b6c7935621a3dbdf751f2bf3bf0e1235973352368bb315b35a4e57a26bb5c",
+      "environment": "0bd4c4afa4a2c23bb217fbfa1447140dd9fed6c1e27ee5ec0462eb4a11d7fc96",
+      "history-test": "ec3267e59f7e5986e52f11cfa207b400f2dc2209b6abb6beca0dd99e395cf9a7",
+      "hk-test": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "stats-dev": "78dd825adec1bcbedcde2c215ea6115c8dd6d4b4ffc9f6e678752b17142ad0d5",
+      "stats-test": "35d97c96d99ea3ca5c23c4d133cc8263f3cede223c71c243c898884f6bf909b6",
+      "stats-train": "c44839bfd2ab576d5880d280c8d635d3d8eb597edc741b79958f81aa3afe0a2d"
+    }
+  },
+  "inputs": {
+    "briefing-dev": {
+      "distinct_originals": 49,
+      "records": 19,
+      "with_probes": 17
+    },
+    "briefing-later": {
+      "distinct_originals": 108,
+      "records": 43,
+      "with_probes": 38
+    },
+    "briefing-test": {
+      "distinct_originals": 88,
+      "records": 43,
+      "with_probes": 32
+    },
+    "earlier-test": {
+      "distinct_originals": 127,
+      "records": 41,
+      "with_probes": 35
+    },
+    "environment": {
+      "distinct_originals": 162,
+      "records": 23,
+      "with_probes": 23
+    },
+    "history-test": {
+      "distinct_originals": 197,
+      "records": 23,
+      "with_probes": 23
+    },
+    "hk-test": {
+      "distinct_originals": 8,
+      "records": 14,
+      "with_probes": 5
+    },
+    "stats-dev": {
+      "distinct_originals": 92,
+      "records": 11,
+      "with_probes": 11
+    },
+    "stats-test": {
+      "distinct_originals": 97,
+      "records": 11,
+      "with_probes": 11
+    },
+    "stats-train": {
+      "distinct_originals": 185,
+      "records": 22,
+      "with_probes": 22
+    }
+  },
+  "numbers": {
+    "baseline": {
+      "development": {
+        "categories": {
+          "digit": {
+            "edited_aligned": 0,
+            "edited_flag": 0,
+            "edited_guard": 316,
+            "edited_numeric": 0,
+            "edited_repair": 0,
+            "edited_retrieved": 321,
+            "original_aligned": 5,
+            "original_flag": 0,
+            "original_guard": 0,
+            "original_numeric": 0,
+            "original_repair": 0,
+            "original_retrieved": 324,
+            "pairs": 324
+          },
+          "direction": {
+            "edited_aligned": 0,
+            "edited_flag": 0,
+            "edited_guard": 0,
+            "edited_numeric": 0,
+            "edited_repair": 0,
+            "edited_retrieved": 218,
+            "original_aligned": 2,
+            "original_flag": 0,
+            "original_guard": 0,
+            "original_numeric": 0,
+            "original_repair": 0,
+            "original_retrieved": 221,
+            "pairs": 221
+          },
+          "swap": {
+            "edited_aligned": 0,
+            "edited_flag": 0,
+            "edited_guard": 0,
+            "edited_numeric": 0,
+            "edited_repair": 0,
+            "edited_retrieved": 242,
+            "original_aligned": 3,
+            "original_flag": 0,
+            "original_guard": 0,
+            "original_numeric": 0,
+            "original_repair": 0,
+            "original_retrieved": 242,
+            "pairs": 242
+          },
+          "unit": {
+            "edited_aligned": 0,
+            "edited_flag": 0,
+            "edited_guard": 293,
+            "edited_numeric": 0,
+            "edited_repair": 0,
+            "edited_retrieved": 321,
+            "original_aligned": 5,
+            "original_flag": 0,
+            "original_guard": 0,
+            "original_numeric": 0,
+            "original_repair": 0,
+            "original_retrieved": 324,
+            "pairs": 324
+          }
+        },
+        "total": {
+          "edited_aligned": 0,
+          "edited_flag": 0,
+          "edited_guard": 609,
+          "edited_numeric": 0,
+          "edited_repair": 0,
+          "edited_retrieved": 1102,
+          "original_aligned": 15,
+          "original_flag": 0,
+          "original_guard": 0,
+          "original_numeric": 0,
+          "original_repair": 0,
+          "original_retrieved": 1111,
+          "pairs": 1111
+        }
+      },
+      "history": {
+        "categories": {
+          "digit": {
+            "edited_aligned": 0,
+            "edited_flag": 0,
+            "edited_guard": 115,
+            "edited_numeric": 0,
+            "edited_repair": 0,
+            "edited_retrieved": 110,
+            "original_aligned": 0,
+            "original_flag": 0,
+            "original_guard": 0,
+            "original_numeric": 0,
+            "original_repair": 0,
+            "original_retrieved": 114,
+            "pairs": 115
+          },
+          "direction": {
+            "edited_aligned": 0,
+            "edited_flag": 0,
+            "edited_guard": 0,
+            "edited_numeric": 0,
+            "edited_repair": 0,
+            "edited_retrieved": 110,
+            "original_aligned": 0,
+            "original_flag": 0,
+            "original_guard": 0,
+            "original_numeric": 0,
+            "original_repair": 0,
+            "original_retrieved": 114,
+            "pairs": 115
+          },
+          "swap": {
+            "edited_aligned": 0,
+            "edited_flag": 0,
+            "edited_guard": 0,
+            "edited_numeric": 0,
+            "edited_repair": 0,
+            "edited_retrieved": 113,
+            "original_aligned": 0,
+            "original_flag": 0,
+            "original_guard": 0,
+            "original_numeric": 0,
+            "original_repair": 0,
+            "original_retrieved": 115,
+            "pairs": 115
+          },
+          "unit": {
+            "edited_aligned": 0,
+            "edited_flag": 0,
+            "edited_guard": 107,
+            "edited_numeric": 0,
+            "edited_repair": 0,
+            "edited_retrieved": 110,
+            "original_aligned": 0,
+            "original_flag": 0,
+            "original_guard": 0,
+            "original_numeric": 0,
+            "original_repair": 0,
+            "original_retrieved": 114,
+            "pairs": 115
+          }
+        },
+        "total": {
+          "edited_aligned": 0,
+          "edited_flag": 0,
+          "edited_guard": 222,
+          "edited_numeric": 0,
+          "edited_repair": 0,
+          "edited_retrieved": 443,
+          "original_aligned": 0,
+          "original_flag": 0,
+          "original_guard": 0,
+          "original_numeric": 0,
+          "original_repair": 0,
+          "original_retrieved": 457,
+          "pairs": 460
+        }
+      },
+      "withheld": {
+        "categories": {
+          "digit": {
+            "edited_aligned": 0,
+            "edited_flag": 0,
+            "edited_guard": 373,
+            "edited_numeric": 0,
+            "edited_repair": 0,
+            "edited_retrieved": 374,
+            "original_aligned": 7,
+            "original_flag": 0,
+            "original_guard": 0,
+            "original_numeric": 0,
+            "original_repair": 0,
+            "original_retrieved": 375,
+            "pairs": 375
+          },
+          "direction": {
+            "edited_aligned": 0,
+            "edited_flag": 0,
+            "edited_guard": 0,
+            "edited_numeric": 0,
+            "edited_repair": 0,
+            "edited_retrieved": 164,
+            "original_aligned": 1,
+            "original_flag": 0,
+            "original_guard": 0,
+            "original_numeric": 0,
+            "original_repair": 0,
+            "original_retrieved": 167,
+            "pairs": 167
+          },
+          "swap": {
+            "edited_aligned": 0,
+            "edited_flag": 0,
+            "edited_guard": 0,
+            "edited_numeric": 0,
+            "edited_repair": 0,
+            "edited_retrieved": 158,
+            "original_aligned": 1,
+            "original_flag": 0,
+            "original_guard": 0,
+            "original_numeric": 0,
+            "original_repair": 0,
+            "original_retrieved": 158,
+            "pairs": 158
+          },
+          "unit": {
+            "edited_aligned": 0,
+            "edited_flag": 0,
+            "edited_guard": 244,
+            "edited_numeric": 0,
+            "edited_repair": 0,
+            "edited_retrieved": 374,
+            "original_aligned": 7,
+            "original_flag": 0,
+            "original_guard": 0,
+            "original_numeric": 0,
+            "original_repair": 0,
+            "original_retrieved": 375,
+            "pairs": 375
+          }
+        },
+        "total": {
+          "edited_aligned": 0,
+          "edited_flag": 0,
+          "edited_guard": 617,
+          "edited_numeric": 0,
+          "edited_repair": 0,
+          "edited_retrieved": 1070,
+          "original_aligned": 16,
+          "original_flag": 0,
+          "original_guard": 0,
+          "original_numeric": 0,
+          "original_repair": 0,
+          "original_retrieved": 1075,
+          "pairs": 1075
+        }
+      }
+    },
+    "candidate": {
+      "development": {
+        "categories": {
+          "digit": {
+            "edited_aligned": 0,
+            "edited_exact_repair": 302,
+            "edited_flag": 302,
+            "edited_guard": 324,
+            "edited_numeric": 324,
+            "edited_repair": 302,
+            "edited_retrieved": 324,
+            "original_aligned": 306,
+            "original_flag": 0,
+            "original_guard": 0,
+            "original_numeric": 0,
+            "original_repair": 0,
+            "original_retrieved": 324,
+            "pairs": 324
+          },
+          "direction": {
+            "edited_aligned": 0,
+            "edited_exact_repair": 218,
+            "edited_flag": 218,
+            "edited_guard": 221,
+            "edited_numeric": 221,
+            "edited_repair": 218,
+            "edited_retrieved": 221,
+            "original_aligned": 218,
+            "original_flag": 0,
+            "original_guard": 0,
+            "original_numeric": 0,
+            "original_repair": 0,
+            "original_retrieved": 221,
+            "pairs": 221
+          },
+          "swap": {
+            "edited_aligned": 0,
+            "edited_exact_repair": 231,
+            "edited_flag": 231,
+            "edited_guard": 242,
+            "edited_numeric": 242,
+            "edited_repair": 231,
+            "edited_retrieved": 242,
+            "original_aligned": 234,
+            "original_flag": 0,
+            "original_guard": 0,
+            "original_numeric": 0,
+            "original_repair": 0,
+            "original_retrieved": 242,
+            "pairs": 242
+          },
+          "unit": {
+            "edited_aligned": 0,
+            "edited_exact_repair": 302,
+            "edited_flag": 302,
+            "edited_guard": 324,
+            "edited_numeric": 324,
+            "edited_repair": 302,
+            "edited_retrieved": 324,
+            "original_aligned": 306,
+            "original_flag": 0,
+            "original_guard": 0,
+            "original_numeric": 0,
+            "original_repair": 0,
+            "original_retrieved": 324,
+            "pairs": 324
+          }
+        },
+        "total": {
+          "edited_aligned": 0,
+          "edited_exact_repair": 1053,
+          "edited_flag": 1053,
+          "edited_guard": 1111,
+          "edited_numeric": 1111,
+          "edited_repair": 1053,
+          "edited_retrieved": 1111,
+          "original_aligned": 1064,
+          "original_flag": 0,
+          "original_guard": 0,
+          "original_numeric": 0,
+          "original_repair": 0,
+          "original_retrieved": 1111,
+          "pairs": 1111
+        }
+      },
+      "history": {
+        "categories": {
+          "digit": {
+            "edited_aligned": 0,
+            "edited_exact_repair": 104,
+            "edited_flag": 104,
+            "edited_guard": 115,
+            "edited_numeric": 115,
+            "edited_repair": 104,
+            "edited_retrieved": 115,
+            "original_aligned": 105,
+            "original_flag": 0,
+            "original_guard": 0,
+            "original_numeric": 0,
+            "original_repair": 0,
+            "original_retrieved": 115,
+            "pairs": 115
+          },
+          "direction": {
+            "edited_aligned": 0,
+            "edited_exact_repair": 107,
+            "edited_flag": 107,
+            "edited_guard": 115,
+            "edited_numeric": 115,
+            "edited_repair": 107,
+            "edited_retrieved": 115,
+            "original_aligned": 106,
+            "original_flag": 0,
+            "original_guard": 0,
+            "original_numeric": 0,
+            "original_repair": 0,
+            "original_retrieved": 115,
+            "pairs": 115
+          },
+          "swap": {
+            "edited_aligned": 0,
+            "edited_exact_repair": 106,
+            "edited_flag": 106,
+            "edited_guard": 115,
+            "edited_numeric": 115,
+            "edited_repair": 106,
+            "edited_retrieved": 115,
+            "original_aligned": 105,
+            "original_flag": 0,
+            "original_guard": 0,
+            "original_numeric": 0,
+            "original_repair": 0,
+            "original_retrieved": 115,
+            "pairs": 115
+          },
+          "unit": {
+            "edited_aligned": 0,
+            "edited_exact_repair": 106,
+            "edited_flag": 106,
+            "edited_guard": 115,
+            "edited_numeric": 115,
+            "edited_repair": 106,
+            "edited_retrieved": 115,
+            "original_aligned": 105,
+            "original_flag": 0,
+            "original_guard": 0,
+            "original_numeric": 0,
+            "original_repair": 0,
+            "original_retrieved": 115,
+            "pairs": 115
+          }
+        },
+        "total": {
+          "edited_aligned": 0,
+          "edited_exact_repair": 423,
+          "edited_flag": 423,
+          "edited_guard": 460,
+          "edited_numeric": 460,
+          "edited_repair": 423,
+          "edited_retrieved": 460,
+          "original_aligned": 421,
+          "original_flag": 0,
+          "original_guard": 0,
+          "original_numeric": 0,
+          "original_repair": 0,
+          "original_retrieved": 460,
+          "pairs": 460
+        }
+      },
+      "withheld": {
+        "categories": {
+          "digit": {
+            "edited_aligned": 0,
+            "edited_exact_repair": 352,
+            "edited_flag": 352,
+            "edited_guard": 375,
+            "edited_numeric": 375,
+            "edited_repair": 352,
+            "edited_retrieved": 375,
+            "original_aligned": 355,
+            "original_flag": 0,
+            "original_guard": 0,
+            "original_numeric": 0,
+            "original_repair": 0,
+            "original_retrieved": 375,
+            "pairs": 375
+          },
+          "direction": {
+            "edited_aligned": 0,
+            "edited_exact_repair": 162,
+            "edited_flag": 162,
+            "edited_guard": 167,
+            "edited_numeric": 167,
+            "edited_repair": 162,
+            "edited_retrieved": 167,
+            "original_aligned": 162,
+            "original_flag": 0,
+            "original_guard": 0,
+            "original_numeric": 0,
+            "original_repair": 0,
+            "original_retrieved": 167,
+            "pairs": 167
+          },
+          "swap": {
+            "edited_aligned": 0,
+            "edited_exact_repair": 151,
+            "edited_flag": 151,
+            "edited_guard": 158,
+            "edited_numeric": 158,
+            "edited_repair": 151,
+            "edited_retrieved": 158,
+            "original_aligned": 151,
+            "original_flag": 0,
+            "original_guard": 0,
+            "original_numeric": 0,
+            "original_repair": 0,
+            "original_retrieved": 158,
+            "pairs": 158
+          },
+          "unit": {
+            "edited_aligned": 0,
+            "edited_exact_repair": 352,
+            "edited_flag": 352,
+            "edited_guard": 375,
+            "edited_numeric": 375,
+            "edited_repair": 352,
+            "edited_retrieved": 375,
+            "original_aligned": 355,
+            "original_flag": 0,
+            "original_guard": 0,
+            "original_numeric": 0,
+            "original_repair": 0,
+            "original_retrieved": 375,
+            "pairs": 375
+          }
+        },
+        "total": {
+          "edited_aligned": 0,
+          "edited_exact_repair": 1017,
+          "edited_flag": 1017,
+          "edited_guard": 1075,
+          "edited_numeric": 1075,
+          "edited_repair": 1017,
+          "edited_retrieved": 1075,
+          "original_aligned": 1023,
+          "original_flag": 0,
+          "original_guard": 0,
+          "original_numeric": 0,
+          "original_repair": 0,
+          "original_retrieved": 1075,
+          "pairs": 1075
+        }
+      }
+    },
+    "signatures": {
+      "briefing-dev": "63229e11bb11b68924cfbbdd2b87c331a7e59b37fc20d568853ce19ab3ef42e4",
+      "briefing-later": "20e4ad8e67c06b209e8a8952c18c329d059f09434c9093fcaaf59cfa08225b05",
+      "briefing-test": "724b9bad2db97883f8c00eeac715cca8feeb0073c0778f5918173d0d246a1356",
+      "earlier-test": "09a4b8762ab76a5c9493f28681e6941e23942a8c1c1ea41ba8fe08c2909234c5",
+      "environment": "7da396f3436a56e2437ee90b8f0961114efeaecedaf550fc4c5bbf5013fad877",
+      "history-test": "8065a7f8737b7b94948c75295e13472f435e6d9a3204b11c76094704a5772e0f",
+      "hk-test": "8819b6827bf45506dc409a6c24e4ca3e63b23941f36b4110263c3901f53b4d8a",
+      "stats-dev": "671bd104c10cdef588d3727dc08c719fbeb54392e37d5007e063e869db875bf3",
+      "stats-test": "21706236e607e0a09c89bfabf4d8785d5067d42ef4beb2927927bea945e0d7f5",
+      "stats-train": "b290b4508e6d6bce47cc74ebf79dc9138a7dfc39d39b4c104c51a45f29fcb0af"
+    }
+  },
+  "reference_answers": {
+    "codes": [
+      "b5f159e6ad894f00b17bb306e879f822b03256d38d4e6f36d361142a7669bc5e",
+      "7768262640c8f9390d9f430a2c4cb83d0ebb41ca3a627c167de2c82edc339333"
+    ],
+    "results": {
+      "dev": {
+        "count": 12,
+        "signature": "90cbe9a39a5208720679853c2412d96b368e8cc33c1ef8d465f752bc84b12704",
+        "transitions": {
+          "pass to pass": 7,
+          "unverified_number to unverified_number": 5
+        }
+      },
+      "test": {
+        "count": 12,
+        "signature": "78077b2a9ed1b115a76851edf519b7a21eea9e52288b6460857767522a4915d9",
+        "transitions": {
+          "pass to pass": 10,
+          "unverified_number to unverified_number": 2
+        }
+      },
+      "train": {
+        "count": 65,
+        "signature": "d574d7e0f7079bd0954c39abf8792adac90066a1bb8eb0c4162bf8178eb67730",
+        "transitions": {
+          "pass to pass": 50,
+          "pass to unverified_quantity": 4,
+          "unverified_number to unverified_number": 11
+        }
+      }
+    }
+  },
+  "sets": {
+    "development": [
+      "stats-train",
+      "stats-dev",
+      "environment",
+      "briefing-dev"
+    ],
+    "history": [
+      "history-test"
+    ],
+    "withheld": [
+      "stats-test",
+      "briefing-test",
+      "briefing-later",
+      "earlier-test",
+      "hk-test"
+    ]
+  },
+  "whole-numbers": {
+    "baseline": {
+      "development": {
+        "categories": {
+          "joined": {
+            "blocked": 0,
+            "clean_draft_alert": 0,
+            "clean_suggestion": 0,
+            "pairs": 208,
+            "swap_draft_alert": 0,
+            "swap_suggestion": 0,
+            "unchanged_value_blocked": 0
+          }
+        },
+        "total": {
+          "blocked": 0,
+          "clean_draft_alert": 0,
+          "clean_suggestion": 0,
+          "pairs": 208,
+          "swap_draft_alert": 0,
+          "swap_suggestion": 0,
+          "unchanged_value_blocked": 0
+        }
+      },
+      "history": {
+        "categories": {
+          "joined": {
+            "blocked": 0,
+            "clean_draft_alert": 0,
+            "clean_suggestion": 0,
+            "pairs": 98,
+            "swap_draft_alert": 0,
+            "swap_suggestion": 0,
+            "unchanged_value_blocked": 0
+          }
+        },
+        "total": {
+          "blocked": 0,
+          "clean_draft_alert": 0,
+          "clean_suggestion": 0,
+          "pairs": 98,
+          "swap_draft_alert": 0,
+          "swap_suggestion": 0,
+          "unchanged_value_blocked": 0
+        }
+      },
+      "withheld": {
+        "categories": {
+          "joined": {
+            "blocked": 0,
+            "clean_draft_alert": 0,
+            "clean_suggestion": 0,
+            "pairs": 79,
+            "swap_draft_alert": 0,
+            "swap_suggestion": 0,
+            "unchanged_value_blocked": 0
+          }
+        },
+        "total": {
+          "blocked": 0,
+          "clean_draft_alert": 0,
+          "clean_suggestion": 0,
+          "pairs": 79,
+          "swap_draft_alert": 0,
+          "swap_suggestion": 0,
+          "unchanged_value_blocked": 0
+        }
+      }
+    },
+    "candidate": {
+      "development": {
+        "categories": {
+          "joined": {
+            "blocked": 208,
+            "clean_draft_alert": 0,
+            "clean_suggestion": 0,
+            "pairs": 208,
+            "swap_draft_alert": 208,
+            "swap_suggestion": 0,
+            "unchanged_value_blocked": 0
+          }
+        },
+        "total": {
+          "blocked": 208,
+          "clean_draft_alert": 0,
+          "clean_suggestion": 0,
+          "pairs": 208,
+          "swap_draft_alert": 208,
+          "swap_suggestion": 0,
+          "unchanged_value_blocked": 0
+        }
+      },
+      "history": {
+        "categories": {
+          "joined": {
+            "blocked": 98,
+            "clean_draft_alert": 0,
+            "clean_suggestion": 0,
+            "pairs": 98,
+            "swap_draft_alert": 98,
+            "swap_suggestion": 0,
+            "unchanged_value_blocked": 0
+          }
+        },
+        "total": {
+          "blocked": 98,
+          "clean_draft_alert": 0,
+          "clean_suggestion": 0,
+          "pairs": 98,
+          "swap_draft_alert": 98,
+          "swap_suggestion": 0,
+          "unchanged_value_blocked": 0
+        }
+      },
+      "withheld": {
+        "categories": {
+          "joined": {
+            "blocked": 79,
+            "clean_draft_alert": 0,
+            "clean_suggestion": 0,
+            "pairs": 79,
+            "swap_draft_alert": 79,
+            "swap_suggestion": 0,
+            "unchanged_value_blocked": 0
+          }
+        },
+        "total": {
+          "blocked": 79,
+          "clean_draft_alert": 0,
+          "clean_suggestion": 0,
+          "pairs": 79,
+          "swap_draft_alert": 79,
+          "swap_suggestion": 0,
+          "unchanged_value_blocked": 0
+        }
+      }
+    },
+    "signatures": {
+      "briefing-dev": "bfbc4180e8d00fbe595fd353aebc147904bb7244db557fff6b1871698ddf1b7b",
+      "briefing-later": "a320c8e989870bc4a76e2d1e3c59787d3978914e1f634e995e92171537b0a0cd",
+      "briefing-test": "40196e838d8fc2b66e7b930dea006dd79cd5266521018ba9c151ebd11c5c10f7",
+      "earlier-test": "f37ec16a37cad0e3a0c4fb22c48c79fe430f163e23567182d2da68a1a5da24f6",
+      "environment": "4eecd873242d709a36971771d7480ef7fbcef87b878cfecf7360ebe3fbcd8e78",
+      "history-test": "88fd580cd95a0013e60da4aa096112b33506eab496db83ae83720185d14594b6",
+      "hk-test": "dc96300e1ca6d76bc1b3a7cad53dfab63773e0a747674e5a787cc16e430ee68c",
+      "stats-dev": "44062e9ba67aa7bc806d172fd52adaf2a49066f588f9bddf08c2a666f8ba90a3",
+      "stats-test": "d574aaf5eb7a2b2483883a67150fc53eb1d9c7e79da84490f5b61a726a5ee84a",
+      "stats-train": "e38abf47dde7b9964b0e60a3628f5a8d733ef4388ab2c84268e17c52d3362260"
+    }
+  }
+}

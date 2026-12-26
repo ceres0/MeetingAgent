@@ -4,6 +4,7 @@ import re
 import unicodedata
 
 from meeting_agent.studio.gateway import AgentError
+from meeting_agent.studio.quantities import audit_quantities
 
 _DIGIT = re.compile(r"(?<![0-9])(?:−|(?<!\d)-)?\d+(?:\.\d+)?(?:%|‰|万亿|亿|万)?")
 _COMPOUND = re.compile(
@@ -45,3 +46,11 @@ def check_values(items, turns):
         for when in _COMPOUND.findall(normalized(line)):
             if not any(when in normalized(t) for t in sources):
                 raise AgentError("unverified_date")
+
+        issues, _ = audit_quantities(
+            line, [{"id": r, "text": turns[r]["text"]} for r in item["refs"]]
+        )
+        if issues:
+            if any(i["kind"] in {"binding", "direction", "ambiguous"} for i in issues):
+                raise AgentError("unverified_relation")
+            raise AgentError("unverified_quantity")

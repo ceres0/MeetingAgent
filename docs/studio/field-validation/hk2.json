@@ -1,0 +1,255 @@
+{
+  "files": [
+    {
+      "sha256": "7698530fe4b28aa320ef0400384f15066770eb004c8aa305f7abe77df6fc245d",
+      "split": "test",
+      "url": "https://www.info.gov.hk/gia/general/202301/31/P2023013100298.htm"
+    },
+    {
+      "sha256": "7e48581827e8a059b623b2f286f5901c14fe8ae630b91adc2651db66540151a2",
+      "split": "test",
+      "url": "https://www.info.gov.hk/gia/general/202302/28/P2023022800248.htm"
+    },
+    {
+      "sha256": "57a89d9aee5bfbb32b1b43bc9b84a170c2a5b470e1de90920fb56e105f92a1de",
+      "split": "test",
+      "url": "https://www.info.gov.hk/gia/general/202303/21/P2023032100345.htm"
+    },
+    {
+      "sha256": "8667f81cafce6202c8368424223545a472b1ab06389622996e4f614ad907b956",
+      "split": "test",
+      "url": "https://www.info.gov.hk/gia/general/202303/28/P2023032800303.htm"
+    },
+    {
+      "sha256": "0a8ce4f61c3875781ee43d3fb76312b9a678a3fd0ac49ec8c4fef0dcaf60c830",
+      "split": "test",
+      "url": "https://www.info.gov.hk/gia/general/202304/25/P2023042500407.htm"
+    },
+    {
+      "sha256": "b70c03f4d4d09072af3c9a8c82b1372e21f57029dc46da3f172de8ba0fc56325",
+      "split": "test",
+      "url": "https://www.info.gov.hk/gia/general/202305/16/P2023051600320.htm"
+    },
+    {
+      "sha256": "8baf520f794a78ff57182b7a13c19f22fdce54f09c487828b2893ec48f69cb23",
+      "split": "test",
+      "url": "https://www.info.gov.hk/gia/general/202305/23/P2023052300394.htm"
+    },
+    {
+      "sha256": "8f989e5629570694b3bbdaf0f750fac2480fa8ae323b11637f4a22b4eab6694b",
+      "split": "test",
+      "url": "https://www.info.gov.hk/gia/general/202305/30/P2023053000331.htm"
+    },
+    {
+      "sha256": "b553965793ed74fadfa6ea76b3184670d6c11028851481bd53c939da93be9797",
+      "split": "test",
+      "url": "https://www.info.gov.hk/gia/general/202306/20/P2023062000378.htm"
+    },
+    {
+      "sha256": "018cdac00a15701ee97040f8e6b1335373657006866d7394102d83165cc49c96",
+      "split": "test",
+      "url": "https://www.info.gov.hk/gia/general/202306/27/P2023062700407.htm"
+    },
+    {
+      "sha256": "d3469590ddbfa34c0ddd98dddb0e611e9b8dfcb997422c9a5c3b9e70fc82f948",
+      "split": "test",
+      "url": "https://www.info.gov.hk/gia/general/202309/19/P2023091900300.htm"
+    },
+    {
+      "sha256": "4f41d93a4b971543989f4a6698ee82c2c8a19dc31f044e051b7f2937575bc660",
+      "split": "test",
+      "url": "https://www.info.gov.hk/gia/general/202309/26/P2023092600311.htm"
+    },
+    {
+      "sha256": "f36ecd31e2d5a39e721e602cddf81476f74fa71fee0d5e7c9b3f52364b0631f3",
+      "split": "test",
+      "url": "https://www.info.gov.hk/gia/general/202310/24/P2023102400300.htm"
+    },
+    {
+      "sha256": "887eeeb9c62af658436b8d53ed8dbbccb8ae4c85a2a22e592cdc9f3592a6dc94",
+      "split": "test",
+      "url": "https://www.info.gov.hk/gia/general/202310/31/P2023103100310.htm"
+    },
+    {
+      "sha256": "a00f7c26eab0d50ac189366845fb645ea2284bce6b84a6c1fe1ed45673e48bd9",
+      "split": "test",
+      "url": "https://www.info.gov.hk/gia/general/202311/21/P2023112100254.htm"
+    },
+    {
+      "sha256": "cfc5dd0803bd204a787366f469ed0918b80a29f060cd681d854cad57456b9e56",
+      "split": "test",
+      "url": "https://www.info.gov.hk/gia/general/202311/28/P2023112800287.htm"
+    },
+    {
+      "sha256": "dcf8989853d17adc9ea9e478d028cad16b048f5b33bd5f74c6b0b16ba4596244",
+      "split": "test",
+      "url": "https://www.info.gov.hk/gia/general/202312/19/P2023121900293.htm"
+    },
+    {
+      "sha256": "21b4658167d1e3034554ce3d1b97b55e35ecb18bed2cac830fd19d5e95849751",
+      "split": "test",
+      "url": "https://www.info.gov.hk/gia/general/202401/16/P2024011600305.htm"
+    },
+    {
+      "sha256": "5a6129ae4c0296cb5c544ef3a92193dd8bd416f6a608a472db990e1a676fed25",
+      "split": "test",
+      "url": "https://www.info.gov.hk/gia/general/202401/23/P2024012300437.htm"
+    },
+    {
+      "sha256": "5064f1195b5a993eb9ba7cb549dd73f7770ad7e5d1ebdcc2fbe0044deedeb029",
+      "split": "test",
+      "url": "https://www.info.gov.hk/gia/general/202402/20/P2024022000272.htm"
+    },
+    {
+      "sha256": "6471b3639a23ce503cc512fa1cdda68f7a43f7f0ab0e7217b6929e0161ca598f",
+      "split": "test",
+      "url": "https://www.info.gov.hk/gia/general/202403/26/P2024032600297.htm"
+    },
+    {
+      "sha256": "03a1abd43ba7f95b23e003f7c53a357ac1a0c4e6d3a220c3fcccdeecda6487fc",
+      "split": "test",
+      "url": "https://www.info.gov.hk/gia/general/202404/16/P2024041600349.htm"
+    },
+    {
+      "sha256": "b23983f3ff0b6a442f6eed7eb405fa36219ebd4b159dcb00a589909b483609c4",
+      "split": "test",
+      "url": "https://www.info.gov.hk/gia/general/202404/23/P2024042300380.htm"
+    },
+    {
+      "sha256": "2f1a82c016397a05b10248b4039adf121da660249498f5283fd1c90b0951edb3",
+      "split": "test",
+      "url": "https://www.info.gov.hk/gia/general/202404/30/P2024043000310.htm"
+    },
+    {
+      "sha256": "a8e7705481e6b2790e4f4cb7f61fb629f4c53cd7957938aff57bfd89d9e5292b",
+      "split": "test",
+      "url": "https://www.info.gov.hk/gia/general/202405/21/P2024052100325.htm"
+    },
+    {
+      "sha256": "41b50b857dc9f7d2c957e2d6d1166523b408e57a9d26bf8cd7434f4ba6396f8a",
+      "split": "test",
+      "url": "https://www.info.gov.hk/gia/general/202406/18/P2024061800321.htm"
+    },
+    {
+      "sha256": "209d2beb0a875bf69651b4dbec281ba76cc7682951bb57ea8df022e4f0a9980f",
+      "split": "test",
+      "url": "https://www.info.gov.hk/gia/general/202406/25/P2024062500358.htm"
+    },
+    {
+      "sha256": "d23bd5cd0cb0aaf832261e49ad1c67cef072dbbd25e42ab682ac19e7726ba821",
+      "split": "test",
+      "url": "https://www.info.gov.hk/gia/general/202407/16/P2024071600408.htm"
+    },
+    {
+      "sha256": "e64751026b30fa8a8595d3a0063b86d0a2c63307def8cdae7e7f127502f76742",
+      "split": "test",
+      "url": "https://www.info.gov.hk/gia/general/202409/17/P2024091700349.htm"
+    },
+    {
+      "sha256": "8d594b244ed2b3ba79cca30d7c4c9bd22a64d81cefefdd1b5ffb7e7155986d31",
+      "split": "test",
+      "url": "https://www.info.gov.hk/gia/general/202409/24/P2024092400393.htm"
+    },
+    {
+      "sha256": "c80fd8bb523a33ea6bfbabc077ad76e4f36fd3cada7cf7ab8bc66134c838bfb8",
+      "split": "test",
+      "url": "https://www.info.gov.hk/gia/general/202410/15/P2024101500306.htm"
+    },
+    {
+      "sha256": "38695d5e5058cb32b8083e226a20682f5ba8241a43fe2ffb7b45cfc8f474fe6e",
+      "split": "test",
+      "url": "https://www.info.gov.hk/gia/general/202410/22/P2024102200282.htm"
+    },
+    {
+      "sha256": "d8bdb4e85a52e6cc4162243fab691895353f3508e42244f32a806217b8d80e98",
+      "split": "test",
+      "url": "https://www.info.gov.hk/gia/general/202410/29/P2024102900312.htm"
+    },
+    {
+      "sha256": "1cbb8803806d995d40202faa1a606c63953660024ef1ffddff2981b91c7ec6b8",
+      "split": "test",
+      "url": "https://www.info.gov.hk/gia/general/202412/17/P2024121700284.htm"
+    },
+    {
+      "sha256": "dc630f416f4d895ebf5aaa3dec3559aa5f03ad414be32ee3dad852708c6debe8",
+      "split": "test",
+      "url": "https://www.info.gov.hk/gia/general/202501/21/P2025012100299.htm"
+    },
+    {
+      "sha256": "8b37c32d2496fe8aa8f475b638552ff842896ec1ca301bce83ba324fdfcfec5c",
+      "split": "test",
+      "url": "https://www.info.gov.hk/gia/general/202502/18/P2025021800270.htm"
+    },
+    {
+      "sha256": "7ec79ed3c322d3a5e9b8cde064d47b254af97c026e77b806de65215303d383ab",
+      "split": "test",
+      "url": "https://www.info.gov.hk/gia/general/202503/18/P2025031800273.htm"
+    },
+    {
+      "sha256": "6572bdbe4bb34031c28b6b9b5f44508333fd62f020f21a2fb929b91bb8277535",
+      "split": "test",
+      "url": "https://www.info.gov.hk/gia/general/202505/20/P2025052000403.htm"
+    },
+    {
+      "sha256": "6d74d6e621bd00f8bcbd1ff02b5b5c5ce380c0cce86cccc4dedf4e0bf6892704",
+      "split": "test",
+      "url": "https://www.info.gov.hk/gia/general/202505/27/P2025052700389.htm"
+    },
+    {
+      "sha256": "52c74e7f019d897e5ad1d1468279ab5c9a58a6ba9446e58b67d1a6d325b31628",
+      "split": "test",
+      "url": "https://www.info.gov.hk/gia/general/202506/17/P2025061700422.htm"
+    },
+    {
+      "sha256": "c6d8bdb08beed91ced899b345de5a987caac55395aaa8b72031632292abb6cf5",
+      "split": "test",
+      "url": "https://www.info.gov.hk/gia/general/202506/24/P2025062400374.htm"
+    },
+    {
+      "sha256": "53c8a1b92fb6d2fc8b4501c79f1c6ec74b34ff635708578720f08409ccd6e95a",
+      "split": "test",
+      "url": "https://www.info.gov.hk/gia/general/202507/15/P2025071500376.htm"
+    },
+    {
+      "sha256": "e6f910fe7819070ac7d4a9061d8f52878145ed7205d15d3f8184029c60ecc592",
+      "split": "test",
+      "url": "https://www.info.gov.hk/gia/general/202509/16/P2025091600361.htm"
+    },
+    {
+      "sha256": "5a0037027cac2b5a5c0008d45ad6147315bae968d7d0cd6ea1183e663e165c48",
+      "split": "test",
+      "url": "https://www.info.gov.hk/gia/general/202509/30/P2025093000307.htm"
+    },
+    {
+      "sha256": "395be5477218f06b91594382f07255db08d5210249fdaf10418019bcf90c99ac",
+      "split": "test",
+      "url": "https://www.info.gov.hk/gia/general/202510/28/P2025102800382.htm"
+    },
+    {
+      "sha256": "db3ef798a5789ad4d5dd50bc368bddee69886c130c019e8bfa0326927ceab86a",
+      "split": "test",
+      "url": "https://www.info.gov.hk/gia/general/202601/27/P2026012700373.htm"
+    },
+    {
+      "sha256": "73d77c2cc9e9c3b8372b9b753922473cf720b8e16787468132d668cd5976c9f2",
+      "split": "test",
+      "url": "https://www.info.gov.hk/gia/general/202603/17/P2026031700363.htm"
+    },
+    {
+      "sha256": "b0faed7a23e91c9a3e963e449264bba79db95cbff0a379248310cb757b46cd4d",
+      "split": "test",
+      "url": "https://www.info.gov.hk/gia/general/202604/21/P2026042100424.htm"
+    },
+    {
+      "sha256": "da9aa5120cb4ce4d193fe2bb416988aeaa94271fcd3095faa3e69b098c17e38d",
+      "split": "test",
+      "url": "https://www.info.gov.hk/gia/general/202605/19/P2026051900379.htm"
+    },
+    {
+      "sha256": "f085e8112b5461a1a7872fd8ac8f7221441f5cf701e7a3bbf2341c23294b22a4",
+      "split": "test",
+      "url": "https://www.info.gov.hk/gia/general/202609/15/P2026091500340.htm"
+    }
+  ],
+  "skipped": []
+}

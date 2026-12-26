@@ -341,7 +341,7 @@ try {
         name: "补充.vtt",
         mimeType: "text/vtt",
         buffer: Buffer.from(
-          "WEBVTT\n\n00:00.020 --> 00:01.000\n<v Speaker 1>本期的风险是安卓适配时间不足。</v>\n\n00:01.020 --> 00:02.000\n<v 李欣>整理灰度用户清单已经完成。</v>",
+          "WEBVTT\n\n00:00.020 --> 00:01.000\n<v Speaker 1>本期的风险是安卓适配时间不足。北区转化率增长8%，南区转化率增长12%。</v>\n\n00:01.020 --> 00:02.000\n<v 李欣>整理灰度用户清单已经完成。</v>",
         ),
       },
     ]);
@@ -466,6 +466,49 @@ try {
   assert.match(await page.locator(".check-results").innerText(), /依据不足/);
   await click("保留原句");
   await button("恢复核对").waitFor();
+  await page
+    .locator(".tab-body textarea")
+    .fill("- 🙂 北区转化率增长12%，南区转化率增长8%。");
+  await click("本地核对");
+  await page.locator(".quantity-issue").first().waitFor();
+  assert.equal(await page.locator(".quantity-issue").count(), 2);
+  assert.equal(
+    await page.locator(".check-item mark").first().innerText(),
+    "增长12%",
+  );
+  await page.locator(".quantity-issue .cite").first().click();
+  await page.locator(".quote-turn.selected mark").waitFor();
+  assert.equal(
+    await page.locator(".quote-turn.selected mark").innerText(),
+    "增长8%",
+  );
+  await click("返回问答");
+  await page
+    .locator(".tab-body textarea")
+    .fill("- 北区转化率增长12%，南区转化率增长8%。");
+  await click("本地核对");
+  await page
+    .locator(".quantity-label")
+    .getByText("北区转化率", { exact: true })
+    .waitFor();
+  await page
+    .locator(".quantity-label")
+    .getByText("南区转化率", { exact: true })
+    .waitFor();
+  await click("采纳修订");
+  assert.equal(
+    await page.locator(".check-results .preview").innerText(),
+    "- 北区转化率增长8%，南区转化率增长12%。",
+  );
+  await widthCheck("quantity swap repair");
+  await audit("numeric review");
+  await capture("numeric-review");
+  await click("撤销采纳");
+  assert.match(
+    await page.locator(".check-results .preview").innerText(),
+    /北区转化率增长12%/,
+  );
+  mark("numeric binding, character offsets, direct source, accept and undo");
   await page.keyboard.press("Control+k");
   await dialog().getByRole("searchbox").fill("测试报告");
   await dialog().locator(".search-excerpt").first().click();

@@ -11,11 +11,13 @@ from scripts.public_eval.environment import meetings as environment
 from scripts.public_eval.field_archive import OUT
 from scripts.public_eval.hk import read as hk
 from scripts.public_eval.press import meetings
+from scripts.public_eval.press_history import read as earlier_press
 from scripts.public_eval.score import fingerprint
 from scripts.public_eval.sources import digest, records
 from scripts.public_eval.summarize import DRAWS, SEED, load, write
 
 SOURCES = [
+    "history-test",
     "hk-dev",
     "hk-test",
     "earlier-test",
@@ -39,6 +41,8 @@ def corpus(source):
     name, _, split = source.partition("-")
     if name in {"earlier", "recovered"}:
         return supplement("earlier" if name == "earlier" else "briefing")
+    if name == "history":
+        return earlier_press()
     if name == "hk":
         return hk(split)
     if name == "briefing":

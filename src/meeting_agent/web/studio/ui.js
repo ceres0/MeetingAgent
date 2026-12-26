@@ -349,6 +349,9 @@ export const errors = {
   gateway_rejected: "网关没有接受这次请求，请尝试其他已配置模型。",
   gateway_error: "无法连接模型网关。",
   unverified_number: "回答中的数字与所引发言不符，已拦截。请先查看本地原文。",
+  unverified_relation:
+    "引文中的数值与事项或变化方向对不上，已拦截。请查看原话。",
+  unverified_quantity: "未能在引文中核对相同数值和单位，已拦截。请查看原话。",
   unverified_date: "回答中的日期或时间无法在所引发言中核对，已拦截。",
   invalid_citation: "模型给出的引用无法核对，结果未采用。",
   invalid_response: "模型没有按约定返回可核对的内容。",

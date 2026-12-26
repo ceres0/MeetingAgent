@@ -1,0 +1,134 @@
+"""Check aggregate-only field results. Never read source documents or a user database."""
+
+import re
+
+from scripts.public_eval.field_archive import PUBLIC, path_for
+from scripts.public_eval.summarize import load
+
+ARCHIVES = {
+    "briefing": 111,
+    "earlier": 41,
+    "history": 23,
+    "ir": 68,
+    "fed": 57,
+    "i18n": 164,
+    "hk": 36,
+    "hk2": 50,
+}
+
+
+def require(cond, reason):
+    if not cond:
+        raise ValueError(reason)
+
+
+def check_sources():
+    seen = set()
+    for name, count in ARCHIVES.items():
+        source = load(PUBLIC / f"{name}.json")
+        require(
+            set(source) == {"files", "skipped"} and not source["skipped"], "unknown document source"
+        )
+        require(len(source["files"]) == count, "source inventory")
+        for entry in source["files"]:
+            require(set(entry) == {"sha256", "url", "split"}, "unexpected source entries")
+            path_for(name, entry["url"])
+            require(entry["split"] in {"dev", "test", "later"}, "split")
+            require(
+                re.fullmatch("[0-9a-f]{64}", entry["sha256"]) and entry["sha256"] not in seen,
+                "document changed or repeated",
+            )
+            seen.add(entry["sha256"])
+    return len(seen)
+
+
+def check_qa():
+    first = load(PUBLIC / "qa-first.json")
+    extra = load(PUBLIC / "qa-extended.json")
+    split = load(PUBLIC / "qa-split.json")
+    require(first["candidate"] == extra["candidate"] != split["candidate"], "wrong QA versions")
+    require(first["baseline"] == extra["baseline"] == split["baseline"], "baseline")
+    inputs = {**first["results"], **extra["results"]}
+    require(set(inputs) == set(split["results"]), "qa sets")
+    for name, row in inputs.items():
+        other = split["results"][name]
+        require(
+            all(row[k] == other[k] for k in ("signature", "source", "skipped")),
+            "mismatched evidence",
+        )
+        for mode in ("standard", "cautious"):
+            x, y = row[mode], other[mode]
+            require(
+                x["before"] == y["before"] and x["selection"] == y["selection"], "QA controls drift"
+            )
+            for packet in (x, y):
+                before = packet["before"]
+                after = packet["after"]
+                require(
+                    all(after[k] == before[k] for k in ("records", "n", "controls")),
+                    "question count",
+                )
+                require(
+                    0 <= after["first"] <= after["five"] <= after["n"]
+                    and 0 <= after["abstained"] <= after["controls"],
+                    "score out of range",
+                )
+                for k, n in (("first", "n"), ("five", "n"), ("abstained", "controls")):
+                    value = packet["differences"][k]
+                    if before[n]:
+                        require(
+                            value["delta"] == round((after[k] - before[k]) / before[n], 6),
+                            "incorrect paired delta",
+                        )
+    return first["candidate"], split["candidate"]
+
+
+def check_numbers(old, reference):
+    report = load(PUBLIC / "numbers.json")
+    require(
+        report["codes"]["baseline"] == old
+        and report["reference_answers"]["codes"] == [reference, report["codes"]["candidate"]],
+        "numerical guard versions",
+    )
+    require(
+        sum(row["distinct_originals"] for row in report["inputs"].values()) == 1113,
+        "reused originals",
+    )
+    for label, total in [("numbers", 2646), ("cross-numbers", 487), ("whole-numbers", 385)]:
+        seen = 0
+        for name, b in report[label]["candidate"].items():
+            a = report[label]["baseline"][name]
+            count = a["total"]["pairs"]
+            require(
+                b["total"]["pairs"]
+                == count
+                == sum(x.get("pairs", 0) for x in b["categories"].values()),
+                "unpaired edits",
+            )
+            require(all(0 <= v <= count for v in b["total"].values()), "numeric count")
+            if label == "numbers":
+                require(
+                    b["total"]["edited_repair"] == b["total"]["edited_exact_repair"],
+                    "unexpected inaccurate edit",
+                )
+                require(not b["total"]["original_numeric"], "numeric control changed")
+            seen += count
+        require(total == seen, "changed number samples")
+    for r in load(PUBLIC / "number-trials.json"):
+        require(
+            any(
+                all(report[k]["signatures"][s] == v for s, v in r["signatures"].items())
+                for k in ["numbers", "cross-numbers", "whole-numbers"]
+            ),
+            "intermediate input drift",
+        )
+
+
+if __name__ == "__main__":
+    total = check_sources()
+    check_numbers(*check_qa())
+    print(
+        "Field checks passed:",
+        total,
+        "pinned files, paired QA, numeric controls and original references.",
+    )

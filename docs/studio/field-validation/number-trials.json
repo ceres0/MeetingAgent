@@ -1,0 +1,176 @@
+[
+  {
+    "code": "e962b069823bd4b04a609e93306e6dc19fc34b534577c739b9ef9e2100bd5adb",
+    "counts": {
+      "edited_aligned": 0,
+      "edited_exact_repair": 912,
+      "edited_flag": 912,
+      "edited_guard": 1108,
+      "edited_numeric": 1108,
+      "edited_repair": 912,
+      "edited_retrieved": 1111,
+      "original_aligned": 15,
+      "original_flag": 0,
+      "original_guard": 0,
+      "original_numeric": 0,
+      "original_repair": 0,
+      "original_retrieved": 1111,
+      "pairs": 1111
+    },
+    "signatures": {
+      "briefing-dev": "63229e11bb11b68924cfbbdd2b87c331a7e59b37fc20d568853ce19ab3ef42e4",
+      "environment": "7da396f3436a56e2437ee90b8f0961114efeaecedaf550fc4c5bbf5013fad877",
+      "stats-dev": "671bd104c10cdef588d3727dc08c719fbeb54392e37d5007e063e869db875bf3",
+      "stats-train": "b290b4508e6d6bce47cc74ebf79dc9138a7dfc39d39b4c104c51a45f29fcb0af"
+    },
+    "stage": "sentence_1"
+  },
+  {
+    "code": "f41a7183ccc36642096cd51edbd51885ea1e2d8b7efc83a3e9e38d502e3e4b64",
+    "counts": {
+      "edited_aligned": 0,
+      "edited_exact_repair": 1053,
+      "edited_flag": 1053,
+      "edited_guard": 1111,
+      "edited_numeric": 1111,
+      "edited_repair": 1053,
+      "edited_retrieved": 1111,
+      "original_aligned": 1064,
+      "original_flag": 0,
+      "original_guard": 0,
+      "original_numeric": 0,
+      "original_repair": 0,
+      "original_retrieved": 1111,
+      "pairs": 1111
+    },
+    "signatures": {
+      "briefing-dev": "63229e11bb11b68924cfbbdd2b87c331a7e59b37fc20d568853ce19ab3ef42e4",
+      "environment": "7da396f3436a56e2437ee90b8f0961114efeaecedaf550fc4c5bbf5013fad877",
+      "stats-dev": "671bd104c10cdef588d3727dc08c719fbeb54392e37d5007e063e869db875bf3",
+      "stats-train": "b290b4508e6d6bce47cc74ebf79dc9138a7dfc39d39b4c104c51a45f29fcb0af"
+    },
+    "stage": "sentence_2"
+  },
+  {
+    "code": "f41a7183ccc36642096cd51edbd51885ea1e2d8b7efc83a3e9e38d502e3e4b64",
+    "counts": {
+      "blocked": 264,
+      "clean_draft_alert": 13,
+      "clean_suggestion": 0,
+      "pairs": 265,
+      "swap_draft_alert": 263,
+      "swap_suggestion": 1,
+      "unchanged_value_blocked": 0
+    },
+    "signatures": {
+      "briefing-dev": "b387d6ee4e856059225066e0a31b977e77e80f37bf1fee9a4fae44a82c63dfdf",
+      "environment": "0bd4c4afa4a2c23bb217fbfa1447140dd9fed6c1e27ee5ec0462eb4a11d7fc96",
+      "stats-dev": "78dd825adec1bcbedcde2c215ea6115c8dd6d4b4ffc9f6e678752b17142ad0d5",
+      "stats-train": "c44839bfd2ab576d5880d280c8d635d3d8eb597edc741b79958f81aa3afe0a2d"
+    },
+    "stage": "cross_1"
+  },
+  {
+    "code": "c37774cdf8d8027d1cf57a21131829e01e3e520e774bbb838c28b8458c1c5561",
+    "counts": {
+      "blocked": 265,
+      "clean_draft_alert": 1,
+      "clean_suggestion": 0,
+      "pairs": 265,
+      "swap_draft_alert": 265,
+      "swap_suggestion": 1,
+      "unchanged_value_blocked": 0
+    },
+    "signatures": {
+      "briefing-dev": "b387d6ee4e856059225066e0a31b977e77e80f37bf1fee9a4fae44a82c63dfdf",
+      "environment": "0bd4c4afa4a2c23bb217fbfa1447140dd9fed6c1e27ee5ec0462eb4a11d7fc96",
+      "stats-dev": "78dd825adec1bcbedcde2c215ea6115c8dd6d4b4ffc9f6e678752b17142ad0d5",
+      "stats-train": "c44839bfd2ab576d5880d280c8d635d3d8eb597edc741b79958f81aa3afe0a2d"
+    },
+    "stage": "cross_2"
+  },
+  {
+    "code": "ca091d42c8f4d15054fe5baf6740fa32c2fa850e96b2d1227c3a13058fb6db51",
+    "counts": {
+      "blocked": 88,
+      "clean_draft_alert": 0,
+      "clean_suggestion": 0,
+      "pairs": 88,
+      "swap_draft_alert": 87,
+      "swap_suggestion": 0,
+      "unchanged_value_blocked": 0
+    },
+    "signatures": {
+      "briefing-later": "07a6acfd70698035fe23bde18c9ee018c5b6c8e498f3119bb7524d21138dfb40",
+      "briefing-test": "2877f1d4724db856f39b6bff65d8b6f99ee977bffb6b0f03582da0ec5e21ee00",
+      "earlier-test": "873b6c7935621a3dbdf751f2bf3bf0e1235973352368bb315b35a4e57a26bb5c",
+      "hk-test": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "stats-test": "35d97c96d99ea3ca5c23c4d133cc8263f3cede223c71c243c898884f6bf909b6"
+    },
+    "stage": "cross_3"
+  },
+  {
+    "code": "8ae40999dff1d296a324343a6604081460591c06b0a447cf1ba29b4823655317",
+    "counts": {
+      "blocked": 133,
+      "clean_draft_alert": 2,
+      "clean_suggestion": 2,
+      "pairs": 134,
+      "swap_draft_alert": 133,
+      "swap_suggestion": 2,
+      "unchanged_value_blocked": 2
+    },
+    "signatures": {
+      "history-test": "ec3267e59f7e5986e52f11cfa207b400f2dc2209b6abb6beca0dd99e395cf9a7"
+    },
+    "stage": "cross_history"
+  },
+  {
+    "code": "8ae40999dff1d296a324343a6604081460591c06b0a447cf1ba29b4823655317",
+    "counts": {
+      "blocked": 382,
+      "clean_draft_alert": 0,
+      "clean_suggestion": 0,
+      "pairs": 385,
+      "swap_draft_alert": 382,
+      "swap_suggestion": 0,
+      "unchanged_value_blocked": 0
+    },
+    "signatures": {
+      "briefing-dev": "bfbc4180e8d00fbe595fd353aebc147904bb7244db557fff6b1871698ddf1b7b",
+      "briefing-later": "a320c8e989870bc4a76e2d1e3c59787d3978914e1f634e995e92171537b0a0cd",
+      "briefing-test": "40196e838d8fc2b66e7b930dea006dd79cd5266521018ba9c151ebd11c5c10f7",
+      "earlier-test": "f37ec16a37cad0e3a0c4fb22c48c79fe430f163e23567182d2da68a1a5da24f6",
+      "environment": "4eecd873242d709a36971771d7480ef7fbcef87b878cfecf7360ebe3fbcd8e78",
+      "history-test": "88fd580cd95a0013e60da4aa096112b33506eab496db83ae83720185d14594b6",
+      "hk-test": "dc96300e1ca6d76bc1b3a7cad53dfab63773e0a747674e5a787cc16e430ee68c",
+      "stats-dev": "44062e9ba67aa7bc806d172fd52adaf2a49066f588f9bddf08c2a666f8ba90a3",
+      "stats-test": "d574aaf5eb7a2b2483883a67150fc53eb1d9c7e79da84490f5b61a726a5ee84a",
+      "stats-train": "e38abf47dde7b9964b0e60a3628f5a8d733ef4388ab2c84268e17c52d3362260"
+    },
+    "stage": "whole_first"
+  },
+  {
+    "code": "7846e61e480ee58caaa04b0f1637e5528d4653d7af26cd72b0b854372b1512c1",
+    "counts": {
+      "edited_aligned": 0,
+      "edited_exact_repair": 423,
+      "edited_flag": 423,
+      "edited_guard": 460,
+      "edited_numeric": 460,
+      "edited_repair": 423,
+      "edited_retrieved": 457,
+      "original_aligned": 421,
+      "original_flag": 0,
+      "original_guard": 0,
+      "original_numeric": 0,
+      "original_repair": 0,
+      "original_retrieved": 457,
+      "pairs": 460
+    },
+    "signatures": {
+      "history-test": "8065a7f8737b7b94948c75295e13472f435e6d9a3204b11c76094704a5772e0f"
+    },
+    "stage": "occurrences"
+  }
+]

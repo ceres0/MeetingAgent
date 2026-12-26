@@ -15,6 +15,8 @@ CACHE = HOME / "sources"
 OUT = HOME / "runs"
 PUBLIC = ROOT / "docs/studio/field-validation"
 KIND = {
+    "history": r"https://www\.stats\.gov\.cn/sj/sjjd/202302/t202302\d\d_\d+\.html",
+    "hk2": r"https://www\.info\.gov\.hk/gia/general/202[3-6]\d\d/\d\d/P\d{13}\.htm",
     "hk": r"https://www\.info\.gov\.hk/gia/general/202[3-6]\d\d/\d\d/P\d{13}\.htm",
     "earlier": r"https://www\.gwytb\.gov\.cn/xwdt/xwfb/xwfbh/202[012]\d\d/t\d{8}_\d+\.htm",
     "i18n": r"https://www\.w3\.org/202[123]/[01]\d/[0-3]\d-i18n-minutes\.html",

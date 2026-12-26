@@ -1,0 +1,74 @@
+# 复跑现场文件评测
+
+## 不下载资料的检查
+
+在完整的产品分支检出中运行。CI 只读公开清单和已汇总的数字，检查样本数、分组、配对、分母、改善幅度与中间试验的输入指纹。
+
+```bash
+uv sync --frozen --extra codex
+.venv/bin/python -m scripts.public_eval.check_field
+.venv/bin/python -m pytest -q tests/studio
+```
+
+## 可选真实资料回放
+
+请先确认各发布站、数据集的适用条件。下载限于清单列出的原站文件和本地研究，重新分发需另行判断。默认不下载。加 `--fetch` 以匿名请求顺序获取，暂停至少 2.2 秒，不跟随重定向、不运行文件内的脚本。程序只接受已知域名、路径、文件大小及预期散列。新旧文件不一致时需要另建样本版本。旧资料按[首阶段步骤](reproduce.md)准备。
+
+```bash
+.venv/bin/python -m scripts.public_eval.bootstrap --fetch --sources qmsum vcsum mot press environment
+.venv/bin/python -m scripts.public_eval.field_archive --fetch briefing earlier hk history
+.venv/bin/python -m scripts.public_eval.field_archive briefing earlier hk history
+```
+
+其余可分别选择 `hk2`、`fed`、`ir`、`i18n`。第一轮由 [protocol](field-validation/protocol.md)约束，第二轮按[角色与日期](field-validation/second-pass.md)补充。另取较早的[统计局国民经济答记者问](https://www.stats.gov.cn/sj/sjjd/)目录第 39 至 61 个索引页，排除旧缓存中的文件。以实际发布日期识别 2020 至 2022 年的 23 份文章。繁体追加资料保持相同标题条件，取每月其余星期二，截止 2026-12-24。实际文件以清单为准。
+
+## 在同一评测器下切换产品版本
+
+不要在一轮中途修改产品。先从公开历史提取指定版本的 `src`，评测代码保留当前检出的版本。下例需完整 Git 历史，使用方便复制的 bash。数据与逐场结果写入被忽略的 `data/local/`，不使用产品工作区。每个名字只用一次，以免覆盖结果。
+
+```bash
+export PYTHONHASHSEED=0
+trial=$(mktemp -d)
+studio_source() {
+  mkdir -p "$trial/$1"
+  git archive "$1" src | tar -x -C "$trial/$1"
+  export PYTHONPATH="$trial/$1/src"
+  frozen=$(.venv/bin/python -c 'from scripts.public_eval.score import fingerprint; print(fingerprint())')
+  echo "$1 $frozen"
+}
+qa=(briefing-dev briefing-test briefing-later stats-train stats-dev stats-test environment mot-dev mot-test vcsum-dev vcsum-test)
+extra=(earlier-test recovered-test hk-dev hk-test)
+studio_source 353ee87
+.venv/bin/python -m scripts.public_eval.field_qa --run old --sets "${qa[@]}" "${extra[@]}" --frozen "$frozen"
+studio_source acab63d
+.venv/bin/python -m scripts.public_eval.field_qa --run first --sets "${qa[@]}" "${extra[@]}" --frozen "$frozen"
+.venv/bin/python -m scripts.public_eval.field_qa --run first --compare old --sets "${qa[@]}"
+studio_source 726b983
+.venv/bin/python -m scripts.public_eval.field_qa --run split --sets "${qa[@]}" "${extra[@]}" --frozen "$frozen"
+.venv/bin/python -m scripts.public_eval.field_qa --run split --compare old --sets "${qa[@]}" "${extra[@]}"
+```
+
+`first/qa.json` 对应 [qa-first](field-validation/qa-first.json)，`split/qa.json` 对应 [qa-split](field-validation/qa-split.json)。[qa-extended](field-validation/qa-extended.json)只对照追加的四个分组，可直接使用 `field_qa.report("old","first",["earlier-test","recovered-test","hk-dev","hk-test"])` 得到。逐场重采样使用固定种子。时间和原文不写入汇总。
+
+### 量值与跨段检查
+
+```bash
+samples=(stats-train stats-dev stats-test environment briefing-dev briefing-test briefing-later earlier-test history-test hk-test)
+number_run() {
+  .venv/bin/python -m scripts.public_eval.field_numbers --run "$1" --sets "${samples[@]}" --frozen "$frozen"
+  .venv/bin/python -m scripts.public_eval.cross_numbers --run "$1" --sets "${samples[@]}" --frozen "$frozen"
+  .venv/bin/python -m scripts.public_eval.cross_numbers --whole --run "$1" --sets "${samples[@]}" --frozen "$frozen"
+}
+studio_source acab63d
+number_run first
+studio_source 726b983
+.venv/bin/python -m scripts.public_eval.natural_numbers --run split --frozen "$frozen"
+release=$(git log -1 --format=%H --fixed-strings --grep='(1.15.0)')
+studio_source "$release"
+number_run values
+.venv/bin/python -m scripts.public_eval.natural_numbers --run values --frozen "$frozen"
+.venv/bin/python -m scripts.public_eval.number_report --baseline first --references split --candidate values
+unset PYTHONPATH
+```
+
+比较 `data/local/studio-next-20261226/runs/values/numbers.json` 和[发布快照](field-validation/numbers.json)。版本指纹应相同。开发中间方案只保存[计数和输入指纹](field-validation/number-trials.json)，不将它们当成独立发布。最早脚本中的 `false_alarm` 字段按“未换数字的拼接被拦截”解释，正式报告改名为 `unchanged_value_blocked`。跨主题连句可能改变了语义，不能直接判为误报。

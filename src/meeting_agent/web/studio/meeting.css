@@ -819,6 +819,57 @@
 .check-item .row {
   flex-wrap: wrap;
 }
+.check-item mark {
+  background: #fff0cc;
+  color: #75430d;
+  padding: 1px 2px;
+  border-radius: 3px;
+}
+.quantity-issues {
+  display: grid;
+  border: 1px solid var(--stroke);
+  border-radius: 10px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.quantity-issue {
+  display: flex;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 10px 12px;
+}
+.quantity-issue + .quantity-issue {
+  border-top: 1px solid var(--stroke);
+}
+.quantity-issue .row {
+  flex: 1 1 235px;
+  min-width: 0;
+}
+.quantity-issue .row span {
+  min-width: 0;
+}
+.quantity-issue .cite {
+  margin-left: auto;
+}
+.quantity-label {
+  color: var(--muted);
+  min-width: 0;
+}
+.quantity-label strong {
+  color: var(--body);
+}
+.quantity-claim {
+  color: #8e4817;
+}
+.quantity-original {
+  font-weight: 600;
+}
+.check-item,
+.quantity-issues,
+.quantity-issue {
+  min-width: 0;
+}
 .check-results select {
   font-size: 13px;
 }

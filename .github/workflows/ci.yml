@@ -15,6 +15,8 @@ jobs:
       - run: uv run --extra codex python scripts/check_studio_release.py
       - name: Verify aggregate meeting scores and offline charts
         run: uv run --extra codex python -m scripts.public_eval.check_report
+      - name: Check paired field results without raw documents
+        run: uv run --extra codex python -m scripts.public_eval.check_field
       - run: uv run --extra codex ruff check .
       - run: uv run --extra codex pytest -q --junitxml=reports/ci/pytest.xml
       - name: Evaluate fixed synthetic meeting locally

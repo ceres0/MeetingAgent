@@ -69,6 +69,7 @@ VALUE = re.compile(
 )
 MOTION = re.compile("(" + "|".join(DIRECTION) + r")了?\s*$")
 GROUPS = [
+    "history-test",
     "stats-train",
     "stats-dev",
     "stats-test",
