@@ -27,13 +27,45 @@ def _strict_schema(schema: dict) -> dict:
         elif isinstance(value, dict):
             value.pop("default", None)
             if value.get("type") == "object":
+                # Pydantic encodes dict[Literal[…], FieldSupport] as an enum
+                # of keys and a value schema. Closing additionalProperties
+                # without declaring those keys silently erased all evidence.
+                properties = value.setdefault("properties", {})
+                names = value.pop("propertyNames", {})
+                keys = names.get("enum", []) or ([names["const"]] if "const" in names else [])
+                mapped = value.get("additionalProperties")
+                if keys and isinstance(mapped, dict):
+                    for key in keys:
+                        properties[key] = {"anyOf": [copy.deepcopy(mapped), {"type": "null"}]}
                 value["additionalProperties"] = False
-                value["required"] = list(value.get("properties", {}))
+                value["required"] = list(properties)
             for item in value.values():
                 visit(item)
 
     visit(result)
     return result
+
+
+def _restore_sparse_support(text: str) -> str:
+    """Undo only the null padding introduced for finite field-support maps."""
+    if "field_support" not in text:
+        return text
+
+    def compact(obj):
+        support = obj.get("field_support")
+        if isinstance(support, dict):
+            for key in ("text", "title", "owner", "due_date", "condition", "condition_status",
+                        "semantic_status", "duplicate_resolution"):
+                if key in support and support[key] is None:
+                    del support[key]
+        return obj
+
+    try:
+        data = json.loads(text, object_hook=compact)
+        return json.dumps(data, ensure_ascii=False, allow_nan=False)
+    except (ValueError, RecursionError):
+        # Let the normal validation path classify invalid provider output.
+        return text
 
 
 def _deny_approval(method: str, _params: dict | None) -> dict:
@@ -218,7 +250,7 @@ class CodexTransport:
                                          finish_reason=result.status.value)
                 if not result.final_response:
                     raise TransportError("MODEL_EMPTY_RESPONSE", usage_metadata=usage)
-                return ModelResponse(result.final_response, usage,
+                return ModelResponse(_restore_sparse_support(result.final_response), usage,
                                      {"finish_reason": "stop", "model": started.model})
             except TransportError:
                 raise
