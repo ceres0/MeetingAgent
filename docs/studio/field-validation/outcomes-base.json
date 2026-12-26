@@ -1,0 +1,89 @@
+{
+  "dev": {
+    "counts": {
+      "files": 53,
+      "date_found": 53,
+      "file_date_diff": 2,
+      "topics": 343,
+      "in_input": 343,
+      "fake_speaker_lines": 343,
+      "with_fake_speaker": 53,
+      "actions": 0,
+      "decisions": 0,
+      "absent": 53,
+      "absent_abstained": 0,
+      "aligned_titles": 343,
+      "removed": 53,
+      "removed_abstained": 0,
+      "no_pending": 82,
+      "no_outcome": 5
+    },
+    "results": {
+      "number": {
+        "queries": 338,
+        "hit": 0,
+        "citation": 0,
+        "answered": 338
+      },
+      "title": {
+        "queries": 338,
+        "hit": 3,
+        "citation": 3,
+        "answered": 338
+      },
+      "pending": {
+        "queries": 261,
+        "hit": 0,
+        "citation": 0,
+        "answered": 261
+      }
+    },
+    "signature": "dd4874d8c0a3fd6525517a5082b44b8ed2beda1f9d806859a3b249ceebe11403",
+    "version": "1.23.0",
+    "sources": "69015ffe8074f238e2fbc559fbdd89cf37a88b06210d3cdf6dd531326d56d084",
+    "yearbook": "2bc702f17255ab859e6409b9a13cc33f12cc39692634afde24c04b3e669694ec"
+  },
+  "test": {
+    "counts": {
+      "files": 83,
+      "date_found": 83,
+      "file_date_diff": 2,
+      "topics": 380,
+      "in_input": 380,
+      "fake_speaker_lines": 424,
+      "with_fake_speaker": 83,
+      "actions": 0,
+      "decisions": 2,
+      "absent": 83,
+      "absent_abstained": 0,
+      "aligned_titles": 380,
+      "removed": 83,
+      "removed_abstained": 0,
+      "no_outcome": 3
+    },
+    "results": {
+      "number": {
+        "queries": 377,
+        "hit": 0,
+        "citation": 0,
+        "answered": 377
+      },
+      "title": {
+        "queries": 377,
+        "hit": 1,
+        "citation": 1,
+        "answered": 377
+      },
+      "pending": {
+        "queries": 380,
+        "hit": 0,
+        "citation": 0,
+        "answered": 380
+      }
+    },
+    "signature": "8d3fd0f3d23058dbf92857ca5b64d8b7d6442ad8756b5c7877aacdaa8c42f07f",
+    "version": "1.23.0",
+    "sources": "69015ffe8074f238e2fbc559fbdd89cf37a88b06210d3cdf6dd531326d56d084",
+    "yearbook": "2bc702f17255ab859e6409b9a13cc33f12cc39692634afde24c04b3e669694ec"
+  }
+}
