@@ -140,7 +140,7 @@ def document(meeting: dict, parts: list[dict], edits: list[dict], project_id=Non
             and not continuation
             and not pages
             and parts
-            and parts[part].get("format") in {"text", "vtt", "srt"}
+            and parts[part].get("format") in {"text", "vtt", "srt", "json"}
             and (split := re.match(r"^" + re.escape(original) + r"\s*[:：](.*)$", body, re.S))
             and protocol_prefix(original, split[1])
             and not fields.get(("alias", original))

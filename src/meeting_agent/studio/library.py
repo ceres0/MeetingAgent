@@ -1,9 +1,10 @@
 """Transactional ingestion and small projections shared by the studio UI and adapters."""
 
 import json
+import re
 
 from meeting_agent.storage import Conflict, Store, _hash, _json, _now
-from meeting_agent.studio.sources import ImportRequest, Intake, normalize
+from meeting_agent.studio.sources import ImportRequest, Intake, SourceError, normalize
 from meeting_agent.studio.written import preview_dates, preview_speakers
 
 SCHEMA = """
@@ -40,15 +41,13 @@ def source_parts(db, workspace: str, meeting: dict) -> tuple[list[dict], str | N
     ] else None
 
 
-def ingest(store: Store, workspace: str, payload: Intake) -> dict:
-    meeting, parts = normalize(payload)
-    origin = payload.origin.model_dump() if payload.origin else None
+def _identity(meeting, parts, project_id, origin):
     # Equivalent files renamed on disk refer to the same source. Boundaries are
     # significant because the clock starts anew for each recording.
-    fingerprint = _hash(
+    return _hash(
         {
             "meeting": meeting.model_dump(mode="json"),
-            "project_id": payload.project_id,
+            "project_id": project_id,
             "parts": [
                 (p["start"], p["end"], p["pages"], p["page_count"], p["edited_pages"])
                 if p.get("pages")
@@ -60,6 +59,37 @@ def ingest(store: Store, workspace: str, payload: Intake) -> dict:
             "origin": origin,
         }
     )
+
+
+def _stored_identity(db, workspace, payload, meeting, parts, origin, current):
+    """Only reuse an existing, same-format pre-1.24 source. Never create a legacy record."""
+
+    def lookup(key):
+        return db.execute(
+            "SELECT meeting_id,parts FROM studio_sources WHERE workspace_id=? AND fingerprint=?",
+            (workspace, key),
+        ).fetchone()
+
+    prior = lookup(current)
+    if prior or not re.search(r"(?:https?|ftps?|file)\s*[:：]\s*//", meeting.transcript, re.I):
+        return current, prior
+    try:
+        old, old_parts = normalize(payload, _old_scheme=True)
+    except SourceError:
+        return current, None
+    if old.transcript != meeting.transcript or old_parts != parts:
+        return current, None
+    legacy = _identity(old, parts, payload.project_id, origin)
+    prior = lookup(legacy) if legacy != current else None
+    if prior and [p["format"] for p in json.loads(prior["parts"])] == [p["format"] for p in parts]:
+        return legacy, prior
+    return current, None
+
+
+def ingest(store: Store, workspace: str, payload: Intake) -> dict:
+    meeting, parts = normalize(payload)
+    origin = payload.origin.model_dump() if payload.origin else None
+    fingerprint = _identity(meeting, parts, payload.project_id, origin)
     preview_hash = _hash({"version": 1, "fingerprint": fingerprint, "parts": parts})
     commit = isinstance(payload, ImportRequest)
     if commit and preview_hash != payload.preview_hash:
@@ -67,6 +97,9 @@ def ingest(store: Store, workspace: str, payload: Intake) -> dict:
     with store._connection(write=commit) as db:
         if payload.project_id:
             store._product_project(db, workspace, payload.project_id)
+        fingerprint, prior = _stored_identity(
+            db, workspace, payload, meeting, parts, origin, fingerprint
+        )
         keys = []
         if commit:
             keys.append("import:" + _hash(payload.idempotency_key))
@@ -79,10 +112,6 @@ def ingest(store: Store, workspace: str, payload: Intake) -> dict:
             ).fetchone()
             if receipt and receipt["fingerprint"] != fingerprint:
                 raise Conflict("event key reused with different content", "import_conflict")
-        prior = db.execute(
-            "SELECT meeting_id FROM studio_sources WHERE workspace_id=? AND fingerprint=?",
-            (workspace, fingerprint),
-        ).fetchone()
         if not commit:
             return {
                 "preview_hash": preview_hash,

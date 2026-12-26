@@ -82,3 +82,49 @@ def test_an_empty_label_or_deferred_consensus_is_not_a_decision():
 
     for text in ("结论：", "会议结论：", "会议尚未达成一致。", "大家没有达成一致。"):
         assert not local_minutes(view(text))["decisions"]
+
+
+@pytest.mark.parametrize("fmt", ["text", "srt", "vtt", "json"])
+def test_old_import_receipt_reused_with_new_view_but_not_for_changed_text(client, monkeypatch, fmt):
+    import json
+
+    from meeting_agent.studio import library, sources
+
+    url = "/v1/studio/imports"
+    row = "核对文档 https://internal.example.test/project/hidden"
+    content = {
+        "text": row,
+        "json": json.dumps({"transcript": row}),
+        "srt": "1\n00:00:00,000 --> 00:00:02,000\n" + row,
+        "vtt": "WEBVTT\n\n00:00:00.000 --> 00:00:02.000\n" + row,
+    }[fmt]
+    packet = {
+        "parts": [{"name": "source." + fmt, "content": content, "format": fmt}],
+        "origin": {"provider": "archive", "external_id": "opaque"},
+    }
+
+    def preview():
+        return client.post(url + "/preview", json=packet).json()
+
+    def save(r):
+        return client.post(
+            url, json={**packet, "preview_hash": r["preview_hash"], "idempotency_key": "same"}
+        )
+
+    with monkeypatch.context() as patch:
+        patch.setattr(
+            library, "normalize", lambda payload, **kw: sources.normalize(payload, _old_scheme=True)
+        )
+        old = preview()
+        assert old["speakers"] == {"核对文档 https": 1}
+        receipt = save(old).json()
+        assert receipt["created"]
+    new = preview()
+    assert not new["speakers"] and new["duplicate_id"] == receipt["meeting_id"]
+    prior = client.get("/v1/studio/meetings/" + receipt["meeting_id"]).json()
+    assert not prior["speakers"] and prior["turns"][0]["text"] == row
+    assert save(old).status_code == 409
+    assert save(new).json() == {"created": False, "meeting_id": receipt["meeting_id"]}
+    packet["parts"][0]["content"] = content.replace("hidden", "updated")
+    assert client.post(url + "/preview", json=packet).status_code == 409
+    assert len(client.get("/v1/studio/library").json()["meetings"]) == 1

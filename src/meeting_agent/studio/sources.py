@@ -155,7 +155,7 @@ def protocol_prefix(name, body):
     )
 
 
-def label(line: str) -> tuple[str | None, str | None, str]:
+def label(line: str, *, _old_scheme=False) -> tuple[str | None, str | None, str]:
     """Return clock label, speaker and text without presentation prefixes."""
     text = line.strip()
     if match := _CHAT_LINE.match(text):
@@ -177,21 +177,21 @@ def label(line: str) -> tuple[str | None, str | None, str]:
         if (
             name.casefold() not in _NOT_PERSON
             and not name.isdecimal()
-            and not protocol_prefix(name, value)
+            and (_old_scheme or not protocol_prefix(name, value))
         ):
             speaker = name
             text = value
     return stamp, speaker, text
 
 
-def text_segments(text: str, offset: int = 0) -> list[TranscriptSegment]:
+def text_segments(text: str, offset: int = 0, *, _old_scheme=False) -> list[TranscriptSegment]:
     segments = []
     # Some exporters put a name and offset on a separate line. Preserve that
     # heading in the source, but give the next paragraphs the recording anchor.
     heading = None
     for line in text.splitlines(keepends=True):
         if line.strip():
-            stamp, speaker, body = label(line)
+            stamp, speaker, body = label(line, _old_scheme=_old_scheme)
             if speaker and stamp and not body:
                 heading = (stamp, speaker)
             elif stamp or speaker:
@@ -214,8 +214,8 @@ def text_segments(text: str, offset: int = 0) -> list[TranscriptSegment]:
     return segments
 
 
-def plain(text: str, part: int) -> Parsed:
-    segments = text_segments(text)
+def plain(text: str, part: int, *, _old_scheme=False) -> Parsed:
+    segments = text_segments(text, _old_scheme=_old_scheme)
     if not any(label(text[s.char_start : s.char_end])[2] for s in segments):
         raise SourceError("no_speech", part)
     heading = re.match(
@@ -224,7 +224,7 @@ def plain(text: str, part: int) -> Parsed:
     return Parsed(text, segments, heading[1].strip() if heading else None)
 
 
-def subtitles(text: str, part: int) -> Parsed:
+def subtitles(text: str, part: int, *, _old_scheme=False) -> Parsed:
     blocks = re.split(r"\n[ \t]*\n+", text.replace("\r\n", "\n").replace("\r", "\n").strip())
     parts, segments, pos = [], [], 0
     for number, block in enumerate(blocks, start=1):
@@ -257,7 +257,7 @@ def subtitles(text: str, part: int) -> Parsed:
         body = unescape(_MARKUP.sub("", body)).strip()
         if not body or (voice and not body.split("：", 1)[-1].strip()):
             raise SourceError("empty_cue", part, cue)
-        _, speaker, _ = label(body)
+        _, speaker, _ = label(body, _old_scheme=_old_scheme)
         segments.append(
             TranscriptSegment(
                 char_start=pos,
@@ -392,7 +392,7 @@ def speech_draft(raw, part):
     )
 
 
-def structured(text: str, part: int) -> Parsed:
+def structured(text: str, part: int, *, _old_scheme=False) -> Parsed:
     """MeetingInput JSON or a normalized turns envelope for future connectors."""
     raw = json.loads(text)
     if not isinstance(raw, dict):
@@ -430,7 +430,7 @@ def structured(text: str, part: int) -> Parsed:
     parsed = StudioTranscript.model_validate(raw)
     return Parsed(
         parsed.transcript,
-        parsed.segments or text_segments(parsed.transcript),
+        parsed.segments or text_segments(parsed.transcript, _old_scheme=_old_scheme),
         supplied_title,
         parsed.meeting_date,
         parsed.meeting_timezone,
@@ -472,7 +472,7 @@ ADAPTERS: dict[str, SourceAdapter] = {
 }
 
 
-def normalize(payload: Intake) -> tuple[MeetingInput, list[dict]]:
+def normalize(payload: Intake, *, _old_scheme=False) -> tuple[MeetingInput, list[dict]]:
     texts, ranges, segments = [], [], []
     pos = 0
     title, day, timezone = payload.title, payload.meeting_date, payload.meeting_timezone
@@ -481,7 +481,10 @@ def normalize(payload: Intake) -> tuple[MeetingInput, list[dict]]:
             content = source.content.removeprefix("\ufeff")
             if not content.strip() or "\x00" in content:
                 raise SourceError("invalid_text", index)
-            item = ADAPTERS[source.format](content, index)
+            if _old_scheme and source.format in {"text", "json", "srt", "vtt"}:
+                item = ADAPTERS[source.format](content, index, _old_scheme=True)
+            else:
+                item = ADAPTERS[source.format](content, index)
             if "\x00" in item.transcript:
                 raise SourceError("invalid_text", index)
             item.transcript.encode("utf-8")
