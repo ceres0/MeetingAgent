@@ -240,7 +240,12 @@ class EvidenceIndex:
             return order
         before = scored[order[0]]
         support = {i: group_scores[g] / peak for g, group in enumerate(groups) for i in group}
-        return sorted(order, key=lambda i: -(0.75 * scored[i] / before + 0.25 * support[i]))
+        # Secondary signals only reorder the original top five. Broad
+        # context must never displace a directly matching fifth passage.
+        return (
+            sorted(order[:5], key=lambda i: -(0.75 * scored[i] / before + 0.25 * support[i]))
+            + order[5:]
+        )
 
     def candidates(self, question, limit=6, reranker=None):
         chinese = bool(_SINGLE.search(question))

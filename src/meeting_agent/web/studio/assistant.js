@@ -516,6 +516,7 @@ function recent() {
 }
 
 function modeHint(mode) {
+  if (mode === "strict") return "本机检查前五处依据，严格模式可能漏答";
   if (mode === "semantic")
     return S.semantic_engine === "local_cross"
       ? "本机 MiniLM 问答排序 · 不发送会议内容"
@@ -597,6 +598,7 @@ function chat() {
   const mode = select(
     [
       ["local", "本地问答"],
+      ["strict", "谨慎查证"],
       ...(S.semantic_available ? [["semantic", "本地语义增强"]] : []),
       ...(S.gateway.available && !chapter ? [["model", "模型问答"]] : []),
     ],
@@ -629,6 +631,7 @@ function chat() {
         ...version(doc),
         question: question.trim(),
         semantic: mode.value === "semantic",
+        strict: mode.value === "strict",
         chapter_start: chapter?.first,
       });
       if (S.doc !== doc || revision !== doc.revision) return;
@@ -704,12 +707,25 @@ function chat() {
               "strong",
               {},
               result.engine === "local"
-                ? ["local_e5", "local_cross"].includes(result.retrieval)
-                  ? "本地语义增强"
-                  : "原文检索"
+                ? result.cautious
+                  ? "谨慎查证"
+                  : ["local_e5", "local_cross"].includes(result.retrieval)
+                    ? "本地语义增强"
+                    : "原文检索"
                 : result.model,
             ),
           ),
+          result.unmatched?.length > 0 &&
+            hint(
+              "已查的 " +
+                result.checked_refs.length +
+                " 处依据中，未逐字找到「" +
+                result.unmatched.join("」「") +
+                "」。请核对原话或尝试其他写法。",
+              "alert",
+            ),
+          result.low_coverage &&
+            sub("单段原话覆盖的关键词较少，可能遗漏问题的限定条件。"),
           result.mask_sensitive && badge("已遮盖后发送", "sea"),
           result.semantic_fallback &&
             sub("本机语义模型暂不可用，本次使用关键词检索。"),

@@ -15,6 +15,7 @@ from meeting_agent.studio.commitments import (
     protocol_noise,
     withdrawn_entries,
 )
+from meeting_agent.studio.constraints import cautious
 from meeting_agent.studio.dialogue import exchange, scope_mismatch, within_period
 from meeting_agent.studio.evidence import EvidenceIndex, excerpt_for_question, terms
 from meeting_agent.studio.overview import overview
@@ -561,7 +562,12 @@ def with_corrections(doc, question, response):
     return response
 
 
-def answer(doc, question, minutes, *, reranker=None):
+def answer(doc, question, minutes, *, reranker=None, strict=False):
+    result = _answer(doc, question, minutes, reranker=reranker)
+    return cautious(doc, within_period(doc, question), result) if strict else result
+
+
+def _answer(doc, question, minutes, *, reranker=None):
     question = question.strip()
     if mismatch := scope_mismatch(doc, question):
         return {

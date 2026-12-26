@@ -245,6 +245,26 @@ try {
   await click("会议纪要");
   await click("返回问答");
   mark("sample preview, local Q&A and citation navigation");
+  await page.getByLabel("问答方式").selectOption("strict");
+  await page
+    .getByLabel("输入会议问题")
+    .fill("用户灰度开放的比例是 70% 还是 80%？");
+  await click("发送问题");
+  const recent = page.locator(".exchange").last();
+  await recent.getByText(/未逐字找到/).waitFor();
+  assert.match(await recent.innerText(), /「70%」「80%」/);
+  assert.equal(await recent.locator(".answer-text").count(), 0);
+  await recent.locator("details summary").click();
+  assert.match(await recent.innerText(), /10%/);
+  await widthCheck("structured verification and evidence gap");
+  await capture("cautious");
+  await audit("cautious lookup");
+  await recent.locator(".small-card .cite").first().click();
+  await page.locator(".quote-turn.selected").waitFor();
+  assert.match(await page.locator(".quote-turn.selected").innerText(), /10%/);
+  await click("返回问答");
+  await page.getByLabel("问答方式").selectOption("local");
+  mark("cautious check, missing numeric alternatives and source lookup");
   await click("保存示例", page.locator(".topbar"));
   await page.waitForURL("**/#/meetings/m_*");
   await button("收藏会议").waitFor();

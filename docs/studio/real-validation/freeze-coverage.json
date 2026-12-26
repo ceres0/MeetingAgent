@@ -1,0 +1,307 @@
+{
+  "candidate": "05a7064605cfb1dd6452a78e190e0c35d8171371b04d796361adb21a64af06a3",
+  "evaluation": "65b65a560f1de37bfe60d08bff3e4685a1737be369649f682ce0e96c41051780",
+  "first_candidate": "218c63c3236f88f5139c5ab3188977dd3d5c58691d79f2b2241f3112546aad2f",
+  "initial": "eadc37079d4cfdfadcd1997c14641ca855b8386a2bb28e51db4966e6ce56a9f3",
+  "protocol": "63b426b667152c23c2a22b38ae3d47b1beb521643d24bb387e783f0c7b0e2834",
+  "selection": {
+    "minimum": 0.2,
+    "missing": 1,
+    "result": {
+      "mot": {
+        "abstentions": 32,
+        "controls": 39,
+        "hit5": 34,
+        "queries": 39
+      },
+      "stats": {
+        "abstentions": 102,
+        "controls": 146,
+        "hit5": 155,
+        "queries": 232
+      },
+      "vcsum": {
+        "abstentions": 454,
+        "controls": 595,
+        "hit5": 1006,
+        "queries": 1088
+      }
+    },
+    "threshold": 0.27
+  },
+  "source": "6b48cf2aa05ae070e90cc614d6d6af4e558c7bd9ff4d7b8dba751b7a37cd78d0",
+  "training": {
+    "baseline": {
+      "mot": {
+        "abstentions": 31,
+        "controls": 39,
+        "hit5": 37,
+        "queries": 39
+      },
+      "stats": {
+        "abstentions": 77,
+        "controls": 146,
+        "hit5": 172,
+        "queries": 232
+      },
+      "vcsum": {
+        "abstentions": 431,
+        "controls": 595,
+        "hit5": 1006,
+        "queries": 1088
+      }
+    },
+    "feasible": [
+      {
+        "minimum": 0.2,
+        "missing": 1,
+        "result": {
+          "mot": {
+            "abstentions": 32,
+            "controls": 39,
+            "hit5": 34,
+            "queries": 39
+          },
+          "stats": {
+            "abstentions": 102,
+            "controls": 146,
+            "hit5": 155,
+            "queries": 232
+          },
+          "vcsum": {
+            "abstentions": 454,
+            "controls": 595,
+            "hit5": 1006,
+            "queries": 1088
+          }
+        },
+        "threshold": 0.27
+      },
+      {
+        "minimum": 0.2,
+        "missing": 99,
+        "result": {
+          "mot": {
+            "abstentions": 31,
+            "controls": 39,
+            "hit5": 37,
+            "queries": 39
+          },
+          "stats": {
+            "abstentions": 101,
+            "controls": 146,
+            "hit5": 156,
+            "queries": 232
+          },
+          "vcsum": {
+            "abstentions": 454,
+            "controls": 595,
+            "hit5": 1006,
+            "queries": 1088
+          }
+        },
+        "threshold": 0.27
+      },
+      {
+        "minimum": 0.16,
+        "missing": 1,
+        "result": {
+          "mot": {
+            "abstentions": 32,
+            "controls": 39,
+            "hit5": 34,
+            "queries": 39
+          },
+          "stats": {
+            "abstentions": 84,
+            "controls": 146,
+            "hit5": 168,
+            "queries": 232
+          },
+          "vcsum": {
+            "abstentions": 439,
+            "controls": 595,
+            "hit5": 1006,
+            "queries": 1088
+          }
+        },
+        "threshold": 0.27
+      },
+      {
+        "minimum": 0.16,
+        "missing": 99,
+        "result": {
+          "mot": {
+            "abstentions": 31,
+            "controls": 39,
+            "hit5": 37,
+            "queries": 39
+          },
+          "stats": {
+            "abstentions": 82,
+            "controls": 146,
+            "hit5": 169,
+            "queries": 232
+          },
+          "vcsum": {
+            "abstentions": 439,
+            "controls": 595,
+            "hit5": 1006,
+            "queries": 1088
+          }
+        },
+        "threshold": 0.27
+      },
+      {
+        "minimum": 0.12,
+        "missing": 1,
+        "result": {
+          "mot": {
+            "abstentions": 32,
+            "controls": 39,
+            "hit5": 34,
+            "queries": 39
+          },
+          "stats": {
+            "abstentions": 80,
+            "controls": 146,
+            "hit5": 171,
+            "queries": 232
+          },
+          "vcsum": {
+            "abstentions": 432,
+            "controls": 595,
+            "hit5": 1006,
+            "queries": 1088
+          }
+        },
+        "threshold": 0.27
+      },
+      {
+        "minimum": 0,
+        "missing": 1,
+        "result": {
+          "mot": {
+            "abstentions": 32,
+            "controls": 39,
+            "hit5": 34,
+            "queries": 39
+          },
+          "stats": {
+            "abstentions": 80,
+            "controls": 146,
+            "hit5": 171,
+            "queries": 232
+          },
+          "vcsum": {
+            "abstentions": 431,
+            "controls": 595,
+            "hit5": 1006,
+            "queries": 1088
+          }
+        },
+        "threshold": 0.27
+      },
+      {
+        "minimum": 0.08,
+        "missing": 1,
+        "result": {
+          "mot": {
+            "abstentions": 32,
+            "controls": 39,
+            "hit5": 34,
+            "queries": 39
+          },
+          "stats": {
+            "abstentions": 80,
+            "controls": 146,
+            "hit5": 171,
+            "queries": 232
+          },
+          "vcsum": {
+            "abstentions": 431,
+            "controls": 595,
+            "hit5": 1006,
+            "queries": 1088
+          }
+        },
+        "threshold": 0.27
+      },
+      {
+        "minimum": 0.12,
+        "missing": 99,
+        "result": {
+          "mot": {
+            "abstentions": 31,
+            "controls": 39,
+            "hit5": 37,
+            "queries": 39
+          },
+          "stats": {
+            "abstentions": 77,
+            "controls": 146,
+            "hit5": 172,
+            "queries": 232
+          },
+          "vcsum": {
+            "abstentions": 432,
+            "controls": 595,
+            "hit5": 1006,
+            "queries": 1088
+          }
+        },
+        "threshold": 0.27
+      },
+      {
+        "minimum": 0,
+        "missing": 99,
+        "result": {
+          "mot": {
+            "abstentions": 31,
+            "controls": 39,
+            "hit5": 37,
+            "queries": 39
+          },
+          "stats": {
+            "abstentions": 77,
+            "controls": 146,
+            "hit5": 172,
+            "queries": 232
+          },
+          "vcsum": {
+            "abstentions": 431,
+            "controls": 595,
+            "hit5": 1006,
+            "queries": 1088
+          }
+        },
+        "threshold": 0.27
+      },
+      {
+        "minimum": 0.08,
+        "missing": 99,
+        "result": {
+          "mot": {
+            "abstentions": 31,
+            "controls": 39,
+            "hit5": 37,
+            "queries": 39
+          },
+          "stats": {
+            "abstentions": 77,
+            "controls": 146,
+            "hit5": 172,
+            "queries": 232
+          },
+          "vcsum": {
+            "abstentions": 431,
+            "controls": 595,
+            "hit5": 1006,
+            "queries": 1088
+          }
+        },
+        "threshold": 0.27
+      }
+    ]
+  }
+}

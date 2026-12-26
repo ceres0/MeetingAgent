@@ -43,6 +43,7 @@ class Manuscript(Versioned):
 
 class Ask(Versioned):
     semantic: bool = False
+    strict: bool = False
     chapter_start: str | None = Field(default=None, pattern=r"^t[1-9][0-9]{0,6}$")
     question: str = Field(min_length=1, max_length=1500)
 
@@ -138,11 +139,16 @@ def install_studio(app, workspace):
             scope, doc, "minutes", lambda: local_minutes(doc), section=payload.chapter_start
         )
         try:
-            result = answer(doc, payload.question, summary, reranker=reranker)
+            result = answer(
+                doc, payload.question, summary, reranker=reranker, strict=payload.strict
+            )
         except (RuntimeError, ValueError):
             if reranker is None:
                 raise
-            result = {**answer(doc, payload.question, summary), "semantic_fallback": True}
+            result = {
+                **answer(doc, payload.question, summary, strict=payload.strict),
+                "semantic_fallback": True,
+            }
         if chapter:
             result.update(chapter=chapter, total_turns=total)
         return result
