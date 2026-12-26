@@ -1,0 +1,125 @@
+{
+  "source": {
+    "w3c": {
+      "groups": 18,
+      "partitions": {
+        "dev": {
+          "records": 10,
+          "turns": 4872,
+          "queries": 0,
+          "characters": 453294,
+          "empty_turns": 0,
+          "longest": 209893,
+          "actions": 6,
+          "decisions": 103,
+          "proposed": 24,
+          "signature": "5e3c2fa5eee63b4255fc59cd70ad8295da8d8e2f15729971e718b91779586cf3"
+        },
+        "test": {
+          "records": 8,
+          "turns": 2744,
+          "queries": 0,
+          "characters": 281806,
+          "empty_turns": 0,
+          "longest": 96665,
+          "actions": 3,
+          "decisions": 56,
+          "proposed": 12,
+          "signature": "634fa40a3115bf9f2ea40a57f326644401e277239c89f9c92357b241c53f9026"
+        }
+      }
+    }
+  },
+  "files": [
+    {
+      "path": "w3c/2025-01-29.html",
+      "sha256": "6f481da6e0651469b1699c1d515cbc0f74f147a1f73fd26a6ffef3326c8e8b84",
+      "url": "https://www.w3.org/2025/01/29-css-minutes.html"
+    },
+    {
+      "path": "w3c/2025-03-12.html",
+      "sha256": "2292d5b21e0790023d8166acd195cf2d2ec17b11e141b904996f81ade4f1dfbd",
+      "url": "https://www.w3.org/2025/03/12-css-minutes.html"
+    },
+    {
+      "path": "w3c/2025-04-03.html",
+      "sha256": "ec0ca6739b77c997a4d0e5fb38aeb9df4e96861abfd47f531614995dd6182cb7",
+      "url": "https://www.w3.org/2025/04/03-css-minutes.html"
+    },
+    {
+      "path": "w3c/2025-04-23.html",
+      "sha256": "7c233a6b1ad4c8af5993d545bcb2639e4c3be58621a5c2b78b7000b73cdc31aa",
+      "url": "https://www.w3.org/2025/04/23-css-minutes.html"
+    },
+    {
+      "path": "w3c/2025-05-15.html",
+      "sha256": "d10bb61cc2be4cc9651447db13e5bdfc3b9982d7fab4307294b28b56a617a5dd",
+      "url": "https://www.w3.org/2025/05/15-css-minutes.html"
+    },
+    {
+      "path": "w3c/2025-07-09.html",
+      "sha256": "049c5eb4c0e90cea52dc16925131a051977511f23a04d95d38b1c4eb02d41bb2",
+      "url": "https://www.w3.org/2025/07/09-css-minutes.html"
+    },
+    {
+      "path": "w3c/2025-07-16.html",
+      "sha256": "fed13ac1850bf71ff1a6cee9c0ccb0ca0a562a9ea651ec5e6edc8964f9cef6e2",
+      "url": "https://www.w3.org/2025/07/16-css-minutes.html"
+    },
+    {
+      "path": "w3c/2025-09-12.html",
+      "sha256": "66ff2d46dfd3dd7ec475000acb685e0bf6dc0a77c4ee80d2c9c9cd64d88163c0",
+      "url": "https://www.w3.org/2025/09/12-css-minutes.html"
+    },
+    {
+      "path": "w3c/2025-10-01.html",
+      "sha256": "e25aa97e5d39737cb6b74d0a0186f7af8293dd8ed7a3e7e890b22536b7c67b93",
+      "url": "https://www.w3.org/2025/10/01-css-minutes.html"
+    },
+    {
+      "path": "w3c/2025-11-12.html",
+      "sha256": "de02767a7f3412cdce5412b4a9f1c09600d348f2a72bf02bba95e81133a9ab72",
+      "url": "https://www.w3.org/2025/11/12-css-minutes.html"
+    },
+    {
+      "path": "w3c/2026-02-18.html",
+      "sha256": "2ebe1ece84422aa4f8beb0ed8fe0c5ff486a7eddf70a0a8c980be2c075ead8b3",
+      "url": "https://www.w3.org/2026/02/18-css-minutes.html"
+    },
+    {
+      "path": "w3c/2026-03-11.html",
+      "sha256": "81e3ad4b1660697e69bae743c9e5fe1d801769325ac004df6e7b14857c83eb10",
+      "url": "https://www.w3.org/2026/03/11-css-minutes.html"
+    },
+    {
+      "path": "w3c/2026-06-17.html",
+      "sha256": "2c46c45e1110bdebd5da79ea326b0b2729aa4b5085a04e648065813ce90f17f7",
+      "url": "https://www.w3.org/2026/06/17-css-minutes.html"
+    },
+    {
+      "path": "w3c/2026-07-09.html",
+      "sha256": "b4b600b44281957b8fb9263dcbc7aea6bd0b9dd65c1d70b2ad85c046aa4b4324",
+      "url": "https://www.w3.org/2026/07/09-css-minutes.html"
+    },
+    {
+      "path": "w3c/2026-07-22.html",
+      "sha256": "8ef1095e1f4888cbdb571edf7934c965a1987764e1de167f48042e38ba72c042",
+      "url": "https://www.w3.org/2026/07/22-css-minutes.html"
+    },
+    {
+      "path": "w3c/2026-10-14.html",
+      "sha256": "1928ff57d4165462520d1b5d76f7342a6f2882293c73f8c64732b08b44153511",
+      "url": "https://www.w3.org/2026/10/14-css-minutes.html"
+    },
+    {
+      "path": "w3c/2026-10-29.html",
+      "sha256": "3e96fc05caa7a50f935d78435f92c7b6d88a09ada76e1f54ef40cda4046d94d9",
+      "url": "https://www.w3.org/2026/10/29-css-minutes.html"
+    },
+    {
+      "path": "w3c/2026-10-30.html",
+      "sha256": "9a9221ba6fe9bcf5c32eb87a73b42910b6b2e6fee177504bb471e6ce8c421330",
+      "url": "https://www.w3.org/2026/10/30-css-minutes.html"
+    }
+  ]
+}

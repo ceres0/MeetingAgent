@@ -1,0 +1,457 @@
+[
+  {
+    "corpus": "vcsum",
+    "key": "7a635626559e1fa394eff979",
+    "source": 28,
+    "meeting": "6908b06db52d6034473f",
+    "label": "not_a_commitment"
+  },
+  {
+    "corpus": "vcsum",
+    "key": "43581887031d1addeebae41f",
+    "source": 34,
+    "meeting": "97ec5fa84d86fc09e831",
+    "label": "not_a_commitment"
+  },
+  {
+    "corpus": "vcsum",
+    "key": "71961746450d12a5de2ea598",
+    "source": 67,
+    "meeting": "c665037a046e411aab8c",
+    "label": "not_a_commitment"
+  },
+  {
+    "corpus": "vcsum",
+    "key": "8698db9d41b868cf235ba268",
+    "source": 10,
+    "meeting": "2776262a9194ae07e906",
+    "label": "not_a_commitment"
+  },
+  {
+    "corpus": "vcsum",
+    "key": "c6b06b7403ce72592057a623",
+    "source": 17,
+    "meeting": "ca6da4c0e74fcfae8ca8",
+    "label": "not_a_commitment"
+  },
+  {
+    "corpus": "vcsum",
+    "key": "76be6c43933aaaefbf828956",
+    "source": 96,
+    "meeting": "f54ee2d586728445d648",
+    "label": "not_a_commitment"
+  },
+  {
+    "corpus": "vcsum",
+    "key": "7523548f23887995381c8760",
+    "source": 42,
+    "meeting": "a7d2573058632277ced9",
+    "label": "not_a_commitment"
+  },
+  {
+    "corpus": "vcsum",
+    "key": "6aab943d4dc16f4c06ae269e",
+    "source": 9,
+    "meeting": "d2792cb14a5e78e3d12d",
+    "label": "not_a_commitment"
+  },
+  {
+    "corpus": "vcsum",
+    "key": "24458c8056625cdc92c42ce5",
+    "source": 16,
+    "meeting": "7b03b14dfe9d5fb70a41",
+    "label": "not_a_commitment"
+  },
+  {
+    "corpus": "vcsum",
+    "key": "1a5b12543cb98df36e370f95",
+    "source": 30,
+    "meeting": "519a79643f96d8b9059f",
+    "label": "not_a_commitment"
+  },
+  {
+    "corpus": "vcsum",
+    "key": "03f8ecff750eb690d89807bd",
+    "source": 72,
+    "meeting": "23b06d2519433711a7d3",
+    "label": "not_a_commitment"
+  },
+  {
+    "corpus": "vcsum",
+    "key": "18874e40a5d5e2964df8ffab",
+    "source": 3,
+    "meeting": "ead6faeda17810856933",
+    "label": "not_a_commitment"
+  },
+  {
+    "corpus": "mot",
+    "key": "4a710d598ea98b470812e882",
+    "source": 1,
+    "meeting": "6a3e8dae39041473b1ce",
+    "label": "not_a_commitment"
+  },
+  {
+    "corpus": "mot",
+    "key": "971ee40c3c49c9b970336f71",
+    "source": 4,
+    "meeting": "c99920f5e83f967ab86c",
+    "label": "not_a_commitment"
+  },
+  {
+    "corpus": "mot",
+    "key": "58006a9495dc8d659b23de54",
+    "source": 1,
+    "meeting": "9c1d5c7df0d874d4fc9d",
+    "label": "not_a_commitment"
+  },
+  {
+    "corpus": "mot",
+    "key": "ef6e1e39b2a1fb4f76a35a56",
+    "source": 6,
+    "meeting": "8723455a5682927be834",
+    "label": "unclear"
+  },
+  {
+    "corpus": "mot",
+    "key": "9579624d98c3bb46973511dc",
+    "source": 6,
+    "meeting": "a87a1ff974ea62214f67",
+    "label": "not_a_commitment"
+  },
+  {
+    "corpus": "academic",
+    "key": "29e709fe35697793b326687b",
+    "source": 400,
+    "meeting": "ca057093074d095c7dba",
+    "label": "unclear"
+  },
+  {
+    "corpus": "academic",
+    "key": "4f23a109dc715ca326131deb",
+    "source": 907,
+    "meeting": "87516b8f3f0e7969d61a",
+    "label": "candidate_commitment"
+  },
+  {
+    "corpus": "academic",
+    "key": "4e3c4caa456eba199f9c2940",
+    "source": 331,
+    "meeting": "76e0ad9fcfbf4021e37c",
+    "label": "candidate_commitment"
+  },
+  {
+    "corpus": "academic",
+    "key": "51bd5b74a57f9d021e3b8d76",
+    "source": 680,
+    "meeting": "4f834ff363f1b3b44b05",
+    "label": "not_a_commitment"
+  },
+  {
+    "corpus": "academic",
+    "key": "4f3af13b24d9ff992abeefcf",
+    "source": 588,
+    "meeting": "b09826af425118d8aa7e",
+    "label": "not_a_commitment"
+  },
+  {
+    "corpus": "academic",
+    "key": "cabf04e614c631441be312ab",
+    "source": 649,
+    "meeting": "9d9c5770e45e14bf726b",
+    "label": "unclear"
+  },
+  {
+    "corpus": "academic",
+    "key": "44c1798cffb83d99cf01c45e",
+    "source": 321,
+    "meeting": "66e94ae050e559195cbe",
+    "label": "not_a_commitment"
+  },
+  {
+    "corpus": "academic",
+    "key": "14a87aea0bbe4810d637b65a",
+    "source": 42,
+    "meeting": "0063ff225e5d606b69c2",
+    "label": "not_a_commitment"
+  },
+  {
+    "corpus": "academic",
+    "key": "e827091649d08ef6c04df89d",
+    "source": 230,
+    "meeting": "795961d0ed6c1483100a",
+    "label": "not_a_commitment"
+  },
+  {
+    "corpus": "academic",
+    "key": "462e4783358f77e17c852ba0",
+    "source": 485,
+    "meeting": "bcaa8b71414d689c0d50",
+    "label": "not_a_commitment"
+  },
+  {
+    "corpus": "academic",
+    "key": "432fa693be504d863edf5f8a",
+    "source": 363,
+    "meeting": "f188c18ba5d18536ab67",
+    "label": "not_a_commitment"
+  },
+  {
+    "corpus": "academic",
+    "key": "140bc95aa934ad229a739528",
+    "source": 448,
+    "meeting": "47ff63d814ba5ca50df4",
+    "label": "unclear"
+  },
+  {
+    "corpus": "committee",
+    "key": "6a6b868de7d5180894ab235c",
+    "source": 60,
+    "meeting": "0510394c4b644c9458ff",
+    "label": "not_a_commitment"
+  },
+  {
+    "corpus": "committee",
+    "key": "7f4e3828d7ce978ce9d3d777",
+    "source": 0,
+    "meeting": "b308f1b8e8d7efac85a3",
+    "label": "not_a_commitment"
+  },
+  {
+    "corpus": "committee",
+    "key": "0d7821c2547cf088668bc46a",
+    "source": 50,
+    "meeting": "8a616f9589ca6b5f494b",
+    "label": "unclear"
+  },
+  {
+    "corpus": "committee",
+    "key": "a7631499f22dc8661f370c74",
+    "source": 92,
+    "meeting": "1479bb29fd0384aa5624",
+    "label": "not_a_commitment"
+  },
+  {
+    "corpus": "committee",
+    "key": "b1e9247bbeb773aa03f677a2",
+    "source": 5,
+    "meeting": "5dfe50b4a7c623ead4ef",
+    "label": "not_a_commitment"
+  },
+  {
+    "corpus": "committee",
+    "key": "9d5d5c13dc6f9fec3aba899f",
+    "source": 82,
+    "meeting": "bac31fc96e6d160a1a4d",
+    "label": "candidate_commitment"
+  },
+  {
+    "corpus": "committee",
+    "key": "ef21a5950c56e251697d1fd7",
+    "source": 2,
+    "meeting": "6690add9ac4f723f34ad",
+    "label": "not_a_commitment"
+  },
+  {
+    "corpus": "committee",
+    "key": "dd518b3a2fc8ac0240a8c819",
+    "source": 8,
+    "meeting": "ccbfc36851de76d0b468",
+    "label": "unclear"
+  },
+  {
+    "corpus": "committee",
+    "key": "7197d4b2f4fa1be007737a98",
+    "source": 23,
+    "meeting": "108d43a54ea0c6bd0835",
+    "label": "unclear"
+  },
+  {
+    "corpus": "committee",
+    "key": "8e9c98e3f97383c4b6c42cf5",
+    "source": 22,
+    "meeting": "e840c5ceff6321ead00c",
+    "label": "not_a_commitment"
+  },
+  {
+    "corpus": "committee",
+    "key": "f9a62e060da3df599f232fa7",
+    "source": 129,
+    "meeting": "a882f2d57af58d522d8d",
+    "label": "not_a_commitment"
+  },
+  {
+    "corpus": "committee",
+    "key": "ca9892e54c1d492b3e58365b",
+    "source": 56,
+    "meeting": "1ace62b73aee96a97cb2",
+    "label": "unclear"
+  },
+  {
+    "corpus": "bank",
+    "key": "2a57a8dd7067efffb2ddc86f",
+    "source": 0,
+    "meeting": "4464da2a16f37d4cace0",
+    "label": "not_a_commitment"
+  },
+  {
+    "corpus": "bank",
+    "key": "850840561d8465542ed8b2e0",
+    "source": 0,
+    "meeting": "85bd6ee24ee6a66d280e",
+    "label": "not_a_commitment"
+  },
+  {
+    "corpus": "bank",
+    "key": "d5477c2c808649ad02e0f639",
+    "source": 0,
+    "meeting": "64ceb01f7f29ea16a5da",
+    "label": "not_a_commitment"
+  },
+  {
+    "corpus": "bank",
+    "key": "f811fefca7092bc53e22e477",
+    "source": 0,
+    "meeting": "25f97a1fb081033e5a15",
+    "label": "not_a_commitment"
+  },
+  {
+    "corpus": "bank",
+    "key": "9d3add32cab20e386c3383f7",
+    "source": 0,
+    "meeting": "af44568acba462937f8b",
+    "label": "unclear"
+  },
+  {
+    "corpus": "bank",
+    "key": "80593d2308e471640d44999b",
+    "source": 0,
+    "meeting": "fe6b5ddd3229de40b713",
+    "label": "not_a_commitment"
+  },
+  {
+    "corpus": "bank",
+    "key": "12fb645e74b76897ded1c749",
+    "source": 0,
+    "meeting": "ae7c6fb3a766f506a00e",
+    "label": "unclear"
+  },
+  {
+    "corpus": "bank",
+    "key": "573635f0e5de3ba579e7d5ca",
+    "source": 0,
+    "meeting": "0606fd0ea4307ea2b7aa",
+    "label": "not_a_commitment"
+  },
+  {
+    "corpus": "bank",
+    "key": "36ac212c78898c01483b6823",
+    "source": 0,
+    "meeting": "ecdaf4da444536b1804a",
+    "label": "not_a_commitment"
+  },
+  {
+    "corpus": "bank",
+    "key": "cf6c1feaa44122f92c3f18eb",
+    "source": 0,
+    "meeting": "f3f0e8d2243341347754",
+    "label": "not_a_commitment"
+  },
+  {
+    "corpus": "bank",
+    "key": "a3ec79126038ef9313394564",
+    "source": 0,
+    "meeting": "6f17eb3a69dfea74f0e0",
+    "label": "not_a_commitment"
+  },
+  {
+    "corpus": "bank",
+    "key": "5bd5c9c33bb7099ee1473624",
+    "source": 0,
+    "meeting": "74534a1761ae563907f5",
+    "label": "not_a_commitment"
+  },
+  {
+    "corpus": "opendev",
+    "key": "6dc67c1e72b3e585795eff77",
+    "source": 52,
+    "meeting": "248c8ddfdea696b0c839",
+    "label": "not_a_commitment"
+  },
+  {
+    "corpus": "opendev",
+    "key": "165c2ed39bb9d010578dda60",
+    "source": 122,
+    "meeting": "6904c88f9be43e7dcacb",
+    "label": "unclear"
+  },
+  {
+    "corpus": "opendev",
+    "key": "f4fd6d4464cfeb23fd6fcd3e",
+    "source": 221,
+    "meeting": "d0c3eae7e93016d6296c",
+    "label": "unclear"
+  },
+  {
+    "corpus": "opendev",
+    "key": "492aaacfc6bef839c6d46498",
+    "source": 146,
+    "meeting": "a4e19e2a2fbc8a8e0ba0",
+    "label": "candidate_commitment"
+  },
+  {
+    "corpus": "opendev",
+    "key": "94348b6a09fe5d2026b29ad9",
+    "source": 54,
+    "meeting": "167a80d0d5582b804859",
+    "label": "candidate_commitment"
+  },
+  {
+    "corpus": "opendev",
+    "key": "96320531b0f5f0f300b27c3b",
+    "source": 80,
+    "meeting": "cd39a97660cfdbfdc6a6",
+    "label": "unclear"
+  },
+  {
+    "corpus": "opendev",
+    "key": "f18d62568d67d4582aa3c0e5",
+    "source": 55,
+    "meeting": "6d4a9176a361c5f29c3e",
+    "label": "candidate_commitment"
+  },
+  {
+    "corpus": "opendev",
+    "key": "b93ea2abf3065b9f19f0b4a7",
+    "source": 92,
+    "meeting": "58d2bd8b489a6ef0f3a4",
+    "label": "candidate_commitment"
+  },
+  {
+    "corpus": "opendev",
+    "key": "aef0cd7b866bed7934512494",
+    "source": 24,
+    "meeting": "61be10083de5d74a2315",
+    "label": "not_a_commitment"
+  },
+  {
+    "corpus": "opendev",
+    "key": "83a2def578a1b7166e3c92ff",
+    "source": 50,
+    "meeting": "b12df9772b52fa52be6b",
+    "label": "candidate_commitment"
+  },
+  {
+    "corpus": "opendev",
+    "key": "98eddf1b78b63b3fedd3b587",
+    "source": 85,
+    "meeting": "a33d59d6fbc03fd58795",
+    "label": "unclear"
+  },
+  {
+    "corpus": "opendev",
+    "key": "636b0f320d50c28692ca8809",
+    "source": 57,
+    "meeting": "4c7fbc4346d15f27bb43",
+    "label": "unclear"
+  }
+]

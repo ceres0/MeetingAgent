@@ -25,7 +25,7 @@ from meeting_agent.studio import minutes
 from meeting_agent.studio.sources import Intake, SourceError, normalize
 from meeting_agent.studio.transcript import document
 from scripts.public_eval.collect import HOME
-from scripts.public_eval.sources import ALL, SPLITS, Record, digest, records
+from scripts.public_eval.sources import ALL, SPLITS, Record, digest, records, without_markers
 
 LABELS = ("actions", "decisions")
 
@@ -54,9 +54,9 @@ def projection(record, doc, *, blind=False):
         if not text.strip():
             continue
         if blind:
-            text = re.sub(
-                r"^(\d\d:\d\d:\d\d <[^>]+>\s*)#(?:action|agreed)\b[ :]*", r"\1", text, flags=re.I
-            )
+            text = without_markers(text)
+            if not text.strip():
+                continue
         starts.append(offset)
         source.append(i)
         offset += len(text) + 1
@@ -145,6 +145,8 @@ def labels(record, summary, mapping):
         seen = {mapping[ref] for item in summary[kind] for ref in item["refs"]}
         marked = record.labels[kind]
         stats[kind] = {"marked": len(marked), "hit": len(seen & marked), "found": len(seen)}
+    proposed = record.labels.get("proposed", set())
+    stats["proposed"] = {"marked": len(proposed), "misclassified": len(proposed & seen)}
     stats["owners"] = {
         "marked": len(record.owners),
         "hit": sum(
@@ -188,6 +190,10 @@ def one(record: Record):
             }
             for p in record.queries
         ]
+        if record.labels:
+            result["markers"] = result["masked"] = labels(
+                record, {"actions": [], "decisions": []}, {}
+            )
         if record.summary:
             result["summary_f1"] = 0
         return result
@@ -274,11 +280,14 @@ def stats(rows):
             sum(r["highlights"]["highlighted"] for r in accepted) / max(1, chars), 6
         )
         result["highlight_chars"] = chars
-    if any("markers" in r for r in accepted):
+    if any("markers" in r for r in rows):
         for method in ("markers", "masked"):
             result[method] = {
-                key: dict(sum((Counter(r[method][key]) for r in accepted), Counter()))
-                for key in (*LABELS, "owners")
+                key: {
+                    field: sum(r[method][key][field] for r in rows)
+                    for field in rows[0][method][key]
+                }
+                for key in (*LABELS, "owners", "proposed")
             }
     for name, values in [
         ("parse", [r["parse_ms"] for r in accepted]),

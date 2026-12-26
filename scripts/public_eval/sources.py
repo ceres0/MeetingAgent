@@ -38,7 +38,7 @@ BANK_CITIES = {
     "dev": {"DenverCityCouncil"},
     "test": {"SeattleCityCouncil"},
 }
-ALL = (*DOMAINS, "vcsum", "mot", "bank", "opendev")
+ALL = (*DOMAINS, "vcsum", "mot", "bank", "opendev", "debian", "w3c")
 
 
 def digest(text):
@@ -86,11 +86,7 @@ class Record:
     def payload(self, *, empty=False, blind=False):
         import_data = {"title": "Meeting", "meeting_date": self.date}
         if self.format == "text":
-            text = "\n".join(t for _, t in self.turns)
-            if blind:
-                text = re.sub(
-                    r"(?im)^(\d\d:\d\d:\d\d <[^>]+>\s*)#(?:action|agreed)\b[ :]*", r"\1", text
-                )
+            text = "\n".join(without_markers(t) if blind else t for _, t in self.turns)
             return {**import_data, "parts": [{"format": "text", "content": text}]}
         records = [
             {"speaker": speaker, "text": text}
@@ -236,38 +232,90 @@ def opendev():
     for team in sorted(set.union(*TEAMS.values())):
         split = next(k for k, v in TEAMS.items() if team in v)
         for file in sorted((DATA / "opendev").glob(team + ".*.log.txt")):
-            text = file.read_text(encoding="utf-8")
-            if not re.search(r"#startmeeting\b", text):
-                raise ValueError("Invalid meeting log")
-            turns = [(None, line) for line in text.splitlines() if line.strip()]
-            marks = {"actions": set(), "decisions": set()}
-            names = {m[1].lower() for _, line in turns if (m := _IRC.match(line))}
-            owners = {}
-            for i, (_, line) in enumerate(turns):
-                m = _IRC.match(line)
-                if not m or m[1].casefold() in {"opendevmeet", "meetbot"}:
-                    continue
-                marker = _MARKER.match(m[2])
-                if not marker:
-                    continue
-                if marker[1].lower() == "action":
-                    marks["actions"].add(i)
-                    name = marker[2].split()[0].strip("@:,").lower()
-                    if name in names:
-                        owners[i] = name
-                else:
-                    marks["decisions"].add(i)
-            yield Record(
-                "opendev",
-                split,
-                file.stem,
-                team,
-                turns,
-                labels=marks,
-                format="text",
-                owners=owners,
-                date=file.name.split(".")[1][:10],
-            ).validate()
+            yield chat_record(file, "opendev", team, split)
+
+
+def chat_record(file, corpus, team, split):
+    text = file.read_text(encoding="utf-8")
+    if not re.search(r"#startmeeting\b", text):
+        raise ValueError("Invalid meeting log")
+    turns = [(None, line) for line in text.splitlines() if line.strip()]
+    marks = {"actions": set(), "decisions": set()}
+    names = {m[1].lower() for _, line in turns if (m := _IRC.match(line))}
+    owners = {}
+    for i, (_, line) in enumerate(turns):
+        m = _IRC.match(line)
+        if not m or m[1].casefold() in {"opendevmeet", "meetbot"}:
+            continue
+        marker = _MARKER.match(m[2])
+        if not marker:
+            continue
+        if marker[1].lower() == "action":
+            marks["actions"].add(i)
+            name = marker[2].split()[0].strip("@:,").lower()
+            if name in names:
+                owners[i] = name
+        else:
+            marks["decisions"].add(i)
+    return Record(
+        corpus,
+        split,
+        file.stem,
+        file.stem if corpus == "debian" else team,
+        turns,
+        labels=marks,
+        format="text",
+        owners=owners,
+        date=file.name.split(".")[1][:10],
+    ).validate()
+
+
+def debian():
+    for f in sorted((DATA / "debian").glob("*.log.txt")):
+        yield chat_record(
+            f, "debian", f.name.split(".")[0], "dev" if ".2024-" in f.name else "test"
+        )
+
+
+def w3c():
+    for f in sorted((DATA / "w3c").glob("*.html")):
+        raw = f.read_text(encoding="utf-8")
+        if "<main" not in raw or "</main>" not in raw:
+            raise ValueError(f"Unrecognized W3C body in {f.name}")
+        block = raw.split("<main", 1)[1].split("</main>", 1)[0]
+        turns = []
+        labels = {"actions": set(), "decisions": set(), "proposed": set()}
+        for attrs, body in re.findall(r"<p\s+([^>]*)>(.*?)</p>", block, re.S):
+            if not (match := re.search(r'class=["\x27]?(\w+)', attrs)):
+                continue
+            cls = match[1]
+            if cls not in {"resolution", "action", "summary", "irc", "phone"}:
+                continue
+            text = " ".join(unescape(re.sub("<[^>]*>", "", body)).split())
+            if not text:
+                continue
+            if cls == "resolution":
+                labels["decisions"].add(len(turns))
+            elif cls == "action":
+                labels["actions"].add(len(turns))
+            elif re.search(r"PROPOSED RESOLUTION\s*:", text, re.I):
+                labels["proposed"].add(len(turns))
+            turns.append((None, text))
+        yield Record(
+            "w3c",
+            "dev" if f.stem.startswith("2025") else "test",
+            f.stem,
+            f.stem,
+            turns,
+            format="text",
+            labels=labels,
+            date=f.stem,
+        ).validate()
+
+
+def without_markers(line):
+    text = re.sub(r"^(\d\d:\d\d:\d\d <[^>]+>\s*)#(?:action|agreed)\b[ :]*", r"\1", line, flags=re.I)
+    return re.sub(r"^(?:ACTION|RESOLUTION)\s*:\s*", "", text, flags=re.I)
 
 
 def records(corpus, split):
@@ -278,7 +326,7 @@ def records(corpus, split):
     elif corpus == "vcsum":
         yield from vcsum(split)
     else:
-        fn = {"mot": mot, "opendev": opendev, "bank": bank}[corpus]
+        fn = {"mot": mot, "opendev": opendev, "bank": bank, "debian": debian, "w3c": w3c}[corpus]
         yield from (r for r in fn() if r.split == split)
 
 
@@ -289,7 +337,7 @@ def inventory(corpora):
         seen = Counter()
         records_by_digest = {}
         row = {}
-        for split in SPLITS:
+        for split in ("dev", "test") if corpus in {"debian", "w3c"} else SPLITS:
             n = turns = queries = empty = chars = longest = 0
             labels = Counter()
             signature = hashlib.sha256()
