@@ -652,6 +652,43 @@
   color: var(--body);
   overflow-wrap: anywhere;
 }
+.literal-checks {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  background: #f7f8fc;
+  border-radius: 12px;
+  font-size: 13px;
+}
+.literal-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  gap: 8px;
+  align-items: start;
+}
+.literal-row .row {
+  justify-content: end;
+  gap: 5px;
+}
+.literal-row .cite {
+  margin: 0;
+}
+.literal-term {
+  overflow-wrap: anywhere;
+  font-weight: 600;
+  line-height: 1.75;
+}
+.literal-checks p {
+  font-size: 12px;
+  line-height: 1.6;
+  color: #525b71;
+}
+.quote-turn mark {
+  background: #ffe89e;
+  color: #3d3219;
+  border-radius: 3px;
+  padding: 1px 2px;
+}
 .quote-context {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

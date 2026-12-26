@@ -357,12 +357,31 @@ export function jobBanner() {
       }),
   );
 }
-export function evidence(ref) {
+export function evidence(ref, location = null) {
+  const messages = $(".messages");
+  if (messages)
+    S.answerReturn = {
+      doc: S.doc,
+      position: messages.scrollTop,
+      count: S.messages.length,
+    };
   S.focus = ref;
+  S.literalFocus = location
+    ? {
+        location,
+        meeting: S.doc.meeting_id,
+        revision: S.doc.content_revision,
+      }
+    : null;
   S.assistant = true;
   S.rail = "evidence";
   paint();
   S.seek?.(ref);
+  if (location) {
+    requestAnimationFrame(() =>
+      $(".quote-turn.selected mark")?.scrollIntoView({ block: "nearest" }),
+    );
+  }
 }
 export function citations(refs, dense = false) {
   return refs.map((ref) => {
@@ -380,6 +399,31 @@ export function citations(refs, dense = false) {
       },
     );
   });
+}
+function markedEvidence(t) {
+  const focus = S.literalFocus;
+  if (
+    !focus ||
+    focus.meeting !== S.doc.meeting_id ||
+    focus.revision !== S.doc.content_revision ||
+    focus.location.ref !== t.id
+  )
+    return t.text;
+  const { start, end } = focus.location;
+  const points = Array.from(t.text);
+  if (
+    !Number.isInteger(start) ||
+    !Number.isInteger(end) ||
+    start < 0 ||
+    end <= start ||
+    end > points.length
+  )
+    return t.text;
+  return [
+    points.slice(0, start).join(""),
+    h("mark", {}, points.slice(start, end).join("")),
+    points.slice(end).join(""),
+  ];
 }
 function evidencePane() {
   const turns = S.doc.turns;
@@ -415,7 +459,7 @@ function evidencePane() {
             spacer(),
             btn(stamp(v), () => evidence(v.id), "plain link code"),
           ),
-          h("p", "flow-text", v.text),
+          h("p", "flow-text", v === t ? markedEvidence(v) : v.text),
           v.edited &&
             h(
               "details",
@@ -516,7 +560,7 @@ function recent() {
 }
 
 function modeHint(mode) {
-  if (mode === "strict") return "本机检查前五处依据，严格模式可能漏答";
+  if (mode === "strict") return "本机核对前五处依据，最多检查 12 个词或数值";
   if (mode === "semantic")
     return S.semantic_engine === "local_cross"
       ? "本机 MiniLM 问答排序 · 不发送会议内容"
@@ -578,6 +622,82 @@ function dialogueAnswer(result) {
       ),
     ),
   );
+}
+function copyAnswer(result) {
+  const lines = [];
+  if (result.unmatched?.length && result.cautious)
+    lines.push("以下摘录中未核到「" + result.unmatched.join("」「") + "」。");
+  if (result.background_unverified) lines.push("提问中的背景信息未确认。");
+  if (result.low_coverage || result.focused_lead)
+    lines.push("仅作相关摘录，请核对原话。");
+  if (result.literal_checks?.some((v) => v.locations.length))
+    lines.push("字面匹配，数值对应的事项仍需核对。");
+  for (const item of result.items) {
+    const refs = (item.refs || [])
+      .map((ref) => S.byId.get(ref))
+      .filter(Boolean)
+      .map((t) => "第 " + t.id.slice(1) + " 段");
+    lines.push(item.text + (refs.length ? " [" + refs.join("、") + "]" : ""));
+  }
+  return copy(lines.join("\n"));
+}
+function literalMatches(result) {
+  if (!result.cautious) return null;
+  const rows =
+    result.literal_checks?.filter((item) => item.locations.length) || [];
+  return [
+    rows.length > 0 &&
+      h(
+        "section",
+        { class: "literal-checks", "aria-label": "查证词出处" },
+        h(
+          "strong",
+          {},
+          result.insufficient ? "线索中出现的词" : "原文中的匹配",
+        ),
+        rows.map(({ term, locations }) =>
+          div(
+            "literal-row",
+            span("literal-term", term),
+            div(
+              "row wrap",
+              locations.map((loc) => {
+                const turn = S.byId.get(loc.ref);
+                if (!turn) return null;
+                const place = stamp(turn);
+                return btn(
+                  place,
+                  () => evidence(loc.ref, loc),
+                  "cite compact",
+                  null,
+                  {
+                    "aria-label": "查看「" + term + "」出现的位置 · " + place,
+                    title: (turn.speaker || "发言") + " · " + place,
+                  },
+                );
+              }),
+            ),
+          ),
+        ),
+        sub("只核对了字面。请点开出处，确认数值对应的事项和后续更正。"),
+      ),
+    result.unchecked_count > 0 &&
+      hint(
+        "另有 " +
+          result.unchecked_count +
+          " 个词超出单次查证上限，请拆开提问。",
+        "alert",
+      ),
+    result.background_unverified &&
+      sub("只找到与问题相关的回应，提问背景里的部分信息仍待核实。"),
+    result.joint_refs?.length > 0 &&
+      !result.insufficient &&
+      div(
+        "small-card",
+        sub("线索分散在同一人的连续发言中，请连起来看。"),
+        div("row wrap", citations(result.joint_refs, true)),
+      ),
+  ];
 }
 function chat() {
   const doc = S.doc;
@@ -715,7 +835,12 @@ function chat() {
                 : result.model,
             ),
           ),
+          result.focused_lead &&
+            !result.insufficient &&
+            sub("只有一段发言与问题中的多个关键词集中匹配，请结合上下文核对。"),
+          literalMatches(result),
           result.unmatched?.length > 0 &&
+            result.checked_refs?.length > 0 &&
             hint(
               "已查的 " +
                 result.checked_refs.length +
@@ -725,6 +850,7 @@ function chat() {
               "alert",
             ),
           result.low_coverage &&
+            !result.joint_refs?.length &&
             sub("单段原话覆盖的关键词较少，可能遗漏问题的限定条件。"),
           result.mask_sensitive && badge("已遮盖后发送", "sea"),
           result.semantic_fallback &&
@@ -790,19 +916,25 @@ function chat() {
             result.total > 8 && span("muted tiny", "仅展示前 8 条"),
             spacer(),
             !result.insufficient &&
-              ib(
-                "copy",
-                "复制回答",
-                () => copy(result.items.map((it) => it.text).join("\n")),
-                "",
-                15,
-              ),
+              ib("copy", "复制回答", () => copyAnswer(result), "", 15),
           ),
         ),
       );
     }
     requestAnimationFrame(() => {
-      content.scrollTop = content.scrollHeight;
+      if (!content.isConnected) return;
+      const saved = S.answerReturn;
+      S.answerReturn = null;
+      if (saved?.doc === doc && saved.count === S.messages.length) {
+        content.scrollTop = saved.position;
+        return;
+      }
+      const last = content.lastElementChild;
+      if (last)
+        content.scrollTop +=
+          last.getBoundingClientRect().top -
+          content.getBoundingClientRect().top -
+          12;
     });
   }
   return [

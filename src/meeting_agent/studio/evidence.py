@@ -247,14 +247,47 @@ class EvidenceIndex:
             + order[5:]
         )
 
+    def _distinct_lead(self, question, order, scored, mass):
+        """A long question can contain more background than its actual request.
+
+        Promote just one quotation, never its weaker neighbors. Require a
+        meaningful margin and several terms exclusive to the leading passage.
+        A repeated question alone is not a response.
+        """
+        if self.size < 5 or len(order) < 2 or mass < 0.18:
+            return False
+        best = order[0]
+        if scored[order[1]] > 0.45 * scored[best]:
+            return False
+        turn = self.turns[best]["text"]
+        if re.search(r"[？?](?:[。！!\s]|谢谢)*$", turn):
+            return False
+        keys = set(terms(question))
+        if len(keys) < 20:
+            return False
+        return sum(len(self.postings[t]) == 1 for t in keys & self.tf[best].keys()) >= 4
+
     def candidates(self, question, limit=6, reranker=None):
+        rows, enough, _ = self.lookup(question, limit, reranker)
+        return rows, enough
+
+    def lookup(self, question, limit=6, reranker=None, *, allow_lead=False):
         chinese = bool(_SINGLE.search(question))
         # Short replies benefit from speaker cues; long topical turns benefit
         # more from the adjacent discussion. Never use source identity here.
         context = 0.08 if chinese else 0.5 if self.average > 25 else 0.15
         scored = self.scores(question, people=1, phrases=0.2 if chinese else 0.45, context=context)
         order = [i for i in sorted(range(len(scored)), key=lambda j: -scored[j]) if scored[i] > 0]
-        enough = self.support(question, order) >= (0.27 if chinese else 0.35)
+        support = self.support(question, order)
+        enough = support >= (0.27 if chinese else 0.35)
+        if (
+            allow_lead
+            and not enough
+            and chinese
+            and reranker is None
+            and self._distinct_lead(question, order, scored, support)
+        ):
+            return [self.turns[order[0]]], True, True
         if enough and reranker is not None:
             order = reranker.reorder(question, self.turns, order, scored)
         elif enough and chinese:
@@ -272,7 +305,7 @@ class EvidenceIndex:
 
             if reranker is None:
                 order[:5] = sorted(order[:5], key=lambda i: -substance(i))
-        return [self.turns[i] for i in order[:limit]], enough
+        return [self.turns[i] for i in order[:limit]], enough, False
 
     def search(self, question, limit=6, *, reranker=None):
         ranked, enough = self.candidates(question, limit, reranker)

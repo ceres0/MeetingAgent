@@ -263,6 +263,26 @@ try {
   await page.locator(".quote-turn.selected").waitFor();
   assert.match(await page.locator(".quote-turn.selected").innerText(), /10%/);
   await click("返回问答");
+  await page
+    .getByLabel("输入会议问题")
+    .fill("用户灰度开放的比例是 10% 还是 90%？");
+  await click("发送问题");
+  await recent.getByText(/未逐字找到「90%」/).waitFor();
+  await recent
+    .getByRole("button", { name: /查看「10%」出现的位置/ })
+    .first()
+    .click();
+  await page.locator(".quote-turn.selected mark").waitFor();
+  assert.equal(
+    await page.locator(".quote-turn.selected mark").innerText(),
+    "10%",
+  );
+  await widthCheck("cited literal highlight");
+  await click("返回问答");
+  await recent.locator(".literal-checks").waitFor();
+  await widthCheck("side by side literal matches");
+  await audit("literal evidence links");
+  await capture("literal-checks");
   await page.getByLabel("问答方式").selectOption("local");
   mark("cautious check, missing numeric alternatives and source lookup");
   await click("保存示例", page.locator(".topbar"));

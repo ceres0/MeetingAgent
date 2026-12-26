@@ -1,71 +1,88 @@
-"""Literal checks for people verifying figures, ticket IDs, and quoted terms.
-
-A literal being present does not prove that the surrounding statement is true.
-The check is explicitly selected. Failed queries still have reviewable clues.
-"""
+"""Optional conservative checks for linked, visible source evidence."""
 
 import re
 import unicodedata
 
-from meeting_agent.studio.evidence import terms
-
-_QUOTED = re.compile(r'“([^”\n]{2,50})”|「([^」\n]{2,50})」|《([^》\n]{2,50})》|"([^"\n]{2,50})"')
-_EXACT = re.compile(
-    r"(?<![A-Za-z0-9])(?:#[0-9]{3,12}|[A-Za-z]{1,12}[-_][0-9]{2,12}|[vV]?\d+(?:\.\d+){1,3}%?|\d+[%‰]|"
-    r"[A-Z]{2,12})(?![A-Za-z0-9])"
+from meeting_agent.studio.evidence import answer_runs, terms
+from meeting_agent.studio.literals import (
+    LIMIT,
+    locations,
+    requirements,
 )
-_SKIP = {
-    "OK",
-    "NO",
-    "YES",
-    "WHEN",
-    "THIS",
-    "WHAT",
-    "HOW",
-    "WHY",
-    "WHERE",
-    "WHO",
-    "CAN",
-    "DID",
-    "PLEASE",
-    "THE",
-    "AND",
-    "THAT",
-    "ANY",
-    "WAS",
-    "FROM",
-    "WITH",
-    "MEETING",
-    "SUMMARY",
-}
+from meeting_agent.studio.literals import (
+    absent as absent,
+)
+from meeting_agent.studio.literals import (
+    literal_requirements as literal_requirements,
+)
 
 
-def _text(s):
-    return unicodedata.normalize("NFKC", s).casefold()
+def _joint_passage(doc, visible, overlap, threshold):
+    """Allow complementary statements, never fill a gap with unseen text."""
+    if len(visible) < 2:
+        return []
+    rows = doc["turns"]
+    lookup = {ref: words for ref, words in zip((v["id"] for v in visible), overlap, strict=True)}
+    best = []
+    size = 0
+    for run in answer_runs(rows):
+        for i, start in enumerate(run):
+            if rows[start]["id"] not in lookup or not rows[start].get("speaker"):
+                continue
+            union = set()
+            refs = []
+            for j in run[i : i + 4]:
+                t = rows[j]
+                if (
+                    t["id"] not in lookup
+                    or re.search(r"[?？]", t["text"])
+                    or (refs and t.get("topic"))
+                ):
+                    break
+                refs.append(t["id"])
+                union.update(lookup[t["id"]])
+                if len(refs) > 1 and len(union) >= threshold and len(union) > size:
+                    best = list(refs)
+                    size = len(union)
+    return best
 
 
-def literal_requirements(question):
-    q = unicodedata.normalize("NFKC", question)
-    quoted = [next(g for g in m.groups() if g is not None).strip() for m in _QUOTED.finditer(q)]
-    tokens = [m[0] for m in _EXACT.finditer(q) if m[0] not in _SKIP]
-    return list(dict.fromkeys(value for value in [*quoted, *tokens] if value))[:12]
+def _background_only(question, missing, texts):
+    """A long preamble can name publications the response does not repeat.
 
-
-def absent(literals, texts):
-    values = [_text(t) for t in texts]
-    missing = []
-    for literal in literals:
-        normalized = _text(literal)
-        left = r"(?<![a-z0-9])" if normalized[0].isascii() and normalized[0].isalnum() else ""
-        right = r"(?![a-z0-9])" if normalized[-1].isascii() and normalized[-1].isalnum() else ""
-        pattern = re.compile(left + re.escape(normalized) + right)
-        if not any(pattern.search(v) for v in values):
-            missing.append(literal)
-    return missing
+    Only release an excerpt when a specific phrase is shared, the missing
+    terms are confined to the preamble, and the actual request has support.
+    """
+    if not missing or len(question) < 40:
+        return False
+    question = unicodedata.normalize("NFKC", question)
+    parts = re.split(
+        r"(?<=[。！？])\s*(?=请|对此|那么|能否|您|如何)|(?=请问)", question, maxsplit=1
+    )
+    if len(parts) != 2 or len(parts[0]) < 12:
+        return False
+    intro, request = parts
+    if any(v not in intro or v in request for v in missing) or re.search(
+        r"是否属实|准确吗|对吗|真的|核实|确认|多少|几[%％]", request
+    ):
+        return False
+    words = set(terms(request))
+    if len(words) < 5:
+        return False
+    for text in texts:
+        if len(set(terms(text)) & words) < max(4, len(words) * 0.2):
+            continue
+        if any(
+            s[i : i + 9] in text
+            for s in re.findall(r"[一-鿿]{9,}", question)
+            for i in range(len(s) - 8)
+        ):
+            return True
+    return False
 
 
 def cautious(doc, question, result):
-    """Inspect only evidence that the user can see, not unreturned material."""
+    """Inspect only evidence that the user can open, never hidden retrieval results."""
     if result["intent"] in {"clarify", "different_meeting", "prompt_source"}:
         return result
     shown = (result["items"] or result.get("related") or [])[:5]
@@ -73,23 +90,43 @@ def cautious(doc, question, result):
         return {**result, "cautious": True}
     refs = list(dict.fromkeys(ref for item in shown for ref in item["refs"]))[:5]
     catalog = {t["id"]: t for t in doc["turns"]}
-    texts = [catalog[ref]["text"] for ref in refs]
-    missing = absent(literal_requirements(question), texts)
+    visible = [catalog[ref] for ref in refs]
+    literals = requirements(question)
+    # A question shown as a diagnostic clue is not evidence for itself.
+    question_only = result["insufficient"] and result["intent"] == "dialogue"
+    checks = locations(literals[:LIMIT], [] if question_only else visible)
+    missing = [item["term"] for item in checks if not item["locations"]]
     keys = set(terms(question))
+    overlap = [set(terms(t["text"])) & keys for t in visible]
     thin = bool(
         result["intent"] == "excerpts"
         and keys
         and re.search("[一-鿿]", question)
-        and max((len(set(terms(t)) & keys) for t in texts), default=0) < 0.2 * len(keys)
+        and max(map(len, overlap), default=0) < 0.2 * len(keys)
     )
+    joined = []
+    background = False
+    if result["intent"] == "excerpts" and not result["insufficient"] and len(keys) >= 20:
+        if thin and not missing:
+            joined = _joint_passage(doc, visible, overlap, 0.28 * len(keys))
+        if len(missing) > 1 and not thin:
+            background = _background_only(question, missing, [t["text"] for t in visible])
     response = {
         **result,
         "cautious": True,
         "unmatched": missing,
         "low_coverage": thin,
-        "checked_refs": refs,
+        "checked_refs": [] if question_only else refs,
+        "literal_checks": checks,
+        "unchecked_count": max(0, len(literals) - LIMIT),
+        "joint_refs": joined,
+        "background_unverified": background,
     }
-    if not result["insufficient"] and (len(missing) > 1 or thin):
+    if not result["insufficient"] and (
+        len(literals) > LIMIT
+        or (len(missing) > 1 and not background)
+        or (thin and not joined and not (result.get("focused_lead") and not missing))
+    ):
         return {
             **response,
             "intent": "evidence_gap",

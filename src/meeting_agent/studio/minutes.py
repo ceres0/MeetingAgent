@@ -629,8 +629,11 @@ def _answer(doc, question, minutes, *, reranker=None):
     targeted = bool(intent and residual and len(question) <= 24 and re.search(r"[一-鿿]", question))
     query = residual if targeted else question
     relevant, related = [], []
+    focused_lead = False
     if residual or not intent:
-        candidates, enough = EvidenceIndex(doc["turns"]).candidates(query, 16, reranker)
+        candidates, enough, focused_lead = EvidenceIndex(doc["turns"]).lookup(
+            query, 16, reranker, allow_lead=not intent or len(question) > 26
+        )
         if enough:
             relevant = candidates
         else:
@@ -695,6 +698,7 @@ def _answer(doc, question, minutes, *, reranker=None):
         "intent": intent,
         "retrieval": getattr(reranker, "engine", "local_e5") if reranker is not None else "lexical",
         "related": related if not items else [],
+        **({"focused_lead": True} if focused_lead and intent == "excerpts" else {}),
         "items": items[:8],
         "total": len(items),
         "insufficient": not items,

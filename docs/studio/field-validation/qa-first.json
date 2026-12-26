@@ -1,0 +1,1299 @@
+{
+  "baseline": "05a7064605cfb1dd6452a78e190e0c35d8171371b04d796361adb21a64af06a3",
+  "candidate": "addd10914ea80b5e92c67845e44175e421a3161059d4e95a943a3a831288761b",
+  "draws": 2000,
+  "results": {
+    "briefing-dev": {
+      "cautious": {
+        "after": {
+          "abstained": 197,
+          "controls": 219,
+          "demoted": 42,
+          "empty": 274,
+          "first": 132,
+          "five": 151,
+          "mrr5": 0.324592,
+          "n": 429,
+          "records": 19,
+          "warned": 227,
+          "warning": 5
+        },
+        "before": {
+          "abstained": 197,
+          "controls": 219,
+          "demoted": 30,
+          "empty": 280,
+          "first": 127,
+          "five": 146,
+          "mrr5": 0.312937,
+          "n": 429,
+          "records": 19,
+          "warned": 227,
+          "warning": 5
+        },
+        "differences": {
+          "abstained": {
+            "delta": 0.0,
+            "groups": 19,
+            "percentile_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "first": {
+            "delta": 0.011655,
+            "groups": 19,
+            "percentile_95": [
+              0.002268,
+              0.023529
+            ]
+          },
+          "five": {
+            "delta": 0.011655,
+            "groups": 19,
+            "percentile_95": [
+              0.002268,
+              0.023529
+            ]
+          }
+        },
+        "selection": "6e6fb21cf283fcbfb21c4783258d23536622416221fa58a5130113e24be7c492"
+      },
+      "signature": "888c93e0544177f5f1644d6c04e525398e51d4e1e36ec08b0850802576467339",
+      "skipped": [],
+      "source": "briefing-dev",
+      "standard": {
+        "after": {
+          "abstained": 190,
+          "controls": 219,
+          "demoted": 0,
+          "empty": 232,
+          "first": 167,
+          "five": 191,
+          "mrr5": 0.411616,
+          "n": 429,
+          "records": 19,
+          "warned": 0,
+          "warning": 0
+        },
+        "before": {
+          "abstained": 190,
+          "controls": 219,
+          "demoted": 0,
+          "empty": 250,
+          "first": 151,
+          "five": 175,
+          "mrr5": 0.37432,
+          "n": 429,
+          "records": 19,
+          "warned": 0,
+          "warning": 0
+        },
+        "differences": {
+          "abstained": {
+            "delta": 0.0,
+            "groups": 19,
+            "percentile_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "first": {
+            "delta": 0.037296,
+            "groups": 19,
+            "percentile_95": [
+              0.020785,
+              0.056098
+            ]
+          },
+          "five": {
+            "delta": 0.037296,
+            "groups": 19,
+            "percentile_95": [
+              0.020785,
+              0.056098
+            ]
+          }
+        },
+        "selection": "6e6fb21cf283fcbfb21c4783258d23536622416221fa58a5130113e24be7c492"
+      }
+    },
+    "briefing-later": {
+      "cautious": {
+        "after": {
+          "abstained": 493,
+          "controls": 533,
+          "demoted": 71,
+          "empty": 652,
+          "first": 265,
+          "five": 309,
+          "mrr5": 0.292302,
+          "n": 970,
+          "records": 43,
+          "warned": 560,
+          "warning": 11
+        },
+        "before": {
+          "abstained": 495,
+          "controls": 533,
+          "demoted": 49,
+          "empty": 670,
+          "first": 249,
+          "five": 292,
+          "mrr5": 0.275292,
+          "n": 970,
+          "records": 43,
+          "warned": 560,
+          "warning": 11
+        },
+        "differences": {
+          "abstained": {
+            "delta": -0.003752,
+            "groups": 43,
+            "percentile_95": [
+              -0.009311,
+              0.0
+            ]
+          },
+          "first": {
+            "delta": 0.016495,
+            "groups": 43,
+            "percentile_95": [
+              0.008032,
+              0.026236
+            ]
+          },
+          "five": {
+            "delta": 0.017526,
+            "groups": 43,
+            "percentile_95": [
+              0.009109,
+              0.027081
+            ]
+          }
+        },
+        "selection": "c45a1888ffe2af7fde7305a115b11bb27fb19d5596ffa755f7db11bae24b1ccd"
+      },
+      "signature": "fbeae886783032e7903298473a255e5c91b10f41b67f752b1d6fc1f7779d6bc3",
+      "skipped": [
+        [
+          "t20260916_12788699",
+          "unknown_role"
+        ]
+      ],
+      "source": "briefing-later",
+      "standard": {
+        "after": {
+          "abstained": 483,
+          "controls": 533,
+          "demoted": 0,
+          "empty": 581,
+          "first": 324,
+          "five": 378,
+          "mrr5": 0.357113,
+          "n": 970,
+          "records": 43,
+          "warned": 0,
+          "warning": 0
+        },
+        "before": {
+          "abstained": 487,
+          "controls": 533,
+          "demoted": 0,
+          "empty": 621,
+          "first": 285,
+          "five": 339,
+          "mrr5": 0.316907,
+          "n": 970,
+          "records": 43,
+          "warned": 0,
+          "warning": 0
+        },
+        "differences": {
+          "abstained": {
+            "delta": -0.007505,
+            "groups": 43,
+            "percentile_95": [
+              -0.014981,
+              -0.001825
+            ]
+          },
+          "first": {
+            "delta": 0.040206,
+            "groups": 43,
+            "percentile_95": [
+              0.026749,
+              0.05449
+            ]
+          },
+          "five": {
+            "delta": 0.040206,
+            "groups": 43,
+            "percentile_95": [
+              0.026749,
+              0.05449
+            ]
+          }
+        },
+        "selection": "c45a1888ffe2af7fde7305a115b11bb27fb19d5596ffa755f7db11bae24b1ccd"
+      }
+    },
+    "briefing-test": {
+      "cautious": {
+        "after": {
+          "abstained": 552,
+          "controls": 588,
+          "demoted": 118,
+          "empty": 749,
+          "first": 300,
+          "five": 331,
+          "mrr5": 0.288792,
+          "n": 1084,
+          "records": 43,
+          "warned": 700,
+          "warning": 7
+        },
+        "before": {
+          "abstained": 553,
+          "controls": 588,
+          "demoted": 88,
+          "empty": 766,
+          "first": 283,
+          "five": 314,
+          "mrr5": 0.273109,
+          "n": 1084,
+          "records": 43,
+          "warned": 700,
+          "warning": 7
+        },
+        "differences": {
+          "abstained": {
+            "delta": -0.001701,
+            "groups": 43,
+            "percentile_95": [
+              -0.005357,
+              0.0
+            ]
+          },
+          "first": {
+            "delta": 0.015683,
+            "groups": 43,
+            "percentile_95": [
+              0.008403,
+              0.023277
+            ]
+          },
+          "five": {
+            "delta": 0.015683,
+            "groups": 43,
+            "percentile_95": [
+              0.008403,
+              0.023277
+            ]
+          }
+        },
+        "selection": "f392c30a026cc6e96f040a5871b7896c1e36fc66c00ebd94a1ccd945c2b4a397"
+      },
+      "signature": "cf705748de54a30c75f1e6f35a62c73f37156047a5c28741ad76f96ceb7bebbb",
+      "skipped": [
+        [
+          "t20250226_12686439",
+          "unknown_role"
+        ],
+        [
+          "t20250312_12689632",
+          "unknown_role"
+        ],
+        [
+          "t20250910_12723073",
+          "unknown_role"
+        ],
+        [
+          "t20251029_12731155",
+          "unknown_role"
+        ],
+        [
+          "t20251105_12732697",
+          "unknown_role"
+        ]
+      ],
+      "source": "briefing-test",
+      "standard": {
+        "after": {
+          "abstained": 535,
+          "controls": 588,
+          "demoted": 0,
+          "empty": 631,
+          "first": 392,
+          "five": 444,
+          "mrr5": 0.380781,
+          "n": 1084,
+          "records": 43,
+          "warned": 0,
+          "warning": 0
+        },
+        "before": {
+          "abstained": 540,
+          "controls": 588,
+          "demoted": 0,
+          "empty": 678,
+          "first": 349,
+          "five": 401,
+          "mrr5": 0.341113,
+          "n": 1084,
+          "records": 43,
+          "warned": 0,
+          "warning": 0
+        },
+        "differences": {
+          "abstained": {
+            "delta": -0.008503,
+            "groups": 43,
+            "percentile_95": [
+              -0.016051,
+              -0.001751
+            ]
+          },
+          "first": {
+            "delta": 0.039668,
+            "groups": 43,
+            "percentile_95": [
+              0.028169,
+              0.05239
+            ]
+          },
+          "five": {
+            "delta": 0.039668,
+            "groups": 43,
+            "percentile_95": [
+              0.028169,
+              0.05239
+            ]
+          }
+        },
+        "selection": "f392c30a026cc6e96f040a5871b7896c1e36fc66c00ebd94a1ccd945c2b4a397"
+      }
+    },
+    "environment": {
+      "cautious": {
+        "after": {
+          "abstained": 163,
+          "controls": 193,
+          "demoted": 13,
+          "empty": 16,
+          "first": 177,
+          "five": 187,
+          "mrr5": 0.892857,
+          "n": 203,
+          "records": 23,
+          "warned": 45,
+          "warning": 10
+        },
+        "before": {
+          "abstained": 163,
+          "controls": 193,
+          "demoted": 16,
+          "empty": 19,
+          "first": 174,
+          "five": 184,
+          "mrr5": 0.878079,
+          "n": 203,
+          "records": 23,
+          "warned": 45,
+          "warning": 10
+        },
+        "differences": {
+          "abstained": {
+            "delta": 0.0,
+            "groups": 23,
+            "percentile_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "first": {
+            "delta": 0.014778,
+            "groups": 23,
+            "percentile_95": [
+              0.0,
+              0.03
+            ]
+          },
+          "five": {
+            "delta": 0.014778,
+            "groups": 23,
+            "percentile_95": [
+              0.0,
+              0.03
+            ]
+          }
+        },
+        "selection": "f76f3e77a99a13b1092098dc7ff43b6f577452755ef2414750e159cb69770f56"
+      },
+      "signature": "68822011a6f5398f97b14d219321ca7e3cd8591a791700f79645989c19fc407e",
+      "skipped": [],
+      "source": "environment",
+      "standard": {
+        "after": {
+          "abstained": 134,
+          "controls": 193,
+          "demoted": 0,
+          "empty": 3,
+          "first": 188,
+          "five": 200,
+          "mrr5": 0.95197,
+          "n": 203,
+          "records": 23,
+          "warned": 0,
+          "warning": 0
+        },
+        "before": {
+          "abstained": 134,
+          "controls": 193,
+          "demoted": 0,
+          "empty": 3,
+          "first": 188,
+          "five": 200,
+          "mrr5": 0.95197,
+          "n": 203,
+          "records": 23,
+          "warned": 0,
+          "warning": 0
+        },
+        "differences": {
+          "abstained": {
+            "delta": 0.0,
+            "groups": 23,
+            "percentile_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "first": {
+            "delta": 0.0,
+            "groups": 23,
+            "percentile_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "five": {
+            "delta": 0.0,
+            "groups": 23,
+            "percentile_95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "selection": "f76f3e77a99a13b1092098dc7ff43b6f577452755ef2414750e159cb69770f56"
+      }
+    },
+    "mot-dev": {
+      "cautious": {
+        "after": {
+          "abstained": 32,
+          "controls": 41,
+          "demoted": 1,
+          "empty": 3,
+          "first": 35,
+          "five": 43,
+          "mrr5": 0.813043,
+          "n": 46,
+          "records": 6,
+          "warned": 5,
+          "warning": 4
+        },
+        "before": {
+          "abstained": 32,
+          "controls": 41,
+          "demoted": 1,
+          "empty": 4,
+          "first": 34,
+          "five": 42,
+          "mrr5": 0.791304,
+          "n": 46,
+          "records": 6,
+          "warned": 5,
+          "warning": 4
+        },
+        "differences": {
+          "abstained": {
+            "delta": 0.0,
+            "groups": 6,
+            "percentile_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "first": {
+            "delta": 0.021739,
+            "groups": 6,
+            "percentile_95": [
+              0.0,
+              0.065217
+            ]
+          },
+          "five": {
+            "delta": 0.021739,
+            "groups": 6,
+            "percentile_95": [
+              0.0,
+              0.065217
+            ]
+          }
+        },
+        "selection": "851680c84deda6cdf85e61bf21ea3c45f1a0f727e05198eb19b664530844ca7c"
+      },
+      "signature": "2ddd27d4b68c394845cb76e4afef8cf3880ab05a9400ffdda20e48674979b617",
+      "skipped": [],
+      "source": "mot-dev",
+      "standard": {
+        "after": {
+          "abstained": 31,
+          "controls": 41,
+          "demoted": 0,
+          "empty": 2,
+          "first": 35,
+          "five": 44,
+          "mrr5": 0.823913,
+          "n": 46,
+          "records": 6,
+          "warned": 0,
+          "warning": 0
+        },
+        "before": {
+          "abstained": 31,
+          "controls": 41,
+          "demoted": 0,
+          "empty": 3,
+          "first": 34,
+          "five": 43,
+          "mrr5": 0.802174,
+          "n": 46,
+          "records": 6,
+          "warned": 0,
+          "warning": 0
+        },
+        "differences": {
+          "abstained": {
+            "delta": 0.0,
+            "groups": 6,
+            "percentile_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "first": {
+            "delta": 0.021739,
+            "groups": 6,
+            "percentile_95": [
+              0.0,
+              0.065217
+            ]
+          },
+          "five": {
+            "delta": 0.021739,
+            "groups": 6,
+            "percentile_95": [
+              0.0,
+              0.065217
+            ]
+          }
+        },
+        "selection": "851680c84deda6cdf85e61bf21ea3c45f1a0f727e05198eb19b664530844ca7c"
+      }
+    },
+    "mot-test": {
+      "cautious": {
+        "after": {
+          "abstained": 25,
+          "controls": 31,
+          "demoted": 0,
+          "empty": 0,
+          "first": 29,
+          "five": 33,
+          "mrr5": 0.931818,
+          "n": 33,
+          "records": 4,
+          "warned": 2,
+          "warning": 2
+        },
+        "before": {
+          "abstained": 25,
+          "controls": 31,
+          "demoted": 0,
+          "empty": 0,
+          "first": 29,
+          "five": 33,
+          "mrr5": 0.931818,
+          "n": 33,
+          "records": 4,
+          "warned": 2,
+          "warning": 2
+        },
+        "differences": {
+          "abstained": {
+            "delta": 0.0,
+            "groups": 4,
+            "percentile_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "first": {
+            "delta": 0.0,
+            "groups": 4,
+            "percentile_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "five": {
+            "delta": 0.0,
+            "groups": 4,
+            "percentile_95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "selection": "862535ae45c1a0d97c7b53382ff799bbfa163b69dd3c80323318d28742301174"
+      },
+      "signature": "2b27d466576698cdecbecf62585b1c7c76d2d598eb04ade1819f4c60816f96c6",
+      "skipped": [],
+      "source": "mot-test",
+      "standard": {
+        "after": {
+          "abstained": 24,
+          "controls": 31,
+          "demoted": 0,
+          "empty": 0,
+          "first": 29,
+          "five": 33,
+          "mrr5": 0.931818,
+          "n": 33,
+          "records": 4,
+          "warned": 0,
+          "warning": 0
+        },
+        "before": {
+          "abstained": 24,
+          "controls": 31,
+          "demoted": 0,
+          "empty": 0,
+          "first": 29,
+          "five": 33,
+          "mrr5": 0.931818,
+          "n": 33,
+          "records": 4,
+          "warned": 0,
+          "warning": 0
+        },
+        "differences": {
+          "abstained": {
+            "delta": 0.0,
+            "groups": 4,
+            "percentile_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "first": {
+            "delta": 0.0,
+            "groups": 4,
+            "percentile_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "five": {
+            "delta": 0.0,
+            "groups": 4,
+            "percentile_95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "selection": "862535ae45c1a0d97c7b53382ff799bbfa163b69dd3c80323318d28742301174"
+      }
+    },
+    "stats-dev": {
+      "cautious": {
+        "after": {
+          "abstained": 33,
+          "controls": 46,
+          "demoted": 10,
+          "empty": 28,
+          "first": 54,
+          "five": 74,
+          "mrr5": 0.586032,
+          "n": 105,
+          "records": 11,
+          "warned": 8,
+          "warning": 0
+        },
+        "before": {
+          "abstained": 33,
+          "controls": 46,
+          "demoted": 10,
+          "empty": 29,
+          "first": 54,
+          "five": 74,
+          "mrr5": 0.586032,
+          "n": 105,
+          "records": 11,
+          "warned": 8,
+          "warning": 0
+        },
+        "differences": {
+          "abstained": {
+            "delta": 0.0,
+            "groups": 11,
+            "percentile_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "first": {
+            "delta": 0.0,
+            "groups": 11,
+            "percentile_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "five": {
+            "delta": 0.0,
+            "groups": 11,
+            "percentile_95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "selection": "109d8ab034df2a9a22b07d43ea53e3a9ef9c4556648f75b376ea3829e684f42b"
+      },
+      "signature": "d21c42821115dafcfb0e1ddd869d77b8d76dd1cde1464fa43479eac00130221c",
+      "skipped": [],
+      "source": "stats-dev",
+      "standard": {
+        "after": {
+          "abstained": 27,
+          "controls": 46,
+          "demoted": 0,
+          "empty": 18,
+          "first": 60,
+          "five": 82,
+          "mrr5": 0.652698,
+          "n": 105,
+          "records": 11,
+          "warned": 0,
+          "warning": 0
+        },
+        "before": {
+          "abstained": 27,
+          "controls": 46,
+          "demoted": 0,
+          "empty": 19,
+          "first": 60,
+          "five": 82,
+          "mrr5": 0.652698,
+          "n": 105,
+          "records": 11,
+          "warned": 0,
+          "warning": 0
+        },
+        "differences": {
+          "abstained": {
+            "delta": 0.0,
+            "groups": 11,
+            "percentile_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "first": {
+            "delta": 0.0,
+            "groups": 11,
+            "percentile_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "five": {
+            "delta": 0.0,
+            "groups": 11,
+            "percentile_95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "selection": "109d8ab034df2a9a22b07d43ea53e3a9ef9c4556648f75b376ea3829e684f42b"
+      }
+    },
+    "stats-test": {
+      "cautious": {
+        "after": {
+          "abstained": 21,
+          "controls": 57,
+          "demoted": 10,
+          "empty": 16,
+          "first": 68,
+          "five": 85,
+          "mrr5": 0.726375,
+          "n": 103,
+          "records": 11,
+          "warned": 13,
+          "warning": 5
+        },
+        "before": {
+          "abstained": 21,
+          "controls": 57,
+          "demoted": 10,
+          "empty": 16,
+          "first": 67,
+          "five": 85,
+          "mrr5": 0.721521,
+          "n": 103,
+          "records": 11,
+          "warned": 12,
+          "warning": 5
+        },
+        "differences": {
+          "abstained": {
+            "delta": 0.0,
+            "groups": 11,
+            "percentile_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "first": {
+            "delta": 0.009709,
+            "groups": 11,
+            "percentile_95": [
+              0.0,
+              0.029703
+            ]
+          },
+          "five": {
+            "delta": 0.0,
+            "groups": 11,
+            "percentile_95": [
+              -0.028571,
+              0.029412
+            ]
+          }
+        },
+        "selection": "f3a42621e58f0a863cffda2c7fcb5ffb029ca238a8de5c2a0720d18e1c9f9ccc"
+      },
+      "signature": "8b547a053ae1a3c0f9a5d639b63cd69331526ab644647aa8477f48e1a0b48c45",
+      "skipped": [],
+      "source": "stats-test",
+      "standard": {
+        "after": {
+          "abstained": 14,
+          "controls": 57,
+          "demoted": 0,
+          "empty": 6,
+          "first": 75,
+          "five": 94,
+          "mrr5": 0.801133,
+          "n": 103,
+          "records": 11,
+          "warned": 0,
+          "warning": 0
+        },
+        "before": {
+          "abstained": 14,
+          "controls": 57,
+          "demoted": 0,
+          "empty": 6,
+          "first": 75,
+          "five": 94,
+          "mrr5": 0.801133,
+          "n": 103,
+          "records": 11,
+          "warned": 0,
+          "warning": 0
+        },
+        "differences": {
+          "abstained": {
+            "delta": 0.0,
+            "groups": 11,
+            "percentile_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "first": {
+            "delta": 0.0,
+            "groups": 11,
+            "percentile_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "five": {
+            "delta": 0.0,
+            "groups": 11,
+            "percentile_95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "selection": "f3a42621e58f0a863cffda2c7fcb5ffb029ca238a8de5c2a0720d18e1c9f9ccc"
+      }
+    },
+    "stats-train": {
+      "cautious": {
+        "after": {
+          "abstained": 102,
+          "controls": 146,
+          "demoted": 15,
+          "empty": 68,
+          "first": 115,
+          "five": 160,
+          "mrr5": 0.578089,
+          "n": 232,
+          "records": 22,
+          "warned": 23,
+          "warning": 4
+        },
+        "before": {
+          "abstained": 102,
+          "controls": 146,
+          "demoted": 19,
+          "empty": 72,
+          "first": 111,
+          "five": 156,
+          "mrr5": 0.560848,
+          "n": 232,
+          "records": 22,
+          "warned": 23,
+          "warning": 5
+        },
+        "differences": {
+          "abstained": {
+            "delta": 0.0,
+            "groups": 22,
+            "percentile_95": [
+              -0.022222,
+              0.019108
+            ]
+          },
+          "first": {
+            "delta": 0.017241,
+            "groups": 22,
+            "percentile_95": [
+              0.004255,
+              0.033755
+            ]
+          },
+          "five": {
+            "delta": 0.017241,
+            "groups": 22,
+            "percentile_95": [
+              0.004255,
+              0.033755
+            ]
+          }
+        },
+        "selection": "95d24660fb42eb56bedda8e720c6ecbf9286a0b2b2e80321e88ae59759012371"
+      },
+      "signature": "7e851575e9a56aa5f0755c068425267dd63312699fa4c39497c8a7a38cfb40f3",
+      "skipped": [],
+      "source": "stats-train",
+      "standard": {
+        "after": {
+          "abstained": 77,
+          "controls": 146,
+          "demoted": 0,
+          "empty": 53,
+          "first": 126,
+          "five": 172,
+          "mrr5": 0.627658,
+          "n": 232,
+          "records": 22,
+          "warned": 0,
+          "warning": 0
+        },
+        "before": {
+          "abstained": 77,
+          "controls": 146,
+          "demoted": 0,
+          "empty": 53,
+          "first": 126,
+          "five": 172,
+          "mrr5": 0.627658,
+          "n": 232,
+          "records": 22,
+          "warned": 0,
+          "warning": 0
+        },
+        "differences": {
+          "abstained": {
+            "delta": 0.0,
+            "groups": 22,
+            "percentile_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "first": {
+            "delta": 0.0,
+            "groups": 22,
+            "percentile_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "five": {
+            "delta": 0.0,
+            "groups": 22,
+            "percentile_95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "selection": "95d24660fb42eb56bedda8e720c6ecbf9286a0b2b2e80321e88ae59759012371"
+      }
+    },
+    "vcsum-dev": {
+      "cautious": {
+        "after": {
+          "abstained": 53,
+          "controls": 73,
+          "demoted": 0,
+          "empty": 3,
+          "first": 85,
+          "five": 113,
+          "mrr5": 0.71642,
+          "n": 135,
+          "records": 22,
+          "warned": 0,
+          "warning": 0
+        },
+        "before": {
+          "abstained": 53,
+          "controls": 73,
+          "demoted": 0,
+          "empty": 3,
+          "first": 85,
+          "five": 113,
+          "mrr5": 0.71642,
+          "n": 135,
+          "records": 22,
+          "warned": 0,
+          "warning": 0
+        },
+        "differences": {
+          "abstained": {
+            "delta": 0.0,
+            "groups": 22,
+            "percentile_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "first": {
+            "delta": 0.0,
+            "groups": 22,
+            "percentile_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "five": {
+            "delta": 0.0,
+            "groups": 22,
+            "percentile_95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "selection": "56b3e771ed9e8d12456007ac2e7bb1cc7344da5828ee54df6d01fef7cd67f26b"
+      },
+      "signature": "bd3fbddde1a7de87ff82692a4b4213b95f046fd821a82997384c32a9c1838fc8",
+      "skipped": [],
+      "source": "vcsum-dev",
+      "standard": {
+        "after": {
+          "abstained": 52,
+          "controls": 73,
+          "demoted": 0,
+          "empty": 3,
+          "first": 85,
+          "five": 113,
+          "mrr5": 0.71642,
+          "n": 135,
+          "records": 22,
+          "warned": 0,
+          "warning": 0
+        },
+        "before": {
+          "abstained": 52,
+          "controls": 73,
+          "demoted": 0,
+          "empty": 3,
+          "first": 85,
+          "five": 113,
+          "mrr5": 0.71642,
+          "n": 135,
+          "records": 22,
+          "warned": 0,
+          "warning": 0
+        },
+        "differences": {
+          "abstained": {
+            "delta": 0.0,
+            "groups": 22,
+            "percentile_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "first": {
+            "delta": 0.0,
+            "groups": 22,
+            "percentile_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "five": {
+            "delta": 0.0,
+            "groups": 22,
+            "percentile_95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "selection": "56b3e771ed9e8d12456007ac2e7bb1cc7344da5828ee54df6d01fef7cd67f26b"
+      }
+    },
+    "vcsum-test": {
+      "cautious": {
+        "after": {
+          "abstained": 39,
+          "controls": 64,
+          "demoted": 0,
+          "empty": 3,
+          "first": 97,
+          "five": 124,
+          "mrr5": 0.798652,
+          "n": 136,
+          "records": 26,
+          "warned": 0,
+          "warning": 0
+        },
+        "before": {
+          "abstained": 39,
+          "controls": 64,
+          "demoted": 0,
+          "empty": 3,
+          "first": 97,
+          "five": 124,
+          "mrr5": 0.798652,
+          "n": 136,
+          "records": 26,
+          "warned": 0,
+          "warning": 0
+        },
+        "differences": {
+          "abstained": {
+            "delta": 0.0,
+            "groups": 24,
+            "percentile_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "first": {
+            "delta": 0.0,
+            "groups": 26,
+            "percentile_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "five": {
+            "delta": 0.0,
+            "groups": 26,
+            "percentile_95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "selection": "00cbdd17dbdcecbfc0687788a944aaa9ecd593b43f37bdc81a66fd541c052354"
+      },
+      "signature": "ec91fedfca22b8185beb2b0cea63aa3dcde3985b25b238d2cb5e1e5c316bd495",
+      "skipped": [],
+      "source": "vcsum-test",
+      "standard": {
+        "after": {
+          "abstained": 37,
+          "controls": 64,
+          "demoted": 0,
+          "empty": 3,
+          "first": 97,
+          "five": 124,
+          "mrr5": 0.798652,
+          "n": 136,
+          "records": 26,
+          "warned": 0,
+          "warning": 0
+        },
+        "before": {
+          "abstained": 37,
+          "controls": 64,
+          "demoted": 0,
+          "empty": 3,
+          "first": 97,
+          "five": 124,
+          "mrr5": 0.798652,
+          "n": 136,
+          "records": 26,
+          "warned": 0,
+          "warning": 0
+        },
+        "differences": {
+          "abstained": {
+            "delta": 0.0,
+            "groups": 24,
+            "percentile_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "first": {
+            "delta": 0.0,
+            "groups": 26,
+            "percentile_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "five": {
+            "delta": 0.0,
+            "groups": 26,
+            "percentile_95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "selection": "00cbdd17dbdcecbfc0687788a944aaa9ecd593b43f37bdc81a66fd541c052354"
+      }
+    }
+  },
+  "seed": 12262026
+}
