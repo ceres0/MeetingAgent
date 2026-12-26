@@ -1,12 +1,14 @@
 """Workspace search and agenda-oriented briefing. No cross-project inference."""
 
 from datetime import UTC, date, datetime
+from typing import Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, model_validator
 
 from meeting_agent.schemas import StrictModel
 from meeting_agent.storage import NotFound, _now
+from meeting_agent.studio.archive_search import exact_results
 from meeting_agent.studio.minutes import excerpt, local_minutes, rank
 from meeting_agent.studio.transcript import read_document
 
@@ -26,6 +28,16 @@ class Flags(StrictModel):
 
 
 class Search(StrictModel):
+    mode: Literal["auto", "exact", "related"] = "auto"
+    after: date | None = None
+    before: date | None = None
+
+    @model_validator(mode="after")
+    def time_window(self):
+        if self.after and self.before and self.after > self.before:
+            raise ValueError("inverted date range")
+        return self
+
     query: str = Field(min_length=1, max_length=200)
     project_id: str | None = Field(default=None, max_length=128)
     offset: int = Field(default=0, ge=0, le=1_000_000)
@@ -103,6 +115,16 @@ def search(store, workspace, query: Search):
         if query.project_id:
             store._product_project(db, workspace, query.project_id)
         meetings = _meetings(db, workspace, query.project_id)
+        if query.after or query.before:
+            start = query.after.isoformat() if query.after else ""
+            end = query.before.isoformat() if query.before else "9999-12-31"
+            meetings = [
+                r for r in meetings if r["meeting_date"] and start <= r["meeting_date"] <= end
+            ]
+        if query.mode != "related":
+            results = exact_results(store, db, workspace, query, meetings, _hit)
+            if results["matched"] or query.mode == "exact":
+                return results
         window = meetings[query.offset : query.offset + 40]
         hits = []
         for meeting in window:
@@ -124,6 +146,8 @@ def search(store, workspace, query: Search):
                     }
                 )
         return {
+            "mode": "related",
+            "has_more": query.offset + 40 < len(meetings),
             "meetings": sorted(hits, key=lambda item: not item["exact"]),
             "total": len(meetings),
             "checked": len(window),
