@@ -535,7 +535,7 @@ export function settings() {
       row(
         h("h3", {}, "模型连接"),
         badge(
-          gateway.available ? "Bohrium 已配置" : "本地模式",
+          gateway.available ? gateway.provider + " 已配置" : "本地模式",
           gateway.available ? "sea" : "",
         ),
       ),
@@ -543,7 +543,7 @@ export function settings() {
         gateway.available
           ? "每次使用模型前都可预览发送范围。可选模型：" +
               gateway.models.join("、")
-          : "本地摘录、问答和核对无需密钥。如需模型归纳，请在服务端设置 BOHRIUM_API_KEY 后重启。请勿把模型密钥填到下面的工作区密钥栏。",
+          : "本地摘录、问答和核对无需密钥。如需模型归纳，请设置 BOHRIUM_API_KEY 后重启，或配置 MIMO_API_KEY 后以 --mimo 启动。请勿把模型密钥填到下面的工作区密钥栏。",
       ),
     ),
     label("工作区密钥", token, "仅用于访问当前服务，在此标签页会话中保存。"),

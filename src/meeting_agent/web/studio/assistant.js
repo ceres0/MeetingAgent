@@ -141,7 +141,9 @@ export async function cloud(tool, extra = {}) {
       plan.turns < plan.total_turns &&
         hint("长会议仅发送相关片段及相邻上下文，本次未覆盖全文。", "alert"),
       sub(
-        "接收方为 open.bohrium.com，本次最多 " +
+        "接收方为 " +
+          new URL(plan.endpoint).hostname +
+          "，本次最多 " +
           plan.max_requests +
           " 次模型请求，可能消耗额度。",
       ),

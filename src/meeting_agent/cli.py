@@ -443,8 +443,9 @@ def studio(
     port: int = typer.Option(8000, min=1, max=65535),
     data_dir: Path | None = None,
     offline: bool = False,
+    mimo: bool = False,
 ):
-    """启动会迹工作台。默认本地分析，可按次使用服务器上的 Bohrium 密钥。"""
+    """启动会迹工作台。默认本地分析，可按次使用 Bohrium 或显式选择 MiMo。"""
     import uvicorn
 
     from meeting_agent.api import create_app
@@ -458,9 +459,24 @@ def studio(
         model_reranker="none",
         **options,
     )
+    gateway = None
+    if mimo:
+        from meeting_agent.studio.gateway import MiMoGateway
+
+        if offline:
+            typer.echo("--offline 与 --mimo 不能同时使用。", err=True)
+            raise typer.Exit(2)
+        try:
+            gateway = MiMoGateway.from_settings(settings)
+        except ValueError:
+            typer.echo("会迹只支持 MiMo 官方端点，请检查 MIMO_BASE_URL。", err=True)
+            raise typer.Exit(2) from None
+        if not gateway.available:
+            typer.echo("启用 MiMo 需要服务端 MIMO_API_KEY。", err=True)
+            raise typer.Exit(2)
     typer.echo(f"会迹工作台 http://127.0.0.1:{port}/")
     uvicorn.run(
-        create_app(settings, offline=offline),
+        create_app(settings, offline=offline, gateway=gateway),
         host="127.0.0.1",
         port=port,
         workers=1,

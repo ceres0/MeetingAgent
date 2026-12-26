@@ -141,6 +141,8 @@ def prepare(doc, payload: ToolRequest, gateway, workspace) -> Plan:
     calls = (len(claims) + 14) // 15 if claims else len(windows) + int(len(windows) > 1)
     stable = {
         "version": PROTOCOL,
+        "provider": gateway.provider,
+        "endpoint": gateway.endpoint,
         "workspace": workspace,
         "meeting_id": doc["meeting_id"],
         "revision": doc["content_revision"],
@@ -161,7 +163,8 @@ def prepare(doc, payload: ToolRequest, gateway, workspace) -> Plan:
         "refs": [t["id"] for t in turns],
         "total_turns": len(doc["turns"]),
         "max_requests": calls,
-        "provider": "Bohrium",
+        "provider": gateway.provider,
+        "endpoint": gateway.endpoint,
     }
     return Plan(turns, windows, claims, preview)
 
@@ -329,7 +332,7 @@ def generate(gateway, doc, payload, plan, progress):
             )
     return {
         **result,
-        "engine": "bohrium",
+        "engine": gateway.provider.lower(),
         "model": payload.model,
         "content_revision": doc["content_revision"],
         "scanned_turns": len(plan.turns),

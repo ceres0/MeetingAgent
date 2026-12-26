@@ -1,4 +1,4 @@
-"""A narrowly scoped, opt-in Bohrium chat transport. No implicit fallback or retry."""
+"""Explicit server-selected chat transports. No implicit fallback or retry."""
 
 from dataclasses import dataclass, field
 
@@ -9,6 +9,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 from meeting_agent.storage import _json
 
 ENDPOINT = "https://open.bohrium.com/openapi/model-gateway/v1"
+MIMO_ENDPOINT = "https://api.xiaomimimo.com/v1"
 DEFAULT_MODEL = "deepseek-v4.1-flash"
 MODELS = (DEFAULT_MODEL, "qwen3.8-flash", "mimo-v2.6-flash")
 
@@ -36,6 +37,9 @@ class AgentError(Exception):
 
 @dataclass
 class Gateway:
+    provider = "Bohrium"
+    endpoint = ENDPOINT
+    limit_field = "max_tokens"
     settings: GatewaySettings
     transport: httpx.BaseTransport | None = field(default=None, repr=False)
 
@@ -49,8 +53,8 @@ class Gateway:
 
     def info(self) -> dict:
         return {
-            "provider": "Bohrium",
-            "endpoint": ENDPOINT,
+            "provider": self.provider,
+            "endpoint": self.endpoint,
             "available": self.available,
             "models": self.models,
         }
@@ -72,7 +76,7 @@ class Gateway:
             "response_format": {"type": "json_object"},
             "temperature": 0.1,
             "thinking": {"type": "disabled"},
-            "max_tokens": tokens,
+            self.limit_field: tokens,
         }
         try:
             with httpx.Client(
@@ -82,7 +86,7 @@ class Gateway:
                 transport=self.transport,
             ) as client:
                 response = client.post(
-                    ENDPOINT + "/chat/completions",
+                    self.endpoint + "/chat/completions",
                     headers={"Authorization": "Bearer " + key},
                     json=body,
                 )
@@ -115,3 +119,29 @@ class Gateway:
             raise AgentError("gateway_error") from None
         except (ValueError, TypeError, KeyError, IndexError, AttributeError, RecursionError):
             raise AgentError("invalid_response") from None
+
+
+class MiMoGateway(Gateway):
+    """Use only the configured direct MiMo service, never fall through to other keys."""
+
+    provider = "MiMo"
+    endpoint = MIMO_ENDPOINT
+    limit_field = "max_completion_tokens"
+
+    @property
+    def models(self):
+        return [self.settings.model] if self.available else []
+
+    @classmethod
+    def from_settings(cls, config, transport=None):
+        if config.mimo_base_url.rstrip("/") != MIMO_ENDPOINT:
+            raise ValueError("Expected official MiMo endpoint")
+        return cls(
+            GatewaySettings(
+                _env_file=None,
+                BOHRIUM_API_KEY=config.mimo_api_key,
+                BOHRIUM_MODEL=config.mimo_model,
+                BOHRIUM_TIMEOUT_SECONDS=min(180, max(2, config.llm_timeout_seconds)),
+            ),
+            transport,
+        )
