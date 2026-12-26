@@ -4,6 +4,8 @@ import math
 import re
 from collections import Counter, defaultdict
 
+from meeting_agent.studio import timed_evidence
+
 _WORDS = re.compile(r"[A-Za-z0-9]+(?:'[A-Za-z]+)?|[\u3400-\u9fff]+")
 _EN_STOP = set(
     """
@@ -288,7 +290,8 @@ class EvidenceIndex:
         rows, enough, _ = self.lookup(question, limit, reranker)
         return rows, enough
 
-    def lookup(self, question, limit=6, reranker=None, *, allow_lead=False):
+    def lookup(self, question, limit=6, reranker=None, *, allow_lead=False, use_clock=False):
+        self.used_clock = False
         chinese = bool(_SINGLE.search(question))
         # Short replies benefit from speaker cues; long topical turns benefit
         # more from the adjacent discussion. Never use source identity here.
@@ -309,7 +312,18 @@ class EvidenceIndex:
             order = reranker.reorder(question, self.turns, order, scored)
         elif enough and chinese:
             order = self._answer_order(question, order, scored)
-        if enough and not chinese and self.average < 20 and len(order) > 1:
+        elif (
+            enough
+            and use_clock
+            and len(order) > 1
+            and self.average < 20
+            and timed_evidence.eligible(self.turns, question)
+            and not _speaker_query(question, self.turns)
+            and not query_in_text(question, self.turns[order[0]]["text"])
+        ):
+            order = timed_evidence.reorder(self, question, order, scored)
+            self.used_clock = True
+        if enough and not chinese and not self.used_clock and self.average < 20 and len(order) > 1:
             # Do not expand or discard the evidence shortlist. A brief
             # repetition of the question rarely contains the answer.
             def substance(i):
