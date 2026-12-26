@@ -14,7 +14,7 @@ from pydantic import Field, field_validator
 from meeting_agent.evidence_units import build_evidence_units
 from meeting_agent.schemas import Chunk, RunRequest, StrictModel
 from meeting_agent.storage import Conflict, NotFound, _hash, _json, _now
-from meeting_agent.studio.minutes import CONDITION, UNASSIGNED
+from meeting_agent.studio.minutes import UNASSIGNED, has_condition
 from meeting_agent.studio.transcript import Versioned, check_version, read_document
 
 SCHEMA = """
@@ -72,11 +72,7 @@ def _plan(doc, plan, actor, workspace):
             raise Conflict("duplicate source", "duplicate_selection")
         anchors.add(key)
         condition = next(
-            (
-                t["quote"]
-                for t in sources
-                if CONDITION.search(t["quote"]) or CONDITION.search(t["text"])
-            ),
+            (t["quote"] for t in sources if has_condition(t["quote"]) or has_condition(t["text"])),
             None,
         )
         if item.conditional and not condition:

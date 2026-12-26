@@ -9,7 +9,6 @@ import re
 from meeting_agent.retrieval import tokenize
 from meeting_agent.studio.minutes import (
     CHANGE,
-    CONDITION,
     DATE,
     DECISION,
     NEGATIVE,
@@ -17,6 +16,7 @@ from meeting_agent.studio.minutes import (
     TENTATIVE,
     action_for,
     excerpt,
+    has_condition,
     rank,
 )
 
@@ -88,7 +88,7 @@ def _check(line, doc):
             or (DECISION.search(source) and not NEGATIVE.search(source))
         ):
             kind = "tentative"
-        elif CONDITION.search(source) and not CONDITION.search(comparable):
+        elif has_condition(source) and not has_condition(comparable):
             kind = "condition"
         elif comparable.strip("。.!！") == source.strip("。.!！"):
             kind = "aligned"

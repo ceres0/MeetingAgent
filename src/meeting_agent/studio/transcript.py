@@ -3,9 +3,11 @@
 import json
 import re
 from collections import Counter
+from datetime import date
 from typing import Literal
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from pydantic import Field
+from pydantic import Field, field_validator
 
 from meeting_agent.schemas import StrictModel
 from meeting_agent.storage import Conflict, NotFound, _hash, _now
@@ -22,6 +24,17 @@ CREATE TABLE IF NOT EXISTS studio_edits(
  UNIQUE(workspace_id,meeting_id,request_key),
  FOREIGN KEY(workspace_id,meeting_id) REFERENCES meetings(workspace_id,meeting_id)
 );
+CREATE INDEX IF NOT EXISTS studio_edit_kinds ON studio_edits(workspace_id,meeting_id,kind,revision DESC);
+CREATE VIEW IF NOT EXISTS studio_meetings AS
+ SELECT m.meeting_id,m.workspace_id,m.transcript,m.created_at,
+        coalesce(json_extract(e.value,'$.title'),m.title) AS title,
+        CASE WHEN e.value IS NULL THEN nullif(m.meeting_date,'')
+             ELSE json_extract(e.value,'$.meeting_date') END AS meeting_date
+ FROM meetings m LEFT JOIN studio_edits e
+ ON e.workspace_id=m.workspace_id AND e.meeting_id=m.meeting_id AND e.revision=(
+     SELECT max(s.revision) FROM studio_edits s WHERE s.workspace_id=m.workspace_id
+     AND s.meeting_id=m.meeting_id AND s.kind='context'
+ );
 """
 
 
@@ -30,8 +43,24 @@ class Versioned(StrictModel):
     base_revision: int = Field(ge=0)
 
 
+class ContextFields(StrictModel):
+    title: str = Field(min_length=1, max_length=200)
+    meeting_date: date | None
+    meeting_timezone: str | None = Field(max_length=100)
+
+    @field_validator("meeting_timezone")
+    @classmethod
+    def valid_zone(cls, value):
+        if value is not None:
+            try:
+                ZoneInfo(value)
+            except (ZoneInfoNotFoundError, ValueError):
+                raise ValueError("unknown timezone") from None
+        return value
+
+
 class Correction(Versioned):
-    kind: Literal["alias", "text", "speaker", "memo", "bookmark"]
+    kind: Literal["alias", "text", "speaker", "memo", "bookmark", "context"]
     target: str = Field(min_length=1, max_length=160)
     value: str = Field(max_length=20000)
     idempotency_key: str = Field(min_length=1, max_length=128)
@@ -70,6 +99,7 @@ def _ranges(meeting):
 
 def document(meeting: dict, parts: list[dict], edits: list[dict], project_id=None, provider=None):
     fields = {(item["kind"], item["target"]): item["value"] for item in edits}
+    context = json.loads(fields.get(("context", "meeting"), "{}"))
     turns, part = [], 0
     for index, (a, b, meta) in enumerate(_ranges(meeting), 1):
         while part + 1 < len(parts) and a >= parts[part]["end"]:
@@ -113,6 +143,8 @@ def document(meeting: dict, parts: list[dict], edits: list[dict], project_id=Non
                 "source_revision",
             )
         },
+        **context,
+        "imported": {k: meeting.get(k) for k in ("title", "meeting_date", "meeting_timezone")},
         "turns": turns,
         "parts": parts,
         "project_id": project_id,
@@ -120,7 +152,12 @@ def document(meeting: dict, parts: list[dict], edits: list[dict], project_id=Non
         "speakers": dict(Counter(t["speaker"] for t in turns if t["speaker"])),
         "revision": edits[-1]["revision"] if edits else 0,
         "content_revision": next(
-            (e["revision"] for e in reversed(edits) if e["kind"] in {"alias", "text", "speaker"}), 0
+            (
+                e["revision"]
+                for e in reversed(edits)
+                if e["kind"] in {"alias", "text", "speaker", "context"}
+            ),
+            0,
         ),
         "memo": fields.get(("memo", "meeting"), ""),
         "changes": edits,
@@ -178,7 +215,7 @@ def correct(store, workspace, meeting_id, edit: Correction, actor):
         if edit.kind == "alias":
             if edit.target not in {t["original_speaker"] for t in doc["turns"]}:
                 raise NotFound()
-        elif edit.kind == "memo":
+        elif edit.kind in {"memo", "context"}:
             if edit.target != "meeting":
                 raise NotFound()
         elif edit.target not in {t["id"] for t in doc["turns"]}:
@@ -189,6 +226,9 @@ def correct(store, workspace, meeting_id, edit: Correction, actor):
             raise ValueError("correction too long")
         if edit.kind == "bookmark" and edit.value not in {"1", ""}:
             raise ValueError("invalid bookmark")
+        value = edit.value
+        if edit.kind == "context":
+            value = ContextFields.model_validate_json(value).model_dump_json()
         revision = doc["revision"] + 1
         db.execute(
             "INSERT INTO studio_edits VALUES(?,?,?,?,?,?,?,?,?,?,?)",
@@ -198,7 +238,7 @@ def correct(store, workspace, meeting_id, edit: Correction, actor):
                 doc["source_revision"],
                 edit.kind,
                 edit.target,
-                edit.value,
+                value,
                 actor,
                 _now(),
                 edit.idempotency_key,

@@ -12,7 +12,6 @@ import {
   ib,
   primary,
   api,
-  product,
   navigate,
   active,
   isSample,
@@ -251,10 +250,7 @@ async function load() {
   const url = location.hash ? location.hash.slice(1) : location.pathname;
   const [page, id, tab, focus] = url.split("/").filter(Boolean);
   try {
-    const [state, tasks] = await Promise.all([
-      api("/library"),
-      product("/tasks"),
-    ]);
+    const state = await api("/library");
     if (ticket !== S.loading) return;
     const openFirst =
       !page || page === "index.html"
@@ -288,7 +284,6 @@ async function load() {
       S.libraryFilter = "all";
     }
     Object.assign(S, state, {
-      tasks,
       doc,
       page: target ? "meetings" : Object.hasOwn(pages, page) ? page : "library",
       id: target || id || "",

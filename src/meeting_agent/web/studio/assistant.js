@@ -37,6 +37,7 @@ import { settings } from "./intake.js";
 
 const operation = { minutes: "模型精读", ask: "会议问答", verify: "纪要核对" };
 const inFlight = new Set();
+let latestPreview = 0;
 function changeModel(value) {
   S.model = value;
 }
@@ -51,6 +52,8 @@ export function modelPicker() {
 export async function cloud(tool, extra = {}) {
   if (!S.gateway.available) return settings();
   const doc = S.doc;
+  const requestNo = ++latestPreview;
+  const revision = doc.revision;
   const packet = {
     ...version(),
     tool,
@@ -59,9 +62,21 @@ export async function cloud(tool, extra = {}) {
   };
   const base = path("/assist");
   const plan = await api(base + "/preview", packet);
-  if (doc !== S.doc || S.page !== "meetings") return;
+  if (
+    doc !== S.doc ||
+    S.page !== "meetings" ||
+    requestNo !== latestPreview ||
+    doc.revision !== revision
+  )
+    return;
   const request_key = uid();
   const confirm = async () => {
+    if (
+      requestNo !== latestPreview ||
+      S.doc !== doc ||
+      doc.revision !== revision
+    )
+      throw Error("预览已变化，请重新发起。");
     const job = await api(base, {
       ...packet,
       preview_hash: plan.preview_hash,
@@ -77,6 +92,7 @@ export async function cloud(tool, extra = {}) {
   const selector = modelPicker();
   selector.onchange = () => {
     changeModel(selector.value);
+    closeModal();
     cloud(tool, extra).catch(showError);
   };
   const detail =
@@ -99,6 +115,27 @@ export async function cloud(tool, extra = {}) {
         "将发送发言人、校正后的文字、会议日期与时区" +
           detail +
           "。不含音视频、个人笔记、任务历史或工作区密钥。",
+      ),
+      h(
+        "details",
+        "details",
+        h("summary", {}, "查看将发送的会议内容"),
+        h(
+          "pre",
+          "preview",
+          [
+            doc.meeting_date || "未提供日期",
+            doc.meeting_timezone || "未提供时区",
+            ...plan.refs.map((id) => {
+              const t = S.byId.get(id);
+              return id + " · " + (t.speaker || "未标注") + "　" + t.text;
+            }),
+            packet.question,
+            packet.draft,
+          ]
+            .filter(Boolean)
+            .join("\n"),
+        ),
       ),
       plan.turns < plan.total_turns &&
         hint("长会议仅发送相关片段及相邻上下文，本次未覆盖全文。", "alert"),

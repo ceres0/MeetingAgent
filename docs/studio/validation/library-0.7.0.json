@@ -1,0 +1,43 @@
+{
+  "version": "0.7.0",
+  "method": "Same temporary SQLite database, FastAPI TestClient, sequential GETs, one warm-up per route set, no compression or rendering. Legacy browser normally parallelizes requests. Read counts exclude PRAGMAs.",
+  "meetings": 30,
+  "projects": 3,
+  "tasks": 30,
+  "updates_per_task": 3,
+  "list_fields_equal": true,
+  "legacy": {
+    "paths": [
+      "/v1/product/projects",
+      "/v1/product/meetings",
+      "/v1/product/tasks",
+      "/v1/product/config"
+    ],
+    "read_statements": 459,
+    "response_bytes": 261079,
+    "median_ms": 120.18,
+    "samples_ms": [
+      122.49,
+      120.18,
+      118.41,
+      128.23,
+      119.21
+    ]
+  },
+  "studio": {
+    "paths": [
+      "/v1/studio/library"
+    ],
+    "read_statements": 3,
+    "response_bytes": 19528,
+    "median_ms": 2.65,
+    "samples_ms": [
+      2.64,
+      2.77,
+      2.72,
+      2.56,
+      2.65
+    ]
+  },
+  "response_bytes_saved_pct": 92.52
+}

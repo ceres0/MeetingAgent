@@ -992,3 +992,69 @@
     padding: 8px 10px;
   }
 }
+
+.compare-details {
+  background: #fffbf5;
+  border: 1px solid #f0dfc8;
+  padding: 13px 17px;
+  border-radius: 12px;
+  color: #784b1a;
+  margin-top: -12px;
+}
+.compare-details summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.compare-details summary svg:last-child {
+  margin-left: auto;
+}
+.compare-details[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+.compare-details .muted {
+  margin-top: 6px;
+}
+.comparison-pair {
+  margin-top: 12px;
+  border-top: 1px solid #efdec9;
+  padding-top: 12px;
+  font-size: 13px;
+}
+.comparison-row {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+  padding: 13px;
+  border-radius: 10px;
+  background: white;
+  color: var(--body);
+  flex-wrap: wrap;
+}
+.comparison-row .row {
+  flex-wrap: wrap;
+}
+.comparison-row .muted {
+  margin: 0;
+}
+
+.date-prompt {
+  display: flex;
+  align-items: center;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  font-size: 13px;
+  color: #604c23;
+  background: #fff8ea;
+  padding: 12px 15px;
+  border-radius: 10px;
+  margin-top: -10px;
+}
+.meta-date {
+  font-weight: 400;
+}

@@ -33,6 +33,20 @@ CONDITION = re.compile(
     r"如果|只有|待.{1,32}(?:通过|确认|到位)后|前提是|必须先|等.{1,30}再|通过后|批准后|(?:确认|批准|完成|验收|核准|取得).{1,20}后[，,]|才能|才可|否则|\b(?:only if|if |unless|once |subject to)\b",
     re.I,
 )
+
+# "等排班后再指定负责人" is a staffing gap, not an execution prerequisite.
+_ASSIGNMENT_ONLY = re.compile(
+    r"(?:负责人|人选|经办人)?等[^，,。；;!?？]{0,20}再(?:指定|分配|确定|安排)(?:负责人|人选|经办人)?(?=[，,。；;!?？]|$)"
+)
+
+
+def has_condition(text):
+    def strip(match):
+        return "" if re.search(r"负责人|人选|经办人", match.group()) else match.group()
+
+    return bool(CONDITION.search(_ASSIGNMENT_ONLY.sub(strip, text)))
+
+
 CHANGE = re.compile(
     r"更正|改由|改为|改到|调整为|替代|推迟到|延期至|纠正|此前.+作废|改成|取消|撤销|\b(?:instead|change(?:d)? to|correction|rescheduled)\b",
     re.I,
@@ -197,7 +211,7 @@ def action_for(text, turn, doc):
     # A date inside the object of a verb can name the record being handled.
     if dates["due_raw"] and re.search(re.escape(dates["due_raw"]) + r"\s*的", title):
         dates = {"due_raw": None, "due_date": None}
-    condition = text if CONDITION.search(text) else None
+    condition = text if has_condition(text) else None
     return {
         "text": title[:200],
         "refs": [turn["id"]],
@@ -300,16 +314,16 @@ class Commitments:
                     continue
                 if matches:
                     old = matches[0]
-                    if retract and not CONDITION.search(text):
+                    if retract and not has_condition(text):
                         del self.active[self._key(old)]
                         continue
                     if not new and (_RESCHEDULE.search(text) or _THIS_TASK.search(text)):
                         dates = date_fields(text, self.doc)
-                        if dates["due_raw"] or CONDITION.search(text):
+                        if dates["due_raw"] or has_condition(text):
                             new = {**old}
                             if dates["due_raw"]:
                                 new.update(dates)
-                            if CONDITION.search(text):
+                            if has_condition(text):
                                 new["condition"] = text
                     if new:
                         if len(old["refs"]) >= 5 and turn["id"] not in old["refs"]:
@@ -329,7 +343,7 @@ class Commitments:
             if new:
                 # A prerequisite in the shared prefix applies conservatively to
                 # every action unless speakers explicitly resolve it later.
-                if text != sentence and CONDITION.search(sentence):
+                if text != sentence and has_condition(sentence):
                     new["condition"] = sentence
                 self.active.setdefault(self._key(new), new)
                 found = True
@@ -360,7 +374,7 @@ def local_minutes(doc):
                 groups["proposals"].append(entry)
             if (
                 DECISION.search(text)
-                and not (suggestion or undecided or CONDITION.search(text))
+                and not (suggestion or undecided or has_condition(text))
                 and (not negative or change)
             ):
                 groups["decisions"].append(entry)

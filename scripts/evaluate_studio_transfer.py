@@ -96,6 +96,13 @@ def evaluate(gateway=None):
                 "matched": matches,
                 "missed": missing,
                 "extra_or_mismatch": len(candidates),
+                "mismatched_fields": [
+                    {
+                        k: item.get(k)
+                        for k in ("text", "refs", "owner", "due_raw", "due_date", "condition")
+                    }
+                    for item in candidates
+                ],
             }
         )
     return {

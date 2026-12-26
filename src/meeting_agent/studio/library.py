@@ -122,6 +122,7 @@ def ingest(store: Store, workspace: str, payload: Intake) -> dict:
 def catalog(store: Store, workspace: str) -> dict:
     """Do not load transcripts, member directories, run histories or provider payloads here."""
     with store._connection() as db:
+        db.execute("BEGIN")
         meetings = [
             dict(row)
             for row in db.execute(
@@ -129,7 +130,7 @@ def catalog(store: Store, workspace: str) -> dict:
                       p.project_id,length(m.transcript) AS char_count,
                       coalesce(f.pinned,0) AS pinned,coalesce(f.archived,0) AS archived,
                       json_array_length(md.segments) AS segment_count
-               FROM meetings m LEFT JOIN meeting_projects p USING(workspace_id,meeting_id)
+               FROM studio_meetings m LEFT JOIN meeting_projects p USING(workspace_id,meeting_id)
                LEFT JOIN studio_library_flags f USING(workspace_id,meeting_id)
                LEFT JOIN meeting_metadata md USING(workspace_id,meeting_id)
                WHERE m.workspace_id=? ORDER BY m.created_at DESC,m.meeting_id""",
@@ -144,4 +145,33 @@ def catalog(store: Store, workspace: str) -> dict:
                 (workspace,),
             )
         ]
-    return {"meetings": meetings, "projects": projects}
+        tasks = []
+        for row in db.execute(
+            """
+            SELECT t.task_id,t.title,t.owner,t.status,t.due_date,t.citations,
+                   r.meeting_id,p.project_id,progress.current_json,m.title AS meeting_title
+            FROM tasks t JOIN runs r ON r.workspace_id=t.workspace_id AND r.run_id=t.run_id
+            JOIN studio_meetings m ON m.workspace_id=r.workspace_id AND m.meeting_id=r.meeting_id
+            LEFT JOIN meeting_projects p ON p.workspace_id=r.workspace_id AND p.meeting_id=r.meeting_id
+            LEFT JOIN task_progress progress ON progress.workspace_id=t.workspace_id AND progress.task_id=t.task_id
+            WHERE t.workspace_id=? ORDER BY t.created_at DESC,t.task_id""",
+            (workspace,),
+        ):
+            task = dict(row)
+            task["approved"] = {"title": task["title"]}
+            task["citations"] = [
+                {name: c.get(name) for name in ("char_start", "char_end")}
+                for c in json.loads(task["citations"])
+            ]
+            overlay = json.loads(task.pop("current_json") or "{}")
+            task.update(
+                {
+                    key: overlay[key]
+                    for key in ("title", "owner", "due_date", "status")
+                    if key in overlay
+                }
+            )
+            if task["status"] == "blocked_condition":
+                task["status"] = "blocked"
+            tasks.append(task)
+    return {"meetings": meetings, "projects": projects, "tasks": tasks}

@@ -56,6 +56,7 @@ const kinds = {
   speaker: "发言人调整",
   bookmark: "标记发言",
   memo: "会后笔记",
+  context: "会议信息",
 };
 export async function correct(kind, target, value) {
   if (isSample()) return samplePrompt();
@@ -85,6 +86,16 @@ export async function correct(kind, target, value) {
   if (changed)
     S.questions.set(doc.meeting_id + ":" + fresh.content_revision, S.messages);
   Object.assign(doc, fresh);
+  if (kind === "context") {
+    const item = S.meetings.find((m) => m.meeting_id === doc.meeting_id);
+    if (item) {
+      item.title = doc.title;
+      item.meeting_date = doc.meeting_date;
+    }
+    for (const task of S.tasks)
+      if (task.meeting_id === doc.meeting_id) task.meeting_title = doc.title;
+    document.title = doc.title + " · 会迹";
+  }
   S.byId = new Map(doc.turns.map((t) => [t.id, t]));
   closeModal();
   paint();
@@ -94,6 +105,52 @@ export async function correct(kind, target, value) {
         ? "发言已标记"
         : "已取消标记"
       : "已保存第 " + result.revision + " 版",
+  );
+}
+export function editContext() {
+  if (isSample()) return samplePrompt();
+  const doc = S.doc;
+  const title = input(doc.title, { maxlength: 200, autofocus: true });
+  const when = input(doc.meeting_date || "", { type: "date" });
+  const zone = input(
+    doc.meeting_timezone ||
+      Intl.DateTimeFormat().resolvedOptions().timeZone ||
+      "Asia/Shanghai",
+  );
+  const save = async () => {
+    if (!title.value.trim()) return fieldError("请填写会议标题。");
+    return correct(
+      "context",
+      "meeting",
+      JSON.stringify({
+        title: title.value.trim(),
+        meeting_date: when.value || null,
+        meeting_timezone: zone.value.trim() || null,
+      }),
+    );
+  };
+  modal(
+    "编辑会议信息",
+    label("会议标题", title),
+    div("form-grid", label("会议日期", when), label("时区", zone)),
+    hint(
+      "补充日期和时区后，会重新计算“明天”等相对期限。已确认的任务与原始导入记录不变。",
+    ),
+    sub("校正只应用于会迹工作台。原版接口和已创建的共享链接保留导入时的信息。"),
+    buttons(
+      btn(
+        "恢复导入值",
+        () => {
+          title.value = doc.imported.title;
+          when.value = doc.imported.meeting_date || "";
+          zone.value = doc.imported.meeting_timezone || "";
+        },
+        "plain link sm",
+      ),
+      spacer(),
+      btn("取消", closeModal),
+      primary("保存信息", save, "check"),
+    ),
   );
 }
 function editTurn(turn) {
@@ -359,7 +416,13 @@ export function history() {
             spacer(),
             day(edit.created_at),
           ),
-          edit.kind !== "bookmark" && sub(edit.value || "恢复原始内容"),
+          edit.kind === "context"
+            ? sub(
+                Object.values(JSON.parse(edit.value))
+                  .filter(Boolean)
+                  .join(" · "),
+              )
+            : edit.kind !== "bookmark" && sub(edit.value || "恢复原始内容"),
         ),
       ),
     row(
@@ -677,6 +740,7 @@ export function exportPanel() {
       ...version(doc),
       format: type.value,
       ai: S.mode === "ai",
+      job_id: S.mode === "ai" ? doc.ai_minutes?.job_id : null,
       include_evidence: evidence.node.checked,
       include_memo: memo.node.checked,
       redact_contacts: mask.node.checked,

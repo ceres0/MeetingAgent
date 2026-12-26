@@ -33,6 +33,7 @@ STATES = {
 class Export(Versioned):
     format: Literal["markdown", "text", "vtt", "json", "calendar"]
     ai: bool = False
+    job_id: str | None = Field(default=None, max_length=128)
     include_evidence: bool = False
     include_memo: bool = False
     redact_contacts: bool = False

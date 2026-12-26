@@ -4,9 +4,11 @@ import json
 from concurrent.futures import ThreadPoolExecutor
 from uuid import uuid4
 
-from meeting_agent.storage import Conflict, NotFound, _hash, _json, _now
+from meeting_agent.storage import Conflict, NotFound, _json, _now
+from meeting_agent.studio.comparison import compare_actions
 from meeting_agent.studio.gateway import AgentError
 from meeting_agent.studio.intelligence import ApprovedTool, generate, prepare
+from meeting_agent.studio.minutes import local_minutes
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS studio_jobs (
@@ -42,7 +44,7 @@ def _job(row):
         )
     }
     if row["result"]:
-        info["result"] = json.loads(row["result"])
+        info["result"] = {**json.loads(row["result"]), "job_id": row["job_id"]}
     return info
 
 
@@ -66,7 +68,7 @@ class StudioJobs:
             raise Conflict("review a new disclosure", "stale_preview")
         mid = doc["meeting_id"]
         job_id, stamp = "sj_" + uuid4().hex, _now()
-        key = _hash([payload.preview_hash, payload.base_revision])
+        key = payload.preview_hash
         with self.store._connection(write=True) as db:
             row = db.execute(
                 "SELECT * FROM studio_jobs WHERE workspace_id=? AND request_key=?",
@@ -130,6 +132,8 @@ class StudioJobs:
         error, result = None, None
         try:
             result = generate(self.gateway, doc, payload, plan, progress)
+            if payload.tool == "minutes":
+                result["differences"] = compare_actions(local_minutes(doc), result)
             if payload.tool == "ask":
                 result["question"] = payload.question
             if payload.tool == "verify":

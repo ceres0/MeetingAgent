@@ -1,0 +1,83 @@
+{
+  "scenarios": [
+    "sample preview, local Q&A and citation navigation",
+    "review before atomic approval, progress and reload",
+    "ordered file ingest, local media seek, corrections, private notes and timed export",
+    "pre-publication check, cross-meeting search and project briefing",
+    "mobile import, approval dialog, question, tasks and responsive widths",
+    "real gateway: preview cancellation, confirmed summary, replay, question and check"
+  ],
+  "checks": [
+    "1440×900 sample",
+    "1440×900 tasks",
+    "1440×900 brief",
+    "390×844 sample",
+    "390×844 assistant",
+    "390×844 import",
+    "390×844 imported",
+    "390×844 approval",
+    "390×844 tasks",
+    "320×768 sample",
+    "768×768 sample",
+    "1024×768 sample",
+    "1120×768 sample",
+    "1280×768 sample",
+    "1440×900 live minutes"
+  ],
+  "clicks": {
+    "approve_three_suggestions": 3,
+    "paste_and_import": 3
+  },
+  "accessibility": [
+    {
+      "name": "sample",
+      "violations": []
+    },
+    {
+      "name": "tasks",
+      "violations": []
+    },
+    {
+      "name": "brief",
+      "violations": []
+    },
+    {
+      "name": "mobile sample",
+      "violations": []
+    },
+    {
+      "name": "import dialog",
+      "violations": []
+    }
+  ],
+  "errors": [],
+  "external": [],
+  "version": "0.7.0",
+  "browser": "154.0.8037.0",
+  "live": [
+    {
+      "tool": "verify",
+      "status": "completed",
+      "model": "deepseek-v4.1-flash",
+      "tokens": 860,
+      "requests": 1,
+      "scanned_turns": 12
+    },
+    {
+      "tool": "ask",
+      "status": "completed",
+      "model": "deepseek-v4.1-flash",
+      "tokens": 598,
+      "requests": 1,
+      "scanned_turns": 12
+    },
+    {
+      "tool": "minutes",
+      "status": "completed",
+      "model": "deepseek-v4.1-flash",
+      "tokens": 1333,
+      "requests": 1,
+      "scanned_turns": 12
+    }
+  ]
+}

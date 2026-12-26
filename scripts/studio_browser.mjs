@@ -14,6 +14,9 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { AxeBuilder } from "@axe-core/playwright";
 
+const live = process.argv.includes("--live");
+if (live && !process.env.BOHRIUM_API_KEY)
+  throw Error("--live requires BOHRIUM_API_KEY in the process environment");
 const root = fileURLToPath(new URL("../", import.meta.url));
 const temp = await mkdtemp(join(tmpdir(), "studio-journey-"));
 const out = resolve(
@@ -35,7 +38,7 @@ const server = spawn(
     "-m",
     "meeting_agent.cli",
     "studio",
-    "--offline",
+    ...(live ? [] : ["--offline"]),
     "--port",
     String(port),
     "--data-dir",
@@ -48,10 +51,12 @@ const server = spawn(
       HOME: temp,
       PYTHONPATH: join(root, "src"),
       PYTHONUTF8: "1",
+      ...(live ? { BOHRIUM_API_KEY: process.env.BOHRIUM_API_KEY } : {}),
     },
     stdio: ["ignore", "ignore", "inherit"],
   },
 );
+delete process.env.BOHRIUM_API_KEY;
 const record = {
   scenarios: [],
   checks: [],
@@ -386,6 +391,14 @@ try {
     await page.locator("h1").getByText("手机端评审", { exact: true }).waitFor();
   });
   await widthCheck("390×844 imported");
+  await click("补充信息");
+  await dialog().getByLabel("会议日期").fill("2026-12-23");
+  await click("保存信息");
+  await waitClosed();
+  await page.locator(".action-due").filter({ hasText: "12月24日" }).waitFor();
+  await page.reload();
+  await ready();
+  await page.locator(".action-due").filter({ hasText: "12月24日" }).waitFor();
   await click("核对并创建");
   await widthCheck("390×844 approval");
   await capture("mobile-approval");
@@ -403,6 +416,78 @@ try {
     await widthCheck(width + "×768 sample");
   }
   mark("mobile import, approval dialog, question, tasks and responsive widths");
+  if (live) {
+    // Only the built-in sample can be sent. No actual user database is opened.
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(url + "/#/meetings/sample");
+    await page.reload({ waitUntil: "networkidle" });
+    await ready();
+    await click("模型精读");
+    await click("取消", dialog());
+    const sampleDoc = () => get("/v1/studio/meetings/sample");
+    assert.equal((await sampleDoc()).recent_jobs.length, 0);
+    async function send(tool) {
+      await text("确认使用 Bohrium", dialog()).waitFor();
+      await dialog().locator("details summary").click();
+      assert.match(await dialog().locator("pre").innerText(), /拾光/);
+      await click("确认发送并分析", dialog());
+      await waitClosed();
+      for (let i = 0; i < 90; i++) {
+        const data = await sampleDoc();
+        const job = data.recent_jobs.find((j) => j.tool === tool);
+        if (job && job.status === "completed") return job;
+        if (job && job.status === "failed") throw Error(job.error);
+        await delay(800);
+      }
+      throw Error("model task did not finish in time");
+    }
+    await click("模型精读");
+    const summary = await send("minutes");
+    await text("智能摘要").waitFor();
+    await widthCheck("1440×900 live minutes");
+    await capture("live-minutes");
+    assert(summary.result.summary.length > 0);
+    assert.equal(summary.result.total_turns, 12);
+    await click("模型精读");
+    const replay = await send("minutes");
+    assert.equal(replay.job_id, summary.job_id);
+    assert.equal((await sampleDoc()).recent_jobs.length, 1);
+    await page.getByLabel("问答方式").selectOption("model");
+    await page.getByLabel("输入会议问题").fill("灰度用户清单是谁来整理？");
+    await click("发送问题");
+    const answer = await send("ask");
+    assert(
+      answer.result.items.some(
+        (item) => item.text.includes("周航") && item.refs.includes("t7"),
+      ),
+    );
+    await page.locator(".answer-text").first().waitFor();
+    await capture("live-answer");
+    await click("纪要核对");
+    await page
+      .locator(".tab-body textarea")
+      .fill("本周五向所有用户全量发布。\n周航负责整理灰度用户清单。");
+    await click("模型核对");
+    const review = await send("verify");
+    assert.equal(review.result.lines.length, 2);
+    assert.notEqual(review.result.lines[0].kind, "aligned");
+    await page.locator(".check-item").first().waitFor();
+    await capture("live-review");
+    const last = await sampleDoc();
+    assert.equal(last.recent_jobs.length, 3);
+    record.live = last.recent_jobs.map(({ tool, status, model, result }) => ({
+      tool,
+      status,
+      model,
+      tokens: result.tokens,
+      requests: result.requests,
+      scanned_turns: result.scanned_turns,
+    }));
+    assert.equal((await get("/v1/product/tasks")).length, 3);
+    mark(
+      "real gateway: preview cancellation, confirmed summary, replay, question and check",
+    );
+  }
   assert.deepEqual(record.errors, []);
   assert.deepEqual(record.external, []);
   console.log(

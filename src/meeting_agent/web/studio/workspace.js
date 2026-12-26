@@ -734,7 +734,7 @@ export function projectsPage() {
   };
   const decisions = div("decision-list");
   const ticket = S.loading;
-  product("/projects/" + S.id + "/agenda")
+  api("/projects/" + S.id + "/decisions")
     .then((agenda) => {
       if (ticket !== S.loading) return;
       decisions.replaceChildren(

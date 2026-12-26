@@ -6,6 +6,7 @@ from pydantic import Field
 
 from meeting_agent import __version__
 from meeting_agent.schemas import ExactText
+from meeting_agent.storage import Conflict
 from meeting_agent.studio.actions import SCHEMA as TASK_SCHEMA
 from meeting_agent.studio.actions import Confirmation, Plan, confirm_tasks, preview_tasks
 from meeting_agent.studio.checks import check_draft
@@ -148,6 +149,22 @@ def install_studio(app, workspace):
     def job(job_id: str, request: Request, scope: str = Depends(workspace)):
         return request.app.state.studio.get(scope, job_id)
 
+    @router.get("/projects/{pid}/decisions")
+    def decisions(pid: str, request: Request, scope: str = Depends(workspace)):
+        store = request.app.state.store
+        with store._connection() as db:
+            store._product_project(db, scope, pid)
+            return {
+                "decisions": [
+                    dict(r)
+                    for r in db.execute(
+                        """SELECT decision_id,meeting_id,title,detail,status,supersedes_id
+                   FROM project_decisions WHERE workspace_id=? AND project_id=? ORDER BY created_at DESC""",
+                        (scope, pid),
+                    )
+                ]
+            }
+
     @router.post("/search")
     def find(payload: Search, request: Request, scope: str = Depends(workspace)):
         return search(request.app.state.store, scope, payload)
@@ -166,6 +183,16 @@ def install_studio(app, workspace):
         doc = load(state.store, scope, mid)
         tasks = [] if mid == "sample" else state.store.list_product_tasks(scope, meeting_id=mid)
         ai = state.studio.current(scope, doc)["ai_minutes"] if payload.ai else None
+        if payload.ai and payload.job_id:
+            job = state.studio.get(scope, payload.job_id)
+            if (
+                job["meeting_id"] != mid
+                or job["tool"] != "minutes"
+                or job["status"] != "completed"
+                or job["content_revision"] != doc["content_revision"]
+            ):
+                raise Conflict("invalid export selection", "stale_document")
+            ai = job["result"]
         return export_document(doc, ai, tasks, payload)
 
     app.include_router(router)

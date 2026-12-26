@@ -30,15 +30,26 @@ import {
 } from "./ui.js";
 import { timeline, stopReview } from "./timeline.js";
 import { citations, cloud, jobBanner } from "./assistant.js";
-import { notes, verify, transcript, history, exportPanel } from "./review.js";
-import { actionList } from "./tasks.js";
+import {
+  editContext,
+  notes,
+  verify,
+  transcript,
+  history,
+  exportPanel,
+} from "./review.js";
+import { actionList, prepareTasks, approvedFor, editTask } from "./tasks.js";
 import { attachMeeting, storeSample } from "./intake.js";
 
 function details() {
   const doc = S.doc;
   modal(
     "会议信息",
-    h("h3", {}, doc.title),
+    row(
+      h("h3", "flow-text", doc.title),
+      spacer(),
+      !isSample() && ib("edit", "编辑会议信息", editContext),
+    ),
     row(
       icon("calendar", 16),
       date(doc.meeting_date),
@@ -111,6 +122,68 @@ function minutesGroup(title, symbol, tone, items, numbered = false) {
     ),
   );
 }
+
+const diffLabels = {
+  local_only: "仅本地提取",
+  model_only: "仅模型提取",
+  due: "期限不同",
+  owner: "负责人不同",
+  condition: "条件不同",
+  subject: "内容需核对",
+};
+function compareAction(name, item) {
+  if (!item) return null;
+  const saved = approvedFor(item);
+  const info = [
+    item.owner || "未指定负责人",
+    item.due_date || item.due_raw || "期限未确定",
+    item.condition ? "有前置条件" : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  return div(
+    "comparison-row",
+    div(
+      "stack-tight",
+      row(badge(name), citations(item.refs, true)),
+      h("strong", "flow-text", item.text),
+      sub(info),
+      item.condition && sub(item.condition),
+    ),
+    btn(
+      saved ? "查看任务" : "核对此项",
+      () => (saved ? editTask(saved) : prepareTasks([item])),
+      "plain link sm",
+      "right",
+    ),
+  );
+}
+function differences(doc) {
+  const list = doc.ai_minutes?.differences;
+  if (!list?.length) return null;
+  return h(
+    "details",
+    "compare-details",
+    h(
+      "summary",
+      {},
+      icon("alert", 16),
+      "发现 " + list.length + " 处行动差异，展开核对",
+      icon("down", 16),
+    ),
+    sub(
+      "按发言依据进行对照。同一发言可能涉及多项任务，请结合上下文判断。系统不会自动合并。",
+    ),
+    list.map((d) =>
+      div(
+        "comparison-pair",
+        h("strong", {}, d.fields.map((f) => diffLabels[f]).join(" · ")),
+        compareAction("本地", d.local),
+        compareAction("模型", d.model),
+      ),
+    ),
+  );
+}
 function minutes() {
   const m = current();
   const local = m.engine === "local";
@@ -163,6 +236,18 @@ function minutes() {
           ),
         ),
     ),
+    !isSample() &&
+      (!doc.meeting_date || !doc.meeting_timezone) &&
+      m.actions.some((t) => !t.due_date && t.due_raw) &&
+      div(
+        "date-prompt",
+        span(
+          "flow-text",
+          "转写含相对日期。补充会议日期和时区后，可自动换算明确的期限。",
+        ),
+        btn("补充信息", editContext, "plain sm link", "calendar"),
+      ),
+    differences(doc),
     !identical && minutesGroup("关键决定", "flag", "violet", m.decisions, true),
     m.actions.length ? actionList(m.actions) : null,
     minutesGroup("风险与阻塞", "alert", "gold", m.risks),
@@ -262,7 +347,15 @@ export function meetingPage() {
       ),
       div(
         "metadata",
-        span("", icon("calendar", 15), date(doc.meeting_date)),
+        isSample()
+          ? span("", icon("calendar", 15), date(doc.meeting_date))
+          : btn(
+              [icon("calendar", 15), date(doc.meeting_date)],
+              editContext,
+              "plain meta-date",
+              null,
+              { title: "编辑会议信息" },
+            ),
         span("meta-dot"),
         span(
           "",

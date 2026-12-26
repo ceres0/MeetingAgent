@@ -77,7 +77,7 @@ def _meetings(db, space, project_id):
         dict(row)
         for row in db.execute(
             """SELECT m.meeting_id,m.title,NULLIF(m.meeting_date,'') AS meeting_date
-           FROM meetings m LEFT JOIN meeting_projects p USING(workspace_id,meeting_id)
+           FROM studio_meetings m LEFT JOIN meeting_projects p USING(workspace_id,meeting_id)
            LEFT JOIN studio_library_flags f USING(workspace_id,meeting_id)
            WHERE m.workspace_id=? AND (? IS NULL OR p.project_id=?)
            AND coalesce(f.archived,0)=0 ORDER BY m.meeting_date DESC,m.created_at DESC,m.meeting_id""",
