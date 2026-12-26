@@ -1,0 +1,8 @@
+{
+  "transport": "in-process",
+  "external": 0,
+  "preview": 5,
+  "confirmed": 1,
+  "violations": [],
+  "version": "1.13.0"
+}

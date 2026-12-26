@@ -70,3 +70,15 @@ uv run --frozen --with numpy python -m scripts.public_eval.promises_study --run 
 .venv/bin/python -m scripts.public_eval.disclosure_study data/local/studio-real-20261226/runs/disclosure-copy.json
 node scripts/studio_disclosure.mjs
 ~~~
+
+## 1.12 至 1.13 的新增中文来源
+
+~~~bash
+.venv/bin/python -m scripts.public_eval.bootstrap --fetch --sources press environment
+.venv/bin/python -m scripts.public_eval.dialogue_qa --run forum --split dev
+.venv/bin/python -m scripts.public_eval.coverage --run regular --sources dev
+.venv/bin/python -m scripts.public_eval.coverage --run careful --sources dev --cautious
+.venv/bin/python -m scripts.public_eval.check_report
+~~~
+
+固定的 1.11、1.12 和 1.13 产品代码分别为 [edf7eaa](https://github.com/ceres0/MeetingAgent/commit/edf7eaa)、[80a02c1](https://github.com/ceres0/MeetingAgent/commit/80a02c1)、[5fa6eff](https://github.com/ceres0/MeetingAgent/commit/5fa6eff)。新来源须先选定版本指纹，再给 coverage 命令指定 `--sources environment --frozen 版本指纹`。1.13 可加 `--cautious`。上述“版本指纹”使用对应版本下的工作台代码哈希。原始发布会问题和各模式都在本机处理，未将报道发送到外部服务。报告核对命令不需要下载任何语料。

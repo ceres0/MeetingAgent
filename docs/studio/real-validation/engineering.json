@@ -1,0 +1,77 @@
+{
+  "local_semantic_smoke": {
+    "active": true,
+    "chapters": 3,
+    "gateway_enabled": false,
+    "label_cost_source": "t5",
+    "mismatched_numbers_abstained": true,
+    "model": "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
+    "new_tasks": 0,
+    "rescheduled_delivery_source": "t8"
+  },
+  "mixture": "The optional semantic search mode runs on-device. Raw data is not part of CI.",
+  "release_checks": {
+    "additional_disclosure_states": 1,
+    "axe_states": 8,
+    "browser_offline_journeys": 15,
+    "environment": "macOS arm64, Python 3.12.13, codex extra, clean product tree",
+    "layout_checks": 25,
+    "offline_snapshots": {
+      "1.11.0": {
+        "failed": 0,
+        "not_run": 0,
+        "passed": 2850,
+        "skipped": 6
+      },
+      "1.12.0": {
+        "failed": 0,
+        "not_run": 0,
+        "passed": 2868,
+        "skipped": 6
+      },
+      "1.13.0": {
+        "failed": 0,
+        "not_run": 0,
+        "passed": 2873,
+        "skipped": 6
+      },
+      "1.6.1": {
+        "failed": 1,
+        "not_run": 0,
+        "note": "Cold local SDK child did not start before the test timer. The timeout fixture now has three seconds, still with a six-second termination bound.",
+        "passed": 2799,
+        "skipped": 6
+      },
+      "1.9.0": {
+        "failed": 0,
+        "not_run": 0,
+        "passed": 2825,
+        "skipped": 6
+      }
+    },
+    "studio_python_3_13_passed": 227,
+    "warning": "Starlette TestClient / AnyIO deprecation"
+  },
+  "reproduction": {
+    "all_numeric_quality_fields_equal": true,
+    "clean_refetch": [
+      "QMSum",
+      "VCSum"
+    ],
+    "compared": "paired.json",
+    "excludes": [
+      "Python version",
+      "host timings"
+    ]
+  },
+  "synthetic_actions": {
+    "cases": 40,
+    "exact_cases": 40,
+    "expected_actions": 27,
+    "extracted_actions": 27,
+    "fixture_sha256": "d02c76ac6f17477fde3f0e26df2a38e0cf266701141e7583dd739c99a4edb035",
+    "matched_actions": 27,
+    "negative_cases": 15
+  },
+  "version": "1.13.0"
+}

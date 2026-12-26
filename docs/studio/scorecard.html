@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>会迹 | 公开会议实测</title>
+<style>
+:root{--ink:#181d36;--body:#3b445f;--muted:#59647c;--accent:#5442cb;--sea:#037564;--warn:#a84222;--line:#dfe3ee;--panel:#fff}
+*{box-sizing:border-box}
+html{font:15px/1.62 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:#f6f7fb;font-variant-numeric:tabular-nums}
+body,h1,h2,h3,p{margin:0}
+main,.top,footer{max-width:1120px;margin:auto;padding:0 32px}
+header{background:white;border-bottom:1px solid var(--line)}
+.top,.brand,.line,.filters,nav,.buttons,.flow,.legend,.split,.label{display:flex;align-items:center;gap:12px}
+.top{height:72px;justify-content:space-between}
+.brand{font-size:20px;font-weight:730;letter-spacing:-.3px}
+.brand i{font-size:12px;font-style:normal;letter-spacing:.6px;color:var(--muted);font-weight:550;border-left:1px solid var(--line);padding-left:12px}
+nav{gap:24px;font-size:14px}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+nav a{color:var(--body)}
+button,select{cursor:pointer;font:inherit;color:inherit;border-radius:8px;border:1px solid transparent;background:none;min-height:38px;padding:5px 14px}
+button:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #8673ed;outline-offset:3px}
+select{background:white;border:1px solid #d4d9e8;max-width:100%;font-size:14px}
+.buttons{padding:3px;background:#eef0f6;border-radius:10px;gap:2px;font-size:13px;color:var(--body)}
+.buttons button{min-height:33px;padding:4px 14px;white-space:nowrap}
+button[aria-pressed=true]{background:white;box-shadow:0 1px 4px #1f254517;border-color:#e5e7f3;color:var(--accent);font-weight:650}
+.hero{padding:44px 0 27px}
+.label{font-size:12px;letter-spacing:1.7px;color:var(--accent);font-weight:670}
+.label:before{content:"";display:inline-block;width:23px;height:2px;background:currentColor}
+h1{font-size:clamp(30px,4.6vw,49px);line-height:1.25;margin:13px 0 12px;letter-spacing:-1.9px;font-weight:720}
+h1 span{color:var(--accent)}
+p{color:var(--body)}
+.hero p{max-width:830px;font-size:16px}
+.box{border:1px solid var(--line);border-radius:18px;background:var(--panel);padding:26px 29px;margin-bottom:22px;box-shadow:0 8px 24px #25365705}
+.filters{flex-wrap:wrap;justify-content:space-between;padding-bottom:21px;border-bottom:1px solid #e9ebf2}
+.controls{display:flex;gap:14px;align-items:center}
+.line{justify-content:space-between;flex-wrap:wrap}
+h2{font-size:21px;letter-spacing:-.35px;line-height:1.44}
+h3{font-size:16px}
+p small,.hint,footer{font-size:13px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:36px;margin:26px 0 18px}
+.chart{padding:5px 0}
+.bar{margin-top:21px}
+.bar .line{align-items:baseline;gap:6px;font-size:14px;font-weight:620}
+.bar .line b{font-size:23px;line-height:1.2;letter-spacing:-.6px}
+.bar .line small{color:var(--muted);font-size:13px;margin-right:9px;font-weight:460}
+.track{height:13px;background:#eff1f7;border-radius:5px;margin-top:9px;overflow:hidden}
+.fill{width:0%;height:100%;background:var(--color);border-radius:5px;transition:width .24s ease}
+.note{background:#f5f4ff;border-radius:13px;padding:23px 24px;align-self:stretch;display:flex;flex-direction:column;justify-content:center}
+.note h3{font-weight:550;font-size:14px;color:#51468d}
+.big{font-size:47px;letter-spacing:-2.6px;line-height:1.18;margin:9px 0;color:#4734bc;font-weight:720}
+.big small{font-size:15px;letter-spacing:0;font-weight:540;margin-left:8px}
+#uncertainty{color:#4a4774;font-size:13px}
+.flow{border-radius:5px;overflow:hidden;gap:3px;margin:21px 0 10px;height:9px}
+.flow i{height:100%}
+.legend{gap:12px;flex-wrap:wrap;font-size:13px;color:var(--body)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend span:before{content:"";height:8px;width:8px;border-radius:2px;background:var(--color)}
+.explain{border-top:1px solid #e9ebf2;padding-top:14px;font-size:13px;color:var(--muted)}
+.section{margin:39px 0 18px}
+.section .label{margin:0 0 8px}
+.methods{display:grid;grid-template-columns:1fr 1fr;gap:34px;margin-top:25px}
+.figure{border-left:3px solid var(--tone);padding-left:20px}
+.figure h3{color:var(--tone)}
+.figure p{font-size:14px}
+.compare{display:flex;gap:15px;align-items:center;margin:12px 0}
+.compare b{font-size:29px;letter-spacing:-.9px;line-height:1.2}
+.compare b:last-child{color:var(--tone)}
+.compare small{font-size:14px;letter-spacing:0;color:var(--muted);font-weight:450}
+.arrow{font-size:18px;color:var(--muted)}
+.outcome{margin:24px 0 0;background:#f6f7fa;padding:14px 17px;font-size:14px;border-radius:10px}
+.details{padding-block:5px}
+details{padding:17px 0;border-bottom:1px solid var(--line)}
+details:last-child{border-bottom:none}
+summary{font-weight:600;cursor:pointer;list-style:none;display:flex;align-items:center;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"＋";margin-left:auto;color:var(--accent)}
+details[open] summary:after{content:"－"}
+summary span{font:600 12px/1.5 system-ui;min-width:76px;color:var(--accent)}
+details p{font-size:14px;margin:10px 25px 2px 88px;line-height:1.85}
+footer{padding-top:7px;padding-bottom:40px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+@media(max-width:840px){.grid{grid-template-columns:1fr;gap:22px}.note{padding:20px}.hero{padding-top:30px}.methods{gap:20px}.controls{flex-wrap:wrap}.figure{padding-left:14px}.compare{gap:10px}.compare b{font-size:24px}}
+@media(max-width:640px){main,.top,footer{padding-inline:16px}.top{height:60px}.brand i,nav a:nth-child(-n+2){display:none}.box{border-radius:14px;padding:19px 16px}h1{letter-spacing:-1px;font-size:32px}.hero p{font-size:14px}.buttons button{padding:3px 9px}.controls{gap:9px}.filters{gap:9px;padding-bottom:15px}.grid{margin-top:18px}select{font-size:14px;width:100%}.chart h2{font-size:18px}.bar .line{font-size:13px}.bar .line b{font-size:20px}.bar .line small{margin-right:4px}.big{font-size:40px}.note{padding:17px}.methods{grid-template-columns:1fr;gap:23px}.figure{padding-left:15px}.section{margin-top:28px}details p{margin-left:0;margin-right:4px}summary{font-size:14px;gap:5px}summary span{min-width:62px;font-size:11px}.outcome{padding:12px}.line{align-items:flex-start}.legend{font-size:12px}.buttons{max-width:100%}}
+@media(prefers-reduced-motion:reduce){.fill{transition:none}}
+@media print{.box,details,.note{break-inside:avoid}nav{display:none}.hero{padding-top:18px}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header><div class="top"><div class="brand"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="12" fill="#5b50db"/><path stroke="white" stroke-width="3.6" stroke-linecap="round" d="M8.8 18v5m5.6-10v14m5.6-18v22m5.6-18v13m5.6-9v5"/></svg>会迹 <i>公开实测 · 1.13.0</i></div><nav aria-label="报告导航"><a href="#evidence">证据定位</a><a href="#pressure">谨慎查证</a><a href="#notes">失败与取舍</a></nav></div></header>
+<main>
+<section class="hero"><div class="label">MEETING AGENT &nbsp;/&nbsp; 2026.12</div><h1>回答之前，先<span>找对原话。</span></h1><p>从公开会议中回放真实问题，记录找对几次、错过几次，以及更谨慎的策略会漏掉什么。可切换来源和指标，查看同一批问题的逐题变化。</p></section>
+<section class="box" id="evidence" aria-labelledby="etitle">
+<div class="filters">
+<select id="domain" aria-label="选择来源">
+<option value="natural">学术组 + 委员会 · 真实问题</option>
+<option value="academic">学术组 · 真实问题</option>
+<option value="committee">委员会 · 真实问题</option>
+<option value="mot">交通发布会 · 记者提问</option>
+<option value="vcsum">中文公开讨论 · 议题标题</option>
+</select>
+<div class="controls">
+<div class="buttons" role="group" aria-label="选择划分" id="split"><button data-v="test" aria-pressed="true">留出集</button><button data-v="dev" aria-pressed="false">验证集</button></div>
+<div class="buttons" role="group" aria-label="选择排名" id="metric"><button data-v="hit1" aria-pressed="false">首条</button><button data-v="hit5" aria-pressed="true">前五条</button></div>
+</div>
+</div>
+<div class="grid" aria-live="polite">
+<div class="chart"><h2 id="etitle"></h2><p class="hint" id="description"></p><div id="bars"></div></div>
+<div class="note"><h3>默认检索相对 1.0 的净变化</h3><div class="big" id="gain"></div><div id="uncertainty"></div><div class="flow" id="flow" aria-hidden="true"></div><div class="legend" id="movement"></div></div>
+</div>
+<p class="explain" id="limit"></p>
+</section>
+<div class="section" id="pressure"><div class="label">02 &nbsp;/&nbsp; 取舍</div><h2>更谨慎时，会少答多少题？</h2></div>
+<section class="box" aria-label="默认和谨慎查证的比较">
+<div class="line"><h3>普通问答 <span class="arrow">→</span> 谨慎查证</h3><div class="buttons" id="stress" role="group" aria-label="压力测试来源"><button data-v="environment" aria-pressed="true">生态环境部</button><button data-v="test" aria-pressed="false">国家统计局</button></div></div>
+<div class="methods" id="results" aria-live="polite"></div><p class="outcome" id="trade"></p>
+<p class="hint" style="margin-top:14px">真实问题从输入移除，只保留回答段。错会题由另一场同领域的真实问题配到当前记录，属于压力测试。它们不一定完全无法回答。</p>
+</section>
+<div class="section" id="notes"><div class="label">03 &nbsp;/&nbsp; 迭代判断</div><h2>哪些失败改变了产品？</h2></div>
+<section class="box details">
+<details open><summary><span>1.2 - 1.10</span>任务列表里混入了“我尽量”</summary><p>另取 120 场公开技术会议，助手在隐藏版本后复核 82 段候选。11 条试探性表态中仍在行动区的从 11 降至 2。49 条较明确的承诺中，3 条也降到了复核区，原话仍可点开。这里没有独立人评。</p></details>
+<details><summary><span>1.5 - 1.6</span>摘要覆盖了更多内容，也稀释了重点</summary><p>中文留出讨论 26 场，摘要的字符二元组 F1 从 0.042 提至 0.099。人工高亮文字占比从 18.6% 降到 17.4%。因此提供分段导航和逐句出处，允许直接回到讨论现场。边界仍可能有误。</p></details>
+<details><summary><span>1.11</span>发言、问题和核对稿都可能带有联系方式</summary><p>同进程测试替身接收了 865 场去重会议生成的请求。170,713 个发言段在初次调用和分段合并中都遵守预览范围。测试没有连接外部模型。普通词、未识别人名与上下文仍需人审。</p></details>
+<details><summary><span>1.12 - 1.13</span>检索把提问本身当作回答</summary><p>103 道记者原问题在逐字稿中原样出现时，1.11 首位全部返回原提问。引入说话人交接后 103 题都定位到答复范围。删去原问题后，1.13 的首位命中为 75/103。真实改写问题的难度仍不能由原句重放代表。</p></details>
+</section>
+</main>
+<footer><span>只含聚合数据 · 可离线浏览 · 位置命中不能证明答案正确</span><a href="https://github.com/ceres0/MeetingAgent/blob/release/meeting-studio/docs/studio/real-evaluation.md">评测协议与完整结果 ↗</a></footer>
+<script id="data" type="application/json">{"evidence":{"dev":{"academic":{"hit1":{"ci":[-0.0243902,0.2765957],"counts":[11,17,17],"delta":0.1333333,"movement":[10,31,4]},"hit5":{"ci":[-0.0434783,0.3863636],"counts":[19,26,26],"delta":0.1555556,"movement":[11,30,4]},"meetings":9,"n":45},"committee":{"hit1":{"ci":[-0.1111111,0.1578947],"counts":[42,43,44],"delta":0.0149254,"movement":[12,44,11]},"hit5":{"ci":[-0.0895522,0.125],"counts":[54,55,58],"delta":0.0149254,"movement":[5,58,4]},"meetings":6,"n":67},"mot":{"hit1":{"ci":[-0.0625,0.3170732],"counts":[28,33,36],"delta":0.1086957,"movement":[8,35,3]},"hit5":{"ci":[-0.0212766,0.3076923],"counts":[36,43,43],"delta":0.1521739,"movement":[9,35,2]},"meetings":6,"n":46},"natural":{"hit1":{"ci":[-0.0348837,0.1782178],"counts":[53,60,61],"delta":0.0625,"movement":[22,75,15]},"hit5":{"ci":[-0.0283019,0.1962617],"counts":[73,81,84],"delta":0.0714286,"movement":[16,88,8]},"meetings":15,"n":112},"vcsum":{"hit1":{"ci":[-0.013245,0.1071429],"counts":[79,85,94],"delta":0.0444444,"movement":[12,117,6]},"hit5":{"ci":[0.0273973,0.12],"counts":[103,113,115],"delta":0.0740741,"movement":[13,119,3]},"meetings":22,"n":135}},"test":{"academic":{"hit1":{"ci":[-0.1632653,0.254902],"counts":[16,19,21],"delta":0.0612245,"movement":[10,32,7]},"hit5":{"ci":[0.0,0.2978723],"counts":[23,30,30],"delta":0.1428571,"movement":[11,34,4]},"meetings":9,"n":49},"committee":{"hit1":{"ci":[-0.037037,0.1666667],"counts":[36,41,46],"delta":0.0757576,"movement":[14,43,9]},"hit5":{"ci":[0.0606061,0.2222222],"counts":[48,57,58],"delta":0.1363636,"movement":[11,53,2]},"meetings":6,"n":66},"mot":{"hit1":{"ci":[0.03125,0.2857143],"counts":[24,29,28],"delta":0.1515152,"movement":[5,28,0]},"hit5":{"ci":[0.03125,0.2121212],"counts":[29,33,33],"delta":0.1212121,"movement":[4,29,0]},"meetings":4,"n":33},"natural":{"hit1":{"ci":[-0.047619,0.1698113],"counts":[52,60,67],"delta":0.0695652,"movement":[24,75,16]},"hit5":{"ci":[0.0598291,0.2258065],"counts":[71,87,88],"delta":0.1391304,"movement":[22,87,6]},"meetings":15,"n":115},"vcsum":{"hit1":{"ci":[0.0,0.1550388],"counts":[86,97,102],"delta":0.0808824,"movement":[21,105,10]},"hit5":{"ci":[-0.0133333,0.1203008],"counts":[117,124,127],"delta":0.0514706,"movement":[11,121,4]},"meetings":26,"n":136}}},"risk":{"environment":[{"abstained":134,"controls":193,"five":200,"n":203},{"abstained":163,"controls":193,"five":184,"n":203}],"test":[{"abstained":14,"controls":57,"five":94,"n":103},{"abstained":21,"controls":57,"five":85,"n":103}]}}</script>
+<script>
+const byId=id=>document.getElementById(id);
+const entries=JSON.parse(byId("data").textContent);
+const state={split:"test",metric:"hit5",stress:"environment"};
+const text=(id,value)=>byId(id).textContent=value;
+function element(tag,content,cls){const el=document.createElement(tag);if(content!==undefined)el.textContent=content;if(cls)el.className=cls;return el}
+const fixed=n=>(n*100).toFixed(1);
+const signed=n=>(n>0?"+":"")+fixed(n);
+function chart(){
+ const key=byId("domain").value;
+ const selected=entries.evidence[state.split][key];
+ const {n,meetings}=selected;
+ const {counts,ci,delta,movement}=selected[state.metric];
+ const first=state.metric==="hit1";
+ text("etitle",meetings+" 场会议 · "+n+(key==="vcsum"?" 个检索标题":" 道问题"));
+ text("description",first?"第一条引用位于标注范围内":"前五条引用至少一条位于标注范围内");
+ const colors=["#7a879f","#5b4cd5","#09816e"];
+ const modes=["1.0 基线","1.9 默认检索","1.9 本机 MiniLM"];
+ byId("bars").replaceChildren(...counts.map((x,i)=>{
+  const line=element("div",undefined,"line");
+  const stats=element("div");
+  stats.append(element("small",x+" / "+n),element("b",fixed(x/n)+"%"));
+  line.append(element("span",modes[i]),stats);
+  const row=element("div",undefined,"bar");
+  const holder=element("div",undefined,"track");
+  const bar=element("div",undefined,"fill");bar.style.width=(x/n*100)+"%";bar.style.setProperty("--color",colors[i]);holder.append(bar);row.append(line,holder);return row;
+ }));
+ const change=counts[1]-counts[0];
+ byId("gain").replaceChildren((change>0?"+":"")+change,element("small","题 · "+signed(delta)+" 个百分点"));
+ text("uncertainty","按会议配对重采样的 95% 区间为 "+signed(ci[0])+" 至 "+signed(ci[1])+" 个百分点。"+(ci[0]<=0&&ci[1]>=0?"区间含零，证据有限。":""));
+ const palette=["#087f70","#a5aec4","#c86134"];
+ byId("flow").replaceChildren(...movement.map((x,i)=>{const v=element("i");v.style.flex=String(x);v.style.background=palette[i];return v}));
+ byId("movement").replaceChildren(...movement.map((x,i)=>{const v=element("span",["新命中","未改变","漏掉"][i]+" "+x);v.style.setProperty("--color",palette[i]);return v}));
+ const unit=key==="mot"?"按记者提问后的答复范围评分，可能包含主持人过渡。":key==="vcsum"?"使用 VCSum 分段标题作检索提示。标题没有当作独立自然问题。":"取 QMSum 的具体问题，使用人工标注发言区间。未计入角色扮演或合成样例。";
+ text("limit",unit+"此处展示冻结的 1.9 版与 1.0 的对照。每个问题只计一次。");
+}
+function risk(){
+ const [base,care]=entries.risk[state.stress];
+ const rows=[["错会对照中的拒答","abstained","controls","#047361","多拒答 "+(care.abstained-base.abstained)+" 道错配问题"],["真实问题前五命中","five","n","#a84222","少找回 "+(base.five-care.five)+" 道真实问题"]];
+ byId("results").replaceChildren(...rows.map(([title,key,den,tone,description])=>{
+ const box=element("div",undefined,"figure");box.style.setProperty("--tone",tone);
+ const bar=element("div",undefined,"compare");
+ for(const mode of [base,care]){
+ const value=element("b",mode[key]);value.append(element("small"," / "+mode[den]));if(mode===care)bar.append(element("span","→","arrow"));bar.append(value)}
+ box.append(element("h3",title),bar,element("p",description));return box;
+ }));
+ text("trade",state.stress==="environment"?"23 场未参与选型的发布会中，谨慎查证增加了拒答，也移走了 16 道原本命中的题。默认保留普通检索，核对数字时可手动切换。":"11 场国家统计局发布会已用于发现问题，本轮只作回归。没有时间信息的错会提问仍然很难识别。");
+}
+for(const id of Object.keys(state)){
+ byId(id).addEventListener("click",event=>{const button=event.target.closest("button");if(!button)return;
+ state[id]=button.dataset.v;for(const option of byId(id).querySelectorAll("button"))option.setAttribute("aria-pressed",String(button===option));
+ if(id==="stress")risk();else chart();});
+}
+byId("domain").addEventListener("change",chart);chart();risk();
+</script>
+</body>
+</html>

@@ -1,0 +1,120 @@
+{
+  "scenarios": [
+    "recover a dismissed import from memory without storing the transcript",
+    "sample preview, local Q&A and citation navigation",
+    "cautious check, missing numeric alternatives and source lookup",
+    "review before atomic approval, progress and reload",
+    "file chapters, scoped Q&A, transcript jump and opt-in navigation export",
+    "confirmed follow-up updates original task without duplication",
+    "ordered file ingest, local media seek, corrections, private notes and timed export",
+    "pre-publication check, cross-meeting search and project briefing",
+    "exclude recurring tasks from batch creation while allowing explicit repeats",
+    "opt-in protected export, custom terms, generic file name and preserved source",
+    "structured agenda, section-only rescheduling and mobile chapter layout",
+    "question and reply focus, later correction and explicit switch to another month",
+    "long transcript: 4500 turns, bounded pages and final-turn lookup",
+    "mobile import, approval dialog, question, tasks and responsive widths",
+    "offline public fixtures: raw import, late chapter, scoped evidence, task and reload"
+  ],
+  "checks": [
+    "1440×900 sample",
+    "structured verification and evidence gap",
+    "1440×900 tasks",
+    "1440×900 brief",
+    "1440×900 explicit sections",
+    "390×844 explicit sections",
+    "390×844 sample",
+    "390×844 assistant",
+    "390×844 import",
+    "390×844 imported",
+    "390×844 approval",
+    "390×844 tasks",
+    "320×768 sample",
+    "768×768 sample",
+    "1024×768 sample",
+    "1120×768 sample",
+    "1280×768 sample",
+    "public transcript academic.json",
+    "public mobile academic.json",
+    "public transcript vcsum-raw.json",
+    "public mobile vcsum-raw.json",
+    "public transcript bank.json",
+    "public mobile bank.json",
+    "public transcript debian.txt",
+    "public mobile debian.txt"
+  ],
+  "clicks": {
+    "approve_three_suggestions": 3,
+    "paste_and_import": 3
+  },
+  "accessibility": [
+    {
+      "name": "sample",
+      "violations": []
+    },
+    {
+      "name": "cautious lookup",
+      "violations": []
+    },
+    {
+      "name": "tasks",
+      "violations": []
+    },
+    {
+      "name": "chapter navigation and scoped answer",
+      "violations": []
+    },
+    {
+      "name": "brief",
+      "violations": []
+    },
+    {
+      "name": "agenda and local section scope",
+      "violations": []
+    },
+    {
+      "name": "mobile sample",
+      "violations": []
+    },
+    {
+      "name": "import dialog",
+      "violations": []
+    }
+  ],
+  "errors": [],
+  "external": [],
+  "version": "1.13.0",
+  "browser": "154.0.8037.0",
+  "longMeeting": {
+    "turns": 4500,
+    "characters": 178892,
+    "first_page_actions": 30,
+    "render_ms": 1828
+  },
+  "real": [
+    {
+      "file": "academic.json",
+      "turns": 1280,
+      "chapters": 15,
+      "scopedCitation": true
+    },
+    {
+      "file": "vcsum-raw.json",
+      "turns": 130,
+      "chapters": 9,
+      "scopedCitation": true
+    },
+    {
+      "file": "bank.json",
+      "turns": 609,
+      "chapters": 24,
+      "scopedCitation": true
+    },
+    {
+      "file": "debian.txt",
+      "turns": 366,
+      "chapters": 6,
+      "scopedCitation": true
+    }
+  ]
+}
