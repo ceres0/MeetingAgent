@@ -162,3 +162,4 @@ unset PYTHONPATH
 - [本机语音与匿名发言人对照](speech.md#如何复现)及[口头承诺](spoken.md)。
 - [年度纪要拆分](collections.md)、[议题定位与遮盖](outcomes.md)、[工作流强制退出](recovery.md)。
 - [同一场录音的三种输入、查询与位置回放](recording-qa.md#如何复现)。下载仓库后可单独运行该页的无数据检查命令。
+- [历史材料的原词、编号和当前校正查找](archive-search.md#重做对照)，以及[会前简报、历史补查和多议题共享范围](brief-history.md#复现与数据边界)。

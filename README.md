@@ -32,6 +32,8 @@ uv run --frozen meeting-agent studio --offline --data-dir runtime/studio
 
 **试用议题核对。** 导入[体验评审样例](data/examples/studio-topics.md)，问“议题1和议题2分别有什么结论？”。展开第一项复核前提，再对照刚刚获得的答案和来源。
 
+**准备下一次讨论。** 在“会前简报”输入完整议题名，或输入 GitHub 工单号（组织/仓库#编号）。可以从同一项目补查历史记录，查看较早和最近的有日期依据。不会访问外部链接或更改工单。详见[会前查阅范围和多议题回放](docs/studio/brief-history.md)。
+
 **试用两场会。** 新建项目，依次导入[第一场 JSON](data/examples/studio-sample.json)和[第二场 VTT](data/examples/studio-followup.vtt)。先确认第一场的任务，给第二场填写会议日期 2026-12-26，再核对已有任务的进度。最后打开“会前简报”，查看下次需要追问的事项。
 
 **试用分节问答。** 导入[带议程的门店周会](data/examples/studio-chapters.json)。点击第二节的“问本节”，输入“整理门店回访记录什么时候交？”。点引用查看原话如何把本周五改为下周一。切回“查整场”，确认需要满足的前置条件。导出 Markdown 时可以附分段导航。
@@ -42,6 +44,7 @@ uv run --frozen meeting-agent studio --offline --data-dir runtime/studio
 
 | 真实工作中的问题 | 对照结果 | 产品取舍 |
 | --- | --- | --- |
+| [同一工单跨周讨论](docs/studio/brief-history.md) | 870 份去重社区记录。以链接构造查询，复核的 258 个重复编号中，最早和最新两端都有出处由 4 增至 258。 | 先给出两端原话，遗漏的中间位置需要再查。不能证明事项已解决。 |
 | [提问和回答混在一起](docs/studio/field-evaluation.md) | 354 场共 4,472 道定向问题，首条引用指向原问题的次数从 151 降至 3。 | 拆开追问并定位接续答复。只有提问时提醒继续核对。 |
 | [文字版 PDF 被拆散](docs/studio/field-evaluation.md) | 122 份、1,780 页。中文留出组对比逐行粘贴，首条落入答复从 84/410 到 363/410。 | 还原段落并保留原页。扫描件仍需先识别文字。 |
 | [录音里谁说了这句话](docs/studio/field-validation/speaker-plan.md) | 英文匿名说话人建议在开发组 38/40 符合参考，复核只有 28/71，不确定计错。 | 未采用自动标注。可复听并手动勾选同一人的多段发言。 |
@@ -76,6 +79,7 @@ uv run --extra codex ruff check .
 uv run --extra codex python -m scripts.public_eval.timed_report
 uv run --extra codex python -m scripts.public_eval.term_report
 uv run --extra codex python -m scripts.public_eval.archive_report
+uv run --extra codex python -m scripts.public_eval.brief_report
 uv run --extra codex python -m scripts.public_eval.field_scorecard
 uv run --extra codex python scripts/run_refactor_offline.py --all --output reports/ci/regression.json
 uv run --extra codex python scripts/evaluate_studio_actions.py --baseline docs/studio/validation/actions-0.6.0.json

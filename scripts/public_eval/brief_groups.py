@@ -61,7 +61,7 @@ def review_more(store, pid, identifier, targets):
     return result, offset // 40 + 1
 
 
-def evaluate(store, data, split):
+def evaluate(store, data, split, *, drill):
     projects, expected, documents, _, _ = data
     gold = expected[split]
     by_group = defaultdict(list)
@@ -93,7 +93,7 @@ def evaluate(store, data, split):
                         metrics.update(short_only=1)
                     else:
                         metrics.update(other=1)
-                if "more_records" in t:
+                if drill:
                     complete = set(found)
                     if t["more_records"] > 0:
                         more, pages = review_more(store, pid, identifier, references)
@@ -140,7 +140,7 @@ def main():
             data = prepare(store)
             result = {"source": REV, "fingerprint": data[-1]}
             for split in ("dev", "test"):
-                result[split] = evaluate(store, data, split)
+                result[split] = evaluate(store, data, split, drill=args.label == "final")
                 print(split, result[split], flush=True)
             with out.open("x") as f:
                 json.dump(result, f, indent=2)

@@ -524,6 +524,65 @@ def dataset():
         "子串匹配",
         "完整编号",
     )
+    historical = load("brief-history")
+    z = historical["test"]["topics"]
+    old = z["old-manual"]["counts"]
+    final = z["product-selected"]["counts"]
+    story(
+        "1.29",
+        "跟进",
+        "选对会议，为什么还是漏掉结论",
+        "同一场已知议题的字段定位",
+        "标题通常只写一次，具体安排留在下一行。给出标题时，按字段读取结论及遗留事项，保留对应原话。",
+        "380 道复核题都先手动选好对应会议。人工指定是有利对照。遗留写明“无”也算可读，不等于一项待办。只计首条。",
+        "brief-history",
+        "brief-history",
+        [
+            metric(
+                "首条会议结论可读", old["outcome_visible"], final["outcome_visible"], old["outcome"]
+            ),
+            metric(
+                "首条遗留记录可读", old["pending_visible"], final["pending_visible"], old["pending"]
+            ),
+        ],
+        "旧版指定",
+        "新版指定",
+    )
+    r = historical["test"]["issues"]
+    a, b = r["old-original"]["counts"], r["fields-broader"]["counts"]
+    story(
+        "1.29",
+        "跟进",
+        "查一条工单的前因后果",
+        "6 个新工作组的跨周链接",
+        "按组织、仓库和编号核对原文链接。保留近期任务，按需补查历史发言，优先展示有日期的最近和最早记录。",
+        "查询是从链接构造的简写。此处保留冻结后首次复核结果。优先展示完整链接后，最新记录在同组重放变成 782/782。无法推断工单状态。",
+        "brief-history",
+        "brief-history",
+        [
+            metric("最近记录有原始链接", a["latest_visible"], b["latest_visible"], a["questions"]),
+            metric("重复项前后两端均可读", a["both_visible"], b["both_visible"], a["repeated"]),
+        ],
+        "近期范围",
+        "首次补查",
+    )
+    groups = historical["batches"]["final"]["test"]
+    story(
+        "1.29",
+        "取舍",
+        "六个议题共用一份简报",
+        "复核 134 批查询",
+        "补查名额由议题轮流获得。少数长讨论仍有中间记录无法展示。标明数量，允许查看这个编号在项目中的全部记录。",
+        "额外请求 82 次才找回 190 处中间记录。第二列包含追加操作，不能当作首次展示的命中率。",
+        "brief-history",
+        "brief-history",
+        [
+            metric("可查看的记录位置", groups["visible"], groups["after_drill"], groups["total"]),
+            metric("额外查询", 0, groups["requests"], None, None, " 次"),
+        ],
+        "简报内",
+        "追加查阅",
+    )
     return result
 
 
