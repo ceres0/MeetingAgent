@@ -28,8 +28,8 @@ from meeting_agent.schemas import (
     RunRequest,
 )
 from meeting_agent.storage import Conflict, Forbidden, NotFound, Store
+from meeting_agent.studio.api import SCHEMA as STUDIO_SCHEMA
 from meeting_agent.studio.api import install_studio
-from meeting_agent.studio.library import SCHEMA as STUDIO_SCHEMA
 from meeting_agent.vector_index import VectorIndexError
 from meeting_agent.workflow import Workflow
 

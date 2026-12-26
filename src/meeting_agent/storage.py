@@ -14,6 +14,7 @@ import sqlite3
 from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
+from threading import local
 from typing import Any
 from uuid import uuid4
 
@@ -128,6 +129,7 @@ from meeting_agent.review_packets import REVIEW_PACKET_SCHEMA, ReviewPacketMixin
 class Store(ReviewPacketMixin, ProductStoreMixin, RefactorStoreMixin):
     def __init__(self, path: str | Path):
         self.path = str(path)
+        self._transaction = local()
         self._anchor: sqlite3.Connection | None = None
         self._uri = self.path == ":memory:"
         if self._uri:
@@ -166,7 +168,34 @@ class Store(ReviewPacketMixin, ProductStoreMixin, RefactorStoreMixin):
         return connection
 
     @contextmanager
+    def atomic(self):
+        """Compose synchronous store operations under a single SQLite write lock.
+
+        Only the current thread borrows this connection. An exception from a
+        nested operation invalidates the entire transaction, even if caught.
+        """
+        if getattr(self._transaction, "db", None) is not None:
+            raise RuntimeError("an atomic operation is already active")
+        with self._connection(write=True) as db:
+            self._transaction.db = db
+            self._transaction.failed = False
+            try:
+                yield db
+                if self._transaction.failed:
+                    raise RuntimeError("nested store operation failed")
+            finally:
+                del self._transaction.db, self._transaction.failed
+
+    @contextmanager
     def _connection(self, *, write: bool = False):
+        borrowed = getattr(self._transaction, "db", None)
+        if borrowed is not None:
+            try:
+                yield borrowed
+            except BaseException:
+                self._transaction.failed = True
+                raise
+            return
         connection = self._connect()
         try:
             if write:

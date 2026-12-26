@@ -1,11 +1,46 @@
 """Local studio REST entry points. The existing server resolves workspace and actor."""
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import JSONResponse
+from pydantic import Field
 
 from meeting_agent import __version__
+from meeting_agent.studio.actions import SCHEMA as TASK_SCHEMA
+from meeting_agent.studio.actions import Confirmation, Plan, confirm_tasks, preview_tasks
+from meeting_agent.studio.library import SCHEMA as LIBRARY_SCHEMA
 from meeting_agent.studio.library import catalog, ingest
-from meeting_agent.studio.sources import ImportRequest, Intake, SourceError
+from meeting_agent.studio.minutes import answer, local_minutes
+from meeting_agent.studio.sources import ImportRequest, Intake, SourceError, normalize
+from meeting_agent.studio.transcript import SCHEMA as EDIT_SCHEMA
+from meeting_agent.studio.transcript import (
+    Correction,
+    Versioned,
+    check_version,
+    correct,
+    document,
+    load_document,
+    sample_input,
+)
+
+SCHEMA = LIBRARY_SCHEMA + EDIT_SCHEMA + TASK_SCHEMA
+
+
+class Ask(Versioned):
+    question: str = Field(min_length=1, max_length=1500)
+
+
+def load(store, workspace, mid):
+    if mid == "sample":
+        packet = sample_input()
+        meeting, parts = normalize(Intake(**packet))
+        source = meeting.model_dump(mode="json")
+        return document(
+            {**source, "meeting_id": mid, "source_revision": store._source_digest(source)},
+            parts,
+            [],
+            provider="sample",
+        )
+    return load_document(store, workspace, mid)
 
 
 def install_studio(app, workspace):
@@ -29,5 +64,39 @@ def install_studio(app, workspace):
     @router.post("/imports")
     def commit(payload: ImportRequest, request: Request, scope: str = Depends(workspace)):
         return ingest(request.app.state.store, scope, payload)
+
+    @router.get("/sample")
+    def sample(scope: str = Depends(workspace)):
+        return sample_input()
+
+    @router.get("/meetings/{mid}")
+    def detail(mid: str, request: Request, scope: str = Depends(workspace)):
+        doc = load(request.app.state.store, scope, mid)
+        return {**doc, "minutes": local_minutes(doc)}
+
+    @router.post("/meetings/{mid}/corrections")
+    def correction(
+        mid: str, payload: Correction, request: Request, scope: str = Depends(workspace)
+    ):
+        try:
+            return correct(request.app.state.store, scope, mid, payload, request.state.actor_id)
+        except ValueError:
+            raise HTTPException(422, detail="INVALID_CORRECTION") from None
+
+    @router.post("/meetings/{mid}/ask")
+    def ask(mid: str, payload: Ask, request: Request, scope: str = Depends(workspace)):
+        doc = load(request.app.state.store, scope, mid)
+        check_version(doc, payload)
+        return answer(doc, payload.question, local_minutes(doc))
+
+    @router.post("/meetings/{mid}/tasks/preview")
+    def preview_selection(
+        mid: str, payload: Plan, request: Request, scope: str = Depends(workspace)
+    ):
+        return preview_tasks(request.app.state.store, scope, mid, payload, request.state.actor_id)
+
+    @router.post("/meetings/{mid}/tasks")
+    def publish(mid: str, payload: Confirmation, request: Request, scope: str = Depends(workspace)):
+        return confirm_tasks(request.app.state.store, scope, mid, payload, request.state.actor_id)
 
     app.include_router(router)

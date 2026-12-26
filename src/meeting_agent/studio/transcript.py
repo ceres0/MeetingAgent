@@ -1,0 +1,251 @@
+"""The transcript is immutable. Each edit is an append-only, scoped overlay."""
+
+import json
+import re
+from collections import Counter
+from typing import Literal
+
+from pydantic import Field
+
+from meeting_agent.schemas import StrictModel
+from meeting_agent.storage import Conflict, NotFound, _hash, _now
+from meeting_agent.studio.library import source_parts
+from meeting_agent.studio.sources import label
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS studio_edits(
+ workspace_id TEXT NOT NULL, meeting_id TEXT NOT NULL, revision INTEGER NOT NULL,
+ source_revision TEXT NOT NULL, kind TEXT NOT NULL, target TEXT NOT NULL,
+ value TEXT NOT NULL, actor TEXT NOT NULL, created_at TEXT NOT NULL,
+ request_key TEXT NOT NULL, input_hash TEXT NOT NULL,
+ PRIMARY KEY(workspace_id,meeting_id,revision),
+ UNIQUE(workspace_id,meeting_id,request_key),
+ FOREIGN KEY(workspace_id,meeting_id) REFERENCES meetings(workspace_id,meeting_id)
+);
+"""
+
+
+class Versioned(StrictModel):
+    source_revision: str = Field(pattern=r"^[a-f0-9]{64}$")
+    base_revision: int = Field(ge=0)
+
+
+class Correction(Versioned):
+    kind: Literal["alias", "text", "speaker", "memo", "bookmark"]
+    target: str = Field(min_length=1, max_length=160)
+    value: str = Field(max_length=20000)
+    idempotency_key: str = Field(min_length=1, max_length=128)
+
+
+def _breaks(text, start, end):
+    """Limit one citation's extent, including lines with no punctuation."""
+    for match in re.finditer(r"[^\r\n]+", text[start:end]):
+        pos, stop = start + match.start(), start + match.end()
+        while pos < stop:
+            bound = min(pos + 600, stop)
+            if bound < stop:
+                sep = max(text.rfind(c, pos + 260, bound) for c in "。！？.!?， ")
+                if sep >= 0:
+                    bound = sep + 1
+            if text[pos:bound].strip():
+                yield pos, bound
+            pos = bound
+
+
+def _ranges(meeting):
+    # External JSON annotations need not cover the entire source. Preserve gaps.
+    cursor = 0
+    text = meeting["transcript"]
+    for segment in meeting.get("segments", []):
+        start, end = segment["char_start"], segment["char_end"]
+        if start > cursor:
+            for a, b in _breaks(text, cursor, start):
+                yield a, b, {}
+        for a, b in _breaks(text, start, end):
+            yield a, b, segment
+        cursor = end
+    for a, b in _breaks(text, cursor, len(text)):
+        yield a, b, {}
+
+
+def document(meeting: dict, parts: list[dict], edits: list[dict], project_id=None, provider=None):
+    fields = {(item["kind"], item["target"]): item["value"] for item in edits}
+    turns, part = [], 0
+    for index, (a, b, meta) in enumerate(_ranges(meeting), 1):
+        while part + 1 < len(parts) and a >= parts[part]["end"]:
+            part += 1
+        raw = meeting["transcript"][a:b]
+        clock, name, body = label(raw)
+        original = meta.get("speaker") or name
+        if meta.get("speaker") and name and name != meta["speaker"]:
+            # E.g. subtitle body "主题：…" with separate speaker metadata.
+            body = raw.strip()
+        turn_id = f"t{index}"
+        speaker = fields.get(("speaker", turn_id)) or fields.get(("alias", original)) or original
+        text = fields.get(("text", turn_id)) or body
+        turns.append(
+            {
+                "id": turn_id,
+                "part": part,
+                "speaker": speaker,
+                "original_speaker": original,
+                "text": text,
+                "quote": raw,
+                "original_text": body,
+                "start": meta.get("timestamp_start"),
+                "end": meta.get("timestamp_end"),
+                "clock": clock,
+                "char_start": a,
+                "char_end": b,
+                "edited": speaker != original or text != body,
+                "bookmark": fields.get(("bookmark", turn_id)) == "1",
+            }
+        )
+    return {
+        **{
+            k: meeting.get(k)
+            for k in (
+                "title",
+                "meeting_id",
+                "meeting_date",
+                "meeting_timezone",
+                "created_at",
+                "source_revision",
+            )
+        },
+        "turns": turns,
+        "parts": parts,
+        "project_id": project_id,
+        "provider": provider,
+        "speakers": dict(Counter(t["speaker"] for t in turns if t["speaker"])),
+        "revision": edits[-1]["revision"] if edits else 0,
+        "content_revision": next(
+            (e["revision"] for e in reversed(edits) if e["kind"] in {"alias", "text", "speaker"}), 0
+        ),
+        "memo": fields.get(("memo", "meeting"), ""),
+        "changes": edits,
+    }
+
+
+def read_document(store, db, workspace, meeting_id):
+    meeting = store._meeting_result(db, store._require(db, "meetings", workspace, meeting_id))
+    parts, provider = source_parts(db, workspace, meeting)
+    edits = [
+        dict(row)
+        for row in db.execute(
+            """SELECT revision,kind,target,value,actor,created_at,source_revision FROM studio_edits
+           WHERE workspace_id=? AND meeting_id=? ORDER BY revision""",
+            (workspace, meeting_id),
+        )
+    ]
+    if edits and edits[0]["source_revision"] != meeting["source_revision"]:
+        raise Conflict("source changed", "source_revision_conflict")
+    project = db.execute(
+        "SELECT project_id FROM meeting_projects WHERE workspace_id=? AND meeting_id=?",
+        (workspace, meeting_id),
+    ).fetchone()
+    return document(meeting, parts, edits, project[0] if project else None, provider)
+
+
+def load_document(store, workspace, meeting_id):
+    with store._connection() as db:
+        db.execute("BEGIN")
+        return read_document(store, db, workspace, meeting_id)
+
+
+def check_version(doc, payload):
+    if (
+        payload.source_revision != doc["source_revision"]
+        or payload.base_revision != doc["revision"]
+    ):
+        raise Conflict("reload changed document", "stale_document")
+
+
+def correct(store, workspace, meeting_id, edit: Correction, actor):
+    digest = _hash([actor, edit.model_dump()])
+    with store._connection(write=True) as db:
+        args = (workspace, meeting_id)
+        prior = db.execute(
+            "SELECT revision,input_hash FROM studio_edits WHERE workspace_id=? AND meeting_id=? AND request_key=?",
+            (*args, edit.idempotency_key),
+        ).fetchone()
+        if prior:
+            if prior["input_hash"] != digest:
+                raise Conflict("edit replay mismatch", "idempotency_conflict")
+            return {"revision": prior["revision"]}
+        doc = read_document(store, db, *args)
+        check_version(doc, edit)
+        if edit.kind == "alias":
+            if edit.target not in {t["original_speaker"] for t in doc["turns"]}:
+                raise NotFound()
+        elif edit.kind == "memo":
+            if edit.target != "meeting":
+                raise NotFound()
+        elif edit.target not in {t["id"] for t in doc["turns"]}:
+            raise NotFound()
+        if edit.kind in {"speaker", "alias"} and (len(edit.value) > 100 or "\n" in edit.value):
+            raise ValueError("invalid name")
+        if edit.kind == "text" and len(edit.value) > 2000:
+            raise ValueError("correction too long")
+        if edit.kind == "bookmark" and edit.value not in {"1", ""}:
+            raise ValueError("invalid bookmark")
+        revision = doc["revision"] + 1
+        db.execute(
+            "INSERT INTO studio_edits VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+            (
+                *args,
+                revision,
+                doc["source_revision"],
+                edit.kind,
+                edit.target,
+                edit.value,
+                actor,
+                _now(),
+                edit.idempotency_key,
+                digest,
+            ),
+        )
+        return {"revision": revision}
+
+
+def sample_input():
+    """A preview only. Loading an empty workspace never writes a demo to the library."""
+    lines = [
+        (0, "林悦", "今天评审拾光 App 2.4 的发布范围，重点是灰度策略、首页改版和上线准备。"),
+        (74, "周航", "我建议周五直接全量发布，运营同学能少排一次活动。"),
+        (148, "许宁", "本轮可用性测试里，8 位体验者有 6 位先点了底部的搜索入口。"),
+        (251, "许宁", "最终决定把搜索入口留在底部导航，首页只保留最近浏览和收藏。"),
+        (389, "陈骁", "目前的风险是旧版安卓设备启动偏慢，冷启动还有 3.2 秒，超过了验收目标。"),
+        (
+            503,
+            "林悦",
+            "发布范围有调整，取消周五全量发布。最终决定先向 10% 的用户灰度开放，观察 48 小时再评估扩量。",
+        ),
+        (628, "周航", "我来整理灰度用户清单，明天交付。"),
+        (762, "许宁", "我负责更新首页交互稿，截止到本周五。"),
+        (905, "陈骁", "我会在下周一前提交安卓冷启动优化报告。"),
+        (1021, "林悦", "全量开放的日期还没确定，等灰度数据出来后再讨论。"),
+        (1164, "周航", "那我先同步运营同学，避免提前发全量公告。"),
+        (1248, "林悦", "下一次碰头我们看启动时长和灰度反馈。"),
+    ]
+    turns = [
+        {
+            "text": text,
+            "speaker": speaker,
+            "timestamp_start": start,
+            "timestamp_end": lines[i + 1][0] if i + 1 < len(lines) else 1320,
+        }
+        for i, (start, speaker, text) in enumerate(lines)
+    ]
+    return {
+        "title": "拾光 App 2.4 发布评审",
+        "meeting_date": "2026-12-23",
+        "meeting_timezone": "Asia/Shanghai",
+        "parts": [
+            {
+                "name": "产品评审 · 合成示例",
+                "format": "json",
+                "content": json.dumps({"turns": turns}, ensure_ascii=False),
+            }
+        ],
+    }
