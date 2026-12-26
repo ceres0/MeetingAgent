@@ -1,0 +1,86 @@
+[
+  {
+    "id": "Bdb001",
+    "language": "en",
+    "bytes": 96701996,
+    "frames": 48350976,
+    "sha256": "74ded35b52877dd300effd32ed25d8c390fe9eecfaf451c080271778751842d9"
+  },
+  {
+    "id": "Bed002",
+    "language": "en",
+    "bytes": 125309570,
+    "frames": 62654763,
+    "sha256": "d68b9fc71d084a0403c88216a2a2cb9d8388c104a3b7869576849633a83c1543"
+  },
+  {
+    "id": "Bed003",
+    "language": "en",
+    "bytes": 142364460,
+    "frames": 71182208,
+    "sha256": "c02c2e4947a8b0011f0255a74ec67c7e71d3f36367922acee64ffbbfa52c2e11"
+  },
+  {
+    "id": "Bmr005",
+    "language": "en",
+    "bytes": 136402136,
+    "frames": 68201046,
+    "sha256": "1123ab3f604f413d282ef2f9d50ed3f5b1982dfa30466e97eaf2fc6be31a3945"
+  },
+  {
+    "id": "Bmr006",
+    "language": "en",
+    "bytes": 150882604,
+    "frames": 75441280,
+    "sha256": "638b24ee747f5d00b51b40b1ada225bd7058ccdc33807c7ad19537f77556fa4e"
+  },
+  {
+    "id": "Bro004",
+    "language": "en",
+    "bytes": 134644952,
+    "frames": 67322454,
+    "sha256": "5ae5a5cefe2346ce04266c9014c4021c0c8701b7fa722b797c4b4eb9da4b36df"
+  },
+  {
+    "id": "Bro005",
+    "language": "en",
+    "bytes": 135492226,
+    "frames": 67746091,
+    "sha256": "7aa1dca884f1d88f40e392539ab48e6d471fc1ac3e3cd22e4f2e624904402a70"
+  },
+  {
+    "id": "L_R003S01C02",
+    "language": "zh",
+    "bytes": 286036324,
+    "frames": 37807120,
+    "sha256": "93125b2c8f9f73c042ccd63178d1fec6db2d3047af4078834da7c6c1aa118e72"
+  },
+  {
+    "id": "L_R004S01C01",
+    "language": "zh",
+    "bytes": 254827193,
+    "frames": 35126928,
+    "sha256": "3c41b70079fb3220e3e8de4bb5dd1c1c54c33978a7d40d58a00332285dbef613"
+  },
+  {
+    "id": "M_R003S01C01",
+    "language": "zh",
+    "bytes": 252564853,
+    "frames": 36515360,
+    "sha256": "26b4cd2045077e3db7170c376db3cb63b469d208e1d474155721911b3fe9866a"
+  },
+  {
+    "id": "S_R003S01C01",
+    "language": "zh",
+    "bytes": 255177109,
+    "frames": 35528464,
+    "sha256": "e4a8a76315b7dabe63f43e2364486d9dee989ddcf111d73dc3eae47d86838cd0"
+  },
+  {
+    "id": "S_R004S01C01",
+    "language": "zh",
+    "bytes": 239206836,
+    "frames": 37534528,
+    "sha256": "89ce19bfdf94fab9648cf1a67b0d1dd963b118c72080b22241833b56baa42ff7"
+  }
+]
