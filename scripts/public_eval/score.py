@@ -9,6 +9,7 @@ Detailed outputs are local. Use summarize.py for public numbers.
 import argparse
 import hashlib
 import json
+import os
 import re
 import statistics
 import sys
@@ -97,9 +98,20 @@ def ref_scores(predicted, spans):
     }
 
 
+def _local_model():
+    from meeting_agent.studio.semantic import LocalReranker
+
+    return LocalReranker(HOME / "models" / "e5")
+
+
 def query_score(probe, doc, summary, mapping, zh):
     start = time.perf_counter()
-    result = minutes.answer(doc, probe.question, summary)
+    if os.environ.get("STUDIO_EVAL_E5") == "1":
+        if not hasattr(_local_model, "instance"):
+            _local_model.instance = _local_model()
+        result = minutes.answer(doc, probe.question, summary, reranker=_local_model.instance)
+    else:
+        result = minutes.answer(doc, probe.question, summary)
     elapsed = time.perf_counter() - start
     ids = [r for item in result["items"] for r in item["refs"]]
     outputs = [mapping[ref] for ref in ids]
@@ -306,6 +318,7 @@ def fingerprint():
 
 
 def run(args):
+    os.environ["STUDIO_EVAL_E5"] = "1" if args.e5 else "0"
     destination = HOME / "runs" / args.run
     destination.mkdir(exist_ok=True, parents=True, mode=0o700)
     if "test" in args.splits and not args.frozen:
@@ -351,6 +364,7 @@ def run(args):
                     "corpus": corpus,
                     "split": split,
                     "sample_modulo": args.pilot,
+                    "e5": args.e5,
                     "python": sys.version.split()[0],
                     "manifest": digest("".join(r["id"] + r["sha"] for r in rows)),
                     "elapsed_seconds": round(time.monotonic() - started, 2),
@@ -373,6 +387,7 @@ def main():
     p.add_argument("--chunk", type=int, default=4)
     p.add_argument("--frozen")
     p.add_argument("--resume", action="store_true")
+    p.add_argument("--e5", action="store_true")
     args = p.parse_args()
     if not re.fullmatch("[a-zA-Z0-9][a-zA-Z0-9_-]{0,64}", args.run):
         p.error("unsafe name")

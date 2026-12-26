@@ -444,6 +444,7 @@ def studio(
     data_dir: Path | None = None,
     offline: bool = False,
     mimo: bool = False,
+    e5_dir: Path | None = None,
 ):
     """启动会迹工作台。默认本地分析，可按次使用 Bohrium 或显式选择 MiMo。"""
     import uvicorn
@@ -474,9 +475,18 @@ def studio(
         if not gateway.available:
             typer.echo("启用 MiMo 需要服务端 MIMO_API_KEY。", err=True)
             raise typer.Exit(2)
+    semantic = None
+    if e5_dir:
+        from meeting_agent.studio.semantic import LocalReranker
+
+        try:
+            semantic = LocalReranker(e5_dir)
+        except (OSError, ValueError, ImportError, RuntimeError):
+            typer.echo("未能加载本地 E5。请检查可选依赖、权重与分词器指纹。", err=True)
+            raise typer.Exit(2) from None
     typer.echo(f"会迹工作台 http://127.0.0.1:{port}/")
     uvicorn.run(
-        create_app(settings, offline=offline, gateway=gateway),
+        create_app(settings, offline=offline, gateway=gateway, semantic=semantic),
         host="127.0.0.1",
         port=port,
         workers=1,

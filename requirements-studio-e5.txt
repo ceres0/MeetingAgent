@@ -1,0 +1,4 @@
+# Optional only, Python 3.12 smoke-tested on macOS arm64. No remote-code loader.
+numpy>=2,<3
+onnxruntime>=1.20,<2
+tokenizers>=0.21,<1

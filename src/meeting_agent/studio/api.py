@@ -41,6 +41,7 @@ class Manuscript(Versioned):
 
 
 class Ask(Versioned):
+    semantic: bool = False
     question: str = Field(min_length=1, max_length=1500)
 
 
@@ -78,6 +79,7 @@ def install_studio(app, workspace):
             **catalog(request.app.state.store, scope),
             "version": __version__,
             "gateway": request.app.state.studio.gateway.info(),
+            "semantic_available": request.app.state.semantic is not None,
         }
 
     @router.post("/imports/preview")
@@ -115,7 +117,16 @@ def install_studio(app, workspace):
     def ask(mid: str, payload: Ask, request: Request, scope: str = Depends(workspace)):
         doc = load(request.app.state.store, scope, mid)
         check_version(doc, payload)
-        return answer(doc, payload.question, local_minutes(doc))
+        reranker = request.app.state.semantic if payload.semantic else None
+        if payload.semantic and reranker is None:
+            raise AgentError("semantic_unavailable")
+        summary = local_minutes(doc)
+        if reranker is None:
+            return answer(doc, payload.question, summary)
+        try:
+            return answer(doc, payload.question, summary, reranker=reranker)
+        except (RuntimeError, ValueError):
+            return {**answer(doc, payload.question, summary), "semantic_fallback": True}
 
     @router.post("/meetings/{mid}/tasks/preview")
     def preview_selection(

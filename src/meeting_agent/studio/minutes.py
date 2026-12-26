@@ -6,7 +6,6 @@ are deliberately narrower than keyword detection and keep the original phrase.
 
 import re
 
-from meeting_agent.retrieval import tokenize
 from meeting_agent.semantic_dates import derive_due_date
 from meeting_agent.studio.commitments import (
     annotated,
@@ -15,6 +14,7 @@ from meeting_agent.studio.commitments import (
     plausible_chinese,
     protocol_noise,
 )
+from meeting_agent.studio.evidence import EvidenceIndex, excerpt_for_question, terms
 
 DECISION = re.compile(
     r"(?:最终|正式|一致|本次|我们|大家|今天|会议|会上|现场|小组|团队|现在|通过表决)决定(?!权|性)"
@@ -475,22 +475,11 @@ _FILLER = re.compile(
 
 
 def rank(question, turns, limit=6):
-    """Bounded lexical retrieval. Generic intent cannot substitute for a missing topic."""
-    terms = set(tokenize(question))
-    if not terms:
-        return []
-    scored = []
-    for t in turns:
-        text = f"{t['speaker'] or ''} {t['text']}"
-        hits = terms & set(tokenize(text))
-        direct = question.casefold().strip() in text.casefold()
-        score = len(hits) / len(terms) + (1 if direct else 0)
-        if score >= 0.26 and (hits or direct):
-            scored.append((score, t))
-    return [t for _, t in sorted(scored, key=lambda pair: -pair[0])[:limit]]
+    """Rank a bounded set of evidence turns without assuming entailment."""
+    return EvidenceIndex(turns).search(question, limit)
 
 
-def answer(doc, question, minutes):
+def answer(doc, question, minutes, *, reranker=None):
     question = question.strip()
     # A deictic question with several possible targets must not return one
     # unqualified date. Offer the concrete subjects as follow-up choices.
@@ -534,7 +523,32 @@ def answer(doc, question, minutes):
             "do",
         }
     )
-    relevant = rank(residual, doc["turns"], 16) if residual else []
+    # Strip function words only for compact Chinese intent queries. Chinese
+    # bigrams across "最终哪天" otherwise outnumber the actual subject.
+    targeted = bool(intent and residual and len(question) <= 24 and re.search(r"[一-鿿]", question))
+    query = residual if targeted else question
+    relevant, related = [], []
+    if residual or not intent:
+        candidates, enough = EvidenceIndex(doc["turns"]).candidates(query, 16, reranker)
+        if enough:
+            relevant = candidates
+        else:
+            related = [
+                {"text": excerpt_for_question(t, question, 120), "refs": [t["id"]]}
+                for t in candidates[:2]
+            ]
+    # Topic questions containing a generic "summarize" must search the full
+    # meeting. A short list of preselected summary lines is not an index.
+    if (
+        residual
+        and intent
+        and (
+            len(question) > 26
+            or (intent == "summary" and list(terms(residual)))
+            or (re.search(r"[a-zA-Z]{3}", question) and len(list(terms(residual))) >= 2)
+        )
+    ):
+        intent = None
     # A drafting deadline and a release date can share the same noun. Require
     # the event words too, and surface later explicit corrections first.
     if relevant and re.search(r"哪天|什么时候|日期|几号|何时|截止|\bwhen\b", question, re.I):
@@ -572,13 +586,14 @@ def answer(doc, question, minutes):
                 items.append(item)
     if not items and (residual or not intent):
         items = [
-            {"text": excerpt(t["text"], 320), "refs": [t["id"]]}
-            for t in (relevant if residual else rank(question, doc["turns"]))
+            {"text": excerpt_for_question(t, question), "refs": [t["id"]]} for t in relevant[:8]
         ]
         intent = "excerpts"
     return {
         "engine": "local",
         "intent": intent,
+        "retrieval": "local_e5" if reranker is not None else "lexical",
+        "related": related if not items else [],
         "items": items[:8],
         "total": len(items),
         "insufficient": not items,

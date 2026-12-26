@@ -428,6 +428,12 @@ function recent() {
   );
 }
 
+function modeHint(mode) {
+  if (mode === "semantic") return "本机 E5 排序 · 不发送会议内容";
+  return mode === "model"
+    ? "确认发送前会展示使用范围"
+    : "仅检索本场会议 · 请核对关键结论";
+}
 function chat() {
   const doc = S.doc;
   const content = div("messages");
@@ -444,6 +450,7 @@ function chat() {
   const mode = select(
     [
       ["local", "本地问答"],
+      ...(S.semantic_available ? [["semantic", "本地语义增强"]] : []),
       ...(S.gateway.available ? [["model", "模型问答"]] : []),
     ],
     S.askMode || "local",
@@ -451,6 +458,8 @@ function chat() {
       "aria-label": "问答方式",
       onchange: (e) => {
         S.askMode = e.target.value;
+        const note = $(".assist-disclaimer");
+        if (note) note.textContent = modeHint(S.askMode);
       },
     },
   );
@@ -472,6 +481,7 @@ function chat() {
       const answer = await api(path("/ask", doc), {
         ...version(doc),
         question: question.trim(),
+        semantic: mode.value === "semantic",
       });
       if (S.doc !== doc || revision !== doc.revision) return;
       remember({ question, answer });
@@ -532,11 +542,32 @@ function chat() {
             h(
               "strong",
               {},
-              result.engine === "local" ? "原文检索" : result.model,
+              result.engine === "local"
+                ? result.retrieval === "local_e5"
+                  ? "本地语义增强"
+                  : "原文检索"
+                : result.model,
             ),
           ),
+          result.semantic_fallback &&
+            sub("本机语义模型暂不可用，本次使用关键词检索。"),
           result.insufficient
-            ? sub("没有定位到足够的依据。试试具体的人名或议题关键词。")
+            ? group(
+                sub("没有定位到足够的依据。试试具体的人名或议题关键词。"),
+                result.related?.length > 0 &&
+                  h(
+                    "details",
+                    "details",
+                    h("summary", {}, "查看弱相关线索（证据不足）"),
+                    result.related.map((t) =>
+                      div(
+                        "small-card",
+                        sub(t.text),
+                        row(citations(t.refs, true)),
+                      ),
+                    ),
+                  ),
+              )
             : result.intent === "clarify"
               ? group(
                   h("strong", {}, "有几项可能相关，你指的是哪一项？"),
@@ -592,13 +623,7 @@ function chat() {
           send,
         ),
       ),
-      h(
-        "small",
-        "assist-disclaimer",
-        S.askMode === "model"
-          ? "确认发送前会展示使用范围"
-          : "仅检索本场会议 · 请核对关键结论",
-      ),
+      h("small", "assist-disclaimer", modeHint(S.askMode)),
     ),
   ];
 }
