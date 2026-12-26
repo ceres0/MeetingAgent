@@ -246,11 +246,47 @@ async function agendaJourney() {
   await widthCheck("topic evidence");
   await capture("topic-evidence");
   await audit("topic evidence");
+  const sources = await first
+    .locator(".answer-text .cite")
+    .evaluateAll((nodes) => [
+      ...new Map(
+        nodes.map((n) => [
+          n.dataset.ref,
+          n.title.split(" · ").slice(1).join(" · "),
+        ]),
+      ).values(),
+    ]);
+  assert(sources.length >= 3 && sources.some((t) => t.includes("暂缓")));
   await first.locator(".answer-text .cite").first().click();
   await page
     .locator(".quote-turn.selected")
     .getByText(/两家门店/)
     .waitFor();
+  const rail = page.locator(".rail-evidence");
+  assert(await button("上一处回答依据").isDisabled());
+  assert.equal(
+    await rail.getByText("回答依据 1 / " + sources.length).count(),
+    1,
+  );
+  await page.setViewportSize({ width: 350, height: 784 });
+  for (let i = 1; i < sources.length; i++) {
+    await click("下一处回答依据");
+    await rail
+      .getByText("回答依据 " + (i + 1) + " / " + sources.length)
+      .waitFor();
+    assert.equal(
+      await rail.locator(".quote-turn.selected p").first().innerText(),
+      sources[i],
+    );
+  }
+  assert(await button("下一处回答依据").isDisabled());
+  assert.match(await rail.locator(".selected").innerText(), /未通过前保持关闭/);
+  await widthCheck("cycle answer sources");
+  await audit("answer sources");
+  await capture("answer-sources");
+  for (let i = 1; i < sources.length; i++) await click("上一处回答依据");
+  assert.match(await rail.locator(".selected").innerText(), /两家门店/);
+  await page.setViewportSize({ width: 1440, height: 900 });
   await click("返回问答");
   await page.getByLabel("输入会议问题").fill("议题1「离线条码打印」的结论？");
   await click("发送问题");
@@ -609,6 +645,48 @@ async function audioJourney(real) {
     await capture("recording-action");
     await click("关闭窗口");
     await waitClosed();
+    await page.locator(".speech-cue .cite").first().click();
+    const rail = page.locator(".rail-evidence");
+    assert.match(
+      await rail.locator(".quote-turn.selected").innerText(),
+      /我来统计/,
+    );
+    assert.match(await rail.innerText(), /核对测试数字/);
+    assert.doesNotMatch(await rail.innerText(), /周宁/);
+    assert.equal(await rail.locator(".answer-sources").count(), 0);
+    await page.setViewportSize({ width: 350, height: 780 });
+    const snip = rail.locator("audio");
+    await snip.waitFor({ state: "attached" });
+    assert(await snip.evaluate((a) => a.paused));
+    const listening = () =>
+      page.waitForFunction(
+        () => document.querySelector(".rail-evidence audio")?.paused === false,
+      );
+    await click("回听这一句");
+    await listening();
+    assert(await snip.evaluate((a) => a.currentTime >= 4 && a.currentTime < 6));
+    await page.waitForFunction(
+      () => document.querySelector(".rail-evidence audio")?.paused,
+    );
+    assert(
+      await snip.evaluate((a) => a.currentTime >= 5.9 && a.currentTime <= 6.3),
+    );
+    await widthCheck("listen to a citation");
+    await audit("listen to a citation");
+    await capture("answer-listen");
+    const old = await snip.elementHandle();
+    await click("前后各听 3 秒");
+    await listening();
+    assert(await snip.evaluate((a) => a.currentTime >= 1 && a.currentTime < 4));
+    await click("返回问答");
+    assert(
+      await old.evaluate(
+        (a) => a.paused && !a.isConnected && !a.getAttribute("src"),
+      ),
+    );
+    await old.dispose();
+    await page.setViewportSize({ width: 1440, height: 900 });
+    mark("recording citation: time bounds, gap, listen, stop on leaving");
   }
   assert(
     doc.turns.length >= 3 &&

@@ -1520,3 +1520,29 @@
   flex-wrap: wrap;
   gap: 7px;
 }
+
+.answer-sources {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  background: #f5f6fc;
+  border-radius: 9px;
+  padding: 8px;
+  margin: 14px 0 0;
+}
+.answer-sources .sm {
+  padding: 6px 3px;
+}
+.quote-turn .listen-clip {
+  margin-top: 10px;
+  gap: 6px;
+}
+.quote-turn .listen-clip .btn.sm {
+  font-size: 12px;
+  padding: 7px;
+}
+.quote-turn .listen-clip .muted {
+  font-variant-numeric: tabular-nums;
+}

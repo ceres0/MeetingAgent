@@ -268,6 +268,7 @@ async function load() {
     if (!same || doc?.content_revision !== previous?.content_revision) {
       S.chapterStart = null;
       S.chaptersOpen = false;
+      S.answerRefs = S.answerReturn = S.literalFocus = null;
     }
     if (!same) {
       disposeMedia();

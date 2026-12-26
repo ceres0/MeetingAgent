@@ -20,9 +20,10 @@ import {
   scrollToTurn,
 } from "./ui.js";
 
-// The default track visualizes speaking turns, not audio intensity. A real
+// The default track visualizes speaking turns, not audio intensity.
 // Recording playback is page-local. Explicit transcription is a separate operation.
 const media = new Map();
+let replay = null;
 let current = null,
   timer = null,
   tracking = false;
@@ -39,6 +40,8 @@ export function disposeMedia() {
   S.seek = null;
 }
 export function stopReview() {
+  replay?.pause();
+  replay = null;
   clearInterval(timer);
   timer = null;
   if (current) current.pause();
@@ -135,6 +138,8 @@ function attach(file, part, silent = false) {
     $(".play-button")?.replaceChildren(icon("play", 15, true));
   };
   player.onplay = () => {
+    replay?.pause();
+    replay = null;
     $(".play-button")?.replaceChildren(icon("pause", 16));
   };
   media.set(part, { url, player, name: file.name, video });
@@ -369,10 +374,29 @@ export function groupPlayer(part) {
   };
 }
 
-export function listening(turn) {
+export function listening(turn, inline = false) {
   if (turn.start == null || turn.end == null || turn.end <= turn.start)
     return null;
   const clip = media.get(turn.part);
+  if (!clip && inline) {
+    const picker = input("", {
+      type: "file",
+      hidden: true,
+      accept: "audio/*,video/*",
+    });
+    picker.onchange = () => {
+      if (picker.files[0]) {
+        attach(picker.files[0], turn.part);
+        seek(turn.id);
+      }
+    };
+    return div(
+      "row wrap",
+      picker,
+      btn("关联原录音复听", () => picker.click(), "btn sm", "paperclip"),
+      span("muted tiny", "只在本页播放"),
+    );
+  }
   if (!clip)
     return (
       S.doc.parts[turn.part]?.recording &&
@@ -382,28 +406,51 @@ export function listening(turn) {
   const player = h("audio", {
     preload: "metadata",
     src: clip.url,
-    "aria-label": "校正时复听录音",
+    "aria-label": inline ? "回听引用" : "校正时复听录音",
   });
   const state = span("muted", "");
   let stopAt = 0,
     disposed = false;
+  let observer, stopTimer;
   function release() {
+    if (!inline && dialog.open && player.isConnected) return;
+    observer?.disconnect();
+    dialog.removeEventListener("close", release);
+    clearTimeout(stopTimer);
+    if (replay === player) replay = null;
     disposed = true;
     player.pause();
     player.removeAttribute("src");
     player.load();
   }
-  dialog.addEventListener("close", release, { once: true });
+  if (inline) {
+    // An answer panel can disappear via routing, a fresh answer or a full repaint.
+    observer = new MutationObserver(() => {
+      if (!player.isConnected) release();
+    });
+    observer.observe(document.body, { subtree: true, childList: true });
+  } else dialog.addEventListener("close", release);
   player.ontimeupdate = () => {
     if (disposed || player.paused) return;
     state.textContent = time(player.currentTime);
     if (player.currentTime >= stopAt) player.pause();
   };
+  function scheduleStop() {
+    clearTimeout(stopTimer);
+    if (disposed || player.paused) return;
+    const remaining = (stopAt - player.currentTime) * 1000;
+    if (remaining < 12) player.pause();
+    else stopTimer = setTimeout(scheduleStop, Math.min(remaining, 350));
+  }
+  player.onplaying = scheduleStop;
   player.onpause = () => {
+    clearTimeout(stopTimer);
     state.textContent = "";
   };
   const play = async (extra) => {
-    if (disposed) return;
+    if (disposed || !player.isConnected) return;
+    stopReview();
+    replay = player;
     player.pause();
     player.currentTime = Math.max(0, turn.start - extra);
     stopAt = turn.end + extra;
@@ -416,7 +463,7 @@ export function listening(turn) {
   return div(
     "row wrap listen-clip",
     player,
-    btn("复听本段", () => play(0), "btn sm", "play"),
+    btn(inline ? "回听这一句" : "复听本段", () => play(0), "btn sm", "play"),
     btn("前后各听 3 秒", () => play(3), "btn sm", "history"),
     ib("pause", "暂停复听", () => player.pause()),
     state,

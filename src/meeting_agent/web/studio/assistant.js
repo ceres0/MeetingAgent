@@ -41,6 +41,7 @@ import {
 } from "./ui.js";
 import { settings } from "./intake.js";
 import { sourcePage } from "./pages.js";
+import { listening } from "./timeline.js";
 
 const operation = { minutes: "模型精读", ask: "会议问答", verify: "纪要核对" };
 const inFlight = new Set();
@@ -359,7 +360,12 @@ export function jobBanner() {
       }),
   );
 }
-export function evidence(ref, location = null) {
+export function evidence(ref, location = null, refs = []) {
+  S.answerRefs = {
+    meeting: S.doc.meeting_id,
+    revision: S.doc.content_revision,
+    refs,
+  };
   const messages = $(".messages");
   if (messages)
     S.answerReturn = {
@@ -393,12 +399,22 @@ export function citations(refs, dense = false) {
       t.start == null && !t.clock && !t.page ? ref.slice(1) : stamp(t);
     return btn(
       [!dense && icon("sound", 13), text],
-      () => evidence(ref),
+      (button) => {
+        const parent = button.closest(".exchange");
+        const ids = parent
+          ? Array.from(
+              parent.querySelectorAll(".answer-text .cite[data-ref]"),
+              (b) => b.dataset.ref,
+            )
+          : [];
+        evidence(ref, null, [...new Set(ids)]);
+      },
       "cite" + (dense ? " compact" : ""),
       null,
       {
         title: (t.speaker || "发言") + " · " + t.text.slice(0, 100),
         "aria-label": "查看依据 " + stamp(t),
+        "data-ref": ref,
       },
     );
   });
@@ -436,6 +452,24 @@ function evidencePane() {
   );
   const t = turns[i];
   if (!t) return empty("暂无发言", "导入转写后可以定位原文。");
+  const currentRefs = S.answerRefs;
+  const refs =
+    currentRefs?.meeting === S.doc.meeting_id &&
+    currentRefs.revision === S.doc.content_revision
+      ? currentRefs.refs.filter((ref) => S.byId.has(ref))
+      : [];
+  const at = refs.indexOf(t.id);
+  const nearby = turns
+    .slice(Math.max(0, i - 1), i + 2)
+    .filter(
+      (v) =>
+        v.part === t.part &&
+        (t.start == null ||
+          t.end == null ||
+          v.start == null ||
+          v.end == null ||
+          (v.start <= t.end + 4 && v.end >= t.start - 4)),
+    );
   return div(
     "rail-evidence",
     row(
@@ -443,6 +477,7 @@ function evidencePane() {
         "返回问答",
         () => {
           S.rail = "ask";
+          S.answerRefs = null;
           paint();
         },
         "plain link sm",
@@ -451,9 +486,29 @@ function evidencePane() {
       spacer(),
       span("muted", i + 1 + " / " + turns.length),
     ),
+    refs.length > 1 &&
+      at >= 0 &&
+      div(
+        "answer-sources",
+        btn(
+          "上一处",
+          () => evidence(refs[at - 1], null, refs),
+          "plain sm link",
+          "back",
+          { disabled: at === 0, "aria-label": "上一处回答依据" },
+        ),
+        span("muted tiny", "回答依据 " + (at + 1) + " / " + refs.length),
+        btn(
+          ["下一处", icon("next", 14)],
+          () => evidence(refs[at + 1], null, refs),
+          "plain sm link",
+          null,
+          { disabled: at === refs.length - 1, "aria-label": "下一处回答依据" },
+        ),
+      ),
     div(
       "quote-context",
-      turns.slice(Math.max(0, i - 1), i + 2).map((v) =>
+      nearby.map((v) =>
         div(
           "quote-turn " + (v === t ? "selected" : ""),
           row(
@@ -462,11 +517,12 @@ function evidencePane() {
             spacer(),
             btn(
               stamp(v),
-              () => (v.page ? sourcePage(v) : evidence(v.id)),
+              () => (v.page ? sourcePage(v) : evidence(v.id, null, refs)),
               "plain link code",
             ),
           ),
           h("p", "flow-text", v === t ? markedEvidence(v) : v.text),
+          v === t && listening(t, true),
           v.edited &&
             h(
               "details",
@@ -924,6 +980,8 @@ function chat() {
           result.partial_excerpt &&
             !result.insufficient &&
             sub("只找到部分相关原话，仍有内容需要核实。"),
+          result.timed_context &&
+            sub("首条按原文定位，后续引用参考同一文件中邻近 20 秒的讨论。"),
           fieldContext(result),
           questionParts(result, prompt),
           literalMatches(result),
