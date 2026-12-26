@@ -134,6 +134,8 @@ def main():
     parser.add_argument("--revision", type=int)
     parser.add_argument("--barrier-path", type=Path)
     parser.add_argument("--max-model-calls", type=int)
+    parser.add_argument("--slow-checkpoint", action="store_true",
+                        help="Delay real checkpoint writes in this synthetic crash probe only.")
     args = parser.parse_args()
     args.directory.mkdir(parents=True, exist_ok=True)
     store = Store(args.directory / "business.sqlite")
@@ -142,6 +144,19 @@ def main():
     options = {"refactor_enabled": True} if "refactor_enabled" in inspect.signature(Workflow).parameters else {}
     if args.max_model_calls is not None:
         options["max_model_calls"] = args.max_model_calls
+    if args.slow_checkpoint:
+        from langgraph.checkpoint.sqlite import SqliteSaver
+
+        original_put = SqliteSaver.put
+
+        def slow_put(self, *positional, **named):
+            (args.directory / "checkpoint-started").touch()
+            time.sleep(0.35)
+            result = original_put(self, *positional, **named)
+            (args.directory / "checkpoint-persisted").touch()
+            return result
+
+        SqliteSaver.put = slow_put
     workflow = Workflow(store, model, args.directory / "checkpoints.sqlite", **options)
     if args.crash_after:
         crash_after(store, args.crash_after, args.directory)

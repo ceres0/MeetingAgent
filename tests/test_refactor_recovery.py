@@ -1,6 +1,6 @@
 """L3 acceptance: separate interpreters, real SQLite and actual LangGraph replay.
 
-The only patched calls are post-commit crash boundaries in the child test helper.
+The child can delay checkpoint writes or inject post-commit process exits.
 No endpoint, storage return value, transaction, or checkpoint is mocked.
 """
 
@@ -382,3 +382,24 @@ def test_old_graph_flag_cannot_bypass_current_versioned_execution(tmp_path):
     assert denied["table_counts"]["proposal_revisions"] == 1
     assert denied["proposal"]["status"] == "approved"
     assert denied["run"]["error"] is not None
+
+def test_slow_checkpoint_reaches_execute_before_a_committed_task_can_exit(tmp_path):
+    """AT-041 L3: delayed checkpoint I/O cannot outrun a task and its crash boundary."""
+    directory = tmp_path / "slow-checkpoint-commit"
+    probe(directory, "start")
+    crash = probe(directory, "approve", "--slow-checkpoint", "--crash-after", "execute_proposal",
+                  expected=CRASH_EXIT)
+    assert (directory / "checkpoint-started").exists()
+    assert (directory / "checkpoint-persisted").exists()
+    before = probe(directory, "inspect")
+    assert before["checkpoint_next"] == ["execute"]
+    ids = {t["task_id"] for t in crash["committed_result"]}
+    assert len(ids) == 1 and task_ids(before) == ids
+    commits = [event for event in before["events"] if event["event"] == "proposal_execution_committed"]
+    assert len(commits) == 1
+    for step in ("retry", "approve"):
+        restored = probe(directory, step)
+        completed_task(restored)
+        assert task_ids(restored) == ids
+        assert [event for event in restored["events"]
+                if event["event"] == "proposal_execution_committed"] == commits

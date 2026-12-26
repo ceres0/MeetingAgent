@@ -1226,7 +1226,10 @@ class Workflow:
         workspace_id, run_id = run["workspace_id"], run["run_id"]
         self.store.update_run(workspace_id, run_id, status="running", error=None)
         try:
-            self.graph.invoke(graph_input, config=self._config(workspace_id, run_id))
+            # The next node may commit a task and the process may die
+            # immediately afterwards. Persist its incoming checkpoint first.
+            self.graph.invoke(graph_input, config=self._config(workspace_id, run_id),
+                              durability="sync")
         except Exception as exc:
             snapshot = self.graph.get_state(self._config(workspace_id, run_id))
             exhausted = isinstance(exc, BudgetExhausted)
