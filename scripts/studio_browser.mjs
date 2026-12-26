@@ -359,6 +359,30 @@ async function timeChoice(post) {
   await click("恢复原顺序");
   assert.deepEqual(await order(), before);
   await termsJourney(saved.meeting_id);
+  await page.keyboard.press("Control+k");
+  await dialog().getByRole("searchbox").fill("Battery replacement");
+  const link = dialog().locator(".search-excerpt").first();
+  await link.waitFor();
+  const uri = "/v1/studio/meetings/" + saved.meeting_id;
+  const current = await get(uri);
+  await post(uri + "/corrections", {
+    source_revision: current.source_revision,
+    base_revision: current.revision,
+    kind: "text",
+    target: "t6",
+    value: "Updated product name.",
+    idempotency_key: "changed-during-search",
+  });
+  await link.click();
+  await text("发言已更新，请重新查询。").waitFor();
+  assert.equal(await page.locator(".archive-match").count(), 0);
+  await click("返回搜索结果");
+  await dialog().locator(".search-excerpt mark").first().waitFor();
+  await dialog().locator(".search-excerpt").first().click();
+  await page.locator("#turn-t7.selected .archive-match").waitFor();
+  mark(
+    "changed text invalidates old search position, fresh search locates the next match",
+  );
   await page.goto(url + "/#/meetings/sample");
   await ready();
   mark(
@@ -1303,9 +1327,51 @@ try {
   );
   mark("numeric binding, character offsets, direct source, accept and undo");
   await page.keyboard.press("Control+k");
-  await dialog().getByRole("searchbox").fill("测试报告");
+  const searchQuery = dialog().getByRole("searchbox");
+  await searchQuery.fill("测试报告");
+  await dialog().locator(".search-excerpt mark").first().waitFor();
+  await dialog()
+    .getByText(/场包含原词/)
+    .waitFor();
+  await dialog().getByText("按会议日期筛选").click();
+  await dialog().getByLabel("开始日期").fill("2099-01-02");
+  await dialog().getByText("当前范围没有逐字命中的会议").waitFor();
+  await dialog().getByLabel("结束日期").fill("2099-01-01");
+  await dialog().getByText("开始日期不能晚于结束日期。").waitFor();
+  await click("清除日期", dialog());
+  await dialog().locator(".search-excerpt mark").first().waitFor();
+  await audit("archive and exact hits");
+  await capture("archive-results");
+  await page.setViewportSize({ width: 350, height: 790 });
+  await widthCheck("mobile archive search");
+  await capture("archive-mobile");
   await dialog().locator(".search-excerpt").first().click();
-  await page.locator(".transcript-item.selected").waitFor();
+  await page.locator(".transcript-item.selected mark.archive-match").waitFor();
+  assert.equal(
+    await page
+      .locator(".transcript-item.selected mark.archive-match")
+      .innerText(),
+    "测试报告",
+  );
+  assert(!decodeURIComponent(page.url()).includes("测试报告"));
+  assert.equal(await page.locator(".assistant.shown").count(), 0);
+  await capture("archive-match");
+  await click("返回搜索结果");
+  assert.equal(await searchQuery.inputValue(), "测试报告");
+  await click("相关线索", dialog());
+  await dialog()
+    .getByText(/相关线索按日期/)
+    .waitFor();
+  await click("查原词", dialog());
+  await dialog()
+    .getByText(/场包含原词/)
+    .waitFor();
+  await page.keyboard.press("Escape");
+  await waitClosed();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  mark(
+    "scoped archive search, date range, highlight, restore and related mode",
+  );
   await click("会前简报");
   await page.locator(".panel-form textarea").fill("首页\n安卓");
   await click("生成会前简报");

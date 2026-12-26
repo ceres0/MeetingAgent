@@ -8,7 +8,7 @@ from pydantic import Field, field_validator, model_validator
 
 from meeting_agent.schemas import StrictModel
 from meeting_agent.storage import NotFound, _now
-from meeting_agent.studio.archive_search import exact_results
+from meeting_agent.studio.archive_search import PAGE, display_matches, exact_results, relevant
 from meeting_agent.studio.minutes import excerpt, local_minutes, rank
 from meeting_agent.studio.transcript import read_document
 
@@ -28,6 +28,9 @@ class Flags(StrictModel):
 
 
 class Search(StrictModel):
+    query: str = Field(min_length=1, max_length=200)
+    project_id: str | None = Field(default=None, max_length=128)
+    offset: int = Field(default=0, ge=0, le=1_000_000)
     mode: Literal["auto", "exact", "related"] = "auto"
     after: date | None = None
     before: date | None = None
@@ -37,10 +40,6 @@ class Search(StrictModel):
         if self.after and self.before and self.after > self.before:
             raise ValueError("inverted date range")
         return self
-
-    query: str = Field(min_length=1, max_length=200)
-    project_id: str | None = Field(default=None, max_length=128)
-    offset: int = Field(default=0, ge=0, le=1_000_000)
 
 
 class Agenda(StrictModel):
@@ -125,32 +124,25 @@ def search(store, workspace, query: Search):
             results = exact_results(store, db, workspace, query, meetings, _hit)
             if results["matched"] or query.mode == "exact":
                 return results
-        window = meetings[query.offset : query.offset + 40]
+        page = meetings[query.offset : query.offset + PAGE]
         hits = []
-        for meeting in window:
+        for meeting in page:
             doc = read_document(store, db, workspace, meeting["meeting_id"])
             term = query.query.casefold()
-            exact = [
-                t
-                for t in doc["turns"]
-                if term in t["text"].casefold() or term in (t["speaker"] or "").casefold()
-            ]
-            passages = exact[:2] or rank(query.query, doc["turns"], 2)
-            title_hit = term in meeting["title"].casefold()
-            if passages or title_hit:
-                hits.append(
-                    {
-                        **meeting,
-                        "exact": bool(exact or title_hit),
-                        "hits": [_hit(meeting, t) for t in passages],
-                    }
-                )
+            matches, heading = relevant(doc, term)
+            result = display_matches(
+                meeting, matches, "topic" if heading else "mention", _hit, term
+            )
+            if not result["hits"] and not result["in_title"]:
+                result["hits"] = [_hit(meeting, t) for t in rank(query.query, doc["turns"], 2)]
+            if result["hits"] or result["in_title"]:
+                hits.append(result)
         return {
             "mode": "related",
-            "has_more": query.offset + 40 < len(meetings),
+            "has_more": query.offset + PAGE < len(meetings),
             "meetings": sorted(hits, key=lambda item: not item["exact"]),
             "total": len(meetings),
-            "checked": len(window),
+            "checked": len(page),
             "offset": query.offset,
         }
 

@@ -24,7 +24,8 @@ import {
 } from "./ui.js";
 import { openImport, newProject, settings } from "./intake.js";
 import { meetingPage, meetingTools } from "./meeting.js";
-import { library, projectsPage, searchBox, briefPage } from "./workspace.js";
+import { library, projectsPage, briefPage } from "./workspace.js";
+import { searchBox, fromSearch } from "./archive.js";
 import { taskPage } from "./tasks.js";
 import { assistant, restoreJobs } from "./assistant.js";
 import { connectMedia, disposeMedia, stopReview } from "./timeline.js";
@@ -306,6 +307,7 @@ async function load() {
       mobile: false,
     });
     connectMedia(doc);
+    fromSearch(doc, focus);
     if (!S.gateway.models.includes(S.model))
       S.model = S.gateway.models[0] || "";
     if (doc) {
@@ -313,6 +315,7 @@ async function load() {
         S.tab = tab;
       S.byId = new Map(doc.turns.map((t) => [t.id, t]));
       if (focus && S.byId.has(focus)) {
+        if (tab === "transcript" && innerWidth < 1090) S.assistant = false;
         S.focus = focus;
         S.transcriptFilter = "";
         S.bookmarks = false;

@@ -42,6 +42,7 @@ import {
 import { samplePrompt } from "./intake.js";
 import { canGroup, speakerPicker, groupHistory } from "./speakers.js";
 import { listening } from "./timeline.js";
+import { returnSearch, locatedText } from "./archive.js";
 import { termPicker, termHistory } from "./terms.js";
 import { sourcePage } from "./pages.js";
 import { citations, cloud, evidence } from "./assistant.js";
@@ -437,7 +438,8 @@ export function transcript() {
             16,
           ),
         ),
-        h("p", "turn-text", t.text),
+        h("p", "turn-text", locatedText(t)),
+        returnSearch(doc, t),
         t.edited &&
           h(
             "details",

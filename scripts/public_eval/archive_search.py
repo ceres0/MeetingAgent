@@ -129,6 +129,10 @@ def walk_archive(store, scope, request):
     return {"meetings": rows, "checked": checked}
 
 
+def product_search(store, scope, request):
+    return search(store, scope, Search(query=request.query, mode="exact"))
+
+
 def measure(store, stored, lookup, name, run):
     c = Counter()
     times = []
@@ -155,6 +159,16 @@ def measure(store, stored, lookup, name, run):
         row = next((v for v in items if v["meeting_id"] == mid), None)
         shown = (row or {}).get("hits", [])
         visible = any(word in t["text"].casefold() for t in shown)
+        marked = False
+        if shown:
+            by_id = {t["id"]: t["text"] for t in stored[mid][1]["turns"]}
+            for v in shown:
+                if v.get("highlight") and v.get("position"):
+                    a, b = v["highlight"], v["position"]
+                    f = v["text"][a["start"] : a["end"]]
+                    if f.casefold() != word or f != by_id[v["ref"]][b["start"] : b["end"]]:
+                        raise ValueError("misplaced highlight")
+                    marked = True
         hit = mid is not None and mid in exact
         first = bool(hit and items[0]["meeting_id"] == mid)
         c.update(
@@ -165,6 +179,7 @@ def measure(store, stored, lookup, name, run):
             exact_target=int(hit),
             seen=int(bool(row)),
             visible=int(visible),
+            marked=int(marked),
             hidden=int(hit and not visible),
             late_visible=int(late and visible),
             empty=int(not items),
@@ -196,6 +211,7 @@ def main():
     p.add_argument("label")
     p.add_argument("sets", nargs="+", choices=["dev", "test", "excerpt", "absent"])
     p.add_argument("--inspect", action="store_true")
+    p.add_argument("--exact", action="store_true", help="use the current exact-search UI mode")
     p.add_argument("--walk", action="store_true", help="simulate opening all 1.27 pages")
     args = p.parse_args()
     if not re.fullmatch("[a-z0-9]{1,30}", args.label):
@@ -225,7 +241,13 @@ def main():
                     continue
                 if dest.exists():
                     raise ValueError("prior result")
-                v = measure(store, stored, lookup, name, walk_archive if args.walk else search)
+                v = measure(
+                    store,
+                    stored,
+                    lookup,
+                    name,
+                    walk_archive if args.walk else product_search if args.exact else search,
+                )
                 v.update(
                     version=__version__, manifest=sha(MANIFEST), links=sha(Y), files=len(stored)
                 )

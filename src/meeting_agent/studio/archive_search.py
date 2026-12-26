@@ -1,6 +1,7 @@
 """Search corrected excerpts with a bounded response. No copy of the archive is persisted."""
 
 import json
+import re
 
 from meeting_agent.studio.outcomes import complete_heading
 from meeting_agent.studio.transcript import read_document
@@ -9,17 +10,41 @@ PAGE = 40
 WIDTH = 320
 
 
+IDENTIFIER = re.compile(r"(?:#\d+|[a-z]{1,20}[-_]\d+|v?\d+(?:\.\d+){0,5}[%‰]?)")
+
+
+def _aligned(text, needle, start, end):
+    if not IDENTIFIER.fullmatch(needle):
+        return True
+    left = text[start - 1 : start]
+    right = text[end : end + 1]
+    if any(c.isascii() and (c.isalnum() or c == "_") for c in (left, right)):
+        return False
+    if right == "." and text[end + 1 : end + 2].isdecimal():
+        return False
+    return not (left in (".", ",") and start >= 2 and text[start - 2].isdecimal())
+
+
 def _bounds(text, needle):
     folded = text.casefold()
     start = folded.find(needle)
     if start < 0:
         return None
-    end = start + len(needle)
-    if len(folded) == len(text):
-        return start, end
-    # Case folding may expand a character. Never highlight the next word by mistake.
-    indices = [i for i, c in enumerate(text) for _ in c.casefold()]
-    return indices[start], indices[end - 1] + 1
+    # Case folding may expand one original code point into several. A partial
+    # expansion is not a word on the page and cannot be highlighted.
+    indices = (
+        [i for i, c in enumerate(text) for _ in c.casefold()] if len(folded) != len(text) else None
+    )
+    while start >= 0:
+        end = start + len(needle)
+        if _aligned(folded, needle, start, end):
+            if indices is None:
+                return start, end
+            a, b = indices[start], indices[end - 1] + 1
+            if text[a:b].casefold() == needle:
+                return a, b
+        start = folded.find(needle, start + 1)
+    return None
 
 
 def window(text, location):
@@ -36,7 +61,7 @@ def window(text, location):
     }
 
 
-def possible(db, workspace, project, needle):
+def possible(db, workspace, project, needle, eligible):
     # Unedited displayed turns are slices of the transcript. A speaker can also
     # live in a JSON annotation. Any edited document requires live verification,
     # including matches spanning the edge of a spelling correction.
@@ -54,9 +79,12 @@ def possible(db, workspace, project, needle):
     return {
         r["meeting_id"]
         for r in rows
-        if r["changed"]
-        or needle in r["transcript"].casefold()
-        or (r["segments"] and escaped in r["segments"].casefold())
+        if r["meeting_id"] in eligible
+        and (
+            r["changed"]
+            or needle in r["transcript"].casefold()
+            or (r["segments"] and escaped in r["segments"].casefold())
+        )
     }
 
 
@@ -74,24 +102,30 @@ def relevant(doc, needle):
                     break
             elif len(direct) < 2:
                 direct.append((turn, where))
-        elif len(speakers) < 2 and needle in (turn["speaker"] or "").casefold():
+        elif len(speakers) < 2 and _bounds(turn["speaker"] or "", needle):
             speakers.append((turn, None))
-    return (headings + direct + speakers)[:2], bool(headings)
+    top = (headings + direct + speakers)[:2]
+    return [({**t, "snapshot": doc["content_revision"]}, position) for t, position in top], bool(
+        headings
+    )
 
 
-def _display(meeting, found, kind, hit, needle):
+def display_matches(meeting, found, kind, hit, needle):
     quotes = []
     for t, location in found:
         item = hit(meeting, t)
+        item["content_revision"] = t["snapshot"]
         if location:
             item["text"], item["highlight"] = window(t["text"], location)
+            item["position"] = {"start": location[0], "end": location[1]}
         else:
             item["by_speaker"] = True
         quotes.append(item)
+    title_hit = bool(_bounds(meeting["title"], needle))
     return {
         **meeting,
-        "exact": True,
-        "in_title": needle in meeting["title"].casefold(),
+        "exact": bool(found or title_hit),
+        "in_title": title_hit,
         "kind": kind,
         "hits": quotes,
     }
@@ -99,7 +133,11 @@ def _display(meeting, found, kind, hit, needle):
 
 def exact_results(store, db, workspace, query, meetings, hit):
     needle = query.query.casefold()
-    maybe = possible(db, workspace, query.project_id, needle)
+    maybe = (
+        possible(db, workspace, query.project_id, needle, {v["meeting_id"] for v in meetings})
+        if meetings
+        else set()
+    )
     groups = {"title": [], "topic": [], "mention": []}
 
     def verify(m):
@@ -110,20 +148,20 @@ def exact_results(store, db, workspace, query, meetings, hit):
     for m in meetings:
         title = m["title"].casefold()
         found, heading = verify(m)
-        if not found and needle not in title:
+        if not found and not _bounds(title, needle):
             continue
         kind = "title" if title == needle else "topic" if heading else "mention"
         group = groups[kind]
         # Retain only the lightweight identifier/title beyond the first 40
         # results per tier. Re-read deeper pages within this same transaction.
-        ready = _display(m, found, kind, hit, needle) if len(group) < PAGE else None
+        ready = display_matches(m, found, kind, hit, needle) if len(group) < PAGE else None
         group.append((m, ready))
     output = []
     matched = 0
     for kind, group in groups.items():
         start = max(query.offset - matched, 0)
         for m, ready in group[start : start + PAGE - len(output)]:
-            output.append(ready or _display(m, verify(m)[0], kind, hit, needle))
+            output.append(ready or display_matches(m, verify(m)[0], kind, hit, needle))
         matched += len(group)
     return {
         "mode": "exact",
