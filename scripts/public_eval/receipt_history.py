@@ -34,7 +34,7 @@ def post(c, path, body):
     return r.json()
 
 
-def series(c, group):
+def series(c, group, *, observer=None):
     project = post(c, "/v1/product/projects", {"name": "Local replay " + group})["project_id"]
     prior = {}
     simulated = {}
@@ -152,6 +152,8 @@ def series(c, group):
                 simulated[key] = tid
         prior.update(created)
         totals.update(meetings=1, created=len(created), local=len(approved))
+    if observer is not None:
+        observer(project, simulated)
     rows = [t for t in c.get("/v1/product/tasks").json() if t.get("project_id") == project]
     if any(t["version"] != 1 for t in rows):
         raise ValueError("replay wrote progress")

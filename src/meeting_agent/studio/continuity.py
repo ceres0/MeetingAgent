@@ -169,9 +169,14 @@ def brief(store, workspace, agenda: Agenda):
             [m for m in meetings if m["meeting_id"] in requested] if requested else meetings[:12]
         )
         checked = {m["meeting_id"] for m in selected}
+        outside = set() if requested else {m["meeting_id"] for m in meetings[12:]}
+        earlier = 0
         tasks = []
         for t in store._list_product_tasks(db, workspace, project_id=agenda.project_id):
-            if t["meeting_id"] not in checked or t["status"] in {"completed", "cancelled"}:
+            if t["status"] in {"completed", "cancelled"}:
+                continue
+            if t["meeting_id"] not in checked:
+                earlier += int(t["meeting_id"] in outside)
                 continue
             tasks.append(
                 {
@@ -244,6 +249,7 @@ def brief(store, workspace, agenda: Agenda):
             "generated_at": datetime.now(UTC).isoformat(),
             "meetings": selected,
             "scope": scope,
+            **({"earlier_open": earlier} if not requested else {}),
             "total": len(meetings),
             "decisions": decisions,
             "topics": topics,

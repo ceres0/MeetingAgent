@@ -10,6 +10,7 @@ from meeting_agent.schemas import ExactText
 from meeting_agent.storage import Conflict
 from meeting_agent.studio.actions import SCHEMA as TASK_SCHEMA
 from meeting_agent.studio.actions import Confirmation, Plan, confirm_tasks, preview_tasks
+from meeting_agent.studio.backlog import ReviewQuery, review
 from meeting_agent.studio.chapters import outline, select_section
 from meeting_agent.studio.checks import check_draft
 from meeting_agent.studio.continuity import SCHEMA as FLAGS_SCHEMA
@@ -324,6 +325,10 @@ def install_studio(app, workspace):
     @router.post("/search")
     def find(payload: Search, request: Request, scope: str = Depends(workspace)):
         return search(request.app.state.store, scope, payload)
+
+    @router.post("/task-review")
+    def task_review(payload: ReviewQuery, request: Request, scope: str = Depends(workspace)):
+        return review(request.app.state.store, scope, payload, request.state.actor_id)
 
     @router.post("/brief")
     def briefing(payload: Agenda, request: Request, scope: str = Depends(workspace)):

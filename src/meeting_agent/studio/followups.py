@@ -140,6 +140,10 @@ def _leads(db, workspace, doc, actor):
         return []
     tasks = task_rows(db, workspace, doc["project_id"])
     registrations = registration_leads(db, workspace, doc, actor, tasks)
+    return title_leads(workspace, doc, actor, tasks, registrations)
+
+
+def title_leads(workspace, doc, actor, tasks, registrations):
     by_title = defaultdict(list)
     for t in tasks:
         if (

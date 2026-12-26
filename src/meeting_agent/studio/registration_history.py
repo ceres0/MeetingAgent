@@ -71,7 +71,11 @@ def _approved(db, workspace, project, targets):
         for task_id, item in zip(ids, approved, strict=True):
             record = item.get("source_record") or {}
             identity = record.get("id")
-            if identity in targets and record["state"] in {"created", "reopened"}:
+            if (
+                identity
+                and (targets is None or identity in targets)
+                and record.get("state") in {"created", "reopened"}
+            ):
                 by_key[identity].setdefault(
                     task_id,
                     (
