@@ -712,6 +712,7 @@ function numberWarning(result) {
 function copyAnswer(result) {
   const lines = [];
   if (numberWarning(result)) lines.push(numberWarning(result));
+  if (result.switched) lines.push("已保留首条，其余为按时间分散选择的原文。");
   if (result.items.some((t) => t.turn_order))
     lines.push("含按连续发言顺序定位的内容，请回看原话。");
   if (result.unfinished_quote) lines.push("未说完的原话，尚未定位到答复。");
@@ -957,7 +958,10 @@ function chat() {
     );
   } else {
     for (const [i, m] of S.messages.entries()) {
-      const result = m.answer;
+      const result =
+        m.showTimes && m.answer.other_times
+          ? { ...m.answer, items: m.answer.other_times, switched: true }
+          : m.answer;
       content.append(
         h(
           "div",
@@ -995,8 +999,36 @@ function chat() {
           result.partial_excerpt &&
             !result.insufficient &&
             sub("只找到部分相关原话，仍有内容需要核实。"),
-          result.timed_context &&
-            sub("首条按原文定位，后续引用参考同一文件中邻近 20 秒的讨论。"),
+          result.other_times?.length > 0 &&
+            div(
+              "time-switch",
+              btn(
+                m.showTimes ? "恢复原顺序" : "看看其他时间点",
+                () => {
+                  S.answerReturn = {
+                    doc,
+                    position: content.scrollTop,
+                    count: S.messages.length,
+                  };
+                  m.showTimes = !m.showTimes;
+                  paint();
+                  requestAnimationFrame(() =>
+                    document
+                      .getElementById("ans-" + (m.id || i))
+                      ?.querySelector(".time-switch button")
+                      ?.focus({ preventScroll: true }),
+                  );
+                },
+                "btn sm",
+                "history",
+                { "aria-pressed": String(!!m.showTimes) },
+              ),
+              sub(
+                m.showTimes
+                  ? "已保留首条。其余引用参考前后 20 秒的讨论，可能替换原先的依据。"
+                  : "原文有多处相关讨论，可以保留首条，换一组引用。",
+              ),
+            ),
           fieldContext(result),
           questionParts(result, prompt),
           literalMatches(result),

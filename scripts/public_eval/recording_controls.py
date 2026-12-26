@@ -39,7 +39,16 @@ def probe_cases(split, mode):
                 ("altered_strict", altered, True),
             ):
                 response = answer(doc, query, minutes, strict=strict)
-                fixed[k].update(json.dumps(response, sort_keys=True).encode("utf-8"))
+                if k == "altered" and response["items"]:
+                    checks["both_alerted"] += int(
+                        set(FAKE) <= set(response.get("unseen_numbers", []))
+                    )
+                stable = {
+                    key: v
+                    for key, v in response.items()
+                    if key not in {"unseen_numbers", "unchecked_numbers"}
+                }
+                fixed[k].update(json.dumps(stable, sort_keys=True).encode("utf-8"))
                 checks[k + "_no_refs"] += int(not response["items"])
                 if k == "altered_strict":
                     checks["both_marked_missing"] += int(

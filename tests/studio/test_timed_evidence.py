@@ -31,8 +31,10 @@ def test_timed_lookup_spreads_additional_matches_without_expanding_the_list():
     turns = recording()
     index = EvidenceIndex(turns)
     old, enough, _ = index.lookup(Q, 100)
-    new, accepted, _ = index.lookup(Q, 100, use_clock=True)
-    assert index.used_clock and accepted and enough
+    default, accepted, _ = index.lookup(Q, 100, use_clock=True)
+    assert default == old
+    new = index.other_times
+    assert index.other_times and accepted and enough
     assert new[0] == old[0] == turns[7]
     assert all(t["start"] < 60 for t in old[:5])
     assert [t["start"] for t in new[:4]] == [35, 225, 365, 495]
@@ -40,7 +42,7 @@ def test_timed_lookup_spreads_additional_matches_without_expanding_the_list():
     assert len(new) == len({t["id"] for t in new}) == 11
     assert index.lookup(Q, 1, use_clock=True)[0] == [old[0]]
     assert index.lookup(Q, 100)[0] == old
-    assert not index.used_clock
+    assert not index.other_times
 
 
 def test_excerpts_mark_time_weighting_and_preserve_cautious_check():
@@ -48,10 +50,11 @@ def test_excerpts_mark_time_weighting_and_preserve_cautious_check():
     minutes = {"actions": []}
     normal = answer(doc, Q, minutes)
     cautious = answer(doc, Q, minutes, strict=True)
-    assert normal["timed_context"] and normal["intent"] == "excerpts"
-    assert not cautious.get("timed_context")
+    assert normal["other_times"] and normal["intent"] == "excerpts"
+    assert not cautious.get("other_times")
     assert normal["items"][0] == cautious["items"][0]
-    assert normal["items"][1]["refs"] == ["t45"]
+    assert normal["items"] == cautious["items"]
+    assert normal["other_times"][1]["refs"] == ["t45"]
     assert cautious["items"][1]["refs"] == ["t6"]
     assert not answer(doc, "What is the expected assembly date?", minutes)["items"]
 
@@ -72,7 +75,7 @@ def test_precise_speaker_date_literal_mixed_language_and_misses_are_unchanged(q)
     turns[2]["speaker"] = "Nora"
     index = EvidenceIndex(turns)
     assert index.lookup(q) == index.lookup(q, use_clock=True)
-    assert not index.used_clock
+    assert not index.other_times
 
 
 @pytest.mark.parametrize("kind", ["short", "missing", "inverted", "empty", "backwards"])
@@ -89,7 +92,7 @@ def test_incomplete_clocks_keep_original_order(kind):
     assert not clock.eligible(turns, Q)
     index = EvidenceIndex(turns)
     assert index.lookup(Q) == index.lookup(Q, use_clock=True)
-    assert not index.used_clock
+    assert not index.other_times
 
 
 def test_time_support_does_not_cross_a_gap_or_change_of_recording():
@@ -108,7 +111,8 @@ def test_equal_positions_across_two_files_are_not_one_occurrence():
         t.update(part=1, start=t["start"] - 200, end=t["end"] - 200)
     assert clock.eligible(turns, Q)
     index = EvidenceIndex(turns)
-    new = index.lookup(Q, use_clock=True)[0]
+    index.lookup(Q, use_clock=True)
+    new = index.other_times
     assert {v["part"] for v in new[:2]} == {0, 1}
     assert abs(new[0]["start"] - new[1]["start"]) < clock.SEPARATION
 
@@ -123,3 +127,25 @@ def test_question_scoring_counts_intervals_once_without_granting_a_sixth_try():
     assert matched["hit1"] == 0 and matched["hit5"] == 1
     assert matched["rr5"] == 0.5 and matched["span_hit"] == 2
     assert hit_metrics([], refs, 20)["no_refs"] == 1
+
+
+def test_no_switch_when_all_alternates_repeat_the_same_time():
+    doc = {"turns": recording()}
+    for t in doc["turns"]:
+        t.update(start=t["start"] / 20, end=t["end"] / 20)
+    assert "other_times" not in answer(doc, Q, {"actions": []})
+
+
+def test_new_time_is_measured_against_every_displayed_lead():
+    turns = recording()
+    assert not clock.distinct(turns, [5, 45], [5, 9, 46])
+    assert clock.distinct(turns, [5, 45], [5, 9, 73])
+    assert not clock.eligible(turns, "Cost in ２０２０?")
+
+
+def test_cluster_interval_resamples_meetings_and_keeps_all_zero_differences():
+    from scripts.public_eval.timed_report import band
+
+    assert band([1, -1], [2, 2]) == [-50.0, 50.0]
+    assert band([0] * 9, [6, 6, 3, 6, 4, 6, 6, 6, 6]) == [0, 0]
+    assert band([1, 1], [5, 10]) == [10, 20]

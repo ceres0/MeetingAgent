@@ -1554,3 +1554,14 @@
 .number-warning .link {
   margin-top: 6px;
 }
+
+.time-switch {
+  display: grid;
+  justify-items: start;
+  gap: 7px;
+  margin: 10px 0;
+}
+.time-switch .btn[aria-pressed="true"] {
+  background: #efefff;
+  color: #4641b6;
+}

@@ -154,7 +154,20 @@ def evaluate(split, mode, model=None):
             ids = list(dict.fromkeys(ref for b in result["items"] for ref in b["refs"]))
             times = [(index[k]["start"] + index[k]["end"]) * 0.5 for k in ids]
             metrics = hit_metrics(times, r, duration)
+            alternative = result.get("other_times")
+            other = list(dict.fromkeys(ref for b in alternative or [] for ref in b["refs"]))
+            chosen = other or ids
+            if len(chosen) != len(ids) or ids[:1] != chosen[:1]:
+                raise ValueError("switch changed lead or quote budget")
+            selected_times = [(index[k]["start"] + index[k]["end"]) * 0.5 for k in chosen]
+            metrics2 = hit_metrics(selected_times, r, duration)
             record = {
+                "offered": int(bool(alternative)),
+                "switched_hit5": metrics2["hit5"],
+                "extra5": len(set(chosen[:5]) - set(ids[:5])),
+                "extra8": len(set(chosen[:8]) - set(ids[:8])),
+                "old8": int(any(s and s[0] <= t <= s[1] for t in times[:8] for s in r)),
+                "new8": int(any(s and s[0] <= t <= s[1] for t in selected_times[:8] for s in r)),
                 "case": probe.uid + "-" + str(number),
                 **metrics,
                 "ms": round(elapsed * 1000, 2),

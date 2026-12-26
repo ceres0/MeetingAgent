@@ -212,6 +212,86 @@ function silentWave(rate = 8000, frames = 3 * rate) {
   return b;
 }
 
+async function timeChoice(post) {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const at = new Set([5, 6, 7, 8, 9, 45, 46, 73, 74, 99, 100]);
+  const turns = Array.from({ length: 102 }, (_, i) => ({
+    timestamp_start: 5 * i,
+    timestamp_end: 5 * i + 3,
+    text: at.has(i) ? "Battery replacement cost." : "Yes, so let us move on.",
+  }));
+  const body = {
+    title: "材料讨论 · 时间定位",
+    parts: [
+      {
+        format: "json",
+        content: JSON.stringify({ turns }),
+        name: "clock.json",
+      },
+    ],
+  };
+  const proposal = await post("/v1/studio/imports/preview", body);
+  const saved = await post("/v1/studio/imports", {
+    ...body,
+    preview_hash: proposal.preview_hash,
+    idempotency_key: "time-choice",
+  });
+  await page.goto(url + "/#/meetings/" + saved.meeting_id);
+  await page.getByRole("heading", { level: 1, name: body.title }).waitFor();
+  await page.getByLabel("问答方式").selectOption("local");
+  await page
+    .getByLabel("输入会议问题")
+    .fill("What did we discuss about battery replacement cost?");
+  await click("发送问题");
+  await button("看看其他时间点").waitFor();
+  const refs = page.locator(".exchange .answer-text .cite");
+  const order = () =>
+    refs.evaluateAll((nodes) => nodes.map((n) => n.dataset.ref));
+  const before = await order();
+  assert.deepEqual(before.slice(0, 2), ["t8", "t7"]);
+  await click("看看其他时间点");
+  const changed = await order();
+  assert.deepEqual(changed.slice(0, 2), ["t8", "t46"]);
+  assert.equal(changed.length, before.length);
+  await audit("alternative recording times");
+  await capture("other-times");
+  await refs.first().click();
+  await page.locator(".rail-evidence input[type=file]").setInputFiles({
+    name: "clock.wav",
+    mimeType: "audio/wav",
+    buffer: silentWave(8000, 8000 * 520),
+  });
+  await click("回听这一句");
+  const snip = page.locator(".rail-evidence audio");
+  const handle = await snip.elementHandle();
+  await page.waitForFunction(
+    () => document.querySelector(".rail-evidence audio")?.paused === false,
+  );
+  assert(
+    await handle.evaluate((a) => a.currentTime >= 35 && a.currentTime < 38),
+  );
+  await click("下一处回答依据");
+  assert(await handle.evaluate((a) => a.paused && !a.hasAttribute("src")));
+  await handle.dispose();
+  assert.match(await page.locator(".quote-turn.selected").innerText(), /03:45/);
+  await click("回听这一句");
+  await page.waitForFunction(
+    () => document.querySelector(".rail-evidence audio")?.paused === false,
+  );
+  assert(
+    await snip.evaluate((a) => a.currentTime >= 225 && a.currentTime < 228),
+  );
+  await click("返回问答");
+  assert.deepEqual(await order(), changed);
+  await click("恢复原顺序");
+  assert.deepEqual(await order(), before);
+  await page.goto(url + "/#/meetings/sample");
+  await ready();
+  mark(
+    "optional time diversity, attach audio, stop on next source, restore the old answer",
+  );
+}
+
 async function agendaJourney() {
   await page.setViewportSize({ width: 1440, height: 900 });
   const source = await readFile(
@@ -1747,6 +1827,7 @@ try {
     await click("关闭", dialog());
     mark("a conflicting filename never overrides a reviewed meeting date");
   }
+  if (!live) await timeChoice(post);
   if (!live) await agendaJourney();
   if (!live) await collectionJourney();
   if (!live) await audioJourney(withAudio);

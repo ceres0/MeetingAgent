@@ -99,6 +99,91 @@ def arm(rows, base, meetings):
     return result
 
 
+def compare_readers(rows, old, new, top):
+    return {
+        "initial": sum(v[old] for v in rows),
+        "switched": sum(v[new] for v in rows),
+        "gained": sum(v[new] > v[old] for v in rows),
+        "lost": sum(v[new] < v[old] for v in rows),
+        "additional_positions": sum(v[f"extra{top}"] for v in rows),
+    }
+
+
+def review(split, mode, base):
+    suffix = f"-{split}-{mode}.json"
+    current = json.loads((REPORT / ("offered" + suffix)).read_text("utf-8"))
+    require(
+        all(current[k] == base[k] for k in ("input", "reference", "inventory")),
+        "different review material",
+    )
+    for old, new in zip(base["rows"], current["rows"], strict=True):
+        require(
+            all(
+                old[k] == new[k]
+                for k in (
+                    "case",
+                    "references",
+                    "hit1",
+                    "hit5",
+                    "rr5",
+                    "span_hit",
+                    "intent",
+                    "no_refs",
+                )
+            ),
+            "unrequested order change",
+        )
+        require(
+            (not new["offered"] and not new["extra5"] and not new["extra8"])
+            or (new["offered"] and 1 <= new["extra5"] <= 4),
+            "empty alternative",
+        )
+    variants = [
+        json.loads((REPORT / ("controls-" + v + suffix)).read_text("utf-8"))
+        for v in ("base", "pin", "offered")
+    ]
+    for variant in variants:
+        require(variant["input"] == base["input"], "different control materials")
+        require(variant["fingerprints"] == variants[0]["fingerprints"], "control answer changed")
+        for k, v in variant["counts"].items():
+            if k != "both_alerted":
+                require(v == variants[0]["counts"][k], "control changed")
+    baseline = variants[0]["counts"].get("both_alerted", 0)
+    counts = variants[-1]["counts"]
+    rows = current["rows"]
+    return {
+        "opportunities": sum(r["offered"] for r in rows),
+        "five": compare_readers(rows, "hit5", "switched_hit5", 5),
+        "eight": compare_readers(rows, "old8", "new8", 8),
+        "controls": {"alerted_before": baseline, **counts},
+    }
+
+
+def validate_review(values, baseline, n):
+    offered = values["opportunities"]
+    require(0 <= offered <= n - baseline["no_refs"], "switch availability")
+    require(values["five"]["initial"] == baseline["hit5"]["count"], "different baseline")
+    for k in ("five", "eight"):
+        r = values[k]
+        require(0 <= r["initial"] <= n and 0 <= r["switched"] <= n, "invalid reader total")
+        require(r["initial"] + r["gained"] - r["lost"] == r["switched"], "unpaired reading")
+        require(0 <= r["gained"] + r["lost"] <= offered, "unavailable option")
+        require(0 <= r["additional_positions"] <= 7 * offered, "expanded options")
+        require(
+            values["five"]["initial"] <= r["initial"]
+            and values["five"]["switched"] <= r["switched"],
+            "missing initial five positions",
+        )
+    require(offered <= values["five"]["additional_positions"] <= 4 * offered, "empty switch")
+    c = values["controls"]
+    require(c["n"] == n and all(0 <= i <= n for i in c.values()), "wrong controls")
+    require(
+        c["altered_no_refs"] + c["both_alerted"] == n and not c["alerted_before"],
+        "missing numeric alert",
+    )
+    require(c["altered_strict_no_refs"] == n, "changed conservative checks")
+
+
 def gather_mode(split, mode):
     docs = {
         label: json.loads((REPORT / f"{label}-{split}-{mode}.json").read_text("utf-8"))
@@ -107,6 +192,7 @@ def gather_mode(split, mode):
     base = docs["base"]
     common = shared(base["rows"])
     result = {"input": base["input"], "turns": base["inventory"]["turns"]}
+    result["review"] = review(split, mode, base)
     for label, doc in docs.items():
         require(
             all(doc[k] == base[k] for k in ("input", "inventory", "reference")), "changed trial"
@@ -159,8 +245,12 @@ def validate(data):
             seen.add(sig)
         for mode in MODES:
             results = section["modes"][mode]
-            require(results["turns"] > 0 and set(results) == {"turns", "input", *ARMS}, "modes")
+            require(
+                results["turns"] > 0 and set(results) == {"turns", "input", "review", *ARMS},
+                "modes",
+            )
             base = results["base"]
+            validate_review(results["review"], base, n)
             for arm_name in ARMS:
                 r = results[arm_name]
                 available = n - r["no_refs"]

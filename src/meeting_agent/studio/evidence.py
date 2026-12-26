@@ -291,7 +291,7 @@ class EvidenceIndex:
         return rows, enough
 
     def lookup(self, question, limit=6, reranker=None, *, allow_lead=False, use_clock=False):
-        self.used_clock = False
+        self.other_times = []
         chinese = bool(_SINGLE.search(question))
         # Short replies benefit from speaker cues; long topical turns benefit
         # more from the adjacent discussion. Never use source identity here.
@@ -331,10 +331,12 @@ class EvidenceIndex:
                     and not _speaker_query(question, self.turns)
                     and not query_in_text(question, self.turns[initial[0]]["text"])
                 ):
-                    order = timed_evidence.reorder(self, question, order, scored, initial[0])
-                    self.used_clock = order[:5] != initial
-                else:
-                    order[:5] = initial
+                    alternate = timed_evidence.reorder(self, question, order, scored, initial[0])
+                    if timed_evidence.distinct(self.turns, initial, alternate[:5]):
+                        self.other_times = [self.turns[i] for i in alternate[:limit]]
+                # A wider time spread can lose relevant results. Always keep the
+                # initial answer unless the reader explicitly switches views.
+                order[:5] = initial
         return [self.turns[i] for i in order[:limit]], enough, False
 
     def search(self, question, limit=6, *, reranker=None):

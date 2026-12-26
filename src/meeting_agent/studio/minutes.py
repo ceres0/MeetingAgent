@@ -588,6 +588,8 @@ def answer(doc, question, minutes, *, reranker=None, strict=False):
     )
     query = within_period(doc, question)
     result = with_parts(doc, query, result, strict=strict)
+    if result.get("question_parts") or result.get("insufficient"):
+        result.pop("other_times", None)
     return cautious(doc, query, result) if strict else check_excerpt_numbers(query, result)
 
 
@@ -655,13 +657,14 @@ def _answer(doc, question, minutes, *, reranker=None, allow_order=False):
     targeted = bool(intent and residual and len(question) <= 24 and re.search(r"[一-鿿]", question))
     query = residual if targeted else question
     relevant, related = [], []
-    focused_lead = timed = False
+    focused_lead = False
+    timed = []
     if residual or not intent:
         index = EvidenceIndex(doc["turns"])
         candidates, enough, focused_lead = index.lookup(
             query, 16, reranker, allow_lead=not intent or len(question) > 26, use_clock=allow_order
         )
-        timed = index.used_clock
+        timed = index.other_times
         if enough:
             relevant = candidates
         else:
@@ -696,6 +699,7 @@ def _answer(doc, question, minutes, *, reranker=None, allow_order=False):
         ]
         if dated:
             changes = [t for t in dated if CHANGE.search(t["text"])]
+            timed = []
             relevant = changes[::-1] or dated
             intent = "changes" if changes else intent
     ids = {item["id"] for item in relevant}
@@ -716,17 +720,19 @@ def _answer(doc, question, minutes, *, reranker=None, allow_order=False):
                 items.append({"text": title, "refs": item["refs"]})
             else:
                 items.append(item)
+
+    def excerpts(matches):
+        return [{"text": excerpt_for_question(t, question), "refs": [t["id"]]} for t in matches[:8]]
+
     if not items and (residual or not intent):
-        items = [
-            {"text": excerpt_for_question(t, question), "refs": [t["id"]]} for t in relevant[:8]
-        ]
+        items = excerpts(relevant)
         intent = "excerpts"
     return {
         "engine": "local",
         "intent": intent,
         "retrieval": getattr(reranker, "engine", "local_e5") if reranker is not None else "lexical",
         "related": related if not items else [],
-        **({"timed_context": True} if timed and intent == "excerpts" else {}),
+        **({"other_times": excerpts(timed)} if timed and intent == "excerpts" else {}),
         **({"focused_lead": True} if focused_lead and intent == "excerpts" else {}),
         "items": items[:8],
         "total": len(items),

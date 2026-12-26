@@ -16,7 +16,7 @@ def _mid(turn):
 
 
 def eligible(turns, question):
-    if len(turns) < 80 or re.search(r"[0-9\"“”「」《》\u3400-\u9fff]", question):
+    if len(turns) < 80 or re.search(r"[\d\"“”‘’「」《》\u3400-\u9fff]", question):
         return False
     prev = None
     for t in turns:
@@ -51,6 +51,18 @@ def neighbors(turns, anchor):
             elif direction > 0 and t["start"] > middle + WINDOW:
                 break
             last = other
+
+
+def distinct(turns, current, alternative):
+    """Offer a switch only when at least one additional minute is accessible."""
+    return any(
+        all(
+            turns[i].get("part") != turns[j].get("part")
+            or abs(_mid(turns[i]) - _mid(turns[j])) >= SEPARATION
+            for j in current
+        )
+        for i in alternative
+    )
 
 
 def reorder(index, query, order, scores, first):
