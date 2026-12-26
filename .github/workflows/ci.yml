@@ -12,6 +12,7 @@ jobs:
           python-version: "3.13"
       - run: uv sync --frozen --extra codex
       - run: mkdir -p reports/ci
+      - run: uv run --extra codex python scripts/check_studio_release.py
       - run: uv run --extra codex ruff check .
       - run: uv run --extra codex pytest -q --junitxml=reports/ci/pytest.xml
       - name: Evaluate fixed synthetic meeting locally

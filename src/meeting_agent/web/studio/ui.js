@@ -239,6 +239,13 @@ export function modal(title, ...children) {
   return body;
 }
 export const closeModal = () => dialog.close();
+dialog.addEventListener("input", () => {
+  const error = $(".form-error", dialog);
+  if (error) error.hidden = true;
+});
+dialog.addEventListener("click", (event) => {
+  if (event.target.classList.contains("form-error")) event.target.hidden = true;
+});
 let timer;
 export function toast(text, error = false) {
   const n = $("#toast");
@@ -286,6 +293,11 @@ export function paint(keep = true) {
 export function gotoTab(tab, ref = null) {
   S.tab = tab;
   S.focus = ref;
+  if (ref && tab === "transcript") {
+    S.speaker = "";
+    S.bookmarks = false;
+    S.transcriptFilter = "";
+  }
   if (innerWidth < 1090) S.assistant = false;
   paint(false);
   if (ref) scrollToTurn(ref);
@@ -308,6 +320,9 @@ export const errors = {
   duplicate_selection: "同一段发言被重复选择。请区分具体任务。",
   invalid_anchor: "这段原话过短或无法唯一定位，请选取至少四个字的发言。",
   condition_unresolved: "请先确认任务的前提条件。",
+  too_many_turns: "该文件超过 10,000 段发言，请按会议拆分。",
+  empty_cue: "字幕条目是空的，请补充文字。",
+  invalid_turns: "JSON 应包含转写正文或非空的 turns 数组。",
   invalid_cue: "字幕块格式有误。请检查时间行与空行。",
   invalid_timing: "字幕开始或结束时间不合法，请核对时序。",
   invalid_json: "请检查 JSON 中的发言、日期、说话人和时间。",
@@ -396,4 +411,31 @@ export function setBusy(node, busy) {
   node.disabled = busy;
   if (busy) node.setAttribute("aria-busy", "true");
   else node.removeAttribute("aria-busy");
+}
+
+export function paginate(items, name, size = 20) {
+  S.pages ||= {};
+  const key = S.mode + "-" + name;
+  const pages = Math.ceil(items.length / size);
+  const i = Math.min(S.pages[key] || 0, Math.max(0, pages - 1));
+  const offset = i * size;
+  function selectPage(index) {
+    S.pages[key] = index;
+    paint();
+    document.getElementById(key)?.scrollIntoView({ block: "start" });
+  }
+  const nav =
+    pages < 2
+      ? null
+      : div(
+          "pagination",
+          btn("上一页", () => selectPage(i - 1), "btn sm", null, {
+            disabled: i === 0,
+          }),
+          span("muted", i + 1 + " / " + pages),
+          btn("下一页", () => selectPage(i + 1), "btn sm", null, {
+            disabled: i + 1 === pages,
+          }),
+        );
+  return { items: items.slice(offset, offset + size), offset, key, nav };
 }

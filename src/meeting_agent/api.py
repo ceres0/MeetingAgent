@@ -79,27 +79,41 @@ def create_app(settings: Settings | None = None, model: ModelPort | None = None,
             resources.callback(app.state.store.close)
             app.state.retriever = RetrievalService(settings)
             resources.callback(app.state.retriever.close)
-            app.state.workflow = Workflow(app.state.store, model or make_model(settings),
-                                          settings.data_dir / "checkpoints.db",
-                                          max_context_chars=settings.max_context_chars,
-                                          retriever=app.state.retriever, **settings.workflow_options)
+            app.state.workflow = Workflow(
+                app.state.store,
+                model or make_model(settings),
+                settings.data_dir / "checkpoints.db",
+                max_context_chars=settings.max_context_chars,
+                retriever=app.state.retriever,
+                **settings.workflow_options,
+            )
             resources.callback(app.state.workflow.close)
             with app.state.store._connection() as connection:
                 connection.executescript(SHARES_SCHEMA)
                 connection.executescript(STUDIO_SCHEMA)
-            app.state.feishu = (FeishuDeliveryService(app.state.store, FeishuConfig.from_env({}))
-                                if offline else FeishuDeliveryService(app.state.store))
+            app.state.feishu = (
+                FeishuDeliveryService(app.state.store, FeishuConfig.from_env({}))
+                if offline
+                else FeishuDeliveryService(app.state.store)
+            )
             resources.callback(app.state.feishu.close)
             app.state.product_jobs = ProductJobs(app.state.store, app.state.workflow)
             resources.callback(app.state.product_jobs.close)
-            configured = (Gateway(GatewaySettings(_env_file=None, BOHRIUM_API_KEY=""))
-                          if offline else gateway or Gateway(GatewaySettings()))
+            configured = (
+                Gateway(GatewaySettings(_env_file=None, BOHRIUM_API_KEY=""))
+                if offline
+                else gateway or Gateway(GatewaySettings())
+            )
             app.state.studio = StudioJobs(app.state.store, configured)
             resources.callback(app.state.studio.close)
             yield
 
-    app = FastAPI(title="DecisionOps Agent", version=__version__, lifespan=lifespan,
-                  description="会议证据检索 → 可追溯回答 → 人工审批 → 幂等本地任务。/events 是持久事件回放。")
+    app = FastAPI(
+        title="会迹 · Meeting Agent",
+        version=__version__,
+        lifespan=lifespan,
+        description="工作台使用 /v1/studio。会议转写、校正、带依据的归纳、发布核对、人工确认与后续进度。保留原 /v1 和 /v1/product 接口。",
+    )
     app.add_middleware(BodyLimitMiddleware)
 
     web_root = Path(__file__).parent / "web"
@@ -108,7 +122,9 @@ def create_app(settings: Settings | None = None, model: ModelPort | None = None,
     @app.get("/", include_in_schema=False)
     @app.get("/meetings/{meeting_id}", include_in_schema=False)
     def browser_entry():
-        return FileResponse(web_root / "studio" / "index.html", headers={"Cache-Control": "no-store"})
+        return FileResponse(
+            web_root / "studio" / "index.html", headers={"Cache-Control": "no-store"}
+        )
 
     @app.get("/classic", include_in_schema=False)
     @app.get("/share/{token}", include_in_schema=False)
@@ -117,9 +133,22 @@ def create_app(settings: Settings | None = None, model: ModelPort | None = None,
 
     @app.middleware("http")
     async def workbench_headers(request: Request, call_next):
-        if request.method in {"POST", "PUT", "PATCH", "DELETE"} and request.url.path.startswith("/v1/"):
+        if not settings.api_tokens:
+            # Require a loopback Host in addition to the peer check in workspace().
+            host = request.headers.get("host", "")
+            local = re.fullmatch(
+                r"(?:127\.0\.0\.1|localhost\.?|\[::1\])(?::[0-9]{1,5})?", host, re.I
+            )
+            testing = (
+                request.client and request.client.host == "testclient" and host == "testserver"
+            )
+            if not local and not testing:
+                return JSONResponse({"error": "LOCAL_MODE_ONLY"}, status_code=403)
+        if request.method in {"POST", "PUT", "PATCH", "DELETE"} and request.url.path.startswith(
+            "/v1/"
+        ):
             origin = request.headers.get("origin")
-            if origin and origin.rstrip("/") != str(request.base_url).rstrip("/"):
+            if origin and origin.rstrip("/") != f"{request.url.scheme}://{request.url.netloc}":
                 return JSONResponse({"error": "ORIGIN_MISMATCH"}, status_code=403)
         response = await call_next(request)
         response.headers["Referrer-Policy"] = "no-referrer"

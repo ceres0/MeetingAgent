@@ -200,6 +200,7 @@ def install_studio(app, workspace):
                 job["meeting_id"] != mid
                 or job["tool"] != "minutes"
                 or job["status"] != "completed"
+                or job["source_revision"] != doc["source_revision"]
                 or job["content_revision"] != doc["content_revision"]
             ):
                 raise Conflict("invalid export selection", "stale_document")

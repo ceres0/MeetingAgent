@@ -270,6 +270,7 @@ async function load() {
       S.unsent = "";
       S.rail = "ask";
       S.transcriptPage = 0;
+      S.pages = {};
       S.transcriptFilter = "";
       S.bookmarks = false;
       S.speaker = "";

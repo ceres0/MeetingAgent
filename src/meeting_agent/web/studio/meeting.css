@@ -1058,3 +1058,7 @@
 .meta-date {
   font-weight: 400;
 }
+
+.minutes-section {
+  scroll-margin-top: 24px;
+}

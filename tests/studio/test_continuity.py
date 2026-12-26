@@ -162,3 +162,43 @@ def test_origin_and_client_entry(client):
         == 403
     )
     assert client.get(API + "/library", headers={"X-API-Key": "bad"}).status_code == 401
+
+
+def test_local_service_checks_host_and_origin_before_read_or_mutation(tmp_path, monkeypatch):
+    from fastapi.testclient import TestClient
+
+    from meeting_agent.api import create_app
+    from meeting_agent.config import Settings
+
+    monkeypatch.chdir(tmp_path)
+    app = create_app(
+        Settings(_env_file=None, provider="fake", data_dir=tmp_path, api_tokens={}), offline=True
+    )
+    with TestClient(app) as c:
+        assert c.get(API + "/library", headers={"host": "untrusted.example"}).status_code == 403
+        assert c.get(API + "/library", headers={"host": "localhost:8000"}).status_code == 200
+        assert c.get(API + "/library", headers={"host": "[::1]:8000"}).status_code == 200
+        assert (
+            c.post(
+                PROD + "/projects", headers={"origin": "null"}, json={"name": "wrong"}
+            ).status_code
+            == 403
+        )
+        assert c.get(PROD + "/projects").json() == []
+
+
+def test_markdown_redaction_masks_full_address_before_escaping(client):
+    path, doc = import_one(
+        client, {"parts": [{"content": "林悦：最终决定把反馈交给 alias_name@example.test。"}]}
+    )
+    r = client.post(
+        path + "/export",
+        json={
+            **version(doc),
+            "format": "markdown",
+            "redact_contacts": True,
+            "include_evidence": True,
+        },
+    )
+    assert r.status_code == 200
+    assert "alias" not in r.json()["content"] and "example.test" not in r.json()["content"]

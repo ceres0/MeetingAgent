@@ -141,8 +141,9 @@ export function samplePrompt() {
 }
 
 export function openImport(project = "", preset = null) {
+  const previous = !preset && S.intakeDraft;
   let mode = preset?.mode || "paste",
-    files = preset?.files || [],
+    files = [...(preset?.files || [])],
     order = 0;
   const keyId = uid();
   const title = input(preset?.title || "", {
@@ -191,14 +192,25 @@ export function openImport(project = "", preset = null) {
   };
   const snapshot = () => ({
     mode,
-    files,
+    files: [...files],
+    project: projectBox.value,
     title: title.value,
     when: when.value,
     zone: zone.value,
     text: paste.value,
     format: format.value,
   });
+  function preserve() {
+    if (!source.isConnected) return;
+    const draft = snapshot();
+    S.intakeDraft = draft.files.length || draft.text.trim() ? draft : null;
+    const old = $(".recover-draft", dialog);
+    if (old) old.hidden = true;
+  }
+  for (const ctrl of [title, when, zone, paste, format, projectBox])
+    ctrl.addEventListener("input", preserve);
   function drawFiles() {
+    preserve();
     list.replaceChildren(
       ...files.map((f, i) =>
         row(
@@ -290,6 +302,7 @@ export function openImport(project = "", preset = null) {
   };
   function switchSource(next) {
     mode = next;
+    preserve();
     tabs.replaceChildren(
       ...[
         ["paste", "粘贴转写", "align"],
@@ -322,6 +335,7 @@ export function openImport(project = "", preset = null) {
                 when.value = packet.meeting_date;
                 zone.value = packet.meeting_timezone;
                 format.value = "text";
+                preserve();
               } else fieldError("当前已有转写，请先清空再填入示例。");
             },
             "plain link",
@@ -348,6 +362,7 @@ export function openImport(project = "", preset = null) {
   }
   async function review() {
     const current = ++order;
+    preserve();
     const snapshotNow = snapshot();
     const sourceFormat =
       format.value === "auto" ? guess(paste.value.trim()) : format.value;
@@ -372,6 +387,8 @@ export function openImport(project = "", preset = null) {
     };
     const preview = await api("/imports/preview", packet);
     if (!dialog.open || current !== order || !source.isConnected) return;
+    if (JSON.stringify(snapshotNow) !== JSON.stringify(snapshot()))
+      return fieldError("输入已变化，请重新预览。");
     const names = Object.keys(preview.speakers);
     const save = async () => {
       const result = await api("/imports", {
@@ -379,6 +396,7 @@ export function openImport(project = "", preset = null) {
         preview_hash: preview.preview_hash,
         idempotency_key: keyId,
       });
+      S.intakeDraft = null;
       toast(
         result.created
           ? "会议已导入，已生成本地摘录"
@@ -390,7 +408,8 @@ export function openImport(project = "", preset = null) {
       "确认导入",
       group(
         h("h3", {}, preview.title),
-        row(
+        div(
+          "row wrap",
           badge(date(preview.meeting_date)),
           badge(preview.meeting_timezone || "时区未提供"),
           badge(parts.length + " 个来源"),
@@ -437,6 +456,22 @@ export function openImport(project = "", preset = null) {
   switchSource(mode);
   modal(
     "导入会议",
+    previous &&
+      div(
+        "recover-draft",
+        span("muted", "本页有未导入的内容。"),
+        spacer(),
+        btn(
+          "恢复上次输入",
+          () => openImport(previous.project, previous),
+          "plain link sm",
+          "history",
+        ),
+        ib("close", "丢弃草稿", (b) => {
+          S.intakeDraft = null;
+          b.parentElement.remove();
+        }),
+      ),
     tabs,
     source,
     label("会议标题", title),

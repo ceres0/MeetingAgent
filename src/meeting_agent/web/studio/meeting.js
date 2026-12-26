@@ -1,5 +1,6 @@
 import {
   S,
+  paginate,
   version,
   statuses,
   closeModal,
@@ -103,9 +104,10 @@ function details() {
 }
 function minutesGroup(title, symbol, tone, items, numbered = false) {
   if (!items.length) return null;
+  const page = paginate(items, symbol);
   return h(
     "section",
-    "minutes-section",
+    { class: "minutes-section", id: page.key },
     h(
       "h3",
       "section-title",
@@ -115,16 +117,17 @@ function minutesGroup(title, symbol, tone, items, numbered = false) {
     ),
     div(
       "point-list",
-      items.map((item, i) =>
+      page.items.map((item, i) =>
         div(
           "point",
           numbered
-            ? span("num", String(i + 1).padStart(2, "0"))
+            ? span("num", String(page.offset + i + 1).padStart(2, "0"))
             : span("point-dot " + tone),
           h("p", "flow-text", item.text, " ", citations(item.refs)),
         ),
       ),
     ),
+    page.nav,
   );
 }
 

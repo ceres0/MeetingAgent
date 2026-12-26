@@ -59,13 +59,18 @@ function attach(file, part) {
     src: url,
     playsinline: true,
   });
-  const bound = S.doc;
+  const bound = S.doc.meeting_id;
   player.onerror = () => {
-    if (S.doc === bound && player.hasAttribute("src"))
+    if (S.doc?.meeting_id === bound && player.hasAttribute("src"))
       toast("无法播放此格式，请使用浏览器支持的媒体文件。", true);
   };
   player.ontimeupdate = () => {
-    if (S.doc !== bound || tracking || current !== player || player.paused)
+    if (
+      S.doc?.meeting_id !== bound ||
+      tracking ||
+      current !== player ||
+      player.paused
+    )
       return;
     const turns = S.doc.turns;
     let target;
@@ -94,7 +99,11 @@ function indicate(t) {
   if (!t) return;
   const track = $(".turn-track");
   const percent = track?.positions?.get(t.id) ?? 0;
-  if (track) track.style.setProperty("--position", percent + "%");
+  if (track) {
+    track.style.setProperty("--position", percent + "%");
+    track.setAttribute("aria-valuenow", t.id.slice(1));
+    track.setAttribute("aria-valuetext", stamp(t));
+  }
   const stampEl = $(".track-start");
   if (stampEl)
     stampEl.textContent = t.start != null ? time(t.start) : t.id.slice(1);
@@ -114,7 +123,9 @@ function indicate(t) {
 function seek(id) {
   const t = S.byId.get(id);
   if (!t) return;
+  const swapped = $(".timeline")?.dataset.part !== String(t.part);
   S.focus = id;
+  if (swapped && $(".timeline")) $(".timeline").replaceWith(timeline(S.doc));
   indicate(t);
   const local = media.get(t.part);
   if (current && current !== local?.player) {
@@ -304,8 +315,9 @@ export function timeline(doc) {
     },
   );
   S.seek = seek;
-  return div(
-    "timeline",
+  return h(
+    "section",
+    { class: "timeline", "data-part": t.part, "aria-label": "发言回顾" },
     div(
       "track-row",
       play,

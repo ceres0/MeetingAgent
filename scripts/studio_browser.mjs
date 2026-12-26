@@ -200,6 +200,19 @@ try {
   await widthCheck("1440×900 sample");
   await capture("desktop");
   await audit("sample");
+  await click("导入会议");
+  await dialog().locator("textarea").fill("中途关闭后依然可找回的合成文稿。");
+  await page.keyboard.press("Escape");
+  await click("导入会议");
+  await click("恢复上次输入");
+  assert.equal(
+    await dialog().locator("textarea").inputValue(),
+    "中途关闭后依然可找回的合成文稿。",
+  );
+  await dialog().locator("textarea").fill("");
+  await click("取消", dialog());
+  assert.deepEqual((await get("/v1/studio/library")).meetings, []);
+  mark("recover a dismissed import from memory without storing the transcript");
   await click("谁负责哪些行动？");
   await page.locator(".answer-text").first().waitFor();
   assert.match(await page.locator(".messages").innerText(), /周航/);
@@ -377,6 +390,50 @@ try {
   await audit("brief");
   mark("pre-publication check, cross-meeting search and project briefing");
 
+  const longText = Array.from(
+    { length: 4500 },
+    (_, i) =>
+      "主持人：行动：核对第" +
+      (i + 1) +
+      "份问卷；负责人：林悦；截止：2027-01-02。",
+  ).join("\n");
+  const packet = {
+    title: "长记录测试",
+    parts: [{ format: "text", content: longText }],
+  };
+  const post = async (endpoint, data) => {
+    const r = await fetch(url + endpoint, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(data),
+    });
+    assert.equal(r.status, 200);
+    return r.json();
+  };
+  const preview = await post("/v1/studio/imports/preview", packet);
+  const saved = await post("/v1/studio/imports", {
+    ...packet,
+    preview_hash: preview.preview_hash,
+    idempotency_key: "long",
+  });
+  const start = Date.now();
+  await page.goto(url + "/meetings/" + saved.meeting_id);
+  await page.locator(".action-row").first().waitFor({ timeout: 30000 });
+  const renderedRows = await page.locator(".action-row").count();
+  assert.equal(renderedRows, 30);
+  record.longMeeting = {
+    turns: 4500,
+    characters: longText.length,
+    first_page_actions: renderedRows,
+    render_ms: Date.now() - start,
+  };
+  await click("下一页");
+  await text("核对第31份问卷").waitFor();
+  await click("逐字稿");
+  assert.equal(await page.locator(".transcript-item").count(), 80);
+  await page.getByRole("searchbox", { name: "查找发言内容" }).fill("第4500份");
+  await page.locator("#turn-t4500").waitFor();
+  mark("long transcript: 4500 turns, bounded pages and final-turn lookup");
   await page.context().close();
   page = await open({ width: 390, height: 844 });
   await page.goto(url + "/#/meetings/sample");

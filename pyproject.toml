@@ -1,7 +1,7 @@
 [project]
 name = "decisionops-agent"
-version = "0.9.0"
-description = "Evidence-grounded meeting decisions with durable human approval"
+version = "1.0.0"
+description = "Local-first meeting assistant with cited minutes, draft verification and reviewed follow-up"
 readme = "README.md"
 requires-python = ">=3.11,<3.15"
 dependencies = [
@@ -40,7 +40,8 @@ pythonpath = ["src"]
 [tool.ruff]
 target-version = "py311"
 line-length = 100
-extend-exclude = ["data/local", "runtime"]
+# Generated experiment copies are immutable historical evidence, not maintained code.
+extend-exclude = ["data/local", "runtime", "reports"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]

@@ -85,6 +85,7 @@ export async function cloud(tool, extra = {}) {
     });
     closeModal();
     if (S.doc !== doc) return;
+    if (tool === "ask" && S.unsent?.trim() === packet.question) S.unsent = "";
     S.activeJob = job;
     paint();
     watch(job, doc);
@@ -460,21 +461,19 @@ function chat() {
     if (S.activeJob && ["queued", "running"].includes(S.activeJob.status))
       return toast("正在处理上一项模型请求。");
     if (mode.value === "model") {
-      await cloud("ask", { question: question.trim() });
-      S.unsent = "";
-      prompt.value = "";
-      return;
+      return cloud("ask", { question: question.trim() });
     }
     if (send.disabled) return;
     send.disabled = true;
+    const revision = doc.revision;
     try {
       const answer = await api(path("/ask", doc), {
         ...version(doc),
         question: question.trim(),
       });
-      if (S.doc !== doc) return;
+      if (S.doc !== doc || revision !== doc.revision) return;
       remember({ question, answer });
-      S.unsent = "";
+      if (S.unsent === question) S.unsent = "";
       paint();
       $("#question-form textarea")?.focus({ preventScroll: true });
     } finally {

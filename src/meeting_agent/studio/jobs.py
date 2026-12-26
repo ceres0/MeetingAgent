@@ -41,6 +41,7 @@ def _job(row):
             "updated_at",
             "error",
             "content_revision",
+            "source_revision",
         )
     }
     if row["result"]:

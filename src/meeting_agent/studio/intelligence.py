@@ -4,7 +4,7 @@ import re
 from dataclasses import dataclass
 from typing import Literal
 
-from pydantic import Field, TypeAdapter, ValidationError
+from pydantic import Field, TypeAdapter, ValidationError, field_validator
 
 from meeting_agent.schemas import ExactText, StrictModel
 from meeting_agent.storage import _hash, _json
@@ -48,6 +48,13 @@ class ApprovedTool(ToolRequest):
     preview_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
     allow_cloud: Literal[True]
     request_key: str = Field(min_length=1, max_length=128)
+
+    @field_validator("allow_cloud", mode="before")
+    @classmethod
+    def explicit_consent(cls, value):
+        if value is not True:
+            raise ValueError("explicit consent required")
+        return value
 
 
 class Statement(StrictModel):

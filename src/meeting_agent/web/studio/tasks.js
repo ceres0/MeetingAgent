@@ -1,5 +1,6 @@
 import {
   S,
+  paginate,
   empty,
   h,
   div,
@@ -211,8 +212,9 @@ export function prepareTasks(items, existing = null) {
   dialog.className = "wide";
 }
 export function actionList(items) {
-  const missing = items.filter((a) => !approvedFor(a));
-  const cards = items.map((a) => {
+  const page = paginate(items, "actions", 30);
+  const missing = page.items.filter((a) => !approvedFor(a));
+  const cards = page.items.map((a) => {
     const task = approvedFor(a);
     const owner = task?.owner ?? a.owner;
     const due = task ? task.due_date : a.due_date || a.due_raw;
@@ -247,7 +249,7 @@ export function actionList(items) {
   });
   return h(
     "section",
-    "minutes-section",
+    { class: "minutes-section", id: page.key },
     div(
       "title-row",
       h(
@@ -259,7 +261,7 @@ export function actionList(items) {
       ),
       missing.length
         ? btn(
-            "核对并创建",
+            page.nav ? "核对本页" : "核对并创建",
             () => prepareTasks(missing.slice(0, 30)),
             "plain link sm",
             "check",
@@ -267,7 +269,7 @@ export function actionList(items) {
         : btn("查看跟进", () => navigate("tasks"), "plain link sm", "next"),
     ),
     div("action-list", cards),
-    missing.length > 30 && sub("每次最多核对 30 项，完成后可继续处理。"),
+    page.nav,
   );
 }
 

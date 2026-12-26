@@ -62,15 +62,18 @@ def _caption(t):
 
 
 def _doc(doc, minutes, tasks, options):
+    def format_text(value):
+        return _markdown(redact(value) if options.redact_contacts else value)
+
     loc = {t["id"]: t for t in doc["turns"]}
     lines = [
-        f"# {_markdown(doc['title'])}",
+        f"# {format_text(doc['title'])}",
         "",
         f"{doc['meeting_date'] or '日期未提供'} · 修订 {doc['revision']} · "
         + (
             "本地摘录"
             if minutes["engine"] == "local"
-            else f"模型归纳 / {_markdown(minutes['model'])}"
+            else f"模型归纳 / {format_text(minutes['model'])}"
         ),
         "",
         "以下为整理稿，请在发送前核对。",
@@ -82,11 +85,11 @@ def _doc(doc, minutes, tasks, options):
             continue
         lines += ["", "## " + label, ""]
         for item in minutes[key]:
-            text = _markdown(item["text"])
+            text = format_text(item["text"])
             if key == "actions":
-                text = f"{_markdown(item['owner'] or '负责人待定')} · {text} · {_markdown(item['due_date'] or item['due_raw'] or '期限待定')}"
+                text = f"{format_text(item['owner'] or '负责人待定')} · {text} · {format_text(item['due_date'] or item['due_raw'] or '期限待定')}"
                 if item.get("condition"):
-                    text += " · 前提：" + _markdown(item["condition"])
+                    text += " · 前提：" + format_text(item["condition"])
             refs = []
             for tid in item["refs"]:
                 t = loc[tid]
@@ -100,15 +103,17 @@ def _doc(doc, minutes, tasks, options):
         lines += ["", "## 已确认任务与当前进度", ""]
         for t in tasks:
             lines.append(
-                f"- {_markdown(t['owner'])} · {_markdown(t['title'])} · {_markdown(t['due_date'] or '日期未定')} · {STATES.get(t['status'], '待确认')}"
+                f"- {format_text(t['owner'])} · {format_text(t['title'])} · {format_text(t['due_date'] or '日期未定')} · {STATES.get(t['status'], '待确认')}"
             )
     if options.include_evidence and cited:
         lines += ["", "## 引用发言", ""]
         for t in cited:
             suffix = "（含人工校正）" if t["edited"] else ""
-            lines.append(f"- {t['id']} · 第 {t['part'] + 1} 段 · {_markdown(_caption(t))}{suffix}")
+            lines.append(
+                f"- {t['id']} · 第 {t['part'] + 1} 段 · {format_text(_caption(t))}{suffix}"
+            )
     if options.include_memo and doc["memo"]:
-        lines += ["", "## 个人笔记", "", *[_markdown(line) for line in doc["memo"].splitlines()]]
+        lines += ["", "## 个人笔记", "", *[format_text(line) for line in doc["memo"].splitlines()]]
     return "\n".join(lines) + "\n"
 
 
