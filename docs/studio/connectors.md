@@ -1,0 +1,78 @@
+# 平台接入与模拟导入
+
+接入点接收已获授权的转写，不接收会议密码、登录态或待抓取的 URL。平台适配器只负责把平台数据转换为来源事件。工作台执行格式校验、确认导入、存储和后续分析。导入本身没有模型调用和任务执行权限。
+
+## 从样例跑通
+
+保持一个测试实例运行。使用全新目录便于核对第一次导入和重复导入。
+
+```bash
+uv run --frozen meeting-agent studio --offline --port 8738 --data-dir runtime/adapter-demo
+```
+
+另开终端运行以下命令。第一条只预览，第二条保存。重复执行第二条会返回相同会议 ID 且 `created` 为 false。
+
+```bash
+uv run --frozen meeting-agent studio-import data/examples/studio-sample.json --provider simulation --external-id weekly-001 --port 8738
+uv run --frozen meeting-agent studio-import data/examples/studio-sample.json --provider simulation --external-id weekly-001 --port 8738 --commit
+uv run --frozen meeting-agent studio-import data/examples/studio-followup.vtt --provider simulation --external-id weekly-002 --meeting-date 2026-12-26 --timezone Asia/Shanghai --port 8738 --commit
+```
+
+在浏览器将两场会议归到同一项目，先确认第一场的任务，再查看第二场的进度建议。也可用 `--project-id` 在导入时指定已有项目。传入多个文件会按参数顺序合并，要求文件属于同一场会。启用鉴权时，命令从进程环境变量 `MEETING_STUDIO_TOKEN` 读取工作区访问密钥。它与模型密钥用途不同。
+
+## 标准事件
+
+每份文件使用 `{name, format, content}`。格式为 `text`、`json`、`srt` 或 `vtt`，MD 走 `text`。JSON 文件的 content 是序列化一次的字符串，支持下面两种互斥形式。
+
+- [按发言组织](../../data/examples/studio-sample.json)的 `turns` 数组。每条包含非空 `text`，可选 `speaker`、`timestamp_start`、`timestamp_end`、`topic`。时间为从本段录音起点算起的秒数。未提供的值不补零。
+- 已有 `transcript` 原文和可选的 `segments` 数组。每条必须有 `char_start` 和 `char_end`，以 Unicode 码点为单位，从 0 开始，含首不含尾，按位置升序且互不重叠。不能直接用 JS 字符串的 UTF-16 下标。没有标注的原文区间仍然可读。
+
+日期使用 `YYYY-MM-DD`，时区使用 IANA 标识。标题、日期和时区允许随 JSON 提供，顶层非空值优先。合并时遇到互相矛盾的内嵌日期或时区，需要明确指定。SRT、VTT 的显示文本会移除字幕样式并合并同一字幕块的多行。保留的是规范化转写及其时间和字符坐标，原始媒体与字幕文件需自行留存。
+
+## HTTP 两步协议
+
+以下示例只访问本机。若设置了 `AGENT_API_TOKENS`，在两次请求中都要带 `X-API-Key`。
+
+```python
+import json
+import os
+from pathlib import Path
+from uuid import uuid4
+
+import httpx
+
+source = Path("data/examples/studio-sample.json")
+event = {
+    "origin": {"provider": "simulation", "external_id": "weekly-001", "revision": "1"},
+    "parts": [{"name": source.name, "format": "json", "content": source.read_text(encoding="utf-8")}],
+}
+key = os.environ.get("MEETING_STUDIO_TOKEN")
+headers = {"X-API-Key": key} if key else {}
+with httpx.Client(base_url="http://127.0.0.1:8738/v1/studio/", headers=headers, trust_env=False) as client:
+    preview = client.post("imports/preview", json=event).raise_for_status().json()
+    print(preview["segment_count"], preview["timed"], preview["duplicate_id"])
+    # 仅适用于此处预先核准的合成事件。交互型产品应先展示预览。
+    request = dict(event, preview_hash=preview["preview_hash"], idempotency_key=uuid4().hex)
+    result = client.post("imports", json=request).raise_for_status().json()
+    print(json.dumps(result))
+```
+
+### 幂等与错误处理
+
+| 情况 | 行为 |
+| --- | --- |
+| 预览或确认 | 预览无副作用。提交时重新解析并校验哈希，来源、项目、内容和分段随同会议在同一 SQLite 事务保存。 |
+| 同一工作区、相同来源版本、内容一致 | 返回先前会议。未指定平台来源时用规范化会议、项目和分段边界去重。 |
+| 同一来源版本的内容或目标项目变了 | 返回 409 `import_conflict`。确认平台确实产生新稿后使用新的 `revision`，将保存为新会议，旧任务不会迁移或覆盖。 |
+| 文件被改过或预览过期 | 返回 409 `stale_preview`。重新展示新的预览。 |
+| 日期、时区、字符坐标或字幕错误 | 422。字幕错误可使用 `part` 和 `cue` 定位，不在错误中回显全文。 |
+| 响应中断 | 对相同事件沿用稳定的来源和请求键，先查预览中的 `duplicate_id`。不要在未知外部交付状态下重发飞书任务。 |
+
+## 为未来平台预留的职责
+
+1. 授权层核对租户、可读取的会议、参会者通知与数据使用范围。现阶段用本地导出文件代替这一步。
+2. 适配层把平台租户与会议实例拼入稳定的 `external_id`，把平台版本或事件序列填入 `revision`。不得直接使用系列 ID 代替某一次会议。不同租户应分工作区。
+3. 下载与回调校验在平台代理执行。工作台不会因为收到一个链接就发起任意网络请求。首个可用适配器可从[数据类型和解析函数](../../src/meeting_agent/studio/sources.py)及[本地客户端](../../src/meeting_agent/studio/operations.py)扩展。
+4. 已授权的来源只能创建会议。模型调用、任务创建与外部交付分别有自己的确认步骤。平台来源标记属于接入方的声明，不是腾讯会议或飞书已签名的身份凭证。
+
+完整字段见 [OpenAPI](../openapi.json)。自动测试覆盖单事件重放、并发重放、版本冲突、跨工作区拒绝、错误字幕、项目归属和服务重启。

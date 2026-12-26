@@ -1,0 +1,118 @@
+{
+  "method": "scripts/run_refactor_offline.py --all / isolated output, synthetic data only",
+  "environments": [
+    {
+      "snapshot": "baseline-verified",
+      "python": "3.13.3",
+      "codex_extra": false,
+      "counts": {
+        "passed": 2617,
+        "failed": 0,
+        "skipped": 8,
+        "not_run": 0
+      },
+      "exit": 0,
+      "skipped": [
+        ".tests.test_codex_protocol",
+        ".tests.test_codex_transport",
+        "tests.test_comparison_baseline.test_local_twelve_outputs_are_exact_historical_outputs",
+        "tests.test_hybrid_evaluation.test_actual_frozen_fixture_schema_validation_without_retrieval_or_answer_inspection",
+        "tests.test_retrieval_fusion.test_exposed_public_development_regression_retains_final_and_followup_evidence[original]",
+        "tests.test_retrieval_fusion.test_exposed_public_development_regression_retains_final_and_followup_evidence[previous_model]",
+        "tests.test_retrieval_fusion.test_exposed_public_development_regression_retains_final_and_followup_evidence[first_fix]",
+        "tests.test_rubric_calibration.test_local_regression_is_reproducible_and_loads_without_human_claims"
+      ],
+      "failures": []
+    },
+    {
+      "snapshot": "clean-050",
+      "python": "3.12.13",
+      "codex_extra": true,
+      "counts": {
+        "passed": 2695,
+        "failed": 3,
+        "skipped": 6,
+        "not_run": 0
+      },
+      "exit": 1,
+      "skipped": [
+        "tests.test_comparison_baseline.test_local_twelve_outputs_are_exact_historical_outputs",
+        "tests.test_hybrid_evaluation.test_actual_frozen_fixture_schema_validation_without_retrieval_or_answer_inspection",
+        "tests.test_retrieval_fusion.test_exposed_public_development_regression_retains_final_and_followup_evidence[original]",
+        "tests.test_retrieval_fusion.test_exposed_public_development_regression_retains_final_and_followup_evidence[previous_model]",
+        "tests.test_retrieval_fusion.test_exposed_public_development_regression_retains_final_and_followup_evidence[first_fix]",
+        "tests.test_rubric_calibration.test_local_regression_is_reproducible_and_loads_without_human_claims"
+      ],
+      "failures": [
+        "tests.test_codex_transport.test_structured_schema_is_strict_and_preserves_nullable_fields[Draft]",
+        "tests.test_codex_transport.test_structured_schema_is_strict_and_preserves_nullable_fields[ModelDraft]",
+        "tests.test_resource_lifecycle.test_lifespan_closes_successfully_constructed_resources_on_any_exit[None]"
+      ]
+    },
+    {
+      "snapshot": "clean-080",
+      "python": "3.12.13",
+      "codex_extra": true,
+      "counts": {
+        "passed": 2725,
+        "failed": 0,
+        "skipped": 6,
+        "not_run": 0
+      },
+      "exit": 0,
+      "skipped": [
+        "tests.test_comparison_baseline.test_local_twelve_outputs_are_exact_historical_outputs",
+        "tests.test_hybrid_evaluation.test_actual_frozen_fixture_schema_validation_without_retrieval_or_answer_inspection",
+        "tests.test_retrieval_fusion.test_exposed_public_development_regression_retains_final_and_followup_evidence[original]",
+        "tests.test_retrieval_fusion.test_exposed_public_development_regression_retains_final_and_followup_evidence[previous_model]",
+        "tests.test_retrieval_fusion.test_exposed_public_development_regression_retains_final_and_followup_evidence[first_fix]",
+        "tests.test_rubric_calibration.test_local_regression_is_reproducible_and_loads_without_human_claims"
+      ],
+      "failures": []
+    },
+    {
+      "snapshot": "local-100",
+      "python": "3.13.3",
+      "codex_extra": false,
+      "counts": {
+        "passed": 2711,
+        "failed": 0,
+        "skipped": 8,
+        "not_run": 0
+      },
+      "exit": 0,
+      "skipped": [
+        ".tests.test_codex_protocol",
+        ".tests.test_codex_transport",
+        "tests.test_comparison_baseline.test_local_twelve_outputs_are_exact_historical_outputs",
+        "tests.test_hybrid_evaluation.test_actual_frozen_fixture_schema_validation_without_retrieval_or_answer_inspection",
+        "tests.test_retrieval_fusion.test_exposed_public_development_regression_retains_final_and_followup_evidence[original]",
+        "tests.test_retrieval_fusion.test_exposed_public_development_regression_retains_final_and_followup_evidence[previous_model]",
+        "tests.test_retrieval_fusion.test_exposed_public_development_regression_retains_final_and_followup_evidence[first_fix]",
+        "tests.test_rubric_calibration.test_local_regression_is_reproducible_and_loads_without_human_claims"
+      ],
+      "failures": []
+    },
+    {
+      "snapshot": "clean-100",
+      "python": "3.12.13",
+      "codex_extra": true,
+      "counts": {
+        "passed": 2737,
+        "failed": 0,
+        "skipped": 6,
+        "not_run": 0
+      },
+      "exit": 0,
+      "skipped": [
+        "tests.test_comparison_baseline.test_local_twelve_outputs_are_exact_historical_outputs",
+        "tests.test_hybrid_evaluation.test_actual_frozen_fixture_schema_validation_without_retrieval_or_answer_inspection",
+        "tests.test_retrieval_fusion.test_exposed_public_development_regression_retains_final_and_followup_evidence[original]",
+        "tests.test_retrieval_fusion.test_exposed_public_development_regression_retains_final_and_followup_evidence[previous_model]",
+        "tests.test_retrieval_fusion.test_exposed_public_development_regression_retains_final_and_followup_evidence[first_fix]",
+        "tests.test_rubric_calibration.test_local_regression_is_reproducible_and_loads_without_human_claims"
+      ],
+      "failures": []
+    }
+  ]
+}

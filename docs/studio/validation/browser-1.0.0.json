@@ -1,0 +1,64 @@
+{
+  "scenarios": [
+    "recover a dismissed import from memory without storing the transcript",
+    "sample preview, local Q&A and citation navigation",
+    "review before atomic approval, progress and reload",
+    "confirmed follow-up updates original task without duplication",
+    "ordered file ingest, local media seek, corrections, private notes and timed export",
+    "pre-publication check, cross-meeting search and project briefing",
+    "long transcript: 4500 turns, bounded pages and final-turn lookup",
+    "mobile import, approval dialog, question, tasks and responsive widths"
+  ],
+  "checks": [
+    "1440×900 sample",
+    "1440×900 tasks",
+    "1440×900 brief",
+    "390×844 sample",
+    "390×844 assistant",
+    "390×844 import",
+    "390×844 imported",
+    "390×844 approval",
+    "390×844 tasks",
+    "320×768 sample",
+    "768×768 sample",
+    "1024×768 sample",
+    "1120×768 sample",
+    "1280×768 sample"
+  ],
+  "clicks": {
+    "approve_three_suggestions": 3,
+    "paste_and_import": 3
+  },
+  "accessibility": [
+    {
+      "name": "sample",
+      "violations": []
+    },
+    {
+      "name": "tasks",
+      "violations": []
+    },
+    {
+      "name": "brief",
+      "violations": []
+    },
+    {
+      "name": "mobile sample",
+      "violations": []
+    },
+    {
+      "name": "import dialog",
+      "violations": []
+    }
+  ],
+  "errors": [],
+  "external": [],
+  "version": "1.0.0",
+  "browser": "154.0.8037.0",
+  "longMeeting": {
+    "turns": 4500,
+    "characters": 178892,
+    "first_page_actions": 30,
+    "render_ms": 819
+  }
+}
