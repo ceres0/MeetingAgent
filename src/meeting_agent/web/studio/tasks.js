@@ -63,6 +63,29 @@ export function approvedFor(item) {
         ).length === 1),
   );
 }
+function priorTasks(title) {
+  const doc = S.doc;
+  if (!doc.project_id) return [];
+  const key = (value) =>
+    value.toLocaleLowerCase().replace(/[\s\p{P}\p{S}]+/gu, "");
+  const label = key(title);
+  if (label.length < 4) return [];
+  return S.tasks.filter(
+    (t) =>
+      t.meeting_id !== doc.meeting_id &&
+      t.project_id === doc.project_id &&
+      active(t) &&
+      key(t.title) === label &&
+      S.meetings.some(
+        (m) =>
+          m.meeting_id === t.meeting_id &&
+          !m.archived &&
+          (!m.meeting_date ||
+            !doc.meeting_date ||
+            m.meeting_date <= doc.meeting_date),
+      ),
+  );
+}
 function placeholderOwner(name) {
   return /^(?:我|你|他|她|我们|你们|他们|她们|团队|某人|谁|大家|待定|未定|未指定|未知|待确认|待分配|tbd|unassigned|unknown|i|we|you|he|she|it|they|them|(?:speaker|user|发言人|说话人|参会者)[ _-]*\d+)$/i.test(
     name,
@@ -74,6 +97,7 @@ export function prepareTasks(items, existing = null) {
   const form = items.map((a, i) => {
     const original = existing?.[i];
     const t = S.byId.get(a.refs[0]);
+    const priors = priorTasks(a.text);
     const title = input(original?.title ?? a.text, {
       maxlength: 200,
       required: true,
@@ -91,7 +115,7 @@ export function prepareTasks(items, existing = null) {
     });
     const tick = choice(
       "行动 " + (i + 1),
-      existing ? Boolean(original?.enabled) : true,
+      existing ? Boolean(original?.enabled) : !priors.length,
     );
     const condition = choice(
       "需要满足前置条件",
@@ -121,7 +145,28 @@ export function prepareTasks(items, existing = null) {
         }),
       ),
     );
-    const wrap = div("edit-task", tick.view, content);
+    const wrap = div(
+      "edit-task",
+      tick.view,
+      priors.length > 0 &&
+        group(
+          hint(
+            "同项目已有同名的未完成任务。仅当这是新一轮工作时才勾选。",
+            "alert",
+          ),
+          priors
+            .slice(0, 3)
+            .map((task) =>
+              btn(
+                "查看原任务 · " + task.title + " · " + task.owner,
+                () => editTask(task),
+                "plain sm link flow-text",
+                "leave",
+              ),
+            ),
+        ),
+      content,
+    );
     tick.node.onchange = () => (content.hidden = !tick.node.checked);
     content.hidden = !tick.node.checked;
     const phrase =
@@ -159,12 +204,15 @@ export function prepareTasks(items, existing = null) {
     const plan = { ...version(doc), items: chosen };
     const result = await api(path("/tasks/preview", doc), plan);
     if (!dialog.open || !form[0].wrap.isConnected) return;
+    const repeats = chosen.some((t) => priorTasks(t.title).length);
     modal(
       "确认创建 " + chosen.length + " 个本地任务",
       hint("请核对最终版本。确认后仅写入本地行动跟进，不会向参会人发送消息。"),
       result.items.map((a) =>
         div(
           "small-card",
+          priorTasks(a.title).length > 0 &&
+            hint("已有未完成的同名任务，确认后会另建一项。", "alert"),
           h("strong", {}, a.title),
           row(
             avatar(a.owner, "small"),
@@ -187,7 +235,7 @@ export function prepareTasks(items, existing = null) {
       buttons(
         btn("返回修改", () => prepareTasks(items, data)),
         primary(
-          "确认创建",
+          repeats ? "确认另建任务" : "确认创建",
           async () => {
             const receipt = await api(path("/tasks", doc), {
               ...plan,
@@ -222,10 +270,13 @@ export function prepareTasks(items, existing = null) {
 }
 export function actionList(items) {
   const page = paginate(items, "actions", 30);
-  const missing = page.items.filter((a) => !approvedFor(a));
+  const missing = page.items.filter(
+    (a) => !approvedFor(a) && !priorTasks(a.text).length,
+  );
   const cards = page.items.map((a) => {
     const task = approvedFor(a);
     const owner = task?.owner ?? a.owner;
+    const prior = !task && priorTasks(a.text).length > 0;
     const due = task ? task.due_date : a.due_date || a.due_raw;
     const open = () => (task ? editTask(task) : prepareTasks([a]));
     return div(
@@ -241,6 +292,7 @@ export function actionList(items) {
         "action-body",
         btn(task?.title || a.text, open, "plain item-title"),
         a.condition && badge("有前提", "gold"),
+        prior && badge("上次已有同名任务", "gold"),
         citations(a.refs, true),
       ),
       span("action-owner", owner && avatar(owner, "small"), owner || "待认领"),
@@ -427,7 +479,15 @@ export async function editTask(task) {
                 h(
                   "blockquote",
                   "source-block",
-                  (v.followup.speaker || "未标注") + " · " + v.followup.text,
+                  (v.followup.prompt
+                    ? (v.followup.prompt.speaker || "未标注") +
+                      " · " +
+                      v.followup.prompt.text +
+                      "\n"
+                    : "") +
+                    (v.followup.speaker || "未标注") +
+                    " · " +
+                    v.followup.text,
                 ),
                 btn(
                   "查看后续会议",

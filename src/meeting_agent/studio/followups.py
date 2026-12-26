@@ -14,6 +14,7 @@ from pydantic import Field
 from meeting_agent.storage import Conflict, _hash, _json, _now
 from meeting_agent.studio.library import task_rows
 from meeting_agent.studio.minutes import OPEN, TENTATIVE, has_condition, sentences
+from meeting_agent.studio.sources import seconds
 from meeting_agent.studio.transcript import Versioned, check_version, read_document
 
 SCHEMA = """
@@ -66,6 +67,71 @@ def _progress(text):
     return states[0] if len(states) == 1 else None
 
 
+_RECALL = re.compile(r"^(?:>|»|“|\")|[?？]$|上次.{0,12}(?:进度|跟进)|进展如何|进度如何|怎么样了")
+_SIGNAL = re.compile(
+    r"完成|提交|交付|搞定|卡在|推进|阻塞|进行中|已发|还没|待回复|"
+    r"\b(?:done|ongoing|finished|complete[d]?|did|in progress|sent|pending|blocked|working on|haven't|not yet|still|postponed|waiting|ordered)\b",
+    re.I,
+)
+_SHORT = {
+    "completed": re.compile(
+        r"(?:(?:我)?(?:已|已经)?(?:完成|搞定|交付|提交)了?|(?:it(?:'s| is) |already |i (?:have )?)?(?:done|completed|finished)(?: it)?)",
+        re.I,
+    ),
+    "in_progress": re.compile(
+        r"(?:进行中|正在推进|正在处理|in progress|(?:i'm )?working on it)", re.I
+    ),
+    "blocked": re.compile(r"(?:暂时卡住了?|被阻塞|遇到阻塞|(?:it is |i'm )?blocked)", re.I),
+}
+
+
+def _neighbor(turns, index):
+    """Offer context on adjacent status replies. Never infer a reply across a file break."""
+    if index + 1 >= len(turns):
+        return None
+    prompt, reply = turns[index : index + 2]
+    if not _RECALL.search(prompt["text"].strip()) or prompt.get("part") != reply.get("part"):
+        return None
+    text = reply["text"].strip()
+    if len(text) > 250 or text.startswith(("#", ">", "»")) or not _SIGNAL.search(text):
+        return None
+    for field in ("start", "clock"):
+        lo, hi = prompt.get(field), reply.get(field)
+        if lo is not None and hi is not None:
+            if field == "clock":
+                lo, hi = seconds(lo), seconds(hi)
+            if not 0 <= hi - lo <= 90:
+                return None
+            break
+    return reply
+
+
+def _reply_status(prompt, reply, task):
+    """Only a narrowly phrased, named owner response can have an approval preview."""
+    if (
+        not reply["speaker"]
+        or reply["speaker"].casefold() != task["owner"].casefold()
+        or _NOT_FINAL.search(prompt["text"])
+        or TENTATIVE.search(prompt["text"])
+        or has_condition(prompt["text"])
+    ):
+        return None
+    # Do not infer the subject of a multi-part question, a forwarded quote
+    # about someone else, or a statement with remaining open work.
+    question = normalize(prompt["text"])
+    title = normalize(task["title"])
+    owner = normalize(task["owner"])
+    allowed = {title, owner + title, owner + "to" + title}
+    if question not in allowed and question not in {
+        (person + title + suffix)
+        for person in ("", owner)
+        for suffix in ("完成了吗", "做完了吗", "进度如何", "进展如何", "怎么样了", "完成了么")
+    }:
+        return None
+    answer = reply["text"].strip(" \t。.!！")
+    return next((key for key, pattern in _SHORT.items() if pattern.fullmatch(answer)), None)
+
+
 def _leads(db, workspace, doc, actor):
     if not doc.get("project_id"):
         return []
@@ -91,7 +157,7 @@ def _leads(db, workspace, doc, actor):
     for title in by_title:
         by_prefix[title[:4]].append(title)
     hits = defaultdict(list)
-    for turn in doc["turns"]:
+    for index, turn in enumerate(doc["turns"]):
         normal = normalize(turn["text"])
         titles = {
             title
@@ -104,12 +170,24 @@ def _leads(db, workspace, doc, actor):
             # evidence about the task whose name we matched.
             relevant = [s for s in sentences(turn["text"]) if title in normalize(s)]
             state = _progress(relevant[0]) if len(titles) == len(relevant) == 1 else None
-            hits[title].append((turn, state))
+            reply = _neighbor(doc["turns"], index) if len(titles) == 1 and state is None else None
+            if reply:
+                adjacent = normalize(reply["text"])
+                if any(
+                    other != title and adjacent.startswith(other, i)
+                    for i in range(len(adjacent) - 3)
+                    for other in by_prefix.get(adjacent[i : i + 4], ())
+                ):
+                    reply = None
+            hits[title].append((turn, state, reply))
     leads = []
     for title, statements in hits.items():
-        turn, state = statements[-1]
+        prompt, _, reply = statements[-1]
+        turn = reply or prompt
         for t in by_title[title]:
-            if len(by_title[title]) != 1 or len({s for _, s in statements if s}) > 1:
+            states = [s or (_reply_status(v, rep, t) if rep else None) for v, s, rep in statements]
+            state = states[-1]
+            if len(by_title[title]) != 1 or len({s for s in states if s}) > 1:
                 issue = "ambiguous"
             elif (
                 not (doc["meeting_date"] and t["meeting_date"])
@@ -119,7 +197,7 @@ def _leads(db, workspace, doc, actor):
             elif t["condition_unresolved"] or t["status"] == "blocked":
                 issue = "blocked"
             elif not state:
-                issue = "check_status"
+                issue = "check_reply" if reply else "check_status"
             elif state == t["status"]:
                 continue
             else:
@@ -135,11 +213,13 @@ def _leads(db, workspace, doc, actor):
                 "task_version": t["version"],
                 "suggested": None if issue else state,
                 "issue": issue,
-                "refs": [v["id"] for v, _ in statements[-3:]],
+                "refs": [v["id"] for v, _, _ in statements[-3:]] + ([reply["id"]] if reply else []),
                 "ref": turn["id"],
                 "text": turn["text"],
                 "speaker": turn["speaker"],
             }
+            if reply:
+                proposal["prompt"] = {k: prompt[k] for k in ("id", "speaker", "text")}
             if not issue:
                 proposal["preview_hash"] = _hash(
                     [
@@ -223,6 +303,7 @@ def apply_followup(store, workspace, meeting_id, payload, actor):
             "status": task["status"],
             "ref": lead["ref"],
             "content_revision": doc["content_revision"],
+            "refs": lead["refs"],
             "replayed": False,
         }
         db.execute(
@@ -264,5 +345,7 @@ def task_detail(store, workspace, task_id):
                     "ref": evidence["ref"],
                     "speaker": evidence["speaker"],
                     "text": evidence["text"],
+                    "prompt": evidence.get("prompt"),
+                    "refs": evidence.get("refs", [evidence["ref"]]),
                 }
         return task

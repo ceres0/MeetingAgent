@@ -440,6 +440,27 @@ try {
   await audit("brief");
   mark("pre-publication check, cross-meeting search and project briefing");
 
+  const libraryBefore = await get("/v1/studio/library");
+  const oldTask = libraryBefore.tasks.find(
+    (t) => t.project_id && ["open", "in_progress"].includes(t.status),
+  );
+  assert(oldTask);
+  const nextPacket = {
+    title: "重复行动核对",
+    project_id: oldTask.project_id,
+    meeting_date: "2027-01-02",
+    parts: [
+      {
+        format: "text",
+        content:
+          "李欣：行动项：" +
+          oldTask.title +
+          "，负责人：" +
+          oldTask.owner +
+          "。\n叶明：我负责撰写周报摘要。",
+      },
+    ],
+  };
   const longText = Array.from(
     { length: 4500 },
     (_, i) =>
@@ -460,6 +481,35 @@ try {
     assert.equal(r.status, 200);
     return r.json();
   };
+  const replayPlan = await post("/v1/studio/imports/preview", nextPacket);
+  const replayDoc = await post("/v1/studio/imports", {
+    ...nextPacket,
+    preview_hash: replayPlan.preview_hash,
+    idempotency_key: "recurring",
+  });
+  await page.goto(url + "/meetings/" + replayDoc.meeting_id);
+  await text("上次已有同名任务").waitFor();
+  await click("核对并创建");
+  assert.equal(await dialog().locator(".edit-task").count(), 1);
+  await click("取消", dialog());
+  await page
+    .locator(".action-row")
+    .filter({ hasText: "上次已有同名任务" })
+    .locator(".item-title")
+    .click();
+  const repeatTick = dialog().getByRole("checkbox", {
+    name: "行动 1",
+    exact: true,
+  });
+  assert.equal(await repeatTick.isChecked(), false);
+  await repeatTick.check();
+  await click("预览任务");
+  await button("确认另建任务", dialog()).waitFor();
+  await page.keyboard.press("Escape");
+  assert.equal((await get("/v1/product/tasks")).length, 3);
+  mark(
+    "exclude recurring tasks from batch creation while allowing explicit repeats",
+  );
   const preview = await post("/v1/studio/imports/preview", packet);
   const saved = await post("/v1/studio/imports", {
     ...packet,
@@ -647,20 +697,38 @@ try {
       const doc = await get("/v1/studio/meetings/" + id);
       assert.equal(doc.recent_jobs.length, 0);
       assert.equal(doc.title, title);
+      if (file === "academic.json") {
+        const cues = doc.minutes.review_cues;
+        assert(cues.length >= 1 && cues.length <= 6);
+        const before = (await get("/v1/product/tasks")).length;
+        await page.locator(".speech-review summary").click();
+        await page
+          .locator(".speech-cue button")
+          .filter({ hasText: "回看原文" })
+          .first()
+          .click();
+        await page.locator("#turn-" + cues[0].ref + ".selected").waitFor();
+        assert.equal((await get("/v1/product/tasks")).length, before);
+        await click("会议纪要");
+      }
       assert(doc.chapters.length >= 2);
       assert.equal(
         await page.locator(".chapter-row").count(),
         doc.chapters.length,
       );
       if (!(await page.locator(".chapter-link").last().isVisible()))
-        await page.locator(".chapter-index summary").click();
+        await page
+          .locator(".chapter-index:not(.speech-review) summary")
+          .click();
       await page.locator(".chapter-link").last().click();
       const last = doc.chapters.at(-1);
       await page.locator("#turn-" + last.first + ".selected").waitFor();
       await widthCheck("public transcript " + file);
       await click("会议纪要");
       if (!(await page.locator(".chapter-link").last().isVisible()))
-        await page.locator(".chapter-index summary").click();
+        await page
+          .locator(".chapter-index:not(.speech-review) summary")
+          .click();
       await click("仅询问第 " + last.number + " 节");
       await page.getByLabel("输入会议问题").fill("会议摘要");
       await click("发送问题");

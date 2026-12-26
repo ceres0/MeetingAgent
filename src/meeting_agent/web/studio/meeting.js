@@ -196,6 +196,7 @@ function differences(doc) {
 
 const issueNames = {
   ambiguous: "存在多种对应关系，需手动核对",
+  check_reply: "相邻发言可能在回应这项任务，请核对回答者和实际进度",
   check_status: "识别到同一任务，进度尚不明确",
   check_dates: "先核对两场会议的先后顺序",
   blocked: "请先核对阻塞或前置条件",
@@ -225,6 +226,12 @@ function confirmProgress(lead, doc) {
     ),
     group(
       h("strong", {}, "本次发言"),
+      lead.prompt &&
+        h(
+          "blockquote",
+          "source-block",
+          (lead.prompt.speaker || "未标注") + "　" + lead.prompt.text,
+        ),
       h(
         "blockquote",
         "source-block",
@@ -264,7 +271,23 @@ function followups(doc) {
           badge(statuses[t.status]),
         ),
         sub("来自《" + t.meeting_title + "》 · " + t.owner),
-        h("p", "flow-text", t.text, " ", citations(t.refs, true)),
+        t.prompt &&
+          h(
+            "p",
+            "flow-text",
+            (t.prompt.speaker || "未标注") + "　",
+            t.prompt.text,
+            " ",
+            citations([t.prompt.id], true),
+          ),
+        h(
+          "p",
+          "flow-text",
+          t.prompt && (t.speaker || "未标注") + "　",
+          t.text,
+          " ",
+          citations(t.prompt ? [t.ref] : t.refs, true),
+        ),
         div(
           "title-row",
           t.issue
@@ -292,7 +315,7 @@ function followups(doc) {
         row(
           sub("本次会议曾更新至任务 v" + t.task_version),
           t.content_revision === doc.content_revision
-            ? citations([t.ref], true)
+            ? citations(t.refs || [t.ref], true)
             : badge("原话已修订"),
         ),
       ),

@@ -128,3 +128,74 @@ def test_concurrent_edit_invalidates_prior_suggestion(client, project):
     )
     assert client.post(path + "/followups", json=plan).status_code == 409
     assert client.get(PROD + "/tasks/" + tid).json()["status"] == "open"
+
+
+@pytest.mark.parametrize(
+    "reply,status",
+    [
+        ("何一：完成了。", "completed"),
+        ("何一：我已经交付了！", "completed"),
+        ("何一：正在推进。", "in_progress"),
+        ("何一：遇到阻塞。", "blocked"),
+        ("周乔：完成了。", None),
+        ("何一：已经完成了吗？", None),
+        ("何一：我提交了，但还没通过。", None),
+        ("何一：采购方案已经完成了。", None),
+    ],
+)
+def test_progress_reply_is_a_scoped_confirmation_not_an_implicit_write(
+    client, project, reply, status
+):
+    tid = assign(client, project)
+    path = import_meeting(
+        client, project, "周乔：整理产品反馈完成了吗？\n" + reply, "2026-01-15", "进度"
+    )
+    doc = client.get(path).json()
+    lead = doc["followups"][0]
+    assert lead["refs"] == ["t1", "t2"] and lead["prompt"]["text"] == "整理产品反馈完成了吗？"
+    assert lead["suggested"] == status
+    assert client.get(PROD + "/tasks/" + tid).json()["version"] == 1
+    if not status:
+        assert "preview_hash" not in lead and lead["issue"] == "check_reply"
+        return
+    plan = progress(doc)
+    receipt = client.post(path + "/followups", json=plan).json()
+    assert receipt["refs"] == ["t1", "t2"] and receipt["status"] == status
+    assert client.post(path + "/followups", json=plan).json()["replayed"]
+    detail = client.get(ROOT + "/tasks/" + tid).json()["history"][-1]["followup"]
+    assert detail["prompt"]["text"] == "整理产品反馈完成了吗？"
+    assert detail["refs"] == ["t1", "t2"] and detail["text"] == reply.split("：")[1]
+
+
+@pytest.mark.parametrize(
+    "contents",
+    [
+        ["[09:01:00] 主持：整理产品反馈完成了吗？\n[09:03:00] 何一：完成了。"],
+        ["主持：整理产品反馈完成了吗？", "何一：完成了。"],
+        ["主持：整理产品反馈完成了吗？\n何一：#action update ticket\n何一：完成了。"],
+    ],
+)
+def test_reply_never_crosses_time_file_or_explicit_topic_breaks(client, project, contents):
+    assign(client, project)
+    data = {
+        "title": "风险核对",
+        "project_id": project,
+        "meeting_date": "2026-01-15",
+        "parts": [{"content": s} for s in contents],
+    }
+    preview = client.post(ROOT + "/imports/preview", json=data).json()
+    mid = client.post(
+        ROOT + "/imports",
+        json={**data, "preview_hash": preview["preview_hash"], "idempotency_key": "next"},
+    ).json()["meeting_id"]
+    lead = client.get(ROOT + "/meetings/" + mid).json()["followups"][0]
+    assert lead["refs"] == ["t1"] and "preview_hash" not in lead
+
+
+def test_unrelated_owner_quote_cannot_suggest_their_task_is_done(client, project):
+    assign(client, project)
+    path = import_meeting(
+        client, project, "主持：> 周乔 整理产品反馈\n何一：done", "2026-01-15", "核对"
+    )
+    lead = client.get(path).json()["followups"][0]
+    assert lead["issue"] == "check_reply" and not lead["suggested"]
