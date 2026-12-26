@@ -29,6 +29,7 @@ import {
   version,
   day,
   stamp,
+  gotoTab,
   saveFile,
   copy,
   choice,
@@ -76,6 +77,7 @@ export async function correct(kind, target, value) {
   if (doc !== S.doc) return;
   const changed = doc.content_revision !== fresh.content_revision;
   if (changed) {
+    S.chapterStart = null;
     S.messages = [];
     S.mode = "local";
     S.activeJob = null;
@@ -255,6 +257,31 @@ export function transcript() {
     { "aria-label": "按发言人筛选" },
   );
   const bookmarks = choice("仅标记", Boolean(S.bookmarks), () => update());
+  const chapters = doc.chapters || [];
+  const starts = new Map(chapters.map((c) => [c.first, c]));
+  const jump = chapters.length
+    ? select(
+        [
+          ["", "跳到章节…"],
+          ...chapters.map((c) => [
+            c.first,
+            "第 " +
+              c.number +
+              " 节 · " +
+              stamp(S.byId.get(c.first)) +
+              " · " +
+              c.excerpt.slice(0, 44),
+          ]),
+        ],
+        "",
+        {
+          "aria-label": "跳到章节",
+          onchange: (e) => {
+            if (e.target.value) gotoTab("transcript", e.target.value);
+          },
+        },
+      )
+    : null;
   const list = div("transcript-list"),
     summary = span("muted tiny"),
     pages = div("pagination");
@@ -333,6 +360,12 @@ export function transcript() {
           id: "turn-" + t.id,
           class: "transcript-item " + (t.id === S.focus ? "selected" : ""),
         },
+        starts.has(t.id) &&
+          div(
+            "chapter-divider",
+            badge("第 " + starts.get(t.id).number + " 节", "violet"),
+            span("ellipsis", starts.get(t.id).excerpt),
+          ),
         div(
           "turn-meta",
           caption,
@@ -393,6 +426,7 @@ export function transcript() {
   speaker.onchange = () => update();
   update(false);
   return group(
+    jump && div("chapter-jump", icon("align", 16), jump),
     div("transcript-tools", query, speaker, bookmarks.view),
     row(summary, spacer(), span("muted tiny", "点击姓名可调整发言人")),
     list,
@@ -707,9 +741,15 @@ export function exportPanel() {
     "多段录音分别保留原始时间，请按文件导出。",
   );
   const evidence = choice("附引用发言"),
+    chapters = choice("附分段导航"),
     memo = choice("附会后笔记"),
     mask = choice("遮盖常见邮箱与中国大陆手机号", true);
-  const extra = div("row wrap", evidence.view, doc.memo && memo.view);
+  const extra = div(
+    "row wrap",
+    evidence.view,
+    !!doc.chapters?.length && chapters.view,
+    doc.memo && memo.view,
+  );
   const instructions = sub("");
   const preview = h("pre", "preview");
   const copyButton = btn("复制", () => copy(data.content), "btn", "copy");
@@ -742,6 +782,7 @@ export function exportPanel() {
       ai: S.mode === "ai",
       job_id: S.mode === "ai" ? doc.ai_minutes?.job_id : null,
       include_evidence: evidence.node.checked,
+      include_chapters: type.value === "markdown" && chapters.node.checked,
       include_memo: memo.node.checked,
       redact_contacts: mask.node.checked,
       part: separate ? Number(part.value) : null,
@@ -767,7 +808,14 @@ export function exportPanel() {
       }
     }
   };
-  for (const ctrl of [type, part, evidence.node, memo.node, mask.node])
+  for (const ctrl of [
+    type,
+    part,
+    evidence.node,
+    chapters.node,
+    memo.node,
+    mask.node,
+  ])
     ctrl.onchange = update;
   modal(
     "导出会议",

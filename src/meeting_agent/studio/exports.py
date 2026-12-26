@@ -9,6 +9,7 @@ from typing import Literal
 from pydantic import Field
 
 from meeting_agent.storage import Conflict
+from meeting_agent.studio.chapters import outline
 from meeting_agent.studio.minutes import local_minutes
 from meeting_agent.studio.transcript import Versioned, check_version
 
@@ -35,6 +36,7 @@ class Export(Versioned):
     ai: bool = False
     job_id: str | None = Field(default=None, max_length=128)
     include_evidence: bool = False
+    include_chapters: bool = False
     include_memo: bool = False
     redact_contacts: bool = False
     part: int | None = Field(default=None, ge=0, le=9999)
@@ -80,6 +82,22 @@ def _doc(doc, minutes, tasks, options):
     ]
     seen = set()
     cited = []
+    if options.include_chapters and (chapters := outline(doc["turns"])):
+        lines += ["", "## 分段导航（本地估计）", ""]
+        for entry in chapters:
+            start = loc[entry["first"]]
+            when = timestamp(start["start"])[:-4] if start["start"] is not None else start["clock"]
+            label = f"第 {entry['number']} 节"
+            if when:
+                label += " · " + when
+            if len(doc["parts"]) > 1:
+                label += f" · 文件 {entry['part'] + 1}"
+            lines.append(
+                f"- {label} 〔{entry['first']}–{entry['last']}〕 {format_text(entry['excerpt'])} 〔{entry['ref']}〕"
+            )
+            if entry["ref"] not in seen:
+                seen.add(entry["ref"])
+                cited.append(loc[entry["ref"]])
     for key, label in HEADINGS.items():
         if not minutes[key]:
             continue

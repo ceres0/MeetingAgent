@@ -310,6 +310,7 @@ export function scrollToTurn(id) {
   );
 }
 export const errors = {
+  stale_chapter: "分段已变化，请重新打开会议后选择章节。",
   stale_preview: "预览内容已改变，请重新预览后再确认。",
   stale_followup: "原任务或发言已经变化，请刷新后再次核对。",
   stale_document: "会议已被修订。刷新页面后，请重新核对发言。",

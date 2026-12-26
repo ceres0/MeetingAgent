@@ -9,6 +9,7 @@ from meeting_agent.schemas import ExactText
 from meeting_agent.storage import Conflict
 from meeting_agent.studio.actions import SCHEMA as TASK_SCHEMA
 from meeting_agent.studio.actions import Confirmation, Plan, confirm_tasks, preview_tasks
+from meeting_agent.studio.chapters import outline, select_section
 from meeting_agent.studio.checks import check_draft
 from meeting_agent.studio.continuity import SCHEMA as FLAGS_SCHEMA
 from meeting_agent.studio.continuity import Agenda, Flags, Search, brief, flags, search
@@ -42,6 +43,7 @@ class Manuscript(Versioned):
 
 class Ask(Versioned):
     semantic: bool = False
+    chapter_start: str | None = Field(default=None, pattern=r"^t[1-9][0-9]{0,6}$")
     question: str = Field(min_length=1, max_length=1500)
 
 
@@ -100,6 +102,7 @@ def install_studio(app, workspace):
         return {
             **doc,
             "minutes": local_minutes(doc),
+            "chapters": outline(doc["turns"]),
             **request.app.state.studio.current(scope, doc),
             **followups(request.app.state.store, scope, doc, request.state.actor_id),
         }
@@ -120,13 +123,20 @@ def install_studio(app, workspace):
         reranker = request.app.state.semantic if payload.semantic else None
         if payload.semantic and reranker is None:
             raise AgentError("semantic_unavailable")
+        chapter = None
+        total = len(doc["turns"])
+        if payload.chapter_start:
+            doc, chapter = select_section(doc, payload.chapter_start)
         summary = local_minutes(doc)
-        if reranker is None:
-            return answer(doc, payload.question, summary)
         try:
-            return answer(doc, payload.question, summary, reranker=reranker)
+            result = answer(doc, payload.question, summary, reranker=reranker)
         except (RuntimeError, ValueError):
-            return {**answer(doc, payload.question, summary), "semantic_fallback": True}
+            if reranker is None:
+                raise
+            result = {**answer(doc, payload.question, summary), "semantic_fallback": True}
+        if chapter:
+            result.update(chapter=chapter, total_turns=total)
+        return result
 
     @router.post("/meetings/{mid}/tasks/preview")
     def preview_selection(

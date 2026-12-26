@@ -30,6 +30,7 @@ import {
   current,
   paint,
   gotoTab,
+  stamp,
   titleRow,
   copy,
   projectName,
@@ -298,6 +299,83 @@ function followups(doc) {
     ),
   );
 }
+function chapterIndex(doc) {
+  const chapters = doc.chapters;
+  if (!chapters?.length) return null;
+  return h(
+    "details",
+    {
+      class: "chapter-index",
+      open: chapters.length <= 4 || S.chaptersOpen,
+      ontoggle: (e) => {
+        if (e.target.isConnected && S.doc === doc)
+          S.chaptersOpen = e.target.open;
+      },
+    },
+    h(
+      "summary",
+      {},
+      icon("align", 17),
+      h("strong", {}, "分段导航"),
+      badge(chapters.length + " 节"),
+      spacer(),
+      span("muted tiny", "本地估计"),
+      icon("down", 16),
+    ),
+    h(
+      "p",
+      "chapter-note",
+      "点击摘录可回看该节开头。边界可能有偏差，引用按钮可直接定位原话。",
+    ),
+    chapters.map((c) => {
+      const first = S.byId.get(c.first);
+      return div(
+        "chapter-row",
+        btn(
+          [
+            span("chapter-index-number", String(c.number).padStart(2, "0")),
+            span(
+              "chapter-main",
+              span(
+                "chapter-meta",
+                doc.parts.length > 1 && "文件 " + (c.part + 1) + " · ",
+                stamp(first),
+                " · ",
+                c.turn_count + " 段",
+                c.kind === "agenda" ? " · 原议程" : "",
+              ),
+              span("chapter-excerpt", c.excerpt),
+            ),
+          ],
+          () => gotoTab("transcript", c.first),
+          "chapter-link",
+          null,
+          { title: "跳到第 " + c.number + " 节开头" },
+        ),
+        div(
+          "chapter-side",
+          citations([c.ref], true),
+          btn(
+            "问本节",
+            () => {
+              S.chapterStart = c.first;
+              S.assistant = true;
+              S.rail = "ask";
+              if (S.askMode === "model") S.askMode = "local";
+              paint();
+              document
+                .querySelector("#question-form textarea")
+                ?.focus({ preventScroll: true });
+            },
+            "plain sm link",
+            null,
+            { "aria-label": "仅询问第 " + c.number + " 节" },
+          ),
+        ),
+      );
+    }),
+  );
+}
 function minutes() {
   const m = current();
   const local = m.engine === "local";
@@ -357,6 +435,7 @@ function minutes() {
         ),
         btn("补充信息", editContext, "plain sm link", "calendar"),
       ),
+    chapterIndex(doc),
     differences(doc),
     followups(doc),
     !identical && minutesGroup("关键决定", "flag", "violet", m.decisions, true),

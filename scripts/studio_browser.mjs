@@ -15,6 +15,9 @@ import { chromium } from "playwright";
 import { AxeBuilder } from "@axe-core/playwright";
 
 const live = process.argv.includes("--live");
+const withPublic = process.argv.includes("--public-journey");
+if (live && withPublic)
+  throw Error("Public fixture journeys must use the offline server.");
 if (live && !process.env.BOHRIUM_API_KEY)
   throw Error("--live requires BOHRIUM_API_KEY in the process environment");
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -79,7 +82,9 @@ const ready = () => page.locator(".meeting-heading h1").waitFor();
 
 const waitClosed = () => page.locator("dialog").waitFor({ state: "hidden" });
 const get = async (endpoint) => (await fetch(url + endpoint)).json();
+let usingPublic = false;
 async function capture(name) {
+  if (usingPublic) return;
   await page.waitForTimeout(120);
   await page.screenshot({
     path: join(out, name + ".png"),
@@ -96,6 +101,23 @@ async function widthCheck(name) {
       .filter((n) => n.scrollWidth - n.clientWidth > 1)
       .map((n) => [n.className, n.scrollWidth, n.clientWidth]),
   );
+  if (overflow.length)
+    console.error(
+      "overflow",
+      await page.evaluate(() => {
+        const root = document.querySelector("#main");
+        const x = root.getBoundingClientRect().right;
+        return [...root.querySelectorAll("*")]
+          .filter((n) => n.getBoundingClientRect().right > x + 1)
+          .slice(0, 12)
+          .map((n) => [
+            n.tagName,
+            String(n.className).slice(0, 60),
+            n.scrollWidth,
+            n.clientWidth,
+          ]);
+      }),
+    );
   assert.deepEqual(overflow, [], name);
   record.checks.push(name);
 }
@@ -292,6 +314,34 @@ try {
     .locator("h1")
     .getByText("第二次灰度评审", { exact: true })
     .waitFor();
+  assert.equal(await page.locator(".chapter-row").count(), 2);
+  await click("仅询问第 2 节");
+  await page.getByLabel("输入会议问题").fill("有哪些风险？");
+  await click("发送问题");
+  await page.locator(".answer-text").first().waitFor();
+  assert.match(await page.locator(".messages").innerText(), /安卓/);
+  assert.doesNotMatch(await page.locator(".messages").innerText(), /报告/);
+  await click("查整场");
+  await page.locator(".chapter-link").last().click();
+  await page.locator(".transcript-item.selected").waitFor();
+  assert.match(
+    await page.locator(".transcript-item.selected .turn-text").innerText(),
+    /安卓/,
+  );
+  await page.getByLabel("跳到章节").selectOption("t1");
+  await page.locator("#turn-t1.selected").waitFor();
+  await click("会议纪要");
+  await audit("chapter navigation and scoped answer");
+  await click("导出");
+  await dialog().getByLabel("附分段导航").check();
+  await dialog()
+    .locator("pre")
+    .getByText(/分段导航/)
+    .waitFor();
+  await click("取消", dialog());
+  mark(
+    "file chapters, scoped Q&A, transcript jump and opt-in navigation export",
+  );
   await click("核对进度");
   await capture("followup");
   assert.equal(
@@ -560,6 +610,103 @@ try {
       "real gateway: preview cancellation, confirmed summary, replay, question and check",
     );
   }
+  if (withPublic) {
+    usingPublic = true;
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(url + "/#/meetings/sample");
+    await ready();
+    const sourceDir = join(
+      root,
+      "data/local/studio-real-20261226/runs/journey",
+    );
+    record.real = [];
+    for (const file of [
+      "academic.json",
+      "vcsum.json",
+      "bank.json",
+      "debian.txt",
+    ]) {
+      const title = "公开验证 · " + file;
+      await click("导入会议");
+      await click("导入文件");
+      await dialog()
+        .locator("input[type=file]")
+        .setInputFiles(join(sourceDir, file));
+      await dialog().getByLabel("会议标题").fill(title);
+      await click("预览导入");
+      await button("确认导入", dialog()).waitFor();
+      if (file === "academic.json") {
+        assert((await dialog().innerText()).includes("空白发言"));
+        assert((await dialog().innerText()).includes("其他注释不会导入"));
+      }
+      await click("确认导入");
+      await page
+        .getByRole("heading", { level: 1, name: title, exact: true })
+        .waitFor({ timeout: 20000 });
+      const id = page.url().split("/").at(-1);
+      const doc = await get("/v1/studio/meetings/" + id);
+      assert.equal(doc.recent_jobs.length, 0);
+      assert.equal(doc.title, title);
+      assert(doc.chapters.length >= 2);
+      assert.equal(
+        await page.locator(".chapter-row").count(),
+        doc.chapters.length,
+      );
+      if (!(await page.locator(".chapter-link").last().isVisible()))
+        await page.locator(".chapter-index summary").click();
+      await page.locator(".chapter-link").last().click();
+      const last = doc.chapters.at(-1);
+      await page.locator("#turn-" + last.first + ".selected").waitFor();
+      await widthCheck("public transcript " + file);
+      await click("会议纪要");
+      if (!(await page.locator(".chapter-link").last().isVisible()))
+        await page.locator(".chapter-index summary").click();
+      await click("仅询问第 " + last.number + " 节");
+      await page.getByLabel("输入会议问题").fill("会议摘要");
+      await click("发送问题");
+      await page.locator(".answer-text .cite").first().waitFor();
+      await page.locator(".answer-text .cite").first().click();
+      await page.locator(".quote-turn.selected").waitFor();
+      await click("查看逐字稿", page.locator(".assistant"));
+      const ref = await page
+        .locator(".transcript-item.selected")
+        .getAttribute("id");
+      const refNo = Number(ref.slice("turn-t".length));
+      assert(
+        refNo >= Number(last.first.slice(1)) &&
+          refNo <= Number(last.last.slice(1)),
+      );
+      await click("会议纪要");
+      await click("返回问答");
+      await click("查整场");
+      if (file === "debian.txt") {
+        const index = doc.minutes.actions.findIndex((a) => a.owner);
+        assert(index >= 0 && index < 30);
+        const before = (await get("/v1/product/tasks")).length;
+        await page.locator(".action-body .item-title").nth(index).click();
+        await click("预览任务");
+        assert.equal((await get("/v1/product/tasks")).length, before);
+        await click("确认创建");
+        await waitClosed();
+        await page.reload();
+        await ready();
+        assert.equal((await get("/v1/product/tasks")).length, before + 1);
+        await page.locator(".action-row .completed").first().waitFor();
+      }
+      await page.setViewportSize({ width: 360, height: 790 });
+      await widthCheck("public mobile " + file);
+      await page.setViewportSize({ width: 1440, height: 900 });
+      record.real.push({
+        file,
+        turns: doc.turns.length,
+        chapters: doc.chapters.length,
+        scopedCitation: true,
+      });
+    }
+    mark(
+      "offline public fixtures: raw import, late chapter, scoped evidence, task and reload",
+    );
+  }
   assert.deepEqual(record.errors, []);
   assert.deepEqual(record.external, []);
   console.log(
@@ -574,7 +721,7 @@ try {
     [],
   );
 } catch (err) {
-  if (page && !page.isClosed()) {
+  if (!usingPublic && page && !page.isClosed()) {
     await capture("failure");
     console.error((await page.locator("body").innerText()).slice(-1100));
   }

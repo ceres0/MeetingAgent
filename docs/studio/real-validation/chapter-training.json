@@ -1,0 +1,660 @@
+{
+  "folds": [
+    43,
+    32,
+    40,
+    37,
+    39
+  ],
+  "selection": "micro_exact_f1",
+  "grid": [
+    {
+      "offset": 1.5,
+      "strength": 0.5,
+      "predicted": 1091,
+      "reference": 897,
+      "exact": {
+        "tp": 456,
+        "precision": 0.41797,
+        "recall": 0.50836,
+        "f1": 0.45875
+      },
+      "within_one": {
+        "tp": 569,
+        "precision": 0.52154,
+        "recall": 0.63434,
+        "f1": 0.57243
+      }
+    },
+    {
+      "offset": 1.5,
+      "strength": 1,
+      "predicted": 1077,
+      "reference": 897,
+      "exact": {
+        "tp": 449,
+        "precision": 0.4169,
+        "recall": 0.50056,
+        "f1": 0.45491
+      },
+      "within_one": {
+        "tp": 561,
+        "precision": 0.52089,
+        "recall": 0.62542,
+        "f1": 0.56839
+      }
+    },
+    {
+      "offset": 2,
+      "strength": 1,
+      "predicted": 1270,
+      "reference": 897,
+      "exact": {
+        "tp": 492,
+        "precision": 0.3874,
+        "recall": 0.54849,
+        "f1": 0.45408
+      },
+      "within_one": {
+        "tp": 621,
+        "precision": 0.48898,
+        "recall": 0.69231,
+        "f1": 0.57314
+      }
+    },
+    {
+      "offset": 1,
+      "strength": 1,
+      "predicted": 903,
+      "reference": 897,
+      "exact": {
+        "tp": 406,
+        "precision": 0.44961,
+        "recall": 0.45262,
+        "f1": 0.45111
+      },
+      "within_one": {
+        "tp": 505,
+        "precision": 0.55925,
+        "recall": 0.56299,
+        "f1": 0.56111
+      }
+    },
+    {
+      "offset": 2,
+      "strength": 0.5,
+      "predicted": 1361,
+      "reference": 897,
+      "exact": {
+        "tp": 509,
+        "precision": 0.37399,
+        "recall": 0.56745,
+        "f1": 0.45084
+      },
+      "within_one": {
+        "tp": 643,
+        "precision": 0.47245,
+        "recall": 0.71683,
+        "f1": 0.56953
+      }
+    },
+    {
+      "offset": 2,
+      "strength": 2,
+      "predicted": 1164,
+      "reference": 897,
+      "exact": {
+        "tp": 461,
+        "precision": 0.39605,
+        "recall": 0.51394,
+        "f1": 0.44736
+      },
+      "within_one": {
+        "tp": 580,
+        "precision": 0.49828,
+        "recall": 0.6466,
+        "f1": 0.56283
+      }
+    },
+    {
+      "offset": 2.5,
+      "strength": 2,
+      "predicted": 1313,
+      "reference": 897,
+      "exact": {
+        "tp": 494,
+        "precision": 0.37624,
+        "recall": 0.55072,
+        "f1": 0.44706
+      },
+      "within_one": {
+        "tp": 628,
+        "precision": 0.47829,
+        "recall": 0.70011,
+        "f1": 0.56833
+      }
+    },
+    {
+      "offset": 1,
+      "strength": 0.5,
+      "predicted": 896,
+      "reference": 897,
+      "exact": {
+        "tp": 400,
+        "precision": 0.44643,
+        "recall": 0.44593,
+        "f1": 0.44618
+      },
+      "within_one": {
+        "tp": 488,
+        "precision": 0.54464,
+        "recall": 0.54404,
+        "f1": 0.54434
+      }
+    },
+    {
+      "offset": 1.5,
+      "strength": 0,
+      "predicted": 1096,
+      "reference": 897,
+      "exact": {
+        "tp": 443,
+        "precision": 0.4042,
+        "recall": 0.49387,
+        "f1": 0.44456
+      },
+      "within_one": {
+        "tp": 548,
+        "precision": 0.5,
+        "recall": 0.61093,
+        "f1": 0.54992
+      }
+    },
+    {
+      "offset": 2,
+      "strength": 3,
+      "predicted": 1108,
+      "reference": 897,
+      "exact": {
+        "tp": 445,
+        "precision": 0.40162,
+        "recall": 0.4961,
+        "f1": 0.44389
+      },
+      "within_one": {
+        "tp": 561,
+        "precision": 0.50632,
+        "recall": 0.62542,
+        "f1": 0.5596
+      }
+    },
+    {
+      "offset": 2.5,
+      "strength": 3,
+      "predicted": 1203,
+      "reference": 897,
+      "exact": {
+        "tp": 466,
+        "precision": 0.38736,
+        "recall": 0.51951,
+        "f1": 0.44381
+      },
+      "within_one": {
+        "tp": 587,
+        "precision": 0.48795,
+        "recall": 0.6544,
+        "f1": 0.55905
+      }
+    },
+    {
+      "offset": 2.5,
+      "strength": 1,
+      "predicted": 1515,
+      "reference": 897,
+      "exact": {
+        "tp": 533,
+        "precision": 0.35182,
+        "recall": 0.5942,
+        "f1": 0.44196
+      },
+      "within_one": {
+        "tp": 676,
+        "precision": 0.4462,
+        "recall": 0.75362,
+        "f1": 0.56053
+      }
+    },
+    {
+      "offset": 2,
+      "strength": 0,
+      "predicted": 1465,
+      "reference": 897,
+      "exact": {
+        "tp": 521,
+        "precision": 0.35563,
+        "recall": 0.58082,
+        "f1": 0.44115
+      },
+      "within_one": {
+        "tp": 654,
+        "precision": 0.44642,
+        "recall": 0.7291,
+        "f1": 0.55377
+      }
+    },
+    {
+      "offset": 1.5,
+      "strength": 2,
+      "predicted": 1030,
+      "reference": 897,
+      "exact": {
+        "tp": 425,
+        "precision": 0.41262,
+        "recall": 0.4738,
+        "f1": 0.4411
+      },
+      "within_one": {
+        "tp": 532,
+        "precision": 0.5165,
+        "recall": 0.59309,
+        "f1": 0.55215
+      }
+    },
+    {
+      "offset": 1.5,
+      "strength": 3,
+      "predicted": 1000,
+      "reference": 897,
+      "exact": {
+        "tp": 413,
+        "precision": 0.413,
+        "recall": 0.46042,
+        "f1": 0.43542
+      },
+      "within_one": {
+        "tp": 530,
+        "precision": 0.53,
+        "recall": 0.59086,
+        "f1": 0.55878
+      }
+    },
+    {
+      "offset": 2,
+      "strength": 4,
+      "predicted": 1066,
+      "reference": 897,
+      "exact": {
+        "tp": 427,
+        "precision": 0.40056,
+        "recall": 0.47603,
+        "f1": 0.43505
+      },
+      "within_one": {
+        "tp": 542,
+        "precision": 0.50844,
+        "recall": 0.60424,
+        "f1": 0.55222
+      }
+    },
+    {
+      "offset": 2.5,
+      "strength": 4,
+      "predicted": 1150,
+      "reference": 897,
+      "exact": {
+        "tp": 445,
+        "precision": 0.38696,
+        "recall": 0.4961,
+        "f1": 0.43478
+      },
+      "within_one": {
+        "tp": 564,
+        "precision": 0.49043,
+        "recall": 0.62876,
+        "f1": 0.55105
+      }
+    },
+    {
+      "offset": 2.5,
+      "strength": 0.5,
+      "predicted": 1660,
+      "reference": 897,
+      "exact": {
+        "tp": 552,
+        "precision": 0.33253,
+        "recall": 0.61538,
+        "f1": 0.43176
+      },
+      "within_one": {
+        "tp": 699,
+        "precision": 0.42108,
+        "recall": 0.77926,
+        "f1": 0.54673
+      }
+    },
+    {
+      "offset": 0.5,
+      "strength": 0.5,
+      "predicted": 721,
+      "reference": 897,
+      "exact": {
+        "tp": 349,
+        "precision": 0.48405,
+        "recall": 0.38907,
+        "f1": 0.4314
+      },
+      "within_one": {
+        "tp": 419,
+        "precision": 0.58114,
+        "recall": 0.46711,
+        "f1": 0.51792
+      }
+    },
+    {
+      "offset": 1,
+      "strength": 0,
+      "predicted": 797,
+      "reference": 897,
+      "exact": {
+        "tp": 365,
+        "precision": 0.45797,
+        "recall": 0.40691,
+        "f1": 0.43093
+      },
+      "within_one": {
+        "tp": 435,
+        "precision": 0.5458,
+        "recall": 0.48495,
+        "f1": 0.51358
+      }
+    },
+    {
+      "offset": 0.5,
+      "strength": 1,
+      "predicted": 768,
+      "reference": 897,
+      "exact": {
+        "tp": 358,
+        "precision": 0.46615,
+        "recall": 0.39911,
+        "f1": 0.43003
+      },
+      "within_one": {
+        "tp": 441,
+        "precision": 0.57422,
+        "recall": 0.49164,
+        "f1": 0.52973
+      }
+    },
+    {
+      "offset": 1,
+      "strength": 2,
+      "predicted": 911,
+      "reference": 897,
+      "exact": {
+        "tp": 386,
+        "precision": 0.42371,
+        "recall": 0.43032,
+        "f1": 0.42699
+      },
+      "within_one": {
+        "tp": 489,
+        "precision": 0.53677,
+        "recall": 0.54515,
+        "f1": 0.54093
+      }
+    },
+    {
+      "offset": 1.5,
+      "strength": 4,
+      "predicted": 991,
+      "reference": 897,
+      "exact": {
+        "tp": 402,
+        "precision": 0.40565,
+        "recall": 0.44816,
+        "f1": 0.42585
+      },
+      "within_one": {
+        "tp": 517,
+        "precision": 0.5217,
+        "recall": 0.57637,
+        "f1": 0.54767
+      }
+    },
+    {
+      "offset": 0.5,
+      "strength": 2,
+      "predicted": 826,
+      "reference": 897,
+      "exact": {
+        "tp": 365,
+        "precision": 0.44189,
+        "recall": 0.40691,
+        "f1": 0.42368
+      },
+      "within_one": {
+        "tp": 459,
+        "precision": 0.55569,
+        "recall": 0.51171,
+        "f1": 0.53279
+      }
+    },
+    {
+      "offset": 0.5,
+      "strength": 3,
+      "predicted": 864,
+      "reference": 897,
+      "exact": {
+        "tp": 369,
+        "precision": 0.42708,
+        "recall": 0.41137,
+        "f1": 0.41908
+      },
+      "within_one": {
+        "tp": 469,
+        "precision": 0.54282,
+        "recall": 0.52285,
+        "f1": 0.53265
+      }
+    },
+    {
+      "offset": 1,
+      "strength": 3,
+      "predicted": 915,
+      "reference": 897,
+      "exact": {
+        "tp": 378,
+        "precision": 0.41311,
+        "recall": 0.4214,
+        "f1": 0.41722
+      },
+      "within_one": {
+        "tp": 483,
+        "precision": 0.52787,
+        "recall": 0.53846,
+        "f1": 0.53311
+      }
+    },
+    {
+      "offset": 1,
+      "strength": 4,
+      "predicted": 925,
+      "reference": 897,
+      "exact": {
+        "tp": 378,
+        "precision": 0.40865,
+        "recall": 0.4214,
+        "f1": 0.41493
+      },
+      "within_one": {
+        "tp": 492,
+        "precision": 0.53189,
+        "recall": 0.54849,
+        "f1": 0.54007
+      }
+    },
+    {
+      "offset": 2.5,
+      "strength": 0,
+      "predicted": 1859,
+      "reference": 897,
+      "exact": {
+        "tp": 569,
+        "precision": 0.30608,
+        "recall": 0.63434,
+        "f1": 0.41292
+      },
+      "within_one": {
+        "tp": 721,
+        "precision": 0.38784,
+        "recall": 0.80379,
+        "f1": 0.52322
+      }
+    },
+    {
+      "offset": 0.5,
+      "strength": 4,
+      "predicted": 883,
+      "reference": 897,
+      "exact": {
+        "tp": 365,
+        "precision": 0.41336,
+        "recall": 0.40691,
+        "f1": 0.41011
+      },
+      "within_one": {
+        "tp": 473,
+        "precision": 0.53567,
+        "recall": 0.52731,
+        "f1": 0.53146
+      }
+    },
+    {
+      "offset": 0,
+      "strength": 3,
+      "predicted": 797,
+      "reference": 897,
+      "exact": {
+        "tp": 346,
+        "precision": 0.43413,
+        "recall": 0.38573,
+        "f1": 0.4085
+      },
+      "within_one": {
+        "tp": 442,
+        "precision": 0.55458,
+        "recall": 0.49275,
+        "f1": 0.52184
+      }
+    },
+    {
+      "offset": 0,
+      "strength": 2,
+      "predicted": 755,
+      "reference": 897,
+      "exact": {
+        "tp": 336,
+        "precision": 0.44503,
+        "recall": 0.37458,
+        "f1": 0.40678
+      },
+      "within_one": {
+        "tp": 423,
+        "precision": 0.56026,
+        "recall": 0.47157,
+        "f1": 0.51211
+      }
+    },
+    {
+      "offset": 0.5,
+      "strength": 0,
+      "predicted": 575,
+      "reference": 897,
+      "exact": {
+        "tp": 299,
+        "precision": 0.52,
+        "recall": 0.33333,
+        "f1": 0.40625
+      },
+      "within_one": {
+        "tp": 348,
+        "precision": 0.60522,
+        "recall": 0.38796,
+        "f1": 0.47283
+      }
+    },
+    {
+      "offset": 0,
+      "strength": 1,
+      "predicted": 676,
+      "reference": 897,
+      "exact": {
+        "tp": 318,
+        "precision": 0.47041,
+        "recall": 0.35452,
+        "f1": 0.40432
+      },
+      "within_one": {
+        "tp": 389,
+        "precision": 0.57544,
+        "recall": 0.43367,
+        "f1": 0.4946
+      }
+    },
+    {
+      "offset": 0,
+      "strength": 4,
+      "predicted": 824,
+      "reference": 897,
+      "exact": {
+        "tp": 345,
+        "precision": 0.41869,
+        "recall": 0.38462,
+        "f1": 0.40093
+      },
+      "within_one": {
+        "tp": 446,
+        "precision": 0.54126,
+        "recall": 0.49721,
+        "f1": 0.5183
+      }
+    },
+    {
+      "offset": 0,
+      "strength": 0.5,
+      "predicted": 597,
+      "reference": 897,
+      "exact": {
+        "tp": 298,
+        "precision": 0.49916,
+        "recall": 0.33222,
+        "f1": 0.39893
+      },
+      "within_one": {
+        "tp": 359,
+        "precision": 0.60134,
+        "recall": 0.40022,
+        "f1": 0.48059
+      }
+    },
+    {
+      "offset": 0,
+      "strength": 0,
+      "predicted": 395,
+      "reference": 897,
+      "exact": {
+        "tp": 215,
+        "precision": 0.5443,
+        "recall": 0.23969,
+        "f1": 0.33282
+      },
+      "within_one": {
+        "tp": 252,
+        "precision": 0.63797,
+        "recall": 0.28094,
+        "f1": 0.39009
+      }
+    }
+  ]
+}

@@ -265,6 +265,10 @@ async function load() {
       : null;
     if (ticket !== S.loading) return;
     const same = target && target === previous?.meeting_id;
+    if (!same || doc?.content_revision !== previous?.content_revision) {
+      S.chapterStart = null;
+      S.chaptersOpen = false;
+    }
     if (!same) {
       disposeMedia();
       S.unsent = "";

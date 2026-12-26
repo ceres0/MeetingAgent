@@ -437,8 +437,11 @@ function modeHint(mode) {
 function chat() {
   const doc = S.doc;
   const content = div("messages");
+  const chapter = doc.chapters?.find((c) => c.first === S.chapterStart);
   const prompt = h("textarea", {
-    placeholder: "询问这场会议的内容…",
+    placeholder: chapter
+      ? "仅询问第 " + chapter.number + " 节…"
+      : "询问这场会议的内容…",
     rows: 2,
     maxlength: 1500,
     "aria-label": "输入会议问题",
@@ -451,15 +454,15 @@ function chat() {
     [
       ["local", "本地问答"],
       ...(S.semantic_available ? [["semantic", "本地语义增强"]] : []),
-      ...(S.gateway.available ? [["model", "模型问答"]] : []),
+      ...(S.gateway.available && !chapter ? [["model", "模型问答"]] : []),
     ],
-    S.askMode || "local",
+    chapter && S.askMode === "model" ? "local" : S.askMode || "local",
     {
       "aria-label": "问答方式",
       onchange: (e) => {
         S.askMode = e.target.value;
         const note = $(".assist-disclaimer");
-        if (note) note.textContent = modeHint(S.askMode);
+        if (note && !chapter) note.textContent = modeHint(S.askMode);
       },
     },
   );
@@ -482,6 +485,7 @@ function chat() {
         ...version(doc),
         question: question.trim(),
         semantic: mode.value === "semantic",
+        chapter_start: chapter?.first,
       });
       if (S.doc !== doc || revision !== doc.revision) return;
       remember({ question, answer });
@@ -515,7 +519,13 @@ function chat() {
           h("span", "orbit three"),
           icon("spark", 26, true),
         ),
-        h("h2", {}, "想了解这场会议的哪一部分？"),
+        h(
+          "h2",
+          {},
+          chapter
+            ? "想了解第 " + chapter.number + " 节的哪些内容？"
+            : "想了解这场会议的哪一部分？",
+        ),
         sub("从发言中寻找答案，点击出处即可回看上下文。"),
         div(
           "quick-prompts",
@@ -537,6 +547,13 @@ function chat() {
           "div",
           { class: "exchange", id: "ans-" + (m.id || i) },
           div("question", m.question),
+          result.chapter &&
+            btn(
+              "仅第 " + result.chapter.number + " 节 · 回看范围",
+              () => gotoTab("transcript", result.chapter.first),
+              "plain sm link",
+              "align",
+            ),
           row(
             span("spark-mini", icon("spark", 16, true)),
             h(
@@ -621,6 +638,24 @@ function chat() {
     content,
     div(
       "ask-footer",
+      chapter &&
+        div(
+          "chapter-scope",
+          row(
+            h("strong", {}, "仅第 " + chapter.number + " 节 · 本机检索"),
+            spacer(),
+            btn(
+              "查整场",
+              () => {
+                S.chapterStart = null;
+                paint();
+              },
+              "plain sm link",
+              "close",
+            ),
+          ),
+          span("tiny", "其他章节可能有更正。本节不调用云端模型。"),
+        ),
       h(
         "div",
         { id: "question-form", class: "composer" },
@@ -632,7 +667,11 @@ function chat() {
           send,
         ),
       ),
-      h("small", "assist-disclaimer", modeHint(S.askMode)),
+      h(
+        "small",
+        "assist-disclaimer",
+        chapter ? "点击「查整场」可恢复全文问答" : modeHint(S.askMode),
+      ),
     ),
   ];
 }
