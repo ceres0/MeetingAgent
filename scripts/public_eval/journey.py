@@ -26,11 +26,15 @@ FIXTURES = HOME / "runs" / "journey"
 HEADERS = {"X-API-Key": "local-evaluation-a"}
 
 
-def fixtures():
+def fixtures(*, raw_vector=False):
     for corpus in ("academic", "bank"):
         row = max(raw_inputs(corpus, "dev"), key=lambda r: len(r[1]))
         yield corpus, "json", row[0], len(row[1]), row[3]
     for corpus in ("vcsum", "debian"):
+        if corpus == "vcsum" and raw_vector:
+            row = max(raw_inputs(corpus, "dev"), key=lambda r: len(r[1]))
+            yield corpus, "json", row[0], len(row[1]), row[3]
+            continue
         stream = records(corpus, "dev")
         if corpus == "debian":
             stream = (r for r in stream if len(r.owners) >= 1 and len(r.labels["actions"]) <= 20)
@@ -47,8 +51,10 @@ def fixtures():
 
 def make_fixtures():
     FIXTURES.mkdir(parents=True, mode=0o700, exist_ok=True)
-    for corpus, fmt, raw, _, _ in fixtures():
-        filename = FIXTURES / (corpus + (".txt" if fmt == "text" else ".json"))
+    for corpus, fmt, raw, _, _ in fixtures(raw_vector=True):
+        filename = FIXTURES / (
+            corpus + ("-raw" if corpus == "vcsum" else "") + (".txt" if fmt == "text" else ".json")
+        )
         if filename.exists() and filename.read_text() == raw:
             continue
         with filename.open("x", encoding="utf-8") as f:
@@ -156,7 +162,7 @@ def run():
     with tempfile.TemporaryDirectory(prefix="public-meeting-check-") as directory:
         with client(Path(directory)) as c:
             assert not response(c.get(API + "/library"))["gateway"]["available"]
-            for case in fixtures():
+            for case in fixtures(raw_vector=True):
                 key = case[0]
                 row, check = visit(c, case)
                 results[key] = row

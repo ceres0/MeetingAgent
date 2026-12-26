@@ -270,7 +270,7 @@ export function transcript() {
               " 节 · " +
               stamp(S.byId.get(c.first)) +
               " · " +
-              c.excerpt.slice(0, 44),
+              (c.title || c.excerpt).slice(0, 44),
           ]),
         ],
         "",
@@ -364,7 +364,10 @@ export function transcript() {
           div(
             "chapter-divider",
             badge("第 " + starts.get(t.id).number + " 节", "violet"),
-            span("ellipsis", starts.get(t.id).excerpt),
+            span(
+              "ellipsis",
+              starts.get(t.id).title || starts.get(t.id).excerpt,
+            ),
           ),
         div(
           "turn-meta",

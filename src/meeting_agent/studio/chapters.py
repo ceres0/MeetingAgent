@@ -110,7 +110,18 @@ def _caption(group, explicit):
         return explicit[1], group[0]["id"]
     pool = [c for c in candidates(group, chinese(group)) if not c.logistical]
     if pool:
-        choice = max(pool, key=polished)
+        # The overall introduction is already visible above the agenda.
+        # Prefer content over a sentence announcing what will be discussed.
+        body = [
+            c
+            for c in pool
+            if not re.match(
+                r"^(?:今天|本次|本场|我们今天).{0,16}(?:讨论|评审|议程|重点)|^(?:today |we (?:will|are going to) (?:discuss|review))",
+                c.text,
+                re.I,
+            )
+        ]
+        choice = max(body or pool, key=polished)
         return choice.text, choice.ref
     chosen = next((t for t in group if not protocol_noise(t)), group[0])
     return chosen["text"], chosen["id"]
@@ -121,8 +132,17 @@ def outline(turns):
     groups = []
     for part, iterator in groupby(turns, key=lambda t: t["part"]):
         file = list(iterator)
-        explicit = [i for i, t in enumerate(file) if _TOPIC.match(t["text"])]
-        if 1 <= len(explicit) <= 40:
+        # A provider may repeat an agenda title for every utterance or mark
+        # only the first one. Do not use topic metadata for evidence or QA.
+        explicit = []
+        previous = None
+        for i, t in enumerate(file):
+            topic = t.get("topic")
+            marker = _TOPIC.match(t["text"])
+            if marker or (topic and previous != topic):
+                explicit.append(i)
+                previous = topic or marker[1]
+        if 1 <= len(explicit) <= 40 and any(explicit):
             points = [0, *(i for i in explicit if i)]
         else:
             points = [0, *splits(file)]
@@ -148,7 +168,12 @@ def outline(turns):
                 "turn_count": len(group),
                 "excerpt": text,
                 "ref": anchor,
-                "kind": "agenda" if heading else "automatic",
+                "kind": "agenda"
+                if heading
+                else "provided"
+                if group[0].get("topic")
+                else "automatic",
+                **({"title": group[0]["topic"][:160]} if group[0].get("topic") else {}),
             }
         )
     return rows

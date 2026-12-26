@@ -382,13 +382,18 @@ function chapterIndex(doc) {
       h("strong", {}, "分段导航"),
       badge(chapters.length + " 节"),
       spacer(),
-      span("muted tiny", "本地估计"),
+      span(
+        "muted tiny",
+        chapters.every((c) => c.kind !== "automatic") ? "原议程" : "含本地估计",
+      ),
       icon("down", 16),
     ),
     h(
       "p",
       "chapter-note",
-      "点击摘录可回看该节开头。边界可能有偏差，引用按钮可直接定位原话。",
+      chapters.every((c) => c.kind !== "automatic")
+        ? "按来源议程分节。点击一节回看开头，点击时间或段号定位摘录原话。"
+        : "点击一节回看开头，点击引用定位摘录原话。自动分段可能有偏差。",
     ),
     chapters.map((c) => {
       const first = S.byId.get(c.first);
@@ -407,6 +412,7 @@ function chapterIndex(doc) {
                 c.turn_count + " 段",
                 c.kind === "agenda" ? " · 原议程" : "",
               ),
+              c.title && h("strong", "chapter-title", c.title),
               span("chapter-excerpt", c.excerpt),
             ),
           ],

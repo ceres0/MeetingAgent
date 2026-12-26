@@ -119,6 +119,11 @@ def document(meeting: dict, parts: list[dict], edits: list[dict], project_id=Non
             {
                 "id": turn_id,
                 "part": part,
+                **(
+                    {"topic": meta["topic"]}
+                    if meta.get("topic") and a == meta.get("char_start")
+                    else {}
+                ),
                 "speaker": speaker,
                 "original_speaker": original,
                 "text": text,

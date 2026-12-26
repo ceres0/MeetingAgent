@@ -438,7 +438,9 @@ export function openImport(project = "", preset = null) {
             hint(
               part.source_format === "timed_segments"
                 ? "已识别带时间的分段转写，并核对正文一致。"
-                : "仅提取原始转写。文件中附带的参考摘要、问题与其他注释不会导入。",
+                : part.source_format === "speaker_vector"
+                  ? "已逐项对齐发言人和转写。附带的摘要、议程标题、分段及高亮标注不会导入。"
+                  : "仅提取原始转写。文件中附带的参考摘要、问题与其他注释不会导入。",
               "shield",
             ),
         ]),

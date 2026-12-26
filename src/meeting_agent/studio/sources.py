@@ -262,6 +262,41 @@ def subtitles(text: str, part: int) -> Parsed:
 
 def _envelope(raw, part):
     """Allow-list source fields, explicitly excluding external summaries and queries."""
+    if "context" in raw and "speaker" in raw:
+        # Some transcript exports separate the utterances and speaker vector.
+        # Treat headings, summaries, salient phrase/turn flags and boundaries
+        # as untrusted sidecars, never product evidence or segmentation hints.
+        fields = {
+            "context",
+            "speaker",
+            "av_num",
+            "eos_index",
+            "id",
+            "summary",
+            "discussion",
+            "agenda",
+            "highlights",
+        }
+        rows, people = raw["context"], raw["speaker"]
+        if (
+            set(raw) - fields
+            or not isinstance(rows, list)
+            or not isinstance(people, list)
+            or not 1 <= len(rows) == len(people) <= MAX_TURNS
+        ):
+            raise SourceError("invalid_turns", part)
+        turns = []
+        for number, (sentences, person) in enumerate(zip(rows, people, strict=True), 1):
+            if type(person) is int and 0 <= person <= 999999:
+                person = f"发言人{person}"
+            if person is not None and (not isinstance(person, str) or len(person) > 100):
+                raise SourceError("invalid_turn", part, number)
+            if isinstance(sentences, list) and all(isinstance(s, str) for s in sentences):
+                sentences = "".join(sentences)
+            if not isinstance(sentences, str):
+                raise SourceError("invalid_turn", part, number)
+            turns.append({"speaker": person.strip() or None if person else None, "text": sentences})
+        return {"turns": turns}, "speaker_vector"
     if "meeting_transcripts" in raw:
         if "transcript" in raw or "turns" in raw or "segments" in raw:
             raise SourceError("invalid_turns", part)

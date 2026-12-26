@@ -130,3 +130,45 @@ def test_one_to_one_boundaries_and_bounded_cost_on_many_short_turns():
     seq = decode(pos, ranks, offset=1.5, strength=0.5)
     assert sorted(set(seq)) == seq and len(seq) <= 31
     assert not outline(turns[:5])
+
+
+def test_native_topics_survive_round_trip_but_never_enter_evidence(client):
+    rows = [
+        {"text": "本周有两批订单进入仓库。", "topic": "内部编号 ZX312", "speaker": "李敏"},
+        {"text": "第二批有少量损耗。", "topic": "内部编号 ZX312", "speaker": "赵强"},
+        {"text": "讨论配送时段。", "topic": "外送策略", "speaker": "赵强"},
+        {"text": "最后一次发车是十点整。", "speaker": "李敏"},
+    ]
+    data = {
+        "title": "Only metadata",
+        "parts": [{"format": "json", "content": json.dumps({"turns": rows}, ensure_ascii=False)}],
+    }
+    plan = client.post(BASE + "/imports/preview", json=data).json()
+    saved = client.post(
+        BASE + "/imports",
+        json={**data, "preview_hash": plan["preview_hash"], "idempotency_key": "topics"},
+    ).json()
+    url = BASE + "/meetings/" + saved["meeting_id"]
+    d = client.get(url).json()
+    opts = {"source_revision": d["source_revision"], "base_revision": 0}
+    assert [(c["first"], c["last"], c["title"]) for c in d["chapters"]] == [
+        ("t1", "t2", "内部编号 ZX312"),
+        ("t3", "t4", "外送策略"),
+    ]
+    assert all("ZX312" not in t["quote"] and "ZX312" not in t["text"] for t in d["turns"])
+    q = client.post(url + "/ask", json={**opts, "question": "ZX312"}).json()
+    assert q["insufficient"] and not q["items"]
+    out = client.post(url + "/export", json={**opts, "format": "json"}).json()["content"]
+    assert json.loads(out)["turns"][2]["topic"] == "外送策略"
+    m, p = normalize(Intake(parts=[{"format": "json", "content": out}]))
+    assert outline(document(m.model_dump(mode="json"), p, [])["turns"]) == d["chapters"]
+    assert (
+        "ZX312"
+        not in client.post(url + "/export", json={**opts, "format": "markdown"}).json()["content"]
+    )
+    assert (
+        "ZX312"
+        in client.post(
+            url + "/export", json={**opts, "format": "markdown", "include_chapters": True}
+        ).json()["content"]
+    )

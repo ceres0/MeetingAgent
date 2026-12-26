@@ -1,0 +1,19 @@
+{
+  "title": "栖岸门店试点 · 周例会",
+  "meeting_date": "2026-12-21",
+  "meeting_timezone": "Asia/Shanghai",
+  "turns": [
+    {"speaker":"徐静","timestamp_start":0,"timestamp_end":16,"topic":"试点数据","text":"今天评审自助取货试点，重点看高峰时段的排队时间、门店反馈和下一批开放范围。"},
+    {"speaker":"邓海","timestamp_start":16,"timestamp_end":33,"topic":"试点数据","text":"本周覆盖 12 家门店，午间取货的平均等待时间从 6 分钟降到 4 分钟。"},
+    {"speaker":"秦月","timestamp_start":33,"timestamp_end":47,"text":"有 3 家门店在周末出现过错拿。我们排查过，都是纸质标签被水打湿后，取货码没有看清。"},
+    {"speaker":"徐静","timestamp_start":47,"timestamp_end":59,"text":"我建议先把新标签发给这三家门店，下周复盘。"},
+    {"speaker":"邓海","timestamp_start":59,"timestamp_end":73,"topic":"标签防水与回访","text":"防水标签每张增加 2 分钱，库存够这三家门店先用两周。"},
+    {"speaker":"徐静","timestamp_start":73,"timestamp_end":88,"text":"最终决定先在出现错拿的 3 家门店更换防水标签，其他门店仍用原来的耗材。"},
+    {"speaker":"秦月","timestamp_start":88,"timestamp_end":101,"text":"我负责整理门店回访记录，本周五提交。"},
+    {"speaker":"徐静","timestamp_start":101,"timestamp_end":115,"text":"更正，整理门店回访记录改到下周一。周日的数据也纳入回访。"},
+    {"speaker":"徐静","timestamp_start":115,"timestamp_end":129,"topic":"下一批开放条件","text":"下一批还有 8 家门店在等。现在最大的风险是收银设备的兼容性测试没有跑完。"},
+    {"speaker":"邓海","timestamp_start":129,"timestamp_end":140,"text":"如果兼容性测试通过，我负责发布下一批开放名单。"},
+    {"speaker":"徐静","timestamp_start":140,"timestamp_end":155,"text":"最终决定维持现有试点范围。测试通过后再讨论新增门店的开放时间。"},
+    {"speaker":"秦月","timestamp_start":155,"timestamp_end":161,"text":"夜间门店是否参加下一批试点还没定。"}
+  ]
+}

@@ -510,6 +510,43 @@ try {
   mark(
     "exclude recurring tasks from batch creation while allowing explicit repeats",
   );
+  const chapterPacket = {
+    parts: [
+      {
+        format: "json",
+        name: "studio-chapters.json",
+        content: await readFile(
+          join(root, "data/examples/studio-chapters.json"),
+          "utf8",
+        ),
+      },
+    ],
+  };
+  const chapterPlan = await post("/v1/studio/imports/preview", chapterPacket);
+  const chapterMeeting = await post("/v1/studio/imports", {
+    ...chapterPacket,
+    preview_hash: chapterPlan.preview_hash,
+    idempotency_key: "chapter-demo",
+  });
+  await page.goto(url + "/meetings/" + chapterMeeting.meeting_id);
+  await text("标签防水与回访").waitFor();
+  assert.equal(await page.locator(".chapter-title").count(), 3);
+  await click("仅询问第 2 节");
+  await page.getByLabel("输入会议问题").fill("整理门店回访记录什么时候交？");
+  await click("发送问题");
+  await page.locator(".answer-text").first().waitFor();
+  assert.match(await page.locator(".messages").innerText(), /下周一/);
+  await widthCheck("1440×900 explicit sections");
+  await capture("chapters");
+  await audit("agenda and local section scope");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await click("收起助手");
+  await widthCheck("390×844 explicit sections");
+  await capture("mobile-chapters");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  mark(
+    "structured agenda, section-only rescheduling and mobile chapter layout",
+  );
   const preview = await post("/v1/studio/imports/preview", packet);
   const saved = await post("/v1/studio/imports", {
     ...packet,
@@ -672,7 +709,7 @@ try {
     record.real = [];
     for (const file of [
       "academic.json",
-      "vcsum.json",
+      "vcsum-raw.json",
       "bank.json",
       "debian.txt",
     ]) {
@@ -685,6 +722,8 @@ try {
       await dialog().getByLabel("会议标题").fill(title);
       await click("预览导入");
       await button("确认导入", dialog()).waitFor();
+      if (file === "vcsum-raw.json")
+        assert((await dialog().innerText()).includes("逐项对齐"));
       if (file === "academic.json") {
         assert((await dialog().innerText()).includes("空白发言"));
         assert((await dialog().innerText()).includes("其他注释不会导入"));

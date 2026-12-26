@@ -101,3 +101,29 @@ def test_chat_clock_is_not_a_media_timestamp():
     turn = doc["turns"][0]
     assert turn["clock"] == "19:05:12" and turn["speaker"] == "dev-1"
     assert turn["start"] is None and turn["text"] == "Great question."
+
+
+def test_parallel_sentence_and_speaker_vectors_preserve_original_words_without_sidecars():
+    raw = {
+        "context": [["我来", "整理小票。"], [" "], "第二句。"],
+        "speaker": [1, 2, "甲"],
+        "eos_index": [1, 2],
+        "highlights": [1, 2],
+        "discussion": "SIDE_GOLD",
+        "agenda": "SIDE_AGENDA",
+    }
+    meeting, parts, d = parse(raw)
+    assert meeting.transcript == "我来整理小票。\n第二句。"
+    assert parts[0]["source_format"] == "speaker_vector" and parts[0]["blank_rows"] == [2]
+    assert [t["speaker"] for t in d["turns"]] == ["发言人1", "甲"]
+    assert not any(t.get("topic") for t in d["turns"])
+    assert "SIDE_" not in str(d)
+    for change in [
+        {"speaker": [1, 2]},
+        {"speaker": [True, 2, 3]},
+        {"context": [["ok"], [4], ["no"]]},
+        {"turns": [{"text": "ambiguous"}]},
+        {"transcript": "two sources"},
+    ]:
+        with pytest.raises(SourceError):
+            parse({**raw, **change})

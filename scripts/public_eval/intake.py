@@ -14,11 +14,27 @@ from pydantic import ValidationError
 from meeting_agent.studio.sources import Intake, SourceError, normalize
 from scripts.public_eval.collect import HOME
 from scripts.public_eval.score import fingerprint
-from scripts.public_eval.sources import BANK_ORIGINAL, DATA, DOMAINS, SPLITS, lines
+from scripts.public_eval.sources import BANK_ORIGINAL, DATA, DOMAINS, SPLITS, VCSUM, lines
 
 
 def raw_inputs(corpus, split):
-    if corpus == "bank":
+    if corpus == "vcsum":
+        selected = {row["av_num"] for row in lines(VCSUM / f"long_{split}.txt")}
+        for row in lines(VCSUM / "overall_context.txt"):
+            if row["av_num"] not in selected:
+                continue
+            pairs = [
+                ("".join(values), "发言人" + str(who))
+                for values, who in zip(row["context"], row["speaker"], strict=True)
+            ]
+            keep = [(text, who) for text, who in pairs if text.strip()]
+            yield (
+                json.dumps(row, ensure_ascii=False),
+                "\n".join(t for t, _ in keep),
+                [n for _, n in keep],
+                len(pairs) - len(keep),
+            )
+    elif corpus == "bank":
         from scripts.public_eval.sources import BANK_CITIES
 
         for part in BANK_ORIGINAL:
@@ -40,7 +56,7 @@ def raw_inputs(corpus, split):
 
 def audit(split):
     scores = {}
-    for corpus in (*DOMAINS, "bank"):
+    for corpus in (*DOMAINS, "bank", "vcsum"):
         counts = Counter()
         for content, text, names, empty in raw_inputs(corpus, split):
             counts["records"] += 1

@@ -670,7 +670,9 @@ function chat() {
       h(
         "small",
         "assist-disclaimer",
-        chapter ? "点击「查整场」可恢复全文问答" : modeHint(S.askMode),
+        chapter
+          ? chapter.title || chapter.excerpt.slice(0, 38)
+          : modeHint(S.askMode),
       ),
     ),
   ];

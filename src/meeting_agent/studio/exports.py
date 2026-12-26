@@ -83,11 +83,13 @@ def _doc(doc, minutes, tasks, options):
     seen = set()
     cited = []
     if options.include_chapters and (chapters := outline(doc["turns"])):
-        lines += ["", "## 分段导航（本地估计）", ""]
+        lines += ["", "## 分段导航（来源议程或本地估计）", ""]
         for entry in chapters:
             start = loc[entry["first"]]
             when = timestamp(start["start"])[:-4] if start["start"] is not None else start["clock"]
             label = f"第 {entry['number']} 节"
+            if entry.get("title"):
+                label += " · " + format_text(entry["title"])
             if when:
                 label += " · " + when
             if len(doc["parts"]) > 1:
@@ -222,6 +224,7 @@ def export_document(doc, ai, tasks, options):
                 "speaker": t["speaker"],
                 "timestamp_start": t["start"],
                 "timestamp_end": t["end"],
+                **({"topic": t["topic"]} if t.get("topic") else {}),
             }
             for t in turns
         ]
