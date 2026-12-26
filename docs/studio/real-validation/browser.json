@@ -83,13 +83,13 @@
   ],
   "errors": [],
   "external": [],
-  "version": "1.13.0",
+  "version": "1.13.1",
   "browser": "154.0.8037.0",
   "longMeeting": {
     "turns": 4500,
     "characters": 178892,
     "first_page_actions": 30,
-    "render_ms": 1828
+    "render_ms": 1315
   },
   "real": [
     {

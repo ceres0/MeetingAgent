@@ -82,3 +82,7 @@ node scripts/studio_disclosure.mjs
 ~~~
 
 固定的 1.11、1.12 和 1.13 产品代码分别为 [edf7eaa](https://github.com/ceres0/MeetingAgent/commit/edf7eaa)、[80a02c1](https://github.com/ceres0/MeetingAgent/commit/80a02c1)、[5fa6eff](https://github.com/ceres0/MeetingAgent/commit/5fa6eff)。新来源须先选定版本指纹，再给 coverage 命令指定 `--sources environment --frozen 版本指纹`。1.13 可加 `--cautious`。上述“版本指纹”使用对应版本下的工作台代码哈希。原始发布会问题和各模式都在本机处理，未将报道发送到外部服务。报告核对命令不需要下载任何语料。
+
+## 从 1.0 升级到当前版
+
+在完整克隆上运行 `.venv/bin/python -m scripts.public_eval.upgrade`。程序用固定的公开基线和本机当前版本，创建一次性工作区，录入两项合成任务及修改记录，再验证修订、审批回执、任务历史、遮盖导出和静态页面。它不会选择已有工作区，不需要任何凭据或真实会议。
