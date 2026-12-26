@@ -462,6 +462,68 @@ def dataset():
         "直接子串",
         "逐处校词",
     )
+    archive = load("archive-search")
+    stages = archive["stages"]
+    old = stages["pages"]
+    latest = stages["filtered"]
+    story(
+        "1.28",
+        "问答",
+        "翻完十一页，能看到要找的原话吗",
+        "417 场真实纪要与已知词查找",
+        "查原词时先核对所有未归档会议，再分页。完整标题优先，摘要围绕命中位置展开，点击可在当前逐字稿中核对。",
+        "旧版按最有利情况比较，假设用户翻完 11 页再合并原词结果。380 个标题含 339 个不同输入。另从每场原文取一个片段，属于已知词检索。",
+        "archive-search",
+        "archive-search",
+        [
+            metric(
+                "复核标题的目标场次排第一",
+                old["test"]["counts"]["first"],
+                latest["test"]["counts"]["first"],
+                380,
+            ),
+            metric(
+                "预览中直接看到查询片段",
+                old["excerpt"]["counts"]["visible"],
+                latest["excerpt"]["counts"]["visible"],
+                417,
+            ),
+        ],
+        "翻完旧版",
+        "新版首页",
+    )
+    tickets = archive["tickets"]
+
+    def ticket_count(stage, metric):
+        return sum(tickets[stage][k][metric] for k in ("i18n", "apa"))
+
+    story(
+        "1.28",
+        "核对",
+        "截断的编号不应误指其他工单",
+        "315 份公开纪要与截断对照",
+        "只输入完整工单号时检查字母和数字边界，避免把另一个编号当作相同工单。保留原文所在位置。",
+        "按项目分别核对 372 个真实编号及 857 对会议与编号。50 个反例由去掉末位数字构造，不能外推到所有自定义编号。",
+        "archive-search",
+        "archive-search",
+        [
+            metric(
+                "不存在的短编号被当作原词",
+                ticket_count("prefix", "truncated_with_hit"),
+                ticket_count("identifier", "truncated_with_hit"),
+                ticket_count("identifier", "truncated"),
+                True,
+            ),
+            metric(
+                "真实编号可定位到对应会议",
+                ticket_count("prefix", "linked"),
+                ticket_count("identifier", "linked"),
+                ticket_count("identifier", "expected"),
+            ),
+        ],
+        "子串匹配",
+        "完整编号",
+    )
     return result
 
 

@@ -26,6 +26,8 @@ uv run --frozen meeting-agent studio --offline --data-dir runtime/studio
 
 **试用分页资料。** “导入会议”里选“导入文件”，导入带文字层的 PDF。选“核对文字”按页补录，预览后再确认。在逐字稿点页码，或在问答依据中点“查看来源页”，可以回看导入时的文字。详见[使用限制](docs/studio/guide.md)。
 
+**查历史原话。** 使用 Ctrl+K 或 ⌘K，按项目和日期限定范围，点关键词依据返回逐字稿。记不清原词时选择相关线索。详见[417 场会议的检索对照](docs/studio/archive-search.md)。
+
 **试用历史汇编。** 选择[周会纪要样例](data/examples/studio-collection.md)后点“按会议拆分”。从日期、行号与原文确认三场会议和一条延期通知。可分别勾选，提交前仍能修改。
 
 **试用议题核对。** 导入[体验评审样例](data/examples/studio-topics.md)，问“议题1和议题2分别有什么结论？”。展开第一项复核前提，再对照刚刚获得的答案和来源。
@@ -73,6 +75,7 @@ uv run --extra codex python scripts/check_studio_release.py
 uv run --extra codex ruff check .
 uv run --extra codex python -m scripts.public_eval.timed_report
 uv run --extra codex python -m scripts.public_eval.term_report
+uv run --extra codex python -m scripts.public_eval.archive_report
 uv run --extra codex python -m scripts.public_eval.field_scorecard
 uv run --extra codex python scripts/run_refactor_offline.py --all --output reports/ci/regression.json
 uv run --extra codex python scripts/evaluate_studio_actions.py --baseline docs/studio/validation/actions-0.6.0.json
