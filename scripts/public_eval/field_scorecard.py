@@ -374,6 +374,56 @@ def dataset():
         "原排序",
         "候选",
     )
+    questions = load("recording-qa")
+    a = questions["dev"]["modes"]["en_plus"]
+    b = questions["test"]["modes"]["en_plus"]
+    story(
+        "1.26",
+        "取舍",
+        "前五找回的三题能在下一组重现吗",
+        "真实英文讨论与人工问题",
+        "先保护第一条原话，再用邻近 20 秒内的话题分布分散其余位置。开发组多命中 3 题，复核组净增 0 题。默认顺序不动。",
+        "18 场的英文专用转写。两组每题最多计 5 条。复核组找回 2 题，也丢掉 2 题。产品限制为有其他时间可选时手动切换，可随时恢复。",
+        "recording-qa",
+        "recording-qa",
+        [
+            metric(
+                "开发组前五命中",
+                a["base"]["hit5"]["count"],
+                a["pin"]["hit5"]["count"],
+                questions["dev"]["questions"],
+            ),
+            metric(
+                "复核组前五命中",
+                b["base"]["hit5"]["count"],
+                b["pin"]["hit5"]["count"],
+                questions["test"]["questions"],
+            ),
+        ],
+        "原顺序",
+        "固定首条",
+    )
+    probes = b["review"]["controls"]
+    story(
+        "1.26",
+        "核对",
+        "问题里的数字，原话中有吗",
+        "在真实问题上添加两项虚构数字",
+        "保留用户看到的相关摘录，把未出现的数字和编号标在回答旁。复制保留提示，可以沿用原问题谨慎查证。",
+        "在 49 道复核题中额外加入原文没有的百分比和编号。这里只计算普通模式仍然给出摘录的题目。字面提示不等同于推断数字是否正确。",
+        "recording-qa",
+        "recording-qa",
+        [
+            metric(
+                "两项都提示未出现",
+                probes["alerted_before"],
+                probes["both_alerted"],
+                probes["n"] - probes["altered_no_refs"],
+            )
+        ],
+        "原问答",
+        "增加核对",
+    )
     return result
 
 

@@ -2,7 +2,7 @@
 
 **把会议里的决定和承诺，带到下一次会议。** 一套本地优先的中文会议助手。导入转写即可使用，支持校正发言人、带出处的问答、发布前核对、行动审批和跨会议跟进。模型服务按需开启。
 
-[迭代案例与配对成绩](docs/studio/field-scorecard.html) · [按议题核对](docs/studio/outcomes.md) · [批量整理历史纪要](docs/studio/collections.md) · [录音转写与验证](docs/studio/speech.md) · [离线交互报告](docs/studio/scorecard.html) · [现场文件与失败回放](docs/studio/field-evaluation.md) · [首次大规模评测](docs/studio/real-evaluation.md) · [复现实验](docs/studio/reproduce.md) · [使用指南](docs/studio/guide.md) · [产品迭代与实测](docs/studio/iterations.md) · [调研依据](docs/studio/research.md) · [接入协议](docs/studio/connectors.md) · [版本记录](CHANGELOG.md)
+[使用指南](docs/studio/guide.md) · [迭代与实测](docs/studio/iterations.md) · [调研依据](docs/studio/research.md) · [接入协议](docs/studio/connectors.md) · [复现实验](docs/studio/field-replay.md) · [版本记录](CHANGELOG.md)
 
 ![桌面工作台。可从决定和行动项的时间标记回看原话，右侧提供本场问答。](docs/studio/images/desktop.png)
 
@@ -17,6 +17,8 @@ uv run --frozen meeting-agent studio --offline --data-dir runtime/studio
 打开 [本机工作台](http://127.0.0.1:8000/)。空库首先展示只读合成会议，点击“保存示例”才写入本地库。已有数据的用户请先看[备份与恢复](docs/studio/guide.md#备份和恢复)，默认的 `runtime/studio` 演练路径与历史 `runtime` 数据分开。
 
 **试用一场会。** 在右侧提问“谁负责整理灰度用户清单？”，点击回答的时间标记。切到“纪要核对”，填入示例草稿，检查周五全量发布的说法是否已被撤销。保存示例后，核对行动项并确认，打开“行动跟进”查看任务与历史。
+
+**复听回答。** 提问“用户灰度开放的比例是 70% 还是 80%？”，查看摘录中没有出现的数字，再点“用原问题谨慎查证”。从带时间标记的引用中切换依据，临时关联一份对应的本地录音后可复听原句。
 
 **从录音开始。** 可选安装[本机语音模型](docs/studio/speech.md)，打开“导入会议 → 录音转写”，试听后点击开始。预览时间片段，导入后可在逐字稿中边听边改。无需云端密钥。
 
@@ -34,23 +36,15 @@ uv run --frozen meeting-agent studio --offline --data-dir runtime/studio
 
 ## 真实资料暴露了什么
 
-首阶段覆盖 **932 场去重公开会议、讨论、发布会和技术文字会议**，另测 6,892 个市议会议题片段。137 场角色扮演与合成回归分开。下载并用浏览器打开[交互报告](docs/studio/scorecard.html)可以离线切换指标和来源。
+| 真实工作中的问题 | 对照结果 | 产品取舍 |
+| --- | --- | --- |
+| [提问和回答混在一起](docs/studio/field-evaluation.md) | 354 场共 4,472 道定向问题，首条引用指向原问题的次数从 151 降至 3。 | 拆开追问并定位接续答复。只有提问时提醒继续核对。 |
+| [文字版 PDF 被拆散](docs/studio/field-evaluation.md) | 122 份、1,780 页。中文留出组对比逐行粘贴，首条落入答复从 84/410 到 363/410。 | 还原段落并保留原页。扫描件仍需先识别文字。 |
+| [录音里谁说了这句话](docs/studio/field-validation/speaker-plan.md) | 英文匿名说话人建议在开发组 38/40 符合参考，复核只有 28/71，不确定计错。 | 未采用自动标注。可复听并手动勾选同一人的多段发言。 |
+| [跨场次追踪进度](docs/studio/field-evaluation.md) | 回放 315 份公开技术纪要，253 条可定位的后续状态中，能关联原任务的从 144 到 253。 | 其中 118 次允许人工核对。模拟审批，未自动修改真实任务。 |
+| [回答能否带人听到相关讨论](docs/studio/recording-qa.md) | 18 场完整录音、94 个人工问题。英文专用转写上，候选排序前五在开发组多命中 3 题，复核组仍为 29/49。 | 保留首条和原顺序，用户需要时再看其他时间点。 |
 
-第一轮在 15 场学术组和委员会的 115 道留出问题上，前五处引用至少一条落在标注区间的从 **71 题增至 87 题**。可选本机语义增强为 88 题。首位命中分别为 52、60 和 67 题。用户仍需要回看上下文，位置命中不代表答案正确。
-
-第二轮新取了 120 场技术文字会议。对两个版本提出的 82 段无标记候选做隐藏版本的助手复核，11 条试探性表态里仍在行动区的从 11 条降至 2 条，另有 3 条较明确的承诺也被降到复核区。完整记录包含数据重叠、退步、模型失败和待验证项目。详见[现场文件与失败回放](docs/studio/field-evaluation.md) · [首次大规模评测](docs/studio/real-evaluation.md)。
-
-1.13 新增的 23 场独立领域发布会中，谨慎查证让 193 个构造的错会问题多拒答 29 个，但 203 道原问题里也少找回 16 道。可以在右侧切换“谨慎查证”，检查百分比、引号术语和版本号等是否出现在返回的依据中。
-
-1.14 用额外 41 场、860 道中文提问检查长问题漏答，首条命中从 296 到 302，错会拒答维持 454/478。1.15 用 1,113 条真实原句构造 2,646 个单点改动，2,493 个能给出与原句一致的修订。真实改述、跨段拼接和未命中的原因见[分组评测](docs/studio/field-evaluation.md)。
-
-1.16 对照了有无原提问两种情况。354 场里保留 4,472 个原问题时，误把提问放在回答首位的次数从 151 次降至 3 次。拿掉原问题检索，新增繁体组仍有 69/101 题未找到可展示依据。[查看条件与失败案例](docs/studio/field-evaluation.md)。
-
-1.17 可以从文字版 PDF 直接导入。对 122 份中英文会议资料、1,780 页进行交叉检查。留出组的原问题在英文资料中有 731/782、中文有 363/410 首条落到对应答复。完整条件和误选文件见[分页评测](docs/studio/field-evaluation.md)。
-
-1.18 用 315 份带正文的公开网页检查分工与登记。隐藏机器回执后，320 条有独立回执可核对的行动里，昵称匹配从 239 增到 313。实际使用中已有回执的项目会从批量建任务中排除，默认登记期限也不自动带入。详见[评测与复核负担](docs/studio/field-evaluation.md)。
-
-1.19 把跨会登记记录带回同项目里的原任务。按日期回放上面 315 份文件，模拟审批与后续状态核对。能找到原任务的关闭事件从 144/253 增到 253/253，其中 118 次开放手动核对入口。不会把关闭直接当成完成。
+这些数据来自不同的实验，有重复材料。引用落在参考范围不能证明回答正确。下载仓库后可以在浏览器直接打开[迭代案例与配对成绩](docs/studio/field-scorecard.html)或[首阶段交互报告](docs/studio/scorecard.html)。[首阶段评测](docs/studio/real-evaluation.md)与[后续现场文件回放](docs/studio/field-evaluation.md)记录样本、未解决的失败和适用条件。
 
 ## 能力与边界
 
@@ -75,6 +69,8 @@ uv run --frozen meeting-agent studio --offline --data-dir runtime/studio
 uv sync --frozen --extra codex
 uv run --extra codex python scripts/check_studio_release.py
 uv run --extra codex ruff check .
+uv run --extra codex python -m scripts.public_eval.timed_report
+uv run --extra codex python -m scripts.public_eval.field_scorecard
 uv run --extra codex python scripts/run_refactor_offline.py --all --output reports/ci/regression.json
 uv run --extra codex python scripts/evaluate_studio_actions.py --baseline docs/studio/validation/actions-0.6.0.json
 uv run --extra codex python scripts/benchmark_studio_library.py

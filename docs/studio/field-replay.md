@@ -156,3 +156,9 @@ unset PYTHONPATH
 ```
 
 核对每份 `chronology.json` 的 `selection`、`observations` 与[各版记录](field-validation/chronology.json)对应。前两版运行时后加的分层诊断字段可忽略，独立的草稿选择、证据标记和重复批次数不能变。
+
+## 后续复现入口
+
+- [本机语音与匿名发言人对照](speech.md#如何复现)及[口头承诺](spoken.md)。
+- [年度纪要拆分](collections.md)、[议题定位与遮盖](outcomes.md)、[工作流强制退出](recovery.md)。
+- [同一场录音的三种输入、查询与位置回放](recording-qa.md#如何复现)。下载仓库后可单独运行该页的无数据检查命令。

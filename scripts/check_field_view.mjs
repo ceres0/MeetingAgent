@@ -32,7 +32,7 @@ try {
     });
     await p.setContent(source);
     const count = await p.locator("#choices button").count();
-    assert(count >= 13);
+    assert(count >= 15);
     for (const href of await p
       .locator(".printout a")
       .evaluateAll((list) => list.map((a) => a.getAttribute("href")))) {
