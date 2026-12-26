@@ -9,7 +9,10 @@ from scripts.public_eval.sources import Probe, Record
 HEADER = re.compile(r"^(?P<role>記者|行政長官)(?:（[^）]{1,28}）)?[：:]\s*(?P<text>.*)$")
 
 
-def exchanges(markup):
+ACTING = re.compile(HEADER.pattern.replace("行政長官", "(?:署理)?行政長官"))
+
+
+def exchanges(markup, *, supplement=False):
     section = re.search(r'<span\s+id="pressrelease"[^>]*>(.*?)(?=<div\b|</span>)', markup, re.S)
     if not section:
         raise ValueError("unrecognized_content")
@@ -18,11 +21,12 @@ def exchanges(markup):
         text = " ".join(unescape(re.sub("<[^>]+>", "", s)).replace("\u200b", "").split())
         if not text or text.startswith(("（請", "（完", "（另", "（英文")):
             continue
-        if m := HEADER.match(text):
+        if m := (ACTING if supplement else HEADER).match(text):
             blocks.append((m["role"], []))
             text = m["text"]
         elif re.match(r"^[^：，。！？]{2,16}：", text) and blocks:
-            raise ValueError("unknown_role")
+            if not supplement or any(role == "記者" for role, _ in blocks):
+                raise ValueError("unknown_role")
         if blocks and text:
             blocks[-1][1].append(text)
     responses = []
@@ -38,11 +42,11 @@ def exchanges(markup):
     return responses
 
 
-def parse(path, split):
+def parse(path, split, *, supplement=False):
     date = path.stem[1:9]
     turns = []
     queries = []
-    for q, answer in exchanges(path.read_text(encoding="utf-8-sig")):
+    for q, answer in exchanges(path.read_text(encoding="utf-8-sig"), supplement=supplement):
         start = len(turns)
         turns.extend(("發言人", v) for v in answer)
         queries.append(Probe(q, ((start, len(turns) - 1),)))
@@ -68,3 +72,21 @@ def read(split):
         ds.append(d)
         seen.add(d.text_hash)
     return ds, skip
+
+
+def additional(fresh):
+    data = []
+    skipped = []
+    for _, path in pinned("hk2" if fresh else "hk"):
+        if not fresh:
+            try:
+                parse(path, "test")
+            except ValueError:
+                pass
+            else:
+                continue
+        try:
+            data.append(parse(path, "test", supplement=True))
+        except ValueError as err:
+            skipped.append([path.stem, str(err)])
+    return data, skipped
