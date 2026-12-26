@@ -30,6 +30,8 @@ from meeting_agent.schemas import (
 from meeting_agent.storage import Conflict, Forbidden, NotFound, Store
 from meeting_agent.studio.api import SCHEMA as STUDIO_SCHEMA
 from meeting_agent.studio.api import install_studio
+from meeting_agent.studio.gateway import Gateway, GatewaySettings
+from meeting_agent.studio.jobs import StudioJobs
 from meeting_agent.vector_index import VectorIndexError
 from meeting_agent.workflow import Workflow
 
@@ -65,7 +67,8 @@ class BodyLimitMiddleware:
         await self.app(scope, replay, send)
 
 
-def create_app(settings: Settings | None = None, model: ModelPort | None = None) -> FastAPI:
+def create_app(settings: Settings | None = None, model: ModelPort | None = None, *,
+               gateway: Gateway | None = None) -> FastAPI:
     settings = settings or Settings()
 
     @asynccontextmanager
@@ -88,6 +91,8 @@ def create_app(settings: Settings | None = None, model: ModelPort | None = None)
             resources.callback(app.state.feishu.close)
             app.state.product_jobs = ProductJobs(app.state.store, app.state.workflow)
             resources.callback(app.state.product_jobs.close)
+            app.state.studio = StudioJobs(app.state.store, gateway or Gateway(GatewaySettings()))
+            resources.callback(app.state.studio.close)
             yield
 
     app = FastAPI(title="DecisionOps Agent", version=__version__, lifespan=lifespan,

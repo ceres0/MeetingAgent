@@ -303,6 +303,23 @@ def answer(doc, question, minutes):
         }
     )
     relevant = rank(residual, doc["turns"], 16) if residual else []
+    # A drafting deadline and a release date can share the same noun. Require
+    # the event words too, and surface later explicit corrections first.
+    if relevant and re.search(r"哪天|什么时候|日期|几号|何时|截止|\bwhen\b", question, re.I):
+        topics = [word for word in residual.split() if len(word) > 1]
+        dated = [
+            t
+            for t in relevant
+            if DATE.search(t["text"])
+            and all(
+                word.casefold() in (str(t["speaker"] or "") + t["text"]).casefold()
+                for word in topics
+            )
+        ]
+        if dated:
+            changes = [t for t in dated if CHANGE.search(t["text"])]
+            relevant = changes[::-1] or dated
+            intent = "changes" if changes else intent
     ids = {item["id"] for item in relevant}
     items = []
     if intent:

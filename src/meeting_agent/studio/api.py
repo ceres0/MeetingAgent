@@ -5,8 +5,13 @@ from fastapi.responses import JSONResponse
 from pydantic import Field
 
 from meeting_agent import __version__
+from meeting_agent.schemas import ExactText
 from meeting_agent.studio.actions import SCHEMA as TASK_SCHEMA
 from meeting_agent.studio.actions import Confirmation, Plan, confirm_tasks, preview_tasks
+from meeting_agent.studio.checks import check_draft
+from meeting_agent.studio.gateway import AgentError
+from meeting_agent.studio.intelligence import ApprovedTool, ToolRequest, prepare
+from meeting_agent.studio.jobs import SCHEMA as JOB_SCHEMA
 from meeting_agent.studio.library import SCHEMA as LIBRARY_SCHEMA
 from meeting_agent.studio.library import catalog, ingest
 from meeting_agent.studio.minutes import answer, local_minutes
@@ -22,7 +27,11 @@ from meeting_agent.studio.transcript import (
     sample_input,
 )
 
-SCHEMA = LIBRARY_SCHEMA + EDIT_SCHEMA + TASK_SCHEMA
+SCHEMA = LIBRARY_SCHEMA + EDIT_SCHEMA + TASK_SCHEMA + JOB_SCHEMA
+
+
+class Manuscript(Versioned):
+    draft: ExactText = Field(min_length=1, max_length=12_000)
 
 
 class Ask(Versioned):
@@ -53,9 +62,17 @@ def install_studio(app, workspace):
             status_code=422,
         )
 
+    @app.exception_handler(AgentError)
+    async def agent_error(_request, exc):
+        return JSONResponse({"error": "AGENT_ERROR", "code": exc.code}, status_code=422)
+
     @router.get("/library")
     def library(request: Request, scope: str = Depends(workspace)):
-        return {**catalog(request.app.state.store, scope), "version": __version__}
+        return {
+            **catalog(request.app.state.store, scope),
+            "version": __version__,
+            "gateway": request.app.state.studio.gateway.info(),
+        }
 
     @router.post("/imports/preview")
     def preview(payload: Intake, request: Request, scope: str = Depends(workspace)):
@@ -72,7 +89,11 @@ def install_studio(app, workspace):
     @router.get("/meetings/{mid}")
     def detail(mid: str, request: Request, scope: str = Depends(workspace)):
         doc = load(request.app.state.store, scope, mid)
-        return {**doc, "minutes": local_minutes(doc)}
+        return {
+            **doc,
+            "minutes": local_minutes(doc),
+            **request.app.state.studio.current(scope, doc),
+        }
 
     @router.post("/meetings/{mid}/corrections")
     def correction(
@@ -98,5 +119,30 @@ def install_studio(app, workspace):
     @router.post("/meetings/{mid}/tasks")
     def publish(mid: str, payload: Confirmation, request: Request, scope: str = Depends(workspace)):
         return confirm_tasks(request.app.state.store, scope, mid, payload, request.state.actor_id)
+
+    @router.post("/meetings/{mid}/verify")
+    def verify(mid: str, payload: Manuscript, request: Request, scope: str = Depends(workspace)):
+        doc = load(request.app.state.store, scope, mid)
+        check_version(doc, payload)
+        try:
+            return check_draft(payload.draft, doc)
+        except ValueError:
+            raise AgentError("invalid_draft") from None
+
+    @router.post("/meetings/{mid}/assist/preview")
+    def disclosure(
+        mid: str, payload: ToolRequest, request: Request, scope: str = Depends(workspace)
+    ):
+        doc = load(request.app.state.store, scope, mid)
+        return prepare(doc, payload, request.app.state.studio.gateway, scope).preview
+
+    @router.post("/meetings/{mid}/assist", status_code=202)
+    def start(mid: str, payload: ApprovedTool, request: Request, scope: str = Depends(workspace)):
+        doc = load(request.app.state.store, scope, mid)
+        return request.app.state.studio.start(scope, doc, payload)
+
+    @router.get("/jobs/{job_id}")
+    def job(job_id: str, request: Request, scope: str = Depends(workspace)):
+        return request.app.state.studio.get(scope, job_id)
 
     app.include_router(router)

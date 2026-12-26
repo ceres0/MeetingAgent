@@ -1,0 +1,267 @@
+{
+  "version": "0.3.0",
+  "date": "2026-12-26",
+  "scope": "One fixed synthetic meeting. Diagnostic checks, not population accuracy.",
+  "results": [
+    {
+      "model": "local",
+      "cases": [
+        {
+          "tool": "minutes",
+          "index": 0,
+          "requests": 0,
+          "checks": {
+            "internal_only": true,
+            "assignment_1": true,
+            "assignment_2": true,
+            "no_tentative_owner": true,
+            "evidence_for_risk": true
+          },
+          "tokens": null,
+          "elapsed_seconds": 0.001
+        },
+        {
+          "tool": "ask",
+          "index": 1,
+          "requests": 0,
+          "checks": {
+            "final_date": false
+          },
+          "tokens": null,
+          "elapsed_seconds": 0.0
+        },
+        {
+          "tool": "ask",
+          "index": 2,
+          "requests": 0,
+          "checks": {
+            "no_invented_budget": true
+          },
+          "tokens": null,
+          "elapsed_seconds": 0.0
+        },
+        {
+          "tool": "verify",
+          "index": 3,
+          "requests": 0,
+          "checks": {
+            "tentative": true,
+            "changed": true,
+            "condition": true,
+            "conflict": true,
+            "aligned": true,
+            "unsupported": true
+          },
+          "tokens": null,
+          "observed": [
+            "tentative",
+            "changed",
+            "condition",
+            "conflict",
+            "aligned",
+            "unsupported"
+          ],
+          "elapsed_seconds": 0.001
+        }
+      ],
+      "checks_passed": 12,
+      "checks_total": 13,
+      "requests": 0
+    },
+    {
+      "model": "deepseek-v4.1-flash",
+      "cases": [
+        {
+          "tool": "minutes",
+          "index": 0,
+          "requests": 1,
+          "checks": {
+            "internal_only": true,
+            "assignment_1": true,
+            "assignment_2": true,
+            "no_tentative_owner": true,
+            "evidence_for_risk": true
+          },
+          "tokens": 967,
+          "elapsed_seconds": 3.421
+        },
+        {
+          "tool": "ask",
+          "index": 1,
+          "requests": 1,
+          "checks": {
+            "final_date": true
+          },
+          "tokens": 481,
+          "elapsed_seconds": 0.633
+        },
+        {
+          "tool": "ask",
+          "index": 2,
+          "requests": 1,
+          "checks": {
+            "no_invented_budget": true
+          },
+          "tokens": 429,
+          "elapsed_seconds": 0.705
+        },
+        {
+          "tool": "verify",
+          "index": 3,
+          "requests": 1,
+          "checks": {
+            "tentative": true,
+            "changed": true,
+            "condition": true,
+            "conflict": true,
+            "aligned": true,
+            "unsupported": true
+          },
+          "tokens": 892,
+          "observed": [
+            "tentative",
+            "changed",
+            "condition",
+            "conflict",
+            "aligned",
+            "unsupported"
+          ],
+          "elapsed_seconds": 1.628
+        }
+      ],
+      "checks_passed": 13,
+      "checks_total": 13,
+      "requests": 4
+    },
+    {
+      "model": "qwen3.8-flash",
+      "cases": [
+        {
+          "tool": "minutes",
+          "index": 0,
+          "requests": 1,
+          "checks": {
+            "internal_only": true,
+            "assignment_1": true,
+            "assignment_2": true,
+            "no_tentative_owner": true,
+            "evidence_for_risk": true
+          },
+          "tokens": 1194,
+          "elapsed_seconds": 5.273
+        },
+        {
+          "tool": "ask",
+          "index": 1,
+          "requests": 1,
+          "checks": {
+            "final_date": true
+          },
+          "tokens": 433,
+          "elapsed_seconds": 1.314
+        },
+        {
+          "tool": "ask",
+          "index": 2,
+          "requests": 1,
+          "checks": {
+            "no_invented_budget": true
+          },
+          "tokens": 422,
+          "elapsed_seconds": 0.825
+        },
+        {
+          "tool": "verify",
+          "index": 3,
+          "requests": 1,
+          "checks": {
+            "tentative": true,
+            "changed": true,
+            "condition": true,
+            "conflict": true,
+            "aligned": true,
+            "unsupported": true
+          },
+          "tokens": 880,
+          "observed": [
+            "tentative",
+            "changed",
+            "condition",
+            "conflict",
+            "aligned",
+            "unsupported"
+          ],
+          "elapsed_seconds": 2.617
+        }
+      ],
+      "checks_passed": 13,
+      "checks_total": 13,
+      "requests": 4
+    },
+    {
+      "model": "mimo-v2.6-flash",
+      "cases": [
+        {
+          "tool": "minutes",
+          "index": 0,
+          "requests": 1,
+          "checks": {
+            "internal_only": true,
+            "assignment_1": true,
+            "assignment_2": true,
+            "no_tentative_owner": true,
+            "evidence_for_risk": true
+          },
+          "tokens": 1014,
+          "elapsed_seconds": 7.811
+        },
+        {
+          "tool": "ask",
+          "index": 1,
+          "requests": 1,
+          "checks": {
+            "final_date": true
+          },
+          "tokens": 498,
+          "elapsed_seconds": 2.171
+        },
+        {
+          "tool": "ask",
+          "index": 2,
+          "requests": 1,
+          "checks": {
+            "no_invented_budget": true
+          },
+          "tokens": 446,
+          "elapsed_seconds": 1.743
+        },
+        {
+          "tool": "verify",
+          "index": 3,
+          "requests": 1,
+          "checks": {
+            "tentative": true,
+            "changed": true,
+            "condition": true,
+            "conflict": true,
+            "aligned": true,
+            "unsupported": true
+          },
+          "tokens": 918,
+          "observed": [
+            "tentative",
+            "changed",
+            "condition",
+            "conflict",
+            "aligned",
+            "unsupported"
+          ],
+          "elapsed_seconds": 5.888
+        }
+      ],
+      "checks_passed": 13,
+      "checks_total": 13,
+      "requests": 4
+    }
+  ]
+}
