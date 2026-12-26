@@ -1,0 +1,290 @@
+{
+  "files": [
+    {
+      "sha256": "3e5d1e960c1b80694ee8b6bfaf8120295ccc496065f1e9f0f2ca0abf4e910151",
+      "split": "test",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20190130.pdf"
+    },
+    {
+      "sha256": "221f4473fc7679b6c11747a40d8b5820fe561224bc74fb03dd1e3f98ce9bf906",
+      "split": "test",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20190320.pdf"
+    },
+    {
+      "sha256": "2c1ff33b4e338b59c6d186062e5c0a174df1da748071bca9b6e22c2c069dc71c",
+      "split": "test",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20190501.pdf"
+    },
+    {
+      "sha256": "7416fded1617f3f3fa10908bac00cd8e1440a5656e9f98c5018039da1566813c",
+      "split": "test",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20190619.pdf"
+    },
+    {
+      "sha256": "d649542a9495c3aee914eb8e201900fceafb18862e975ed68a417063fa4994f3",
+      "split": "test",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20190731.pdf"
+    },
+    {
+      "sha256": "bf461feeabccf47d329bd23123d7a10bff626f29ba0dfcae6898f46daad32151",
+      "split": "test",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20190918.pdf"
+    },
+    {
+      "sha256": "6e29b65f269da720ccb40f27ed52fb04d30fe54ccff53f02b3c5486cff1cabc8",
+      "split": "test",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20191030.pdf"
+    },
+    {
+      "sha256": "e5c42ffa15c38837b2f78fcaf81188b988de84710b1874da42a3b713178c3edc",
+      "split": "test",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20191211.pdf"
+    },
+    {
+      "sha256": "8afdbe00454a2f644ac9a53a7506824f5ee0ad2a17bd33bc7c5973e2ae177894",
+      "split": "test",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20200129.pdf"
+    },
+    {
+      "sha256": "0613d735aaed93449117e4189e486a2b341c6b45b91ce097cd1836bfc4299aa7",
+      "split": "test",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20200303.pdf"
+    },
+    {
+      "sha256": "a8e9f41d40455cc97d012f288dbd0911474c7c6096974252aa8b56c7ea0eea38",
+      "split": "test",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20200315.pdf"
+    },
+    {
+      "sha256": "5a4dc69cd90c31339f0591fedf320c873e7c77ba2a519820a1a574ebd10d88a5",
+      "split": "test",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20200429.pdf"
+    },
+    {
+      "sha256": "47b7cae0f1a6c856eb5595fd9c3076e7d3722719a4e658c075912089a0b9be2d",
+      "split": "test",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20200610.pdf"
+    },
+    {
+      "sha256": "84f525ca5edb9880b1135317fec6671906d1d4150f1772a44b0a21c7c173024c",
+      "split": "test",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20200729.pdf"
+    },
+    {
+      "sha256": "e384a93ae832a209c2040bb7de450f4c95a57f0089d489c9741283f413fbb88e",
+      "split": "test",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20200916.pdf"
+    },
+    {
+      "sha256": "5a18e53ce539ccb045cc5816368132b835934e4440aac39c8a68c6ba50adb915",
+      "split": "test",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20201105.pdf"
+    },
+    {
+      "sha256": "598f933e5cd50fd3fa43ef0128a59618e081c768df3d5b37e7fb1ff6b3446ccb",
+      "split": "test",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20201216.pdf"
+    },
+    {
+      "sha256": "b18b32b8b8f2499d40fc1f44158e6c8b7cde831b05c7b82bd0ebcb9e0d27c237",
+      "split": "dev",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20210127.pdf"
+    },
+    {
+      "sha256": "edf6aac534d3fb722ed7658bf5da31627536e455e60e262f4b2ae348d688c57e",
+      "split": "dev",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20210317.pdf"
+    },
+    {
+      "sha256": "842a69a04dd912a45217602e9b7de2f4c330b61b7162259473714c7eedb955fe",
+      "split": "dev",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20210428.pdf"
+    },
+    {
+      "sha256": "9f402379b1b18784d39d6e6481feab07f77c4e7e3bdc2ece498f7abca626803f",
+      "split": "dev",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20210616.pdf"
+    },
+    {
+      "sha256": "bda97043b585e6bd373f280fa694a590c09ef24877d7ad18768acf3bc898d0ca",
+      "split": "dev",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20210728.pdf"
+    },
+    {
+      "sha256": "f731479235161f61f35bdb61a8abeb18ca4b7ff0a279ba5f9c41d284167b8e4c",
+      "split": "dev",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20210922.pdf"
+    },
+    {
+      "sha256": "68ed5586fb071d7d32129bc51a24105ac68295328afec75304d3521ee42e59d0",
+      "split": "dev",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20211103.pdf"
+    },
+    {
+      "sha256": "c364da5870dc10496dcc6e4a9764adf5d61eb51556b1995d4a7ad3e755149689",
+      "split": "dev",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20211215.pdf"
+    },
+    {
+      "sha256": "9ad35850a6b2370ddd0cda2fbec8b5a1327f33c50fb257d65b49fad6ab5050ff",
+      "split": "dev",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20220126.pdf"
+    },
+    {
+      "sha256": "f9235c23d5e4792b53fe9cd582e155f15298f4ca4e7fe72e6875444b01018b93",
+      "split": "dev",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20220316.pdf"
+    },
+    {
+      "sha256": "e2191f187cab42b48ce057b4a7bb7c14c6ccc11141dbcc9336ec101defbd213d",
+      "split": "dev",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20220504.pdf"
+    },
+    {
+      "sha256": "5f0a640e4b25b0ed37daa5252d57b6ff79260dc37aa60c5388a6007c379c27ef",
+      "split": "dev",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20220615.pdf"
+    },
+    {
+      "sha256": "59aa00a39453a801603496cefdae60efdbb8e40d6de47b7bfc328a5ec3a0ca96",
+      "split": "dev",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20220727.pdf"
+    },
+    {
+      "sha256": "22b6c8fcea4ffcc8ad3e7e95acce84ee7943e28e8d09a6622d25ac5b178d53ea",
+      "split": "dev",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20220921.pdf"
+    },
+    {
+      "sha256": "908c743af933c46fbdcd45aa3c3e0e97859ae156aa1ad7d8d15c8858e9e300dd",
+      "split": "dev",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20221102.pdf"
+    },
+    {
+      "sha256": "d515b89add080b1b14fca27fd8999ac0289ce716fbc8d81425f0c28ab31c7e3b",
+      "split": "dev",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20221214.pdf"
+    },
+    {
+      "sha256": "881dacf7c19105f3f6ca4f4a0a5887c0348d1b7bb888429195c857adc94b8417",
+      "split": "dev",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20230201.pdf"
+    },
+    {
+      "sha256": "75d618a760f4746c3396497467b702380957a048b449ca822c4a293b58ce553e",
+      "split": "dev",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20230322.pdf"
+    },
+    {
+      "sha256": "4fb4146dd0de46a0e5e3fe4097201fa47597a4f57b30488ec84e72e032a966f4",
+      "split": "dev",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20230503.pdf"
+    },
+    {
+      "sha256": "03d00fbe4d848494d5805876bd48853396fbc033662a26d7a2659f0dbf66a71c",
+      "split": "dev",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20230614.pdf"
+    },
+    {
+      "sha256": "56b328da01a2d589419ae79dd114c2a6991c3f92cb777a0d4abc5ef6f316bd9d",
+      "split": "dev",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20230726.pdf"
+    },
+    {
+      "sha256": "194485052e5945e7c7689573a18f0c79018afe17907339b44cabbe94aaa3c888",
+      "split": "dev",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20230920.pdf"
+    },
+    {
+      "sha256": "195769dabcf0e637aa076bda13dc56ed4b52b7410e19360b91d4a7bfdcb96a09",
+      "split": "dev",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20231101.pdf"
+    },
+    {
+      "sha256": "5323a26d2a1135e2da26b7ee8297473a241e0bab0d2d6dc2476a9a480e2beb6f",
+      "split": "dev",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20231213.pdf"
+    },
+    {
+      "sha256": "a87b8b75d7f2d64679d91a0f31aa5ff5f117e49a26b1f90d4589293ec40fc91c",
+      "split": "test",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20240131.pdf"
+    },
+    {
+      "sha256": "32abd242cf5c2f71b1d036ae4c5d84dcc0b4efcf8c0c02f28db2eb9c7fcc037a",
+      "split": "test",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20240320.pdf"
+    },
+    {
+      "sha256": "023c20557587b07ad56c66ebcf5cd68c719c28721f8408e4637c43cd42a9a31c",
+      "split": "test",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20240501.pdf"
+    },
+    {
+      "sha256": "d63ab9dee4083d048309cc369fdf4f67f121a160c3cab339287229e819bb3d3c",
+      "split": "test",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20240612.pdf"
+    },
+    {
+      "sha256": "e54e7d5f37019c1eeecb09ad1cd181f63b4e3a718aa57321e1c77610d3664829",
+      "split": "test",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20240731.pdf"
+    },
+    {
+      "sha256": "3f4c181b4f1a303fa3cf9e829f6043bb95d9f11f3ce92e51b54f9d8f6086f1bc",
+      "split": "test",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20240918.pdf"
+    },
+    {
+      "sha256": "8847737a522384477962013d7cdaa73507fa38f19c5bcda0fc8e20555c55ef81",
+      "split": "test",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20241107.pdf"
+    },
+    {
+      "sha256": "0d665e1e0d732c93b87432cba6ec717e19e3d89d51f740a8d6aedef9e824c691",
+      "split": "test",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20241218.pdf"
+    },
+    {
+      "sha256": "f08e4744548f72a246f189566e613cec69fb31cfb33e8925b2d4a575d7720280",
+      "split": "test",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20250129.pdf"
+    },
+    {
+      "sha256": "712b59555f15f432eacdcf67f4bf4200727566f5495d29f5e7300cd6da1bd5e5",
+      "split": "test",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20250319.pdf"
+    },
+    {
+      "sha256": "78ca56f2025db0cc6026a92d27ad679d1322cfda5b4901b3f0fb8f12fd8472c3",
+      "split": "dev",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20250507.pdf"
+    },
+    {
+      "sha256": "b1c38d01117660994109009f91e948444140e38175fb6fffcb6e0f9ef15bfd17",
+      "split": "test",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20250618.pdf"
+    },
+    {
+      "sha256": "b1e5c4fa265b1d116024fede0b1e03ed1597e93f17eaef3af0717027e84d89df",
+      "split": "test",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20250730.pdf"
+    },
+    {
+      "sha256": "4dacec59e0ffbbb38070b8b9095bb677cfec3ceef880bb04133ed8487e1a8c3d",
+      "split": "test",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20250917.pdf"
+    },
+    {
+      "sha256": "b098bf820d70f3da6302b5673f4ca684c5367fbebab43fec1b2d64a806e60138",
+      "split": "test",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20251029.pdf"
+    },
+    {
+      "sha256": "ffa5ecb79d4b83b03133db748cdea9691611f8abc5fb5ae6a88c9e09d4af5a8d",
+      "split": "test",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20251210.pdf"
+    }
+  ],
+  "skipped": []
+}
