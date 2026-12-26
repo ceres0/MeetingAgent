@@ -694,6 +694,208 @@
         "links": "2bc702f17255ab859e6409b9a13cc33f12cc39692634afde24c04b3e669694ec",
         "files": 417
       }
+    },
+    "filtered": {
+      "dev": {
+        "fingerprint": "7a8a0e8e41088cc6d71337cb3ae4906f2a145254057314739993648e9bff7345",
+        "counts": {
+          "queries": 343,
+          "clipped": 1,
+          "late": 0,
+          "first": 307,
+          "exact_target": 343,
+          "seen": 343,
+          "visible": 343,
+          "marked": 343,
+          "hidden": 0,
+          "late_visible": 0,
+          "empty": 0,
+          "complete": 343,
+          "ambiguous": 61,
+          "available": 343,
+          "expected": 505,
+          "literal": 457,
+          "reported": 457,
+          "rows": 457,
+          "unique_inputs": 326
+        },
+        "milliseconds": {
+          "first": 10.5,
+          "median": 10.16,
+          "p95": 11.42,
+          "max": 44.57
+        },
+        "version": "1.27.0",
+        "manifest": "69015ffe8074f238e2fbc559fbdd89cf37a88b06210d3cdf6dd531326d56d084",
+        "links": "2bc702f17255ab859e6409b9a13cc33f12cc39692634afde24c04b3e669694ec",
+        "files": 417
+      },
+      "test": {
+        "fingerprint": "56e6289ac49dacd342df19e2a33e3cc89c284474fbc93385cc87a65a11dc43af",
+        "counts": {
+          "queries": 380,
+          "clipped": 2,
+          "late": 0,
+          "first": 339,
+          "exact_target": 380,
+          "seen": 380,
+          "visible": 380,
+          "marked": 380,
+          "hidden": 0,
+          "late_visible": 0,
+          "empty": 0,
+          "complete": 380,
+          "ambiguous": 96,
+          "available": 380,
+          "expected": 498,
+          "literal": 498,
+          "reported": 498,
+          "rows": 498,
+          "unique_inputs": 339
+        },
+        "milliseconds": {
+          "first": 10.29,
+          "median": 10.04,
+          "p95": 11.09,
+          "max": 15.72
+        },
+        "version": "1.27.0",
+        "manifest": "69015ffe8074f238e2fbc559fbdd89cf37a88b06210d3cdf6dd531326d56d084",
+        "links": "2bc702f17255ab859e6409b9a13cc33f12cc39692634afde24c04b3e669694ec",
+        "files": 417
+      },
+      "excerpt": {
+        "fingerprint": "470ea2939317884eb6412462647b91ab3508b6449082e79a7dfc2f0ac51ec14a",
+        "counts": {
+          "queries": 417,
+          "clipped": 0,
+          "late": 67,
+          "first": 399,
+          "exact_target": 417,
+          "seen": 417,
+          "visible": 417,
+          "marked": 417,
+          "hidden": 0,
+          "late_visible": 67,
+          "empty": 0,
+          "complete": 417,
+          "ambiguous": 36,
+          "available": 417,
+          "expected": 480,
+          "literal": 480,
+          "reported": 480,
+          "rows": 480,
+          "unique_inputs": 409
+        },
+        "milliseconds": {
+          "first": 10.26,
+          "median": 9.9,
+          "p95": 10.75,
+          "max": 16.38
+        },
+        "version": "1.27.0",
+        "manifest": "69015ffe8074f238e2fbc559fbdd89cf37a88b06210d3cdf6dd531326d56d084",
+        "links": "2bc702f17255ab859e6409b9a13cc33f12cc39692634afde24c04b3e669694ec",
+        "files": 417
+      },
+      "absent": {
+        "fingerprint": "5ecc75cfb376ba439ac8d4883fcd09270c7503dd9a20d85e9e7024e6add93909",
+        "counts": {
+          "queries": 24,
+          "clipped": 0,
+          "late": 0,
+          "first": 0,
+          "exact_target": 0,
+          "seen": 0,
+          "visible": 0,
+          "marked": 0,
+          "hidden": 0,
+          "late_visible": 0,
+          "empty": 24,
+          "complete": 24,
+          "ambiguous": 0,
+          "available": 0,
+          "expected": 0,
+          "literal": 0,
+          "reported": 0,
+          "rows": 0,
+          "unique_inputs": 24
+        },
+        "milliseconds": {
+          "first": 9.75,
+          "median": 9.63,
+          "p95": 9.75,
+          "max": 10.12
+        },
+        "version": "1.27.0",
+        "manifest": "69015ffe8074f238e2fbc559fbdd89cf37a88b06210d3cdf6dd531326d56d084",
+        "links": "2bc702f17255ab859e6409b9a13cc33f12cc39692634afde24c04b3e669694ec",
+        "files": 417
+      }
+    }
+  },
+  "edits": {
+    "initial": {
+      "0": {
+        "counts": {
+          "queries": 16,
+          "matches": 0
+        },
+        "fingerprint": "6a0d4b6c2cd1666ad82f663c7202e7184eedee0fa268fb15da83bf1e616552fd",
+        "median": 9.89,
+        "p95": 10.28
+      },
+      "100": {
+        "counts": {
+          "documents": 1600,
+          "queries": 16,
+          "matches": 4
+        },
+        "fingerprint": "6a0d4b6c2cd1666ad82f663c7202e7184eedee0fa268fb15da83bf1e616552fd",
+        "median": 46.97,
+        "p95": 48.91
+      },
+      "417": {
+        "counts": {
+          "documents": 6672,
+          "queries": 16,
+          "matches": 16
+        },
+        "fingerprint": "6a0d4b6c2cd1666ad82f663c7202e7184eedee0fa268fb15da83bf1e616552fd",
+        "median": 145.34,
+        "p95": 164.51
+      }
+    },
+    "filtered": {
+      "0": {
+        "counts": {
+          "queries": 16,
+          "matches": 0
+        },
+        "fingerprint": "6a0d4b6c2cd1666ad82f663c7202e7184eedee0fa268fb15da83bf1e616552fd",
+        "median": 9.78,
+        "p95": 10.22
+      },
+      "100": {
+        "counts": {
+          "documents": 4,
+          "queries": 16,
+          "matches": 4
+        },
+        "fingerprint": "6a0d4b6c2cd1666ad82f663c7202e7184eedee0fa268fb15da83bf1e616552fd",
+        "median": 10.11,
+        "p95": 10.8
+      },
+      "417": {
+        "counts": {
+          "documents": 16,
+          "queries": 16,
+          "matches": 16
+        },
+        "fingerprint": "6a0d4b6c2cd1666ad82f663c7202e7184eedee0fa268fb15da83bf1e616552fd",
+        "median": 11.47,
+        "p95": 12.15
+      }
     }
   },
   "tickets": {

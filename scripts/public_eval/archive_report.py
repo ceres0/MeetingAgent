@@ -9,7 +9,7 @@ from scripts.public_eval.community_archive import PUBLIC
 
 REPORT = PUBLIC / "archive-search.json"
 SPLITS = {"dev": 343, "test": 380, "excerpt": 417, "absent": 24}
-STAGES = ("old", "pages", "first", "headings", "visible")
+STAGES = ("old", "pages", "first", "headings", "visible", "filtered")
 
 
 def read(path):
@@ -43,6 +43,7 @@ def gather():
         "stages": {
             stage: {k: read(RESULTS / f"{stage}-{k}.json") for k in SPLITS} for stage in STAGES
         },
+        "edits": {v: read(RESULTS / f"edits-{v}.json") for v in ("initial", "filtered")},
         "tickets": {v: read(RESULTS / f"receipts-{v}.json") for v in ("prefix", "identifier")},
     }
 
@@ -85,12 +86,21 @@ def validate(data):
                     if k == "absent"
                     else v["first"] == stages["headings"][k]["counts"]["first"]
                 )
+            if stage == "filtered":
+                check(v == stages["visible"][k]["counts"])
             if stage == "pages":
                 check(v["complete"] == n and v["exact_target"] == v["available"])
     check(stages["old"]["excerpt"]["counts"]["visible"] == 11)
     check(stages["pages"]["excerpt"]["counts"]["visible"] == 345)
     check(stages["first"]["dev"]["counts"]["visible"] == 342)
     check(stages["visible"]["test"]["counts"]["first"] == 339)
+    for size, expected in ((0, 0), (100, 4), (417, 16)):
+        a, b = (data["edits"][stage][str(size)] for stage in ("initial", "filtered"))
+        check(a["fingerprint"] == b["fingerprint"])
+        old, updated = a["counts"], b["counts"]
+        check(old["queries"] == updated["queries"] == 16)
+        check(old["matches"] == updated["matches"] == expected)
+        check(old.get("documents", 0) == size * 16 and updated.get("documents", 0) == expected)
     baseline, new = (data["tickets"][v] for v in ("prefix", "identifier"))
     check(baseline["inputs"] == new["inputs"])
     summary = Counter()

@@ -62,30 +62,51 @@ def window(text, location):
 
 
 def possible(db, workspace, project, needle, eligible):
-    # Unedited displayed turns are slices of the transcript. A speaker can also
-    # live in a JSON annotation. Any edited document requires live verification,
-    # including matches spanning the edge of a spelling correction.
+    # Every unedited visible turn is a source slice or an annotated speaker.
+    # For changes the ledger stores complete overlay values, including the
+    # entire corrected turn after grouped spelling edits. They are candidates
+    # only: even an old value must pass the current-document check.
     escaped = json.dumps(needle, ensure_ascii=False)[1:-1]
-    rows = db.execute(
-        """SELECT m.meeting_id,m.transcript,mm.segments,
-           EXISTS(SELECT 1 FROM studio_edits e WHERE e.workspace_id=m.workspace_id
-                  AND e.meeting_id=m.meeting_id AND e.kind NOT IN ('context','memo','bookmark')) AS changed
-        FROM meetings AS m LEFT JOIN meeting_projects p USING(workspace_id,meeting_id)
+    scope = """
+        LEFT JOIN meeting_projects p USING(workspace_id,meeting_id)
         LEFT JOIN studio_library_flags f USING(workspace_id,meeting_id)
-        LEFT JOIN meeting_metadata mm USING(workspace_id,meeting_id)
-        WHERE m.workspace_id=? AND (? IS NULL OR p.project_id=?) AND coalesce(f.archived,0)=0""",
-        (workspace, project, project),
+        WHERE m.workspace_id=? AND (? IS NULL OR p.project_id=?) AND coalesce(f.archived,0)=0"""
+    params = (workspace, project, project)
+    rows = db.execute(
+        """SELECT m.meeting_id,m.transcript,mm.segments FROM meetings AS m
+           LEFT JOIN meeting_metadata mm USING(workspace_id,meeting_id)"""
+        + scope,
+        params,
     )
-    return {
+    matches = {
         r["meeting_id"]
         for r in rows
         if r["meeting_id"] in eligible
         and (
-            r["changed"]
-            or needle in r["transcript"].casefold()
+            needle in r["transcript"].casefold()
             or (r["segments"] and escaped in r["segments"].casefold())
         )
     }
+    changes = db.execute(
+        """SELECT m.meeting_id,m.kind,m.value FROM studio_edits AS m"""
+        + scope
+        + " AND m.kind NOT IN ('context','memo','bookmark')",
+        params,
+    )
+    for row in changes:
+        mid = row["meeting_id"]
+        if mid in eligible and mid not in matches:
+            kind = row["kind"]
+            if kind in {"alias", "text", "speaker"}:
+                possible_hit = needle in row["value"].casefold()
+            elif kind in {"terms", "speakers"}:
+                possible_hit = escaped in row["value"].casefold()
+            else:
+                # Unknown formats and reversals use full replay.
+                possible_hit = True
+            if possible_hit:
+                matches.add(mid)
+    return matches
 
 
 def relevant(doc, needle):

@@ -175,3 +175,71 @@ def test_auto_keeps_related_search_available_without_labeling_loose_matches_as_e
     assert auto["mode"] == "related" and auto["meetings"]
     assert all(not v["exact"] for v in auto["meetings"])
     assert find(client, "测试样例", mode="auto")["mode"] == "exact"
+
+
+def test_original_and_grouped_names_use_only_current_aliases_across_undo(client):
+    mid = add(client, "group", {"turns": [{"text": "重新核对。"}, {"text": "下次评审。"}]})
+    path = BASE + "/meetings/" + mid
+    d = client.get(path).json()
+
+    def save(revision, kind, target, value):
+        payload = {
+            "kind": kind,
+            "target": target,
+            "value": value,
+            "idempotency_key": kind,
+            "base_revision": revision,
+            "source_revision": d["source_revision"],
+        }
+        assert client.post(path + "/corrections", json=payload).status_code == 200
+
+    raw = json.dumps({"name": '邵"甲"', "refs": ["t1", "t2"]}, ensure_ascii=False)
+    save(0, "speakers", "t1", raw)
+    assert find(client, '邵"甲"')["matched"] == 1
+    save(1, "undo_speakers", "1", "")
+    assert not find(client, '邵"甲"')["meetings"]
+
+
+def test_grouped_spelling_correction_remains_searchable_at_the_join_and_after_undo(client):
+    mid = add(client, "joins", "重新核对明天的安排。")
+    path = BASE + "/meetings/" + mid
+    d = client.get(path).json()
+    v = {"source_revision": d["source_revision"], "base_revision": 0}
+    q = {"source": "明天", "replacement": '下周"甲"组'}
+    h = client.post(path + "/terms/preview", json={**v, "query": q}).json()
+    selection = {
+        "query": q,
+        "preview_hash": h["preview_hash"],
+        "selected": [{"ref": "t1", "start": 4}],
+    }
+    assert (
+        client.post(
+            path + "/corrections",
+            json={
+                **v,
+                "kind": "terms",
+                "target": "meeting",
+                "idempotency_key": "a",
+                "value": json.dumps(selection),
+            },
+        ).status_code
+        == 200
+    )
+    result = find(client, '下周"甲"组的安排')
+    assert result["matched"] == 1 and result["meetings"][0]["hits"][0]["content_revision"] == 1
+    assert not find(client, "明天")["meetings"]
+    assert (
+        client.post(
+            path + "/corrections",
+            json={
+                **v,
+                "base_revision": 1,
+                "kind": "undo_terms",
+                "target": "1",
+                "idempotency_key": "b",
+                "value": "",
+            },
+        ).status_code
+        == 200
+    )
+    assert find(client, "核对明天")["matched"] == 1 and not find(client, '下周"甲"')["meetings"]
