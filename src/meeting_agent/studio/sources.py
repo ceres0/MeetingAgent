@@ -17,7 +17,13 @@ from pydantic import Field, ValidationError, model_validator
 from meeting_agent.schemas import ExactText, MeetingInput, StrictModel, TranscriptSegment
 
 MAX_TURNS = 10_000
-MAX_CHARS = 200_000
+MAX_CHARS = 500_000
+
+
+class StudioTranscript(MeetingInput):
+    """Studio paginates long recordings. Legacy run requests retain their own limit."""
+
+    transcript: ExactText = Field(min_length=1, max_length=MAX_CHARS)
 
 
 class SourceError(ValueError):
@@ -68,6 +74,8 @@ class Parsed:
     title: str | None = None
     meeting_date: date | None = None
     meeting_timezone: str | None = None
+    skipped_blank: tuple[int, ...] = ()
+    source_format: str | None = None
 
 
 class SourceAdapter(Protocol):
@@ -77,6 +85,9 @@ class SourceAdapter(Protocol):
 _CLOCK = re.compile(
     r"^\s*[\[(（【]?(?P<stamp>(?:[0-9]{1,3}:)?[0-5]?[0-9]:[0-5][0-9](?:[.,]\d{1,3})?)"
     r"(?:[\])）】]\s*|\s+)"
+)
+_CHAT_LINE = re.compile(
+    r"^(?P<time>(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d) +<(?P<speaker>[^<>\s]{1,80})> +(?P<text>\S.*)"
 )
 _SPEAKER_CLOCK = re.compile(
     r"^(?:\*\*)?(?P<name>[\w·.\-@][\w .·\-@]{0,30}?)(?:\*\*)?"
@@ -132,6 +143,8 @@ def seconds(value: str) -> float:
 def label(line: str) -> tuple[str | None, str | None, str]:
     """Return clock label, speaker and text without presentation prefixes."""
     text = line.strip()
+    if match := _CHAT_LINE.match(text):
+        return match["time"], match["speaker"], match["text"]
     stamp = None
     if match := _SPEAKER_CLOCK.match(text):
         name = match["name"].strip()
@@ -170,7 +183,9 @@ def text_segments(text: str, offset: int = 0) -> list[TranscriptSegment]:
                     char_start=offset,
                     char_end=offset + len(line.rstrip("\r\n")),
                     speaker=speaker,
-                    timestamp_start=seconds(stamp) if stamp and stamp.count(":") == 2 else None,
+                    timestamp_start=seconds(stamp)
+                    if stamp and stamp.count(":") == 2 and not _CHAT_LINE.match(line.strip())
+                    else None,
                 )
             )
             if len(segments) > MAX_TURNS:
@@ -241,11 +256,61 @@ def subtitles(text: str, part: int) -> Parsed:
     return Parsed("\n".join(parts), segments)
 
 
+def _envelope(raw, part):
+    """Allow-list source fields, explicitly excluding external summaries and queries."""
+    if "meeting_transcripts" in raw:
+        if "transcript" in raw or "turns" in raw or "segments" in raw:
+            raise SourceError("invalid_turns", part)
+        rows = raw["meeting_transcripts"]
+        if not isinstance(rows, list) or not 1 <= len(rows) <= MAX_TURNS:
+            raise SourceError("invalid_turns", part)
+        turns = []
+        for number, row in enumerate(rows, 1):
+            if not isinstance(row, dict) or not isinstance(row.get("content"), str):
+                raise SourceError("invalid_turn", part, number)
+            turns.append({"text": row["content"], "speaker": row.get("speaker") or None})
+        return {"turns": turns}, "meeting_transcripts"
+    if set(raw) == {"summary", "uid", "id", "transcript"}:
+        return {"transcript": raw["transcript"]}, "transcript_only"
+    # Common standalone ASR exports have seconds and text, not character offsets.
+    if (
+        "text" in raw
+        and isinstance(raw.get("segments"), list)
+        and not ({"transcript", "turns"} & raw.keys())
+    ):
+        rows = raw["segments"]
+        turns = []
+        for number, row in enumerate(rows, 1):
+            if (
+                not isinstance(row, dict)
+                or not isinstance(row.get("text"), str)
+                or not {"start", "end"} <= row.keys()
+            ):
+                raise SourceError("invalid_turn", part, number)
+            turns.append(
+                {
+                    "text": row["text"],
+                    "speaker": row.get("speaker") or None,
+                    "timestamp_start": row["start"],
+                    "timestamp_end": row["end"],
+                }
+            )
+        # Never drop unmatched portions from a supplied full transcript.
+        if not isinstance(raw["text"], str) or "".join(raw["text"].split()) != "".join(
+            "".join(t["text"] for t in turns).split()
+        ):
+            raise SourceError("segment_text_mismatch", part)
+        return {"turns": turns}, "timed_segments"
+    return raw, None
+
+
 def structured(text: str, part: int) -> Parsed:
     """MeetingInput JSON or a normalized turns envelope for future connectors."""
     raw = json.loads(text)
     if not isinstance(raw, dict):
         raise SourceError("invalid_json", part)
+    raw, source_format = _envelope(raw, part)
+    skipped = []
     if "turns" in raw:
         turns = raw.pop("turns")
         if (
@@ -256,26 +321,31 @@ def structured(text: str, part: int) -> Parsed:
             raise SourceError("invalid_turns", part)
         lines, segments, pos = [], [], 0
         for number, turn in enumerate(turns, start=1):
-            if (
-                not isinstance(turn, dict)
-                or not isinstance(turn.get("text"), str)
-                or not turn["text"].strip()
-            ):
+            if not isinstance(turn, dict) or not isinstance(turn.get("text"), str):
                 raise SourceError("invalid_turn", part, number)
             body = turn.pop("text")
+            if not body.strip():
+                # Check metadata even for an otherwise skippable empty ASR utterance.
+                TranscriptSegment(char_start=0, char_end=1, **turn)
+                skipped.append(number)
+                continue
             segments.append(TranscriptSegment(char_start=pos, char_end=pos + len(body), **turn))
             lines.append(body)
             pos += len(body) + 1
+        if not lines:
+            raise SourceError("no_speech", part)
         raw.update(transcript="\n".join(lines), segments=segments)
     supplied_title = raw.get("title")
     raw.setdefault("title", "未命名会议")
-    parsed = MeetingInput.model_validate(raw)
+    parsed = StudioTranscript.model_validate(raw)
     return Parsed(
         parsed.transcript,
         parsed.segments or text_segments(parsed.transcript),
         supplied_title,
         parsed.meeting_date,
         parsed.meeting_timezone,
+        tuple(skipped),
+        source_format,
     )
 
 
@@ -327,6 +397,15 @@ def normalize(payload: Intake) -> tuple[MeetingInput, list[dict]]:
                 "format": source.format,
                 "start": pos,
                 "end": pos + len(item.transcript),
+                **(
+                    {
+                        "skipped_blank": len(item.skipped_blank),
+                        "blank_rows": list(item.skipped_blank),
+                    }
+                    if item.skipped_blank
+                    else {}
+                ),
+                **({"source_format": item.source_format} if item.source_format else {}),
             }
         )
         segments.extend(
@@ -341,7 +420,7 @@ def normalize(payload: Intake) -> tuple[MeetingInput, list[dict]]:
         pos += len(item.transcript) + 1
     fallback = payload.parts[0].name.rsplit(".", 1)[0]
     try:
-        return MeetingInput(
+        return StudioTranscript(
             title=title or ("未命名会议" if fallback == "粘贴文本" else fallback),
             meeting_date=day,
             meeting_timezone=timezone,

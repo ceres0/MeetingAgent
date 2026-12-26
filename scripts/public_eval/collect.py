@@ -91,10 +91,56 @@ class Archive:
         for name, url in sorted(urls.items()):
             self.get("mot", name, url, pause=2.0)
 
+    def extra_minutes(self):
+        # Published group teleconferences found through the W3C index and search.
+        for day in [
+            "2025/01/29",
+            "2025/03/12",
+            "2025/04/03",
+            "2025/04/23",
+            "2025/05/15",
+            "2025/07/09",
+            "2025/07/16",
+            "2025/09/12",
+            "2025/10/01",
+            "2025/11/12",
+            "2026/02/18",
+            "2026/03/11",
+            "2026/06/17",
+            "2026/07/09",
+            "2026/07/22",
+            "2026/10/14",
+            "2026/10/29",
+            "2026/10/30",
+        ]:
+            name = day.replace("/", "-") + ".html"
+            self.get("w3c", name, f"https://www.w3.org/{day}-css-minutes.html", pause=2.2)
+
+    def debian_logs(self):
+        for team in ("debconf-team", "debconf-video", "debian-publicity", "debian-ctte"):
+            for year in (2024, 2025):
+                base = f"https://meetbot.debian.net/{team}/{year}/"
+                page = self.get("debian", f"{team}-{year}.html", base, pause=2.0)
+                if not page:
+                    continue
+                names = sorted(
+                    set(
+                        re.findall(rf'href="({team}\.{year}-\d\d-\d\d-\d\d\.\d\d\.log\.txt)"', page)
+                    )
+                )
+                selected = [
+                    f
+                    for i in range(1, 13)
+                    for f in [n for n in names if f".{year}-{i:02d}-" in n][:2]
+                ]
+                print(team, year, len(selected), flush=True)
+                for f in selected:
+                    self.get("debian", f, base + f, pause=2.0)
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("source", choices=["opendev", "mot"])
+    parser.add_argument("source", choices=["opendev", "mot", "w3c", "debian"])
     options = parser.parse_args()
     DOWNLOADS.mkdir(parents=True, exist_ok=True, mode=0o700)
     with httpx.Client(
@@ -106,6 +152,10 @@ def main():
         archive = Archive(DOWNLOADS, client)
         if options.source == "mot":
             archive.briefings()
+        elif options.source == "w3c":
+            archive.extra_minutes()
+        elif options.source == "debian":
+            archive.debian_logs()
         else:
             archive.meeting_logs()
     manifest = DOWNLOADS / f"{options.source}-files.json"

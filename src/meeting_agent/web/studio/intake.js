@@ -422,6 +422,26 @@ export function openImport(project = "", preset = null) {
             preview.timed +
             " 个时间标记",
         ),
+        preview.parts.map((part, i) => [
+          part.skipped_blank > 0 &&
+            hint(
+              "文件 " +
+                (i + 1) +
+                " 已跳过 " +
+                part.skipped_blank +
+                " 条空白发言。原始行号 " +
+                part.blank_rows.slice(0, 12).join("、") +
+                (part.skipped_blank > 12 ? "…" : ""),
+              "alert",
+            ),
+          part.source_format &&
+            hint(
+              part.source_format === "timed_segments"
+                ? "已识别带时间的分段转写，并核对正文一致。"
+                : "仅提取原始转写。文件中附带的参考摘要、问题与其他注释不会导入。",
+              "shield",
+            ),
+        ]),
         names.length > 0 &&
           div(
             "row wrap",

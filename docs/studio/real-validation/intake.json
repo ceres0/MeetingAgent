@@ -1,0 +1,136 @@
+{
+  "v100": {
+    "train": {
+      "code": "a14cd8387ef73130dc438340e0dedc888b7f54e95c3702dceb172335932947aa",
+      "split": "train",
+      "format": "single_source_json",
+      "scores": {
+        "academic": {
+          "records": 41,
+          "empty_source_turns": 80,
+          "invalid_json": 41
+        },
+        "committee": {
+          "records": 24,
+          "empty_source_turns": 1,
+          "invalid_json": 24
+        },
+        "scenario": {
+          "records": 97,
+          "empty_source_turns": 0,
+          "invalid_json": 97
+        },
+        "bank": {
+          "records": 3889,
+          "empty_source_turns": 0,
+          "invalid_json": 3889
+        }
+      }
+    },
+    "dev": {
+      "code": "a14cd8387ef73130dc438340e0dedc888b7f54e95c3702dceb172335932947aa",
+      "split": "dev",
+      "format": "single_source_json",
+      "scores": {
+        "academic": {
+          "records": 9,
+          "empty_source_turns": 16,
+          "invalid_json": 9
+        },
+        "committee": {
+          "records": 6,
+          "empty_source_turns": 1,
+          "invalid_json": 6
+        },
+        "scenario": {
+          "records": 20,
+          "empty_source_turns": 0,
+          "invalid_json": 20
+        },
+        "bank": {
+          "records": 1506,
+          "empty_source_turns": 0,
+          "invalid_json": 1506
+        }
+      }
+    }
+  },
+  "import1": {
+    "train": {
+      "code": "7abd54bd0c975424e059774adfd47d13f7e5cccc30fca5c1f4a5e55537bc100b",
+      "split": "train",
+      "format": "single_source_json",
+      "scores": {
+        "academic": {
+          "records": 41,
+          "empty_source_turns": 80,
+          "accepted": 41,
+          "exact_text": 41,
+          "exact_speakers": 41,
+          "reported_skips": 80
+        },
+        "committee": {
+          "records": 24,
+          "empty_source_turns": 1,
+          "accepted": 24,
+          "exact_text": 24,
+          "exact_speakers": 24,
+          "reported_skips": 1
+        },
+        "scenario": {
+          "records": 97,
+          "empty_source_turns": 0,
+          "accepted": 97,
+          "exact_text": 97,
+          "exact_speakers": 97,
+          "reported_skips": 0
+        },
+        "bank": {
+          "records": 3889,
+          "empty_source_turns": 0,
+          "accepted": 3889,
+          "exact_text": 3889,
+          "reported_skips": 0
+        }
+      }
+    },
+    "dev": {
+      "code": "7abd54bd0c975424e059774adfd47d13f7e5cccc30fca5c1f4a5e55537bc100b",
+      "split": "dev",
+      "format": "single_source_json",
+      "scores": {
+        "academic": {
+          "records": 9,
+          "empty_source_turns": 16,
+          "accepted": 9,
+          "exact_text": 9,
+          "exact_speakers": 9,
+          "reported_skips": 16
+        },
+        "committee": {
+          "records": 6,
+          "empty_source_turns": 1,
+          "accepted": 6,
+          "exact_text": 6,
+          "exact_speakers": 6,
+          "reported_skips": 1
+        },
+        "scenario": {
+          "records": 20,
+          "empty_source_turns": 0,
+          "accepted": 20,
+          "exact_text": 20,
+          "exact_speakers": 20,
+          "reported_skips": 0
+        },
+        "bank": {
+          "records": 1506,
+          "empty_source_turns": 0,
+          "accepted": 1506,
+          "exact_text": 1506,
+          "reported_skips": 0
+        }
+      }
+    }
+  }
+}
