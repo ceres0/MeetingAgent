@@ -1,0 +1,49 @@
+{
+  "url": "https://groups.inf.ed.ac.uk/ami/ICSICorpusAnnotations/ICSI_plus_NXT.zip",
+  "sha256": "e4ab79a8b638bdd29121d744c452c680fe23791e406ffe5125e2f5b118923439",
+  "partitions": {
+    "train": {
+      "segments": 67768,
+      "empty": 11509,
+      "cc": 232,
+      "records": 41,
+      "turns": 56259,
+      "marked": 225,
+      "unannotated_turns": 101,
+      "cc_merged": 7,
+      "signature": "e28a1d7b2eeb7f7c75f8467a6e7b38befa9c6041fac1cd43a8bde9d329099151"
+    },
+    "dev": {
+      "segments": 14131,
+      "empty": 2247,
+      "cc": 95,
+      "records": 9,
+      "turns": 11884,
+      "marked": 85,
+      "cc_merged": 10,
+      "unannotated_turns": 35,
+      "signature": "b0cd9363ac865eb4f6fedf236c6cd8b54d5c131c083336f5a1d734754c78874e"
+    },
+    "test": {
+      "segments": 16429,
+      "empty": 1990,
+      "cc": 40,
+      "unannotated_turns": 25,
+      "records": 9,
+      "turns": 14439,
+      "marked": 40,
+      "signature": "b0c1d4cd65a28170f04b1d9fd95210103754129680a131d05bb628ff238c540c"
+    },
+    "external": {
+      "segments": 30768,
+      "empty": 4381,
+      "cc": 73,
+      "records": 16,
+      "turns": 26387,
+      "marked": 71,
+      "cc_merged": 2,
+      "unannotated_turns": 104,
+      "signature": "c1c346a101ca2e28a34cf4f56b0dc14ff0405486fc2ce2ea69c181236ffa4bea"
+    }
+  }
+}

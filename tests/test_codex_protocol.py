@@ -86,8 +86,12 @@ def fake_runtime(tmp_path, mode="success"):
     log = tmp_path / "wire.jsonl"
     executable.write_text(f"#!{sys.executable}\nLOG_PATH = {str(log)!r}\nMODE = {mode!r}\n" + SERVER)
     executable.chmod(0o700)
+    # The timer includes cold interpreter and SDK startup. Leave headroom for
+    # process creation on a loaded CI runner. The timeout fixture still stalls
+    # for 60 s and must be killed and reaped within the existing 6 s bound.
+    seconds = 3 if mode == "timeout" else 8
     settings = Settings(_env_file=None, provider="openai-codex", codex_path=str(executable),
-                        codex_api_key="fixture-only", codex_model="", llm_timeout_seconds=1)
+                        codex_api_key="fixture-only", codex_model="", llm_timeout_seconds=seconds)
     return settings, log
 
 
