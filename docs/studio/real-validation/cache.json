@@ -1,0 +1,180 @@
+{
+  "cache1": {
+    "code": "e87f27616e86f5020517a63b32fed4c83f3eaa5946f55980ffbb2ab20c100e5c",
+    "data": {
+      "academic": {
+        "answer_digest": "4bd4e82f4f7de1101efa523ecbd046363ecb3dfeab8d728c6b37201328633f4f",
+        "chars": 102099,
+        "latency": {
+          "full": {
+            "n": 10,
+            "p50_ms": 17.368,
+            "p95_ms": 22.09
+          },
+          "section": {
+            "n": 10,
+            "p50_ms": 12.132,
+            "p95_ms": 13.336
+          },
+          "topic": {
+            "n": 5,
+            "p50_ms": 22.423,
+            "p95_ms": 22.464
+          }
+        }
+      },
+      "bank": {
+        "answer_digest": "976e89a24f7b24c26a58c93e20c55f3bd5da00980bcf2e0b49fe9b2212e3133b",
+        "chars": 363125,
+        "latency": {
+          "full": {
+            "n": 10,
+            "p50_ms": 25.617,
+            "p95_ms": 44.477
+          },
+          "section": {
+            "n": 10,
+            "p50_ms": 8.228,
+            "p95_ms": 8.758
+          },
+          "topic": {
+            "n": 5,
+            "p50_ms": 47.759,
+            "p95_ms": 48.063
+          }
+        }
+      },
+      "debian": {
+        "answer_digest": "8a2a20e97920cab3e75ca67a9a19885a2e49d8a8c1694eabd0d772d84884c8c2",
+        "chars": 25960,
+        "latency": {
+          "full": {
+            "n": 10,
+            "p50_ms": 5.361,
+            "p95_ms": 6.411
+          },
+          "section": {
+            "n": 10,
+            "p50_ms": 4.289,
+            "p95_ms": 4.636
+          },
+          "topic": {
+            "n": 5,
+            "p50_ms": 6.455,
+            "p95_ms": 6.501
+          }
+        }
+      },
+      "vcsum": {
+        "answer_digest": "12414c63963087eeb42431d1763123bc1752f03770ec1bcbfb26db8f6b11db08",
+        "chars": 30531,
+        "latency": {
+          "full": {
+            "n": 10,
+            "p50_ms": 6.585,
+            "p95_ms": 9.826
+          },
+          "section": {
+            "n": 10,
+            "p50_ms": 3.215,
+            "p95_ms": 3.595
+          },
+          "topic": {
+            "n": 5,
+            "p50_ms": 12.718,
+            "p95_ms": 12.727
+          }
+        }
+      }
+    }
+  },
+  "v160": {
+    "code": "299ab99d39e271f6797dd9c8924c2b8bd807a1523d6cc88b169cc3c31733adfa",
+    "data": {
+      "academic": {
+        "answer_digest": "4bd4e82f4f7de1101efa523ecbd046363ecb3dfeab8d728c6b37201328633f4f",
+        "chars": 102099,
+        "latency": {
+          "full": {
+            "n": 10,
+            "p50_ms": 120.117,
+            "p95_ms": 126.612
+          },
+          "section": {
+            "n": 10,
+            "p50_ms": 167.397,
+            "p95_ms": 168.954
+          },
+          "topic": {
+            "n": 5,
+            "p50_ms": 123.997,
+            "p95_ms": 125.696
+          }
+        }
+      },
+      "bank": {
+        "answer_digest": "976e89a24f7b24c26a58c93e20c55f3bd5da00980bcf2e0b49fe9b2212e3133b",
+        "chars": 363125,
+        "latency": {
+          "full": {
+            "n": 10,
+            "p50_ms": 427.285,
+            "p95_ms": 451.945
+          },
+          "section": {
+            "n": 10,
+            "p50_ms": 243.785,
+            "p95_ms": 246.479
+          },
+          "topic": {
+            "n": 5,
+            "p50_ms": 444.115,
+            "p95_ms": 444.803
+          }
+        }
+      },
+      "debian": {
+        "answer_digest": "8a2a20e97920cab3e75ca67a9a19885a2e49d8a8c1694eabd0d772d84884c8c2",
+        "chars": 25960,
+        "latency": {
+          "full": {
+            "n": 10,
+            "p50_ms": 23.86,
+            "p95_ms": 25.11
+          },
+          "section": {
+            "n": 10,
+            "p50_ms": 7.364,
+            "p95_ms": 7.473
+          },
+          "topic": {
+            "n": 5,
+            "p50_ms": 24.821,
+            "p95_ms": 24.943
+          }
+        }
+      },
+      "vcsum": {
+        "answer_digest": "12414c63963087eeb42431d1763123bc1752f03770ec1bcbfb26db8f6b11db08",
+        "chars": 30531,
+        "latency": {
+          "full": {
+            "n": 10,
+            "p50_ms": 44.947,
+            "p95_ms": 49.833
+          },
+          "section": {
+            "n": 10,
+            "p50_ms": 140.354,
+            "p95_ms": 145.837
+          },
+          "topic": {
+            "n": 5,
+            "p50_ms": 50.805,
+            "p95_ms": 51.635
+          }
+        }
+      }
+    }
+  }
+}
