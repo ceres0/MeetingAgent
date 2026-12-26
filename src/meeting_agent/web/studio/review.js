@@ -44,6 +44,7 @@ import { canGroup, speakerPicker, groupHistory } from "./speakers.js";
 import { listening } from "./timeline.js";
 import { returnSearch, locatedText } from "./archive.js";
 import { returnBrief } from "./brief.js";
+import { earlierReturn } from "./backlog.js";
 import { termPicker, termHistory } from "./terms.js";
 import { sourcePage } from "./pages.js";
 import { citations, cloud, evidence } from "./assistant.js";
@@ -442,6 +443,7 @@ export function transcript() {
         h("p", "turn-text", locatedText(t)),
         returnSearch(doc, t),
         returnBrief(doc, t),
+        earlierReturn(doc, t),
         t.edited &&
           h(
             "details",

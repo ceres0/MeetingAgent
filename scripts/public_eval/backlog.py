@@ -81,10 +81,22 @@ def verify(c, project, catalog, earlier, targets, recent):
     checks = Counter()
     elapsed = []
     expected_counters = None
+    snapshot = None
     while True:
         start = time.perf_counter()
-        records = post(c, BASE + "/task-review", {"project_id": project, "offset": len(seen)})
+        records = post(
+            c,
+            BASE + "/task-review",
+            {
+                "project_id": project,
+                "offset": len(seen),
+                **({"snapshot": snapshot} if snapshot else {}),
+            },
+        )
         elapsed.append((time.perf_counter() - start) * 1000)
+        snapshot = records.get("snapshot")
+        if records.get("restarted"):
+            raise ValueError("snapshot not stable")
         if expected_counters and expected_counters != records["counts"]:
             raise ValueError("counter changed")
         expected_counters = records["counts"]
@@ -146,7 +158,7 @@ def verify(c, project, catalog, earlier, targets, recent):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("label", choices=["baseline", "queue", "release"])
+    p.add_argument("label", choices=["baseline", "queue", "release", "final"])
     args = p.parse_args()
     TRIAL.mkdir(exist_ok=True, parents=True, mode=0o700)
     out = TRIAL / (args.label + ".json")

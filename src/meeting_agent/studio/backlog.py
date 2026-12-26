@@ -10,6 +10,7 @@ from typing import Literal
 from pydantic import Field
 
 from meeting_agent.schemas import StrictModel
+from meeting_agent.storage import _hash
 from meeting_agent.studio.continuity import _meetings
 from meeting_agent.studio.followups import title_leads
 from meeting_agent.studio.library import task_rows
@@ -23,6 +24,7 @@ class ReviewQuery(StrictModel):
     project_id: str = Field(min_length=1, max_length=128)
     category: Literal["all", "observed", "unmatched", "blocked"] = "all"
     offset: int = Field(ge=0, le=1000000, default=0)
+    snapshot: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
 
 
 def _later(meeting, task):
@@ -37,8 +39,8 @@ def _later(meeting, task):
 def _source(meeting, ref, kind, number=None, conflict=False):
     return {
         "meeting_id": meeting["meeting_id"],
-        "title": meeting["title"],
         "meeting_date": meeting["meeting_date"],
+        "content_revision": meeting["content_revision"],
         "ref": ref,
         "kind": kind,
         "number": number,
@@ -62,6 +64,7 @@ def _observations(store, db, workspace, actor, project, items, active, older):
         if not any(tid not in seen and _later(meeting, t) for tid, t in older.items()):
             break
         doc = read_document(store, db, workspace, meeting["meeting_id"])
+        event_source = {**meeting, "content_revision": doc["content_revision"]}
         if registered:
             for identity, history in events(doc["turns"]).items():
                 turn, state, _ = history[-1]
@@ -69,7 +72,7 @@ def _observations(store, db, workspace, actor, project, items, active, older):
                     if tid in seen or not _later(meeting, older[tid]):
                         continue
                     seen[tid] = _source(
-                        meeting, turn["id"], state, identity, ambiguous or len(history) != 1
+                        event_source, turn["id"], state, identity, ambiguous or len(history) != 1
                     )
         if not ordinary or ordinary <= seen.keys():
             continue
@@ -78,11 +81,34 @@ def _observations(store, db, workspace, actor, project, items, active, older):
             tid = lead["task_id"]
             if tid not in ordinary or tid in seen or not _later(meeting, older[tid]):
                 continue
-            seen[tid] = _source(meeting, lead["ref"], "mention", conflict=True)
+            seen[tid] = _source(event_source, lead["ref"], "mention", conflict=True)
     return seen
 
 
-def review(store, workspace, query, actor):
+def _snapshot(db, workspace, project, actor, meetings, tasks):
+    # All products imported through the studio have an immutable source revision.
+    # Old sources may not: hash their content before reusing any previous position.
+    stamps = []
+    for row in db.execute(
+        """SELECT m.meeting_id,s.revision,
+             CASE WHEN s.revision IS NULL THEN m.transcript END AS body,
+             CASE WHEN s.revision IS NULL THEN a.segments END AS annotations,
+             coalesce((SELECT max(e.revision) FROM studio_edits e
+                    WHERE e.workspace_id=m.workspace_id AND e.meeting_id=m.meeting_id),0) AS edited
+          FROM meetings m JOIN meeting_projects p USING(workspace_id,meeting_id)
+          LEFT JOIN studio_library_flags f USING(workspace_id,meeting_id)
+          LEFT JOIN studio_sources s USING(workspace_id,meeting_id)
+          LEFT JOIN meeting_metadata a USING(workspace_id,meeting_id)
+          WHERE m.workspace_id=? AND p.project_id=? AND coalesce(f.archived,0)=0 ORDER BY m.meeting_id""",
+        (workspace, project),
+    ):
+        rev = row["revision"] or _hash([row["body"], row["annotations"]])
+        stamps.append((row["meeting_id"], rev, row["edited"]))
+    versions = sorted((t["meeting_id"], t["task_id"], t["version"], t["status"]) for t in tasks)
+    return _hash([workspace, project, actor, meetings, stamps, versions])
+
+
+def review(store, workspace, query, actor, cache=None):
     project = query.project_id
     with store._connection() as db:
         db.execute("BEGIN")
@@ -95,11 +121,19 @@ def review(store, workspace, query, actor):
             if not t["archived"] and t["status"] not in {"completed", "cancelled"}
         ]
         earlier = {t["task_id"]: t for t in active if t["meeting_id"] in remaining}
-        observed = (
-            _observations(store, db, workspace, actor, project, items, active, earlier)
-            if earlier
-            else {}
-        )
+        revision = _snapshot(db, workspace, project, actor, items, active)
+
+        def locate():
+            return (
+                _observations(store, db, workspace, actor, project, items, active, earlier)
+                if earlier
+                else {}
+            )
+
+        observed = cache.project_links(workspace, project, revision, locate) if cache else locate()
+        titles = {m["meeting_id"]: m["title"] for m in items}
+    restart = bool(query.snapshot and query.snapshot != revision)
+    offset = 0 if restart else query.offset
     blocked = {
         tid for tid, v in earlier.items() if v["status"] == "blocked" or v["condition_unresolved"]
     }
@@ -122,8 +156,9 @@ def review(store, workspace, query, actor):
 
     ids = sorted(groups[query.category], key=priority)
     output = []
-    for tid in ids[query.offset : query.offset + SIZE]:
+    for tid in ids[offset : offset + SIZE]:
         t = earlier[tid]
+        event = observed.get(tid)
         output.append(
             {
                 **{
@@ -140,14 +175,16 @@ def review(store, workspace, query, actor):
                         "meeting_date",
                     )
                 },
-                "evidence": observed.get(tid),
+                "evidence": {**event, "title": titles[event["meeting_id"]]} if event else None,
             }
         )
     return {
         "counts": {k: len(v) for k, v in groups.items()},
         "category": query.category,
-        "offset": query.offset,
+        "offset": offset,
+        "snapshot": revision,
+        "restarted": restart,
         "page_size": SIZE,
-        "has_more": query.offset + SIZE < len(ids),
+        "has_more": offset + SIZE < len(ids),
         "tasks": output,
     }

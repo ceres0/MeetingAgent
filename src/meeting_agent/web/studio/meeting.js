@@ -38,6 +38,7 @@ import {
   copy,
   projectName,
 } from "./ui.js";
+import { earlierReturn } from "./backlog.js";
 import { topicsPanel } from "./outcomes.js";
 import { timeline, stopReview, listening } from "./timeline.js";
 import { citations, cloud, jobBanner } from "./assistant.js";
@@ -339,8 +340,16 @@ function followups(doc) {
     "minutes-section",
     titleRow("上次会议的行动", null, "history"),
     doc.followups.map((t) =>
-      div(
-        "small-card",
+      h(
+        "div",
+        {
+          id: "review-lead-" + t.task_id,
+          class:
+            "small-card" +
+            (S.earlierOrigin?.valid && S.earlierOrigin.task === t.task_id
+              ? " reviewed-lead"
+              : ""),
+        },
         div(
           "title-row",
           btn(t.title, () => editTask(t), "plain item-title"),
@@ -681,6 +690,7 @@ function minutes() {
     local && topicsPanel(m.agenda, citations),
     chapterIndex(doc),
     differences(doc),
+    earlierReturn(doc),
     followups(doc),
     !identical && minutesGroup("关键决定", "flag", "violet", m.decisions, true),
     m.actions.length ? actionList(m.actions) : null,

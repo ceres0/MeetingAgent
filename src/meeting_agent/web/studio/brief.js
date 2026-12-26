@@ -30,6 +30,7 @@ import {
 import { newProject, openImport } from "./intake.js";
 import { editTask } from "./tasks.js";
 import { openArchive } from "./archive.js";
+import { earlierNotice, openEarlier } from "./backlog.js";
 
 const labels = {
   decisions: "决定",
@@ -309,6 +310,7 @@ function briefCard(data, packet) {
         ),
       ),
     ),
+    earlierNotice(data, packet),
     sections.length > 1 &&
       h(
         "nav",
@@ -464,7 +466,7 @@ export function briefPage() {
       );
     reset();
   }
-  async function generate(focus) {
+  async function generate(focus, review = null) {
     if (!checks.length) return openImport(project.value);
     const meeting_ids = getSelected();
     const lines = topics.value
@@ -496,6 +498,8 @@ export function briefPage() {
       const data = await api("/brief", packet, "POST", controller.signal);
       if (token !== here || !output.isConnected) return;
       output.replaceChildren(briefCard(data, packet));
+      if (review && data.earlier_open && !data.scope.explicit)
+        openEarlier(packet, review);
       const element = [...output.querySelectorAll(".brief-topic")].find(
         (n) => n.dataset.topic === focus,
       );
@@ -521,7 +525,8 @@ export function briefPage() {
     } else {
       const current = token;
       requestAnimationFrame(() => {
-        if (output.isConnected && token === current) generate(previous.title);
+        if (output.isConnected && token === current)
+          generate(previous.title, previous.review);
       });
     }
   }

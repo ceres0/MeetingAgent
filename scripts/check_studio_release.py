@@ -61,6 +61,7 @@ def main():
         "terms.js",
         "archive.js",
         "brief.js",
+        "backlog.js",
         "collections.js",
         "outcomes.js",
         "recording.js",

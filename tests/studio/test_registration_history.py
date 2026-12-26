@@ -192,3 +192,181 @@ def test_never_offers_unverified_or_stale_updates(client, pid, reason):
         assert not client.get(url).json()["followups"]
     if reason in {"newer", "source_edit", "prior_archived", "task_changed"}:
         assert client.post(url + "/followups", json=resolve(earlier)).status_code == 409
+
+
+def fill_earlier(client, pid):
+    for n in range(12):
+        add(client, pid, f"Review {n}", day=f"2026-02-{n + 1:02d}", label=f"later-{n}")
+
+
+def older(client, pid, **kwargs):
+    response = client.post(ROOT + "/task-review", json={"project_id": pid, **kwargs})
+    assert response.status_code == 200, response.text
+    return response.json()
+
+
+def test_review_trace_is_read_only_scope_bound_and_invalidated_on_correction(client, pid):
+    origin, tid = approve(client, pid)
+    target = add(client, pid, NOTICE + "\n" + CLOSED)
+    fill_earlier(client, pid)
+    brief = client.post(ROOT + "/brief", json={"project_id": pid}).json()
+    assert brief["tasks"] == [] and brief["earlier_open"] == 1
+    manual = client.post(
+        ROOT + "/brief",
+        json={"project_id": pid, "meeting_ids": [brief["meetings"][0]["meeting_id"]]},
+    ).json()
+    assert "earlier_open" not in manual and not manual["tasks"]
+    board = older(client, pid)
+    assert board["counts"] == {"all": 1, "observed": 1, "unmatched": 0, "blocked": 0}
+    task = board["tasks"][0]
+    assert task["task_id"] == tid and task["status"] == "open"
+    event = task["evidence"]
+    assert event["number"] == "ACTION-72" and event["kind"] == "closed"
+    assert target.endswith(event["meeting_id"]) and event["ref"] == "t2"
+    assert not {"resolutions", "preview_hash", "suggested"} & (set(event) | set(task))
+    assert not older(client, pid, category="unmatched")["tasks"]
+    assert (
+        client.post(
+            ROOT + "/task-review",
+            json={"project_id": pid},
+            headers={"X-API-Key": "test-workspace-beta-key"},
+        ).status_code
+        == 404
+    )
+    foreign = client.post(PROJECTS, json={"name": "Other"}).json()["project_id"]
+    assert not older(client, foreign, snapshot=board["snapshot"])["tasks"]
+    doc = client.get(target).json()
+    patch = {
+        "source_revision": doc["source_revision"],
+        "base_revision": doc["revision"],
+        "kind": "text",
+        "target": "t2",
+        "value": "Still open.",
+        "idempotency_key": "other",
+    }
+    assert client.post(target + "/corrections", json=patch).status_code == 200
+    changed = older(client, pid, offset=20, snapshot=board["snapshot"])
+    assert changed["restarted"] and changed["offset"] == 0 and changed["counts"]["unmatched"] == 1
+    assert changed["tasks"][0]["evidence"] is None
+    assert client.get(TASKS).json()[0]["version"] == 1
+    assert client.patch(origin + "/flags", json={"archived": True}).status_code == 200
+    assert not older(client, pid)["tasks"]
+
+
+@pytest.mark.parametrize("state", ["completed", "cancelled"])
+def test_manual_progress_removes_an_older_item_and_never_reuses_its_snapshot(client, pid, state):
+    _, tid = approve(client, pid)
+    event = add(client, pid, NOTICE + "\n" + CLOSED)
+    fill_earlier(client, pid)
+    old = older(client, pid)
+    assert (
+        client.post(event + "/followups", json=resolve(client.get(event).json(), state)).status_code
+        == 200
+    )
+    changed = older(client, pid, snapshot=old["snapshot"])
+    assert changed["restarted"] and not changed["tasks"]
+    assert not client.post(ROOT + "/brief", json={"project_id": pid}).json()["earlier_open"]
+    assert client.get(ROOT + "/tasks/" + tid).json()["status"] == state
+
+
+def test_concurrent_archive_cannot_repopulate_a_newer_review_cache(client, pid, monkeypatch):
+    from threading import Event
+
+    from meeting_agent.studio import backlog
+
+    approve(client, pid)
+    status = add(client, pid, NOTICE + "\n" + CLOSED)
+    fill_earlier(client, pid)
+    at_snapshot = Event()
+    resume = Event()
+    actual = backlog._observations
+
+    def delayed(*args):
+        if not at_snapshot.is_set():
+            at_snapshot.set()
+            assert resume.wait(15)
+        return actual(*args)
+
+    monkeypatch.setattr(backlog, "_observations", delayed)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        first = pool.submit(older, client, pid)
+        assert at_snapshot.wait(10)
+        try:
+            assert client.patch(status + "/flags", json={"archived": True}).status_code == 200
+            now = older(client, pid)
+            assert now["tasks"][0]["evidence"] is None
+        finally:
+            resume.set()
+        prior = first.result(timeout=10)
+    assert prior["tasks"][0]["evidence"]["kind"] == "closed"
+    assert now["snapshot"] != prior["snapshot"]
+    assert older(client, pid) == now
+
+
+def test_registered_task_is_not_matched_from_an_unrelated_claim_or_same_day(client, pid):
+    approve(client, pid, conditional=True)
+    fill_earlier(client, pid)
+    add(client, pid, CLOSED, day="2026-01-06", label="same")
+    add(client, pid, "Asha: Closed action-72.", day="2026-01-07", label="person")
+    add(client, pid, CLOSED, day=None, label="undated")
+    a = older(client, pid, category="blocked")
+    assert a["counts"] == {"all": 1, "blocked": 1, "observed": 0, "unmatched": 1}
+    add(client, pid, CLOSED, day="2026-01-21", label="close")
+    b = older(client, pid, category="observed", snapshot=a["snapshot"])
+    assert b["restarted"] and b["tasks"][0]["evidence"]["kind"] == "closed"
+    add(client, pid, REOPEN, day="2026-01-23", label="reopen")
+    assert older(client, pid)["tasks"][0]["evidence"]["kind"] == "reopened"
+    assert client.get(TASKS).json()[0]["version"] == 1
+
+
+def test_older_plain_work_is_paginated_and_renamed_tasks_recheck_their_evidence(client, pid):
+    titles = [f"整理第{n:02d}批登记清单" for n in range(24)]
+    url = add(
+        client,
+        pid,
+        "\n".join(f"小方：我负责{title}。" for title in titles),
+        day="2026-01-05",
+        label="plan",
+    )
+    doc = client.get(url).json()
+    payload = {
+        "source_revision": doc["source_revision"],
+        "base_revision": doc["revision"],
+        "items": [
+            {"title": title, "owner": "小方", "refs": ["t" + str(i + 1)]}
+            for i, title in enumerate(titles)
+        ],
+    }
+    preview = client.post(url + "/tasks/preview", json=payload)
+    assert preview.status_code == 200
+    approval = client.post(
+        url + "/tasks",
+        json={**payload, "decision": "approve", "preview_hash": preview.json()["preview_hash"]},
+    )
+    assert approval.status_code == 200
+    keys = approval.json()["task_ids"]
+    late = add(client, pid, "小方：整理第07批登记清单已经完成。", day="2026-01-29")
+    fill_earlier(client, pid)
+    a = older(client, pid)
+    b = older(client, pid, offset=20, snapshot=a["snapshot"])
+    assert a["has_more"] and not b["has_more"] and not b["restarted"]
+    assert len(a["tasks"]) == 20 and len(b["tasks"]) == 4
+    assert {t["task_id"] for t in a["tasks"] + b["tasks"]} == set(keys)
+    marked = older(client, pid, category="observed")["tasks"]
+    assert len(marked) == 1 and marked[0]["task_id"] == keys[7]
+    ev = marked[0]["evidence"]
+    assert ev["kind"] == "mention" and late.endswith(ev["meeting_id"])
+    assert not any(k in ev for k in ("suggested", "resolutions", "preview_hash"))
+    result = client.patch(
+        TASKS + "/" + keys[7],
+        json={
+            "base_version": 1,
+            "patch": {"title": "核实排期"},
+            "reason": "调整作业内容",
+            "idempotency_key": "edited",
+        },
+    )
+    assert result.status_code == 200
+    new = older(client, pid, offset=20, snapshot=b["snapshot"])
+    assert new["restarted"] and new["offset"] == 0
+    assert new["counts"]["unmatched"] == 24 and not new["counts"]["observed"]

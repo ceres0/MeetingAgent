@@ -413,7 +413,16 @@ async function historicalBrief(post) {
       title: "产品周会 · " + String(i).padStart(2, "0"),
       meeting_date: day,
       project_id: project,
-      parts: [{ format: "text", content: note + extra }],
+      parts: [
+        {
+          format: "text",
+          content:
+            (i === 1 ? "何一：我负责整理巡检路线。\n" : "") +
+            note +
+            extra +
+            (i === 15 ? "\n何一：整理巡检路线已完成。" : ""),
+        },
+      ],
     };
     const plan = await post("/v1/studio/imports/preview", packet);
     const saved = await post("/v1/studio/imports", {
@@ -423,6 +432,20 @@ async function historicalBrief(post) {
     });
     ids.push(saved.meeting_id);
   }
+  const sourceUrl = "/v1/studio/meetings/" + ids[0];
+  const original = await get(sourceUrl);
+  const task = {
+    source_revision: original.source_revision,
+    base_revision: original.revision,
+    items: [{ refs: ["t1"], title: "整理巡检路线", owner: "何一" }],
+  };
+  const approval = await post(sourceUrl + "/tasks/preview", task);
+  const created = await post(sourceUrl + "/tasks", {
+    ...task,
+    preview_hash: approval.preview_hash,
+    decision: "approve",
+  });
+  const prior = await get("/v1/studio/tasks/" + created.task_ids[0]);
   await page.goto(url + "/#/brief/" + project);
   const input = page.locator(".panel-form textarea");
   await input.fill("门店取件试点\n" + ticket);
@@ -477,6 +500,36 @@ async function historicalBrief(post) {
   assert.match(exported, /补充验收表/);
   assert.match(exported, /另有 3 场/);
   assert.match(exported, /限制条件/);
+  assert.doesNotMatch(exported, /整理巡检路线/);
+  await click("核对早期任务");
+  await click("有后续线索 1");
+  await dialog().getByText("整理巡检路线", { exact: true }).waitFor();
+  assert.equal(
+    await dialog().getByRole("button", { name: "核对进度" }).count(),
+    0,
+  );
+  await page.setViewportSize({ width: 350, height: 790 });
+  await widthCheck("earlier project tasks");
+  await audit("review older work");
+  await capture("earlier-tasks");
+  await click("回看后续会议");
+  await page.locator(".reviewed-lead").waitFor();
+  assert(page.url().includes(ids[14]));
+  await click("返回早期任务");
+  await button("有后续线索 1").waitFor();
+  assert.equal(
+    await button("有后续线索 1").getAttribute("aria-pressed"),
+    "true",
+  );
+  await page.keyboard.press("Escape");
+  await waitClosed();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const next = await get("/v1/studio/tasks/" + created.task_ids[0]);
+  assert(next.version === prior.version && next.status === prior.status);
+  mark(
+    "earlier local action opens its current follow-up and returns without a write",
+  );
+
   await page.locator(".panel-form details summary").click();
   const box = page.locator(".scope-list").getByRole("checkbox").first();
   await box.check();
@@ -492,6 +545,7 @@ async function historicalBrief(post) {
     1,
   );
   assert.equal(await button("查看此编号的全部记录").count(), 0);
+  assert.equal(await button("核对早期任务").count(), 0);
   await input.fill("新议题");
   assert.equal(await page.locator(".brief-topic").count(), 0);
   await page.goto(url + "/#/meetings/sample");

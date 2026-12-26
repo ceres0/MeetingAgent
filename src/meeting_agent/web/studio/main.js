@@ -26,6 +26,7 @@ import { openImport, newProject, settings } from "./intake.js";
 import { meetingPage, meetingTools } from "./meeting.js";
 import { library, projectsPage } from "./workspace.js";
 import { briefPage, fromBrief } from "./brief.js";
+import { reviewRoute } from "./backlog.js";
 import { searchBox, fromSearch } from "./archive.js";
 import { taskPage } from "./tasks.js";
 import { assistant, restoreJobs } from "./assistant.js";
@@ -325,6 +326,7 @@ async function load() {
       }
       restoreJobs(doc);
     }
+    reviewRoute(doc);
     const pos = same ? $("#main")?.scrollTop : 0;
     render();
     if (pos) $("#main").scrollTop = pos;

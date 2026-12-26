@@ -479,3 +479,74 @@
 .brief-jumps .ellipsis {
   min-width: 0;
 }
+
+.earlier-notice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 18px;
+  border: 1px solid #f0ddaf;
+  background: #fffbf1;
+  border-radius: 12px;
+}
+.earlier-notice strong {
+  color: #704710;
+}
+.earlier-notice p,
+.earlier-dialog .muted {
+  font-size: 13px;
+  margin: 0;
+  line-height: 1.6;
+}
+.earlier-dialog .dialog-body {
+  gap: 12px;
+}
+.earlier-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  max-height: 48dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.earlier-task {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+  padding: 13px;
+  border-radius: 12px;
+  border: 1px solid var(--stroke);
+  overflow-wrap: anywhere;
+}
+.earlier-task .row {
+  gap: 8px;
+}
+.task-review-tabs .chip.active {
+  color: #4030a9;
+  box-shadow: inset 0 0 0 1px #cfc9f7;
+}
+.review-return {
+  padding: 8px 0;
+  gap: 8px;
+}
+.reviewed-lead {
+  outline: 2px solid #aaa1fd;
+  outline-offset: 2px;
+}
+@media (max-width: 480px) {
+  .earlier-dialog .dialog-body {
+    padding: 14px;
+    gap: 10px;
+  }
+  .earlier-dialog .chip {
+    min-height: 38px;
+  }
+  .task-review-tabs {
+    gap: 4px;
+  }
+  .earlier-task {
+    padding: 10px;
+  }
+}

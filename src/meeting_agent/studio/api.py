@@ -328,7 +328,13 @@ def install_studio(app, workspace):
 
     @router.post("/task-review")
     def task_review(payload: ReviewQuery, request: Request, scope: str = Depends(workspace)):
-        return review(request.app.state.store, scope, payload, request.state.actor_id)
+        return review(
+            request.app.state.store,
+            scope,
+            payload,
+            request.state.actor_id,
+            request.app.state.studio.analysis,
+        )
 
     @router.post("/brief")
     def briefing(payload: Agenda, request: Request, scope: str = Depends(workspace)):

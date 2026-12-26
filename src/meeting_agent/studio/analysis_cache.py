@@ -49,6 +49,13 @@ class AnalysisCache:
             kind,
             section,
         )
+        return self._resolve(key, build)
+
+    def project_links(self, workspace, project_id, revision, build):
+        """Only locators. Project access and current task versions must already be checked."""
+        return self._resolve((workspace, ("project", project_id), revision, "links"), build)
+
+    def _resolve(self, key, build):
         with self._lock:
             now = self.clock()
             for old in list(self._values):
