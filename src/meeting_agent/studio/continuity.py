@@ -9,7 +9,8 @@ from pydantic import Field, field_validator, model_validator
 from meeting_agent.schemas import StrictModel
 from meeting_agent.storage import NotFound, _now
 from meeting_agent.studio.archive_search import PAGE, display_matches, exact_results, relevant
-from meeting_agent.studio.minutes import excerpt, local_minutes, rank
+from meeting_agent.studio.briefing import evidence
+from meeting_agent.studio.minutes import excerpt, rank
 from meeting_agent.studio.transcript import read_document
 
 SCHEMA = """
@@ -43,6 +44,7 @@ class Search(StrictModel):
 
 
 class Agenda(StrictModel):
+    include_history: bool = Field(default=False, strict=True)
     project_id: str = Field(min_length=1, max_length=128)
     topics: list[str] = Field(default_factory=list, max_length=6)
     meeting_ids: list[str] = Field(default_factory=list, max_length=24)
@@ -201,33 +203,7 @@ def brief(store, workspace, agenda: Agenda):
             )
             if row["meeting_id"] in checked
         ]
-        topics = [
-            {"title": title, "evidence": []} for title in agenda.topics or ["上次会议与后续变化"]
-        ]
-        for meeting in selected:
-            doc = read_document(store, db, workspace, meeting["meeting_id"])
-            minutes = local_minutes(doc)
-            categories = {}
-            for kind in ("proposals", "actions", "risks", "questions", "decisions", "changes"):
-                for item in minutes[kind]:
-                    for ref in item["refs"]:
-                        categories[ref] = kind
-            for topic in topics:
-                if agenda.topics:
-                    turns = rank(topic["title"], doc["turns"], 3)
-                else:
-                    turns = [
-                        t
-                        for t in doc["turns"]
-                        if categories.get(t["id"]) in {"changes", "decisions", "questions", "risks"}
-                    ] or doc["turns"][:1]
-                topic["evidence"].extend(
-                    {**_hit(meeting, t), "kind": categories.get(t["id"], "excerpt")}
-                    for t in turns[:4]
-                )
-        for topic in topics:
-            topic["total_matches"] = len(topic["evidence"])
-            topic["evidence"] = topic["evidence"][:12]
+        selected, topics, scope = evidence(store, db, workspace, agenda, meetings, selected)
         prompts = []
         for t in tasks[:5]:
             lead = (
@@ -247,10 +223,15 @@ def brief(store, workspace, agenda: Agenda):
                 )
             else:
                 for hit in topic["evidence"]:
-                    if hit["kind"] in {"changes", "questions", "risks"}:
+                    if hit["kind"] in {"changes", "questions", "risks", "pending"}:
                         prompts.append(
                             {
-                                "text": "这项情况有新进展吗？ " + excerpt(hit["text"], 90),
+                                "text": (
+                                    "这项遗留问题还有待处理的部分吗？ "
+                                    if hit["kind"] == "pending"
+                                    else "这项情况有新进展吗？ "
+                                )
+                                + excerpt(hit["text"], 90),
                                 "meeting_id": hit["meeting_id"],
                                 "ref": hit["ref"],
                             }
@@ -262,6 +243,7 @@ def brief(store, workspace, agenda: Agenda):
             "timezone": agenda.timezone,
             "generated_at": datetime.now(UTC).isoformat(),
             "meetings": selected,
+            "scope": scope,
             "total": len(meetings),
             "decisions": decisions,
             "topics": topics,

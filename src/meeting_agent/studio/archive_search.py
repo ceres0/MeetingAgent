@@ -62,11 +62,27 @@ def window(text, location):
 
 
 def possible(db, workspace, project, needle, eligible):
+    return possible_any(db, workspace, project, (needle,), eligible)
+
+
+def _checker(words):
+    if len(words) == 1:
+        return lambda text: words[0] in text.casefold()
+
+    def contains(text):
+        folded = text.casefold()
+        return any(v in folded for v in words)
+
+    return contains
+
+
+def possible_any(db, workspace, project, needles, eligible):
     # Every unedited visible turn is a source slice or an annotated speaker.
     # For changes the ledger stores complete overlay values, including the
     # entire corrected turn after grouped spelling edits. They are candidates
     # only: even an old value must pass the current-document check.
-    escaped = json.dumps(needle, ensure_ascii=False)[1:-1]
+    check = _checker(needles)
+    encoded = _checker([json.dumps(v, ensure_ascii=False)[1:-1] for v in needles])
     scope = """
         LEFT JOIN meeting_projects p USING(workspace_id,meeting_id)
         LEFT JOIN studio_library_flags f USING(workspace_id,meeting_id)
@@ -82,10 +98,7 @@ def possible(db, workspace, project, needle, eligible):
         r["meeting_id"]
         for r in rows
         if r["meeting_id"] in eligible
-        and (
-            needle in r["transcript"].casefold()
-            or (r["segments"] and escaped in r["segments"].casefold())
-        )
+        and (check(r["transcript"]) or (r["segments"] and encoded(r["segments"])))
     }
     changes = db.execute(
         """SELECT m.meeting_id,m.kind,m.value FROM studio_edits AS m"""
@@ -98,9 +111,9 @@ def possible(db, workspace, project, needle, eligible):
         if mid in eligible and mid not in matches:
             kind = row["kind"]
             if kind in {"alias", "text", "speaker"}:
-                possible_hit = needle in row["value"].casefold()
+                possible_hit = check(row["value"])
             elif kind in {"terms", "speakers"}:
-                possible_hit = escaped in row["value"].casefold()
+                possible_hit = encoded(row["value"])
             else:
                 # Unknown formats and reversals use full replay.
                 possible_hit = True
