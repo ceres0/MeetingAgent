@@ -265,7 +265,24 @@ class EvidenceIndex:
         keys = set(terms(question))
         if len(keys) < 20:
             return False
-        return sum(len(self.postings[t]) == 1 for t in keys & self.tf[best].keys()) >= 4
+        rare = {
+            t
+            for t in keys & self.tf[best].keys()
+            if _SINGLE.match(t) and len(self.postings[t]) == 1
+        }
+        # Four overlapping bigrams can all be the same name. Remove the
+        # strongest continuous Chinese phrase before counting corroboration.
+        if len(rare) < 5:
+            return False
+
+        def independent(text):
+            strongest = max(
+                (len(rare & set(terms(clause))) for clause in re.findall(r"[一-鿿]{2,}", text)),
+                default=0,
+            )
+            return len(rare) - strongest >= 4
+
+        return independent(question) or independent(turn)
 
     def candidates(self, question, limit=6, reranker=None):
         rows, enough, _ = self.lookup(question, limit, reranker)

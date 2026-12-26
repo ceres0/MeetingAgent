@@ -124,6 +124,12 @@ def test_a_distinct_local_lead_is_one_excerpt_and_never_changes_the_shared_searc
     ]
     d = imported(lines)
     assert not EvidenceIndex(d["turns"]).search(q)
+    # One long name supplied all the unique bigrams. Keep it as a lead only.
+    old = answer(d, q, local_minutes(d))
+    assert old["insufficient"] and old["related"] and not old.get("focused_lead")
+    q = "刚才发言涉及财务预算和市场调研。请问蓝图迁移、回滚演练和压测报告现在进展到哪个阶段？"
+    lines[0] = "蓝图迁移已经完成，回滚演练通过。压测报告明天出。"
+    d = imported(lines)
     r = answer(d, q, local_minutes(d))
     assert r.get("focused_lead") and len(r["items"]) == 1 and r["items"][0]["refs"] == ["t1"]
     for variant in [[*lines, lines[0]], [lines[0][:-1] + "？", *lines[1:]]]:

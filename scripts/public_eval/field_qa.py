@@ -5,16 +5,21 @@ import json
 import random
 import re
 
-from scripts.public_eval.briefing import read
+from scripts.public_eval.briefing import read, supplement
 from scripts.public_eval.coverage import assess
 from scripts.public_eval.environment import meetings as environment
 from scripts.public_eval.field_archive import OUT
+from scripts.public_eval.hk import read as hk
 from scripts.public_eval.press import meetings
 from scripts.public_eval.score import fingerprint
 from scripts.public_eval.sources import digest, records
 from scripts.public_eval.summarize import DRAWS, SEED, load, write
 
 SOURCES = [
+    "hk-dev",
+    "hk-test",
+    "earlier-test",
+    "recovered-test",
     "briefing-dev",
     "briefing-test",
     "briefing-later",
@@ -32,6 +37,10 @@ BASELINE = "05a7064605cfb1dd6452a78e190e0c35d8171371b04d796361adb21a64af06a3"
 
 def corpus(source):
     name, _, split = source.partition("-")
+    if name in {"earlier", "recovered"}:
+        return supplement("earlier" if name == "earlier" else "briefing")
+    if name == "hk":
+        return hk(split)
     if name == "briefing":
         return read(split)
     if name == "stats":
