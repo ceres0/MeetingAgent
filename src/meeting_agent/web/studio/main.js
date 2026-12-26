@@ -27,7 +27,7 @@ import { meetingPage, meetingTools } from "./meeting.js";
 import { library, projectsPage, searchBox, briefPage } from "./workspace.js";
 import { taskPage } from "./tasks.js";
 import { assistant, restoreJobs } from "./assistant.js";
-import { disposeMedia, stopReview } from "./timeline.js";
+import { connectMedia, disposeMedia, stopReview } from "./timeline.js";
 
 const pages = {
   library: ["会议库", "library", library],
@@ -304,6 +304,7 @@ async function load() {
       id: target || id || "",
       mobile: false,
     });
+    connectMedia(doc);
     if (!S.gateway.models.includes(S.model))
       S.model = S.gateway.models[0] || "";
     if (doc) {

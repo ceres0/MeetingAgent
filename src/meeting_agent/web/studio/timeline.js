@@ -1,6 +1,8 @@
 import {
   S,
   h,
+  dialog,
+  select,
   $,
   div,
   span,
@@ -19,7 +21,7 @@ import {
 } from "./ui.js";
 
 // The default track visualizes speaking turns, not audio intensity. A real
-// recording can be bound per part using local object URLs, never uploaded.
+// Recording playback is page-local. Explicit transcription is a separate operation.
 const media = new Map();
 let current = null,
   timer = null,
@@ -42,7 +44,20 @@ export function stopReview() {
   if (current) current.pause();
   $(".play-button")?.replaceChildren(icon("play", 15, true));
 }
-function attach(file, part) {
+let queued = null;
+export function stageMedia(id, files) {
+  queued = files.some(Boolean) ? { id, files } : null;
+}
+export function connectMedia(doc) {
+  const pending = queued;
+  queued = null;
+  if (!doc || pending?.id !== doc.meeting_id) return;
+  pending.files.forEach((file, index) => {
+    if (file && doc.parts[index]?.recording) attach(file, index, true);
+  });
+  current = media.get(doc.turns[0]?.part)?.player || null;
+}
+function attach(file, part, silent = false) {
   if (!file) return;
   const prev = media.get(part);
   if (prev) {
@@ -60,6 +75,16 @@ function attach(file, part) {
     playsinline: true,
   });
   const bound = S.doc.meeting_id;
+  player.onloadedmetadata = () => {
+    const expected = S.doc?.parts[part]?.recording?.duration;
+    if (
+      S.doc?.meeting_id === bound &&
+      expected &&
+      Number.isFinite(player.duration) &&
+      Math.abs(player.duration - expected) > 1.5
+    )
+      toast("录音时长与转写不符，请确认关联的是同一份文件。", true);
+  };
   player.onerror = () => {
     if (S.doc?.meeting_id === bound && player.hasAttribute("src"))
       toast("无法播放此格式，请使用浏览器支持的媒体文件。", true);
@@ -78,7 +103,21 @@ function attach(file, part) {
       if (t.part === part && t.start != null && t.start <= player.currentTime)
         target = t;
     }
-    if (target && target.id !== S.focus) {
+    const caption = $(".current-caption");
+    if (
+      S.doc.parts[part]?.recording &&
+      (!target || player.currentTime >= target.end)
+    ) {
+      if (caption) {
+        caption.dataset.gap = "1";
+        caption.hidden = false;
+        caption.replaceChildren(
+          span("muted", "此处没有转写 · " + time(player.currentTime)),
+        );
+      }
+      return;
+    }
+    if (target && (target.id !== S.focus || caption?.dataset.gap)) {
       S.focus = target.id;
       indicate(target);
     }
@@ -92,8 +131,10 @@ function attach(file, part) {
   };
   media.set(part, { url, player, name: file.name, video });
   current = player;
-  paint();
-  toast("已在本页关联媒体，未上传文件");
+  if (!silent) {
+    paint();
+    toast("已在本页关联媒体，仅用于回听");
+  }
 }
 function indicate(t) {
   if (!t) return;
@@ -109,6 +150,7 @@ function indicate(t) {
     stampEl.textContent = t.start != null ? time(t.start) : t.id.slice(1);
   const label = $(".current-caption");
   if (label) {
+    delete label.dataset.gap;
     label.hidden = false;
     label.replaceChildren(
       avatar(t.speaker, "small"),
@@ -180,14 +222,16 @@ function trackData(turns, part) {
       (!i || t.start >= turns[i - 1].start),
   );
   const last = turns.at(-1);
-  const duration = timed ? (last.end ?? last.start) : 0;
+  const duration = timed
+    ? (S.doc.parts[part]?.recording?.duration ?? last.end ?? last.start)
+    : 0;
   const coords =
     timed && duration > 0
       ? turns.map((t) => t.start / duration)
       : turns.map((_, i) => i / turns.length);
   return { coords, duration };
 }
-function drawTrack(turns, coords) {
+function drawTrack(turns, coords, duration) {
   // One narrow stroke per interval. Height encodes character density and
   // sentence boundaries. Colors are assigned by speaker in transcript order.
   const n = 220;
@@ -218,7 +262,11 @@ function drawTrack(turns, coords) {
     const magnitude = punct
       ? 0.18
       : 0.27 + 0.58 * Math.abs(Math.sin((index + 1) * 7 + t.text.length));
-    const height = Math.max(10, Math.round(magnitude * fade * 100));
+    const blank =
+      duration &&
+      S.doc.parts[t.part]?.recording &&
+      ((x / n) * duration < t.start || (x / n) * duration > t.end);
+    const height = blank ? 4 : Math.max(10, Math.round(magnitude * fade * 100));
     const bar = h("i", {
       class: hue(t.speaker),
       "aria-hidden": "true",
@@ -277,12 +325,111 @@ function drawTrack(turns, coords) {
   node.append(fragment);
   return node;
 }
+export function listening(turn) {
+  if (turn.start == null || turn.end == null || turn.end <= turn.start)
+    return null;
+  const clip = media.get(turn.part);
+  if (!clip)
+    return (
+      S.doc.parts[turn.part]?.recording &&
+      sub("回到发言时间轴关联对应录音，即可在此处复听。")
+    );
+  stopReview();
+  const player = h("audio", {
+    preload: "metadata",
+    src: clip.url,
+    "aria-label": "校正时复听录音",
+  });
+  const state = span("muted", "");
+  let stopAt = 0,
+    disposed = false;
+  function release() {
+    disposed = true;
+    player.pause();
+    player.removeAttribute("src");
+    player.load();
+  }
+  dialog.addEventListener("close", release, { once: true });
+  player.ontimeupdate = () => {
+    if (disposed || player.paused) return;
+    state.textContent = time(player.currentTime);
+    if (player.currentTime >= stopAt) player.pause();
+  };
+  player.onpause = () => {
+    state.textContent = "";
+  };
+  const play = async (extra) => {
+    if (disposed) return;
+    player.pause();
+    player.currentTime = Math.max(0, turn.start - extra);
+    stopAt = turn.end + extra;
+    try {
+      await player.play();
+    } catch {
+      if (!disposed) toast("未能播放本段，请核对录音格式。", true);
+    }
+  };
+  return div(
+    "row wrap listen-clip",
+    player,
+    btn("复听本段", () => play(0), "btn sm", "play"),
+    btn("前后各听 3 秒", () => play(3), "btn sm", "history"),
+    ib("pause", "暂停复听", () => player.pause()),
+    state,
+  );
+}
+
+function recordingStatus(doc, t, clip) {
+  const recording = doc.parts[t.part]?.recording;
+  if (!recording) return;
+  const gaps = [];
+  let end = 0;
+  for (const turn of doc.turns) {
+    if (turn.part !== t.part) continue;
+    if (turn.start - end >= 5) gaps.push([end, turn.start]);
+    end = turn.end;
+  }
+  if (recording.duration - end >= 5) gaps.push([end, recording.duration]);
+  const pick = select(
+    gaps.map(([a, b], i) => [String(i), time(a) + " – " + time(b)]),
+    "0",
+    { "aria-label": "未转写的时间段" },
+  );
+  const listen = async () => {
+    if (!clip) return;
+    stopReview();
+    const [begin] = gaps[Number(pick.value)];
+    current = clip.player;
+    current.currentTime = Math.max(0, begin - 0.35);
+    await current.play().catch(() => toast("请用播放器控制回听。", true));
+  };
+  return h(
+    "details",
+    "recording-status",
+    h(
+      "summary",
+      {},
+      "录音转写 · 请核对数字与发言人",
+      gaps.length > 0 && " · " + gaps.length + " 处空档",
+    ),
+    sub(
+      "时间为近似定位。多人声音可能混在同一句。请核实承诺和会后内容，点击逐字稿的校正按钮可复听前后文。",
+    ),
+    gaps.length > 0 &&
+      sub("空档是没有转写的连续 5 秒以上，可能为停顿，也可能有漏句。"),
+    !clip && sub("请关联这一段的原录音，文件仅用于本页回听。"),
+    !!clip &&
+      gaps.length > 0 &&
+      div("row wrap", pick, btn("回听空档", listen, "btn sm", "play")),
+  );
+}
+
 export function timeline(doc) {
   const turns = doc.turns;
   if (!turns.length) return;
   const t = S.byId.get(S.focus) || turns[0];
   const { duration, coords } = trackData(turns, t.part);
-  const track = drawTrack(turns, coords);
+  const track = drawTrack(turns, coords, duration);
   const clip = media.get(t.part);
   const picker = input("", {
     type: "file",
@@ -337,6 +484,7 @@ export function timeline(doc) {
         }),
     ),
     clip && div("media-box", clip.player, sub("仅本页可见 · " + clip.name)),
+    recordingStatus(doc, t, clip),
     h(
       "div",
       { class: "current-caption", hidden: !S.focus },

@@ -17,6 +17,7 @@ from pydantic import Field, ValidationError, model_validator
 from meeting_agent.schemas import ExactText, MeetingInput, StrictModel, TranscriptSegment
 from meeting_agent.studio.pdf_text import LayoutError, PageText, reflow
 from meeting_agent.studio.scribe import read_minutes
+from meeting_agent.studio.speech_packet import Transcript
 
 MAX_TURNS = 10_000
 MAX_CHARS = 500_000
@@ -79,6 +80,7 @@ class Parsed:
     skipped_blank: tuple[int, ...] = ()
     source_format: str | None = None
     pagination: dict | None = None
+    recording: dict | None = None
 
 
 class SourceAdapter(Protocol):
@@ -346,11 +348,42 @@ def _envelope(raw, part):
     return raw, None
 
 
+def speech_draft(raw, part):
+    try:
+        draft = Transcript.model_validate(raw)
+    except (ValueError, TypeError):
+        raise SourceError("invalid_speech_draft", part) from None
+    if not draft.cues:
+        raise SourceError("no_speech", part)
+    segments = []
+    lines = []
+    pos = 0
+    for cue in draft.cues:
+        segments.append(
+            TranscriptSegment(
+                char_start=pos,
+                char_end=pos + len(cue.text),
+                timestamp_start=cue.start,
+                timestamp_end=cue.end,
+            )
+        )
+        pos += len(cue.text) + 1
+        lines.append(cue.text)
+    return Parsed(
+        "\n".join(lines),
+        segments,
+        source_format="local_asr",
+        recording={"mode": draft.mode, "duration": draft.duration},
+    )
+
+
 def structured(text: str, part: int) -> Parsed:
     """MeetingInput JSON or a normalized turns envelope for future connectors."""
     raw = json.loads(text)
     if not isinstance(raw, dict):
         raise SourceError("invalid_json", part)
+    if "studio_audio" in raw:
+        return speech_draft(raw, part)
     raw, source_format = _envelope(raw, part)
     skipped = []
     if "turns" in raw:
@@ -473,6 +506,7 @@ def normalize(payload: Intake) -> tuple[MeetingInput, list[dict]]:
                     else {}
                 ),
                 **({"source_format": item.source_format} if item.source_format else {}),
+                **({"recording": item.recording} if item.recording else {}),
             }
         )
         if item.pagination:

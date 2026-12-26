@@ -3,7 +3,7 @@
   "info": {
     "title": "会迹 · Meeting Agent",
     "description": "工作台使用 /v1/studio。会议转写、校正、带依据的归纳、发布核对、人工确认与后续进度。保留原 /v1 和 /v1/product 接口。",
-    "version": "1.19.0"
+    "version": "1.20.0"
   },
   "paths": {
     "/health": {
@@ -2995,6 +2995,92 @@
           "required": true,
           "content": {
             "application/pdf": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/studio/imports/audio": {
+      "post": {
+        "tags": [
+          "Meeting Studio"
+        ],
+        "summary": "Transcribe",
+        "description": "Decode up to 96 seconds of raw 16 kHz mono signed little-endian PCM16 in memory.\n\nSend exactly 96 seconds with more=true when data follows. Advance only\nby the returned duration and include the unconsumed tail next time.",
+        "operationId": "transcribe_v1_studio_imports_audio_post",
+        "parameters": [
+          {
+            "name": "mode",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "auto",
+                "zh",
+                "zh_raw",
+                "en",
+                "en_plus"
+              ],
+              "type": "string",
+              "default": "auto",
+              "title": "Mode"
+            }
+          },
+          {
+            "name": "more",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "More"
+            }
+          },
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/vnd.meetingstudio.pcm16": {
               "schema": {
                 "type": "string",
                 "format": "binary"

@@ -1179,3 +1179,40 @@ select {
     display: none;
   }
 }
+
+.audio-panel {
+  min-width: 0;
+}
+.audio-panel audio,
+.audio-panel progress {
+  width: 100%;
+  accent-color: var(--accent);
+}
+.audio-panel .dropzone {
+  padding: 16px;
+  overflow-wrap: anywhere;
+}
+.audio-panel .dropzone strong {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.audio-status {
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.audio-status:empty {
+  display: none;
+}
+@media (max-width: 520px) {
+  .switch-item {
+    padding: 8px 3px;
+    font-size: 13px;
+  }
+  .switch-item svg {
+    display: none;
+  }
+  .file-list > .row {
+    gap: 4px;
+  }
+}

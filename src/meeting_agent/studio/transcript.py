@@ -108,7 +108,10 @@ def document(meeting: dict, parts: list[dict], edits: list[dict], project_id=Non
         raw = meeting["transcript"][a:b]
         pages = parts[part].get("pages") if parts else None
         location = {}
-        if pages:
+        if parts and parts[part].get("recording"):
+            # "Alice: ..." and apparent clock labels can be spoken content.
+            clock, name, body = None, None, raw.strip()
+        elif pages:
             matched = [v["page"] for v in pages if v["start"] < b and v["end"] > a]
             if matched:
                 location = {"page": matched[0], "last_page": matched[-1]}

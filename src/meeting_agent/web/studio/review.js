@@ -39,6 +39,7 @@ import {
   titleRow,
 } from "./ui.js";
 import { samplePrompt } from "./intake.js";
+import { listening } from "./timeline.js";
 import { sourcePage } from "./pages.js";
 import { citations, cloud, evidence } from "./assistant.js";
 import { prepareTasks } from "./tasks.js";
@@ -171,6 +172,7 @@ function editTurn(turn) {
       turn.speaker || "未标注",
       badge(stamp(turn)),
     ),
+    listening(turn),
     label("发言内容", text),
     h(
       "details",

@@ -1385,3 +1385,33 @@
 .record-notice .details p {
   padding-top: 6px;
 }
+
+.recording-status {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.recording-status summary {
+  color: var(--accent);
+  cursor: pointer;
+  line-height: 1.7;
+}
+.recording-status .muted,
+.recording-status .row {
+  margin: 7px 0;
+  line-height: 1.7;
+}
+.recording-status select {
+  width: auto;
+  max-width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+.media-box .muted {
+  overflow-wrap: anywhere;
+}
+.listen-clip {
+  gap: 7px;
+}
+.listen-clip audio {
+  display: none;
+}

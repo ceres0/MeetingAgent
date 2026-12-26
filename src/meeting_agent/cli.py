@@ -367,6 +367,54 @@ def eval_chunking(dataset: Path = Path("data/eval/chunking-v1.json"),
         raise typer.Exit(1)
 
 
+@app.command("studio-speech-setup")
+def studio_speech_setup(
+    directory: Path,
+    parakeet: bool = typer.Option(False, "--parakeet", help="选择 NVIDIA Parakeet 英文模型"),
+    fetch: bool = typer.Option(False, "--fetch", help="显式从固定公开源下载缺少的模型文件"),
+):
+    """核验本机语音模型。仅加 --fetch 时联网，已有文件不会被覆盖。"""
+    from meeting_agent.studio.speech_models import PARAKEET, SENSE, install
+
+    try:
+        emit(install(directory, PARAKEET if parakeet else SENSE, fetch=fetch))
+    except (ValueError, OSError) as exc:
+        emit({"error": str(exc) if str(exc) in {"speech_download", "speech_digest", "speech_files"} else "speech_files",
+              "hint": "请核对目录、剩余空间及模型文件指纹。确认来源后可加 --fetch 补齐文件。校验失败的文件不会被覆盖。"})
+        raise typer.Exit(2) from None
+
+
+@app.command("studio-transcribe")
+def studio_transcribe(
+    source: Path,
+    speech_dir: Annotated[Path, typer.Option("--speech-dir")],
+    output: Annotated[Path, typer.Option("--output", "-o", help="新建 JSON 文件，含时间戳与原始转写")],
+    mode: str = typer.Option("auto", help="auto / zh / zh_raw / en / en_plus"),
+):
+    """离线转写本地录音，输出可复核草稿，不会直接写入会议库。"""
+    from meeting_agent.studio.speech_file import transcribe_file
+    from meeting_agent.studio.speech_import import LocalSpeech, SpeechError
+
+    def report(current, total):
+        typer.echo(f"已转写 {current:.1f} / {total:.1f} 秒", err=True)
+
+    try:
+        emit(transcribe_file(LocalSpeech(speech_dir), mode, source, output, report))
+    except SpeechError as exc:
+        tips = {
+            "speech_destination": "请在现有目录选择全新的 .json 文件。",
+            "speech_mode": "该模型目录不支持所选模式。英文专用模型请使用 en_plus。",
+            "speech_length": "最长 3 小时，转写合计 850 KB。请按议题拆分后再试。",
+            "speech_busy": "另一段录音正在处理，请稍后重试。",
+            "no_speech": "没有识别到发言。请试听音量并核对语言与音轨。",
+        }
+        emit({"error": exc.code, "hint": tips.get(exc.code, "请核对本机 speech 可选依赖、模型与录音格式。")})
+        raise typer.Exit(2) from None
+    except (ImportError, OSError, ValueError, RuntimeError):
+        emit({"error": "speech_file", "hint": "请核对本机模型、speech 可选依赖和文件。支持 WAV、FLAC、MP3、OGG、AIFF，最多 8 声道、2 GiB。"})
+        raise typer.Exit(2) from None
+
+
 @app.command("studio-import")
 def studio_import(
     files: Annotated[list[Path], typer.Argument(help="按顺序合并的 UTF-8 转写或文字版 PDF")],
@@ -456,6 +504,7 @@ def studio(
     mimo: bool = False,
     e5_dir: Path | None = None,
     cross_dir: Path | None = None,
+    speech_dir: Path | None = None,
 ):
     """启动会迹工作台。默认本地分析，可按次使用 Bohrium 或显式选择 MiMo。"""
     import uvicorn
@@ -498,9 +547,18 @@ def studio(
         except (OSError, ValueError, ImportError, RuntimeError):
             typer.echo("未能加载本地语义模型。请检查可选依赖、权重与分词器指纹。", err=True)
             raise typer.Exit(2) from None
+    speech = None
+    if speech_dir:
+        from meeting_agent.studio.speech_import import LocalSpeech
+
+        try:
+            speech = LocalSpeech(speech_dir)
+        except (OSError, ValueError, ImportError, RuntimeError):
+            typer.echo("本机转写未启用。请核对 speech 可选依赖，使用 studio-speech-setup 校验模型目录。", err=True)
+            raise typer.Exit(2) from None
     typer.echo(f"会迹工作台 http://127.0.0.1:{port}/")
     uvicorn.run(
-        create_app(settings, offline=offline, gateway=gateway, semantic=semantic),
+        create_app(settings, offline=offline, gateway=gateway, semantic=semantic, speech=speech),
         host="127.0.0.1",
         port=port,
         workers=1,

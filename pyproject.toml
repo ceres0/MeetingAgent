@@ -1,6 +1,6 @@
 [project]
 name = "decisionops-agent"
-version = "1.19.0"
+version = "1.20.0"
 description = "Local-first meeting assistant with cited minutes, draft verification and reviewed follow-up"
 readme = "README.md"
 requires-python = ">=3.11,<3.15"
@@ -18,12 +18,19 @@ dependencies = [
 ]
 
 [dependency-groups]
+speech-eval = ["rapidfuzz==3.14.7"]
 dev = ["pytest>=8,<10", "ruff>=0.11,<1"]
 
 [project.scripts]
 meeting-agent = "meeting_agent.cli:app"
 
 [project.optional-dependencies]
+speech = [
+    "numpy>=1.26,<3",
+    "sherpa-onnx==2.0.4",
+    "soundfile==0.14.0",
+    "soxr==1.2.0",
+]
 codex = [
     "openai-codex>=0.160.1,<0.161",
 ]

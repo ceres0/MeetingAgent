@@ -18,6 +18,10 @@
 | [Meetily #441](https://github.com/Zackriya-Solutions/meetily/issues/441) | 需要携带时间信息的完整转写 | 不经模型可导出文本，完整字幕可导出 VTT | 不猜缺失的结束时间 |
 | [Meetily #878](https://github.com/Zackriya-Solutions/meetily/issues/878) | 不能确认摘要对应哪段录音 | 点击依据跳到发言，临时关联本地媒体后可定位播放 | 音视频留在当前浏览器 |
 
+## 从声音回到原话
+
+2026-12-27 增补。[腾讯会议录音导入](https://meeting.tencent.com/news/yyzwz20250820.html)和[飞书妙记重新识别说话人](https://www.feishu.cn/hc/zh-CN/articles/812241214493-在妙记中重新识别说话人)让会后处理也成为独立入口。参考 [sherpa-onnx 对切掉句首的反馈](https://github.com/k2-fsa/sherpa-onnx/issues/3035)、[长静音后定位偏移](https://github.com/SYSTRAN/faster-whisper/issues/125)和[静音区重复文字](https://github.com/SYSTRAN/faster-whisper/issues/436)，将听写错误、回听范围、噪声误输出和批次连续性分开验收。相关案例来自不同工具，不能推出某一商业产品的缺陷率。
+
 ## 优先解决的问题
 
 1. 会末纠正的日期、负责人和范围常比开头讨论的候选更重要。将提议、条件、决定、已确认任务分开呈现，核对外部纪要时显示相关反证。

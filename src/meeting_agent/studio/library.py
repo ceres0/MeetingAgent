@@ -52,6 +52,8 @@ def ingest(store: Store, workspace: str, payload: Intake) -> dict:
             "parts": [
                 (p["start"], p["end"], p["pages"], p["page_count"], p["edited_pages"])
                 if p.get("pages")
+                else (p["start"], p["end"], p["recording"])
+                if p.get("recording")
                 else (p["start"], p["end"])
                 for p in parts
             ],

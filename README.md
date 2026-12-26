@@ -2,7 +2,7 @@
 
 **把会议里的决定和承诺，带到下一次会议。** 一套本地优先的中文会议助手。导入转写即可使用，支持校正发言人、带出处的问答、发布前核对、行动审批和跨会议跟进。模型服务按需开启。
 
-[离线交互报告](docs/studio/scorecard.html) · [现场文件与失败回放](docs/studio/field-evaluation.md) · [首次大规模评测](docs/studio/real-evaluation.md) · [复现实验](docs/studio/reproduce.md) · [使用指南](docs/studio/guide.md) · [产品迭代与实测](docs/studio/iterations.md) · [调研依据](docs/studio/research.md) · [接入协议](docs/studio/connectors.md) · [版本记录](CHANGELOG.md)
+[录音转写与验证](docs/studio/speech.md) · [离线交互报告](docs/studio/scorecard.html) · [现场文件与失败回放](docs/studio/field-evaluation.md) · [首次大规模评测](docs/studio/real-evaluation.md) · [复现实验](docs/studio/reproduce.md) · [使用指南](docs/studio/guide.md) · [产品迭代与实测](docs/studio/iterations.md) · [调研依据](docs/studio/research.md) · [接入协议](docs/studio/connectors.md) · [版本记录](CHANGELOG.md)
 
 ![桌面工作台。可从决定和行动项的时间标记回看原话，右侧提供本场问答。](docs/studio/images/desktop.png)
 
@@ -17,6 +17,8 @@ uv run --frozen meeting-agent studio --offline --data-dir runtime/studio
 打开 [本机工作台](http://127.0.0.1:8000/)。空库首先展示只读合成会议，点击“保存示例”才写入本地库。已有数据的用户请先看[备份与恢复](docs/studio/guide.md#备份和恢复)，默认的 `runtime/studio` 演练路径与历史 `runtime` 数据分开。
 
 **试用一场会。** 在右侧提问“谁负责整理灰度用户清单？”，点击回答的时间标记。切到“纪要核对”，填入示例草稿，检查周五全量发布的说法是否已被撤销。保存示例后，核对行动项并确认，打开“行动跟进”查看任务与历史。
+
+**从录音开始。** 可选安装[本机语音模型](docs/studio/speech.md)，打开“导入会议 → 录音转写”，试听后点击开始。预览时间片段，导入后可在逐字稿中边听边改。无需云端密钥。
 
 **试用分页资料。** “导入会议”里选“导入文件”，导入带文字层的 PDF。选“核对文字”按页补录，预览后再确认。在逐字稿点页码，或在问答依据中点“查看来源页”，可以回看导入时的文字。详见[使用限制](docs/studio/guide.md)。
 
@@ -61,7 +63,7 @@ uv run --frozen meeting-agent studio --offline --data-dir runtime/studio
 
 本地模式使用原文提取、保守的中文规则和词项检索，可处理自己的转写。它有语义边界，尤其是口语省略和跨段指代。也可在本机加载经过指纹核验的 MiniLM 或 E5 重排候选。接通可选的 Bohrium 或 MiMo 服务后，可以先预览发送内容再进行语义归纳、问答和核对。模型结果进入核对流程，不能自行创建或交付任务。详见[模型和数据边界](docs/studio/guide.md#模型与数据范围)。
 
-当前针对单机、单服务进程。未自动加入腾讯会议或飞书，没有内置音频转写、声纹识别、个人账号或团队角色权限。原有飞书任务适配器仅支持单向创建与回执核对，没有做真实租户联调。无外部账号时可用转写导入、本地任务和日历文件完成流程。
+当前针对单机、单服务进程。未自动加入腾讯会议或飞书，没有内置声纹认人、个人账号或团队角色权限。原有飞书任务适配器仅支持单向创建与回执核对，没有做真实租户联调。无外部账号时可用转写导入、本地任务和日历文件完成流程。
 
 ## 如何验证
 

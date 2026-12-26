@@ -104,10 +104,25 @@ uv run --frozen meeting-agent studio-import meeting.pdf --port 8738 --commit
 
 `layout` 可选 `lines`。改过的页面用从 1 开始的页码标在 `edited_pages` 中。服务器依据有序文字重新计算页码区间，不能由客户端指定任意引用坐标。预览会传回每个来源的页码映射、略过行数和角色估计数。相同文字的分页发生变化，或改动了导入前编辑记录，需要重新预览。系统不证明原件真伪。
 
-转换错误用 `pdf_no_text`、`pdf_locked`、`pdf_pages`、`pdf_budget`、`pdf_timeout` 等代码区分，返回值不附加解析器错误原文。普通 API 的 1 MB 限制未放宽。仅 PDF 二进制入口上限 8 MB，单服务进程最多两个并发解析。解析器经标准输入读取，隔离应用环境、禁用字节码缓存，使用 [pypdf 的解码限制](https://pypdf.readthedocs.io/en/stable/user/security.html)、16 秒超时和约 512 MiB 的驻留内存监测。Linux 另设地址空间上限。监测为定时采样，不能代替操作系统级隔离，尤其是共享服务部署。
+转换错误用 `pdf_no_text`、`pdf_locked`、`pdf_pages`、`pdf_budget`、`pdf_timeout` 等代码区分，返回值不附加解析器错误原文。普通 API 的 1 MB 限制未放宽。PDF 二进制入口上限 8 MB，单服务进程最多两个并发解析。解析器经标准输入读取，隔离应用环境、禁用字节码缓存，使用 [pypdf 的解码限制](https://pypdf.readthedocs.io/en/stable/user/security.html)、16 秒超时和约 512 MiB 的驻留内存监测。Linux 另设地址空间上限。监测为定时采样，不能代替操作系统级隔离，尤其是共享服务部署。
 
 ## Scribe 会议记录
 
 采用 `format: "html"` 和 UTF-8 静态正文。识别以 `main#meeting` 或旧式 `div.meeting` 标注的单一会议区域、会议段落类名与 `cite` 标签。议程标题可用于章节导航。忽略会外导航、页脚、文末重复汇总和脚本。不接受远程 URL、会议密码或通用网页作为指令。命令行同样支持 .html 和 .htm。
 
 若相邻的 Trackbot 创建回执与本次分工文字一致，行动的 `source_record` 给出文件中记载的编号、姓名、登记期限、状态与引用。它不代表实时查询。客户端应将其排除在默认批量创建之外，明确核对后才能自行另建本地跟进。状态可能是 created、error、closed、reopened 或 ambiguous。任务预览也会按原文再次计算对应信息。登记期限不替代本地任务的 `due_date`。可复用这个来源层支持其他会议系统，但不要把不同项目的相同编号当作同一事项。
+
+## 可选本机录音接口
+
+`GET /v1/studio/library` 返回的 `speech` 为空时表示未开启。启用时包含支持的 `modes`、`sample_rate`、`seconds` 和模型署名。请先说明会把采样交给本机进程，在使用者确认后再处理。工作台不会后台启动转写或替换成云端服务。
+
+- `POST /v1/studio/imports/audio?mode=auto&more=true` 接收 `application/vnd.meetingstudio.pcm16`，即 16 kHz 单声道、有符号小端 PCM16 原始字节，不能带 WAV 头。最多 96 秒或 3,072,000 字节。沿用工作区和源站校验，不写会议库。
+- 若还有下一批，置 `more=true` 并发送完整 96 秒。服务只处理切点已确定的部分，响应中的 `duration` 表示已消费秒数。客户端只前进 `round(duration * 16000)` 个采样，未消费的部分连同下一批一起发送。最后一批置 `more=false`，可短于 96 秒。按累计已消费采样换算每条时间，不能按请求次数乘 96。
+- 模式包括 `auto`、`zh`、`zh_raw`、`en` 与另启模型的 `en_plus`。错误码包含 `speech_disabled`、`speech_mode`、`speech_pcm`、`speech_budget`、`speech_timeout` 和 `speech_busy`。单进程同时处理一批。中断后请保留上次完成的位置，失败的批次不前进。
+- 每批返回下方结构。合并时保持单调且互不重叠，允许静音批次的 `cues` 为空。全部为空时不提交。把合并结果序列化至 `parts[i].content`，`format` 设为 `json`。文件标记仅描述格式，不是录音真实性证明。始终按原有预览和确认协议提交。
+
+```json
+{"studio_audio":"v1","mode":"auto","duration":4.25,"cues":[{"start":0.3,"end":3.8,"text":"这是一段合成转写。"}]}
+```
+
+原音不放在 JSON、日志或查询字符串内。界面临时关联的文件不能从服务器找回。更多说明见[录音指南](speech.md)。

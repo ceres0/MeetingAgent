@@ -343,6 +343,16 @@ export const errors = {
     "只支持带有会议正文标记的 Scribe HTML。其他网页请复制逐字稿或导出文字版。",
   invalid_json: "请检查 JSON 中的发言、日期、说话人和时间。",
   invalid_turn: "JSON 中有空发言或错误字段。",
+  speech_disabled: "本机服务尚未启用录音转写。",
+  speech_type: "请使用本机转写入口处理录音。",
+  speech_mode: "当前服务不支持所选语言，请刷新工作台。",
+  speech_busy: "上一段声音仍在本机处理，请稍后点击继续。",
+  speech_timeout: "本段转写超时，已停止。可以继续或改用较小模型。",
+  speech_budget: "本机内存不足或识别进程停止，请关闭其他应用或使用较小模型。",
+  speech_invalid: "本机转写未完成，请核对文件和模型版本。",
+  speech_pcm: "音频格式异常，请导出单声道 16 kHz PCM16 WAV 后再试。",
+  speech_unavailable: "请检查本机语音模型与 speech 可选依赖。",
+  invalid_speech_draft: "转写草稿含空句、重叠或无效时间，请核对 JSON。",
   pdf_type: "请选择 PDF 文件。",
   pdf_locked: "文件有密码或加密保护。请使用你有权读取的无密码文字版。",
   pdf_invalid: "无法读取该 PDF。请检查文件是否完整，或改用纯文本。",
@@ -396,14 +406,20 @@ export async function api(
   const headers = S.key ? { "X-API-Key": S.key } : {};
   const endpoint = url.startsWith("/v1/") ? url : "/v1/studio" + url;
   const pdf = url === "/imports/pdf" && body instanceof Blob;
+  const audio = url.startsWith("/imports/audio?") && body instanceof Blob;
   if (body != null)
-    headers["Content-Type"] = pdf ? "application/pdf" : "application/json";
+    headers["Content-Type"] = audio
+      ? "application/vnd.meetingstudio.pcm16"
+      : pdf
+        ? "application/pdf"
+        : "application/json";
   let r;
   try {
     r = await fetch(endpoint, {
       headers,
       method,
-      body: pdf ? body : body != null ? JSON.stringify(body) : undefined,
+      body:
+        audio || pdf ? body : body != null ? JSON.stringify(body) : undefined,
       signal,
     });
   } catch (err) {

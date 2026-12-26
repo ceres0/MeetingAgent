@@ -25,6 +25,8 @@ from meeting_agent.studio.library import catalog, ingest
 from meeting_agent.studio.minutes import answer, local_minutes
 from meeting_agent.studio.pdf_import import PdfError, convert_pdf
 from meeting_agent.studio.sources import ImportRequest, Intake, SourceError, normalize
+from meeting_agent.studio.speech_import import MIME, SpeechError
+from meeting_agent.studio.speech_packet import Mode
 from meeting_agent.studio.transcript import SCHEMA as EDIT_SCHEMA
 from meeting_agent.studio.transcript import (
     Correction,
@@ -84,6 +86,7 @@ def install_studio(app, workspace):
             **catalog(request.app.state.store, scope),
             "version": __version__,
             "gateway": request.app.state.studio.gateway.info(),
+            "speech": request.app.state.speech.info() if request.app.state.speech else None,
             "semantic_available": request.app.state.semantic is not None,
             "semantic_engine": getattr(request.app.state.semantic, "engine", None),
         }
@@ -110,6 +113,41 @@ def install_studio(app, workspace):
             return JSONResponse(
                 {"error": "INVALID_SOURCE", "code": exc.code},
                 status_code=503 if exc.code == "pdf_busy" else 422,
+            )
+
+    @router.post(
+        "/imports/audio",
+        openapi_extra={
+            "requestBody": {
+                "required": True,
+                "content": {MIME: {"schema": {"type": "string", "format": "binary"}}},
+            }
+        },
+    )
+    async def transcribe(
+        request: Request, mode: Mode = "auto", more: bool = False, _scope: str = Depends(workspace)
+    ):
+        """Decode up to 96 seconds of raw 16 kHz mono signed little-endian PCM16 in memory.
+
+        Send exactly 96 seconds with more=true when data follows. Advance only
+        by the returned duration and include the unconsumed tail next time.
+        """
+        engine = request.app.state.speech
+        if engine is None:
+            return JSONResponse(
+                {"error": "INVALID_SOURCE", "code": "speech_disabled"}, status_code=422
+            )
+        if (
+            request.headers.get("content-type", "").strip().lower() != MIME
+            or request.headers.get("content-encoding", "identity") != "identity"
+        ):
+            return JSONResponse({"error": "INVALID_SOURCE", "code": "speech_type"}, status_code=415)
+        try:
+            return await run_in_threadpool(engine.convert, await request.body(), mode, more)
+        except SpeechError as exc:
+            return JSONResponse(
+                {"error": "INVALID_SOURCE", "code": exc.code},
+                status_code=503 if exc.code == "speech_busy" else 422,
             )
 
     @router.post("/imports/preview")

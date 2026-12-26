@@ -3,7 +3,7 @@
  * Override PW_EXECUTABLE_PATH to select an existing headless Chromium installation.
  */
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { once } from "node:events";
 import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { createServer } from "node:net";
@@ -18,7 +18,8 @@ const live = process.argv.includes("--live");
 const withPublic = process.argv.includes("--public-journey");
 const withPdf = process.argv.includes("--public-pdf");
 const withScribe = process.argv.includes("--public-scribe");
-if (live && (withPublic || withPdf || withScribe))
+const withAudio = process.argv.includes("--public-audio");
+if (live && (withPublic || withPdf || withScribe || withAudio))
   throw Error("Public fixture journeys must use the offline server.");
 if (live && !process.env.BOHRIUM_API_KEY)
   throw Error("--live requires BOHRIUM_API_KEY in the process environment");
@@ -44,6 +45,12 @@ const server = spawn(
     "meeting_agent.cli",
     "studio",
     ...(live ? [] : ["--offline"]),
+    ...(withAudio
+      ? [
+          "--speech-dir",
+          join(root, "data/local/studio-next-20261226/speech/models"),
+        ]
+      : []),
     "--port",
     String(port),
     "--data-dir",
@@ -183,22 +190,204 @@ async function open(size) {
   );
   return p;
 }
-function silentWave() {
-  // Three seconds of PCM silence for verifying local seeking. No microphone or music.
-  const b = Buffer.alloc(44 + 3 * 8000 * 2);
+function silentWave(rate = 8000, frames = 3 * rate) {
+  // PCM silence for verifying local seeking. No microphone or music.
+  const b = Buffer.alloc(44 + frames * 2);
   b.write("RIFF", 0);
   b.writeUInt32LE(b.length - 8, 4);
   b.write("WAVEfmt ", 8);
   b.writeUInt32LE(16, 16);
   b.writeUInt16LE(1, 20);
   b.writeUInt16LE(1, 22);
-  b.writeUInt32LE(8000, 24);
-  b.writeUInt32LE(16000, 28);
+  b.writeUInt32LE(rate, 24);
+  b.writeUInt32LE(rate * 2, 28);
   b.writeUInt16LE(2, 32);
   b.writeUInt16LE(16, 34);
   b.write("data", 36);
   b.writeUInt32LE(b.length - 44, 40);
   return b;
+}
+
+async function audioJourney(real) {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const length = 129,
+    rate = 16000;
+  const audio = silentWave(rate, rate * length);
+  const title = real ? "录音回听验证" : "录音导入流程";
+  if (real) {
+    usingPublic = true;
+    const clip = spawnSync(
+      python,
+      ["-m", "scripts.public_eval.speech_fixture"],
+      {
+        cwd: root,
+        env: {
+          PATH: process.env.PATH,
+          HOME: temp,
+          PYTHONPATH: join(root, "src"),
+          PYTHONUTF8: "1",
+        },
+        maxBuffer: rate * 2 * length + 1024,
+      },
+    );
+    assert(
+      clip.status === 0 && clip.stdout.length === audio.length - 44,
+      "verified PCM fixture",
+    );
+    clip.stdout.copy(audio, 44);
+  } else {
+    await page.route(url + "/v1/studio/library", async (route) => {
+      const response = await route.fetch();
+      const data = await response.json();
+      data.speech = {
+        modes: ["auto"],
+        seconds: 96,
+        sample_rate: 16000,
+        credits: ["转写测试替身"],
+      };
+      await route.fulfill({ response, json: data });
+    });
+    await page.reload();
+    await ready();
+  }
+  const calls = [];
+  const routePattern = url + "/v1/studio/imports/audio*";
+  await page.route(routePattern, async (route) => {
+    const req = route.request(),
+      body = req.postDataBuffer();
+    const more = new URL(req.url()).searchParams.get("more") === "true";
+    calls.push({
+      bytes: body?.length,
+      mime: req.headers()["content-type"],
+      more,
+    });
+    if (real) return route.continue();
+    const packet = {
+      studio_audio: "v1",
+      mode: "auto",
+      duration: more ? 80 : 49,
+      cues: more
+        ? [
+            { start: 0.5, end: 2, text: "今天先核对测试数字。" },
+            { start: 4, end: 6, text: "明天继续讨论。" },
+          ]
+        : [{ start: 1, end: 5, text: "记录到这里。" }],
+    };
+    if (calls.length === 2) {
+      await delay(750);
+      if (calls.length === 2) return route.abort().catch(() => {});
+    }
+    return route.fulfill({ json: packet }).catch(() => {});
+  });
+  const n = (await get("/v1/studio/library")).meetings.length;
+  const tasks = (await get("/v1/product/tasks")).length;
+  await click("导入会议");
+  await click("录音转写");
+  await dialog().locator("input[type=file]").setInputFiles({
+    name: "meeting.wav",
+    mimeType: "audio/wav",
+    buffer: audio,
+  });
+  await dialog().locator("audio").waitFor();
+  await dialog().getByLabel("会议标题").fill(title);
+  await page.setViewportSize({ width: 360, height: 790 });
+  await widthCheck("audio picker");
+  if (!real) {
+    await audit("audio picker");
+    await capture("audio-picker");
+  }
+  assert.equal(calls.length, 0);
+  await click("开始本机转写");
+  if (!real) {
+    await page.waitForFunction(() =>
+      document.querySelector(".audio-status")?.textContent.includes("01:20"),
+    );
+    await click("暂停");
+    await button("继续转写").waitFor();
+    await click("继续转写");
+  }
+  await button("预览导入").waitFor({ timeout: real ? 145000 : 8500 });
+  assert.equal((await get("/v1/studio/library")).meetings.length, n);
+  assert.equal(calls.filter((x) => x.more).length, 1);
+  assert(
+    calls.every(
+      (x) =>
+        x.mime === "application/vnd.meetingstudio.pcm16" &&
+        x.bytes > 0 &&
+        x.bytes <= 3072000,
+    ),
+  );
+  assert.equal(calls[0].bytes, 3072000);
+  assert.equal(calls.at(-1).more, false);
+  await widthCheck("audio draft");
+  await click("预览导入");
+  await dialog()
+    .getByText(/未判定说话人/)
+    .waitFor();
+  await click("确认导入");
+  await page.getByRole("heading", { name: title, level: 1 }).waitFor();
+  await page.locator(".media-box audio").waitFor();
+  await widthCheck("mobile bound recording");
+  await page.locator(".recording-status summary").click();
+  await click("回听空档");
+  await page.waitForFunction(
+    () => !document.querySelector(".media-box audio").paused,
+  );
+  await page.locator(".media-box audio").evaluate((n) => n.pause());
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const mid = page.url().split("/").at(-1);
+  const doc = await get("/v1/studio/meetings/" + mid);
+  assert.equal(doc.parts[0].recording.duration, length);
+  assert(
+    doc.turns.length >= 3 &&
+      doc.turns.every(
+        (t, i) =>
+          !t.speaker &&
+          t.start >= 0 &&
+          t.end <= length &&
+          t.end > t.start &&
+          (!i || doc.turns[i - 1].end <= t.start),
+      ),
+  );
+  assert(doc.turns.at(-1).start >= 80);
+  await click("逐字稿");
+  await button("校正发言").first().click();
+  await click("前后各听 3 秒");
+  await page.waitForFunction(
+    () => !document.querySelector("dialog audio").paused,
+  );
+  await click("暂停复听");
+  if (!real) {
+    await audit("listening");
+    await capture("audio-review");
+  }
+  await dialog().getByLabel("发言内容").fill("这是一段人工复听后的校正。");
+  await click("保存校正");
+  await waitClosed();
+  await page.locator(".media-box audio").waitFor();
+  await page.reload();
+  await ready();
+  assert.equal(await page.locator(".media-box audio").count(), 0);
+  const edited = await get("/v1/studio/meetings/" + mid);
+  assert(
+    edited.turns[0].edited &&
+      edited.turns[0].quote === doc.turns[0].quote &&
+      edited.turns[0].start === doc.turns[0].start,
+  );
+  assert.equal((await get("/v1/product/tasks")).length, tasks);
+  await page.unroute(routePattern);
+  if (!real) await page.unroute(url + "/v1/studio/library");
+  record.audio = {
+    real,
+    seconds: length,
+    turns: doc.turns.length,
+    requests: calls.length,
+  };
+  mark(
+    real
+      ? "public offline PCM, seek, gaps, playback, source-preserving edit and reload"
+      : "audio UI with mocked PCM, pause and resume, time offsets, seek, corrections and ephemeral attachment",
+  );
 }
 
 try {
@@ -1110,6 +1299,7 @@ try {
   mark(
     "closure matching, no preselected outcome and only the verified original task updated",
   );
+  if (!live) await audioJourney(withAudio);
   if (withScribe) {
     usingPublic = true;
     const base = join(root, "data/local/studio-next-20261226/sources");

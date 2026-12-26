@@ -36,6 +36,13 @@ import {
 } from "./ui.js";
 
 import { editPages, pageBadge } from "./pages.js";
+import {
+  audioPanel,
+  recordingFile,
+  draftDownload,
+  modes,
+} from "./recording.js";
+import { stageMedia } from "./timeline.js";
 
 const defaultZone = () =>
   Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Shanghai";
@@ -147,7 +154,8 @@ export function openImport(project = "", preset = null) {
   let mode = preset?.mode || "paste",
     files = [...(preset?.files || [])],
     reading = false,
-    order = 0;
+    order = 0,
+    sound = null;
   const keyId = uid();
   const title = input(preset?.title || "", {
     placeholder: "留空则使用文件名或自动命名",
@@ -222,6 +230,7 @@ export function openImport(project = "", preset = null) {
         row(
           icon("file", 16),
           span("ellipsis", f.name),
+          draftDownload(f),
           f.format === "pdf_text" &&
             btn(
               "核对文字",
@@ -364,12 +373,17 @@ export function openImport(project = "", preset = null) {
   };
   function switchSource(next) {
     if (reading) return fieldError("请等待读取完成或关闭导入。");
+    sound?.dispose?.();
+    sound = null;
     mode = next;
+    footer.replaceChildren(cancel, previewButton);
+    previewButton.hidden = mode === "audio";
     preserve();
     tabs.replaceChildren(
       ...[
         ["paste", "粘贴转写", "align"],
         ["file", "导入文件", "upload"],
+        ["audio", "录音转写", "sound"],
       ].map(([id, name, sym]) =>
         btn(
           name,
@@ -379,7 +393,26 @@ export function openImport(project = "", preset = null) {
         ),
       ),
     );
-    if (mode === "paste") {
+    if (mode === "audio") {
+      sound = audioPanel(
+        (busy) => {
+          reading = busy;
+        },
+        (part) => {
+          if (files.length >= 12 || byteSize([...files, part]) > 850000) {
+            return fieldError(
+              "当前最多合并 12 份、850 KB 文字。请先处理已有文件或缩短录音。",
+            );
+          }
+          files.push(part);
+          switchSource("file");
+          toast("已生成带时间的转写草稿，请预览后确认导入");
+          previewButton.focus();
+        },
+      );
+      source.replaceChildren(sound.node);
+      footer.append(...(sound.controls || []));
+    } else if (mode === "paste") {
       source.replaceChildren(
         paste,
         row(
@@ -467,6 +500,7 @@ export function openImport(project = "", preset = null) {
         idempotency_key: keyId,
       });
       S.intakeDraft = null;
+      stageMedia(result.meeting_id, parts.map(recordingFile));
       toast(
         result.created
           ? "会议已导入，已生成本地摘录"
@@ -507,13 +541,19 @@ export function openImport(project = "", preset = null) {
             ),
           part.source_format &&
             hint(
-              part.source_format === "scribe"
-                ? "已读取会议正文和议程。不会加载网页资源，文末重复摘要已略过。登记回执仅供核对。"
-                : part.source_format === "timed_segments"
-                  ? "已识别带时间的分段转写，并核对正文一致。"
-                  : part.source_format === "speaker_vector"
-                    ? "已逐项对齐发言人和转写。附带的摘要、议程标题、分段及高亮标注不会导入。"
-                    : "仅提取原始转写。文件中附带的参考摘要、问题与其他注释不会导入。",
+              part.recording
+                ? "文件 " +
+                    (i + 1) +
+                    " 为语音转写草稿 · " +
+                    modes[part.recording.mode] +
+                    "。时间为近似值，请复听数字、承诺和姓名。未判定说话人。"
+                : part.source_format === "scribe"
+                  ? "已读取会议正文和议程。不会加载网页资源，文末重复摘要已略过。登记回执仅供核对。"
+                  : part.source_format === "timed_segments"
+                    ? "已识别带时间的分段转写，并核对正文一致。"
+                    : part.source_format === "speaker_vector"
+                      ? "已逐项对齐发言人和转写。附带的摘要、议程标题、分段及高亮标注不会导入。"
+                      : "仅提取原始转写。文件中附带的参考摘要、问题与其他注释不会导入。",
               "shield",
             ),
         ]),
@@ -548,6 +588,9 @@ export function openImport(project = "", preset = null) {
       ),
     );
   }
+  const previewButton = primary("预览导入", review, "right");
+  const cancel = btn("取消", closeModal),
+    footer = buttons(cancel, previewButton);
   switchSource(mode);
   modal(
     "导入会议",
@@ -580,7 +623,7 @@ export function openImport(project = "", preset = null) {
         "plus",
       ),
     ),
-    buttons(btn("取消", closeModal), primary("预览导入", review, "right")),
+    footer,
   );
   dialog.className = "wide";
 }
@@ -603,9 +646,14 @@ export function settings() {
         badge("v" + (S.version || "—")),
       ),
       sub(
-        "转写、校正、任务和个人笔记存放在本机服务。音视频文件只在当前浏览器中打开。",
+        "转写、校正、任务和个人笔记存放在工作台。关联录音仅在本页播放。主动开始录音转写时，声音会分段交给本机服务处理，不存录音。",
       ),
     ),
+    S.speech &&
+      group(
+        row(h("h3", {}, "录音转写"), badge("本机可用", "sea")),
+        sub(S.speech.credits.join(" / ")),
+      ),
     group(
       row(
         h("h3", {}, "模型连接"),

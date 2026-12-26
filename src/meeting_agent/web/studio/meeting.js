@@ -700,7 +700,7 @@ export function meetingPage() {
   const last = doc.turns.at(-1);
   const duration =
     doc.parts.length === 1 && last?.end != null
-      ? Math.ceil(last.end / 60)
+      ? Math.ceil((doc.parts[0].recording?.duration ?? last.end) / 60)
       : null;
   const tabs = [
     ["minutes", "会议纪要"],

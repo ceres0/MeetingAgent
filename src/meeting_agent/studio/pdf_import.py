@@ -1,16 +1,13 @@
 """Extract a bounded PDF without storing the original or inheriting app secrets."""
 
-import json
-import os
 import subprocess
-import sys
 import threading
-import time
 from pathlib import Path
 
 import psutil
 
 from meeting_agent.studio import pdf_worker
+from meeting_agent.studio.bounded_worker import run_worker
 
 PATH = "/v1/studio/imports/pdf"
 LIMIT = pdf_worker.MAX_BYTES
@@ -26,61 +23,15 @@ class PdfError(ValueError):
 
 
 def _run(data):
-    deadline = time.monotonic() + TIMEOUT
-    env = (
-        {"SYSTEMROOT": os.environ["SYSTEMROOT"]}
-        if os.name == "nt" and "SYSTEMROOT" in os.environ
-        else {}
+    return run_worker(
+        [str(Path(pdf_worker.__file__).resolve())],
+        data,
+        timeout=TIMEOUT,
+        memory=pdf_worker.MEMORY,
+        max_output=pdf_worker.MAX_PACKET,
+        error=PdfError,
+        prefix="pdf",
     )
-    with subprocess.Popen(
-        [sys.executable, "-I", "-B", str(Path(pdf_worker.__file__).resolve())],
-        env=env,
-        stdin=subprocess.PIPE,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.DEVNULL,
-        close_fds=True,
-    ) as child:
-        try:
-            watch = psutil.Process(child.pid)
-            if time.monotonic() >= deadline:
-                raise PdfError("pdf_timeout")
-            if watch.memory_info().rss > pdf_worker.MEMORY:
-                raise PdfError("pdf_budget")
-            done = threading.Event()
-
-            def monitor():
-                while not done.wait(0.08):
-                    try:
-                        if watch.memory_info().rss <= pdf_worker.MEMORY:
-                            continue
-                    except psutil.NoSuchProcess:
-                        return
-                    except psutil.Error:
-                        pass
-                    child.kill()
-                    return
-
-            watcher = threading.Thread(target=monitor, daemon=True)
-            watcher.start()
-            try:
-                # One call owns the entire input. A short communicate()
-                # timeout followed by a read-only retry can leave a large
-                # pipe unwritten when the interpreter takes time to start.
-                content, _ = child.communicate(
-                    data, timeout=max(0.001, deadline - time.monotonic())
-                )
-            except subprocess.TimeoutExpired:
-                raise PdfError("pdf_timeout") from None
-            finally:
-                done.set()
-                watcher.join()
-            if child.returncode or len(content) > pdf_worker.MAX_PACKET:
-                raise PdfError("pdf_budget")
-        finally:
-            if child.poll() is None:
-                child.kill()
-                child.communicate()
-    return json.loads(content)
 
 
 def convert_pdf(data):

@@ -55,6 +55,8 @@ def main():
         "index.html",
         "mark.svg",
         "main.js",
+        "audio.js",
+        "recording.js",
         "pages.js",
         "base.css",
         "meeting.css",

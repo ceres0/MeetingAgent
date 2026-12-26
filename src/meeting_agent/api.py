@@ -34,6 +34,8 @@ from meeting_agent.studio.gateway import Gateway, GatewaySettings
 from meeting_agent.studio.jobs import StudioJobs
 from meeting_agent.studio.pdf_import import LIMIT as PDF_LIMIT
 from meeting_agent.studio.pdf_import import PATH as PDF_PATH
+from meeting_agent.studio.speech_import import LIMIT as AUDIO_LIMIT
+from meeting_agent.studio.speech_import import PATH as AUDIO_PATH
 from meeting_agent.vector_index import VectorIndexError
 from meeting_agent.workflow import Workflow
 
@@ -48,8 +50,9 @@ class BodyLimitMiddleware:
         if scope["type"] != "http" or scope["method"] not in {"POST", "PUT", "PATCH"}:
             await self.app(scope, receive, send)
             return
-        upload = scope["method"] == "POST" and scope.get("path") == PDF_PATH
-        limit = PDF_LIMIT if upload else self.max_bytes
+        limit = self.max_bytes
+        if scope["method"] == "POST":
+            limit = {PDF_PATH: PDF_LIMIT, AUDIO_PATH: AUDIO_LIMIT}.get(scope.get("path"), limit)
         size, messages = 0, []
         while True:
             message = await receive()
@@ -97,7 +100,7 @@ def _web_bundle(root: Path):
 
 
 def create_app(settings: Settings | None = None, model: ModelPort | None = None, *,
-               gateway: Gateway | None = None, offline: bool = False, semantic=None) -> FastAPI:
+               gateway: Gateway | None = None, offline: bool = False, semantic=None, speech=None) -> FastAPI:
     settings = settings or Settings()
 
     @asynccontextmanager
@@ -134,6 +137,7 @@ def create_app(settings: Settings | None = None, model: ModelPort | None = None,
                 else gateway or Gateway(GatewaySettings())
             )
             app.state.semantic = semantic
+            app.state.speech = speech
             app.state.studio = StudioJobs(app.state.store, configured)
             resources.callback(app.state.studio.close)
             yield
