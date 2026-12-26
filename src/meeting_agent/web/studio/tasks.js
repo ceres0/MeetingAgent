@@ -98,6 +98,16 @@ const recordLabels = {
   error: "记录中登记失败",
   ambiguous: "多条登记待核对",
 };
+// Voice transcription is not identity evidence, including in optional model output.
+function inRecording(item) {
+  return item.refs.some((ref) => S.doc.parts[S.byId.get(ref)?.part]?.recording);
+}
+function suggestedOwner(item) {
+  if (!inRecording(item)) return item.owner;
+  return item.refs.some((ref) => S.byId.get(ref)?.speaker === item.owner)
+    ? item.owner
+    : null;
+}
 function registration(a) {
   if (a.source_record) return a.source_record;
   if (S.mode !== "ai") return null;
@@ -159,7 +169,7 @@ export function prepareTasks(items, existing = null) {
       required: true,
       "aria-label": "行动内容 " + (i + 1),
     });
-    const owner = input(original?.owner ?? a.owner ?? "", {
+    const owner = input(original?.owner ?? suggestedOwner(a) ?? "", {
       placeholder: "请填写负责人",
       maxlength: 100,
       list: "owner-list",
@@ -180,6 +190,8 @@ export function prepareTasks(items, existing = null) {
       original?.conditional ?? Boolean(a.condition),
     );
     const content = group(
+      inRecording(a) &&
+        sub("来自录音，请复听后确认行动与负责人。未核实的姓名不会预填。"),
       label("任务标题", title),
       div("form-grid", label("负责人", owner), label("截止日期（可选）", due)),
       a.due_raw &&
@@ -382,7 +394,7 @@ export function actionList(items) {
   const cards = page.items.map((a) => {
     const record = registration(a);
     const task = approvedFor(a);
-    const owner = task?.owner ?? a.owner;
+    const owner = task?.owner ?? suggestedOwner(a);
     const prior = !task && priorTasks(a.text).length > 0;
     const due = task ? task.due_date : a.due_date || a.due_raw;
     const open = () => (task ? editTask(task) : prepareTasks([a]));
@@ -398,6 +410,7 @@ export function actionList(items) {
       div(
         "action-body",
         btn(task?.title || a.text, open, "plain item-title"),
+        !task && inRecording(a) && badge("需复听", "gold"),
         a.condition && badge("有前提", "gold"),
         prior && badge("上次已有同名任务", "gold"),
         record &&

@@ -1,0 +1,86 @@
+[
+  {
+    "id": "Bed008",
+    "language": "en",
+    "frames": 82453718,
+    "bytes": 164907480,
+    "sha256": "e8aff28fb66b0971189d486b92d9244fa064ae68a782cd4c07482978004e4b7d"
+  },
+  {
+    "id": "Bed010",
+    "language": "en",
+    "frames": 51112150,
+    "bytes": 102224344,
+    "sha256": "5fe5a636e89b0befa586767849f00813fc3d3794edb3e0dd5a655c1cc3ec40f7"
+  },
+  {
+    "id": "Bed015",
+    "language": "en",
+    "frames": 77787136,
+    "bytes": 155574316,
+    "sha256": "87e94ca3ea670f36686eb017a9c3d18cc95b60976bb1625660ffa4dbb72c9a83"
+  },
+  {
+    "id": "Bed016",
+    "language": "en",
+    "frames": 45262635,
+    "bytes": 90525314,
+    "sha256": "f5e0ffde1b059e6ba08191617059667a49dd1b9e6f4a5e997f356d07fd1b8729"
+  },
+  {
+    "id": "Bmr012",
+    "language": "en",
+    "frames": 40301782,
+    "bytes": 80603608,
+    "sha256": "2d46ee0c2fd6c233c176cfad74df09f9312f5662353aeb1fb9a030aae48a2819"
+  },
+  {
+    "id": "Bmr014",
+    "language": "en",
+    "frames": 48212352,
+    "bytes": 96424748,
+    "sha256": "fa3d628f12d97c5792940ae38f67b3fde84c31d5079c23a4a2f0dd1767045c78"
+  },
+  {
+    "id": "Bmr023",
+    "language": "en",
+    "frames": 51350742,
+    "bytes": 102701528,
+    "sha256": "2d358ae50d14047f0b8c579b0116830a35a80f85a0bcebc2672e27dc964f41e4"
+  },
+  {
+    "id": "Bmr026",
+    "language": "en",
+    "frames": 43086806,
+    "bytes": 86173656,
+    "sha256": "b48ec9e4a159d932febc49547f0024a4bc448ad5de81ddac0f332ac3f475867b"
+  },
+  {
+    "id": "Bro011",
+    "language": "en",
+    "frames": 36291798,
+    "bytes": 72583640,
+    "sha256": "601ec71c6b2bdec9f30cfbc3287659ae712a1edae74e90546df2b42ca782d147"
+  },
+  {
+    "id": "Bro019",
+    "language": "en",
+    "frames": 62120576,
+    "bytes": 124241196,
+    "sha256": "80fb1fbb4cef650460984e7ae240ca1db349cce857d722c5dec980cfc93c1c45"
+  },
+  {
+    "id": "Bro022",
+    "language": "en",
+    "frames": 50913707,
+    "bytes": 101827458,
+    "sha256": "38b6bfcfca1181649d42e33b1ffd1c2c7a1fabb96becd5a89997b7e54343ba05"
+  },
+  {
+    "id": "Bro027",
+    "language": "en",
+    "frames": 70038486,
+    "bytes": 140077016,
+    "sha256": "ffd8a916efdc9acf402ea4a2fee70745b56268080277f1df5871b594bef9c110"
+  }
+]

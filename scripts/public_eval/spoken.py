@@ -121,6 +121,7 @@ def match(gold, hypotheses, *, lexical=True):
 def cues(minutes):
     actions = [r["refs"] for r in minutes["actions"]]
     review = [r.get("refs") or [r["ref"]] for r in minutes["review_cues"]]
+    review.extend([[r["ref"]] for r in minutes.get("recording_checks", [])])
     requests = [r.get("refs") or [r["ref"]] for r in minutes.get("request_cues", [])]
     return {
         "actions": actions,
@@ -137,7 +138,26 @@ def recordings_group(lang, split):
             yield row, part, path
 
 
-def evaluate(lang, mode, split):
+def alternative(turns, minutes):
+    from scripts.public_eval.cue_rerank import FOLDER, extras, promises, review
+
+    models = json.loads((FOLDER / "weights.json").read_text())
+    used = {r for item in minutes["actions"] for r in item["refs"]} | {
+        r["ref"] for r in minutes.get("recording_checks", [])
+    }
+    ranked = review(
+        extras(turns, promises.evidence(turns)),
+        models,
+        {i for i, t in enumerate(turns) if t["id"] in used},
+    )
+    if [turns[i]["id"] for i in ranked["base"]] != [r["ref"] for r in minutes["review_cues"]]:
+        raise ValueError("different baseline")
+    return cues({**minutes, "review_cues": [{"ref": turns[i]["id"]} for i in ranked["point_mix"]]})[
+        "with_review"
+    ]
+
+
+def evaluate(lang, mode, split, compare=False):
     store = Store(":memory:")
     hashes = hashlib.sha256()
     counts = Counter()
@@ -164,6 +184,10 @@ def evaluate(lang, mode, split):
             turns = doc["turns"]
             ids = {t["id"]: t for t in turns}
             stages = cues(minutes)
+            if compare:
+                stages["mix"] = alternative(turns, minutes)
+                if len(stages["mix"]) != len(stages["with_review"]):
+                    raise ValueError("changed review budget")
             stages["all"] = [[t["id"]] for t in turns]
             totals = Counter(
                 files=1,
@@ -172,6 +196,14 @@ def evaluate(lang, mode, split):
                 unscorable=sum(not words(r.text) for r in gold),
                 turns=len(turns),
                 assignments=sum(bool(t["owner"]) for t in minutes["actions"]),
+            )
+            totals.update(
+                {
+                    "deferred_" + kind: sum(
+                        item["kind"] == kind for item in minutes.get("recording_checks", [])
+                    )
+                    for kind in ("check_owner", "incomplete_object")
+                }
             )
             for name, groups in stages.items():
                 spans = [[ids[v] for v in refs] for refs in groups]
@@ -207,6 +239,7 @@ def main():
     parser.add_argument("modes", nargs="+", choices=["manual", "auto", "en_plus"])
     parser.add_argument("--split", choices=["dev", "test", "all"], default="dev")
     parser.add_argument("--label", required=True)
+    parser.add_argument("--compare", action="store_true")
     args = parser.parse_args()
     if not re.fullmatch(r"[a-z0-9]{1,28}", args.label):
         raise ValueError("unexpected label")
@@ -215,7 +248,7 @@ def main():
         file = SCORES / f"{args.label}-{args.lang}-{args.split}-{mode}.json"
         if file.exists():
             raise ValueError("results already available")
-        info = evaluate(args.lang, mode, args.split)
+        info = evaluate(args.lang, mode, args.split, args.compare)
         with file.open("x") as f:
             json.dump(info, f, indent=2)
         print(mode, info["counts"], flush=True)

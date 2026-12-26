@@ -39,7 +39,7 @@ import {
   projectName,
 } from "./ui.js";
 import { topicsPanel } from "./outcomes.js";
-import { timeline, stopReview } from "./timeline.js";
+import { timeline, stopReview, listening } from "./timeline.js";
 import { citations, cloud, jobBanner } from "./assistant.js";
 import {
   editContext,
@@ -428,6 +428,7 @@ function followups(doc) {
 }
 function speechReview(doc) {
   const items = [
+    ...(doc.minutes.recording_checks || []),
     ...(doc.minutes.review_cues || []),
     ...(doc.minutes.request_cues || []),
   ];
@@ -442,9 +443,11 @@ function speechReview(doc) {
       h(
         "strong",
         {},
-        items.some((c) => c.kind === "request")
-          ? "待复核的分工线索"
-          : "待复核的口头承诺",
+        doc.minutes.recording_checks?.length
+          ? "录音线索待复听"
+          : items.some((c) => c.kind === "request")
+            ? "待复核的分工线索"
+            : "待复核的口头承诺",
       ),
       badge(items.length),
       spacer(),
@@ -453,7 +456,7 @@ function speechReview(doc) {
     h(
       "p",
       "chapter-note",
-      "这些英文发言可能涉及会后工作，也可能只是建议或当场操作。请先核对上下文，需要时再从逐字稿补充任务。",
+      "这些发言可能是建议或当场操作。请核对上下文、工作内容和承接人，需要时再从逐字稿补充任务。",
     ),
     items.map(({ ref, kind }) => {
       const t = S.byId.get(ref);
@@ -462,6 +465,55 @@ function speechReview(doc) {
         row(
           span("muted tiny", t.speaker || "未标注"),
           kind === "request" && badge("有请求，未确认承接", "gold"),
+          kind === "check_owner" && badge("负责人未核实", "gold"),
+          kind === "incomplete_object" && badge("缺少具体事项", "gold"),
+          doc.parts[t.part]?.recording &&
+            btn(
+              "复听",
+              () => {
+                const i = doc.turns.indexOf(t);
+                const nearby = doc.turns
+                  .slice(Math.max(0, i - 1), i + 2)
+                  .filter(
+                    (r) =>
+                      r.part === t.part &&
+                      r.end >= t.start - 3 &&
+                      r.start <= t.end + 3,
+                  );
+                modal(
+                  "复听行动线索",
+                  listening(t),
+                  hint(
+                    "邻近片段可能来自其他人。标注发言人或校正文字后，系统会重新提取。",
+                  ),
+                  nearby.map((v) =>
+                    div(
+                      "small-card",
+                      row(
+                        badge(
+                          v === t ? "当前段" : "上下文",
+                          v === t ? "sea" : "",
+                        ),
+                        span(
+                          "muted",
+                          stamp(v) + " · " + (v.speaker || "未标注"),
+                        ),
+                      ),
+                      h("p", "flow-text", v.text),
+                    ),
+                  ),
+                  buttons(
+                    btn("关闭窗口", closeModal),
+                    primary("定位到逐字稿", () => {
+                      closeModal();
+                      gotoTab("transcript", ref);
+                    }),
+                  ),
+                );
+              },
+              "plain link sm",
+              "play",
+            ),
           citations([ref], true),
           spacer(),
           btn(

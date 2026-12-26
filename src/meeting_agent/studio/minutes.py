@@ -23,6 +23,7 @@ from meeting_agent.studio.multipart import with_parts
 from meeting_agent.studio.outcomes import agenda, highlights, lookup
 from meeting_agent.studio.overview import overview
 from meeting_agent.studio.promises import request_cues, review_cues
+from meeting_agent.studio.recording_checks import screen
 from meeting_agent.studio.records import filings, source_record
 
 DECISION = re.compile(
@@ -461,7 +462,8 @@ def local_minutes(doc):
             if len(text) >= 8 and not (suggestion or undecided or action or negative):
                 topics.append(entry)
         commitments.finish_turn(turn)
-    groups["actions"] = list(commitments.active.values())
+    raw_actions = list(commitments.active.values())
+    groups["actions"], recording_checks = screen(doc, raw_actions)
     for action in groups["actions"]:
         if record := source_record(action["refs"], records):
             action["source_record"] = record
@@ -488,13 +490,14 @@ def local_minutes(doc):
     if not summary and doc["turns"]:
         first = next((t for t in doc["turns"] if t["id"] not in withdrawn), doc["turns"][0])
         summary = [{"text": excerpt(first["text"]), "refs": [first["id"]]}]
-    review = review_cues(doc["turns"], groups["actions"])
-    requests = request_cues(doc["turns"], groups["actions"], review, set(records) | set(withdrawn))
+    review = review_cues(doc["turns"], raw_actions)
+    requests = request_cues(doc["turns"], raw_actions, review, set(records) | set(withdrawn))
     return {
         "engine": "local",
         "summary": summary,
         **({"agenda": agenda_records} if agenda_records else {}),
         "review_cues": review,
+        **({"recording_checks": recording_checks} if recording_checks else {}),
         **({"request_cues": requests} if requests else {}),
         **groups,
         "scanned_turns": len(doc["turns"]),

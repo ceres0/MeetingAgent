@@ -1515,3 +1515,8 @@
     padding: 10px 12px 15px;
   }
 }
+
+.speech-cue > .row {
+  flex-wrap: wrap;
+  gap: 7px;
+}

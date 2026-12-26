@@ -483,9 +483,9 @@ async function audioJourney(real) {
       cues: more
         ? [
             { start: 0.5, end: 2, text: "今天先核对测试数字。" },
-            { start: 4, end: 6, text: "明天继续讨论。" },
+            { start: 4, end: 6, text: "我来统计。" },
           ]
-        : [{ start: 1, end: 5, text: "记录到这里。" }],
+        : [{ start: 1, end: 5, text: "周宁负责整理报名表。" }],
     };
     if (calls.length === 2) {
       await delay(750);
@@ -560,7 +560,7 @@ async function audioJourney(real) {
   ]);
   if (!real) {
     assert(!JSON.stringify(sent).includes("测试数字"));
-    assert(!JSON.stringify(sent).includes("记录到这里"));
+    assert(!JSON.stringify(sent).includes("周宁"));
   }
   await dialog()
     .getByText(/仅导入/)
@@ -587,6 +587,29 @@ async function audioJourney(real) {
   const mid = page.url().split("/").at(-1);
   const doc = await get("/v1/studio/meetings/" + mid);
   assert.equal(doc.parts[0].recording.duration, length);
+  if (!real) {
+    assert.equal(doc.minutes.actions.length, 0);
+    assert.equal(doc.minutes.recording_checks.length, 2);
+    await page.locator(".speech-review summary").click();
+    await text("缺少具体事项").waitFor();
+    await text("负责人未核实").waitFor();
+    await page
+      .locator(".speech-cue")
+      .first()
+      .getByRole("button", { name: "复听", exact: true })
+      .click();
+    assert.match(await dialog().innerText(), /今天先核对测试数字/);
+    assert(!/周宁/.test(await dialog().innerText()));
+    await click("复听本段");
+    await page.waitForFunction(
+      () => !document.querySelector("dialog audio").paused,
+    );
+    await click("暂停复听");
+    await audit("hearing unconfirmed action");
+    await capture("recording-action");
+    await click("关闭窗口");
+    await waitClosed();
+  }
   assert(
     doc.turns.length >= 3 &&
       doc.turns.every(
