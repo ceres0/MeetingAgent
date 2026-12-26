@@ -1506,6 +1506,31 @@ try {
   mark(
     "closure matching, no preselected outcome and only the verified original task updated",
   );
+  if (!live) {
+    await click("导入会议");
+    await click("导入文件");
+    await dialog()
+      .locator("input[type=file]")
+      .setInputFiles({
+        name: "2026-04-21.md",
+        mimeType: "text/markdown",
+        buffer: Buffer.from(
+          "# 研发例会 2026-04-14\n## 会议纪要\n**议题1、样机采购**\n汇报人：测试成员\n会议结论：\n同意小范围采购。",
+        ),
+      });
+    await click("预览导入");
+    await text("请核对不同的日期来源", dialog()).waitFor();
+    await click("正文第 1 行 · 2026-04-14");
+    assert.equal(
+      await dialog().locator("input[type=date]").inputValue(),
+      "2026-04-14",
+    );
+    await click("预览导入");
+    await dialog().locator(".date-review").waitFor();
+    await widthCheck("date conflict");
+    await click("关闭", dialog());
+    mark("a conflicting filename never overrides a reviewed meeting date");
+  }
   if (!live) await collectionJourney();
   if (!live) await audioJourney(withAudio);
   if (withCollection) await collectionJourney(true);

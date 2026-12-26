@@ -15,6 +15,7 @@ from meeting_agent.studio.library import source_parts
 from meeting_agent.studio.pdf_text import body_text
 from meeting_agent.studio.sources import label
 from meeting_agent.studio.speaker_edits import overlays, speaker_payload
+from meeting_agent.studio.written import layout_field, written_parts
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS studio_edits(
@@ -105,13 +106,18 @@ def document(meeting: dict, parts: list[dict], edits: list[dict], project_id=Non
     fields, undoable = overlays(edits)
     context = json.loads(fields.get(("context", "meeting"), "{}"))
     turns, part = [], 0
+    written = written_parts(meeting["transcript"], parts)
     for a, b, meta in _ranges(meeting):
         while part + 1 < len(parts) and a >= parts[part]["end"]:
             part += 1
         raw = meeting["transcript"][a:b]
         pages = parts[part].get("pages") if parts else None
         location = {}
-        if parts and parts[part].get("recording"):
+        continuation = a > meta.get("char_start", a) and meeting["transcript"][a - 1] not in "\r\n"
+        if continuation and not pages:
+            # Internal citation windows are not new speaker labels.
+            clock, name, body = None, None, raw.strip()
+        elif parts and parts[part].get("recording"):
             # "Alice: ..." and apparent clock labels can be spoken content.
             clock, name, body = None, None, raw.strip()
         elif pages:
@@ -125,6 +131,15 @@ def document(meeting: dict, parts: list[dict], edits: list[dict], project_id=Non
         if not body and clock and name and meta.get("speaker") == name:
             continue
         original = meta.get("speaker") or name
+        if (
+            part in written
+            and layout_field(
+                meeting["transcript"][meta.get("char_start", a) : meta.get("char_start", a) + 80],
+                original,
+            )
+            and not fields.get(("alias", original))
+        ):
+            original, body = None, raw.strip()
         if meta.get("speaker") and name and name != meta["speaker"]:
             # E.g. subtitle body "主题：…" with separate speaker metadata.
             body = raw.strip()

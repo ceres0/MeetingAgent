@@ -1,0 +1,27 @@
+{
+  "manifest": "69015ffe8074f238e2fbc559fbdd89cf37a88b06210d3cdf6dd531326d56d084",
+  "counts": {
+    "files": 649,
+    "presenter_before": 1403,
+    "presenter_after": 0,
+    "labels_before": 561,
+    "labels_after": 0,
+    "matching_views": 649,
+    "hints": 645,
+    "file": 643,
+    "heading": 358,
+    "both": 356,
+    "conflicts": 9
+  },
+  "review_ids": [
+    "harmony-007",
+    "harmony-022",
+    "harmony-046",
+    "harmony-108",
+    "harmony-150",
+    "harmony-152",
+    "harmony-153",
+    "harmony-440",
+    "eulertc-024"
+  ]
+}

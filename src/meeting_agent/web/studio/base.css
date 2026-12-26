@@ -1398,3 +1398,17 @@ select {
     width: 100%;
   }
 }
+
+.date-review {
+  background: var(--tint);
+  border-radius: 12px;
+  padding: 14px;
+  gap: 9px;
+}
+.date-review strong,
+.date-review svg {
+  color: var(--accent);
+}
+.date-review .row {
+  flex-wrap: wrap;
+}

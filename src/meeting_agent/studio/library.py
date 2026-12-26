@@ -1,10 +1,10 @@
 """Transactional ingestion and small projections shared by the studio UI and adapters."""
 
 import json
-from collections import Counter
 
 from meeting_agent.storage import Conflict, Store, _hash, _json, _now
 from meeting_agent.studio.sources import ImportRequest, Intake, normalize
+from meeting_agent.studio.written import preview_dates, preview_speakers
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS studio_sources(
@@ -92,7 +92,12 @@ def ingest(store: Store, workspace: str, payload: Intake) -> dict:
                 "char_count": len(meeting.transcript),
                 "segment_count": len(meeting.segments),
                 "parts": parts,
-                "speakers": dict(Counter(s.speaker for s in meeting.segments if s.speaker)),
+                "speakers": preview_speakers(meeting, parts),
+                "date_hints": [
+                    {**hint, "part": i}
+                    for i, p in enumerate(payload.parts, 1)
+                    if (hint := preview_dates(p))
+                ],
                 "timed": sum(s.timestamp_start is not None for s in meeting.segments),
                 "sample": meeting.transcript[:1200],
                 "duplicate_id": prior[0] if prior else None,

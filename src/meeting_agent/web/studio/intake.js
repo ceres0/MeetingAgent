@@ -152,6 +152,41 @@ export function samplePrompt() {
   );
 }
 
+function datePrompts(plan, restore) {
+  const hints = plan.date_hints || [];
+  const dates = new Set(
+    hints.flatMap((d) => [d.heading_date, d.file_date]).filter(Boolean),
+  );
+  const mismatch =
+    dates.size > 1 ||
+    hints.some((d) => d.multiple || d.conflict) ||
+    (plan.meeting_date && dates.size && !dates.has(plan.meeting_date));
+  if (!hints.length || (!mismatch && plan.meeting_date)) return null;
+  return div(
+    "date-review stack",
+    row(
+      icon("calendar", 16),
+      h("strong", {}, mismatch ? "请核对不同的日期来源" : "可以补充会议日期"),
+    ),
+    sub("未自动改动日期。点选来源后，请在编辑页核对，再重新预览。"),
+    hints.map((d) =>
+      div(
+        "row wrap",
+        plan.parts.length > 1 && span("muted", "文件 " + d.part),
+        d.heading_date &&
+          btn(
+            "正文第 " + d.heading_line + " 行 · " + d.heading_date,
+            () => restore(d.heading_date),
+            "btn sm",
+          ),
+        d.file_date &&
+          btn("文件名 · " + d.file_date, () => restore(d.file_date), "btn sm"),
+        d.multiple && span("muted", "发现多处日期，请检查是否需要按会议拆分。"),
+      ),
+    ),
+  );
+}
+
 export function openImport(project = "", preset = null) {
   const previous = !preset && S.intakeDraft;
   let mode = preset?.mode || "paste",
@@ -577,6 +612,11 @@ export function openImport(project = "", preset = null) {
             preview.timed +
             " 个时间标记",
         ),
+        datePrompts(preview, (selected) => {
+          const changed = { ...snapshotNow, when: selected };
+          S.intakeDraft = changed;
+          openImport(changed.project, changed);
+        }),
         preview.parts.map((part, i) => [
           pageBadge(part),
           part.recording?.selection &&
