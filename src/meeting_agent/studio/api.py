@@ -13,6 +13,8 @@ from meeting_agent.studio.checks import check_draft
 from meeting_agent.studio.continuity import SCHEMA as FLAGS_SCHEMA
 from meeting_agent.studio.continuity import Agenda, Flags, Search, brief, flags, search
 from meeting_agent.studio.exports import Export, export_document
+from meeting_agent.studio.followups import SCHEMA as FOLLOWUPS_SCHEMA
+from meeting_agent.studio.followups import Followup, apply_followup, followups, task_detail
 from meeting_agent.studio.gateway import AgentError
 from meeting_agent.studio.intelligence import ApprovedTool, ToolRequest, prepare
 from meeting_agent.studio.jobs import SCHEMA as JOB_SCHEMA
@@ -31,7 +33,7 @@ from meeting_agent.studio.transcript import (
     sample_input,
 )
 
-SCHEMA = LIBRARY_SCHEMA + EDIT_SCHEMA + TASK_SCHEMA + JOB_SCHEMA + FLAGS_SCHEMA
+SCHEMA = LIBRARY_SCHEMA + EDIT_SCHEMA + TASK_SCHEMA + JOB_SCHEMA + FLAGS_SCHEMA + FOLLOWUPS_SCHEMA
 
 
 class Manuscript(Versioned):
@@ -97,6 +99,7 @@ def install_studio(app, workspace):
             **doc,
             "minutes": local_minutes(doc),
             **request.app.state.studio.current(scope, doc),
+            **followups(request.app.state.store, scope, doc, request.state.actor_id),
         }
 
     @router.post("/meetings/{mid}/corrections")
@@ -123,6 +126,14 @@ def install_studio(app, workspace):
     @router.post("/meetings/{mid}/tasks")
     def publish(mid: str, payload: Confirmation, request: Request, scope: str = Depends(workspace)):
         return confirm_tasks(request.app.state.store, scope, mid, payload, request.state.actor_id)
+
+    @router.get("/tasks/{task_id}")
+    def task(task_id: str, request: Request, scope: str = Depends(workspace)):
+        return task_detail(request.app.state.store, scope, task_id)
+
+    @router.post("/meetings/{mid}/followups")
+    def follow(mid: str, payload: Followup, request: Request, scope: str = Depends(workspace)):
+        return apply_followup(request.app.state.store, scope, mid, payload, request.state.actor_id)
 
     @router.post("/meetings/{mid}/verify")
     def verify(mid: str, payload: Manuscript, request: Request, scope: str = Depends(workspace)):

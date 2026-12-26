@@ -145,33 +145,52 @@ def catalog(store: Store, workspace: str) -> dict:
                 (workspace,),
             )
         ]
-        tasks = []
-        for row in db.execute(
-            """
-            SELECT t.task_id,t.title,t.owner,t.status,t.due_date,t.citations,
-                   r.meeting_id,p.project_id,progress.current_json,m.title AS meeting_title
-            FROM tasks t JOIN runs r ON r.workspace_id=t.workspace_id AND r.run_id=t.run_id
-            JOIN studio_meetings m ON m.workspace_id=r.workspace_id AND m.meeting_id=r.meeting_id
-            LEFT JOIN meeting_projects p ON p.workspace_id=r.workspace_id AND p.meeting_id=r.meeting_id
-            LEFT JOIN task_progress progress ON progress.workspace_id=t.workspace_id AND progress.task_id=t.task_id
-            WHERE t.workspace_id=? ORDER BY t.created_at DESC,t.task_id""",
-            (workspace,),
-        ):
-            task = dict(row)
-            task["approved"] = {"title": task["title"]}
-            task["citations"] = [
-                {name: c.get(name) for name in ("char_start", "char_end")}
-                for c in json.loads(task["citations"])
-            ]
-            overlay = json.loads(task.pop("current_json") or "{}")
-            task.update(
-                {
-                    key: overlay[key]
-                    for key in ("title", "owner", "due_date", "status")
-                    if key in overlay
-                }
-            )
-            if task["status"] == "blocked_condition":
-                task["status"] = "blocked"
-            tasks.append(task)
+        tasks = task_rows(db, workspace)
     return {"meetings": meetings, "projects": projects, "tasks": tasks}
+
+
+def task_rows(db, workspace, project=None):
+    tasks = []
+    for row in db.execute(
+        """
+        SELECT t.task_id,t.title,t.owner,t.status,t.due_date,t.citations,
+               r.meeting_id,p.project_id,progress.current_json,m.title AS meeting_title,coalesce(progress.version,1) AS version,
+               m.meeting_date,m.created_at AS meeting_created,coalesce(f.archived,0) AS archived
+        FROM tasks t JOIN runs r ON r.workspace_id=t.workspace_id AND r.run_id=t.run_id
+        JOIN studio_meetings m ON m.workspace_id=r.workspace_id AND m.meeting_id=r.meeting_id
+        LEFT JOIN meeting_projects p ON p.workspace_id=r.workspace_id AND p.meeting_id=r.meeting_id
+        LEFT JOIN task_progress progress ON progress.workspace_id=t.workspace_id AND progress.task_id=t.task_id
+        LEFT JOIN studio_library_flags f ON f.workspace_id=r.workspace_id AND f.meeting_id=r.meeting_id
+        WHERE t.workspace_id=? AND (? IS NULL OR p.project_id=?) ORDER BY t.created_at DESC,t.task_id""",
+        (workspace, project, project),
+    ):
+        task = dict(row)
+        task["approved"] = {"title": task["title"]}
+        task["citations"] = [
+            {name: c.get(name) for name in ("char_start", "char_end")}
+            for c in json.loads(task["citations"])
+        ]
+        overlay = json.loads(task.pop("current_json") or "{}")
+        task.update(
+            {
+                key: overlay[key]
+                for key in ("title", "owner", "due_date", "status")
+                if key in overlay
+            }
+        )
+        task["condition_unresolved"] = overlay.get(
+            "condition_unresolved", task["status"] == "blocked_condition"
+        )
+        if project is None:
+            for key in (
+                "archived",
+                "meeting_date",
+                "meeting_created",
+                "condition_unresolved",
+                "version",
+            ):
+                del task[key]
+        if task["status"] == "blocked_condition":
+            task["status"] = "blocked"
+        tasks.append(task)
+    return tasks

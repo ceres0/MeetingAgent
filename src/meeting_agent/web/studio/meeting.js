@@ -1,5 +1,10 @@
 import {
   S,
+  version,
+  statuses,
+  closeModal,
+  reload,
+  hint,
   h,
   div,
   row,
@@ -184,6 +189,112 @@ function differences(doc) {
     ),
   );
 }
+
+const issueNames = {
+  ambiguous: "存在多种对应关系，需手动核对",
+  check_status: "识别到同一任务，进度尚不明确",
+  check_dates: "先核对两场会议的先后顺序",
+  blocked: "请先核对阻塞或前置条件",
+};
+function confirmProgress(lead, doc) {
+  const status = statuses[lead.suggested];
+  const payload = {
+    ...version(doc),
+    preview_hash: lead.preview_hash,
+    task_id: lead.task_id,
+    task_version: lead.task_version,
+    decision: "confirm",
+  };
+  modal(
+    "核对跨会议进度",
+    group(
+      h("h3", "flow-text", lead.title),
+      sub(
+        "原任务来自《" +
+          lead.meeting_title +
+          "》 · " +
+          lead.owner +
+          " · v" +
+          lead.task_version,
+      ),
+      row(badge(statuses[lead.status]), icon("next", 16), badge(status, "sea")),
+    ),
+    group(
+      h("strong", {}, "本次发言"),
+      h(
+        "blockquote",
+        "source-block",
+        (lead.speaker || "未标注") + "　" + lead.text,
+      ),
+    ),
+    hint(
+      "仅更新原任务的本地状态。保留原审批和本次依据，不创建第二份任务。若项目已共享，新状态将对链接持有人可见。",
+    ),
+    buttons(
+      btn("取消", closeModal),
+      primary(
+        "确认更新为" + status,
+        async () => {
+          await api(path("/followups", doc), payload);
+          closeModal();
+          reload();
+          toast("原任务已更新为" + status);
+        },
+        "check",
+      ),
+    ),
+  );
+}
+function followups(doc) {
+  if (!doc.followups?.length && !doc.applied?.length) return null;
+  return h(
+    "section",
+    "minutes-section",
+    titleRow("上次会议的行动", null, "history"),
+    doc.followups.map((t) =>
+      div(
+        "small-card",
+        div(
+          "title-row",
+          btn(t.title, () => editTask(t), "plain item-title"),
+          badge(statuses[t.status]),
+        ),
+        sub("来自《" + t.meeting_title + "》 · " + t.owner),
+        h("p", "flow-text", t.text, " ", citations(t.refs, true)),
+        div(
+          "title-row",
+          t.issue
+            ? sub(issueNames[t.issue])
+            : badge("可能已更新为「" + statuses[t.suggested] + "」", "sea"),
+          t.suggested
+            ? btn(
+                "核对进度",
+                () => confirmProgress(t, doc),
+                "btn sm",
+                "checked",
+              )
+            : btn("查看原任务", () => editTask(t), "btn sm", "leave"),
+        ),
+      ),
+    ),
+    doc.applied.map((t) =>
+      div(
+        "small-card",
+        div(
+          "title-row",
+          btn(t.title, () => editTask(t), "plain item-title"),
+          badge("已确认 · " + statuses[t.status], "sea"),
+        ),
+        row(
+          sub("本次会议曾更新至任务 v" + t.task_version),
+          t.content_revision === doc.content_revision
+            ? citations([t.ref], true)
+            : badge("原话已修订"),
+        ),
+      ),
+    ),
+  );
+}
 function minutes() {
   const m = current();
   const local = m.engine === "local";
@@ -248,6 +359,7 @@ function minutes() {
         btn("补充信息", editContext, "plain sm link", "calendar"),
       ),
     differences(doc),
+    followups(doc),
     !identical && minutesGroup("关键决定", "flag", "violet", m.decisions, true),
     m.actions.length ? actionList(m.actions) : null,
     minutesGroup("风险与阻塞", "alert", "gold", m.risks),

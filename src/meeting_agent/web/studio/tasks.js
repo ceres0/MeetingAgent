@@ -272,7 +272,7 @@ export function actionList(items) {
 }
 
 export async function editTask(task) {
-  const t = await product("/tasks/" + encodeURIComponent(task.task_id));
+  const t = await api("/tasks/" + encodeURIComponent(task.task_id));
   const title = input(t.title, { maxlength: 200 });
   const owner = input(t.owner, { maxlength: 100 });
   const due = input(/^\d{4}-\d{2}-\d{2}$/.test(t.due_date) ? t.due_date : "", {
@@ -404,22 +404,40 @@ export async function editTask(task) {
         "details",
         "details",
         h("summary", {}, "变更历史 · " + t.history.length),
-        [...t.history]
-          .reverse()
-          .map((v) =>
-            div(
-              "small-card",
-              h("strong", {}, "v" + v.version + " · " + day(v.created_at)),
-              sub(v.reason),
-              sub(
-                v.after.owner +
-                  " · " +
-                  statuses[v.after.status] +
-                  " · " +
-                  (v.after.due_date || "日期未定"),
+        [...t.history].reverse().map((v) =>
+          div(
+            "small-card",
+            h("strong", {}, "v" + v.version + " · " + day(v.created_at)),
+            sub(v.reason),
+            v.followup &&
+              group(
+                h(
+                  "blockquote",
+                  "source-block",
+                  (v.followup.speaker || "未标注") + " · " + v.followup.text,
+                ),
+                btn(
+                  "查看后续会议",
+                  () =>
+                    navigate(
+                      "meetings/" +
+                        v.followup.meeting_id +
+                        "/transcript/" +
+                        v.followup.ref,
+                    ),
+                  "plain link sm",
+                  "leave",
+                ),
               ),
+            sub(
+              v.after.owner +
+                " · " +
+                statuses[v.after.status] +
+                " · " +
+                (v.after.due_date || "日期未定"),
             ),
           ),
+        ),
       ),
     buttons(
       link("飞书交付", "/classic#/tasks", "plain link sm"),

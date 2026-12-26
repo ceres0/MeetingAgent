@@ -266,11 +266,12 @@ try {
         name: "补充.vtt",
         mimeType: "text/vtt",
         buffer: Buffer.from(
-          "WEBVTT\n\n00:00.020 --> 00:01.000\n<v Speaker 1>本期的风险是安卓适配时间不足。</v>",
+          "WEBVTT\n\n00:00.020 --> 00:01.000\n<v Speaker 1>本期的风险是安卓适配时间不足。</v>\n\n00:01.020 --> 00:02.000\n<v 李欣>整理灰度用户清单已经完成。</v>",
         ),
       },
     ]);
   await dialog().getByLabel("会议标题").fill("第二次灰度评审");
+  await dialog().getByLabel("会议日期").fill("2026-12-28");
   await click("预览导入");
   await text("2 个来源").waitFor();
   await click("确认导入");
@@ -278,6 +279,20 @@ try {
     .locator("h1")
     .getByText("第二次灰度评审", { exact: true })
     .waitFor();
+  await click("核对进度");
+  await capture("followup");
+  assert.equal(
+    (await get("/v1/product/tasks")).filter((t) => t.status === "completed")
+      .length,
+    0,
+  );
+  await click("确认更新为已完成");
+  await waitClosed();
+  await text("已确认 · 已完成").waitFor();
+  const updated = await get("/v1/product/tasks");
+  assert.equal(updated.length, 3);
+  assert.equal(updated.filter((t) => t.status === "completed").length, 1);
+  mark("confirmed follow-up updates original task without duplication");
   await page.locator(".timeline input[type=file]").setInputFiles({
     name: "silent.wav",
     mimeType: "audio/wav",
