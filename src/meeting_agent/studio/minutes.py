@@ -554,6 +554,7 @@ def with_corrections(doc, question, response):
                 "text": excerpt_for_question(t, question),
                 "refs": [t["id"]],
                 "prompt_ref": first["prompt_ref"],
+                **({"prompt_refs": first["prompt_refs"]} if first.get("prompt_refs") else {}),
                 "later_change": True,
             },
         )
@@ -564,13 +565,15 @@ def with_corrections(doc, question, response):
 
 
 def answer(doc, question, minutes, *, reranker=None, strict=False):
-    result = _answer(doc, question, minutes, reranker=reranker)
+    result = _answer(
+        doc, question, minutes, reranker=reranker, allow_order=not strict and reranker is None
+    )
     query = within_period(doc, question)
     result = with_parts(doc, query, result, strict=strict)
     return cautious(doc, query, result) if strict else result
 
 
-def _answer(doc, question, minutes, *, reranker=None):
+def _answer(doc, question, minutes, *, reranker=None, allow_order=False):
     question = question.strip()
     if mismatch := scope_mismatch(doc, question):
         return {
@@ -583,7 +586,7 @@ def _answer(doc, question, minutes, *, reranker=None):
             "scanned_turns": 0,
         }
     question = within_period(doc, question)
-    if response := exchange(doc["turns"], question):
+    if response := exchange(doc["turns"], question, allow_order=allow_order):
         return with_corrections(doc, question, response)
     # A deictic question with several possible targets must not return one
     # unqualified date. Offer the concrete subjects as follow-up choices.

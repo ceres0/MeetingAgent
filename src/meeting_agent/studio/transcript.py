@@ -12,6 +12,7 @@ from pydantic import Field, field_validator
 from meeting_agent.schemas import StrictModel
 from meeting_agent.storage import Conflict, NotFound, _hash, _now
 from meeting_agent.studio.library import source_parts
+from meeting_agent.studio.pdf_text import body_text
 from meeting_agent.studio.sources import label
 
 SCHEMA = """
@@ -105,7 +106,16 @@ def document(meeting: dict, parts: list[dict], edits: list[dict], project_id=Non
         while part + 1 < len(parts) and a >= parts[part]["end"]:
             part += 1
         raw = meeting["transcript"][a:b]
-        clock, name, body = label(raw)
+        pages = parts[part].get("pages") if parts else None
+        location = {}
+        if pages:
+            matched = [v["page"] for v in pages if v["start"] < b and v["end"] > a]
+            if matched:
+                location = {"page": matched[0], "last_page": matched[-1]}
+            clock, name = None, None
+            body = body_text(raw, meta.get("speaker")) if a == meta.get("char_start") else raw
+        else:
+            clock, name, body = label(raw)
         if not body and clock and name and meta.get("speaker") == name:
             continue
         original = meta.get("speaker") or name
@@ -119,6 +129,7 @@ def document(meeting: dict, parts: list[dict], edits: list[dict], project_id=Non
             {
                 "id": turn_id,
                 "part": part,
+                **location,
                 **(
                     {"topic": meta["topic"]}
                     if meta.get("topic") and a == meta.get("char_start")

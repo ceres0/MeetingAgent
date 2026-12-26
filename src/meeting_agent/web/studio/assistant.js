@@ -39,6 +39,7 @@ import {
   spacer,
 } from "./ui.js";
 import { settings } from "./intake.js";
+import { sourcePage } from "./pages.js";
 
 const operation = { minutes: "模型精读", ask: "会议问答", verify: "纪要核对" };
 const inFlight = new Set();
@@ -387,7 +388,8 @@ export function citations(refs, dense = false) {
   return refs.map((ref) => {
     const t = S.byId.get(ref);
     if (!t) return null;
-    const text = t.start == null && !t.clock ? ref.slice(1) : stamp(t);
+    const text =
+      t.start == null && !t.clock && !t.page ? ref.slice(1) : stamp(t);
     return btn(
       [!dense && icon("sound", 13), text],
       () => evidence(ref),
@@ -457,7 +459,11 @@ function evidencePane() {
             avatar(v.speaker, "small"),
             h("strong", {}, v.speaker || "未标注"),
             spacer(),
-            btn(stamp(v), () => evidence(v.id), "plain link code"),
+            btn(
+              stamp(v),
+              () => (v.page ? sourcePage(v) : evidence(v.id)),
+              "plain link code",
+            ),
           ),
           h("p", "flow-text", v === t ? markedEvidence(v) : v.text),
           v.edited &&
@@ -472,6 +478,7 @@ function evidencePane() {
     ),
     div(
       "row wrap",
+      t.page && btn("查看来源页", () => sourcePage(t), "btn sm", "file"),
       btn("查看逐字稿", () => gotoTab("transcript", t.id), "btn sm", "align"),
       btn("复制发言", () => copy(t.text), "btn sm", "copy"),
     ),
@@ -614,10 +621,18 @@ function dialogueAnswer(result) {
         "exchange-reply",
         row(
           span("muted tiny", "原提问"),
-          citations([item.prompt_ref], true),
+          citations(item.prompt_refs || [item.prompt_ref], true),
           spacer(),
-          item.later_change ? badge("后文更正", "gold") : badge("可能的答复"),
+          item.later_change
+            ? badge("后文更正", "gold")
+            : item.turn_order
+              ? badge("按发言顺序定位", "gold")
+              : badge("可能的答复"),
         ),
+        item.turn_order &&
+          sub(
+            "这位发言人也接续过多位提问者。这里按相邻次序展示，请回看原话确认。",
+          ),
         h("p", "answer-text", item.text, " ", citations(item.refs, true)),
       ),
     ),
@@ -625,6 +640,8 @@ function dialogueAnswer(result) {
 }
 function copyAnswer(result) {
   const lines = [];
+  if (result.items.some((t) => t.turn_order))
+    lines.push("含按连续发言顺序定位的内容，请回看原话。");
   if (result.unfinished_quote) lines.push("未说完的原话，尚未定位到答复。");
   if (result.question_parts?.length)
     lines.push("本次为多个问题的相关摘录，请逐项核对。");
@@ -639,7 +656,17 @@ function copyAnswer(result) {
     const refs = (item.refs || [])
       .map((ref) => S.byId.get(ref))
       .filter(Boolean)
-      .map((t) => "第 " + t.id.slice(1) + " 段");
+      .map(
+        (t) =>
+          (t.page
+            ? (S.doc.parts.length > 1 ? "文件 " + (t.part + 1) + " · " : "") +
+              stamp(t) +
+              " · "
+            : "") +
+          "第 " +
+          t.id.slice(1) +
+          " 段",
+      );
     lines.push(item.text + (refs.length ? " [" + refs.join("、") + "]" : ""));
   }
   return copy(lines.join("\n"));
@@ -919,11 +946,13 @@ function chat() {
             : result.insufficient
               ? group(
                   sub(
-                    result.mixed_scope
-                      ? "这些问题涉及不同日期的会议，请分别查找。"
-                      : result.intent === "dialogue"
-                        ? "找到了原提问，未定位到可信的接续回答。请查看上下文。"
-                        : "没有定位到足够的依据。试试具体的人名或议题关键词。",
+                    result.clarification_requested
+                      ? "对方可能没有听清，请查看重述请求和上下文。"
+                      : result.mixed_scope
+                        ? "这些问题涉及不同日期的会议，请分别查找。"
+                        : result.intent === "dialogue"
+                          ? "找到了原提问，未定位到可信的接续回答。请查看上下文。"
+                          : "没有定位到足够的依据。试试具体的人名或议题关键词。",
                   ),
                   result.related?.length > 0 &&
                     h(

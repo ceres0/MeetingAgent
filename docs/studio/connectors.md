@@ -22,7 +22,7 @@ uv run --frozen meeting-agent studio-import data/examples/studio-followup.vtt --
 
 ## 标准事件
 
-每份文件使用 `{name, format, content}`。格式为 `text`、`json`、`srt` 或 `vtt`，MD 走 `text`。JSON 文件的 content 是序列化一次的字符串，支持下面两种互斥形式。
+每份文件使用 `{name, format, content}`。格式为 `text`、`json`、`srt`、`vtt` 或 `pdf_text`，MD 走 `text`。JSON 文件的 content 是序列化一次的字符串，支持下面两种互斥形式。
 
 - [按发言组织](../../data/examples/studio-sample.json)的 `turns` 数组。每条包含字符串 `text`，可选 `speaker`、`timestamp_start`、`timestamp_end`、`topic`。时间为从本段录音起点算起的秒数。未提供的值不补零。
 - 已有 `transcript` 原文和可选的 `segments` 数组。每条必须有 `char_start` 和 `char_end`，以 Unicode 码点为单位，从 0 开始，含首不含尾，按位置升序且互不重叠。不能直接用 JS 字符串的 UTF-16 下标。没有标注的原文区间仍然可读。
@@ -84,3 +84,24 @@ with httpx.Client(base_url="http://127.0.0.1:8738/v1/studio/", headers=headers, 
 4. 已授权的来源只能创建会议。模型调用、任务创建与外部交付分别有自己的确认步骤。平台来源标记属于接入方的声明，不是腾讯会议或飞书已签名的身份凭证。
 
 完整字段见 [OpenAPI](../openapi.json)。自动测试覆盖单事件重放、并发重放、版本冲突、跨工作区拒绝、错误字幕、项目归属和服务重启。
+
+## PDF 文件接入
+
+本机命令行可直接给出 PDF 路径。该路径仅供本机命令读取，工作台 API 不接受文件路径。
+
+```bash
+uv run --frozen meeting-agent studio-import meeting.pdf --port 8738
+uv run --frozen meeting-agent studio-import meeting.pdf --port 8738 --commit
+```
+
+默认只显示计数和分页警告。可指定 `--pdf-lines`、`--pdf-keep-margins` 和 `--pdf-skip-blank`。最后一个选项表示使用者已确认可以跳过缺少正文的页。命令行先在本机提取再联络工作台，网页将文件交给当前服务器提取。两种路径都不保存 PDF 二进制文件。
+
+第三方连接器可以把一份 PDF 的字节作为 `application/pdf` 发送至 `POST /v1/studio/imports/pdf`。沿用源站和工作区限制。返回 `pages` 字符串数组以及 `empty_pages`、`uncertain_pages`。显示文字供用户核对。随后把以下对象序列化为 `parts[i].content`，格式设为 `pdf_text`，按原协议预览并确认。
+
+```json
+{"pages":["林悦：本期用户调研的参与人数","增加了20%。"],"layout":"paragraphs","keep_margins":false,"accept_empty":false,"edited_pages":[]}
+```
+
+`layout` 可选 `lines`。改过的页面用从 1 开始的页码标在 `edited_pages` 中。服务器依据有序文字重新计算页码区间，不能由客户端指定任意引用坐标。预览会传回每个来源的页码映射、略过行数和角色估计数。相同文字的分页发生变化，或改动了导入前编辑记录，需要重新预览。系统不证明原件真伪。
+
+转换错误用 `pdf_no_text`、`pdf_locked`、`pdf_pages`、`pdf_budget`、`pdf_timeout` 等代码区分，返回值不附加解析器错误原文。普通 API 的 1 MB 限制未放宽。仅 PDF 二进制入口上限 8 MB，单服务进程最多两个并发解析。解析器经标准输入读取，隔离应用环境、禁用字节码缓存，使用 [pypdf 的解码限制](https://pypdf.readthedocs.io/en/stable/user/security.html)、16 秒超时和约 512 MiB 的驻留内存监测。Linux 另设地址空间上限。监测为定时采样，不能代替操作系统级隔离，尤其是共享服务部署。

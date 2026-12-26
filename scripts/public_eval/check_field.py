@@ -163,10 +163,61 @@ def check_dialogue():
     require(stats["counts"]["after"]["full"]["n"] == 4472, "prompt count")
 
 
+def check_pdf():
+    data = load(PUBLIC / "pdf.json")
+    documents = pages = tests = blanks = 0
+    for group in ("ir-dev", "ir-test", "fed-dev", "fed-test"):
+        files = data[group]["import"]
+        qa = data[group]["questions"]
+        primary = files["totals"]["paragraphs"]
+        require(
+            not files["failures"] and files["code"] == qa["code"] == data["code"], "PDF pipeline"
+        )
+        require(
+            files["files"] == qa["files"] == primary["accepted"] == primary["page_match"],
+            "PDF page count",
+        )
+        require(
+            files["pages"] == primary["pages"] and primary["retained"] <= primary["grams"],
+            "PDF text",
+        )
+        documents += files["files"]
+        pages += primary["pages"]
+        controls = len(files["controls"])
+        require(
+            files["files"] + controls
+            == sum(
+                r["split"] == group.split("-")[1]
+                for r in load(PUBLIC / (group.split("-")[0] + ".json"))["files"]
+            ),
+            "PDF selection",
+        )
+        before, after = qa["metrics"]["paste"], qa["metrics"]["paragraphs"]
+        require(
+            before["n"] == after["n"] and after["first"] <= after["five"] <= after["n"],
+            "PDF probes",
+        )
+        tests += after["n"]
+        if "removed" in data[group]:
+            block = data[group]["removed"]
+            require(
+                block["code"] == data["code"]
+                and block["counts"]["n"] >= block["counts"]["abstained"],
+                "PDF gaps",
+            )
+            blanks += block["counts"]["n"]
+    require([documents, pages, tests, blanks] == [122, 1780, 1912, 228], "PDF coverage")
+    for stage in load(PUBLIC / "pdf-trials.json"):
+        for g, values in stage["results"].items():
+            for kind, entry in values.items():
+                require(entry["signature"] == data[g][kind]["signature"], "PDF probe drift")
+
+
 if __name__ == "__main__":
     total = check_sources()
     check_numbers(*check_qa())
     check_dialogue()
+    check_pdf()
     print(
         "Field checks passed:",
         total,

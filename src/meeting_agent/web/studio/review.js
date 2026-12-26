@@ -39,6 +39,7 @@ import {
   titleRow,
 } from "./ui.js";
 import { samplePrompt } from "./intake.js";
+import { sourcePage } from "./pages.js";
 import { citations, cloud, evidence } from "./assistant.js";
 import { prepareTasks } from "./tasks.js";
 
@@ -375,9 +376,18 @@ export function transcript() {
           btn(
             stamp(t),
             () => {
-              S.seek?.(t.id);
+              if (t.page) sourcePage(t);
+              else S.seek?.(t.id);
             },
             "plain link code",
+            null,
+            t.page
+              ? {
+                  "aria-label":
+                    "打开来源文件 " + (t.part + 1) + " 的" + stamp(t),
+                  title: "回看来源页文字",
+                }
+              : {},
           ),
           doc.parts.length > 1 && badge("文件 " + (t.part + 1)),
           t.edited && badge("已校正", "gold"),

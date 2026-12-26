@@ -64,6 +64,16 @@ def _caption(t):
     return (f"{t['speaker']}：" if t["speaker"] else "") + t["text"]
 
 
+def _page(t, doc):
+    if not t.get("page"):
+        return None
+    number = str(t["page"])
+    if t.get("last_page") != t["page"]:
+        number += f"–{t['last_page']}"
+    source = f"文件 {t['part'] + 1} · " if len(doc["parts"]) > 1 else ""
+    return f"{source}第 {number} 页"
+
+
 def _doc(doc, minutes, tasks, options, navigation):
     def format_text(value):
         return _markdown(redact(value) if options.redact_contacts else value)
@@ -87,13 +97,17 @@ def _doc(doc, minutes, tasks, options, navigation):
         lines += ["", "## 分段导航（来源议程或本地估计）", ""]
         for entry in navigation:
             start = loc[entry["first"]]
-            when = timestamp(start["start"])[:-4] if start["start"] is not None else start["clock"]
+            when = (
+                timestamp(start["start"])[:-4]
+                if start["start"] is not None
+                else start["clock"] or _page(start, doc)
+            )
             label = f"第 {entry['number']} 节"
             if entry.get("title"):
                 label += " · " + format_text(entry["title"])
             if when:
                 label += " · " + when
-            if len(doc["parts"]) > 1:
+            if len(doc["parts"]) > 1 and not start.get("page"):
                 label += f" · 文件 {entry['part'] + 1}"
             lines.append(
                 f"- {label} 〔{entry['first']}–{entry['last']}〕 {format_text(entry['excerpt'])} 〔{entry['ref']}〕"
@@ -114,7 +128,11 @@ def _doc(doc, minutes, tasks, options, navigation):
             refs = []
             for tid in item["refs"]:
                 t = loc[tid]
-                stamp = timestamp(t["start"])[:-4] if t["start"] is not None else t["clock"]
+                stamp = (
+                    timestamp(t["start"])[:-4]
+                    if t["start"] is not None
+                    else t["clock"] or _page(t, doc)
+                )
                 refs.append(f"{tid} {stamp}" if stamp else tid)
                 if tid not in seen:
                     cited.append(t)
@@ -130,9 +148,8 @@ def _doc(doc, minutes, tasks, options, navigation):
         lines += ["", "## 引用发言", ""]
         for t in cited:
             suffix = "（含人工校正）" if t["edited"] else ""
-            lines.append(
-                f"- {t['id']} · 第 {t['part'] + 1} 段 · {format_text(_caption(t))}{suffix}"
-            )
+            position = _page(t, doc) or f"第 {t['part'] + 1} 段"
+            lines.append(f"- {t['id']} · {position} · {format_text(_caption(t))}{suffix}")
     if options.include_memo and doc["memo"]:
         lines += ["", "## 个人笔记", "", *[format_text(line) for line in doc["memo"].splitlines()]]
     return "\n".join(lines) + "\n"
@@ -319,7 +336,7 @@ def export_document(doc, ai, tasks, options):
             if prior != t["part"] and len(doc["parts"]) > 1:
                 lines.append(f"【第 {t['part'] + 1} 段】")
             prior = t["part"]
-            stamp = timestamp(t["start"]) if t["start"] is not None else t["clock"]
+            stamp = timestamp(t["start"]) if t["start"] is not None else t["clock"] or _page(t, doc)
             lines.append((f"[{stamp}] " if stamp else "") + _caption(t))
         content = "\n".join(lines) + "\n"
         extension, mime = "txt", "text/plain"

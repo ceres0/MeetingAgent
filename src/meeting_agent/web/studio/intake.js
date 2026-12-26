@@ -35,6 +35,8 @@ import {
   spacer,
 } from "./ui.js";
 
+import { editPages, pageBadge } from "./pages.js";
+
 const defaultZone = () =>
   Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Shanghai";
 
@@ -144,6 +146,7 @@ export function openImport(project = "", preset = null) {
   const previous = !preset && S.intakeDraft;
   let mode = preset?.mode || "paste",
     files = [...(preset?.files || [])],
+    reading = false,
     order = 0;
   const keyId = uid();
   const title = input(preset?.title || "", {
@@ -176,7 +179,7 @@ export function openImport(project = "", preset = null) {
   );
   const pick = input("", {
     type: "file",
-    accept: ".txt,.md,.srt,.vtt,.json",
+    accept: ".txt,.md,.srt,.vtt,.json,.pdf",
     multiple: true,
     hidden: true,
   });
@@ -189,6 +192,7 @@ export function openImport(project = "", preset = null) {
     srt: "srt",
     vtt: "vtt",
     json: "json",
+    pdf: "pdf_text",
   };
   const snapshot = () => ({
     mode,
@@ -216,6 +220,22 @@ export function openImport(project = "", preset = null) {
         row(
           icon("file", 16),
           span("ellipsis", f.name),
+          f.format === "pdf_text" &&
+            btn(
+              "核对文字",
+              () => {
+                if (reading) return fieldError("请等待文件读取完成。");
+                const state = snapshot();
+                editPages(f, (revised) => {
+                  if (revised) state.files[i] = revised;
+                  S.intakeDraft = state;
+                  openImport(state.project, state);
+                });
+              },
+              "plain sm link",
+              "edit",
+              { "aria-label": "核对文字 · " + f.name },
+            ),
           spacer(),
           i > 0 &&
             ib(
@@ -242,25 +262,56 @@ export function openImport(project = "", preset = null) {
       ),
     );
   }
+  const readingStatus = h("div", {
+    class: "reading-pdf",
+    role: "status",
+    hidden: true,
+  });
+  const byteSize = (items) =>
+    items.reduce((n, f) => n + new Blob([f.content]).size, 0);
   async function addFiles(inputFiles) {
+    if (reading) return;
+    const filesToRead = Array.from(inputFiles);
+    if (!filesToRead.length) return;
+    const controller = new AbortController();
+    const stop = () => controller.abort();
+    const current = ++order;
+    const active = () =>
+      dialog.open &&
+      source.isConnected &&
+      current === order &&
+      !controller.signal.aborted;
+    reading = true;
+    area.disabled = true;
+    dialog.addEventListener("close", stop, { once: true });
     try {
-      const all = Array.from(inputFiles);
-      if (!all.length) return;
-      if (all.length + files.length > 12)
+      if (filesToRead.length + files.length > 12)
         throw Error("每场最多合并 12 个文件。");
-      if (
-        [...all, ...files].reduce(
-          (n, f) => n + (f.size ?? new Blob([f.content]).size),
-          0,
-        ) > 850000
-      )
-        throw Error("文件合计请控制在 850 KB 内。");
-      const selected = await Promise.all(
-        all.map(async (f) => {
-          const ext = f.name.toLowerCase().split(".").pop();
-          if (!Object.hasOwn(fileTypes, ext))
-            throw Error("请选择 TXT、MD、SRT、VTT 或 JSON 文件。");
-          let content;
+      const selected = [];
+      for (const f of filesToRead) {
+        if (!active()) return;
+        const ext = f.name.toLowerCase().split(".").pop();
+        if (!Object.hasOwn(fileTypes, ext))
+          throw Error("请选择 PDF、TXT、MD、SRT、VTT 或 JSON 文件。");
+        let content;
+        if (ext === "pdf") {
+          if (f.size > 8000000) throw Error("单个 PDF 请控制在 8 MB 内。");
+          readingStatus.hidden = false;
+          readingStatus.textContent = "正在逐页读取 " + f.name + "…";
+          try {
+            const data = await api(
+              "/imports/pdf",
+              f,
+              "POST",
+              controller.signal,
+            );
+            content = JSON.stringify({ pages: data.pages });
+          } catch (e) {
+            if (e.name === "AbortError") return;
+            throw Error(f.name + " · " + e.message);
+          }
+        } else {
+          if (f.size > 850000) throw Error("文本文件合计请控制在 850 KB 内。");
           try {
             content = new TextDecoder("utf-8", { fatal: true }).decode(
               await f.arrayBuffer(),
@@ -268,15 +319,22 @@ export function openImport(project = "", preset = null) {
           } catch {
             throw Error("文件编码无法读取，请另存为 UTF-8。");
           }
-          return { content, name: f.name, format: fileTypes[ext] };
-        }),
-      );
+        }
+        if (!active()) return;
+        selected.push({ content, name: f.name, format: fileTypes[ext] });
+        if (byteSize([...files, ...selected]) > 850000)
+          throw Error("提取文字合计超过 850 KB，请分批导入。");
+      }
       files.push(...selected);
       drawFiles();
       $(".form-error", dialog).hidden = true;
-    } catch (e) {
-      showError(e);
+    } catch (err) {
+      if (active()) showError(err);
     } finally {
+      reading = false;
+      readingStatus.hidden = true;
+      dialog.removeEventListener("close", stop);
+      area.disabled = false;
       pick.value = "";
     }
   }
@@ -285,7 +343,7 @@ export function openImport(project = "", preset = null) {
     [
       icon("upload", 24),
       h("strong", {}, "选择文件或拖到这里"),
-      span("muted", "TXT、Markdown、SRT、VTT、JSON · 共 850 KB"),
+      span("muted", "PDF、TXT、Markdown、SRT、VTT、JSON"),
     ],
     () => pick.click(),
     "dropzone",
@@ -301,6 +359,7 @@ export function openImport(project = "", preset = null) {
     addFiles(e.dataTransfer.files);
   };
   function switchSource(next) {
+    if (reading) return fieldError("请等待读取完成或关闭导入。");
     mode = next;
     preserve();
     tabs.replaceChildren(
@@ -347,7 +406,11 @@ export function openImport(project = "", preset = null) {
       source.replaceChildren(
         area,
         pick,
+        readingStatus,
         list,
+        sub(
+          "PDF 选取后交由当前工作台提取文字，不上传到模型，不保存文件。单份最多 8 MB、120 页，所有文字合计 850 KB。",
+        ),
         sub("按列表顺序合并为同一场会议。每个文件的时间从各自录音起点计算。"),
       );
       drawFiles();
@@ -361,6 +424,7 @@ export function openImport(project = "", preset = null) {
     return "text";
   }
   async function review() {
+    if (reading) return fieldError("文件仍在读取，请稍候。");
     const current = ++order;
     preserve();
     const snapshotNow = snapshot();
@@ -374,6 +438,8 @@ export function openImport(project = "", preset = null) {
       return fieldError(
         mode === "file" ? "请先选择转写文件。" : "请粘贴会议转写。",
       );
+    if (byteSize(parts) > 850000)
+      return fieldError("所有文字合计请控制在 850 KB 内。");
     const keepJsonZone =
       parts.some((p) => p.format === "json") &&
       zone.value === defaultZone() &&
@@ -423,6 +489,7 @@ export function openImport(project = "", preset = null) {
             " 个时间标记",
         ),
         preview.parts.map((part, i) => [
+          pageBadge(part),
           part.skipped_blank > 0 &&
             hint(
               "文件 " +

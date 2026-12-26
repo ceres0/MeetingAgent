@@ -77,8 +77,14 @@ export const time = (s) => {
     .map((n) => String(n).padStart(2, "0"))
     .join(":");
 };
+export const pageRange = (t) =>
+  t.page === t.last_page ? String(t.page) : t.page + "–" + t.last_page;
 export const stamp = (t) =>
-  t.start != null ? time(t.start) : t.clock || "第 " + t.id.slice(1) + " 段";
+  t.page
+    ? "第 " + pageRange(t) + " 页"
+    : t.start != null
+      ? time(t.start)
+      : t.clock || "第 " + t.id.slice(1) + " 段";
 export const date = (s) =>
   s
     ? s
@@ -333,6 +339,16 @@ export const errors = {
   invalid_timing: "字幕开始或结束时间不合法，请核对时序。",
   invalid_json: "请检查 JSON 中的发言、日期、说话人和时间。",
   invalid_turn: "JSON 中有空发言或错误字段。",
+  pdf_type: "请选择 PDF 文件。",
+  pdf_locked: "文件有密码或加密保护。请使用你有权读取的无密码文字版。",
+  pdf_invalid: "无法读取该 PDF。请检查文件是否完整，或改用纯文本。",
+  pdf_budget: "PDF 解析超出资源限制。请拆分或导出文字版。",
+  pdf_timeout: "PDF 读取时间过长，已停止。请拆分后再试。",
+  pdf_pages: "PDF 超过 120 页，请先选取会议相关页面另存。",
+  pdf_no_text: "没有提取到正文。扫描件可先用本地文字识别，再导入文本。",
+  pdf_empty_page: "该页缺少正文。点“核对文字”补录或明确允许跳过空页。",
+  invalid_pdf_text: "请检查分页文字内容或重新选取原文件。",
+  pdf_busy: "其他 PDF 正在解析，请稍后重试。",
   invalid_text: "文件为空或含有无法读取的内容。",
   source_too_long: "每场最多 50 万字符、1 万段发言，文件合计上限 850 KB。",
   invalid_meeting: "请检查标题、日期、时区或转写范围。",
@@ -375,13 +391,15 @@ export async function api(
 ) {
   const headers = S.key ? { "X-API-Key": S.key } : {};
   const endpoint = url.startsWith("/v1/") ? url : "/v1/studio" + url;
-  if (body != null) headers["Content-Type"] = "application/json";
+  const pdf = url === "/imports/pdf" && body instanceof Blob;
+  if (body != null)
+    headers["Content-Type"] = pdf ? "application/pdf" : "application/json";
   let r;
   try {
     r = await fetch(endpoint, {
       headers,
       method,
-      body: body != null ? JSON.stringify(body) : undefined,
+      body: pdf ? body : body != null ? JSON.stringify(body) : undefined,
       signal,
     });
   } catch (err) {
@@ -402,7 +420,11 @@ export async function api(
       (data.part
         ? "文件 " +
           data.part +
-          (data.cue ? " · 第 " + data.cue + " 条" : "") +
+          (data.cue
+            ? " · 第 " +
+              data.cue +
+              (data.code === "pdf_empty_page" ? " 页" : " 条")
+            : "") +
           "　"
         : "") +
         (errors[data.code] || messages[r.status] || "服务异常，请稍后重试。"),

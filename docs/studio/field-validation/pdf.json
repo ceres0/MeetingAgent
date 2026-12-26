@@ -1,0 +1,440 @@
+{
+  "code": "688d08d79430b43b0da031ed5e877503070125c07b5b32f7c7b3576639411570",
+  "fed-dev": {
+    "import": {
+      "code": "688d08d79430b43b0da031ed5e877503070125c07b5b32f7c7b3576639411570",
+      "controls": [],
+      "failures": [],
+      "files": 25,
+      "pages": 663,
+      "signature": "f9fec665038a6fc589fe56c7966bc74d1ef399e7076b3040fe6241bc65f45f4e",
+      "totals": {
+        "lines": {
+          "accepted": 25,
+          "attributed": 1852,
+          "carry_linked": 0,
+          "continuations": 1245,
+          "cross_page_turns": 0,
+          "extra_labels": 0,
+          "grams": 985170,
+          "headers": 1852,
+          "linked": 10,
+          "page_carry": 396,
+          "page_match": 25,
+          "pages": 663,
+          "possible_document": 0,
+          "removed": 1326,
+          "retained": 985170,
+          "turns": 14914,
+          "uncertain": 0
+        },
+        "paragraphs": {
+          "accepted": 25,
+          "attributed": 1852,
+          "carry_linked": 396,
+          "continuations": 1245,
+          "cross_page_turns": 437,
+          "extra_labels": 0,
+          "grams": 985170,
+          "headers": 1852,
+          "linked": 1245,
+          "page_carry": 396,
+          "page_match": 25,
+          "pages": 663,
+          "possible_document": 0,
+          "removed": 1326,
+          "retained": 985170,
+          "turns": 3706,
+          "uncertain": 0
+        },
+        "paste": {
+          "accepted": 25,
+          "attributed": 0,
+          "carry_linked": 0,
+          "continuations": 1245,
+          "cross_page_turns": 0,
+          "extra_labels": 0,
+          "grams": 985170,
+          "headers": 1852,
+          "linked": 0,
+          "page_carry": 396,
+          "page_match": 25,
+          "pages": 663,
+          "possible_document": 0,
+          "removed": 0,
+          "retained": 985170,
+          "turns": 16240,
+          "uncertain": 0
+        }
+      }
+    },
+    "questions": {
+      "code": "688d08d79430b43b0da031ed5e877503070125c07b5b32f7c7b3576639411570",
+      "files": 25,
+      "metrics": {
+        "paragraphs": {
+          "by_order": 45,
+          "empty": 29,
+          "first": 545,
+          "five": 546,
+          "n": 576,
+          "order_matched": 45,
+          "prompt_first": 1,
+          "request_repeat": 5,
+          "unmapped_first": 1
+        },
+        "paste": {
+          "by_order": 0,
+          "empty": 20,
+          "first": 0,
+          "five": 91,
+          "n": 576,
+          "order_matched": 0,
+          "prompt_first": 552,
+          "request_repeat": 0,
+          "unmapped_first": 1
+        }
+      },
+      "signature": "92889ad383286790fc629a175e5ece230b5a20b7f573e3d6a0def7ad42858bf6",
+      "with_pairs": 25
+    },
+    "removed": {
+      "code": "688d08d79430b43b0da031ed5e877503070125c07b5b32f7c7b3576639411570",
+      "counts": {
+        "abstained": 100,
+        "files": 25,
+        "n": 100,
+        "role_fallback": 0
+      },
+      "signature": "402e9abcb91e093997077649c56a822bbeda8e4063e7014bb0f4f8de89da7165",
+      "skipped": []
+    }
+  },
+  "fed-test": {
+    "import": {
+      "code": "688d08d79430b43b0da031ed5e877503070125c07b5b32f7c7b3576639411570",
+      "controls": [],
+      "failures": [],
+      "files": 32,
+      "pages": 807,
+      "signature": "5caeae79a94d5be65bb22b41e98e548db0709042b138c225cae539dec0b5b21a",
+      "totals": {
+        "lines": {
+          "accepted": 32,
+          "attributed": 2230,
+          "carry_linked": 0,
+          "continuations": 1625,
+          "cross_page_turns": 0,
+          "extra_labels": 0,
+          "grams": 1193135,
+          "headers": 2230,
+          "linked": 12,
+          "page_carry": 493,
+          "page_match": 32,
+          "pages": 807,
+          "possible_document": 0,
+          "removed": 1614,
+          "retained": 1193135,
+          "turns": 18028,
+          "uncertain": 0
+        },
+        "paragraphs": {
+          "accepted": 32,
+          "attributed": 2230,
+          "carry_linked": 493,
+          "continuations": 1625,
+          "cross_page_turns": 547,
+          "extra_labels": 0,
+          "grams": 1193135,
+          "headers": 2230,
+          "linked": 1625,
+          "page_carry": 493,
+          "page_match": 32,
+          "pages": 807,
+          "possible_document": 0,
+          "removed": 1614,
+          "retained": 1193135,
+          "turns": 4459,
+          "uncertain": 0
+        },
+        "paste": {
+          "accepted": 32,
+          "attributed": 0,
+          "carry_linked": 0,
+          "continuations": 1625,
+          "cross_page_turns": 0,
+          "extra_labels": 0,
+          "grams": 1193135,
+          "headers": 2230,
+          "linked": 0,
+          "page_carry": 493,
+          "page_match": 32,
+          "pages": 807,
+          "possible_document": 0,
+          "removed": 0,
+          "retained": 1193135,
+          "turns": 19642,
+          "uncertain": 0
+        }
+      }
+    },
+    "questions": {
+      "code": "688d08d79430b43b0da031ed5e877503070125c07b5b32f7c7b3576639411570",
+      "files": 32,
+      "metrics": {
+        "paragraphs": {
+          "by_order": 69,
+          "empty": 42,
+          "first": 731,
+          "five": 735,
+          "n": 782,
+          "order_matched": 69,
+          "prompt_first": 2,
+          "request_repeat": 3,
+          "unmapped_first": 4
+        },
+        "paste": {
+          "by_order": 0,
+          "empty": 20,
+          "first": 1,
+          "five": 144,
+          "n": 782,
+          "order_matched": 0,
+          "prompt_first": 758,
+          "request_repeat": 1,
+          "unmapped_first": 0
+        }
+      },
+      "signature": "d91e035134a7411d963a7424a4bf632592724b26c4fa8f715f85e9c8cac16448",
+      "with_pairs": 32
+    },
+    "removed": {
+      "code": "688d08d79430b43b0da031ed5e877503070125c07b5b32f7c7b3576639411570",
+      "counts": {
+        "abstained": 128,
+        "files": 32,
+        "n": 128,
+        "role_fallback": 0
+      },
+      "signature": "b3f343d7da3678fef6b7c6cc3f1b36d0c90422aed979353918f38a3f9d0c3530",
+      "skipped": []
+    }
+  },
+  "ir-dev": {
+    "import": {
+      "code": "688d08d79430b43b0da031ed5e877503070125c07b5b32f7c7b3576639411570",
+      "controls": [],
+      "failures": [],
+      "files": 20,
+      "pages": 88,
+      "signature": "8df323596548f7f4f9f4a577e30635f8b222e7580e6124d389cf913a937a551e",
+      "totals": {
+        "lines": {
+          "accepted": 20,
+          "across": 0,
+          "attributed": 226,
+          "breaks": 6,
+          "continuations": 178,
+          "cross_page_turns": 0,
+          "extra_labels": 0,
+          "grams": 47073,
+          "headers": 226,
+          "linked": 0,
+          "page_match": 20,
+          "pages": 88,
+          "possible_document": 0,
+          "removed": 48,
+          "retained": 47008,
+          "turns": 2486,
+          "uncertain": 0
+        },
+        "paragraphs": {
+          "accepted": 20,
+          "across": 6,
+          "attributed": 226,
+          "breaks": 6,
+          "continuations": 178,
+          "cross_page_turns": 48,
+          "extra_labels": 0,
+          "grams": 47073,
+          "headers": 226,
+          "linked": 178,
+          "page_match": 20,
+          "pages": 88,
+          "possible_document": 0,
+          "removed": 48,
+          "retained": 47008,
+          "turns": 1107,
+          "uncertain": 0
+        },
+        "paste": {
+          "accepted": 20,
+          "across": 0,
+          "attributed": 224,
+          "breaks": 6,
+          "continuations": 178,
+          "cross_page_turns": 0,
+          "extra_labels": 0,
+          "grams": 47073,
+          "headers": 226,
+          "linked": 0,
+          "page_match": 20,
+          "pages": 88,
+          "possible_document": 0,
+          "removed": 0,
+          "retained": 47034,
+          "turns": 2534,
+          "uncertain": 0
+        }
+      }
+    },
+    "questions": {
+      "code": "688d08d79430b43b0da031ed5e877503070125c07b5b32f7c7b3576639411570",
+      "files": 20,
+      "metrics": {
+        "paragraphs": {
+          "by_order": 0,
+          "empty": 0,
+          "first": 129,
+          "five": 130,
+          "n": 144,
+          "order_matched": 0,
+          "prompt_first": 1,
+          "request_repeat": 0,
+          "unmapped_first": 14
+        },
+        "paste": {
+          "by_order": 0,
+          "empty": 21,
+          "first": 40,
+          "five": 94,
+          "n": 144,
+          "order_matched": 0,
+          "prompt_first": 80,
+          "request_repeat": 0,
+          "unmapped_first": 3
+        }
+      },
+      "signature": "a922e75458315fdeda1497bac70baa542817b8cfd75109d16fadfe6eb35a20c7",
+      "with_pairs": 19
+    }
+  },
+  "ir-test": {
+    "import": {
+      "code": "688d08d79430b43b0da031ed5e877503070125c07b5b32f7c7b3576639411570",
+      "controls": [
+        {
+          "category": "annual_report",
+          "id": "1222979774",
+          "pages": 331,
+          "status": "pdf_pages"
+        },
+        {
+          "category": "policy_update",
+          "id": "1224695391",
+          "pages": 17,
+          "status": "warning"
+        },
+        {
+          "category": "policy",
+          "id": "1225231378",
+          "pages": 11,
+          "status": "warning"
+        }
+      ],
+      "failures": [],
+      "files": 45,
+      "pages": 222,
+      "signature": "3add357e28200c0cbb3e9d9446cd53b6d132dedb8d62314c9771a321c7739285",
+      "totals": {
+        "lines": {
+          "accepted": 45,
+          "across": 0,
+          "attributed": 488,
+          "breaks": 9,
+          "continuations": 408,
+          "cross_page_turns": 0,
+          "extra_labels": 0,
+          "grams": 120528,
+          "headers": 488,
+          "linked": 0,
+          "page_match": 45,
+          "pages": 222,
+          "possible_document": 0,
+          "removed": 119,
+          "retained": 120263,
+          "turns": 6179,
+          "uncertain": 0
+        },
+        "paragraphs": {
+          "accepted": 45,
+          "across": 9,
+          "attributed": 488,
+          "breaks": 9,
+          "continuations": 408,
+          "cross_page_turns": 109,
+          "extra_labels": 0,
+          "grams": 120528,
+          "headers": 488,
+          "linked": 408,
+          "page_match": 45,
+          "pages": 222,
+          "possible_document": 0,
+          "removed": 119,
+          "retained": 120263,
+          "turns": 2512,
+          "uncertain": 0
+        },
+        "paste": {
+          "accepted": 45,
+          "across": 0,
+          "attributed": 488,
+          "breaks": 9,
+          "continuations": 408,
+          "cross_page_turns": 0,
+          "extra_labels": 0,
+          "grams": 120528,
+          "headers": 488,
+          "linked": 0,
+          "page_match": 45,
+          "pages": 222,
+          "possible_document": 0,
+          "removed": 0,
+          "retained": 120424,
+          "turns": 6298,
+          "uncertain": 0
+        }
+      }
+    },
+    "questions": {
+      "code": "688d08d79430b43b0da031ed5e877503070125c07b5b32f7c7b3576639411570",
+      "files": 45,
+      "metrics": {
+        "paragraphs": {
+          "by_order": 0,
+          "empty": 0,
+          "first": 363,
+          "five": 366,
+          "n": 410,
+          "order_matched": 0,
+          "prompt_first": 0,
+          "request_repeat": 0,
+          "unmapped_first": 44
+        },
+        "paste": {
+          "by_order": 0,
+          "empty": 68,
+          "first": 84,
+          "five": 227,
+          "n": 410,
+          "order_matched": 0,
+          "prompt_first": 246,
+          "request_repeat": 0,
+          "unmapped_first": 12
+        }
+      },
+      "signature": "412f05e0df3d70fad4d82ee2f8a8a84ccc23d72ed1186ddfbbb01fbc18866b15",
+      "with_pairs": 38
+    }
+  }
+}

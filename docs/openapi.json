@@ -3,7 +3,7 @@
   "info": {
     "title": "会迹 · Meeting Agent",
     "description": "工作台使用 /v1/studio。会议转写、校正、带依据的归纳、发布核对、人工确认与后续进度。保留原 /v1 和 /v1/product 接口。",
-    "version": "1.16.0"
+    "version": "1.17.0"
   },
   "paths": {
     "/health": {
@@ -2945,6 +2945,65 @@
         }
       }
     },
+    "/v1/studio/imports/pdf": {
+      "post": {
+        "tags": [
+          "Meeting Studio"
+        ],
+        "summary": "Pdf",
+        "description": "Convert one text PDF to ordered pages. No persistence or model requests.",
+        "operationId": "pdf_v1_studio_imports_pdf_post",
+        "parameters": [
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/pdf": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/studio/imports/preview": {
       "post": {
         "tags": [
@@ -5711,7 +5770,8 @@
               "text",
               "srt",
               "vtt",
-              "json"
+              "json",
+              "pdf_text"
             ],
             "title": "Format",
             "default": "text"

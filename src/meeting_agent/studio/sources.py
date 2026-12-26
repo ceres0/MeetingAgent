@@ -15,6 +15,7 @@ from typing import Literal, Protocol
 from pydantic import Field, ValidationError, model_validator
 
 from meeting_agent.schemas import ExactText, MeetingInput, StrictModel, TranscriptSegment
+from meeting_agent.studio.pdf_text import LayoutError, PageText, reflow
 
 MAX_TURNS = 10_000
 MAX_CHARS = 500_000
@@ -34,7 +35,7 @@ class SourceError(ValueError):
 
 class SourcePart(StrictModel):
     name: str = Field(default="粘贴文本", min_length=1, max_length=200)
-    format: Literal["text", "srt", "vtt", "json"] = "text"
+    format: Literal["text", "srt", "vtt", "json", "pdf_text"] = "text"
     content: ExactText = Field(min_length=1, max_length=850_000)
 
 
@@ -76,6 +77,7 @@ class Parsed:
     meeting_timezone: str | None = None
     skipped_blank: tuple[int, ...] = ()
     source_format: str | None = None
+    pagination: dict | None = None
 
 
 class SourceAdapter(Protocol):
@@ -388,7 +390,19 @@ def structured(text: str, part: int) -> Parsed:
     )
 
 
+def paged(text: str, part: int) -> Parsed:
+    try:
+        packet = PageText.model_validate_json(text)
+        transcript, segments, pagination = reflow(packet)
+        return Parsed(transcript, segments, pagination=pagination)
+    except LayoutError as exc:
+        raise SourceError(exc.code, part, exc.page) from None
+    except (ValidationError, ValueError, TypeError, RecursionError):
+        raise SourceError("invalid_pdf_text", part) from None
+
+
 ADAPTERS: dict[str, SourceAdapter] = {
+    "pdf_text": paged,
     "text": plain,
     "srt": subtitles,
     "vtt": subtitles,
@@ -447,6 +461,12 @@ def normalize(payload: Intake) -> tuple[MeetingInput, list[dict]]:
                 **({"source_format": item.source_format} if item.source_format else {}),
             }
         )
+        if item.pagination:
+            ranges[-1].update(item.pagination)
+            ranges[-1]["pages"] = [
+                {**page, "start": page["start"] + pos, "end": page["end"] + pos}
+                for page in item.pagination["pages"]
+            ]
         segments.extend(
             segment.model_copy(
                 update={

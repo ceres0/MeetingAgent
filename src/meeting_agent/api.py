@@ -32,6 +32,8 @@ from meeting_agent.studio.api import SCHEMA as STUDIO_SCHEMA
 from meeting_agent.studio.api import install_studio
 from meeting_agent.studio.gateway import Gateway, GatewaySettings
 from meeting_agent.studio.jobs import StudioJobs
+from meeting_agent.studio.pdf_import import LIMIT as PDF_LIMIT
+from meeting_agent.studio.pdf_import import PATH as PDF_PATH
 from meeting_agent.vector_index import VectorIndexError
 from meeting_agent.workflow import Workflow
 
@@ -46,13 +48,15 @@ class BodyLimitMiddleware:
         if scope["type"] != "http" or scope["method"] not in {"POST", "PUT", "PATCH"}:
             await self.app(scope, receive, send)
             return
+        upload = scope["method"] == "POST" and scope.get("path") == PDF_PATH
+        limit = PDF_LIMIT if upload else self.max_bytes
         size, messages = 0, []
         while True:
             message = await receive()
             if message["type"] == "http.disconnect":
                 return
             size += len(message.get("body", b""))
-            if size > self.max_bytes:
+            if size > limit:
                 response = JSONResponse({"error": "REQUEST_TOO_LARGE"}, status_code=413)
                 await response(scope, receive, send)
                 return

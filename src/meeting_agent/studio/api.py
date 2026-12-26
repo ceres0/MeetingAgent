@@ -1,6 +1,7 @@
 """Local studio REST entry points. The existing server resolves workspace and actor."""
 
 from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
 from pydantic import Field
 
@@ -22,6 +23,7 @@ from meeting_agent.studio.jobs import SCHEMA as JOB_SCHEMA
 from meeting_agent.studio.library import SCHEMA as LIBRARY_SCHEMA
 from meeting_agent.studio.library import catalog, ingest
 from meeting_agent.studio.minutes import answer, local_minutes
+from meeting_agent.studio.pdf_import import PdfError, convert_pdf
 from meeting_agent.studio.sources import ImportRequest, Intake, SourceError, normalize
 from meeting_agent.studio.transcript import SCHEMA as EDIT_SCHEMA
 from meeting_agent.studio.transcript import (
@@ -85,6 +87,30 @@ def install_studio(app, workspace):
             "semantic_available": request.app.state.semantic is not None,
             "semantic_engine": getattr(request.app.state.semantic, "engine", None),
         }
+
+    @router.post(
+        "/imports/pdf",
+        openapi_extra={
+            "requestBody": {
+                "required": True,
+                "content": {"application/pdf": {"schema": {"type": "string", "format": "binary"}}},
+            }
+        },
+    )
+    async def pdf(request: Request, _scope: str = Depends(workspace)):
+        """Convert one text PDF to ordered pages. No persistence or model requests."""
+        if (
+            request.headers.get("content-type", "").partition(";")[0].strip().lower()
+            != "application/pdf"
+        ):
+            return JSONResponse({"error": "INVALID_SOURCE", "code": "pdf_type"}, status_code=415)
+        try:
+            return await run_in_threadpool(convert_pdf, await request.body())
+        except PdfError as exc:
+            return JSONResponse(
+                {"error": "INVALID_SOURCE", "code": exc.code},
+                status_code=503 if exc.code == "pdf_busy" else 422,
+            )
 
     @router.post("/imports/preview")
     def preview(payload: Intake, request: Request, scope: str = Depends(workspace)):

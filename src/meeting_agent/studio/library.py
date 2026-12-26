@@ -49,7 +49,12 @@ def ingest(store: Store, workspace: str, payload: Intake) -> dict:
         {
             "meeting": meeting.model_dump(mode="json"),
             "project_id": payload.project_id,
-            "parts": [(p["start"], p["end"]) for p in parts],
+            "parts": [
+                (p["start"], p["end"], p["pages"], p["page_count"], p["edited_pages"])
+                if p.get("pages")
+                else (p["start"], p["end"])
+                for p in parts
+            ],
             "origin": origin,
         }
     )

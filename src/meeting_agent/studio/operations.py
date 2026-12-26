@@ -12,10 +12,19 @@ from pathlib import Path
 
 from meeting_agent import __version__
 from meeting_agent.storage import _hash
+from meeting_agent.studio.pdf_import import LIMIT as PDF_LIMIT
+from meeting_agent.studio.pdf_import import PdfError, convert_pdf
 from meeting_agent.studio.sources import Intake, SourcePart
 
 DATABASES = ("business.db", "checkpoints.db")
-FORMATS = {".txt": "text", ".md": "text", ".json": "json", ".srt": "srt", ".vtt": "vtt"}
+FORMATS = {
+    ".pdf": "pdf_text",
+    ".txt": "text",
+    ".md": "text",
+    ".json": "json",
+    ".srt": "srt",
+    ".vtt": "vtt",
+}
 
 
 def intake_files(
@@ -28,6 +37,9 @@ def intake_files(
     meeting_date=None,
     timezone=None,
     project_id=None,
+    pdf_lines=False,
+    pdf_keep_margins=False,
+    pdf_skip_blank=False,
 ) -> Intake:
     if not 1 <= len(paths) <= 12:
         raise ValueError("file_count")
@@ -38,7 +50,23 @@ def intake_files(
         if not fmt or not path.is_file():
             raise ValueError("file_type")
         with path.open("rb") as f:
-            data = f.read(850_001 - size)
+            data = f.read(PDF_LIMIT + 1 if fmt == "pdf_text" else 850_001 - size)
+        if fmt == "pdf_text":
+            if len(data) > PDF_LIMIT:
+                raise PdfError("pdf_size")
+            packet = convert_pdf(data)
+            if packet["empty_pages"] and not pdf_skip_blank:
+                raise PdfError("pdf_empty_page")
+            data = json.dumps(
+                {
+                    "pages": packet["pages"],
+                    "layout": "lines" if pdf_lines else "paragraphs",
+                    "keep_margins": pdf_keep_margins,
+                    "accept_empty": pdf_skip_blank,
+                },
+                ensure_ascii=False,
+                separators=(",", ":"),
+            ).encode()
         size += len(data)
         if size > 850_000:
             raise ValueError("size")
@@ -70,12 +98,31 @@ def submit(client, packet: Intake, commit: bool):
 
     preview = post("/preview", payload)
     if not commit:
+        documents = [
+            {
+                "part": i,
+                **{
+                    k: part[k]
+                    for k in (
+                        "page_count",
+                        "empty_pages",
+                        "uncertain_pages",
+                        "estimated_roles",
+                        "removed_lines",
+                        "possible_document",
+                    )
+                },
+            }
+            for i, part in enumerate(preview["parts"], 1)
+            if part.get("page_count")
+        ]
         return {
             key: preview[key] for key in ("char_count", "segment_count", "timed", "duplicate_id")
         } | {
             "preview": True,
             "part_count": len(preview["parts"]),
             "speaker_count": len(preview["speakers"]),
+            **({"documents": documents} if documents else {}),
         }
     return post(
         "",

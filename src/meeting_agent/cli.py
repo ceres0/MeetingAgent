@@ -369,7 +369,7 @@ def eval_chunking(dataset: Path = Path("data/eval/chunking-v1.json"),
 
 @app.command("studio-import")
 def studio_import(
-    files: Annotated[list[Path], typer.Argument(help="按顺序合并的 UTF-8 转写")],
+    files: Annotated[list[Path], typer.Argument(help="按顺序合并的 UTF-8 转写或文字版 PDF")],
     port: int = typer.Option(8000, min=1, max=65535),
     title: str | None = None,
     meeting_date: str | None = None,
@@ -379,6 +379,9 @@ def studio_import(
     external_id: str | None = None,
     revision: str = "1",
     commit: bool = False,
+    pdf_lines: bool = typer.Option(False, "--pdf-lines", help="保留 PDF 原行"),
+    pdf_keep_margins: bool = typer.Option(False, "--pdf-keep-margins", help="保留重复页眉与页码"),
+    pdf_skip_blank: bool = typer.Option(False, "--pdf-skip-blank", help="确认跳过无文字页"),
 ):
     """预览或用 --commit 导入到已运行的本机工作台。不会调用模型或创建任务。"""
     import os
@@ -386,6 +389,7 @@ def studio_import(
     import httpx
 
     from meeting_agent.studio.operations import intake_files, submit
+    from meeting_agent.studio.pdf_import import PdfError
 
     try:
         packet = intake_files(
@@ -397,6 +401,9 @@ def studio_import(
             meeting_date=meeting_date,
             timezone=timezone,
             project_id=project_id,
+            pdf_lines=pdf_lines,
+            pdf_keep_margins=pdf_keep_margins,
+            pdf_skip_blank=pdf_skip_blank,
         )
         token = os.environ.get("MEETING_STUDIO_TOKEN")
         with httpx.Client(
@@ -407,6 +414,9 @@ def studio_import(
             headers={"X-API-Key": token} if token else {},
         ) as client:
             emit(submit(client, packet, commit))
+    except PdfError as exc:
+        emit({"error": exc.code, "hint": "请核对文字版 PDF，单个文件最多 120 页、8 MB。空页可在网页补录，确认后可用 --pdf-skip-blank 跳过。"})
+        raise typer.Exit(2) from None
     except (OSError, ValueError, httpx.HTTPError) as exc:
         code = str(exc) if re.fullmatch(r"HTTP_[0-9]{3}", str(exc)) else "IMPORT_FAILED"
         emit({"error": code, "hint": "请检查本地服务、工作区密钥、UTF-8 格式、日期与来源版本。"})

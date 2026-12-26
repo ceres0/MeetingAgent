@@ -96,3 +96,24 @@ unset PYTHONPATH
 ```
 
 `compound/qa.json` 和 `compound/dialogue.json` 对应两个输入设置。前者删除所有问题，后者保留匿名问题和发言。末尾小问按最后一个满足长度要求的问号分句抽取，每场缺答对照从所有题目中按稳定散列取一题，去掉整段参考回答，保留后续其他人的发言。
+
+## PDF 交叉校验
+
+在受信任的本机环境里，使用 1.17.0 版本代码和独立的可选 PDFium 环境。重复执行会核对已有参考文字，不能替换成不同内容。原文件、参考文字和明细都在被忽略的目录，公开报告只有计数与签名。
+
+```bash
+.venv/bin/python -m scripts.public_eval.field_archive --fetch ir fed
+uv run --no-project --with pypdfium2==5.13.0 python -IB scripts/public_eval/pdf_reference.py --split dev
+uv run --no-project --with pypdfium2==5.13.0 python -IB scripts/public_eval/pdf_reference.py --split test
+release=$(git log -1 --format=%H --fixed-strings --grep='(1.17.0)')
+studio_source "$release"
+.venv/bin/python -m scripts.public_eval.pdf_study --run input_pdf --splits dev test --frozen "$frozen"
+for split in dev test; do
+  .venv/bin/python -m scripts.public_eval.pdf_questions --run input_pdf --split "$split" --frozen "$frozen"
+done
+.venv/bin/python -m scripts.public_eval.pdf_abstention --run input_pdf --frozen "$frozen"
+.venv/bin/python -m scripts.public_eval.pdf_report --run input_pdf
+unset PYTHONPATH
+```
+
+结果 `input_pdf/pdf.json` 对应[发布快照](field-validation/pdf.json)。每页文字保留统计使用归一化字母、汉字、数字的五元组多重集，分母为独立参考文本。页眉处理或两种引擎输出差异会影响值。明确的答复开头按页、标记和角色数量匹配。续行选取标记后非终止行的下一行，用最多 14 个有意义字符定位。开发中间版本只保留汇总。可选浏览器实测为 `node scripts/studio_browser.mjs --public-pdf`，需已有 Playwright 浏览器和上述原件，不抓取真实资料的截图。

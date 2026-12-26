@@ -16,7 +16,8 @@ import { AxeBuilder } from "@axe-core/playwright";
 
 const live = process.argv.includes("--live");
 const withPublic = process.argv.includes("--public-journey");
-if (live && withPublic)
+const withPdf = process.argv.includes("--public-pdf");
+if (live && (withPublic || withPdf))
   throw Error("Public fixture journeys must use the offline server.");
 if (live && !process.env.BOHRIUM_API_KEY)
   throw Error("--live requires BOHRIUM_API_KEY in the process environment");
@@ -809,6 +810,83 @@ try {
     await widthCheck(width + "×768 sample");
   }
   mark("mobile import, approval dialog, question, tasks and responsive widths");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const paper = await page.context().newPage();
+  await paper.setContent(
+    '<!doctype html><meta charset="utf-8"><style>body{font:16px Arial}section{break-after:page}</style><section>CHAIR HALL. The trial allocation is</section><div>now 35% of the signup budget.</div><div>JAMIE WATTS. The remaining budget needs review.</div>',
+  );
+  const pdfBytes = await paper.pdf({ format: "A4" });
+  await paper.close();
+  const beforePdf = (await get("/v1/studio/library")).meetings.length;
+  await click("导入会议");
+  await click("导入文件");
+  await dialog().locator("input[type=file]").setInputFiles({
+    name: "项目复盘.pdf",
+    mimeType: "application/pdf",
+    buffer: pdfBytes,
+  });
+  await click("核对文字 · 项目复盘.pdf", dialog());
+  await dialog().getByLabel("第 1 页文字").waitFor();
+  await click("下一页", dialog());
+  const corrected = dialog().getByLabel("第 2 页文字");
+  assert.match(await corrected.inputValue(), /35%/);
+  await corrected.fill((await corrected.inputValue()).replace("35%", "37%"));
+  await page.setViewportSize({ width: 360, height: 780 });
+  await widthCheck("mobile PDF text review");
+  await audit("PDF review");
+  await capture("pdf-mobile");
+  await click("上一页", dialog());
+  await click("下一页", dialog());
+  assert.match(await corrected.inputValue(), /37%/);
+  await click("应用更改", dialog());
+  await dialog().getByLabel("会议标题").fill("预算复盘 · 分页校对");
+  await click("预览导入");
+  await dialog()
+    .getByText(/导入前编辑过第 2 页/)
+    .waitFor();
+  assert.equal((await get("/v1/studio/library")).meetings.length, beforePdf);
+  await widthCheck("mobile PDF preview");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await click("确认导入");
+  await page
+    .getByRole("heading", {
+      level: 1,
+      name: "预算复盘 · 分页校对",
+      exact: true,
+    })
+    .waitFor();
+  await waitClosed();
+  const pdfId = page.url().split("/").at(-1);
+  assert.match(pdfId, /^m_/);
+  assert.equal(
+    (await get("/v1/studio/meetings/" + pdfId)).parts[0].page_count,
+    2,
+  );
+  await page.reload();
+  await ready();
+  assert.equal(
+    await page.locator(".meeting-heading h1").innerText(),
+    "预算复盘 · 分页校对",
+  );
+  await click("逐字稿");
+  await page.locator(".turn-text").filter({ hasText: "37%" }).waitFor();
+  await page
+    .getByRole("button", { name: "打开来源文件 1 的第 1–2 页" })
+    .click();
+  await dialog()
+    .locator(".page-copy")
+    .getByText(/trial allocation/)
+    .waitFor();
+  await click("下一页", dialog());
+  await dialog().locator(".page-focus").filter({ hasText: "37%" }).waitFor();
+  await audit("source page");
+  await capture("pdf-source");
+  await click("定位到逐字稿", dialog());
+  await waitClosed();
+  await page.locator(".transcript-item.selected").waitFor();
+  mark(
+    "PDF upload, edit, preview, confirm, reload, cross-page quote and page navigation",
+  );
   if (live) {
     // Only the built-in sample can be sent. No actual user database is opened.
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -996,6 +1074,73 @@ try {
     }
     mark(
       "offline public fixtures: raw import, late chapter, scoped evidence, task and reload",
+    );
+  }
+  if (withPdf) {
+    usingPublic = true;
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const sources = join(root, "data/local/studio-next-20261226/sources");
+    record.documents = [];
+    for (const [file, count] of [
+      ["ir/1225285331.PDF", 10],
+      ["fed/FOMCpresconf20250507.pdf", 25],
+    ]) {
+      const title = "PDF 回放 " + count;
+      const taskCount = (await get("/v1/product/tasks")).length;
+      await click("导入会议");
+      await click("导入文件");
+      await dialog()
+        .locator("input[type=file]")
+        .setInputFiles(join(sources, file));
+      await dialog()
+        .getByRole("button", { name: /核对文字/ })
+        .waitFor({ timeout: 20000 });
+      await dialog().getByLabel("会议标题").fill(title);
+      await click("预览导入");
+      await dialog().locator(".pdf-notice").waitFor();
+      await click("确认导入");
+      await page
+        .getByRole("heading", { level: 1, name: title, exact: true })
+        .waitFor({ timeout: 20000 });
+      const id = page.url().split("/").at(-1);
+      const doc = await get("/v1/studio/meetings/" + id);
+      assert.equal(doc.parts[0].page_count, count);
+      assert.equal(doc.recent_jobs.length, 0);
+      assert.equal((await get("/v1/product/tasks")).length, taskCount);
+      await click("逐字稿");
+      await page
+        .getByRole("button", { name: /打开来源文件/ })
+        .first()
+        .click();
+      await dialog()
+        .getByLabel("选择来源页")
+        .selectOption(String(count - 1));
+      assert(
+        (await dialog().locator(".page-copy").innerText()).trim().length > 10,
+      );
+      await page.setViewportSize({ width: 360, height: 790 });
+      await widthCheck("real PDF source text " + count);
+      await click("定位到逐字稿", dialog());
+      await waitClosed();
+      const target = await page
+        .locator(".transcript-item.selected")
+        .getAttribute("id");
+      assert.equal(
+        doc.turns.find((t) => "turn-" + t.id === target).last_page,
+        count,
+      );
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.reload();
+      await ready();
+      record.documents.push({
+        file,
+        pages: count,
+        turns: doc.turns.length,
+        pageJump: true,
+      });
+    }
+    mark(
+      "public PDF import, final source page, mobile jump and immutable reload",
     );
   }
   assert.deepEqual(record.errors, []);

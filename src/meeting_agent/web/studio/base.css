@@ -1085,3 +1085,97 @@ select {
 .disclosure-dialog .hint {
   font-size: 13px;
 }
+
+.file-list .ellipsis {
+  min-width: 0;
+  flex: 1;
+}
+.file-list > .row {
+  max-width: 100%;
+  gap: 6px;
+}
+.file-list button {
+  flex-shrink: 0;
+}
+.pdf-modal .flow-text,
+.reading-pdf {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.page-editor,
+.page-reader,
+.pdf-notice {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+}
+.page-actions {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+}
+.page-actions select {
+  min-width: 0;
+}
+.page-copy {
+  padding: 14px;
+  border: 1px solid var(--stroke);
+  background: #fafbff;
+  border-radius: 10px;
+  max-height: 48vh;
+  overflow: auto;
+  line-height: 1.8;
+}
+.page-copy p {
+  margin: 0;
+  padding: 7px 8px;
+  white-space: pre-wrap;
+}
+.page-copy .page-focus {
+  border-left: 3px solid var(--accent);
+  background: var(--tint);
+}
+.page-editor textarea {
+  font-size: 14px;
+  line-height: 1.7;
+  min-height: 180px;
+  max-height: 48vh;
+}
+.pdf-notice {
+  background: #f7f8fc;
+  border-radius: 12px;
+  padding: 12px;
+}
+.reading-pdf {
+  color: var(--muted);
+  font-size: 13px;
+}
+@media (max-width: 480px) {
+  .pdf-modal .dialog-body {
+    gap: 12px;
+  }
+  .pdf-modal .page-editor {
+    gap: 8px;
+  }
+  .pdf-modal .page-editor textarea {
+    min-height: 128px;
+    height: clamp(128px, 23dvh, 205px);
+  }
+  .pdf-modal .page-editor .row {
+    gap: 6px;
+  }
+  .page-actions {
+    gap: 4px;
+  }
+  .page-actions select {
+    padding-inline: 8px;
+  }
+  .page-actions .btn {
+    padding-inline: 7px;
+  }
+  .page-actions .btn svg {
+    display: none;
+  }
+}

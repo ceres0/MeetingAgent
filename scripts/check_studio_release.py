@@ -51,7 +51,15 @@ def main():
     if json.loads(path.read_text(encoding="utf-8")) != api:
         parser.error("OpenAPI is stale. Run scripts/check_studio_release.py --write-api.")
     web = ROOT / "src/meeting_agent/web/studio"
-    for name in ("index.html", "mark.svg", "main.js", "base.css", "meeting.css", "workspace.css"):
+    for name in (
+        "index.html",
+        "mark.svg",
+        "main.js",
+        "pages.js",
+        "base.css",
+        "meeting.css",
+        "workspace.css",
+    ):
         if not (web / name).is_file():
             parser.error("Missing web asset: " + name)
     print(json.dumps({"version": __version__, "api_paths": len(api["paths"]), "status": "passed"}))
