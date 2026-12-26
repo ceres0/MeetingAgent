@@ -10,6 +10,7 @@ from meeting_agent.schemas import ExactText, StrictModel
 from meeting_agent.storage import _hash, _json
 from meeting_agent.studio.checks import LABELS, draft_lines
 from meeting_agent.studio.commitments import is_placeholder, volunteer_status, withdrawn_entries
+from meeting_agent.studio.dialogue import scope_mismatch
 from meeting_agent.studio.gateway import AgentError
 from meeting_agent.studio.grounding import check_values
 from meeting_agent.studio.masking import DisclosureMask, MaskingOptions
@@ -118,6 +119,8 @@ def prepare(doc, payload: ToolRequest, gateway, workspace) -> Plan:
         payload.tool == "verify"
     ):
         raise AgentError("invalid_tool_input")
+    if payload.tool == "ask" and scope_mismatch(doc, payload.question):
+        raise AgentError("different_meeting")
     turns = doc["turns"]
     if not turns:
         raise AgentError("no_turns")

@@ -1,0 +1,14 @@
+{
+  "baseline": "eadc37079d4cfdfadcd1997c14641ca855b8386a2bb28e51db4966e6ce56a9f3",
+  "candidate": "218c63c3236f88f5139c5ab3188977dd3d5c58691d79f2b2241f3112546aad2f",
+  "context_weight": 0.25,
+  "default": "lexical",
+  "period": "2026",
+  "protocol": "ec1cd9ef01098986f289dc2b5a2ecf76da170a5698b0d8eeea8e76997b8c3674",
+  "scripts": {
+    "answer_groups.py": "3609bf11b8c140a403f718350cc9d54d05ac166d4d974d320c5d3e0da7f30be4",
+    "dialogue_qa.py": "d28c3ac7810ffe7d3b09f782598863b32050df991d7c807f2231bfbad60c3c4a",
+    "press.py": "5430796f5189a5c53fd08bef7035bca5f4b473d3747f3f5adacbb7c144c6f0e7"
+  },
+  "source": "9173c635a2939fc03980112897b6d8afebc6ed2ed2cff86e9e124c43c6fc82bd"
+}

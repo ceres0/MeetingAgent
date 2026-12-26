@@ -1213,3 +1213,12 @@
   font-size: 13px;
   color: var(--muted);
 }
+
+.exchange-reply {
+  border-left: 2px solid #d7d4ff;
+  padding-left: 12px;
+}
+.exchange-reply .row {
+  margin: 4px 0 9px;
+  flex-wrap: wrap;
+}

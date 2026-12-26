@@ -15,6 +15,8 @@ import {
   primary,
   closeModal,
   dialog,
+  navigate,
+  date,
   modal,
   buttons,
   badge,
@@ -522,6 +524,60 @@ function modeHint(mode) {
     ? "确认发送前会展示使用范围"
     : "仅检索本场会议 · 请核对关键结论";
 }
+function meetingMismatch(period, question) {
+  const matches = S.meetings
+    .filter((m) => !m.archived && m.meeting_date?.startsWith(period.requested))
+    .sort(
+      (a, b) =>
+        Number(b.project_id === S.doc.project_id) -
+        Number(a.project_id === S.doc.project_id),
+    );
+  return group(
+    hint(
+      "当前会议日期为" +
+        date(period.current) +
+        "。问题指定的是 " +
+        period.requested +
+        "，未用本场内容作答。",
+      "calendar",
+    ),
+    matches.length > 0 &&
+      sub(
+        "按日期找到 " +
+          matches.length +
+          " 场。选择后问题会带到新场次，不会自动提交。",
+      ),
+    matches.slice(0, 4).map((m) =>
+      btn(
+        [span("flow-text", m.title), spacer(), icon("right", 16)],
+        () => {
+          S.carryQuestion = { id: m.meeting_id, question };
+          navigate("meetings/" + m.meeting_id);
+        },
+        "quick-prompt",
+      ),
+    ),
+    (!matches.length || matches.length > 4) &&
+      btn("查看会议库", () => navigate("library"), "plain sm link", "library"),
+  );
+}
+
+function dialogueAnswer(result) {
+  return group(
+    ...result.items.map((item) =>
+      div(
+        "exchange-reply",
+        row(
+          span("muted tiny", "原提问"),
+          citations([item.prompt_ref], true),
+          spacer(),
+          item.later_change ? badge("后文更正", "gold") : badge("可能的答复"),
+        ),
+        h("p", "answer-text", item.text, " ", citations(item.refs, true)),
+      ),
+    ),
+  );
+}
 function chat() {
   const doc = S.doc;
   const content = div("messages");
@@ -657,53 +713,63 @@ function chat() {
           result.mask_sensitive && badge("已遮盖后发送", "sea"),
           result.semantic_fallback &&
             sub("本机语义模型暂不可用，本次使用关键词检索。"),
-          result.insufficient
-            ? group(
-                sub("没有定位到足够的依据。试试具体的人名或议题关键词。"),
-                result.related?.length > 0 &&
-                  h(
-                    "details",
-                    "details",
-                    h("summary", {}, "查看弱相关线索（证据不足）"),
-                    result.related.map((t) =>
-                      div(
-                        "small-card",
-                        sub(t.text),
-                        row(citations(t.refs, true)),
+          result.intent === "different_meeting"
+            ? meetingMismatch(result.period, m.question)
+            : result.insufficient
+              ? group(
+                  sub(
+                    result.intent === "dialogue"
+                      ? "找到了原提问，未定位到可信的接续回答。请查看上下文。"
+                      : "没有定位到足够的依据。试试具体的人名或议题关键词。",
+                  ),
+                  result.related?.length > 0 &&
+                    h(
+                      "details",
+                      "details",
+                      h("summary", {}, "查看弱相关线索（证据不足）"),
+                      result.related.map((t) =>
+                        div(
+                          "small-card",
+                          sub(t.text),
+                          row(citations(t.refs, true)),
+                        ),
                       ),
                     ),
-                  ),
-              )
-            : result.intent === "clarify"
-              ? group(
-                  h("strong", {}, "有几项可能相关，你指的是哪一项？"),
-                  result.items.map((item) =>
-                    btn(
-                      [item.text, spacer(), icon("right", 15)],
-                      () => ask(item.text + "什么时候交？"),
-                      "quick-prompt",
-                    ),
-                  ),
                 )
-              : result.items.map((item) =>
-                  h(
-                    "p",
-                    "answer-text",
-                    item.text,
-                    " ",
-                    citations(item.refs, true),
-                  ),
-                ),
+              : result.intent === "dialogue"
+                ? dialogueAnswer(result)
+                : result.intent === "clarify"
+                  ? group(
+                      h("strong", {}, "有几项可能相关，你指的是哪一项？"),
+                      result.items.map((item) =>
+                        btn(
+                          [item.text, spacer(), icon("right", 15)],
+                          () => ask(item.text + "什么时候交？"),
+                          "quick-prompt",
+                        ),
+                      ),
+                    )
+                  : result.items.map((item) =>
+                      h(
+                        "p",
+                        "answer-text",
+                        item.text,
+                        " ",
+                        citations(item.refs, true),
+                      ),
+                    ),
           row(
             span(
               "muted tiny",
-              result.total_turns > result.scanned_turns
-                ? "选读 " +
+              result.intent === "different_meeting"
+                ? "已核对会议日期"
+                : result.total_turns > result.scanned_turns
+                  ? "选读 " +
                     result.scanned_turns +
                     " / " +
                     result.total_turns +
                     " 段，未覆盖全文"
-                : "已查阅 " + result.scanned_turns + " 段发言",
+                  : "已查阅 " + result.scanned_turns + " 段发言",
             ),
             result.total > 8 && span("muted tiny", "仅展示前 8 条"),
             spacer(),

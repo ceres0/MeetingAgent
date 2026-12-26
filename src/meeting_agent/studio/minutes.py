@@ -15,6 +15,7 @@ from meeting_agent.studio.commitments import (
     protocol_noise,
     withdrawn_entries,
 )
+from meeting_agent.studio.dialogue import exchange, scope_mismatch, within_period
 from meeting_agent.studio.evidence import EvidenceIndex, excerpt_for_question, terms
 from meeting_agent.studio.overview import overview
 from meeting_agent.studio.promises import review_cues
@@ -514,8 +515,67 @@ def rank(question, turns, limit=6):
     return EvidenceIndex(turns).search(question, limit)
 
 
+def with_corrections(doc, question, response):
+    """Keep subsequent date revisions visible above the initial spoken answer."""
+    if (
+        response["intent"] != "dialogue"
+        or not response["items"]
+        or not re.search(r"几号|日期|哪天|什么时候|何时|截止|\bwhen\b|\bdate\b", question, re.I)
+    ):
+        return response
+    topic = {
+        t
+        for t in terms(question)
+        if t not in {"时间", "日期", "截止", "时候", "哪天", "几号", "何时", "date", "deadline"}
+    }
+    if not topic:
+        return response
+    indexes = {t["id"]: i for i, t in enumerate(doc["turns"])}
+    first = response["items"][0]
+    start = indexes[first["prompt_ref"]]
+    for t in reversed(doc["turns"][start + 1 :]):
+        body = t["text"]
+        if t.get("part") != doc["turns"][start].get("part"):
+            continue
+        if (
+            not (CHANGE.search(body) and DATE.search(body))
+            or TENTATIVE.search(body)
+            or OPEN.search(body)
+        ):
+            continue
+        if len(set(terms(body)) & topic) < min(2, len(topic)):
+            continue
+        response["items"] = [item for item in response["items"] if t["id"] not in item["refs"]]
+        response["items"].insert(
+            0,
+            {
+                "text": excerpt_for_question(t, question),
+                "refs": [t["id"]],
+                "prompt_ref": first["prompt_ref"],
+                "later_change": True,
+            },
+        )
+        response["items"] = response["items"][:8]
+        response["total"] = len(response["items"])
+        break
+    return response
+
+
 def answer(doc, question, minutes, *, reranker=None):
     question = question.strip()
+    if mismatch := scope_mismatch(doc, question):
+        return {
+            "engine": "local",
+            "intent": "different_meeting",
+            "period": mismatch,
+            "items": [],
+            "total": 0,
+            "insufficient": True,
+            "scanned_turns": 0,
+        }
+    question = within_period(doc, question)
+    if response := exchange(doc["turns"], question):
+        return with_corrections(doc, question, response)
     # A deictic question with several possible targets must not return one
     # unqualified date. Offer the concrete subjects as follow-up choices.
     if re.search(

@@ -283,6 +283,16 @@ async function load() {
       S.mode = doc?.ai_minutes ? "ai" : "local";
       S.assistant = innerWidth >= 1090;
     } else stopReview();
+    if (S.carryQuestion) {
+      if (target && S.carryQuestion.id === target) {
+        S.unsent = S.carryQuestion.question;
+        S.assistant = true;
+        S.askMode = "local";
+        S.rail = "ask";
+        S.chapterStart = null;
+      }
+      S.carryQuestion = null;
+    }
     if (S.id !== id || page !== S.page) {
       S.libraryProject = "";
       S.libraryQuery = "";

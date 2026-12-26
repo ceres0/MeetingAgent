@@ -94,6 +94,30 @@ def query_in_text(question, text):
     return bool(query and query.casefold() in text.casefold())
 
 
+_RESPONSE_START = re.compile(
+    r"^(?:(?:感谢|谢谢).{0,12}(?:关注|提问|问题)|谢谢[。，]|(?:这个问题|关于.{1,10}的问题)|我来回答)"
+)
+
+
+def answer_runs(turns):
+    """Small paragraph groups within a single speaker and recording."""
+    sections = []
+    size = 0
+    for i, t in enumerate(turns):
+        if (
+            not i
+            or _RESPONSE_START.search(t["text"])
+            or t.get("speaker") != turns[i - 1].get("speaker")
+            or t.get("part") != turns[i - 1].get("part")
+            or size >= 3200
+        ):
+            sections.append([])
+            size = 0
+        sections[-1].append(i)
+        size += len(t["text"])
+    return sections
+
+
 class EvidenceIndex:
     def __init__(self, turns):
         self.turns = turns
@@ -199,6 +223,25 @@ class EvidenceIndex:
         )
         return (0.6 * best + 0.4 * present) / sum(weight.values())
 
+    def _answer_order(self, question, order, scored):
+        # Only activate on multi-answer speech. Keep eligibility and the raw
+        # evidence IDs unchanged, and use a weak second-level contribution.
+        if len(order) < 2 or len(question) < 30:
+            return order
+        if sum(bool(_RESPONSE_START.search(t["text"])) for t in self.turns) < 2:
+            return order
+        groups = answer_runs(self.turns)
+        idx = EvidenceIndex(
+            [{"text": " ".join(self.turns[i]["text"] for i in group)} for group in groups]
+        )
+        group_scores = idx.scores(question, phrases=0.2)
+        peak = max(group_scores)
+        if not peak:
+            return order
+        before = scored[order[0]]
+        support = {i: group_scores[g] / peak for g, group in enumerate(groups) for i in group}
+        return sorted(order, key=lambda i: -(0.75 * scored[i] / before + 0.25 * support[i]))
+
     def candidates(self, question, limit=6, reranker=None):
         chinese = bool(_SINGLE.search(question))
         # Short replies benefit from speaker cues; long topical turns benefit
@@ -209,6 +252,8 @@ class EvidenceIndex:
         enough = self.support(question, order) >= (0.27 if chinese else 0.35)
         if enough and reranker is not None:
             order = reranker.reorder(question, self.turns, order, scored)
+        elif enough and chinese:
+            order = self._answer_order(question, order, scored)
         if enough and not chinese and self.average < 20 and len(order) > 1:
             # Do not expand or discard the evidence shortlist. A brief
             # repetition of the question rarely contains the answer.

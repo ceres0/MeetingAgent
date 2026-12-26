@@ -569,6 +569,60 @@ try {
   mark(
     "structured agenda, section-only rescheduling and mobile chapter layout",
   );
+  const dialoguePacket = {
+    title: "配送线路复盘",
+    meeting_date: "2026-12-22",
+    parts: [
+      {
+        format: "text",
+        content:
+          "赵苒：下次培训具体安排在哪天？\n丁言：本周五下午。\n丁言：更正，下次培训改到下周一。",
+      },
+    ],
+  };
+  const dialoguePlan = await post("/v1/studio/imports/preview", dialoguePacket);
+  const dialogueSaved = await post("/v1/studio/imports", {
+    ...dialoguePacket,
+    preview_hash: dialoguePlan.preview_hash,
+    idempotency_key: "dialogue",
+  });
+  await page.goto(url + "/meetings/" + dialogueSaved.meeting_id);
+  await ready();
+  await page.getByLabel("输入会议问题").fill("下次培训具体安排在哪天？");
+  await click("发送问题");
+  await page.locator(".exchange-reply").first().waitFor();
+  assert.match(
+    await page.locator(".exchange-reply").first().innerText(),
+    /后文更正/,
+  );
+  await page.locator(".exchange-reply .cite").first().click();
+  await page.locator(".quote-turn.selected").waitFor();
+  assert.match(
+    await page.locator(".quote-turn.selected").innerText(),
+    /下次培训具体/,
+  );
+  await click("返回问答");
+  const mismatched = "请看2026-12-21这场会议，整理门店回访记录什么时候交？";
+  await page.getByLabel("输入会议问题").fill(mismatched);
+  await click("发送问题");
+  await page
+    .locator(".messages .quick-prompt")
+    .filter({ hasText: "栖岸门店试点" })
+    .first()
+    .click();
+  await page.waitForURL("**/" + chapterMeeting.meeting_id);
+  await page.getByText("标签防水与回访", { exact: true }).waitFor();
+  assert.equal(await page.getByLabel("输入会议问题").inputValue(), mismatched);
+  assert.equal(await page.locator(".answer-text").count(), 0);
+  await click("发送问题");
+  await page.locator(".answer-text").first().waitFor();
+  assert.match(
+    await page.locator(".answer-text").first().innerText(),
+    /下周一/,
+  );
+  mark(
+    "question and reply focus, later correction and explicit switch to another month",
+  );
   const preview = await post("/v1/studio/imports/preview", packet);
   const saved = await post("/v1/studio/imports", {
     ...packet,

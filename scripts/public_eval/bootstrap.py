@@ -29,6 +29,7 @@ HOSTS = {
     "mot": "www.mot.gov.cn",
     "opendev": "meetings.opendev.org",
     "outofsample": "meetings.opendev.org",
+    "press": "www.stats.gov.cn",
     "debian": "meetbot.debian.net",
     "series": "meetbot.debian.net",
     "w3c": "www.w3.org",
@@ -110,7 +111,9 @@ def archive_files(client, name):
         if not url.startswith("https://") or urlparse(url).netloc != HOSTS[name]:
             raise ValueError("unexpected archive origin")
         file = Path(row["path"])
-        if file.parent != Path(name) or not re.fullmatch("[A-Za-z0-9_.-]+", file.name):
+        if file.parent != Path("stats" if name == "press" else name) or not re.fullmatch(
+            "[A-Za-z0-9_.-]+", file.name
+        ):
             raise ValueError("unexpected archive filename")
         if name == "series" and not (DATA / file).exists():
             original = DATA / "debian" / file.name
@@ -162,6 +165,20 @@ def verify(client, source):
             url = f"https://huggingface.co/{repo}/resolve/{revision}/{name}"
             checkout(client, url, HOME / "models" / source / Path(name).name, key, 1_100_000_000)
         return
+    if source == "press":
+        from scripts.public_eval.press import check
+
+        archive_files(client, source)
+        listed = load("press")
+        actual = check(
+            [
+                {"path": row["path"], "sha256": row["sha256"], "url": row["url"]}
+                for row in listed["files"]
+            ]
+        )
+        if any(listed[k] != actual[k] for k in ("counts", "signature", "files")):
+            raise ValueError("question and response boundaries changed")
+        return
     if source == "outofsample":
         archive_files(client, source)
         return
@@ -209,7 +226,7 @@ def main():
     p.add_argument(
         "--sources",
         nargs="+",
-        choices=[*DEFAULT, "outofsample", "e5", "cross", "qwen"],
+        choices=[*DEFAULT, "outofsample", "press", "e5", "cross", "qwen"],
         default=DEFAULT,
     )
     args = p.parse_args()

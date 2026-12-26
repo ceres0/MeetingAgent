@@ -312,6 +312,8 @@ export function scrollToTurn(id) {
   );
 }
 export const errors = {
+  different_meeting:
+    "问题指定的会议日期与当前记录不一致。请核对日期，或先用本地问答查找场次。",
   stale_chapter: "分段已变化，请重新打开会议后选择章节。",
   stale_preview: "预览内容已改变，请重新预览后再确认。",
   stale_followup: "原任务或发言已经变化，请刷新后再次核对。",
