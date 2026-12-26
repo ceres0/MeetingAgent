@@ -1,5 +1,6 @@
 """Local-first HTTP surface; workspace authority comes from server-side API keys."""
 
+import hashlib
 import hmac
 import json
 import re
@@ -8,8 +9,7 @@ from pathlib import Path
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
-from fastapi.staticfiles import StaticFiles
+from fastapi.responses import JSONResponse, Response, StreamingResponse
 
 from meeting_agent import __version__
 from meeting_agent.config import Settings
@@ -67,6 +67,31 @@ class BodyLimitMiddleware:
         await self.app(scope, replay, send)
 
 
+def _web_bundle(root: Path):
+    """Keep all local pages and modules paired with the running API.
+
+    An editable checkout can change while a server keeps running. Serving
+    modules directly from disk would mix tomorrow's client with today's API.
+    """
+    types = {
+        ".html": "text/html",
+        ".js": "text/javascript",
+        ".css": "text/css",
+        ".svg": "image/svg+xml",
+    }
+    bundle = {}
+    for folder in (root, root / "studio"):
+        if folder.is_symlink():
+            raise ValueError("web assets must be packaged files")
+        for file in folder.iterdir():
+            if file.suffix not in types or file.is_symlink() or not file.is_file():
+                continue
+            content = file.read_bytes()
+            stamp = hashlib.sha256(content).hexdigest()
+            bundle[file.relative_to(root).as_posix()] = content, types[file.suffix], f'"{stamp}"'
+    return bundle
+
+
 def create_app(settings: Settings | None = None, model: ModelPort | None = None, *,
                gateway: Gateway | None = None, offline: bool = False, semantic=None) -> FastAPI:
     settings = settings or Settings()
@@ -117,20 +142,32 @@ def create_app(settings: Settings | None = None, model: ModelPort | None = None,
     )
     app.add_middleware(BodyLimitMiddleware)
 
-    web_root = Path(__file__).parent / "web"
-    app.mount("/web", StaticFiles(directory=web_root), name="workbench-assets")
+    assets = _web_bundle(Path(__file__).parent / "web")
+
+    @app.api_route("/web/{path:path}", methods=["GET", "HEAD"],
+                   include_in_schema=False, name="workbench-assets")
+    def workbench_asset(path: str, request: Request):
+        if path not in assets:
+            raise HTTPException(404)
+        data, mime, etag = assets[path]
+        headers = {"Cache-Control": "no-cache", "ETag": etag}
+        validators = request.headers.get("if-none-match", "").split(",")
+        if any(tag.strip().removeprefix("W/") in {etag, "*"} for tag in validators):
+            return Response(status_code=304, headers=headers)
+        headers["Content-Length"] = str(len(data))
+        return Response(data if request.method == "GET" else b"", media_type=mime, headers=headers)
 
     @app.get("/", include_in_schema=False)
     @app.get("/meetings/{meeting_id}", include_in_schema=False)
     def browser_entry():
-        return FileResponse(
-            web_root / "studio" / "index.html", headers={"Cache-Control": "no-store"}
-        )
+        data, mime, _ = assets["studio/index.html"]
+        return Response(data, media_type=mime, headers={"Cache-Control": "no-store"})
 
     @app.get("/classic", include_in_schema=False)
     @app.get("/share/{token}", include_in_schema=False)
     def prior_workbench():
-        return FileResponse(web_root / "index.html", headers={"Cache-Control": "no-store"})
+        data, mime, _ = assets["index.html"]
+        return Response(data, media_type=mime, headers={"Cache-Control": "no-store"})
 
     @app.middleware("http")
     async def workbench_headers(request: Request, call_next):
@@ -152,6 +189,7 @@ def create_app(settings: Settings | None = None, model: ModelPort | None = None,
             if origin and origin.rstrip("/") != f"{request.url.scheme}://{request.url.netloc}":
                 return JSONResponse({"error": "ORIGIN_MISMATCH"}, status_code=403)
         response = await call_next(request)
+        response.headers["X-Meeting-Studio-Version"] = __version__
         response.headers["Referrer-Policy"] = "no-referrer"
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"

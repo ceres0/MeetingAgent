@@ -40,7 +40,7 @@ def snapshot(temp, revision, expected):
     src = temp / "src"
     names = git("ls-tree", "-r", "--name-only", revision, "src/meeting_agent").decode().splitlines()
     for name in names:
-        if not name.endswith(".py"):
+        if not (name.endswith(".py") or name.startswith("src/meeting_agent/web/")):
             continue
         path = temp / name
         if not path.resolve().is_relative_to(src.resolve()):
