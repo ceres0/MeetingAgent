@@ -154,11 +154,12 @@ def outline(turns):
     return rows
 
 
-def select_section(doc, start):
+def select_section(doc, start, rows=None):
     """Resolve the current boundary on the server, with original turn IDs."""
     from meeting_agent.storage import Conflict
 
-    rows = outline(doc["turns"])
+    if rows is None:
+        rows = outline(doc["turns"])
     row = next((r for r in rows if r["first"] == start), None)
     if not row:
         raise Conflict("chapter no longer present", "stale_chapter")

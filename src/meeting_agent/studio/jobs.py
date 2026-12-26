@@ -5,6 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from uuid import uuid4
 
 from meeting_agent.storage import Conflict, NotFound, _json, _now
+from meeting_agent.studio.analysis_cache import AnalysisCache
 from meeting_agent.studio.comparison import compare_actions
 from meeting_agent.studio.gateway import AgentError
 from meeting_agent.studio.intelligence import ApprovedTool, generate, prepare
@@ -52,6 +53,7 @@ def _job(row):
 class StudioJobs:
     def __init__(self, store, gateway):
         self.store, self.gateway = store, gateway
+        self.analysis = AnalysisCache()
         with store._connection(write=True) as db:
             db.execute(
                 """UPDATE studio_jobs SET status='interrupted',error='interrupted',updated_at=?
@@ -62,6 +64,7 @@ class StudioJobs:
 
     def close(self):
         self.pool.shutdown(wait=True, cancel_futures=True)
+        self.analysis.clear()
 
     def start(self, workspace, doc, payload: ApprovedTool):
         plan = prepare(doc, payload, self.gateway, workspace)

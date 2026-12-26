@@ -99,10 +99,11 @@ def install_studio(app, workspace):
     @router.get("/meetings/{mid}")
     def detail(mid: str, request: Request, scope: str = Depends(workspace)):
         doc = load(request.app.state.store, scope, mid)
+        cache = request.app.state.studio.analysis
         return {
             **doc,
-            "minutes": local_minutes(doc),
-            "chapters": outline(doc["turns"]),
+            "minutes": cache.get(scope, doc, "minutes", lambda: local_minutes(doc)),
+            "chapters": cache.get(scope, doc, "chapters", lambda: outline(doc["turns"])),
             **request.app.state.studio.current(scope, doc),
             **followups(request.app.state.store, scope, doc, request.state.actor_id),
         }
@@ -112,7 +113,10 @@ def install_studio(app, workspace):
         mid: str, payload: Correction, request: Request, scope: str = Depends(workspace)
     ):
         try:
-            return correct(request.app.state.store, scope, mid, payload, request.state.actor_id)
+            result = correct(request.app.state.store, scope, mid, payload, request.state.actor_id)
+            if payload.kind not in {"bookmark", "memo"}:
+                request.app.state.studio.analysis.invalidate(scope, mid)
+            return result
         except ValueError:
             raise HTTPException(422, detail="INVALID_CORRECTION") from None
 
@@ -125,9 +129,13 @@ def install_studio(app, workspace):
             raise AgentError("semantic_unavailable")
         chapter = None
         total = len(doc["turns"])
+        cache = request.app.state.studio.analysis
         if payload.chapter_start:
-            doc, chapter = select_section(doc, payload.chapter_start)
-        summary = local_minutes(doc)
+            rows = cache.get(scope, doc, "chapters", lambda: outline(doc["turns"]))
+            doc, chapter = select_section(doc, payload.chapter_start, rows)
+        summary = cache.get(
+            scope, doc, "minutes", lambda: local_minutes(doc), section=payload.chapter_start
+        )
         try:
             result = answer(doc, payload.question, summary, reranker=reranker)
         except (RuntimeError, ValueError):
