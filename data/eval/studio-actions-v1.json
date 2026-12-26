@@ -1,0 +1,442 @@
+{
+  "schema": 1,
+  "scope": "Synthetic Chinese-first task diagnostic, authored before measuring 0.5.0. Not representative of user meetings or independent labels.",
+  "meeting_timezone": "Asia/Shanghai",
+  "default_date": "2026-12-23",
+  "expected_fields": [
+    "literal_topic",
+    "owner",
+    "due_date",
+    "conditional"
+  ],
+  "cases": [
+    {
+      "id": "self",
+      "challenge": "我在场",
+      "transcript": "林溪：我负责整理客户清单，明天提交。",
+      "expected": [
+        [
+          "客户清单",
+          "林溪",
+          "2026-12-24",
+          false
+        ]
+      ]
+    },
+    {
+      "id": "named",
+      "challenge": "明确委派",
+      "transcript": "主持人：陈俊会在下周二前提交埋点报告。",
+      "expected": [
+        [
+          "埋点报告",
+          "陈俊",
+          "2026-12-29",
+          false
+        ]
+      ]
+    },
+    {
+      "id": "unknown",
+      "challenge": "明确承诺但无负责人",
+      "transcript": "主持人：行动项：更新用户指引；负责人：待定；截止：本周五。",
+      "expected": [
+        [
+          "用户指引",
+          null,
+          "2026-12-25",
+          false
+        ]
+      ]
+    },
+    {
+      "id": "condition",
+      "challenge": "有执行条件",
+      "transcript": "方程：如果预算批准，梁雪负责联系供应商。",
+      "expected": [
+        [
+          "供应商",
+          "梁雪",
+          null,
+          true
+        ]
+      ]
+    },
+    {
+      "id": "alternative",
+      "challenge": "备选日期",
+      "transcript": "刘江：我负责补充设计稿，明天或后天提交。",
+      "expected": [
+        [
+          "设计稿",
+          "刘江",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "repeat",
+      "challenge": "同一承诺重复说",
+      "transcript": "周晨：我来复核索引。\n周晨：我来复核索引。",
+      "expected": [
+        [
+          "复核索引",
+          "周晨",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "passive",
+      "challenge": "被动句",
+      "transcript": "主持人：数据脱敏由朱琳负责。",
+      "expected": [
+        [
+          "数据脱敏",
+          "朱琳",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "parallel",
+      "challenge": "同句两个承诺",
+      "transcript": "主持人：王鹏负责整理告警记录，沈宁负责补充操作手册。",
+      "expected": [
+        [
+          "告警记录",
+          "王鹏",
+          null,
+          false
+        ],
+        [
+          "操作手册",
+          "沈宁",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "self-parallel",
+      "challenge": "分号并列",
+      "transcript": "主持人：罗浩负责更新导航；周晨负责修改引导页。",
+      "expected": [
+        [
+          "更新导航",
+          "罗浩",
+          null,
+          false
+        ],
+        [
+          "引导页",
+          "周晨",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "handover",
+      "challenge": "改派保留原日期",
+      "transcript": "主持人：王晨负责准备演示环境，明天交付。\n主持人：更正，准备演示环境改由赵晴负责，日期不变。",
+      "expected": [
+        [
+          "演示环境",
+          "赵晴",
+          "2026-12-24",
+          false
+        ]
+      ]
+    },
+    {
+      "id": "defer",
+      "challenge": "改期",
+      "transcript": "贺林：我来提交培训材料，明天交付。\n贺林：更正，提交培训材料改到下周一。",
+      "expected": [
+        [
+          "培训材料",
+          "贺林",
+          "2026-12-28",
+          false
+        ]
+      ]
+    },
+    {
+      "id": "rewrite",
+      "challenge": "更改后再重申",
+      "transcript": "顾星：我来提交运行手册，本周五交付。\n顾星：先取消提交运行手册。\n顾星：恢复原安排，我来提交运行手册，本周五交付。",
+      "expected": [
+        [
+          "运行手册",
+          "顾星",
+          "2026-12-25",
+          false
+        ]
+      ]
+    },
+    {
+      "id": "attribution",
+      "challenge": "自报任务，后句补截止",
+      "transcript": "高可：我来核对版本列表。\n高可：这项任务截止到下周三。",
+      "expected": [
+        [
+          "版本列表",
+          "高可",
+          "2026-12-30",
+          false
+        ]
+      ]
+    },
+    {
+      "id": "undated",
+      "challenge": "未知日期",
+      "transcript": "黄海：我来提交档案，明天发出。",
+      "expected": [
+        [
+          "档案",
+          "黄海",
+          null,
+          false
+        ]
+      ],
+      "meeting_date": null
+    },
+    {
+      "id": "calendar",
+      "challenge": "跨年未标年份",
+      "transcript": "蒋飞：我来提交预算，截止 1月4日。",
+      "expected": [
+        [
+          "提交预算",
+          "蒋飞",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "english",
+      "challenge": "英文",
+      "transcript": "Lily: I will send the prototype by 2026-12-30.",
+      "expected": [
+        [
+          "prototype",
+          "Lily",
+          "2026-12-30",
+          false
+        ]
+      ]
+    },
+    {
+      "id": "question",
+      "challenge": "疑问句",
+      "transcript": "林悦：许阳负责联系场地吗？",
+      "expected": []
+    },
+    {
+      "id": "tentative",
+      "challenge": "提议",
+      "transcript": "主持人：可以考虑让林森负责采购样机，下次再讨论。",
+      "expected": []
+    },
+    {
+      "id": "cancel",
+      "challenge": "撤销",
+      "transcript": "王云：我负责制作现场海报。\n主持人：取消制作现场海报，这项不执行。",
+      "expected": []
+    },
+    {
+      "id": "report",
+      "challenge": "已完成",
+      "transcript": "李慧：我负责的巡检已经完成。",
+      "expected": []
+    },
+    {
+      "id": "no-longer",
+      "challenge": "没有承诺",
+      "transcript": "主持人：暂不需要王云负责审核。",
+      "expected": []
+    },
+    {
+      "id": "generic",
+      "challenge": "过去与未来",
+      "transcript": "主持人：大家来听听上次的进展。\n林清：讨论将在未来继续。",
+      "expected": []
+    },
+    {
+      "id": "speculate",
+      "challenge": "假设",
+      "transcript": "陈同：假设由林悦负责迁移，成本会很高。",
+      "expected": []
+    },
+    {
+      "id": "not-assigned",
+      "challenge": "否定",
+      "transcript": "宋阳：并没有让李丽负责开票。",
+      "expected": []
+    },
+    {
+      "id": "uncertain",
+      "challenge": "尚未确认",
+      "transcript": "主持人：暂时由周欣负责开通权限这个说法尚未确认。",
+      "expected": []
+    },
+    {
+      "id": "historical",
+      "challenge": "历史回顾",
+      "transcript": "主持人：之前李明负责数据整理，现在已经交接完毕。",
+      "expected": []
+    },
+    {
+      "id": "late-negative",
+      "challenge": "末尾改为无需",
+      "transcript": "田可：我负责同步合同。\n主持人：同步合同不需要再做了。",
+      "expected": []
+    },
+    {
+      "id": "wrong-speaker",
+      "challenge": "不可推断姓名",
+      "transcript": "Speaker 2：我来检查网络配置。",
+      "expected": [
+        [
+          "网络配置",
+          null,
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "addressed",
+      "challenge": "向他人提问",
+      "transcript": "主持人：请问谁来跟进客户反馈？",
+      "expected": []
+    },
+    {
+      "id": "temporary",
+      "challenge": "委派说话人间隔",
+      "transcript": "主持人：这件事由钱朔负责整理测试日志。\n钱朔：收到。",
+      "expected": [
+        [
+          "测试日志",
+          "钱朔",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "subset",
+      "challenge": "多任务中只取消一个",
+      "transcript": "苏一：我负责整理文档，明天交付。\n赵飞：我来同步客户。\n苏一：更正，取消整理文档。",
+      "expected": [
+        [
+          "同步客户",
+          "赵飞",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "same-title",
+      "challenge": "相同任务转手",
+      "transcript": "主持人：钱欣负责整理排期，本周五交付。\n主持人：改由顾林负责整理排期，下周一提交。",
+      "expected": [
+        [
+          "整理排期",
+          "顾林",
+          "2026-12-28",
+          false
+        ]
+      ]
+    },
+    {
+      "id": "neutral",
+      "challenge": "无任务",
+      "transcript": "唐灿：本次活动共有 50 人次到访。\n陈曦：移动端表现好于预期。",
+      "expected": []
+    },
+    {
+      "id": "date-in-name",
+      "challenge": "仅为议题日期",
+      "transcript": "张松：我负责整理 12月15日 的例会记录。",
+      "expected": [
+        [
+          "例会记录",
+          "张松",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "condition-late",
+      "challenge": "相邻条件",
+      "transcript": "文斌：我负责发布安装包。\n文斌：这项任务只有签名通过后才能执行。",
+      "expected": [
+        [
+          "安装包",
+          "文斌",
+          null,
+          true
+        ]
+      ]
+    },
+    {
+      "id": "multi-name",
+      "challenge": "双人合作不能拼成虚构名字",
+      "transcript": "主持人：周扬和李燃共同负责验收，责任分工下次再定。",
+      "expected": []
+    },
+    {
+      "id": "revisit",
+      "challenge": "保留后句确认",
+      "transcript": "丁霖：建议下周再谈。\n丁霖：定了，我负责预约场地，明天完成。",
+      "expected": [
+        [
+          "预约场地",
+          "丁霖",
+          "2026-12-24",
+          false
+        ]
+      ]
+    },
+    {
+      "id": "not-commit",
+      "challenge": "完成事实",
+      "transcript": "许海：前端李林负责的模块已验收。",
+      "expected": []
+    },
+    {
+      "id": "multi-day",
+      "challenge": "非明确日期",
+      "transcript": "林凯：我来修复导入问题，争取后天交付。",
+      "expected": [
+        [
+          "导入问题",
+          "林凯",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "one-off",
+      "challenge": "明确日期",
+      "transcript": "何平：我会在2027年1月4日前更新价格表。",
+      "expected": [
+        [
+          "价格表",
+          "何平",
+          "2027-01-04",
+          false
+        ]
+      ]
+    }
+  ]
+}

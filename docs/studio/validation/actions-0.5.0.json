@@ -1,0 +1,362 @@
+{
+  "version": "0.5.0",
+  "fixture": "studio-actions-v1.json",
+  "fixture_sha256": "d02c76ac6f17477fde3f0e26df2a38e0cf266701141e7583dd739c99a4edb035",
+  "scope": "Synthetic Chinese-first task diagnostic, authored before measuring 0.5.0. Not representative of user meetings or independent labels.",
+  "cases": 40,
+  "exact_cases": 29,
+  "matched_actions": 19,
+  "expected_actions": 27,
+  "extracted_actions": 26,
+  "negative_cases": 15,
+  "false_alarm_cases": 3,
+  "precision": 0.7308,
+  "recall": 0.7037,
+  "results": [
+    {
+      "case": "self",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "named",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "unknown",
+      "passed": false,
+      "missed": [
+        [
+          "用户指引",
+          null,
+          "2026-12-25",
+          false
+        ]
+      ],
+      "extra": [
+        [
+          "更新用户指引",
+          null,
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "case": "condition",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "alternative",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "repeat",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "passive",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "parallel",
+      "passed": false,
+      "missed": [
+        [
+          "操作手册",
+          "沈宁",
+          null,
+          false
+        ]
+      ],
+      "extra": []
+    },
+    {
+      "case": "self-parallel",
+      "passed": false,
+      "missed": [
+        [
+          "引导页",
+          "周晨",
+          null,
+          false
+        ]
+      ],
+      "extra": []
+    },
+    {
+      "case": "handover",
+      "passed": false,
+      "missed": [
+        [
+          "演示环境",
+          "赵晴",
+          "2026-12-24",
+          false
+        ]
+      ],
+      "extra": [
+        [
+          "准备演示环境",
+          "赵晴",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "case": "defer",
+      "passed": false,
+      "missed": [
+        [
+          "培训材料",
+          "贺林",
+          "2026-12-28",
+          false
+        ]
+      ],
+      "extra": []
+    },
+    {
+      "case": "rewrite",
+      "passed": false,
+      "missed": [
+        [
+          "运行手册",
+          "顾星",
+          "2026-12-25",
+          false
+        ]
+      ],
+      "extra": []
+    },
+    {
+      "case": "attribution",
+      "passed": false,
+      "missed": [
+        [
+          "版本列表",
+          "高可",
+          "2026-12-30",
+          false
+        ]
+      ],
+      "extra": [
+        [
+          "核对版本列表",
+          "高可",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "case": "undated",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "calendar",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "english",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "question",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "tentative",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "cancel",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "report",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "no-longer",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "generic",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "speculate",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "not-assigned",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "uncertain",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "historical",
+      "passed": false,
+      "missed": [],
+      "extra": [
+        [
+          "数据整理，现在已经交接完毕",
+          "之前李明",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "case": "late-negative",
+      "passed": false,
+      "missed": [],
+      "extra": [
+        [
+          "同步合同",
+          "田可",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "case": "wrong-speaker",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "addressed",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "temporary",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "subset",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "same-title",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "neutral",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "date-in-name",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "condition-late",
+      "passed": false,
+      "missed": [
+        [
+          "安装包",
+          "文斌",
+          null,
+          true
+        ]
+      ],
+      "extra": [
+        [
+          "发布安装包",
+          "文斌",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "case": "multi-name",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "revisit",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "not-commit",
+      "passed": false,
+      "missed": [],
+      "extra": [
+        [
+          "的模块已验收",
+          "前端李林",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "case": "multi-day",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "one-off",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    }
+  ]
+}
