@@ -1,0 +1,2078 @@
+{
+  "model": "53cab20ba8f2eb2f6e2d89ecc18e88ef3222169b61b4419cbc13666744a4574b",
+  "recordings": "0290a0e9344f1c22448bce823576d7ac9200937f638745f9a7c2d2da7a10bd88",
+  "selected": {
+    "zh": "halves_85_3",
+    "en": "full_85_3"
+  },
+  "tables": {
+    "dev_zh": {
+      "counts": {
+        "files": 3,
+        "windows": 15,
+        "segments": 357,
+        "eligible": 314,
+        "ambiguous": 62,
+        "anchors": 314,
+        "possible": 243
+      },
+      "runs": {
+        "adjacent": {
+          "anchors": 314,
+          "offered": 314,
+          "found": 217,
+          "contaminated": 97,
+          "proposals": 314,
+          "correct": 217,
+          "uncertain": 84
+        },
+        "full_0_1": {
+          "anchors": 314,
+          "offered": 314,
+          "found": 226,
+          "contaminated": 88,
+          "proposals": 314,
+          "correct": 226,
+          "uncertain": 84
+        },
+        "full_0_3": {
+          "anchors": 314,
+          "offered": 314,
+          "found": 241,
+          "contaminated": 118,
+          "proposals": 942,
+          "correct": 670,
+          "uncertain": 255
+        },
+        "full_25_1": {
+          "anchors": 314,
+          "offered": 314,
+          "found": 226,
+          "contaminated": 88,
+          "proposals": 314,
+          "correct": 226,
+          "uncertain": 84
+        },
+        "full_25_3": {
+          "anchors": 314,
+          "offered": 314,
+          "found": 241,
+          "contaminated": 118,
+          "proposals": 937,
+          "correct": 670,
+          "uncertain": 255
+        },
+        "full_35_1": {
+          "anchors": 314,
+          "offered": 311,
+          "found": 226,
+          "contaminated": 85,
+          "proposals": 311,
+          "correct": 226,
+          "uncertain": 82
+        },
+        "full_35_3": {
+          "anchors": 314,
+          "offered": 311,
+          "found": 241,
+          "contaminated": 113,
+          "proposals": 907,
+          "correct": 670,
+          "uncertain": 233
+        },
+        "full_45_1": {
+          "anchors": 314,
+          "offered": 300,
+          "found": 225,
+          "contaminated": 75,
+          "proposals": 300,
+          "correct": 225,
+          "uncertain": 75
+        },
+        "full_45_3": {
+          "anchors": 314,
+          "offered": 300,
+          "found": 240,
+          "contaminated": 99,
+          "proposals": 873,
+          "correct": 665,
+          "uncertain": 208
+        },
+        "full_50_1": {
+          "anchors": 314,
+          "offered": 295,
+          "found": 221,
+          "contaminated": 74,
+          "proposals": 295,
+          "correct": 221,
+          "uncertain": 74
+        },
+        "full_50_3": {
+          "anchors": 314,
+          "offered": 295,
+          "found": 236,
+          "contaminated": 97,
+          "proposals": 852,
+          "correct": 652,
+          "uncertain": 200
+        },
+        "full_55_1": {
+          "anchors": 314,
+          "offered": 290,
+          "found": 219,
+          "contaminated": 71,
+          "proposals": 290,
+          "correct": 219,
+          "uncertain": 71
+        },
+        "full_55_3": {
+          "anchors": 314,
+          "offered": 290,
+          "found": 234,
+          "contaminated": 92,
+          "proposals": 833,
+          "correct": 644,
+          "uncertain": 189
+        },
+        "full_60_1": {
+          "anchors": 314,
+          "offered": 280,
+          "found": 214,
+          "contaminated": 66,
+          "proposals": 280,
+          "correct": 214,
+          "uncertain": 66
+        },
+        "full_60_3": {
+          "anchors": 314,
+          "offered": 280,
+          "found": 228,
+          "contaminated": 86,
+          "proposals": 790,
+          "correct": 622,
+          "uncertain": 168
+        },
+        "full_65_1": {
+          "anchors": 314,
+          "offered": 264,
+          "found": 202,
+          "contaminated": 62,
+          "proposals": 264,
+          "correct": 202,
+          "uncertain": 62
+        },
+        "full_65_3": {
+          "anchors": 314,
+          "offered": 264,
+          "found": 216,
+          "contaminated": 81,
+          "proposals": 753,
+          "correct": 596,
+          "uncertain": 157
+        },
+        "full_70_1": {
+          "anchors": 314,
+          "offered": 246,
+          "found": 192,
+          "contaminated": 54,
+          "proposals": 246,
+          "correct": 192,
+          "uncertain": 54
+        },
+        "full_70_3": {
+          "anchors": 314,
+          "offered": 246,
+          "found": 206,
+          "contaminated": 69,
+          "proposals": 689,
+          "correct": 553,
+          "uncertain": 136
+        },
+        "full_75_1": {
+          "anchors": 314,
+          "offered": 208,
+          "found": 165,
+          "contaminated": 43,
+          "proposals": 208,
+          "correct": 165,
+          "uncertain": 43
+        },
+        "full_75_3": {
+          "anchors": 314,
+          "offered": 208,
+          "found": 177,
+          "contaminated": 53,
+          "proposals": 559,
+          "correct": 459,
+          "uncertain": 100
+        },
+        "full_80_1": {
+          "anchors": 314,
+          "offered": 149,
+          "found": 125,
+          "contaminated": 24,
+          "proposals": 149,
+          "correct": 125,
+          "uncertain": 24
+        },
+        "full_80_3": {
+          "anchors": 314,
+          "offered": 149,
+          "found": 132,
+          "contaminated": 26,
+          "proposals": 350,
+          "correct": 309,
+          "uncertain": 41
+        },
+        "full_85_1": {
+          "anchors": 314,
+          "offered": 64,
+          "found": 57,
+          "contaminated": 7,
+          "proposals": 64,
+          "correct": 57,
+          "uncertain": 7
+        },
+        "full_85_3": {
+          "anchors": 314,
+          "offered": 64,
+          "found": 57,
+          "contaminated": 7,
+          "proposals": 136,
+          "correct": 128,
+          "uncertain": 8
+        },
+        "full_90_1": {
+          "anchors": 314,
+          "offered": 12,
+          "found": 12,
+          "contaminated": 0,
+          "proposals": 12,
+          "correct": 12,
+          "uncertain": 0
+        },
+        "full_90_3": {
+          "anchors": 314,
+          "offered": 12,
+          "found": 12,
+          "contaminated": 0,
+          "proposals": 14,
+          "correct": 14,
+          "uncertain": 0
+        },
+        "center_0_1": {
+          "anchors": 314,
+          "offered": 314,
+          "found": 227,
+          "contaminated": 87,
+          "proposals": 314,
+          "correct": 227,
+          "uncertain": 83
+        },
+        "center_0_3": {
+          "anchors": 314,
+          "offered": 314,
+          "found": 241,
+          "contaminated": 119,
+          "proposals": 942,
+          "correct": 666,
+          "uncertain": 258
+        },
+        "center_25_1": {
+          "anchors": 314,
+          "offered": 314,
+          "found": 227,
+          "contaminated": 87,
+          "proposals": 314,
+          "correct": 227,
+          "uncertain": 83
+        },
+        "center_25_3": {
+          "anchors": 314,
+          "offered": 314,
+          "found": 241,
+          "contaminated": 118,
+          "proposals": 927,
+          "correct": 666,
+          "uncertain": 251
+        },
+        "center_35_1": {
+          "anchors": 314,
+          "offered": 307,
+          "found": 227,
+          "contaminated": 80,
+          "proposals": 307,
+          "correct": 227,
+          "uncertain": 80
+        },
+        "center_35_3": {
+          "anchors": 314,
+          "offered": 307,
+          "found": 241,
+          "contaminated": 109,
+          "proposals": 897,
+          "correct": 665,
+          "uncertain": 231
+        },
+        "center_45_1": {
+          "anchors": 314,
+          "offered": 300,
+          "found": 225,
+          "contaminated": 75,
+          "proposals": 300,
+          "correct": 225,
+          "uncertain": 75
+        },
+        "center_45_3": {
+          "anchors": 314,
+          "offered": 300,
+          "found": 239,
+          "contaminated": 102,
+          "proposals": 864,
+          "correct": 653,
+          "uncertain": 210
+        },
+        "center_50_1": {
+          "anchors": 314,
+          "offered": 294,
+          "found": 222,
+          "contaminated": 72,
+          "proposals": 294,
+          "correct": 222,
+          "uncertain": 72
+        },
+        "center_50_3": {
+          "anchors": 314,
+          "offered": 294,
+          "found": 236,
+          "contaminated": 97,
+          "proposals": 833,
+          "correct": 639,
+          "uncertain": 194
+        },
+        "center_55_1": {
+          "anchors": 314,
+          "offered": 279,
+          "found": 212,
+          "contaminated": 67,
+          "proposals": 279,
+          "correct": 212,
+          "uncertain": 67
+        },
+        "center_55_3": {
+          "anchors": 314,
+          "offered": 279,
+          "found": 225,
+          "contaminated": 90,
+          "proposals": 791,
+          "correct": 614,
+          "uncertain": 177
+        },
+        "center_60_1": {
+          "anchors": 314,
+          "offered": 266,
+          "found": 203,
+          "contaminated": 63,
+          "proposals": 266,
+          "correct": 203,
+          "uncertain": 63
+        },
+        "center_60_3": {
+          "anchors": 314,
+          "offered": 266,
+          "found": 216,
+          "contaminated": 84,
+          "proposals": 747,
+          "correct": 586,
+          "uncertain": 161
+        },
+        "center_65_1": {
+          "anchors": 314,
+          "offered": 248,
+          "found": 191,
+          "contaminated": 57,
+          "proposals": 248,
+          "correct": 191,
+          "uncertain": 57
+        },
+        "center_65_3": {
+          "anchors": 314,
+          "offered": 248,
+          "found": 204,
+          "contaminated": 75,
+          "proposals": 696,
+          "correct": 546,
+          "uncertain": 150
+        },
+        "center_70_1": {
+          "anchors": 314,
+          "offered": 232,
+          "found": 177,
+          "contaminated": 55,
+          "proposals": 232,
+          "correct": 177,
+          "uncertain": 55
+        },
+        "center_70_3": {
+          "anchors": 314,
+          "offered": 232,
+          "found": 189,
+          "contaminated": 70,
+          "proposals": 625,
+          "correct": 493,
+          "uncertain": 132
+        },
+        "center_75_1": {
+          "anchors": 314,
+          "offered": 177,
+          "found": 146,
+          "contaminated": 31,
+          "proposals": 177,
+          "correct": 146,
+          "uncertain": 31
+        },
+        "center_75_3": {
+          "anchors": 314,
+          "offered": 177,
+          "found": 153,
+          "contaminated": 42,
+          "proposals": 451,
+          "correct": 378,
+          "uncertain": 73
+        },
+        "center_80_1": {
+          "anchors": 314,
+          "offered": 117,
+          "found": 98,
+          "contaminated": 19,
+          "proposals": 117,
+          "correct": 98,
+          "uncertain": 19
+        },
+        "center_80_3": {
+          "anchors": 314,
+          "offered": 117,
+          "found": 103,
+          "contaminated": 20,
+          "proposals": 271,
+          "correct": 244,
+          "uncertain": 27
+        },
+        "center_85_1": {
+          "anchors": 314,
+          "offered": 49,
+          "found": 44,
+          "contaminated": 5,
+          "proposals": 49,
+          "correct": 44,
+          "uncertain": 5
+        },
+        "center_85_3": {
+          "anchors": 314,
+          "offered": 49,
+          "found": 44,
+          "contaminated": 5,
+          "proposals": 87,
+          "correct": 81,
+          "uncertain": 6
+        },
+        "center_90_1": {
+          "anchors": 314,
+          "offered": 2,
+          "found": 2,
+          "contaminated": 0,
+          "proposals": 2,
+          "correct": 2,
+          "uncertain": 0
+        },
+        "center_90_3": {
+          "anchors": 314,
+          "offered": 2,
+          "found": 2,
+          "contaminated": 0,
+          "proposals": 2,
+          "correct": 2,
+          "uncertain": 0
+        },
+        "both_0_1": {
+          "anchors": 314,
+          "offered": 314,
+          "found": 227,
+          "contaminated": 87,
+          "proposals": 314,
+          "correct": 227,
+          "uncertain": 83
+        },
+        "both_0_3": {
+          "anchors": 314,
+          "offered": 314,
+          "found": 240,
+          "contaminated": 120,
+          "proposals": 942,
+          "correct": 667,
+          "uncertain": 257
+        },
+        "both_25_1": {
+          "anchors": 314,
+          "offered": 314,
+          "found": 227,
+          "contaminated": 87,
+          "proposals": 314,
+          "correct": 227,
+          "uncertain": 83
+        },
+        "both_25_3": {
+          "anchors": 314,
+          "offered": 314,
+          "found": 240,
+          "contaminated": 119,
+          "proposals": 927,
+          "correct": 667,
+          "uncertain": 250
+        },
+        "both_35_1": {
+          "anchors": 314,
+          "offered": 307,
+          "found": 227,
+          "contaminated": 80,
+          "proposals": 307,
+          "correct": 227,
+          "uncertain": 80
+        },
+        "both_35_3": {
+          "anchors": 314,
+          "offered": 307,
+          "found": 240,
+          "contaminated": 109,
+          "proposals": 894,
+          "correct": 665,
+          "uncertain": 229
+        },
+        "both_45_1": {
+          "anchors": 314,
+          "offered": 296,
+          "found": 224,
+          "contaminated": 72,
+          "proposals": 296,
+          "correct": 224,
+          "uncertain": 72
+        },
+        "both_45_3": {
+          "anchors": 314,
+          "offered": 296,
+          "found": 237,
+          "contaminated": 99,
+          "proposals": 851,
+          "correct": 651,
+          "uncertain": 200
+        },
+        "both_50_1": {
+          "anchors": 314,
+          "offered": 291,
+          "found": 220,
+          "contaminated": 71,
+          "proposals": 291,
+          "correct": 220,
+          "uncertain": 71
+        },
+        "both_50_3": {
+          "anchors": 314,
+          "offered": 291,
+          "found": 233,
+          "contaminated": 97,
+          "proposals": 828,
+          "correct": 637,
+          "uncertain": 191
+        },
+        "both_55_1": {
+          "anchors": 314,
+          "offered": 279,
+          "found": 212,
+          "contaminated": 67,
+          "proposals": 279,
+          "correct": 212,
+          "uncertain": 67
+        },
+        "both_55_3": {
+          "anchors": 314,
+          "offered": 279,
+          "found": 224,
+          "contaminated": 91,
+          "proposals": 791,
+          "correct": 614,
+          "uncertain": 177
+        },
+        "both_60_1": {
+          "anchors": 314,
+          "offered": 265,
+          "found": 203,
+          "contaminated": 62,
+          "proposals": 265,
+          "correct": 203,
+          "uncertain": 62
+        },
+        "both_60_3": {
+          "anchors": 314,
+          "offered": 265,
+          "found": 215,
+          "contaminated": 84,
+          "proposals": 742,
+          "correct": 582,
+          "uncertain": 160
+        },
+        "both_65_1": {
+          "anchors": 314,
+          "offered": 248,
+          "found": 191,
+          "contaminated": 57,
+          "proposals": 248,
+          "correct": 191,
+          "uncertain": 57
+        },
+        "both_65_3": {
+          "anchors": 314,
+          "offered": 248,
+          "found": 203,
+          "contaminated": 75,
+          "proposals": 694,
+          "correct": 546,
+          "uncertain": 148
+        },
+        "both_70_1": {
+          "anchors": 314,
+          "offered": 229,
+          "found": 177,
+          "contaminated": 52,
+          "proposals": 229,
+          "correct": 177,
+          "uncertain": 52
+        },
+        "both_70_3": {
+          "anchors": 314,
+          "offered": 229,
+          "found": 186,
+          "contaminated": 66,
+          "proposals": 615,
+          "correct": 489,
+          "uncertain": 126
+        },
+        "both_75_1": {
+          "anchors": 314,
+          "offered": 175,
+          "found": 144,
+          "contaminated": 31,
+          "proposals": 175,
+          "correct": 144,
+          "uncertain": 31
+        },
+        "both_75_3": {
+          "anchors": 314,
+          "offered": 175,
+          "found": 151,
+          "contaminated": 43,
+          "proposals": 446,
+          "correct": 373,
+          "uncertain": 73
+        },
+        "both_80_1": {
+          "anchors": 314,
+          "offered": 115,
+          "found": 96,
+          "contaminated": 19,
+          "proposals": 115,
+          "correct": 96,
+          "uncertain": 19
+        },
+        "both_80_3": {
+          "anchors": 314,
+          "offered": 115,
+          "found": 100,
+          "contaminated": 20,
+          "proposals": 265,
+          "correct": 238,
+          "uncertain": 27
+        },
+        "both_85_1": {
+          "anchors": 314,
+          "offered": 47,
+          "found": 42,
+          "contaminated": 5,
+          "proposals": 47,
+          "correct": 42,
+          "uncertain": 5
+        },
+        "both_85_3": {
+          "anchors": 314,
+          "offered": 47,
+          "found": 42,
+          "contaminated": 5,
+          "proposals": 84,
+          "correct": 78,
+          "uncertain": 6
+        },
+        "both_90_1": {
+          "anchors": 314,
+          "offered": 2,
+          "found": 2,
+          "contaminated": 0,
+          "proposals": 2,
+          "correct": 2,
+          "uncertain": 0
+        },
+        "both_90_3": {
+          "anchors": 314,
+          "offered": 2,
+          "found": 2,
+          "contaminated": 0,
+          "proposals": 2,
+          "correct": 2,
+          "uncertain": 0
+        },
+        "full_78_3": {
+          "anchors": 314,
+          "offered": 175,
+          "found": 153,
+          "contaminated": 39,
+          "proposals": 439,
+          "correct": 374,
+          "uncertain": 65
+        },
+        "full_82_3": {
+          "anchors": 314,
+          "offered": 118,
+          "found": 106,
+          "contaminated": 15,
+          "proposals": 257,
+          "correct": 237,
+          "uncertain": 20
+        },
+        "full_84_3": {
+          "anchors": 314,
+          "offered": 83,
+          "found": 73,
+          "contaminated": 10,
+          "proposals": 177,
+          "correct": 165,
+          "uncertain": 12
+        },
+        "full_86_3": {
+          "anchors": 314,
+          "offered": 52,
+          "found": 46,
+          "contaminated": 6,
+          "proposals": 107,
+          "correct": 101,
+          "uncertain": 6
+        },
+        "full_87_3": {
+          "anchors": 314,
+          "offered": 39,
+          "found": 37,
+          "contaminated": 2,
+          "proposals": 71,
+          "correct": 69,
+          "uncertain": 2
+        },
+        "full_88_3": {
+          "anchors": 314,
+          "offered": 30,
+          "found": 30,
+          "contaminated": 0,
+          "proposals": 49,
+          "correct": 49,
+          "uncertain": 0
+        },
+        "full_89_3": {
+          "anchors": 314,
+          "offered": 20,
+          "found": 20,
+          "contaminated": 0,
+          "proposals": 24,
+          "correct": 24,
+          "uncertain": 0
+        },
+        "halves_75_3": {
+          "anchors": 314,
+          "offered": 198,
+          "found": 171,
+          "contaminated": 47,
+          "proposals": 525,
+          "correct": 442,
+          "uncertain": 83
+        },
+        "halves_78_3": {
+          "anchors": 314,
+          "offered": 167,
+          "found": 146,
+          "contaminated": 35,
+          "proposals": 414,
+          "correct": 358,
+          "uncertain": 56
+        },
+        "halves_80_3": {
+          "anchors": 314,
+          "offered": 138,
+          "found": 124,
+          "contaminated": 21,
+          "proposals": 331,
+          "correct": 297,
+          "uncertain": 34
+        },
+        "halves_82_3": {
+          "anchors": 314,
+          "offered": 112,
+          "found": 100,
+          "contaminated": 14,
+          "proposals": 245,
+          "correct": 227,
+          "uncertain": 18
+        },
+        "halves_84_3": {
+          "anchors": 314,
+          "offered": 80,
+          "found": 71,
+          "contaminated": 9,
+          "proposals": 173,
+          "correct": 163,
+          "uncertain": 10
+        },
+        "halves_85_3": {
+          "anchors": 314,
+          "offered": 60,
+          "found": 55,
+          "contaminated": 5,
+          "proposals": 132,
+          "correct": 126,
+          "uncertain": 6
+        },
+        "halves_86_3": {
+          "anchors": 314,
+          "offered": 50,
+          "found": 46,
+          "contaminated": 4,
+          "proposals": 105,
+          "correct": 101,
+          "uncertain": 4
+        },
+        "halves_87_3": {
+          "anchors": 314,
+          "offered": 39,
+          "found": 37,
+          "contaminated": 2,
+          "proposals": 71,
+          "correct": 69,
+          "uncertain": 2
+        },
+        "halves_88_3": {
+          "anchors": 314,
+          "offered": 30,
+          "found": 30,
+          "contaminated": 0,
+          "proposals": 49,
+          "correct": 49,
+          "uncertain": 0
+        },
+        "halves_89_3": {
+          "anchors": 314,
+          "offered": 20,
+          "found": 20,
+          "contaminated": 0,
+          "proposals": 24,
+          "correct": 24,
+          "uncertain": 0
+        },
+        "halves_90_3": {
+          "anchors": 314,
+          "offered": 12,
+          "found": 12,
+          "contaminated": 0,
+          "proposals": 14,
+          "correct": 14,
+          "uncertain": 0
+        },
+        "stable_75_3": {
+          "anchors": 314,
+          "offered": 201,
+          "found": 174,
+          "contaminated": 48,
+          "proposals": 544,
+          "correct": 454,
+          "uncertain": 90
+        },
+        "stable_78_3": {
+          "anchors": 314,
+          "offered": 170,
+          "found": 148,
+          "contaminated": 37,
+          "proposals": 429,
+          "correct": 368,
+          "uncertain": 61
+        },
+        "stable_80_3": {
+          "anchors": 314,
+          "offered": 144,
+          "found": 127,
+          "contaminated": 25,
+          "proposals": 341,
+          "correct": 302,
+          "uncertain": 39
+        },
+        "stable_82_3": {
+          "anchors": 314,
+          "offered": 115,
+          "found": 102,
+          "contaminated": 15,
+          "proposals": 251,
+          "correct": 231,
+          "uncertain": 20
+        },
+        "stable_84_3": {
+          "anchors": 314,
+          "offered": 83,
+          "found": 73,
+          "contaminated": 10,
+          "proposals": 177,
+          "correct": 165,
+          "uncertain": 12
+        },
+        "stable_85_3": {
+          "anchors": 314,
+          "offered": 64,
+          "found": 57,
+          "contaminated": 7,
+          "proposals": 136,
+          "correct": 128,
+          "uncertain": 8
+        },
+        "stable_86_3": {
+          "anchors": 314,
+          "offered": 52,
+          "found": 46,
+          "contaminated": 6,
+          "proposals": 107,
+          "correct": 101,
+          "uncertain": 6
+        },
+        "stable_87_3": {
+          "anchors": 314,
+          "offered": 39,
+          "found": 37,
+          "contaminated": 2,
+          "proposals": 71,
+          "correct": 69,
+          "uncertain": 2
+        },
+        "stable_88_3": {
+          "anchors": 314,
+          "offered": 30,
+          "found": 30,
+          "contaminated": 0,
+          "proposals": 49,
+          "correct": 49,
+          "uncertain": 0
+        },
+        "stable_89_3": {
+          "anchors": 314,
+          "offered": 20,
+          "found": 20,
+          "contaminated": 0,
+          "proposals": 24,
+          "correct": 24,
+          "uncertain": 0
+        },
+        "stable_90_3": {
+          "anchors": 314,
+          "offered": 12,
+          "found": 12,
+          "contaminated": 0,
+          "proposals": 14,
+          "correct": 14,
+          "uncertain": 0
+        }
+      }
+    },
+    "test_zh": {
+      "counts": {
+        "files": 2,
+        "windows": 10,
+        "segments": 241,
+        "eligible": 215,
+        "ambiguous": 26,
+        "anchors": 215,
+        "possible": 185
+      },
+      "runs": {
+        "adjacent": {
+          "anchors": 215,
+          "offered": 215,
+          "found": 166,
+          "contaminated": 49,
+          "proposals": 215,
+          "correct": 166,
+          "uncertain": 37
+        },
+        "full_0_1": {
+          "anchors": 215,
+          "offered": 215,
+          "found": 172,
+          "contaminated": 43,
+          "proposals": 215,
+          "correct": 172,
+          "uncertain": 40
+        },
+        "full_85_3": {
+          "anchors": 215,
+          "offered": 36,
+          "found": 27,
+          "contaminated": 9,
+          "proposals": 60,
+          "correct": 49,
+          "uncertain": 11
+        },
+        "halves_85_3": {
+          "anchors": 215,
+          "offered": 35,
+          "found": 27,
+          "contaminated": 8,
+          "proposals": 59,
+          "correct": 49,
+          "uncertain": 10
+        }
+      }
+    },
+    "dev_en": {
+      "counts": {
+        "files": 3,
+        "windows": 15,
+        "segments": 376,
+        "eligible": 329,
+        "ambiguous": 95,
+        "anchors": 329,
+        "possible": 226
+      },
+      "runs": {
+        "adjacent": {
+          "anchors": 329,
+          "offered": 329,
+          "found": 172,
+          "contaminated": 157,
+          "proposals": 329,
+          "correct": 172,
+          "uncertain": 140
+        },
+        "full_0_1": {
+          "anchors": 329,
+          "offered": 329,
+          "found": 186,
+          "contaminated": 143,
+          "proposals": 329,
+          "correct": 186,
+          "uncertain": 141
+        },
+        "full_0_3": {
+          "anchors": 329,
+          "offered": 329,
+          "found": 221,
+          "contaminated": 194,
+          "proposals": 987,
+          "correct": 549,
+          "uncertain": 420
+        },
+        "full_25_1": {
+          "anchors": 329,
+          "offered": 327,
+          "found": 186,
+          "contaminated": 141,
+          "proposals": 327,
+          "correct": 186,
+          "uncertain": 139
+        },
+        "full_25_3": {
+          "anchors": 329,
+          "offered": 327,
+          "found": 221,
+          "contaminated": 190,
+          "proposals": 957,
+          "correct": 549,
+          "uncertain": 398
+        },
+        "full_35_1": {
+          "anchors": 329,
+          "offered": 322,
+          "found": 186,
+          "contaminated": 136,
+          "proposals": 322,
+          "correct": 186,
+          "uncertain": 135
+        },
+        "full_35_3": {
+          "anchors": 329,
+          "offered": 322,
+          "found": 219,
+          "contaminated": 180,
+          "proposals": 924,
+          "correct": 541,
+          "uncertain": 379
+        },
+        "full_45_1": {
+          "anchors": 329,
+          "offered": 309,
+          "found": 182,
+          "contaminated": 127,
+          "proposals": 309,
+          "correct": 182,
+          "uncertain": 126
+        },
+        "full_45_3": {
+          "anchors": 329,
+          "offered": 309,
+          "found": 215,
+          "contaminated": 168,
+          "proposals": 877,
+          "correct": 529,
+          "uncertain": 345
+        },
+        "full_50_1": {
+          "anchors": 329,
+          "offered": 300,
+          "found": 176,
+          "contaminated": 124,
+          "proposals": 300,
+          "correct": 176,
+          "uncertain": 123
+        },
+        "full_50_3": {
+          "anchors": 329,
+          "offered": 300,
+          "found": 208,
+          "contaminated": 161,
+          "proposals": 837,
+          "correct": 514,
+          "uncertain": 321
+        },
+        "full_55_1": {
+          "anchors": 329,
+          "offered": 287,
+          "found": 171,
+          "contaminated": 116,
+          "proposals": 287,
+          "correct": 171,
+          "uncertain": 116
+        },
+        "full_55_3": {
+          "anchors": 329,
+          "offered": 287,
+          "found": 203,
+          "contaminated": 148,
+          "proposals": 778,
+          "correct": 488,
+          "uncertain": 290
+        },
+        "full_60_1": {
+          "anchors": 329,
+          "offered": 266,
+          "found": 158,
+          "contaminated": 108,
+          "proposals": 266,
+          "correct": 158,
+          "uncertain": 108
+        },
+        "full_60_3": {
+          "anchors": 329,
+          "offered": 266,
+          "found": 187,
+          "contaminated": 134,
+          "proposals": 712,
+          "correct": 447,
+          "uncertain": 265
+        },
+        "full_65_1": {
+          "anchors": 329,
+          "offered": 228,
+          "found": 140,
+          "contaminated": 88,
+          "proposals": 228,
+          "correct": 140,
+          "uncertain": 88
+        },
+        "full_65_3": {
+          "anchors": 329,
+          "offered": 228,
+          "found": 163,
+          "contaminated": 109,
+          "proposals": 605,
+          "correct": 394,
+          "uncertain": 211
+        },
+        "full_70_1": {
+          "anchors": 329,
+          "offered": 191,
+          "found": 121,
+          "contaminated": 70,
+          "proposals": 191,
+          "correct": 121,
+          "uncertain": 70
+        },
+        "full_70_3": {
+          "anchors": 329,
+          "offered": 191,
+          "found": 139,
+          "contaminated": 86,
+          "proposals": 471,
+          "correct": 321,
+          "uncertain": 150
+        },
+        "full_75_1": {
+          "anchors": 329,
+          "offered": 136,
+          "found": 89,
+          "contaminated": 47,
+          "proposals": 136,
+          "correct": 89,
+          "uncertain": 47
+        },
+        "full_75_3": {
+          "anchors": 329,
+          "offered": 136,
+          "found": 99,
+          "contaminated": 55,
+          "proposals": 306,
+          "correct": 224,
+          "uncertain": 82
+        },
+        "full_80_1": {
+          "anchors": 329,
+          "offered": 77,
+          "found": 54,
+          "contaminated": 23,
+          "proposals": 77,
+          "correct": 54,
+          "uncertain": 23
+        },
+        "full_80_3": {
+          "anchors": 329,
+          "offered": 77,
+          "found": 55,
+          "contaminated": 26,
+          "proposals": 142,
+          "correct": 110,
+          "uncertain": 32
+        },
+        "full_85_1": {
+          "anchors": 329,
+          "offered": 26,
+          "found": 24,
+          "contaminated": 2,
+          "proposals": 26,
+          "correct": 24,
+          "uncertain": 2
+        },
+        "full_85_3": {
+          "anchors": 329,
+          "offered": 26,
+          "found": 24,
+          "contaminated": 2,
+          "proposals": 40,
+          "correct": 38,
+          "uncertain": 2
+        },
+        "full_90_1": {
+          "anchors": 329,
+          "offered": 0,
+          "found": 0,
+          "contaminated": 0,
+          "proposals": 0,
+          "correct": 0,
+          "uncertain": 0
+        },
+        "full_90_3": {
+          "anchors": 329,
+          "offered": 0,
+          "found": 0,
+          "contaminated": 0,
+          "proposals": 0,
+          "correct": 0,
+          "uncertain": 0
+        },
+        "center_0_1": {
+          "anchors": 329,
+          "offered": 329,
+          "found": 183,
+          "contaminated": 146,
+          "proposals": 329,
+          "correct": 183,
+          "uncertain": 145
+        },
+        "center_0_3": {
+          "anchors": 329,
+          "offered": 329,
+          "found": 219,
+          "contaminated": 196,
+          "proposals": 987,
+          "correct": 542,
+          "uncertain": 426
+        },
+        "center_25_1": {
+          "anchors": 329,
+          "offered": 326,
+          "found": 182,
+          "contaminated": 144,
+          "proposals": 326,
+          "correct": 182,
+          "uncertain": 143
+        },
+        "center_25_3": {
+          "anchors": 329,
+          "offered": 326,
+          "found": 218,
+          "contaminated": 189,
+          "proposals": 943,
+          "correct": 538,
+          "uncertain": 396
+        },
+        "center_35_1": {
+          "anchors": 329,
+          "offered": 321,
+          "found": 181,
+          "contaminated": 140,
+          "proposals": 321,
+          "correct": 181,
+          "uncertain": 140
+        },
+        "center_35_3": {
+          "anchors": 329,
+          "offered": 321,
+          "found": 216,
+          "contaminated": 182,
+          "proposals": 917,
+          "correct": 534,
+          "uncertain": 381
+        },
+        "center_45_1": {
+          "anchors": 329,
+          "offered": 299,
+          "found": 171,
+          "contaminated": 128,
+          "proposals": 299,
+          "correct": 171,
+          "uncertain": 128
+        },
+        "center_45_3": {
+          "anchors": 329,
+          "offered": 299,
+          "found": 205,
+          "contaminated": 163,
+          "proposals": 831,
+          "correct": 507,
+          "uncertain": 324
+        },
+        "center_50_1": {
+          "anchors": 329,
+          "offered": 283,
+          "found": 166,
+          "contaminated": 117,
+          "proposals": 283,
+          "correct": 166,
+          "uncertain": 117
+        },
+        "center_50_3": {
+          "anchors": 329,
+          "offered": 283,
+          "found": 198,
+          "contaminated": 151,
+          "proposals": 784,
+          "correct": 482,
+          "uncertain": 302
+        },
+        "center_55_1": {
+          "anchors": 329,
+          "offered": 268,
+          "found": 156,
+          "contaminated": 112,
+          "proposals": 268,
+          "correct": 156,
+          "uncertain": 112
+        },
+        "center_55_3": {
+          "anchors": 329,
+          "offered": 268,
+          "found": 187,
+          "contaminated": 143,
+          "proposals": 723,
+          "correct": 443,
+          "uncertain": 280
+        },
+        "center_60_1": {
+          "anchors": 329,
+          "offered": 242,
+          "found": 140,
+          "contaminated": 102,
+          "proposals": 242,
+          "correct": 140,
+          "uncertain": 102
+        },
+        "center_60_3": {
+          "anchors": 329,
+          "offered": 242,
+          "found": 162,
+          "contaminated": 126,
+          "proposals": 638,
+          "correct": 392,
+          "uncertain": 246
+        },
+        "center_65_1": {
+          "anchors": 329,
+          "offered": 208,
+          "found": 123,
+          "contaminated": 85,
+          "proposals": 208,
+          "correct": 123,
+          "uncertain": 85
+        },
+        "center_65_3": {
+          "anchors": 329,
+          "offered": 208,
+          "found": 139,
+          "contaminated": 100,
+          "proposals": 508,
+          "correct": 319,
+          "uncertain": 189
+        },
+        "center_70_1": {
+          "anchors": 329,
+          "offered": 160,
+          "found": 102,
+          "contaminated": 58,
+          "proposals": 160,
+          "correct": 102,
+          "uncertain": 58
+        },
+        "center_70_3": {
+          "anchors": 329,
+          "offered": 160,
+          "found": 114,
+          "contaminated": 69,
+          "proposals": 379,
+          "correct": 254,
+          "uncertain": 125
+        },
+        "center_75_1": {
+          "anchors": 329,
+          "offered": 109,
+          "found": 75,
+          "contaminated": 34,
+          "proposals": 109,
+          "correct": 75,
+          "uncertain": 34
+        },
+        "center_75_3": {
+          "anchors": 329,
+          "offered": 109,
+          "found": 80,
+          "contaminated": 39,
+          "proposals": 232,
+          "correct": 174,
+          "uncertain": 58
+        },
+        "center_80_1": {
+          "anchors": 329,
+          "offered": 49,
+          "found": 37,
+          "contaminated": 12,
+          "proposals": 49,
+          "correct": 37,
+          "uncertain": 12
+        },
+        "center_80_3": {
+          "anchors": 329,
+          "offered": 49,
+          "found": 37,
+          "contaminated": 13,
+          "proposals": 89,
+          "correct": 75,
+          "uncertain": 14
+        },
+        "center_85_1": {
+          "anchors": 329,
+          "offered": 10,
+          "found": 10,
+          "contaminated": 0,
+          "proposals": 10,
+          "correct": 10,
+          "uncertain": 0
+        },
+        "center_85_3": {
+          "anchors": 329,
+          "offered": 10,
+          "found": 10,
+          "contaminated": 0,
+          "proposals": 18,
+          "correct": 18,
+          "uncertain": 0
+        },
+        "center_90_1": {
+          "anchors": 329,
+          "offered": 0,
+          "found": 0,
+          "contaminated": 0,
+          "proposals": 0,
+          "correct": 0,
+          "uncertain": 0
+        },
+        "center_90_3": {
+          "anchors": 329,
+          "offered": 0,
+          "found": 0,
+          "contaminated": 0,
+          "proposals": 0,
+          "correct": 0,
+          "uncertain": 0
+        },
+        "both_0_1": {
+          "anchors": 329,
+          "offered": 329,
+          "found": 186,
+          "contaminated": 143,
+          "proposals": 329,
+          "correct": 186,
+          "uncertain": 142
+        },
+        "both_0_3": {
+          "anchors": 329,
+          "offered": 329,
+          "found": 218,
+          "contaminated": 195,
+          "proposals": 987,
+          "correct": 542,
+          "uncertain": 426
+        },
+        "both_25_1": {
+          "anchors": 329,
+          "offered": 325,
+          "found": 185,
+          "contaminated": 140,
+          "proposals": 325,
+          "correct": 185,
+          "uncertain": 139
+        },
+        "both_25_3": {
+          "anchors": 329,
+          "offered": 325,
+          "found": 217,
+          "contaminated": 187,
+          "proposals": 939,
+          "correct": 538,
+          "uncertain": 394
+        },
+        "both_35_1": {
+          "anchors": 329,
+          "offered": 321,
+          "found": 184,
+          "contaminated": 137,
+          "proposals": 321,
+          "correct": 184,
+          "uncertain": 137
+        },
+        "both_35_3": {
+          "anchors": 329,
+          "offered": 321,
+          "found": 215,
+          "contaminated": 179,
+          "proposals": 911,
+          "correct": 532,
+          "uncertain": 377
+        },
+        "both_45_1": {
+          "anchors": 329,
+          "offered": 293,
+          "found": 172,
+          "contaminated": 121,
+          "proposals": 293,
+          "correct": 172,
+          "uncertain": 121
+        },
+        "both_45_3": {
+          "anchors": 329,
+          "offered": 293,
+          "found": 202,
+          "contaminated": 158,
+          "proposals": 818,
+          "correct": 501,
+          "uncertain": 317
+        },
+        "both_50_1": {
+          "anchors": 329,
+          "offered": 281,
+          "found": 168,
+          "contaminated": 113,
+          "proposals": 281,
+          "correct": 168,
+          "uncertain": 113
+        },
+        "both_50_3": {
+          "anchors": 329,
+          "offered": 281,
+          "found": 196,
+          "contaminated": 148,
+          "proposals": 772,
+          "correct": 475,
+          "uncertain": 297
+        },
+        "both_55_1": {
+          "anchors": 329,
+          "offered": 263,
+          "found": 156,
+          "contaminated": 107,
+          "proposals": 263,
+          "correct": 156,
+          "uncertain": 107
+        },
+        "both_55_3": {
+          "anchors": 329,
+          "offered": 263,
+          "found": 184,
+          "contaminated": 139,
+          "proposals": 710,
+          "correct": 436,
+          "uncertain": 274
+        },
+        "both_60_1": {
+          "anchors": 329,
+          "offered": 232,
+          "found": 139,
+          "contaminated": 93,
+          "proposals": 232,
+          "correct": 139,
+          "uncertain": 93
+        },
+        "both_60_3": {
+          "anchors": 329,
+          "offered": 232,
+          "found": 158,
+          "contaminated": 116,
+          "proposals": 617,
+          "correct": 386,
+          "uncertain": 231
+        },
+        "both_65_1": {
+          "anchors": 329,
+          "offered": 202,
+          "found": 122,
+          "contaminated": 80,
+          "proposals": 202,
+          "correct": 122,
+          "uncertain": 80
+        },
+        "both_65_3": {
+          "anchors": 329,
+          "offered": 202,
+          "found": 135,
+          "contaminated": 94,
+          "proposals": 492,
+          "correct": 315,
+          "uncertain": 177
+        },
+        "both_70_1": {
+          "anchors": 329,
+          "offered": 153,
+          "found": 100,
+          "contaminated": 53,
+          "proposals": 153,
+          "correct": 100,
+          "uncertain": 53
+        },
+        "both_70_3": {
+          "anchors": 329,
+          "offered": 153,
+          "found": 111,
+          "contaminated": 63,
+          "proposals": 356,
+          "correct": 251,
+          "uncertain": 105
+        },
+        "both_75_1": {
+          "anchors": 329,
+          "offered": 104,
+          "found": 72,
+          "contaminated": 32,
+          "proposals": 104,
+          "correct": 72,
+          "uncertain": 32
+        },
+        "both_75_3": {
+          "anchors": 329,
+          "offered": 104,
+          "found": 77,
+          "contaminated": 36,
+          "proposals": 217,
+          "correct": 167,
+          "uncertain": 50
+        },
+        "both_80_1": {
+          "anchors": 329,
+          "offered": 49,
+          "found": 37,
+          "contaminated": 12,
+          "proposals": 49,
+          "correct": 37,
+          "uncertain": 12
+        },
+        "both_80_3": {
+          "anchors": 329,
+          "offered": 49,
+          "found": 37,
+          "contaminated": 13,
+          "proposals": 87,
+          "correct": 73,
+          "uncertain": 14
+        },
+        "both_85_1": {
+          "anchors": 329,
+          "offered": 10,
+          "found": 10,
+          "contaminated": 0,
+          "proposals": 10,
+          "correct": 10,
+          "uncertain": 0
+        },
+        "both_85_3": {
+          "anchors": 329,
+          "offered": 10,
+          "found": 10,
+          "contaminated": 0,
+          "proposals": 16,
+          "correct": 16,
+          "uncertain": 0
+        },
+        "both_90_1": {
+          "anchors": 329,
+          "offered": 0,
+          "found": 0,
+          "contaminated": 0,
+          "proposals": 0,
+          "correct": 0,
+          "uncertain": 0
+        },
+        "both_90_3": {
+          "anchors": 329,
+          "offered": 0,
+          "found": 0,
+          "contaminated": 0,
+          "proposals": 0,
+          "correct": 0,
+          "uncertain": 0
+        },
+        "full_78_3": {
+          "anchors": 329,
+          "offered": 93,
+          "found": 70,
+          "contaminated": 32,
+          "proposals": 201,
+          "correct": 159,
+          "uncertain": 42
+        },
+        "full_82_3": {
+          "anchors": 329,
+          "offered": 53,
+          "found": 42,
+          "contaminated": 13,
+          "proposals": 89,
+          "correct": 76,
+          "uncertain": 13
+        },
+        "full_84_3": {
+          "anchors": 329,
+          "offered": 31,
+          "found": 27,
+          "contaminated": 4,
+          "proposals": 52,
+          "correct": 48,
+          "uncertain": 4
+        },
+        "full_86_3": {
+          "anchors": 329,
+          "offered": 11,
+          "found": 11,
+          "contaminated": 0,
+          "proposals": 18,
+          "correct": 18,
+          "uncertain": 0
+        },
+        "full_87_3": {
+          "anchors": 329,
+          "offered": 9,
+          "found": 9,
+          "contaminated": 0,
+          "proposals": 12,
+          "correct": 12,
+          "uncertain": 0
+        },
+        "full_88_3": {
+          "anchors": 329,
+          "offered": 4,
+          "found": 4,
+          "contaminated": 0,
+          "proposals": 4,
+          "correct": 4,
+          "uncertain": 0
+        },
+        "full_89_3": {
+          "anchors": 329,
+          "offered": 0,
+          "found": 0,
+          "contaminated": 0,
+          "proposals": 0,
+          "correct": 0,
+          "uncertain": 0
+        },
+        "halves_75_3": {
+          "anchors": 329,
+          "offered": 123,
+          "found": 97,
+          "contaminated": 38,
+          "proposals": 270,
+          "correct": 217,
+          "uncertain": 53
+        },
+        "halves_78_3": {
+          "anchors": 329,
+          "offered": 87,
+          "found": 69,
+          "contaminated": 24,
+          "proposals": 181,
+          "correct": 148,
+          "uncertain": 33
+        },
+        "halves_80_3": {
+          "anchors": 329,
+          "offered": 71,
+          "found": 54,
+          "contaminated": 19,
+          "proposals": 131,
+          "correct": 106,
+          "uncertain": 25
+        },
+        "halves_82_3": {
+          "anchors": 329,
+          "offered": 47,
+          "found": 39,
+          "contaminated": 9,
+          "proposals": 80,
+          "correct": 71,
+          "uncertain": 9
+        },
+        "halves_84_3": {
+          "anchors": 329,
+          "offered": 28,
+          "found": 24,
+          "contaminated": 4,
+          "proposals": 48,
+          "correct": 44,
+          "uncertain": 4
+        },
+        "halves_85_3": {
+          "anchors": 329,
+          "offered": 23,
+          "found": 21,
+          "contaminated": 2,
+          "proposals": 36,
+          "correct": 34,
+          "uncertain": 2
+        },
+        "halves_86_3": {
+          "anchors": 329,
+          "offered": 11,
+          "found": 11,
+          "contaminated": 0,
+          "proposals": 18,
+          "correct": 18,
+          "uncertain": 0
+        },
+        "halves_87_3": {
+          "anchors": 329,
+          "offered": 9,
+          "found": 9,
+          "contaminated": 0,
+          "proposals": 12,
+          "correct": 12,
+          "uncertain": 0
+        },
+        "halves_88_3": {
+          "anchors": 329,
+          "offered": 4,
+          "found": 4,
+          "contaminated": 0,
+          "proposals": 4,
+          "correct": 4,
+          "uncertain": 0
+        },
+        "halves_89_3": {
+          "anchors": 329,
+          "offered": 0,
+          "found": 0,
+          "contaminated": 0,
+          "proposals": 0,
+          "correct": 0,
+          "uncertain": 0
+        },
+        "halves_90_3": {
+          "anchors": 329,
+          "offered": 0,
+          "found": 0,
+          "contaminated": 0,
+          "proposals": 0,
+          "correct": 0,
+          "uncertain": 0
+        },
+        "stable_75_3": {
+          "anchors": 329,
+          "offered": 131,
+          "found": 99,
+          "contaminated": 48,
+          "proposals": 296,
+          "correct": 224,
+          "uncertain": 72
+        },
+        "stable_78_3": {
+          "anchors": 329,
+          "offered": 92,
+          "found": 70,
+          "contaminated": 29,
+          "proposals": 197,
+          "correct": 159,
+          "uncertain": 38
+        },
+        "stable_80_3": {
+          "anchors": 329,
+          "offered": 74,
+          "found": 54,
+          "contaminated": 22,
+          "proposals": 136,
+          "correct": 108,
+          "uncertain": 28
+        },
+        "stable_82_3": {
+          "anchors": 329,
+          "offered": 49,
+          "found": 41,
+          "contaminated": 9,
+          "proposals": 83,
+          "correct": 74,
+          "uncertain": 9
+        },
+        "stable_84_3": {
+          "anchors": 329,
+          "offered": 31,
+          "found": 27,
+          "contaminated": 4,
+          "proposals": 52,
+          "correct": 48,
+          "uncertain": 4
+        },
+        "stable_85_3": {
+          "anchors": 329,
+          "offered": 26,
+          "found": 24,
+          "contaminated": 2,
+          "proposals": 40,
+          "correct": 38,
+          "uncertain": 2
+        },
+        "stable_86_3": {
+          "anchors": 329,
+          "offered": 11,
+          "found": 11,
+          "contaminated": 0,
+          "proposals": 18,
+          "correct": 18,
+          "uncertain": 0
+        },
+        "stable_87_3": {
+          "anchors": 329,
+          "offered": 9,
+          "found": 9,
+          "contaminated": 0,
+          "proposals": 12,
+          "correct": 12,
+          "uncertain": 0
+        },
+        "stable_88_3": {
+          "anchors": 329,
+          "offered": 4,
+          "found": 4,
+          "contaminated": 0,
+          "proposals": 4,
+          "correct": 4,
+          "uncertain": 0
+        },
+        "stable_89_3": {
+          "anchors": 329,
+          "offered": 0,
+          "found": 0,
+          "contaminated": 0,
+          "proposals": 0,
+          "correct": 0,
+          "uncertain": 0
+        },
+        "stable_90_3": {
+          "anchors": 329,
+          "offered": 0,
+          "found": 0,
+          "contaminated": 0,
+          "proposals": 0,
+          "correct": 0,
+          "uncertain": 0
+        }
+      }
+    },
+    "test_en": {
+      "counts": {
+        "files": 4,
+        "windows": 20,
+        "segments": 497,
+        "eligible": 433,
+        "ambiguous": 204,
+        "anchors": 433,
+        "possible": 215
+      },
+      "runs": {
+        "adjacent": {
+          "anchors": 433,
+          "offered": 433,
+          "found": 139,
+          "contaminated": 294,
+          "proposals": 433,
+          "correct": 139,
+          "uncertain": 277
+        },
+        "full_0_1": {
+          "anchors": 433,
+          "offered": 433,
+          "found": 152,
+          "contaminated": 281,
+          "proposals": 433,
+          "correct": 152,
+          "uncertain": 277
+        },
+        "full_85_3": {
+          "anchors": 433,
+          "offered": 45,
+          "found": 21,
+          "contaminated": 30,
+          "proposals": 71,
+          "correct": 28,
+          "uncertain": 43
+        },
+        "halves_85_3": {
+          "anchors": 433,
+          "offered": 43,
+          "found": 22,
+          "contaminated": 28,
+          "proposals": 65,
+          "correct": 29,
+          "uncertain": 36
+        }
+      }
+    }
+  }
+}

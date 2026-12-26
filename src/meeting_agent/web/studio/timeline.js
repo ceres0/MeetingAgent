@@ -333,6 +333,42 @@ function drawTrack(turns, coords, duration) {
   node.append(fragment);
   return node;
 }
+export function groupPlayer(part) {
+  const clip = media.get(part);
+  if (!clip) return null;
+  stopReview();
+  const node = h("audio", {
+    preload: "metadata",
+    controls: true,
+    src: clip.url,
+    "aria-label": "逐段核对录音",
+  });
+  let until = Infinity;
+  function close() {
+    if (dialog.open && node.isConnected) return;
+    dialog.removeEventListener("close", close);
+    node.pause();
+    node.removeAttribute("src");
+    node.load();
+  }
+  dialog.addEventListener("close", close);
+  node.ontimeupdate = () => {
+    if (node.currentTime >= until && !node.paused) {
+      node.pause();
+      until = Infinity;
+    }
+  };
+  return {
+    node,
+    async play(t) {
+      if (t.part !== part || !node.isConnected) return;
+      node.currentTime = Math.max(0, t.start - 0.2);
+      until = t.end + 0.25;
+      await node.play().catch(() => toast("请核对所关联的音频文件。", true));
+    },
+  };
+}
+
 export function listening(turn) {
   if (turn.start == null || turn.end == null || turn.end <= turn.start)
     return null;

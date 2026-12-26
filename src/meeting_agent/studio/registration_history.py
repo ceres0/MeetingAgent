@@ -59,7 +59,7 @@ def _approved(db, workspace, project, targets):
         SELECT r.meeting_id,r.result_json,r.selected_json,
             COALESCE((SELECT MAX(e.revision) FROM studio_edits e
                 WHERE e.meeting_id=r.meeting_id AND e.workspace_id=r.workspace_id
-                AND e.kind IN ('speaker','alias','text','context')),0) AS current_revision
+                AND e.kind IN ('speaker','alias','text','context','speakers','undo_speakers')),0) AS current_revision
         FROM studio_task_receipts r
         JOIN meeting_projects p USING(workspace_id,meeting_id)
         WHERE r.workspace_id=? AND p.project_id=? AND instr(r.selected_json,'"source_record"')>0

@@ -14,6 +14,7 @@ from meeting_agent.storage import Conflict, NotFound, _hash, _now
 from meeting_agent.studio.library import source_parts
 from meeting_agent.studio.pdf_text import body_text
 from meeting_agent.studio.sources import label
+from meeting_agent.studio.speaker_edits import overlays, speaker_payload
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS studio_edits(
@@ -61,7 +62,9 @@ class ContextFields(StrictModel):
 
 
 class Correction(Versioned):
-    kind: Literal["alias", "text", "speaker", "memo", "bookmark", "context"]
+    kind: Literal[
+        "alias", "text", "speaker", "speakers", "undo_speakers", "memo", "bookmark", "context"
+    ]
     target: str = Field(min_length=1, max_length=160)
     value: str = Field(max_length=20000)
     idempotency_key: str = Field(min_length=1, max_length=128)
@@ -99,7 +102,7 @@ def _ranges(meeting):
 
 
 def document(meeting: dict, parts: list[dict], edits: list[dict], project_id=None, provider=None):
-    fields = {(item["kind"], item["target"]): item["value"] for item in edits}
+    fields, undoable = overlays(edits)
     context = json.loads(fields.get(("context", "meeting"), "{}"))
     turns, part = [], 0
     for a, b, meta in _ranges(meeting):
@@ -176,12 +179,17 @@ def document(meeting: dict, parts: list[dict], edits: list[dict], project_id=Non
             (
                 e["revision"]
                 for e in reversed(edits)
-                if e["kind"] in {"alias", "text", "speaker", "context"}
+                if e["kind"] in {"alias", "text", "speaker", "speakers", "undo_speakers", "context"}
             ),
             0,
         ),
         "memo": fields.get(("memo", "meeting"), ""),
-        "changes": edits,
+        "changes": [
+            {**item, "undoable": item["revision"] in undoable}
+            if item["kind"] == "speakers"
+            else item
+            for item in edits
+        ],
     }
 
 
@@ -233,7 +241,10 @@ def correct(store, workspace, meeting_id, edit: Correction, actor):
             return {"revision": prior["revision"]}
         doc = read_document(store, db, *args)
         check_version(doc, edit)
-        if edit.kind == "alias":
+        value = edit.value
+        if edit.kind in {"speakers", "undo_speakers"}:
+            value = speaker_payload(doc, edit)
+        elif edit.kind == "alias":
             if edit.target not in {t["original_speaker"] for t in doc["turns"]}:
                 raise NotFound()
         elif edit.kind in {"memo", "context"}:
@@ -247,7 +258,6 @@ def correct(store, workspace, meeting_id, edit: Correction, actor):
             raise ValueError("correction too long")
         if edit.kind == "bookmark" and edit.value not in {"1", ""}:
             raise ValueError("invalid bookmark")
-        value = edit.value
         if edit.kind == "context":
             value = ContextFields.model_validate_json(value).model_dump_json()
         revision = doc["revision"] + 1

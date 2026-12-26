@@ -400,6 +400,41 @@ async function audioJourney(real) {
   await click("保存校正");
   await waitClosed();
   await page.locator(".media-box audio").waitFor();
+  await page.locator(".speaker-name").first().click();
+  await dialog().getByLabel("显示名称").fill("演练发言人");
+  await click("同时标注其他段");
+  assert(await button("预览标注").isDisabled());
+  assert.equal(
+    await dialog().locator("input[type=checkbox]:checked").count(),
+    0,
+  );
+  await click("复听第 2 段");
+  await dialog().locator("input[type=checkbox]").first().check();
+  if (!real) {
+    await audit("explicit speaker selection");
+    await page.setViewportSize({ width: 360, height: 790 });
+    await widthCheck("mobile speaker selection");
+    await capture("multiple-speakers");
+    await page.setViewportSize({ width: 1440, height: 900 });
+  }
+  await click("预览标注");
+  assert.equal(
+    (await get("/v1/studio/meetings/" + mid)).turns[0].speaker,
+    null,
+  );
+  await click("确认标注 2 段");
+  await waitClosed();
+  const named = await get("/v1/studio/meetings/" + mid);
+  assert.equal(named.turns[0].speaker, "演练发言人");
+  assert.equal(named.turns[1].speaker, "演练发言人");
+  assert.equal(named.turns[2].speaker, null);
+  await click("版本记录");
+  await click("撤销这组标注");
+  await click("确认撤销");
+  await waitClosed();
+  const undone = await get("/v1/studio/meetings/" + mid);
+  assert(undone.turns.every((t) => t.speaker === null));
+  assert(undone.turns[0].edited);
   await page.reload();
   await ready();
   assert.equal(await page.locator(".media-box audio").count(), 0);

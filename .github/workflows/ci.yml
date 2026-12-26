@@ -19,6 +19,8 @@ jobs:
         run: uv run --extra codex python -m scripts.public_eval.check_field
       - name: Verify speech inputs and aggregate tables without model downloads
         run: uv run --extra codex python -m scripts.public_eval.speech_report
+      - name: Check anonymous suggestion denominators and abstentions
+        run: uv run --extra codex python -m scripts.public_eval.speaker_report
       - run: uv run --extra codex ruff check .
       - run: uv run --extra codex pytest -q --junitxml=reports/ci/pytest.xml
       - name: Evaluate fixed synthetic meeting locally

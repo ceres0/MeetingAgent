@@ -39,6 +39,7 @@ import {
   titleRow,
 } from "./ui.js";
 import { samplePrompt } from "./intake.js";
+import { canGroup, speakerPicker, groupHistory } from "./speakers.js";
 import { listening } from "./timeline.js";
 import { sourcePage } from "./pages.js";
 import { citations, cloud, evidence } from "./assistant.js";
@@ -57,6 +58,8 @@ const kinds = {
   alias: "批量改名",
   text: "发言校正",
   speaker: "发言人调整",
+  speakers: "多段标注",
+  undo_speakers: "撤销多段标注",
   bookmark: "标记发言",
   memo: "会后笔记",
   context: "会议信息",
@@ -228,6 +231,13 @@ function rename(turn) {
     "调整发言人",
     label("显示名称", name, "留空可清除该范围的改名。"),
     label("应用范围", range),
+    canGroup(turn) &&
+      btn(
+        "同时标注其他段",
+        () => speakerPicker(turn, name.value, correct),
+        "btn",
+        "people",
+      ),
     hint("逐段设置优先于批量改名。已确认任务的负责人不会自动改变。"),
     buttons(
       btn("取消", closeModal),
@@ -461,17 +471,26 @@ export function history() {
           row(
             badge("v" + edit.revision),
             h("strong", {}, kinds[edit.kind]),
-            span("muted", edit.target === "meeting" ? "" : edit.target),
+            span(
+              "muted",
+              edit.target === "meeting"
+                ? ""
+                : edit.kind === "undo_speakers"
+                  ? "v" + edit.target
+                  : edit.target,
+            ),
             spacer(),
             day(edit.created_at),
           ),
-          edit.kind === "context"
-            ? sub(
-                Object.values(JSON.parse(edit.value))
-                  .filter(Boolean)
-                  .join(" · "),
-              )
-            : edit.kind !== "bookmark" && sub(edit.value || "恢复原始内容"),
+          ["speakers", "undo_speakers"].includes(edit.kind)
+            ? groupHistory(edit, correct, history)
+            : edit.kind === "context"
+              ? sub(
+                  Object.values(JSON.parse(edit.value))
+                    .filter(Boolean)
+                    .join(" · "),
+                )
+              : edit.kind !== "bookmark" && sub(edit.value || "恢复原始内容"),
         ),
       ),
     row(

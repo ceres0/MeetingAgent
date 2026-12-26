@@ -1286,3 +1286,26 @@ select {
     max-width: 90%;
   }
 }
+
+.speaker-choices .choice {
+  font-size: 13px;
+  color: var(--body);
+  flex-wrap: wrap;
+}
+.speaker-choices input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+}
+.speaker-anchor {
+  background: var(--tint);
+  padding: 11px 13px;
+  border-radius: 10px;
+}
+.speaker-anchor p {
+  max-height: 82px;
+  overflow: auto;
+  margin: 7px 0 0;
+}
+.group-history .muted {
+  overflow-wrap: anywhere;
+}
