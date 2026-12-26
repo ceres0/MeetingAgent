@@ -1,0 +1,775 @@
+{
+  "teams": [
+    "debconf-video",
+    "debconf-team"
+  ],
+  "overlap": 57,
+  "additional": 96,
+  "files": [
+    {
+      "path": "series/debconf-video.2022-03-17-16.01.log.txt",
+      "url": "https://meetbot.debian.net/debconf-video/2022/debconf-video.2022-03-17-16.01.log.txt",
+      "sha256": "60c1688146272fa431524d84964469107395768bbc1d1990a518e754d15ee9cd"
+    },
+    {
+      "path": "series/debconf-video.2022-03-31-16.01.log.txt",
+      "url": "https://meetbot.debian.net/debconf-video/2022/debconf-video.2022-03-31-16.01.log.txt",
+      "sha256": "794865d2fcbbfa2852fa080833bae0bf87394fe19e1c823d8c3019ab81df75aa"
+    },
+    {
+      "path": "series/debconf-video.2022-04-28-15.59.log.txt",
+      "url": "https://meetbot.debian.net/debconf-video/2022/debconf-video.2022-04-28-15.59.log.txt",
+      "sha256": "375f8e1d5b37bdcb0003c0ef41a9db4c2bb44f5d3f84897ec75e70a4482a1440"
+    },
+    {
+      "path": "series/debconf-video.2022-05-12-16.04.log.txt",
+      "url": "https://meetbot.debian.net/debconf-video/2022/debconf-video.2022-05-12-16.04.log.txt",
+      "sha256": "d6f7a80a38a238cfb34620b6aa86062a4edb636a5465a4a14e133d11ffe8334c"
+    },
+    {
+      "path": "series/debconf-video.2022-05-26-16.02.log.txt",
+      "url": "https://meetbot.debian.net/debconf-video/2022/debconf-video.2022-05-26-16.02.log.txt",
+      "sha256": "67469a376b0d1bf5009a59b60b70070b0887eea64bae34cc6932efcae35990f5"
+    },
+    {
+      "path": "series/debconf-video.2022-06-16-15.59.log.txt",
+      "url": "https://meetbot.debian.net/debconf-video/2022/debconf-video.2022-06-16-15.59.log.txt",
+      "sha256": "ccfcbf55210ff5c742106ca16acb437b2b2e61bc71656a8846ac4beac0d43cc1"
+    },
+    {
+      "path": "series/debconf-video.2022-06-23-16.01.log.txt",
+      "url": "https://meetbot.debian.net/debconf-video/2022/debconf-video.2022-06-23-16.01.log.txt",
+      "sha256": "11d3955cbb9f9e12f1dfa221e2c3fb11aafad52a10d3747ded43dc6b86cb02cc"
+    },
+    {
+      "path": "series/debconf-video.2022-06-30-16.07.log.txt",
+      "url": "https://meetbot.debian.net/debconf-video/2022/debconf-video.2022-06-30-16.07.log.txt",
+      "sha256": "f29fd316e3d1a308aa81d95655982138607c755fd42ba032479711bf40d2d9d0"
+    },
+    {
+      "path": "series/debconf-video.2022-08-04-16.02.log.txt",
+      "url": "https://meetbot.debian.net/debconf-video/2022/debconf-video.2022-08-04-16.02.log.txt",
+      "sha256": "e8b0c565b1d8f2d18be2314d4b6e34b20ea82931d56a2c1eb9865164afc4e2f8"
+    },
+    {
+      "path": "series/debconf-video.2022-08-18-15.59.log.txt",
+      "url": "https://meetbot.debian.net/debconf-video/2022/debconf-video.2022-08-18-15.59.log.txt",
+      "sha256": "c21fba993596c9dc9327d4f2685cac802e84255f7bd3157be17d4872875e7b93"
+    },
+    {
+      "path": "series/debconf-video.2022-09-15-15.58.log.txt",
+      "url": "https://meetbot.debian.net/debconf-video/2022/debconf-video.2022-09-15-15.58.log.txt",
+      "sha256": "85e7512cb2cb7630d1295185347cff0fa4050eaa673ed63ad87211ee4a129ddb"
+    },
+    {
+      "path": "series/debconf-video.2023-04-17-14.58.log.txt",
+      "url": "https://meetbot.debian.net/debconf-video/2023/debconf-video.2023-04-17-14.58.log.txt",
+      "sha256": "c72dec4b96e9bbc1f92a7aa62409b2e89b7812445dc3ee79060f9d1b3870b0b3"
+    },
+    {
+      "path": "series/debconf-video.2023-04-24-14.59.log.txt",
+      "url": "https://meetbot.debian.net/debconf-video/2023/debconf-video.2023-04-24-14.59.log.txt",
+      "sha256": "c8d2a999b57c0db0be852e3f929dc0a544323d37046ed8f142281cec03720718"
+    },
+    {
+      "path": "series/debconf-video.2023-05-08-14.59.log.txt",
+      "url": "https://meetbot.debian.net/debconf-video/2023/debconf-video.2023-05-08-14.59.log.txt",
+      "sha256": "303f582bd539476681d74679f8162a3237b94324e4827d104256d8f37b7ffeff"
+    },
+    {
+      "path": "series/debconf-video.2023-05-15-15.00.log.txt",
+      "url": "https://meetbot.debian.net/debconf-video/2023/debconf-video.2023-05-15-15.00.log.txt",
+      "sha256": "cc5458bbdcb665097d8c8e3bc473583bbd64ee51a7a59aa1fdc150d597ab224f"
+    },
+    {
+      "path": "series/debconf-video.2023-05-22-14.59.log.txt",
+      "url": "https://meetbot.debian.net/debconf-video/2023/debconf-video.2023-05-22-14.59.log.txt",
+      "sha256": "18428485108c8f2da8da01e3bc004ae77e5ff0f88a83d007feba4b6fb81589af"
+    },
+    {
+      "path": "series/debconf-video.2023-05-29-14.58.log.txt",
+      "url": "https://meetbot.debian.net/debconf-video/2023/debconf-video.2023-05-29-14.58.log.txt",
+      "sha256": "96af2eef117a5381e20541d2e61587ba6306e214862cabd3ce7503ed432ef661"
+    },
+    {
+      "path": "series/debconf-video.2023-06-05-14.58.log.txt",
+      "url": "https://meetbot.debian.net/debconf-video/2023/debconf-video.2023-06-05-14.58.log.txt",
+      "sha256": "d8680005db6071d0a677d29c1792327bf5cce32e8071f111043c7cb9537fbd90"
+    },
+    {
+      "path": "series/debconf-video.2023-06-12-14.58.log.txt",
+      "url": "https://meetbot.debian.net/debconf-video/2023/debconf-video.2023-06-12-14.58.log.txt",
+      "sha256": "83561109f6d31045c893940def080e14a812ef9d8f36ee5d92dd15f4b7b0f3ab"
+    },
+    {
+      "path": "series/debconf-video.2023-06-26-14.58.log.txt",
+      "url": "https://meetbot.debian.net/debconf-video/2023/debconf-video.2023-06-26-14.58.log.txt",
+      "sha256": "c4071748acd1a3b920c7a360fc7d6e19accdd05aec6b2205a2b4e3ddf1c18339"
+    },
+    {
+      "path": "series/debconf-video.2023-07-03-14.58.log.txt",
+      "url": "https://meetbot.debian.net/debconf-video/2023/debconf-video.2023-07-03-14.58.log.txt",
+      "sha256": "5025a993f62ac8e8a08b19754d7ff9c33ab9f63146eaa1cee21327cd5d38b4cd"
+    },
+    {
+      "path": "series/debconf-video.2023-07-10-14.57.log.txt",
+      "url": "https://meetbot.debian.net/debconf-video/2023/debconf-video.2023-07-10-14.57.log.txt",
+      "sha256": "d2f241855bccd5f8eb0a8854568ccd9f0cd58f5a48f48551990b3b8fdfd6d84b"
+    },
+    {
+      "path": "series/debconf-video.2023-07-17-14.57.log.txt",
+      "url": "https://meetbot.debian.net/debconf-video/2023/debconf-video.2023-07-17-14.57.log.txt",
+      "sha256": "9901dd55cf1bcce35f56336f0d773d42ae5bf04768989d409fcba8f1d50b964f"
+    },
+    {
+      "path": "series/debconf-video.2023-07-31-15.03.log.txt",
+      "url": "https://meetbot.debian.net/debconf-video/2023/debconf-video.2023-07-31-15.03.log.txt",
+      "sha256": "747fa319db973b49f8c22a93a1c2b2d1b10594ea3ee2bc5216aeeae081a9d5e0"
+    },
+    {
+      "path": "series/debconf-video.2023-08-07-14.59.log.txt",
+      "url": "https://meetbot.debian.net/debconf-video/2023/debconf-video.2023-08-07-14.59.log.txt",
+      "sha256": "8016f86ab6c62241dcd05eb49a9ac25d26c460f639af37788f746205dacd595b"
+    },
+    {
+      "path": "series/debconf-video.2023-08-14-15.00.log.txt",
+      "url": "https://meetbot.debian.net/debconf-video/2023/debconf-video.2023-08-14-15.00.log.txt",
+      "sha256": "1d5386957f4ef6cbe9d51b538763340cf3352939f0c62aa7e9cbc4f63205d286"
+    },
+    {
+      "path": "series/debconf-video.2023-08-21-14.58.log.txt",
+      "url": "https://meetbot.debian.net/debconf-video/2023/debconf-video.2023-08-21-14.58.log.txt",
+      "sha256": "2090a3da400e8b6e9913e0a351de4521f60cccf9bd80f7703f811c96b02e15a5"
+    },
+    {
+      "path": "series/debconf-video.2023-08-28-15.07.log.txt",
+      "url": "https://meetbot.debian.net/debconf-video/2023/debconf-video.2023-08-28-15.07.log.txt",
+      "sha256": "6dd8df65aef71184b5da0ee16f8302c18e4679d73e21a5268063f7ac4d148414"
+    },
+    {
+      "path": "series/debconf-video.2023-11-16-16.30.log.txt",
+      "url": "https://meetbot.debian.net/debconf-video/2023/debconf-video.2023-11-16-16.30.log.txt",
+      "sha256": "35f6095605ac034fa19df379be134a7b1c6e05343aca8b7125bc040c49569f2d"
+    },
+    {
+      "path": "series/debconf-video.2024-01-11-16.28.log.txt",
+      "url": "https://meetbot.debian.net/debconf-video/2024/debconf-video.2024-01-11-16.28.log.txt",
+      "sha256": "1e6363a80b2b3932326c6464f4c3820718db53e4ff20993cb50cacca61925b18"
+    },
+    {
+      "path": "series/debconf-video.2024-01-25-16.29.log.txt",
+      "url": "https://meetbot.debian.net/debconf-video/2024/debconf-video.2024-01-25-16.29.log.txt",
+      "sha256": "13dd5fa04ae7b94002af69960c6c96fa251379466831444a813aa6016f372f60"
+    },
+    {
+      "path": "series/debconf-video.2024-04-12-11.15.log.txt",
+      "url": "https://meetbot.debian.net/debconf-video/2024/debconf-video.2024-04-12-11.15.log.txt",
+      "sha256": "aeca0db264d5e3e4282c5aa75e8f6c8309ff1315cc022a72c6c90e8600fde8a8"
+    },
+    {
+      "path": "series/debconf-video.2024-05-02-13.46.log.txt",
+      "url": "https://meetbot.debian.net/debconf-video/2024/debconf-video.2024-05-02-13.46.log.txt",
+      "sha256": "b5cbbcc6a9f6a588dc0ffcde48c75976da47e6506fca82e5e0f23513acc01229"
+    },
+    {
+      "path": "series/debconf-video.2024-05-16-13.30.log.txt",
+      "url": "https://meetbot.debian.net/debconf-video/2024/debconf-video.2024-05-16-13.30.log.txt",
+      "sha256": "e2bac32855865c4c32c9891978ec11bd76103810091628d28fed5354c0734d6b"
+    },
+    {
+      "path": "series/debconf-video.2024-05-30-13.30.log.txt",
+      "url": "https://meetbot.debian.net/debconf-video/2024/debconf-video.2024-05-30-13.30.log.txt",
+      "sha256": "14078e41b89416d5658ab37165d43c99af8fe30dbccfbf5bdca78b3805efc44f"
+    },
+    {
+      "path": "series/debconf-video.2024-06-06-13.31.log.txt",
+      "url": "https://meetbot.debian.net/debconf-video/2024/debconf-video.2024-06-06-13.31.log.txt",
+      "sha256": "df4511543a2fd59d6faab8f83764c8e239ef22a0f7820992f58fee27c490b631"
+    },
+    {
+      "path": "series/debconf-video.2024-06-13-13.30.log.txt",
+      "url": "https://meetbot.debian.net/debconf-video/2024/debconf-video.2024-06-13-13.30.log.txt",
+      "sha256": "1e30a47fc7541b6af6825f47a0d1e9ea6ac9595c1421a2ae9b0ba9c5faaf62d8"
+    },
+    {
+      "path": "series/debconf-video.2024-06-20-13.30.log.txt",
+      "url": "https://meetbot.debian.net/debconf-video/2024/debconf-video.2024-06-20-13.30.log.txt",
+      "sha256": "7403dd4ea80204ae355191fff84d223b41b595fd665c1c6610709461ae28053c"
+    },
+    {
+      "path": "series/debconf-video.2024-06-27-13.30.log.txt",
+      "url": "https://meetbot.debian.net/debconf-video/2024/debconf-video.2024-06-27-13.30.log.txt",
+      "sha256": "c3f54c541a8a2d363fd94bc37baf946b8223fb1dd77b58af0b26f0db04772486"
+    },
+    {
+      "path": "series/debconf-video.2024-07-04-13.31.log.txt",
+      "url": "https://meetbot.debian.net/debconf-video/2024/debconf-video.2024-07-04-13.31.log.txt",
+      "sha256": "9c6e2ea7ebe27e295bbdbf97f64eb33fa3300d5fcb41334e7d29d248a7f936e2"
+    },
+    {
+      "path": "series/debconf-video.2024-07-11-13.30.log.txt",
+      "url": "https://meetbot.debian.net/debconf-video/2024/debconf-video.2024-07-11-13.30.log.txt",
+      "sha256": "dca5c8f4d6ffe20fd7f8021337198528c5bbc704729ecfc862ca2afcec9d11ed"
+    },
+    {
+      "path": "series/debconf-video.2024-07-18-13.31.log.txt",
+      "url": "https://meetbot.debian.net/debconf-video/2024/debconf-video.2024-07-18-13.31.log.txt",
+      "sha256": "820a79f8cfa227481ee6aab8c509a42220d90177493c0dbd62544f7f3c4457ec"
+    },
+    {
+      "path": "series/debconf-video.2025-04-10-16.09.log.txt",
+      "url": "https://meetbot.debian.net/debconf-video/2025/debconf-video.2025-04-10-16.09.log.txt",
+      "sha256": "92ba4c07130e4edcf4abcaa48ddecc286c97a0ed16de6e77e24db458e1bdc8d0"
+    },
+    {
+      "path": "series/debconf-video.2025-05-29-16.00.log.txt",
+      "url": "https://meetbot.debian.net/debconf-video/2025/debconf-video.2025-05-29-16.00.log.txt",
+      "sha256": "f4f5993f3b8097c64b47908e81516b5600ea6a4f3ea5e8e58c048661d2b9ddbe"
+    },
+    {
+      "path": "series/debconf-video.2025-06-05-16.01.log.txt",
+      "url": "https://meetbot.debian.net/debconf-video/2025/debconf-video.2025-06-05-16.01.log.txt",
+      "sha256": "25af978b09329c14c64d7a7af6499915058e5e5b363155df58dba111d680b13a"
+    },
+    {
+      "path": "series/debconf-video.2025-06-12-16.00.log.txt",
+      "url": "https://meetbot.debian.net/debconf-video/2025/debconf-video.2025-06-12-16.00.log.txt",
+      "sha256": "1d391b7b1f38aed2a794ce44d5b4fdcfa58edb0449464cf227ee7cf1cf26bb7f"
+    },
+    {
+      "path": "series/debconf-video.2025-06-19-16.00.log.txt",
+      "url": "https://meetbot.debian.net/debconf-video/2025/debconf-video.2025-06-19-16.00.log.txt",
+      "sha256": "326989c2b7c2dcf763efdc969eb95d9a96e313ffc59df3789d798e83d2c1e0ee"
+    },
+    {
+      "path": "series/debconf-video.2025-06-26-16.01.log.txt",
+      "url": "https://meetbot.debian.net/debconf-video/2025/debconf-video.2025-06-26-16.01.log.txt",
+      "sha256": "ddf674a931cb69bbee564b340089632dc8db484a0b71a6f7a5eef048149fc33e"
+    },
+    {
+      "path": "series/debconf-video.2025-07-03-16.04.log.txt",
+      "url": "https://meetbot.debian.net/debconf-video/2025/debconf-video.2025-07-03-16.04.log.txt",
+      "sha256": "76018c56a282eb8f873bba348447927032fcee77a48c980a02e699633b22988f"
+    },
+    {
+      "path": "series/debconf-team.2022-01-10-17.59.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2022/debconf-team.2022-01-10-17.59.log.txt",
+      "sha256": "95e9c07d6bd9c4d966ad4d61d134f735214b0d618de4c07c0b63a0eabb453c8e"
+    },
+    {
+      "path": "series/debconf-team.2022-01-24-18.00.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2022/debconf-team.2022-01-24-18.00.log.txt",
+      "sha256": "c78907a4871093b6836c2090de7fc4ee29acc9dc2f60e03396964a8bfa0fc5cb"
+    },
+    {
+      "path": "series/debconf-team.2022-02-07-17.59.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2022/debconf-team.2022-02-07-17.59.log.txt",
+      "sha256": "53b76c15d6bbfa2a774182dd1525653c86a1d3c63c5836be6ef8fd7b7fb6336b"
+    },
+    {
+      "path": "series/debconf-team.2022-02-21-17.59.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2022/debconf-team.2022-02-21-17.59.log.txt",
+      "sha256": "3c52c6c791eed6af71d0a5c605131b0aa12f4bd058f84d40b1f537cdf80e957c"
+    },
+    {
+      "path": "series/debconf-team.2022-03-07-17.59.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2022/debconf-team.2022-03-07-17.59.log.txt",
+      "sha256": "c0df15f4e6543820452987a64a7586f9470f5ca591eb1377fcd2377f9dc1a71f"
+    },
+    {
+      "path": "series/debconf-team.2022-03-21-17.59.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2022/debconf-team.2022-03-21-17.59.log.txt",
+      "sha256": "4d0ec842825bb42675aaffac7ed1b1d2d8d074a67457033ddb65cffbc755a27f"
+    },
+    {
+      "path": "series/debconf-team.2022-04-04-17.59.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2022/debconf-team.2022-04-04-17.59.log.txt",
+      "sha256": "07427e671028a6d55defbf7de2480019a07b52c45e7e91048ac99de3517c3fee"
+    },
+    {
+      "path": "series/debconf-team.2022-04-18-18.00.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2022/debconf-team.2022-04-18-18.00.log.txt",
+      "sha256": "7962842b1031d375bd0df5386201a2cc90147811e22ab7e7d80415c4a7d84fb2"
+    },
+    {
+      "path": "series/debconf-team.2022-05-02-17.59.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2022/debconf-team.2022-05-02-17.59.log.txt",
+      "sha256": "ae27b7f4621099d076c7bf8edbfc6202c6d7233e4e837c1602925b956771d5b1"
+    },
+    {
+      "path": "series/debconf-team.2022-05-16-17.59.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2022/debconf-team.2022-05-16-17.59.log.txt",
+      "sha256": "90650710347489d5408b38e86d5c11d76d29b99988cd5806847e177a21d239df"
+    },
+    {
+      "path": "series/debconf-team.2022-05-30-17.59.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2022/debconf-team.2022-05-30-17.59.log.txt",
+      "sha256": "0e0650d253f0c10886c8b5d66ae778afcf79166acfe88ddd2fdd3f51fb5f404a"
+    },
+    {
+      "path": "series/debconf-team.2022-06-06-17.59.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2022/debconf-team.2022-06-06-17.59.log.txt",
+      "sha256": "7bf9b5877468fbbc3ca8b56ac79a8a5ccd82a5dfc5bad7c04fc2d7de81d01af2"
+    },
+    {
+      "path": "series/debconf-team.2022-06-13-17.59.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2022/debconf-team.2022-06-13-17.59.log.txt",
+      "sha256": "ad315ff96c02954cbc8efce1e415e9bda4945988294ea9d790e7ea6943c78f53"
+    },
+    {
+      "path": "series/debconf-team.2022-06-20-18.00.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2022/debconf-team.2022-06-20-18.00.log.txt",
+      "sha256": "bb197fde0f57ddd228f551d35f22590bc0ce1025ce903bcdb80dd5706c59772c"
+    },
+    {
+      "path": "series/debconf-team.2022-06-27-17.58.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2022/debconf-team.2022-06-27-17.58.log.txt",
+      "sha256": "e368eefd418fe07c31d5daa2324ab0eb0d8a4fa0ce3c3a1e24f71b016b354e18"
+    },
+    {
+      "path": "series/debconf-team.2022-07-04-16.58.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2022/debconf-team.2022-07-04-16.58.log.txt",
+      "sha256": "12741780600ac8db1d5510df50d49ceeee50b09e485e267e5d79b1e2d02a3dfb"
+    },
+    {
+      "path": "series/debconf-team.2022-07-04-17.58.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2022/debconf-team.2022-07-04-17.58.log.txt",
+      "sha256": "af945e5975b55fb7c3558a74d321b8870ccc2753d340c011837bf8c23a72e12a"
+    },
+    {
+      "path": "series/debconf-team.2022-07-23-18.00.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2022/debconf-team.2022-07-23-18.00.log.txt",
+      "sha256": "64f6688f6c9f06e379ec3bb328c127e8730ffd239d57023089feda20342657f9"
+    },
+    {
+      "path": "series/debconf-team.2022-08-22-17.59.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2022/debconf-team.2022-08-22-17.59.log.txt",
+      "sha256": "aa07f5c271c8502c45b4582da556c3ee02a7ba225831fa4e152e57898482363e"
+    },
+    {
+      "path": "series/debconf-team.2022-09-05-17.02.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2022/debconf-team.2022-09-05-17.02.log.txt",
+      "sha256": "c08dcc8f020be4eb1c5627201b90b40c94a3cbb7db5e08fa49fb0cf332ec3c6b"
+    },
+    {
+      "path": "series/debconf-team.2022-09-19-17.00.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2022/debconf-team.2022-09-19-17.00.log.txt",
+      "sha256": "cb96b231bec22714720babeb2aa2ef44663b29aa87a2a3bd737bb9d2487c2a65"
+    },
+    {
+      "path": "series/debconf-team.2022-10-03-16.59.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2022/debconf-team.2022-10-03-16.59.log.txt",
+      "sha256": "aa59eae3a159f8c9ee367d51159b19cd271ff1fdc80d615b8700b47d1fe939a7"
+    },
+    {
+      "path": "series/debconf-team.2022-10-17-17.01.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2022/debconf-team.2022-10-17-17.01.log.txt",
+      "sha256": "add1c058060fc43b4e3cae80f78ddae2b16ba74d2143861fa674767c10f04a6c"
+    },
+    {
+      "path": "series/debconf-team.2022-10-31-16.58.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2022/debconf-team.2022-10-31-16.58.log.txt",
+      "sha256": "8bfb80984b472241c9b9412c91774461cd474e46cdcd0fa70cfe1e729f0a17ab"
+    },
+    {
+      "path": "series/debconf-team.2022-11-14-17.00.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2022/debconf-team.2022-11-14-17.00.log.txt",
+      "sha256": "0d3e695e69c5277f91aea792ab222ce424f05ff816f015306f40d4148b6b1747"
+    },
+    {
+      "path": "series/debconf-team.2022-11-28-16.58.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2022/debconf-team.2022-11-28-16.58.log.txt",
+      "sha256": "a8b2165d5a8a805cebfceaa497824cbc8633329d2f8c5bf918a6fa281cef00a1"
+    },
+    {
+      "path": "series/debconf-team.2022-12-12-17.01.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2022/debconf-team.2022-12-12-17.01.log.txt",
+      "sha256": "1ce7ce802654ff76c9c92392fcdf9a5394196c16d06f9d3f3ab8020747f32193"
+    },
+    {
+      "path": "series/debconf-team.2023-01-09-16.58.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2023/debconf-team.2023-01-09-16.58.log.txt",
+      "sha256": "924f85481b09654f9621b890e7d895571cdb0b8be961a8dda30c2cedd38b8a8c"
+    },
+    {
+      "path": "series/debconf-team.2023-01-23-16.58.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2023/debconf-team.2023-01-23-16.58.log.txt",
+      "sha256": "3af98cf1b6a8097dcff5457e6812f8ad436881b04acd9d5ec310280fcd018f85"
+    },
+    {
+      "path": "series/debconf-team.2023-02-06-16.58.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2023/debconf-team.2023-02-06-16.58.log.txt",
+      "sha256": "2156a862ff5ea28465db21de3739aa98680674b1a27f85ad6abc3604153c0621"
+    },
+    {
+      "path": "series/debconf-team.2023-02-20-16.58.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2023/debconf-team.2023-02-20-16.58.log.txt",
+      "sha256": "a5111e0ff7f228b2f8febae9a0345ebfd1bc4e12263dc8543bdad3efe0442bf5"
+    },
+    {
+      "path": "series/debconf-team.2023-03-06-17.02.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2023/debconf-team.2023-03-06-17.02.log.txt",
+      "sha256": "86361876c66e581a263d0c43157a68865bb82d1a35ca47378a3c4533217790a5"
+    },
+    {
+      "path": "series/debconf-team.2023-03-20-16.58.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2023/debconf-team.2023-03-20-16.58.log.txt",
+      "sha256": "94faca83d64be3da0991b6178bf482f5d9611684bcd8bb42b8b0aa479bf7be8b"
+    },
+    {
+      "path": "series/debconf-team.2023-04-03-16.58.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2023/debconf-team.2023-04-03-16.58.log.txt",
+      "sha256": "5d75eac52f4d57ce7dc318c8642f200a11ec08e8e7e4bcf1fe317890fb29e90b"
+    },
+    {
+      "path": "series/debconf-team.2023-04-17-16.58.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2023/debconf-team.2023-04-17-16.58.log.txt",
+      "sha256": "588ece7ab4144f794ef7baeac92b70ae933346696b5755bee6176f361becf16a"
+    },
+    {
+      "path": "series/debconf-team.2023-05-01-16.57.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2023/debconf-team.2023-05-01-16.57.log.txt",
+      "sha256": "cac9953ec4d2b24f107626f7f6edd0c47518cc3b27ebe22a4ea78990ced11ba7"
+    },
+    {
+      "path": "series/debconf-team.2023-05-15-16.58.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2023/debconf-team.2023-05-15-16.58.log.txt",
+      "sha256": "46866aff0390f8ddd284d86efdb0778ab5413f4846f7d19b6967b58a86dbae2e"
+    },
+    {
+      "path": "series/debconf-team.2023-05-29-16.59.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2023/debconf-team.2023-05-29-16.59.log.txt",
+      "sha256": "70946fdbf5aba614a56dd770e0ce9806d143970bee11e6286bb320c25d11c768"
+    },
+    {
+      "path": "series/debconf-team.2023-06-12-16.58.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2023/debconf-team.2023-06-12-16.58.log.txt",
+      "sha256": "009e4abbd32f5552e8928e89caf4486d609d070d03ff2f9317fb9c0a84fcad39"
+    },
+    {
+      "path": "series/debconf-team.2023-06-26-16.58.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2023/debconf-team.2023-06-26-16.58.log.txt",
+      "sha256": "195b7c7fc3e1a59c50ebdf2aa8132181bb75dceba783e7cbd02eea0267b0fee9"
+    },
+    {
+      "path": "series/debconf-team.2023-07-10-16.58.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2023/debconf-team.2023-07-10-16.58.log.txt",
+      "sha256": "9d0a5541cb682083c9ac8eebca86b107dce88e7e27e1cb8ed957fdc8914cb53b"
+    },
+    {
+      "path": "series/debconf-team.2023-07-24-16.58.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2023/debconf-team.2023-07-24-16.58.log.txt",
+      "sha256": "3c476cd34f2cb6a23256eb77df417fc90095dd8ce9789111976514f7b8bf6246"
+    },
+    {
+      "path": "series/debconf-team.2023-07-31-17.00.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2023/debconf-team.2023-07-31-17.00.log.txt",
+      "sha256": "1cdf16be1c935df0703435a3a504f7aae31cc1a149e014fef8db288d3972fae9"
+    },
+    {
+      "path": "series/debconf-team.2023-08-07-16.58.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2023/debconf-team.2023-08-07-16.58.log.txt",
+      "sha256": "1dc7363d3e108317b231dcf4f1ff83f221c0318040ba749e8e3e7f0af67cb519"
+    },
+    {
+      "path": "series/debconf-team.2023-08-14-16.58.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2023/debconf-team.2023-08-14-16.58.log.txt",
+      "sha256": "915f6475d8d67e4fe2d1923f883da6da153cced8f38affd97a4500503faf5ab1"
+    },
+    {
+      "path": "series/debconf-team.2023-08-21-16.57.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2023/debconf-team.2023-08-21-16.57.log.txt",
+      "sha256": "18a4ddfc10570c49f857607e2933f8e270f42b06e310073caabc80875ab1c705"
+    },
+    {
+      "path": "series/debconf-team.2023-08-28-16.58.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2023/debconf-team.2023-08-28-16.58.log.txt",
+      "sha256": "fe847e45224cd43b3ec1e080ea1fd6782581b270cf3f2db6a95f7042607bf898"
+    },
+    {
+      "path": "series/debconf-team.2023-09-25-16.58.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2023/debconf-team.2023-09-25-16.58.log.txt",
+      "sha256": "c8a3400daa9fce059d2327779d32ad20a7d180990b9f25103d1c31caa33e0eb2"
+    },
+    {
+      "path": "series/debconf-team.2023-12-08-12.58.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2023/debconf-team.2023-12-08-12.58.log.txt",
+      "sha256": "cc8015e451fedd96c05544840b8438610abe9841e09da702c009ddcd6ddfe457"
+    },
+    {
+      "path": "series/debconf-team.2024-01-09-12.57.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2024/debconf-team.2024-01-09-12.57.log.txt",
+      "sha256": "0c1a354d5d7c5d64158e12f36003d193d9fa4ab201e5ef3e5f02b8d5c41a8559"
+    },
+    {
+      "path": "series/debconf-team.2024-01-23-12.58.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2024/debconf-team.2024-01-23-12.58.log.txt",
+      "sha256": "c3aacbd49be4a0ff99c37c676f4bcf179819524900faa2d6296d867aeef60a1e"
+    },
+    {
+      "path": "series/debconf-team.2024-02-06-12.58.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2024/debconf-team.2024-02-06-12.58.log.txt",
+      "sha256": "06125722f1ec7f96f7bfe948663a95fca9873baf0a43883a6f0061a4dee3d48d"
+    },
+    {
+      "path": "series/debconf-team.2024-02-16-12.08.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2024/debconf-team.2024-02-16-12.08.log.txt",
+      "sha256": "c47244f5cc93bf81a4313b6252d247e3dc1b36ab94a42753cd86d169f5151e4a"
+    },
+    {
+      "path": "series/debconf-team.2024-02-20-12.58.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2024/debconf-team.2024-02-20-12.58.log.txt",
+      "sha256": "ecb30ebe50284a7be4132c381471d3cfe0609c356867d080f8c22fb1f85bc32a"
+    },
+    {
+      "path": "series/debconf-team.2024-03-05-12.57.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2024/debconf-team.2024-03-05-12.57.log.txt",
+      "sha256": "11f69063e7dee76f09ac6da46903df6a568b4246086b3c1a88e62f71eca44e75"
+    },
+    {
+      "path": "series/debconf-team.2024-03-19-12.57.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2024/debconf-team.2024-03-19-12.57.log.txt",
+      "sha256": "e82c318ae8020560b2638ea59f2b6bdcf36ad7c1ec4b2738f753abaa8dfa6567"
+    },
+    {
+      "path": "series/debconf-team.2024-04-09-13.15.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2024/debconf-team.2024-04-09-13.15.log.txt",
+      "sha256": "9003e140a6ceab468a127dfe9ce261910320a4a7d4b3866290a1c1342716d80c"
+    },
+    {
+      "path": "series/debconf-team.2024-04-16-13.15.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2024/debconf-team.2024-04-16-13.15.log.txt",
+      "sha256": "c181a9817403ede24be4bd8c4e4b0086466f8b54a42dc8c53c0b9ff0af2a5834"
+    },
+    {
+      "path": "series/debconf-team.2024-04-30-13.16.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2024/debconf-team.2024-04-30-13.16.log.txt",
+      "sha256": "1784c5f930f06b3ae8300f825fd394fa6f0739615f7f2bdda8a11df73408deff"
+    },
+    {
+      "path": "series/debconf-team.2024-05-14-13.00.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2024/debconf-team.2024-05-14-13.00.log.txt",
+      "sha256": "2327bb1c62f9e70232af780fb49649679de7e88b55bae6097e7483a05c4b5d2a"
+    },
+    {
+      "path": "series/debconf-team.2024-05-28-13.00.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2024/debconf-team.2024-05-28-13.00.log.txt",
+      "sha256": "5a1c9e823fe2d2f34059e5f1cdd933b4e427ec7d0a6bcccf311c1f7944c9d83a"
+    },
+    {
+      "path": "series/debconf-team.2024-06-04-13.00.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2024/debconf-team.2024-06-04-13.00.log.txt",
+      "sha256": "87a2632d0e03e37316dd9a274eefe77a8edb944007a032a39f98bf01b8fb9ab2"
+    },
+    {
+      "path": "series/debconf-team.2024-06-11-13.00.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2024/debconf-team.2024-06-11-13.00.log.txt",
+      "sha256": "d0165c133fcdce01429b46d03012f8e38f89d25500e5bc1681588239d63e5b66"
+    },
+    {
+      "path": "series/debconf-team.2024-06-18-13.00.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2024/debconf-team.2024-06-18-13.00.log.txt",
+      "sha256": "c6ac0cc62ab4908d89c0b252bf4ec698d60ed719f088fc9f3ed75cd59446db0c"
+    },
+    {
+      "path": "series/debconf-team.2024-06-25-13.00.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2024/debconf-team.2024-06-25-13.00.log.txt",
+      "sha256": "65f2366cc06024434cef069d81d8089cf7b2286ebbb368aea92bf2c44f77103a"
+    },
+    {
+      "path": "series/debconf-team.2024-07-02-13.00.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2024/debconf-team.2024-07-02-13.00.log.txt",
+      "sha256": "1556f205e0cc4047116433a3b420e9e3ae2ff3e307bcaa56d9d33e9bf146822a"
+    },
+    {
+      "path": "series/debconf-team.2024-07-09-13.00.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2024/debconf-team.2024-07-09-13.00.log.txt",
+      "sha256": "d85cccb93c81b7df9f2c0241d9ece518de50fcfec2f8f60f8d8b32dcfed9fbd7"
+    },
+    {
+      "path": "series/debconf-team.2024-07-16-13.00.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2024/debconf-team.2024-07-16-13.00.log.txt",
+      "sha256": "11dc3f64e0c8af37b685ab734518b7ebba8bb869725c8df8e33a4245d4e83678"
+    },
+    {
+      "path": "series/debconf-team.2024-09-03-17.00.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2024/debconf-team.2024-09-03-17.00.log.txt",
+      "sha256": "92725d12319952e62426c6ac05a09a827462de5bf24bce759537cd378994312b"
+    },
+    {
+      "path": "series/debconf-team.2024-09-17-17.00.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2024/debconf-team.2024-09-17-17.00.log.txt",
+      "sha256": "19a0d0ad4c5e62e6a8cf150e1e9a10dde208076c7d536abe9353fda8f138e334"
+    },
+    {
+      "path": "series/debconf-team.2024-10-01-17.00.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2024/debconf-team.2024-10-01-17.00.log.txt",
+      "sha256": "3ba89a995b8aebcdf3c7323f5a7909a014d6f0a1df23388a79fe05c54cd49407"
+    },
+    {
+      "path": "series/debconf-team.2024-10-15-17.00.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2024/debconf-team.2024-10-15-17.00.log.txt",
+      "sha256": "baee0cd0303496257388cb290951f5ec31fe177a07414a708b4bc579badade6d"
+    },
+    {
+      "path": "series/debconf-team.2024-10-29-17.00.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2024/debconf-team.2024-10-29-17.00.log.txt",
+      "sha256": "1734d02ad8ba651412bbb4b198efbe88d96bb74fb39160ca1767e0570bc91e64"
+    },
+    {
+      "path": "series/debconf-team.2024-11-26-16.55.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2024/debconf-team.2024-11-26-16.55.log.txt",
+      "sha256": "8b55d3d48103b50e21b475771dccfe83a550394dac343eb5386ca9b23011143a"
+    },
+    {
+      "path": "series/debconf-team.2024-12-10-17.00.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2024/debconf-team.2024-12-10-17.00.log.txt",
+      "sha256": "c890f675d00dc30b10eda4e6de157200a5441d268ed36890666161abade757ef"
+    },
+    {
+      "path": "series/debconf-team.2025-01-07-17.00.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2025/debconf-team.2025-01-07-17.00.log.txt",
+      "sha256": "288cd003de80425abef98242c3837835cead9a4de1f84fd0f81f527ec22db879"
+    },
+    {
+      "path": "series/debconf-team.2025-01-14-11.00.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2025/debconf-team.2025-01-14-11.00.log.txt",
+      "sha256": "f2465f255411edf56d193f7188380451ae7049c95b9b5496d3b0d7b1386dd5ac"
+    },
+    {
+      "path": "series/debconf-team.2025-01-21-17.00.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2025/debconf-team.2025-01-21-17.00.log.txt",
+      "sha256": "d3ad7d33eabe4153e259fc596ab27b3ad426df4cdbc6eac4b38ee46ea5edf15f"
+    },
+    {
+      "path": "series/debconf-team.2025-02-04-17.00.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2025/debconf-team.2025-02-04-17.00.log.txt",
+      "sha256": "c4cb363a0ab2875ee35f67ef3bc42d8641e7d0a4f65b62fb8589d1e732c2aeec"
+    },
+    {
+      "path": "series/debconf-team.2025-02-18-17.00.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2025/debconf-team.2025-02-18-17.00.log.txt",
+      "sha256": "08b73e25ffa42f54369c4b984784ba670b354b1b1876b987d4bf0b3099d6ccfb"
+    },
+    {
+      "path": "series/debconf-team.2025-02-25-17.00.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2025/debconf-team.2025-02-25-17.00.log.txt",
+      "sha256": "d3dc1f38a9a867150674a1be87bfa53d1f3b7a4d4718174213f1525a272c34a0"
+    },
+    {
+      "path": "series/debconf-team.2025-03-04-17.00.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2025/debconf-team.2025-03-04-17.00.log.txt",
+      "sha256": "19fa97a545c0bd6e10f527de6a832652059cb6d80189eaa6a4cecfe7e0d6b3d5"
+    },
+    {
+      "path": "series/debconf-team.2025-03-11-17.00.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2025/debconf-team.2025-03-11-17.00.log.txt",
+      "sha256": "da30ada8da2f068d435095395c4e1fdca22bb618b278bdd49213b388aabbc90c"
+    },
+    {
+      "path": "series/debconf-team.2025-03-18-17.00.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2025/debconf-team.2025-03-18-17.00.log.txt",
+      "sha256": "2902217068666ff4844c159905cfd162ee1aa2a12a4402a048d96cc7aab2d4a4"
+    },
+    {
+      "path": "series/debconf-team.2025-03-25-17.00.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2025/debconf-team.2025-03-25-17.00.log.txt",
+      "sha256": "4eae76b321f091ccad2f76f0b0a2e47ab44fa13130d9bf6b170092f9aab92d74"
+    },
+    {
+      "path": "series/debconf-team.2025-04-01-17.00.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2025/debconf-team.2025-04-01-17.00.log.txt",
+      "sha256": "2fda267d434a17480bb373b8eefadf00a0e3951f9aa6eefa1c6aaa3373cbd70e"
+    },
+    {
+      "path": "series/debconf-team.2025-04-15-17.00.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2025/debconf-team.2025-04-15-17.00.log.txt",
+      "sha256": "596961aba0e7c3381462fd17f0f012cbdb65b12f8cbef74e2aea057b23c38373"
+    },
+    {
+      "path": "series/debconf-team.2025-04-29-17.00.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2025/debconf-team.2025-04-29-17.00.log.txt",
+      "sha256": "024f3ca96530b96d476e73fd6e3fac767a1f4861603ef35b543b37d1eb7254f3"
+    },
+    {
+      "path": "series/debconf-team.2025-05-13-17.00.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2025/debconf-team.2025-05-13-17.00.log.txt",
+      "sha256": "0c751e070c6da3ea055f55d0b48e152c108c41155ea38e188de27d487e9f5b5d"
+    },
+    {
+      "path": "series/debconf-team.2025-05-27-17.00.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2025/debconf-team.2025-05-27-17.00.log.txt",
+      "sha256": "885d92bc6669b4b7114bc341cf9a3bf1ecde9b7b3fc2d7b115254bbfd04c3ca4"
+    },
+    {
+      "path": "series/debconf-team.2025-06-10-17.00.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2025/debconf-team.2025-06-10-17.00.log.txt",
+      "sha256": "57874e657766f9edf936f4fa466214784ee43a1aac6baa650f9c844f2b324117"
+    },
+    {
+      "path": "series/debconf-team.2025-06-17-17.00.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2025/debconf-team.2025-06-17-17.00.log.txt",
+      "sha256": "67ec84054b0910f8f408acfbda07b9a3b0afb7eb1684a7b92aa7c2b99a1ccb55"
+    },
+    {
+      "path": "series/debconf-team.2025-06-24-17.00.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2025/debconf-team.2025-06-24-17.00.log.txt",
+      "sha256": "066d2e48dd89d460d3077284be8bb1e0dd4b8decc51a81449d5566a0b5fd02c0"
+    },
+    {
+      "path": "series/debconf-team.2025-07-01-17.00.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2025/debconf-team.2025-07-01-17.00.log.txt",
+      "sha256": "65f7ba93ac75a5a85d09d02c1f89627f842eee153f49fb6e4a35d3be6776ca2a"
+    },
+    {
+      "path": "series/debconf-team.2025-08-12-19.00.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2025/debconf-team.2025-08-12-19.00.log.txt",
+      "sha256": "6af224b5f44f8a83ab367b457e98f81e0876e9bd71422ceb4c4880d8e00db03b"
+    },
+    {
+      "path": "series/debconf-team.2025-08-26-19.00.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2025/debconf-team.2025-08-26-19.00.log.txt",
+      "sha256": "b149cff3bb181d958cd2f49686659320cb59bb7239ee5201147bee5e9469972b"
+    },
+    {
+      "path": "series/debconf-team.2025-09-09-17.00.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2025/debconf-team.2025-09-09-17.00.log.txt",
+      "sha256": "140befda87ffca8290c9f3213a97ec309d037f9146852a02cc27c803ebdbf67e"
+    },
+    {
+      "path": "series/debconf-team.2025-09-23-17.00.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2025/debconf-team.2025-09-23-17.00.log.txt",
+      "sha256": "aa8ab0a43c3185b582e2dc9f19c12af12e5c5c3f83a1a4b8a3f036cb9c1bb00f"
+    },
+    {
+      "path": "series/debconf-team.2025-10-07-17.00.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2025/debconf-team.2025-10-07-17.00.log.txt",
+      "sha256": "7fe4701a21671f0714eb27b28ca75284cf264e99b7456bd8b8871a026b1f506e"
+    },
+    {
+      "path": "series/debconf-team.2025-10-21-17.00.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2025/debconf-team.2025-10-21-17.00.log.txt",
+      "sha256": "5c9528a03953c4381f2c1425835cb7d3c1276fd6444bbaf407d2173b83bc90ec"
+    },
+    {
+      "path": "series/debconf-team.2025-11-04-17.00.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2025/debconf-team.2025-11-04-17.00.log.txt",
+      "sha256": "523ff72a3f67b4712195178a07cd0f4ca66a63cda5bc6e12f5e7dff4477409b2"
+    },
+    {
+      "path": "series/debconf-team.2025-11-18-17.00.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2025/debconf-team.2025-11-18-17.00.log.txt",
+      "sha256": "071ba05c2577b282054087a47c6da0330a0d229241f8388b420df7d8d56a4282"
+    },
+    {
+      "path": "series/debconf-team.2025-12-02-17.00.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2025/debconf-team.2025-12-02-17.00.log.txt",
+      "sha256": "a286f3910aefdba678980f78fc72fb76f5cd3cdc054fdc94efb42c64974d107b"
+    },
+    {
+      "path": "series/debconf-team.2025-12-16-17.00.log.txt",
+      "url": "https://meetbot.debian.net/debconf-team/2025/debconf-team.2025-12-16-17.00.log.txt",
+      "sha256": "276e544087234284f5ac8ec691f18bbf350675e36f1ded34dde19eea1b017b20"
+    }
+  ]
+}
