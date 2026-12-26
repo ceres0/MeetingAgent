@@ -28,6 +28,7 @@ DEFAULT = ["qmsum", "vcsum", "bank", "mot", "opendev", "debian", "w3c", "mrda", 
 HOSTS = {
     "mot": "www.mot.gov.cn",
     "opendev": "meetings.opendev.org",
+    "outofsample": "meetings.opendev.org",
     "debian": "meetbot.debian.net",
     "series": "meetbot.debian.net",
     "w3c": "www.w3.org",
@@ -161,6 +162,9 @@ def verify(client, source):
             url = f"https://huggingface.co/{repo}/resolve/{revision}/{name}"
             checkout(client, url, HOME / "models" / source / Path(name).name, key, 1_100_000_000)
         return
+    if source == "outofsample":
+        archive_files(client, source)
+        return
     if source == "series":
         archive_files(client, source)
         available = {f.name for f in (DATA / source).glob("debconf-*.log.txt")}
@@ -203,7 +207,10 @@ def main():
         help="Download missing inputs from the public sources subject to their terms.",
     )
     p.add_argument(
-        "--sources", nargs="+", choices=[*DEFAULT, "e5", "cross", "qwen"], default=DEFAULT
+        "--sources",
+        nargs="+",
+        choices=[*DEFAULT, "outofsample", "e5", "cross", "qwen"],
+        default=DEFAULT,
     )
     args = p.parse_args()
     with httpx.Client(

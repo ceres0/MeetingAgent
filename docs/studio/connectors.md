@@ -24,10 +24,18 @@ uv run --frozen meeting-agent studio-import data/examples/studio-followup.vtt --
 
 每份文件使用 `{name, format, content}`。格式为 `text`、`json`、`srt` 或 `vtt`，MD 走 `text`。JSON 文件的 content 是序列化一次的字符串，支持下面两种互斥形式。
 
-- [按发言组织](../../data/examples/studio-sample.json)的 `turns` 数组。每条包含非空 `text`，可选 `speaker`、`timestamp_start`、`timestamp_end`、`topic`。时间为从本段录音起点算起的秒数。未提供的值不补零。
+- [按发言组织](../../data/examples/studio-sample.json)的 `turns` 数组。每条包含字符串 `text`，可选 `speaker`、`timestamp_start`、`timestamp_end`、`topic`。时间为从本段录音起点算起的秒数。未提供的值不补零。
 - 已有 `transcript` 原文和可选的 `segments` 数组。每条必须有 `char_start` 和 `char_end`，以 Unicode 码点为单位，从 0 开始，含首不含尾，按位置升序且互不重叠。不能直接用 JS 字符串的 UTF-16 下标。没有标注的原文区间仍然可读。
 
 日期使用 `YYYY-MM-DD`，时区使用 IANA 标识。标题、日期和时区允许随 JSON 提供，顶层非空值优先。合并时遇到互相矛盾的内嵌日期或时区，需要明确指定。SRT、VTT 的显示文本会移除字幕样式并合并同一字幕块的多行。保留的是规范化转写及其时间和字符坐标，原始媒体与字幕文件需自行留存。
+
+## 从公开格式发现的边界
+
+- 标准 JSON 中的 `topic` 可只在每节首段提供，也可按发言重复。它用作原议程并可随 JSON 导出，不是问答证据。参考[三节周会](../../data/examples/studio-chapters.json)。
+- 也识别 `meeting_transcripts` 中的 `speaker/content`，`context` 与 `speaker` 两个等长数组，含完整 `text` 及秒级 `segments` 的常见 ASR 文件，以及含 `id/uid/transcript/summary` 四个字段的单条议题。每份 JSON 只接收一个对象。多条 JSONL 应先按会议身份整理，不要把整批不同会议拼成一份。
+- 成对发言人数组里的数字按匿名标签处理。数组数量不一致、同一文件出现两份相互冲突的正文、完整正文与定时分段去除空白后不一致都会拒绝。跳过空白发言时，预览显示原来的数组行号。不能把空白以外的数据错误当空行吞掉。
+- 参考摘要、标注问题、关键词、人工高亮及测评分段均不导入。导入后仍用标准转写与发言位置生成证据。
+- 文本聊天行如 `10:30:15 <speaker> message` 的时间是会议时钟，不直接当作音视频秒数。已发布任务不会被文字命令修改。
 
 ## HTTP 两步协议
 

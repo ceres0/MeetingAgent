@@ -1,0 +1,371 @@
+{
+  "action_count_changes": {
+    "academic-train": {
+      "after": 11,
+      "before": 13,
+      "records_with_count_change": 2
+    },
+    "bank-dev": {
+      "after": 262,
+      "before": 281,
+      "records_with_count_change": 19
+    },
+    "bank-test": {
+      "after": 105,
+      "before": 107,
+      "records_with_count_change": 2
+    },
+    "bank-train": {
+      "after": 557,
+      "before": 593,
+      "records_with_count_change": 34
+    },
+    "committee-train": {
+      "after": 14,
+      "before": 17,
+      "records_with_count_change": 3
+    },
+    "debian-test": {
+      "after": 98,
+      "before": 99,
+      "records_with_count_change": 1
+    },
+    "opendev-dev": {
+      "after": 43,
+      "before": 58,
+      "records_with_count_change": 13
+    },
+    "opendev-test": {
+      "after": 31,
+      "before": 46,
+      "records_with_count_change": 10
+    },
+    "opendev-train": {
+      "after": 62,
+      "before": 66,
+      "records_with_count_change": 4
+    },
+    "scenario-test": {
+      "after": 13,
+      "before": 14,
+      "records_with_count_change": 1
+    },
+    "scenario-train": {
+      "after": 42,
+      "before": 46,
+      "records_with_count_change": 4
+    }
+  },
+  "fixed_training_audit": {
+    "candidate_commitment_review": 2,
+    "candidate_commitment_task": 6,
+    "not_a_commitment_absent": 28,
+    "not_a_commitment_review": 14,
+    "unclear_absent": 8,
+    "unclear_review": 5,
+    "unclear_task": 2
+  },
+  "mrda_regression": {
+    "dev": {
+      "code": "6e79d1455b8ee028e66085b3a3d86fb1cc7f42202c4e062ecb1109c10a0fb072",
+      "scores": {
+        "actions": {
+          "excluded": 0,
+          "f1": 0.06742,
+          "marked": 85,
+          "mean": 0.444,
+          "precision": 0.75,
+          "proposed": 4,
+          "recall": 0.03529,
+          "records": 9,
+          "tp": 3
+        },
+        "all_modals": {
+          "excluded": 1,
+          "f1": 0.16734,
+          "marked": 85,
+          "mean": 72.889,
+          "precision": 0.09451,
+          "proposed": 656,
+          "recall": 0.72941,
+          "records": 9,
+          "tp": 62
+        },
+        "combined": {
+          "excluded": 0,
+          "f1": 0.39416,
+          "marked": 85,
+          "mean": 5.778,
+          "precision": 0.51923,
+          "proposed": 52,
+          "recall": 0.31765,
+          "records": 9,
+          "tp": 27
+        },
+        "future": {
+          "excluded": 1,
+          "f1": 0.34211,
+          "marked": 85,
+          "mean": 15.889,
+          "precision": 0.27273,
+          "proposed": 143,
+          "recall": 0.45882,
+          "records": 9,
+          "tp": 39
+        },
+        "review": {
+          "excluded": 0,
+          "f1": 0.3609,
+          "marked": 85,
+          "mean": 5.333,
+          "precision": 0.5,
+          "proposed": 48,
+          "recall": 0.28235,
+          "records": 9,
+          "tp": 24
+        }
+      },
+      "split": "dev"
+    },
+    "external": {
+      "code": "6e79d1455b8ee028e66085b3a3d86fb1cc7f42202c4e062ecb1109c10a0fb072",
+      "scores": {
+        "actions": {
+          "excluded": 0,
+          "f1": 0.1573,
+          "marked": 71,
+          "mean": 1.125,
+          "precision": 0.38889,
+          "proposed": 18,
+          "recall": 0.09859,
+          "records": 16,
+          "tp": 7
+        },
+        "all_modals": {
+          "excluded": 11,
+          "f1": 0.08375,
+          "marked": 71,
+          "mean": 83.625,
+          "precision": 0.0441,
+          "proposed": 1338,
+          "recall": 0.83099,
+          "records": 16,
+          "tp": 59
+        },
+        "combined": {
+          "excluded": 1,
+          "f1": 0.34884,
+          "marked": 71,
+          "mean": 6.312,
+          "precision": 0.29703,
+          "proposed": 101,
+          "recall": 0.42254,
+          "records": 16,
+          "tp": 30
+        },
+        "future": {
+          "excluded": 1,
+          "f1": 0.26816,
+          "marked": 71,
+          "mean": 17.938,
+          "precision": 0.16725,
+          "proposed": 287,
+          "recall": 0.67606,
+          "records": 16,
+          "tp": 48
+        },
+        "review": {
+          "excluded": 1,
+          "f1": 0.2987,
+          "marked": 71,
+          "mean": 5.188,
+          "precision": 0.27711,
+          "proposed": 83,
+          "recall": 0.32394,
+          "records": 16,
+          "tp": 23
+        }
+      },
+      "split": "external"
+    },
+    "test": {
+      "code": "6e79d1455b8ee028e66085b3a3d86fb1cc7f42202c4e062ecb1109c10a0fb072",
+      "scores": {
+        "actions": {
+          "excluded": 0,
+          "f1": 0.04878,
+          "marked": 40,
+          "mean": 0.111,
+          "precision": 1.0,
+          "proposed": 1,
+          "recall": 0.025,
+          "records": 9,
+          "tp": 1
+        },
+        "all_modals": {
+          "excluded": 5,
+          "f1": 0.09209,
+          "marked": 40,
+          "mean": 72.778,
+          "precision": 0.04885,
+          "proposed": 655,
+          "recall": 0.8,
+          "records": 9,
+          "tp": 32
+        },
+        "combined": {
+          "excluded": 1,
+          "f1": 0.42697,
+          "marked": 40,
+          "mean": 5.444,
+          "precision": 0.38776,
+          "proposed": 49,
+          "recall": 0.475,
+          "records": 9,
+          "tp": 19
+        },
+        "future": {
+          "excluded": 1,
+          "f1": 0.32,
+          "marked": 40,
+          "mean": 12.222,
+          "precision": 0.21818,
+          "proposed": 110,
+          "recall": 0.6,
+          "records": 9,
+          "tp": 24
+        },
+        "review": {
+          "excluded": 1,
+          "f1": 0.40909,
+          "marked": 40,
+          "mean": 5.333,
+          "precision": 0.375,
+          "proposed": 48,
+          "recall": 0.45,
+          "records": 9,
+          "tp": 18
+        }
+      },
+      "split": "test"
+    },
+    "train": {
+      "code": "6e79d1455b8ee028e66085b3a3d86fb1cc7f42202c4e062ecb1109c10a0fb072",
+      "scores": {
+        "actions": {
+          "excluded": 0,
+          "f1": 0.06695,
+          "marked": 225,
+          "mean": 0.341,
+          "precision": 0.57143,
+          "proposed": 14,
+          "recall": 0.03556,
+          "records": 41,
+          "tp": 8
+        },
+        "all_modals": {
+          "excluded": 4,
+          "f1": 0.1159,
+          "marked": 225,
+          "mean": 68.585,
+          "precision": 0.06259,
+          "proposed": 2812,
+          "recall": 0.78222,
+          "records": 41,
+          "tp": 176
+        },
+        "combined": {
+          "excluded": 0,
+          "f1": 0.40547,
+          "marked": 225,
+          "mean": 5.22,
+          "precision": 0.41589,
+          "proposed": 214,
+          "recall": 0.39556,
+          "records": 41,
+          "tp": 89
+        },
+        "future": {
+          "excluded": 0,
+          "f1": 0.27877,
+          "marked": 225,
+          "mean": 13.585,
+          "precision": 0.19569,
+          "proposed": 557,
+          "recall": 0.48444,
+          "records": 41,
+          "tp": 109
+        },
+        "review": {
+          "excluded": 0,
+          "f1": 0.38118,
+          "marked": 225,
+          "mean": 4.878,
+          "precision": 0.405,
+          "proposed": 200,
+          "recall": 0.36,
+          "records": 41,
+          "tp": 81
+        }
+      },
+      "split": "train"
+    }
+  },
+  "new_source": {
+    "baseline": {
+      "all": {
+        "marked": 32,
+        "marked_hit": 32,
+        "records": 120,
+        "unmarked": 82
+      },
+      "code": "bad4cce0650358b0fe3745e83d6a26a8cd77b3aa37e53ec7c6c85907cd275838",
+      "reviewed": {
+        "task_C": 49,
+        "task_T": 11,
+        "task_U": 22
+      }
+    },
+    "candidate": {
+      "all": {
+        "marked": 32,
+        "marked_hit": 31,
+        "records": 120,
+        "unmarked": 64
+      },
+      "code": "6e79d1455b8ee028e66085b3a3d86fb1cc7f42202c4e062ecb1109c10a0fb072",
+      "reviewed": {
+        "absent_U": 1,
+        "review_C": 3,
+        "review_T": 9,
+        "review_U": 5,
+        "task_C": 46,
+        "task_T": 2,
+        "task_U": 16
+      }
+    },
+    "labels": {
+      "C": "concrete",
+      "H": "meeting_operation",
+      "T": "tentative",
+      "U": "unclear"
+    },
+    "population": 82,
+    "receipt_diagnostic": {
+      "remaining": 31,
+      "remaining_hit": 31,
+      "withdrawn": 1,
+      "withdrawn_kept": 0
+    },
+    "sample": 82
+  },
+  "paired_regression": {
+    "changed_queries": 0,
+    "changed_summary_f1": 0,
+    "questions": 3053,
+    "records": 7662,
+    "refs": 187744,
+    "summary_comparisons": 7131,
+    "unresolved_refs": 0
+  }
+}

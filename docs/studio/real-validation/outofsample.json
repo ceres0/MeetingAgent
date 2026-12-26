@@ -1,0 +1,617 @@
+{
+  "year": 2024,
+  "teams": {
+    "cinder": 12,
+    "networking": 12,
+    "horizon": 12,
+    "octavia": 12,
+    "swift": 12,
+    "keystone": 12,
+    "ironic": 12,
+    "kolla": 12,
+    "nova": 12,
+    "manila": 12
+  },
+  "files": [
+    {
+      "path": "outofsample/cinder.2024-01-03-14.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/cinder/2024/cinder.2024-01-03-14.00.log.txt",
+      "sha256": "67c09f68bdac9a526269535363153325fe65f19d38fdfae21d0cc30802e7940e"
+    },
+    {
+      "path": "outofsample/cinder.2024-02-07-14.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/cinder/2024/cinder.2024-02-07-14.00.log.txt",
+      "sha256": "54f33f14c53dc89f8ae9f6c4e742a55fdef978a373bcaacfac4b4c6e91b4314f"
+    },
+    {
+      "path": "outofsample/cinder.2024-03-06-14.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/cinder/2024/cinder.2024-03-06-14.00.log.txt",
+      "sha256": "155380a9cc2973064618c0f0c9de2e8d18c432aef1097fe97e27b1ba33f667b1"
+    },
+    {
+      "path": "outofsample/cinder.2024-04-17-14.01.log.txt",
+      "url": "https://meetings.opendev.org/meetings/cinder/2024/cinder.2024-04-17-14.01.log.txt",
+      "sha256": "de6d042be2a15da1cd82f8e904833f23feef01a6f97c0065f1b568d73d964df1"
+    },
+    {
+      "path": "outofsample/cinder.2024-05-08-14.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/cinder/2024/cinder.2024-05-08-14.00.log.txt",
+      "sha256": "5a7df634ce6d6b814e442816ee1cd10a173310e36c41ed2d9f41339829087d6d"
+    },
+    {
+      "path": "outofsample/cinder.2024-06-05-14.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/cinder/2024/cinder.2024-06-05-14.00.log.txt",
+      "sha256": "86be20c5c78640fa3f2db672e4a971363a368d386cce586eb286459b169a5c23"
+    },
+    {
+      "path": "outofsample/cinder.2024-07-03-14.02.log.txt",
+      "url": "https://meetings.opendev.org/meetings/cinder/2024/cinder.2024-07-03-14.02.log.txt",
+      "sha256": "e91f44e1276192ec88e93fe9b2299a2caf594d9ae0fd4c0af7a659b84847edd3"
+    },
+    {
+      "path": "outofsample/cinder.2024-08-07-14.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/cinder/2024/cinder.2024-08-07-14.00.log.txt",
+      "sha256": "0fb84782ec0fcdd7be27ca229beb63cbb604486459137b960ad8f0608234d611"
+    },
+    {
+      "path": "outofsample/cinder.2024-09-04-14.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/cinder/2024/cinder.2024-09-04-14.00.log.txt",
+      "sha256": "74c2dcc3827b646bc239ad27a528499ec46694f555d7bb757e5b8ffdb57c0931"
+    },
+    {
+      "path": "outofsample/cinder.2024-10-02-14.01.log.txt",
+      "url": "https://meetings.opendev.org/meetings/cinder/2024/cinder.2024-10-02-14.01.log.txt",
+      "sha256": "0c29076c9769affa963fdc5411cc49c1ad1f2f555ff12a60a70ed55a8d7401aa"
+    },
+    {
+      "path": "outofsample/cinder.2024-11-06-15.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/cinder/2024/cinder.2024-11-06-15.00.log.txt",
+      "sha256": "3943d80b25d40a26a5cf6c2a90682f0984d60a044f30c1ae8c5b8b41dd72cd40"
+    },
+    {
+      "path": "outofsample/cinder.2024-12-04-14.01.log.txt",
+      "url": "https://meetings.opendev.org/meetings/cinder/2024/cinder.2024-12-04-14.01.log.txt",
+      "sha256": "7910bc2c13d2985cef42066fc0259c2a8e4e6ca9ffb94c1cae83536db61e6e68"
+    },
+    {
+      "path": "outofsample/networking.2024-01-02-14.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/networking/2024/networking.2024-01-02-14.00.log.txt",
+      "sha256": "e64e449b6bb7aff2dbbdf00f4df6914d39af82a61f32da8aaed56c110bbe7032"
+    },
+    {
+      "path": "outofsample/networking.2024-02-06-14.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/networking/2024/networking.2024-02-06-14.00.log.txt",
+      "sha256": "44c1b8feef592762c36fdc44d7e09b5f9edf38b0d0b1b375e649cd020d97ddf4"
+    },
+    {
+      "path": "outofsample/networking.2024-03-05-14.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/networking/2024/networking.2024-03-05-14.00.log.txt",
+      "sha256": "e7011f78bc911ef3d3e0bcaef673caeb8a5215d9ad3f691f8b46b13b821b2f56"
+    },
+    {
+      "path": "outofsample/networking.2024-04-02-14.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/networking/2024/networking.2024-04-02-14.00.log.txt",
+      "sha256": "282991bf6cfea2b3c0fb2f349fb878bef14dc0d0cdd860a76b8bc1fd765ea3cd"
+    },
+    {
+      "path": "outofsample/networking.2024-05-07-14.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/networking/2024/networking.2024-05-07-14.00.log.txt",
+      "sha256": "5b63298e89fdd12b8df19b9e1655fd2d5eed926e82b0e923484ef1427f71198b"
+    },
+    {
+      "path": "outofsample/networking.2024-06-04-14.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/networking/2024/networking.2024-06-04-14.00.log.txt",
+      "sha256": "ea4c033412ef352d605f13e7fdd4f8f66df1947eb4714f18889112ab0a824976"
+    },
+    {
+      "path": "outofsample/networking.2024-07-02-14.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/networking/2024/networking.2024-07-02-14.00.log.txt",
+      "sha256": "5b394ef550798d32dc2706ed95d35e530cefc25b82e18884b04ea5766ee03616"
+    },
+    {
+      "path": "outofsample/networking.2024-08-06-14.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/networking/2024/networking.2024-08-06-14.00.log.txt",
+      "sha256": "0fdff96d5e49ba15b8f57a2d38ee98cf0e3c059a1871bca713011c183e7bb925"
+    },
+    {
+      "path": "outofsample/networking.2024-09-03-14.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/networking/2024/networking.2024-09-03-14.00.log.txt",
+      "sha256": "0ebc631646a3a1e0fe39f3b26d061b394f8e0f6b69f2caeb372dea309ef6a18b"
+    },
+    {
+      "path": "outofsample/networking.2024-10-01-14.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/networking/2024/networking.2024-10-01-14.00.log.txt",
+      "sha256": "c075f046ec494c8077a016250799202593e0c9393829542e9f594b51a895a7ef"
+    },
+    {
+      "path": "outofsample/networking.2024-11-05-14.01.log.txt",
+      "url": "https://meetings.opendev.org/meetings/networking/2024/networking.2024-11-05-14.01.log.txt",
+      "sha256": "0ee9113e4774a5ea36e9b654543734ca860abc9acc35bd59a2e608f57e4cb451"
+    },
+    {
+      "path": "outofsample/networking.2024-12-03-14.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/networking/2024/networking.2024-12-03-14.00.log.txt",
+      "sha256": "8de6c78bb48a2a6fb8e35dc1c47bc1c92f466ad4478da7305d24075bf06142bf"
+    },
+    {
+      "path": "outofsample/horizon.2024-01-10-15.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/horizon/2024/horizon.2024-01-10-15.00.log.txt",
+      "sha256": "00ed992ff907505e0f80a15dfa921f15b274528c33b80a8f1bee53734ec3e61f"
+    },
+    {
+      "path": "outofsample/horizon.2024-02-07-15.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/horizon/2024/horizon.2024-02-07-15.00.log.txt",
+      "sha256": "c4725853200c9e0b0b9ef1674317d67d58e41b305d8cac1c0ea918e08057aa68"
+    },
+    {
+      "path": "outofsample/horizon.2024-03-06-15.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/horizon/2024/horizon.2024-03-06-15.00.log.txt",
+      "sha256": "62cd63cbe165afa47fc2d89d59492ac9ed81d06597a05c7ed8f70c11867d3e56"
+    },
+    {
+      "path": "outofsample/horizon.2024-04-03-15.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/horizon/2024/horizon.2024-04-03-15.00.log.txt",
+      "sha256": "902f8edca709b9d1cd8e941f0253dab08d19119e876a4f17ab3d5f4dca03cf13"
+    },
+    {
+      "path": "outofsample/horizon.2024-05-01-15.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/horizon/2024/horizon.2024-05-01-15.00.log.txt",
+      "sha256": "f451469be1b350e6e422994530097a86b976ce276d4a18914051109246c169ce"
+    },
+    {
+      "path": "outofsample/horizon.2024-06-19-15.04.log.txt",
+      "url": "https://meetings.opendev.org/meetings/horizon/2024/horizon.2024-06-19-15.04.log.txt",
+      "sha256": "c14810d930ae6fea301611f541196d7795fca5a81da6e66d770c04a68b6f6f28"
+    },
+    {
+      "path": "outofsample/horizon.2024-07-03-15.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/horizon/2024/horizon.2024-07-03-15.00.log.txt",
+      "sha256": "de349908806a9dd70b9235a57caa7efce0df3dbfa968be0be4170601689d8394"
+    },
+    {
+      "path": "outofsample/horizon.2024-08-07-15.02.log.txt",
+      "url": "https://meetings.opendev.org/meetings/horizon/2024/horizon.2024-08-07-15.02.log.txt",
+      "sha256": "de5484ea8ad37fc65acac0a4c57acf27ba3ce88036b8e1e97517d83eee2209ad"
+    },
+    {
+      "path": "outofsample/horizon.2024-09-04-15.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/horizon/2024/horizon.2024-09-04-15.00.log.txt",
+      "sha256": "7bd855c2efb62545042eeb38de86fa1062c98cd9323d9e735bb63b3d1a3c3fff"
+    },
+    {
+      "path": "outofsample/horizon.2024-10-02-15.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/horizon/2024/horizon.2024-10-02-15.00.log.txt",
+      "sha256": "25c1add0a839b2c6c15db7b0b2966153aafc367d2bcb61f94d44901b789edcaf"
+    },
+    {
+      "path": "outofsample/horizon.2024-11-06-15.01.log.txt",
+      "url": "https://meetings.opendev.org/meetings/horizon/2024/horizon.2024-11-06-15.01.log.txt",
+      "sha256": "dca4e0298f79f3327f16b4deb68009abb13da084e650d2184e5b2a3d4f5537fb"
+    },
+    {
+      "path": "outofsample/horizon.2024-12-11-15.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/horizon/2024/horizon.2024-12-11-15.00.log.txt",
+      "sha256": "b70c29120867a69f540a3f999b9f042b91077906f54c3943b88c23424fdbd47b"
+    },
+    {
+      "path": "outofsample/octavia.2024-01-03-16.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/octavia/2024/octavia.2024-01-03-16.00.log.txt",
+      "sha256": "714e6d1e5d10956736d4c7126a4b111ff94fe121032c095b8a331e89d2b799b0"
+    },
+    {
+      "path": "outofsample/octavia.2024-02-07-16.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/octavia/2024/octavia.2024-02-07-16.00.log.txt",
+      "sha256": "cab950c20bc7c1eed4211224eb7af49070bc64431332972116ca82af6238c4a8"
+    },
+    {
+      "path": "outofsample/octavia.2024-03-06-16.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/octavia/2024/octavia.2024-03-06-16.00.log.txt",
+      "sha256": "97cc2c2f6086cc2fc0e6cfd4d15c8f6b96709fd36b678679a42f8767cd508771"
+    },
+    {
+      "path": "outofsample/octavia.2024-04-03-16.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/octavia/2024/octavia.2024-04-03-16.00.log.txt",
+      "sha256": "7a6a00766b7e5acf3db985fd8edc2a7794511e35e723c368c9fc8a2a38d8b2c6"
+    },
+    {
+      "path": "outofsample/octavia.2024-05-15-16.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/octavia/2024/octavia.2024-05-15-16.00.log.txt",
+      "sha256": "6c2969015d940275c417368dea6fc1df9250b1ab8c35a2777ba0bdb1ca034945"
+    },
+    {
+      "path": "outofsample/octavia.2024-06-05-16.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/octavia/2024/octavia.2024-06-05-16.00.log.txt",
+      "sha256": "57a6d9194cb79d6fc6b8ed3fcd5800a0a102a8c0217d0954a6839ce3b1fd452c"
+    },
+    {
+      "path": "outofsample/octavia.2024-07-03-16.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/octavia/2024/octavia.2024-07-03-16.00.log.txt",
+      "sha256": "8647b4748fe2fff62aa9d86cc57bac1d14c79de463aaa3869972e7e0d528c219"
+    },
+    {
+      "path": "outofsample/octavia.2024-08-07-16.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/octavia/2024/octavia.2024-08-07-16.00.log.txt",
+      "sha256": "9f7d16e082b80debf4fcb4c4ac2650d96988e01c88588357521e9c748378e3b6"
+    },
+    {
+      "path": "outofsample/octavia.2024-09-04-16.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/octavia/2024/octavia.2024-09-04-16.00.log.txt",
+      "sha256": "04e80e1cbd569dfaf9a5910b2c7f7628357e9539f20cf67f8c1e7fd8bcb9d169"
+    },
+    {
+      "path": "outofsample/octavia.2024-10-02-16.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/octavia/2024/octavia.2024-10-02-16.00.log.txt",
+      "sha256": "e460f9e7f004bb46f2be6d2c2a879e7152827997efd6b465dd6c0abf6df5ec7f"
+    },
+    {
+      "path": "outofsample/octavia.2024-11-06-16.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/octavia/2024/octavia.2024-11-06-16.00.log.txt",
+      "sha256": "4b5d35db31c5f093dda77d877799a14ca118a36cd79d2ac6f42d8eebc6070b3a"
+    },
+    {
+      "path": "outofsample/octavia.2024-12-04-16.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/octavia/2024/octavia.2024-12-04-16.00.log.txt",
+      "sha256": "630febb7fa784b86aaa89421e37522612050ed210bd4ab281dbb9d16774dbeb3"
+    },
+    {
+      "path": "outofsample/swift.2024-01-03-21.05.log.txt",
+      "url": "https://meetings.opendev.org/meetings/swift/2024/swift.2024-01-03-21.05.log.txt",
+      "sha256": "292d68bf0a66a2301b78abd07d38a81d28b8401e6ef4865f751b3df46fefdb1c"
+    },
+    {
+      "path": "outofsample/swift.2024-02-07-21.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/swift/2024/swift.2024-02-07-21.00.log.txt",
+      "sha256": "a45d50174cc2ce55b9cb530c5ffd2d34e710486d49c81d00375999996edfbae8"
+    },
+    {
+      "path": "outofsample/swift.2024-03-06-21.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/swift/2024/swift.2024-03-06-21.00.log.txt",
+      "sha256": "21dd8e70ff75d1ca474d5f4957a45f53f03f3ccc39c5a141828a44f095f63a3d"
+    },
+    {
+      "path": "outofsample/swift.2024-04-03-21.01.log.txt",
+      "url": "https://meetings.opendev.org/meetings/swift/2024/swift.2024-04-03-21.01.log.txt",
+      "sha256": "8a3e7471ddc06c7be7f1f2005e01928e238dea3cd7c9d0bd92d3b567c85b2a31"
+    },
+    {
+      "path": "outofsample/swift.2024-05-01-21.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/swift/2024/swift.2024-05-01-21.00.log.txt",
+      "sha256": "eb0043c7d43ba11fd618f49e37642d935e8362242d5d29cee16aab6bab3b0b66"
+    },
+    {
+      "path": "outofsample/swift.2024-06-26-21.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/swift/2024/swift.2024-06-26-21.00.log.txt",
+      "sha256": "4fd303c2e3ae5c2070636745f0d68047e4bd1fbdecb3ffaa62056e02187e78e3"
+    },
+    {
+      "path": "outofsample/swift.2024-07-03-21.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/swift/2024/swift.2024-07-03-21.00.log.txt",
+      "sha256": "ebac95577915e47fca5629f99f7687cdcc2defe60f0a357ced6ecc1a5dcef7d1"
+    },
+    {
+      "path": "outofsample/swift.2024-08-07-21.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/swift/2024/swift.2024-08-07-21.00.log.txt",
+      "sha256": "8bc0b540413129acb2ee4be58b3c7dea91c623315c6c32ba8762fccd77624a48"
+    },
+    {
+      "path": "outofsample/swift.2024-09-04-21.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/swift/2024/swift.2024-09-04-21.00.log.txt",
+      "sha256": "dece22bd6eaa8ccd2647ddd259a97c340e46325a599b673578364ea8f0f7249f"
+    },
+    {
+      "path": "outofsample/swift.2024-10-02-21.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/swift/2024/swift.2024-10-02-21.00.log.txt",
+      "sha256": "fa383acf13b08c23ef492a15840c1bbb86d581ab8b5ef839e34b6d0208a8c300"
+    },
+    {
+      "path": "outofsample/swift.2024-11-06-21.04.log.txt",
+      "url": "https://meetings.opendev.org/meetings/swift/2024/swift.2024-11-06-21.04.log.txt",
+      "sha256": "7679dd33963ab33ca9f6f447e9147bfdbe650c1f87fb88c14263285d2c44f19c"
+    },
+    {
+      "path": "outofsample/swift.2024-12-04-21.01.log.txt",
+      "url": "https://meetings.opendev.org/meetings/swift/2024/swift.2024-12-04-21.01.log.txt",
+      "sha256": "7c96b9cd7c1b60fa204fe41f4286539bf196c509df813597d4b3646ce6e42a30"
+    },
+    {
+      "path": "outofsample/keystone.2024-01-03-15.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/keystone/2024/keystone.2024-01-03-15.00.log.txt",
+      "sha256": "a214a22a8464cb62320f0f80ad0f0d6c0be0e745ee1b30e071c81d396473eb45"
+    },
+    {
+      "path": "outofsample/keystone.2024-02-07-15.02.log.txt",
+      "url": "https://meetings.opendev.org/meetings/keystone/2024/keystone.2024-02-07-15.02.log.txt",
+      "sha256": "8408ea626a203bdb0c82423a183af3292b14904054285d3f7382cd0108b4c922"
+    },
+    {
+      "path": "outofsample/keystone.2024-03-13-15.01.log.txt",
+      "url": "https://meetings.opendev.org/meetings/keystone/2024/keystone.2024-03-13-15.01.log.txt",
+      "sha256": "e0beed3074a888051f96c21e5362f0675cc3ca283fab395bec60abce8a4a05a2"
+    },
+    {
+      "path": "outofsample/keystone.2024-04-03-15.01.log.txt",
+      "url": "https://meetings.opendev.org/meetings/keystone/2024/keystone.2024-04-03-15.01.log.txt",
+      "sha256": "371fcd740271f9e526db7aea4c12c0bc91443796e27560a014a5428f974ed5d5"
+    },
+    {
+      "path": "outofsample/keystone.2024-05-01-14.59.log.txt",
+      "url": "https://meetings.opendev.org/meetings/keystone/2024/keystone.2024-05-01-14.59.log.txt",
+      "sha256": "82852547c33fdc09bfad15d8715a85e22150b30ab1efd3fbac4fe114c2849eae"
+    },
+    {
+      "path": "outofsample/keystone.2024-06-05-15.08.log.txt",
+      "url": "https://meetings.opendev.org/meetings/keystone/2024/keystone.2024-06-05-15.08.log.txt",
+      "sha256": "1c76f92527c3389a3d740efd7866929f9fddabb1248dc53c11fc1a2f0fceb602"
+    },
+    {
+      "path": "outofsample/keystone.2024-07-03-15.01.log.txt",
+      "url": "https://meetings.opendev.org/meetings/keystone/2024/keystone.2024-07-03-15.01.log.txt",
+      "sha256": "914d8c7fd58d7c597a339c0f62a3282adc0a61bee1ecc49e862b62abf652917d"
+    },
+    {
+      "path": "outofsample/keystone.2024-08-07-15.03.log.txt",
+      "url": "https://meetings.opendev.org/meetings/keystone/2024/keystone.2024-08-07-15.03.log.txt",
+      "sha256": "b7d1000299e4a9ec953071ca0c50991d108d8c5f27a6942d13dd50e808d15f63"
+    },
+    {
+      "path": "outofsample/keystone.2024-09-04-15.02.log.txt",
+      "url": "https://meetings.opendev.org/meetings/keystone/2024/keystone.2024-09-04-15.02.log.txt",
+      "sha256": "ef313ada07748795dd2d6c59f2834e0db100368ac5cd8bdc0557ecb3569c7285"
+    },
+    {
+      "path": "outofsample/keystone.2024-10-02-15.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/keystone/2024/keystone.2024-10-02-15.00.log.txt",
+      "sha256": "410386a5309e3d7004e149703f9a81919f4e5994163c3f37c6ee2731473d2ea1"
+    },
+    {
+      "path": "outofsample/keystone.2024-11-13-15.02.log.txt",
+      "url": "https://meetings.opendev.org/meetings/keystone/2024/keystone.2024-11-13-15.02.log.txt",
+      "sha256": "4c7f673c6435d45325fb90db19fa156783eb87f12fcc0d4db7bd6d9f4bb79340"
+    },
+    {
+      "path": "outofsample/keystone.2024-12-04-15.04.log.txt",
+      "url": "https://meetings.opendev.org/meetings/keystone/2024/keystone.2024-12-04-15.04.log.txt",
+      "sha256": "9a9f36446013cd1e769c37c702f47344d9dc49225646c6cf3b2c5455c1270c11"
+    },
+    {
+      "path": "outofsample/ironic.2024-01-08-15.02.log.txt",
+      "url": "https://meetings.opendev.org/meetings/ironic/2024/ironic.2024-01-08-15.02.log.txt",
+      "sha256": "24657ef0bb1f51b40e42b80d3e81244b5784dc6878e5fb02efed58afc1809ac3"
+    },
+    {
+      "path": "outofsample/ironic.2024-02-05-15.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/ironic/2024/ironic.2024-02-05-15.00.log.txt",
+      "sha256": "6c235f63ca346c830240e96faa3cf135a245aa14cf7d683a29b8bdd307b7e461"
+    },
+    {
+      "path": "outofsample/ironic.2024-03-04-15.01.log.txt",
+      "url": "https://meetings.opendev.org/meetings/ironic/2024/ironic.2024-03-04-15.01.log.txt",
+      "sha256": "4747fa3240139cfd7c469346b26eef6cac7a4891f6e518a1e91821c06638a1ed"
+    },
+    {
+      "path": "outofsample/ironic.2024-04-15-15.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/ironic/2024/ironic.2024-04-15-15.00.log.txt",
+      "sha256": "a4671c51eebf5e8d85b03580fa9e138f4c9e2d57845ed4bedf428082207861a6"
+    },
+    {
+      "path": "outofsample/ironic.2024-05-06-15.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/ironic/2024/ironic.2024-05-06-15.00.log.txt",
+      "sha256": "2b54bcb4806ca9487f95325d66d113cf4752c8e73a0f7d02a826701662efda13"
+    },
+    {
+      "path": "outofsample/ironic.2024-06-03-15.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/ironic/2024/ironic.2024-06-03-15.00.log.txt",
+      "sha256": "9b9abbcf6d175ce58fdab022a63dc32daae890152ae4b819d1043294cbc81231"
+    },
+    {
+      "path": "outofsample/ironic.2024-07-01-15.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/ironic/2024/ironic.2024-07-01-15.00.log.txt",
+      "sha256": "9aac3abcad99a086852818c992da3b3cf839f0173fac50736833433ec7d40096"
+    },
+    {
+      "path": "outofsample/ironic.2024-08-05-15.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/ironic/2024/ironic.2024-08-05-15.00.log.txt",
+      "sha256": "a1d67af36b7ada7f4f3d4ff5149a6b5c52fa33f8f60ba800509b8618a6e18a12"
+    },
+    {
+      "path": "outofsample/ironic.2024-09-09-15.03.log.txt",
+      "url": "https://meetings.opendev.org/meetings/ironic/2024/ironic.2024-09-09-15.03.log.txt",
+      "sha256": "b49a85d7e3e8b0acf1fbe8b4920a2b5b6f72114dac86eb8a8c44e01b5ad4baec"
+    },
+    {
+      "path": "outofsample/ironic.2024-10-07-15.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/ironic/2024/ironic.2024-10-07-15.00.log.txt",
+      "sha256": "75f80f4fabe803b48096440330a4e7358ad27f0a9c8adb23791db49fe3a9f3b2"
+    },
+    {
+      "path": "outofsample/ironic.2024-11-04-15.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/ironic/2024/ironic.2024-11-04-15.00.log.txt",
+      "sha256": "98a82cb09e340d61e44dcd23ad74995663be175d78499ead708db1bf2c1981c8"
+    },
+    {
+      "path": "outofsample/ironic.2024-12-02-15.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/ironic/2024/ironic.2024-12-02-15.00.log.txt",
+      "sha256": "6720bc6f8a4c4ae7a297859497c3b4549720551c9110649381ccf6961001517a"
+    },
+    {
+      "path": "outofsample/kolla.2024-01-10-14.01.log.txt",
+      "url": "https://meetings.opendev.org/meetings/kolla/2024/kolla.2024-01-10-14.01.log.txt",
+      "sha256": "bec96ad9b14d2c678f07b1ab1880827f814057878c77cb0e576839457ebda7d4"
+    },
+    {
+      "path": "outofsample/kolla.2024-02-07-14.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/kolla/2024/kolla.2024-02-07-14.00.log.txt",
+      "sha256": "c8549803d78e1bbd6ea3d874aeb1b8a0e9a8c2c21d3e5098512a7baad29aef3d"
+    },
+    {
+      "path": "outofsample/kolla.2024-03-06-14.06.log.txt",
+      "url": "https://meetings.opendev.org/meetings/kolla/2024/kolla.2024-03-06-14.06.log.txt",
+      "sha256": "53030d27a89436a0e1f12d7a1856a93b14282a4d50eb883ce7867c4e449cc55e"
+    },
+    {
+      "path": "outofsample/kolla.2024-04-17-13.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/kolla/2024/kolla.2024-04-17-13.00.log.txt",
+      "sha256": "789ba9485a7e5860855d4a92dd6a3ec85e1f6198f5b9a6d681a59792a9c401de"
+    },
+    {
+      "path": "outofsample/kolla.2024-05-08-13.01.log.txt",
+      "url": "https://meetings.opendev.org/meetings/kolla/2024/kolla.2024-05-08-13.01.log.txt",
+      "sha256": "b8e4bec69f8f6bd5e54386a99b2db7a4b9778b21679e068c05df3e34d1ff1e15"
+    },
+    {
+      "path": "outofsample/kolla.2024-06-05-13.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/kolla/2024/kolla.2024-06-05-13.00.log.txt",
+      "sha256": "9bddd96ff20af1183df884523e456b77e0fc79aa72c512ccf26e489f8a3c4fb6"
+    },
+    {
+      "path": "outofsample/kolla.2024-07-03-13.03.log.txt",
+      "url": "https://meetings.opendev.org/meetings/kolla/2024/kolla.2024-07-03-13.03.log.txt",
+      "sha256": "07b01eb6ce5d264c88f090c30f456ef1ac1244177466150bc1cadc8fd7b34c13"
+    },
+    {
+      "path": "outofsample/kolla.2024-08-07-13.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/kolla/2024/kolla.2024-08-07-13.00.log.txt",
+      "sha256": "0088d04668963cd89187753f1c3fcd71758ad69900e1a1c3faeb2a97188b1381"
+    },
+    {
+      "path": "outofsample/kolla.2024-09-04-13.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/kolla/2024/kolla.2024-09-04-13.00.log.txt",
+      "sha256": "abb8203828f926b5b881481699d166072d592c15f78dd10dd1d9371f4b3d3361"
+    },
+    {
+      "path": "outofsample/kolla.2024-10-02-13.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/kolla/2024/kolla.2024-10-02-13.00.log.txt",
+      "sha256": "f3b9bad1c55bff254f0d1366b4c24f055aa369ccba3dc244c80ec3c5d23320a1"
+    },
+    {
+      "path": "outofsample/kolla.2024-11-06-14.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/kolla/2024/kolla.2024-11-06-14.00.log.txt",
+      "sha256": "76f045253d69427c5c337d4864e138dfcd0b89923c60c0d6ea16dff3c6684a64"
+    },
+    {
+      "path": "outofsample/kolla.2024-12-04-14.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/kolla/2024/kolla.2024-12-04-14.00.log.txt",
+      "sha256": "381666ae45601d97da3a59beb48c558b618fc5b86e599d17ec2754fd6f67340a"
+    },
+    {
+      "path": "outofsample/nova.2024-01-09-16.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/nova/2024/nova.2024-01-09-16.00.log.txt",
+      "sha256": "4e8854b5623b8dcdccd2f61576ae4486e431020328e1fcb587e6deff7e45211b"
+    },
+    {
+      "path": "outofsample/nova.2024-02-06-16.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/nova/2024/nova.2024-02-06-16.00.log.txt",
+      "sha256": "ee93ad53cabcc6ea30344b06b313fb67244e6744441a5200cf339325b0d4c31d"
+    },
+    {
+      "path": "outofsample/nova.2024-03-05-16.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/nova/2024/nova.2024-03-05-16.00.log.txt",
+      "sha256": "8ad956cc058430d079838e77856a4ea0e5d153910ed81884ffd5f4db9eb7ceb6"
+    },
+    {
+      "path": "outofsample/nova.2024-04-02-16.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/nova/2024/nova.2024-04-02-16.00.log.txt",
+      "sha256": "199b3feebcb7ec97f2648b379d4e7160026e94c62148e7c01faa6acab83a5d64"
+    },
+    {
+      "path": "outofsample/nova.2024-05-07-16.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/nova/2024/nova.2024-05-07-16.00.log.txt",
+      "sha256": "5acbafc0ef921bde0c0d62ba93cc14a5f63bd4cc4021499416628986a47684d5"
+    },
+    {
+      "path": "outofsample/nova.2024-06-04-16.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/nova/2024/nova.2024-06-04-16.00.log.txt",
+      "sha256": "28024da3a3a7f4cd9358952265b31fcbc6b938ea7162919e9e311426653dbee4"
+    },
+    {
+      "path": "outofsample/nova.2024-07-16-16.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/nova/2024/nova.2024-07-16-16.00.log.txt",
+      "sha256": "a48877f8a8d16ab1a234fd56f80acb313bf47e1d208e36efd642b17ed53c20b6"
+    },
+    {
+      "path": "outofsample/nova.2024-08-06-16.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/nova/2024/nova.2024-08-06-16.00.log.txt",
+      "sha256": "cf31cf3920ad72b86147748370c1a244c1bdddf8772a2bf4912ceaa2029bff0b"
+    },
+    {
+      "path": "outofsample/nova.2024-09-10-16.01.log.txt",
+      "url": "https://meetings.opendev.org/meetings/nova/2024/nova.2024-09-10-16.01.log.txt",
+      "sha256": "8677792401378b96db9c0c3b8729634f1bb423f262be69a8a60120113034e595"
+    },
+    {
+      "path": "outofsample/nova.2024-10-01-16.01.log.txt",
+      "url": "https://meetings.opendev.org/meetings/nova/2024/nova.2024-10-01-16.01.log.txt",
+      "sha256": "51511226e0b9e9cc7c75963bb58b8a227d5f403aba05e4530705588fe42dc3df"
+    },
+    {
+      "path": "outofsample/nova.2024-11-05-04.19.log.txt",
+      "url": "https://meetings.opendev.org/meetings/nova/2024/nova.2024-11-05-04.19.log.txt",
+      "sha256": "f9fb5e495aa41b9725575fc9fd780c7e788b602e60e5fd8828635acab12b1cb6"
+    },
+    {
+      "path": "outofsample/nova.2024-12-03-16.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/nova/2024/nova.2024-12-03-16.00.log.txt",
+      "sha256": "9615bb83882ae578ecff76aca4a484844d152b74afb158d509e9acfca43cefb4"
+    },
+    {
+      "path": "outofsample/manila.2024-01-04-15.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/manila/2024/manila.2024-01-04-15.00.log.txt",
+      "sha256": "9a66a9d955925367f768972d83b92dee8c3dd9c9be809ea6b29a75523332d577"
+    },
+    {
+      "path": "outofsample/manila.2024-02-01-15.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/manila/2024/manila.2024-02-01-15.00.log.txt",
+      "sha256": "2abd9afbc3c6cc10f748f2ff46f12b52f0095d52f7b32cbbe1a50a0d7741513b"
+    },
+    {
+      "path": "outofsample/manila.2024-03-07-15.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/manila/2024/manila.2024-03-07-15.00.log.txt",
+      "sha256": "aa4c0f8b51232b122dc13f9b60be2c55c436a24c40ba7c8ed3103cf734c95ecf"
+    },
+    {
+      "path": "outofsample/manila.2024-04-04-15.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/manila/2024/manila.2024-04-04-15.00.log.txt",
+      "sha256": "21b36bb5dc767016ae499621f4e17143083c3cc299c0a071411830524e0dc599"
+    },
+    {
+      "path": "outofsample/manila.2024-05-02-15.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/manila/2024/manila.2024-05-02-15.00.log.txt",
+      "sha256": "35560cb4835f3b079c43a4fd6956c0a140407d89bbc9193160df28cef20d3bfb"
+    },
+    {
+      "path": "outofsample/manila.2024-06-06-15.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/manila/2024/manila.2024-06-06-15.00.log.txt",
+      "sha256": "b719a64db369c450f2aaecf6df2a27e52264bff95030b53d6c0267af06eb2362"
+    },
+    {
+      "path": "outofsample/manila.2024-07-04-15.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/manila/2024/manila.2024-07-04-15.00.log.txt",
+      "sha256": "5ee178e004a805d7ab4f4e887328a8f84229b6b8516efa3f3462b81df2d1e4f5"
+    },
+    {
+      "path": "outofsample/manila.2024-08-01-15.01.log.txt",
+      "url": "https://meetings.opendev.org/meetings/manila/2024/manila.2024-08-01-15.01.log.txt",
+      "sha256": "07e5fd4cf2b736e5613fb70b049a51c659743dbada99288762748137fca98d95"
+    },
+    {
+      "path": "outofsample/manila.2024-09-05-15.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/manila/2024/manila.2024-09-05-15.00.log.txt",
+      "sha256": "803c320c4567062087e1e25c993638a8ddfa3c88d5fafa7bf1a627bc701b78db"
+    },
+    {
+      "path": "outofsample/manila.2024-10-03-15.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/manila/2024/manila.2024-10-03-15.00.log.txt",
+      "sha256": "7737904625029e10b84c120319b9301243979b04af135600ea1a328e7d39a5d9"
+    },
+    {
+      "path": "outofsample/manila.2024-11-07-15.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/manila/2024/manila.2024-11-07-15.00.log.txt",
+      "sha256": "0375b1735065fb8b8816253dc4e019722cbb294b81dcaaa7142f9f15eb489aa1"
+    },
+    {
+      "path": "outofsample/manila.2024-12-05-15.00.log.txt",
+      "url": "https://meetings.opendev.org/meetings/manila/2024/manila.2024-12-05-15.00.log.txt",
+      "sha256": "f0c092dc82420f1172f40f74a8bb4a2d9c40003400d08b17337e293e8f05595e"
+    }
+  ]
+}
