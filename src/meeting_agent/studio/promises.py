@@ -3,7 +3,7 @@
 import math
 import re
 
-from meeting_agent.studio.commitments import protocol_noise
+from meeting_agent.studio.commitments import is_floor_announcement, protocol_noise
 
 _MODAL = re.compile(
     r"\b(?P<subject>i|we) (?P<modal>ll|will|could|can|might|would|should|shall|"
@@ -60,6 +60,8 @@ def evidence(turns):
     for i, t in enumerate(turns):
         raw = t["text"]
         if protocol_noise(t) or not _SUBJECT.search(raw) or raw.lstrip().startswith("#"):
+            continue
+        if is_floor_announcement(raw):
             continue
         value = lexical(raw)
         matches = list(_MODAL.finditer(value))

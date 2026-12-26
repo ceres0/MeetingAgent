@@ -71,3 +71,45 @@ def test_positive_and_group_assignments():
         "顾明：我来修复播放错误。\n林辰：请李敏负责整理日志。"
     )
     assert [a["owner"] for a in m["actions"]] == ["Ava", None, "顾明", "李敏"]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Ava: I'll change the topic.",
+        "Ava: I'll just share my screen.",
+        "Ava: I'll try my best.",
+        "Ava: I'll try to draft the report.",
+        "Ava: I'll take a look at this.",
+        "Ava: I'll do the same.",
+        "Ava: I'll review that later.",
+        "Ava: I'll fix the bug if I have time.",
+    ],
+)
+def test_weak_english_statements_do_not_become_accepted_promises(text):
+    result = parse(text)
+    assert not result["actions"]
+    if "screen" in text or "topic" in text:
+        assert not result["review_cues"]
+
+
+def test_specific_work_and_confirmed_undo_are_distinct():
+    result = parse(
+        "10:00:00 <Lin> I'll take a look at the performance patch tomorrow.\n"
+        "10:00:05 <chair> #action: Lin to sign off the release\n"
+        "10:00:10 <chair> #undo\n"
+        "10:00:11 <opendevmeet> Removing item from minutes: #action : Lin to sign off the release"
+    )
+    assert [a["refs"] for a in result["actions"]] == [["t1"]]
+    assert result["changes"][0]["refs"] == ["t2", "t3", "t4"]
+
+
+def test_unacknowledged_or_mismatched_undo_cannot_hide_a_candidate():
+    base = "10:00:00 <Lin> #action send patch\n10:00:05 <Lin> #undo"
+    assert parse(base)["actions"]
+    assert parse(base + "\n10:00:06 <Bo> Removing item from minutes: #action : send patch")[
+        "actions"
+    ]
+    assert parse(base + "\n10:00:06 <MeetBot> Removing item from minutes: #action : another patch")[
+        "actions"
+    ]

@@ -13,6 +13,7 @@ from meeting_agent.studio.commitments import (
     is_placeholder,
     plausible_chinese,
     protocol_noise,
+    withdrawn_entries,
 )
 from meeting_agent.studio.evidence import EvidenceIndex, excerpt_for_question, terms
 from meeting_agent.studio.overview import overview
@@ -385,7 +386,17 @@ def local_minutes(doc):
     promised = set()
     commitments = Commitments(doc)
     roster = {name.casefold(): name for name in doc.get("speakers", {})}
+    withdrawn = withdrawn_entries(doc["turns"])
     for turn in doc["turns"]:
+        if turn["id"] in withdrawn:
+            groups["changes"].append(
+                {
+                    "text": "会议记录已撤回这条标记，已确认任务需另行核对。",
+                    "refs": withdrawn[turn["id"]],
+                }
+            )
+            commitments.finish_turn(turn)
+            continue
         if protocol_noise(turn):
             commitments.finish_turn(turn)
             continue
@@ -461,7 +472,7 @@ def local_minutes(doc):
     if not summary:
         summary = groups["decisions"][:2] or topics[:2] or groups["questions"][:1]
     if not summary and doc["turns"]:
-        first = doc["turns"][0]
+        first = next((t for t in doc["turns"] if t["id"] not in withdrawn), doc["turns"][0])
         summary = [{"text": excerpt(first["text"]), "refs": [first["id"]]}]
     return {
         "engine": "local",

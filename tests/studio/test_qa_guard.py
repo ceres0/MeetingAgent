@@ -108,3 +108,40 @@ def test_last_critical_hit_survives_window_and_files_are_isolated(monkeypatch):
 def test_placeholder_is_never_a_confirmed_assignee(owner):
     with pytest.raises(ValidationError):
         Selection(refs=["t1"], title="整理测试记录", owner=owner)
+
+
+def test_ai_minutes_cannot_strengthen_tentative_or_revoked_work():
+    sample = Excerpt(
+        case="revoked",
+        question="test",
+        passages=[
+            "#action send minutes",
+            "#undo",
+            "Removing item from minutes: #action : send minutes",
+            "I'll try to prepare the slides.",
+        ],
+    )
+    d = doc_for(sample)
+    d["turns"][2]["speaker"] = "opendevmeet"
+    gw = Fake(
+        {
+            "summary": [{"text": "Review", "refs": ["t4"]}],
+            "actions": [
+                {"text": "send minutes", "refs": ["t1"]},
+                {"text": "prepare slides", "refs": ["t4"]},
+            ],
+            "decisions": [],
+            "risks": [],
+            "questions": [],
+            "proposals": [],
+            "changes": [],
+        }
+    )
+    req = ToolRequest(
+        tool="minutes", model="test", base_revision=0, source_revision=d["source_revision"]
+    )
+    plan = prepare(d, req, gw, "ws")
+    result = generate(gw, d, req, plan, lambda _: None)
+    assert result["actions"] == []
+    assert result["questions"][0]["refs"] == ["t4"]
+    assert result["changes"][0]["refs"] == ["t1", "t2", "t3"]

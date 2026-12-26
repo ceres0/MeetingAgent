@@ -28,9 +28,7 @@ first next chairman chair committee staff meetings meeting system government
 """.split()
 )
 _EN_PRONOUN = re.compile(r"^(?:i|we|he|she|they|that|it|you)\b", re.I)
-_EN_PREFIX = re.compile(
-    r"^(?:(?:uh|um|just|also|then|now|go ahead and|try to|have to)\s+){1,4}", re.I
-)
+_EN_PREFIX = re.compile(r"^(?:(?:uh|um|just|also|then|now|go ahead and|have to)\s+){1,4}", re.I)
 _EN_TASK = re.compile(
     r"^(?:be (?:sitting down|meeting) with|go ahead with|add|address|ask|audit|book|bring|build|call|change|check|circulate|clarify|clean|"
     r"collect|compile|complete|confirm|contact|coordinate|create|design|discuss|distribute|do|"
@@ -48,6 +46,80 @@ _CHAIRING = re.compile(
     r"move (?:on|to)|make (?:it|this) (?:brief|short|quick)|call (?:on|the meeting))\b",
     re.I,
 )
+_IN_MEETING = re.compile(
+    r"^(?:change (?:the |this )?(?:topic|subject)|move (?:to|on to) (?:the )?next|"
+    r"(?:give|hand|pass|turn) (?:over |it )?(?:the )?(?:mic(?:rophone)?|floor|word)|"
+    r"(?:share|stop sharing) (?:my|the) screen|start (?:the )?(?:meeting|recording)|"
+    r"(?:take|give) (?:the )?(?:next |last )?(?:speaker|question)|post (?:it|this|that) (?:here|in chat))\b",
+    re.I,
+)
+_UNCERTAIN = re.compile(
+    r"^(?:try (?:to|and|my best|that|this)|see (?:if|whether)|do (?:my best|what I can|a better job)|"
+    r"check (?:if|whether) I (?:can|have time)|find (?:some )?time|give it a try)\b|"
+    r"\b(?:if I (?:can|have time)|time permitting|where I can|if possible|hopefully|if time allows)\b",
+    re.I,
+)
+_UNCLEAR = re.compile(
+    r"^(?:the same|the rest|the others|them|those|that|it|this|things|a look|another look|a closer look|"
+    r"(?:a |another |a closer )?look (?:at|into|to) (?:it|that|this|those|them)|"
+    r"(?:this|that|those|it|them) (?:as well|later|out|again|today|tomorrow|next week|to (?:my|the) list))\s*[. !,]*$",
+    re.I,
+)
+_VOLUNTEER = re.compile(r"\b(?:i|we)\s*(?:will|'ll|’ll)\s+(.+)", re.I)
+_REMOVED = re.compile(r"^Removing item from minutes:\s*#(action|agreed)\b[\s:：]*(\S.+)$", re.I)
+
+
+def speech_status(text):
+    """Apply the same qualifier before the grammar or the softer cue scorer."""
+    task = _EN_PREFIX.sub("", text.strip())
+    if _IN_MEETING.match(task):
+        return "floor"
+    if _UNCERTAIN.search(text) or _UNCERTAIN.search(task):
+        return "review"
+    m = _EN_TASK.match(task)
+    return "review" if m and _UNCLEAR.fullmatch(m[1].strip()) else "ordinary"
+
+
+def volunteer_status(text):
+    m = _VOLUNTEER.search(text)
+    return speech_status(m[1]) if m else "ordinary"
+
+
+def is_floor_announcement(text):
+    return volunteer_status(text) == "floor"
+
+
+def withdrawn_entries(turns):
+    """Match explicit bot acknowledgments, never a bare command, to earlier tags.
+
+    Treat them as transcript evidence only. User-approved tasks are immutable.
+    """
+    active = {}
+    removed = {}
+    for i, t in enumerate(turns):
+        line = t["text"].strip()
+        tag = _TAG.match(line)
+        if tag and tag["command"] and not protocol_noise(t):
+            key = (t.get("part"), tag["command"].lower(), " ".join(tag["body"].split()))
+            active.setdefault(key, []).append(t["id"])
+            continue
+        if (
+            i < 1
+            or (t.get("speaker") or "").casefold() not in {"opendevmeet", "meetbot"}
+            or turns[i - 1]["text"].strip().casefold() != "#undo"
+            or turns[i - 1].get("part") != t.get("part")
+        ):
+            continue
+        m = _REMOVED.fullmatch(line)
+        if not m:
+            continue
+        key = (t.get("part"), m[1].lower(), " ".join(m[2].split()))
+        if active.get(key):
+            ref = active[key].pop()
+            removed[ref] = [ref, turns[i - 1]["id"], t["id"]]
+    return removed
+
+
 _CN_WEAK_PREFIX = re.compile(
     r"^(?:现在|帮你介绍|担任本次|主持|问这个|回应一下|补充一(?:点|下)|总结的话|给大家|介绍|说明一下|说|回答|讲|聊|汇报一下|谈一谈|解释一下|分享|欢迎|看看|问一下|举个|请|看一下|看一看|回顾一下|讨论一下)"
 )
@@ -104,7 +176,11 @@ def annotated(turn, roster):
         name = roster.get(raw.casefold())
         explicit_to = re.match(r"^(?:to|will|shall)\s+(.+)$", tail, re.I)
         if name or body.startswith("@"):
-            if not match and not (explicit_to and _EN_TASK.match(explicit_to[1])):
+            if not match and not (
+                explicit_to
+                and _EN_TASK.match(explicit_to[1])
+                and speech_status(explicit_to[1]) == "ordinary"
+            ):
                 return None
             if not match and (
                 body.endswith(("?", "？"))
@@ -126,6 +202,8 @@ def english_commitment(owner, task, turn, doc):
         return None
     clean = re.sub(r"\{(?:disfmarker|vocalsound|pause)\}", " ", task, flags=re.I)
     clean = " ".join(clean.split()).strip(" .,")
+    if speech_status(clean) != "ordinary":
+        return None
     clean = _EN_PREFIX.sub("", clean)
     if not clean or _CHAIRING.match(clean) or _EN_PRONOUN.match(clean):
         return None
