@@ -316,6 +316,7 @@ export const errors = {
   source_too_long: "每场最多 20 万字、1 万段发言。",
   invalid_meeting: "请检查标题、日期、时区或转写范围。",
   metadata_conflict: "分段日期或时区不一致，请手动指定。",
+  no_speech: "只有发言人和时间，没有可整理的发言。",
   no_subtitles: "没有读到有效字幕。",
   multiple_voices_in_cue: "请将同一条字幕中的多位发言人拆成独立条目。",
   import_conflict: "同一来源版本已导入过不同的内容，请核对后再处理。",

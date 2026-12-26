@@ -1,0 +1,97 @@
+[
+  {
+    "version": "0.9.0",
+    "fixture_sha256": "3f51c9f8f724478c5786001c7e83f56f4a90aff416bd5585bab7522521c5be32",
+    "model": "local",
+    "requests": 0,
+    "tokens": 0,
+    "results": [
+      {
+        "case": "JV04",
+        "matched": [
+          "send_guide",
+          "check_access",
+          "contact_vehicle"
+        ],
+        "missed": [],
+        "extra_or_mismatch": 0,
+        "mismatched_fields": []
+      },
+      {
+        "case": "JV05",
+        "matched": [
+          "count_racks",
+          "check_exit"
+        ],
+        "missed": [],
+        "extra_or_mismatch": 0,
+        "mismatched_fields": []
+      },
+      {
+        "case": "JV06",
+        "matched": [
+          "remeasure_lighting"
+        ],
+        "missed": [],
+        "extra_or_mismatch": 0,
+        "mismatched_fields": []
+      }
+    ],
+    "expected": 6,
+    "observed": 6,
+    "matched": 6
+  },
+  {
+    "version": "0.9.0",
+    "fixture_sha256": "3f51c9f8f724478c5786001c7e83f56f4a90aff416bd5585bab7522521c5be32",
+    "model": "deepseek-v4.1-flash",
+    "requests": 3,
+    "tokens": 3654,
+    "results": [
+      {
+        "case": "JV04",
+        "matched": [
+          "send_guide",
+          "check_access",
+          "contact_vehicle"
+        ],
+        "missed": [],
+        "extra_or_mismatch": 0,
+        "mismatched_fields": []
+      },
+      {
+        "case": "JV05",
+        "matched": [
+          "count_racks",
+          "check_exit"
+        ],
+        "missed": [],
+        "extra_or_mismatch": 1,
+        "mismatched_fields": [
+          {
+            "text": "记录哪些位置被展板遮挡",
+            "refs": [
+              "t5"
+            ],
+            "owner": "迟雨",
+            "due_raw": null,
+            "due_date": null,
+            "condition": null
+          }
+        ]
+      },
+      {
+        "case": "JV06",
+        "matched": [
+          "remeasure_lighting"
+        ],
+        "missed": [],
+        "extra_or_mismatch": 0,
+        "mismatched_fields": []
+      }
+    ],
+    "expected": 6,
+    "observed": 7,
+    "matched": 6
+  }
+]

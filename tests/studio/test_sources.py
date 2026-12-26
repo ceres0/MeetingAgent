@@ -143,3 +143,38 @@ def test_concurrent_intake_is_atomic_and_survives_restart(tmp_path):
     other = Store(store.path)
     assert len(other.get_project("a", project["project_id"])["meetings"]) == 1
     assert ingest(other, "a", data)["duplicate_id"] == results[0]["meeting_id"]
+
+
+@pytest.mark.parametrize(
+    ("content", "expected"),
+    [
+        (
+            "陈铭 00:00:04\n我来整理文档。\n\n林悦 00:01:07\n明天再讨论。",
+            [("陈铭", "我来整理文档。", 4), ("林悦", "明天再讨论。", 67)],
+        ),
+        ("王小明（00:02:10）：开始交流。", [("王小明", "开始交流。", 130)]),
+        (
+            "**Speaker 1** 00:01:10\n今天讨论计划。\n**Speaker 2** 00:02:15\n我来准备。",
+            [("Speaker 1", "今天讨论计划。", 70), ("Speaker 2", "我来准备。", 135)],
+        ),
+        ("**林清：** 我来发公告。", [("林清", "我来发公告。", None)]),
+        ("[09:30] 王安：本周三下午开会。", [("王安", "本周三下午开会。", None)]),
+    ],
+)
+def test_platform_text_formats_preserve_offsets(content, expected):
+    from meeting_agent.studio.transcript import document
+
+    m, parts = normalize(Intake(parts=[{"content": content}]))
+    doc = document(m.model_dump(mode="json"), parts, [])
+    assert [(t["speaker"], t["text"], t["start"]) for t in doc["turns"]] == expected
+    assert all(content[t["char_start"] : t["char_end"]] == t["quote"] for t in doc["turns"])
+    assert m.transcript == content
+
+
+def test_title_from_markdown_heading_and_no_invented_turn_for_empty_heading():
+    assert (
+        normalize(Intake(parts=[{"content": "# 测试回顾\n林悦：整理需求。"}]))[0].title
+        == "测试回顾"
+    )
+    with pytest.raises(SourceError, match="no_speech"):
+        normalize(Intake(parts=[{"content": "张青 00:00:03"}]))

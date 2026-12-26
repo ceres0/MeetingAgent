@@ -78,6 +78,12 @@ _CLOCK = re.compile(
     r"^\s*[\[(（【]?(?P<stamp>(?:[0-9]{1,3}:)?[0-5]?[0-9]:[0-5][0-9](?:[.,]\d{1,3})?)"
     r"(?:[\])）】]\s*|\s+)"
 )
+_SPEAKER_CLOCK = re.compile(
+    r"^(?:\*\*)?(?P<name>[\w·.\-@][\w .·\-@]{0,30}?)(?:\*\*)?"
+    r"(?:[ \t]+|[（(\[【])(?P<time>\d{1,3}:[0-5]\d:[0-5]\d(?:[.,]\d{1,3})?)"
+    r"(?:[)）\]】])?(?:\s*[：:]\s*|\s+|$)"
+)
+_MARKDOWN_NAME = re.compile(r"^\*\*([^*：:\n]{1,32})[：:]?\*\*\s*[：:]?\s*(?=\S)")
 _SPEAKER = re.compile(
     r"^(?P<name>[\w·.\-@][\w .·\-@]{0,31}?)\s*(?:(?:\[(?:\d{1,2}:){1,2}\d\d\])\s*)?[：:]\s*(?=\S)"
 )
@@ -127,10 +133,16 @@ def label(line: str) -> tuple[str | None, str | None, str]:
     """Return clock label, speaker and text without presentation prefixes."""
     text = line.strip()
     stamp = None
+    if match := _SPEAKER_CLOCK.match(text):
+        name = match["name"].strip()
+        if name.casefold() not in _NOT_PERSON and not name.isdecimal():
+            return match["time"], name, text[match.end() :]
     if match := _CLOCK.match(text):
         stamp = match["stamp"]
         text = text[match.end() :]
     speaker = None
+    if (match := _MARKDOWN_NAME.match(text)) and match[1].strip().casefold() not in _NOT_PERSON:
+        return stamp, match[1].strip(), text[match.end() :]
     if match := _SPEAKER.match(text):
         name = match["name"].strip()
         if name.casefold() not in _NOT_PERSON and not name.isdecimal():
@@ -141,9 +153,18 @@ def label(line: str) -> tuple[str | None, str | None, str]:
 
 def text_segments(text: str, offset: int = 0) -> list[TranscriptSegment]:
     segments = []
+    # Some exporters put a name and offset on a separate line. Preserve that
+    # heading in the source, but give the next paragraphs the recording anchor.
+    heading = None
     for line in text.splitlines(keepends=True):
         if line.strip():
-            stamp, speaker, _ = label(line)
+            stamp, speaker, body = label(line)
+            if speaker and stamp and not body:
+                heading = (stamp, speaker)
+            elif stamp or speaker:
+                heading = None
+            elif heading:
+                stamp, speaker = heading
             segments.append(
                 TranscriptSegment(
                     char_start=offset,
@@ -159,7 +180,13 @@ def text_segments(text: str, offset: int = 0) -> list[TranscriptSegment]:
 
 
 def plain(text: str, part: int) -> Parsed:
-    return Parsed(text, text_segments(text))
+    segments = text_segments(text)
+    if not any(label(text[s.char_start : s.char_end])[2] for s in segments):
+        raise SourceError("no_speech", part)
+    heading = re.match(
+        r"^\s*(?:#\s+|会议(?:主题|标题|名称)[：:]\s*)([^\n\r]{1,200})(?:\r?\n|$)", text
+    )
+    return Parsed(text, segments, heading[1].strip() if heading else None)
 
 
 def subtitles(text: str, part: int) -> Parsed:

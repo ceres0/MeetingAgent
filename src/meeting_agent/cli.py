@@ -4,6 +4,7 @@ import json
 import re
 from contextlib import ExitStack, contextmanager
 from pathlib import Path
+from typing import Annotated
 from uuid import uuid4
 
 import typer
@@ -366,20 +367,106 @@ def eval_chunking(dataset: Path = Path("data/eval/chunking-v1.json"),
         raise typer.Exit(1)
 
 
+@app.command("studio-import")
+def studio_import(
+    files: Annotated[list[Path], typer.Argument(help="按顺序合并的 UTF-8 转写")],
+    port: int = typer.Option(8000, min=1, max=65535),
+    title: str | None = None,
+    meeting_date: str | None = None,
+    timezone: str | None = None,
+    project_id: str | None = None,
+    provider: str = "file",
+    external_id: str | None = None,
+    revision: str = "1",
+    commit: bool = False,
+):
+    """预览或用 --commit 导入到已运行的本机工作台。不会调用模型或创建任务。"""
+    import os
+
+    import httpx
+
+    from meeting_agent.studio.operations import intake_files, submit
+
+    try:
+        packet = intake_files(
+            files,
+            provider=provider,
+            external_id=external_id,
+            revision=revision,
+            title=title,
+            meeting_date=meeting_date,
+            timezone=timezone,
+            project_id=project_id,
+        )
+        token = os.environ.get("MEETING_STUDIO_TOKEN")
+        with httpx.Client(
+            base_url=f"http://127.0.0.1:{port}",
+            timeout=30,
+            trust_env=False,
+            follow_redirects=False,
+            headers={"X-API-Key": token} if token else {},
+        ) as client:
+            emit(submit(client, packet, commit))
+    except (OSError, ValueError, httpx.HTTPError) as exc:
+        code = str(exc) if re.fullmatch(r"HTTP_[0-9]{3}", str(exc)) else "IMPORT_FAILED"
+        emit({"error": code, "hint": "请检查本地服务、工作区密钥、UTF-8 格式、日期与来源版本。"})
+        raise typer.Exit(2) from None
+
+
+def _studio_snapshot(source, destination, restore):
+    import sqlite3
+
+    from meeting_agent.studio.operations import snapshot
+
+    try:
+        emit(snapshot(source, destination, restore=restore))
+    except (OSError, ValueError, sqlite3.Error) as exc:
+        code = str(exc) if re.fullmatch(r"[a-z_]{1,40}", str(exc)) else "copy_failed"
+        emit({"error": code, "hint": "请检查数据库、备份完整性和未完成任务，目标必须是新目录。"})
+        raise typer.Exit(2) from None
+
+
+@app.command("studio-backup")
+def studio_backup(destination: Path, data_dir: Path | None = None):
+    """备份本机业务库和检查点库。请先停止所有写入；备份包含敏感原文。"""
+    _studio_snapshot(data_dir or Settings().data_dir, destination, False)
+
+
+@app.command("studio-restore")
+def studio_restore(backup: Path, destination: Path):
+    """校验可信备份并恢复到全新目录，保留原目录。"""
+    _studio_snapshot(backup, destination, True)
+
+
 @app.command()
-def studio(port: int = typer.Option(8000, min=1, max=65535), data_dir: Path | None = None,
-           offline: bool = False):
+def studio(
+    port: int = typer.Option(8000, min=1, max=65535),
+    data_dir: Path | None = None,
+    offline: bool = False,
+):
     """启动会迹工作台。默认本地分析，可按次使用服务器上的 Bohrium 密钥。"""
     import uvicorn
 
     from meeting_agent.api import create_app
 
     options = {"data_dir": data_dir} if data_dir else {}
-    settings = Settings(provider="fake", retrieval_mode="bm25", jev_mode="off",
-                        chunking_backend="lexical", model_reranker="none", **options)
+    settings = Settings(
+        provider="fake",
+        retrieval_mode="bm25",
+        jev_mode="off",
+        chunking_backend="lexical",
+        model_reranker="none",
+        **options,
+    )
     typer.echo(f"会迹工作台 http://127.0.0.1:{port}/")
-    uvicorn.run(create_app(settings, offline=offline), host="127.0.0.1", port=port,
-                workers=1, proxy_headers=False, access_log=False)
+    uvicorn.run(
+        create_app(settings, offline=offline),
+        host="127.0.0.1",
+        port=port,
+        workers=1,
+        proxy_headers=False,
+        access_log=False,
+    )
 
 
 @app.command()

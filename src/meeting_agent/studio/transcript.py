@@ -101,18 +101,20 @@ def document(meeting: dict, parts: list[dict], edits: list[dict], project_id=Non
     fields = {(item["kind"], item["target"]): item["value"] for item in edits}
     context = json.loads(fields.get(("context", "meeting"), "{}"))
     turns, part = [], 0
-    for index, (a, b, meta) in enumerate(_ranges(meeting), 1):
+    for a, b, meta in _ranges(meeting):
         while part + 1 < len(parts) and a >= parts[part]["end"]:
             part += 1
         raw = meeting["transcript"][a:b]
         clock, name, body = label(raw)
+        if not body and clock and name and meta.get("speaker") == name:
+            continue
         original = meta.get("speaker") or name
         if meta.get("speaker") and name and name != meta["speaker"]:
             # E.g. subtitle body "主题：…" with separate speaker metadata.
             body = raw.strip()
-        turn_id = f"t{index}"
+        turn_id = f"t{len(turns) + 1}"
         speaker = fields.get(("speaker", turn_id)) or fields.get(("alias", original)) or original
-        text = fields.get(("text", turn_id)) or body
+        text = fields.get(("text", turn_id)) or body or raw.strip()
         turns.append(
             {
                 "id": turn_id,

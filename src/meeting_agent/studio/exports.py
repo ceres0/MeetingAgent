@@ -41,7 +41,7 @@ class Export(Versioned):
 
 
 def redact(value):
-    value = re.sub(r"(?i)[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}", "[邮箱]", value)
+    value = re.sub(r"(?i)(?<![a-z0-9._%+-])[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}", "[邮箱]", value)
     return re.sub(r"(?<!\d)(?:\+?86[ -]?)?1[3-9]\d(?:[ -]?\d){8}(?!\d)", "[手机号]", value)
 
 

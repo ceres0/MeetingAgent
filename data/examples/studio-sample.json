@@ -1,0 +1,25 @@
+{
+  "title": "远程试用 · 模拟导出",
+  "meeting_date": "2026-12-23",
+  "meeting_timezone": "Asia/Shanghai",
+  "turns": [
+    {
+      "speaker": "林佳",
+      "timestamp_start": 0,
+      "timestamp_end": 15,
+      "text": "最终决定先开放内部试用。"
+    },
+    {
+      "speaker": "叶帆",
+      "timestamp_start": 15,
+      "timestamp_end": 23.5,
+      "text": "我负责收集试用反馈，明天交付。"
+    },
+    {
+      "speaker": "乔伊",
+      "timestamp_start": 23.5,
+      "timestamp_end": 49,
+      "text": "如果验收通过，我负责发布安装包。"
+    }
+  ]
+}
