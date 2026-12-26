@@ -6,15 +6,13 @@ import statistics
 import time
 from collections import defaultdict
 
-from meeting_agent.studio.evidence import EvidenceIndex, excerpt_for_question
-from scripts.public_eval.collect import HOME, sha
+from meeting_agent.studio.evidence import EvidenceIndex
+from meeting_agent.studio.semantic import LocalCrossEncoder
+from scripts.public_eval.collect import HOME
 from scripts.public_eval.score import build, ref_scores
 from scripts.public_eval.sources import records
 
 MODEL = HOME / "models/cross"
-WEIGHTS = "1825907d6c1a9001ff78124780bbde20a614a8c3df3b63409cf3c72c6fe5c8b4"
-TOKENIZER = "62c24cdc13d4c9952d63718d6c9fa4c287974249e16b7ade6d5a85e7bbb75626"
-MODEL_REVISION = "1427fd652930e4ba29e8149678df786c240d8825"
 
 
 def scaled(xs):
@@ -23,52 +21,11 @@ def scaled(xs):
     return [(v - low) / max(diff, 1e-8) for v in xs]
 
 
-class Cross:
-    def __init__(self):
-        import numpy as np
-        import onnxruntime as ort
-        from tokenizers import Tokenizer
-
-        weights = MODEL / "model_qint8_arm64.onnx"
-        tokenizer = MODEL / "tokenizer.json"
-        if sha(weights) != WEIGHTS or sha(tokenizer) != TOKENIZER:
-            raise ValueError("unexpected local cross encoder artifacts")
-        opts = ort.SessionOptions()
-        opts.intra_op_num_threads = 3
-        opts.inter_op_num_threads = 1
-        opts.log_severity_level = 3
-        ort.disable_telemetry_events()
-        self.session = ort.InferenceSession(
-            str(weights), sess_options=opts, providers=["CPUExecutionProvider"]
-        )
-        self.fields = {ix.name for ix in self.session.get_inputs()}
-        self.tok = Tokenizer.from_file(str(tokenizer))
-        self.tok.enable_truncation(max_length=256)
-        self.tok.enable_padding(pad_id=1, pad_token="<pad>")
-        self.np = np
-        self.previous = None
-
-    def encode(self, pairs):
-        np = self.np
-        encodings = self.tok.encode_batch(pairs)
-        inputs = {
-            "input_ids": np.asarray([s.ids for s in encodings], dtype=np.int64),
-            "attention_mask": np.asarray([s.attention_mask for s in encodings], dtype=np.int64),
-        }
-        if "token_type_ids" in self.fields:
-            inputs["token_type_ids"] = np.zeros_like(inputs["input_ids"])
-        output = self.session.run(None, inputs)[0].reshape(-1)
-        if len(output) != len(pairs) or not np.isfinite(output).all():
-            raise ValueError("unexpected model response")
-        return output.tolist()
-
+class Cross(LocalCrossEncoder):
     def reorder(self, question, turns, order, scored):
         keys = order[:12]
 
-        def passage(t):
-            return f"{t['speaker'] or ''} {excerpt_for_question(t, question, 360)}"
-
-        a = self.encode([(question, passage(turns[i])) for i in keys])
+        a = self.score_pairs(question, turns, keys)
         sparse = scaled([scored[i] for i in keys])
         variants = {}
         for mode, vector in [("cross", a)]:
@@ -128,7 +85,7 @@ if __name__ == "__main__":
     args = p.parse_args()
     if not args.run.isalnum():
         p.error("choose a simple name")
-    model = Cross()
+    model = Cross(MODEL)
     out = HOME / "runs" / args.run
     out.mkdir(parents=True, exist_ok=True)
     for split in args.splits:

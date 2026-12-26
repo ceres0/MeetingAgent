@@ -131,12 +131,12 @@ def weights(name):
             {"onnx/model_quantized.onnx": WEIGHTS, "tokenizer.json": TOKENIZER},
         )
     if name == "cross":
-        from scripts.public_eval.cross_study import MODEL_REVISION, TOKENIZER, WEIGHTS
+        from meeting_agent.studio.semantic import CROSS_REVISION, CROSS_TOKENIZER, CROSS_WEIGHTS
 
         return (
             "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
-            MODEL_REVISION,
-            {"onnx/model_qint8_arm64.onnx": WEIGHTS, "tokenizer.json": TOKENIZER},
+            CROSS_REVISION,
+            {"onnx/model_qint8_arm64.onnx": CROSS_WEIGHTS, "tokenizer.json": CROSS_TOKENIZER},
         )
     if name == "qwen":
         return (

@@ -128,7 +128,7 @@ def generate(before, after, splits):
                     or versions.setdefault(label, meta["version"]) != meta["version"]
                 ):
                     raise ValueError(f"{label} changed during evaluation")
-                if meta.get("e5", False):
+                if meta.get("e5", False) or meta.get("cross", False):
                     raise ValueError("primary report must use the default")
                 out["runs"][label] = {
                     "code": meta["code"],

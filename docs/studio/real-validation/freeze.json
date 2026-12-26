@@ -1,0 +1,50 @@
+{
+  "baseline": {
+    "code": "a14cd8387ef73130dc438340e0dedc888b7f54e95c3702dceb172335932947aa",
+    "public_revision": "cc8cd41",
+    "version": "1.0.0"
+  },
+  "candidate": {
+    "code": "bad4cce0650358b0fe3745e83d6a26a8cd77b3aa37e53ec7c6c85907cd275838",
+    "version": "1.9.0"
+  },
+  "evaluator": {
+    "chapters_study.py": "383201da7e69fd9c8466513514d9fd8efd02b02d2e13fc440d97b73b74d3888e",
+    "intake.py": "90d436d2c148e491aed5b041fe908a23e3eaab6279897e53daed371bdde2798e",
+    "negative_controls.py": "d79a8823fe4ebe5738cfb9d64473bd0bf6e5ffa8087bbb295b13936bb41bdc4c",
+    "progress_study.py": "f7ecd77abe2239df8300254e00714df26348004369d09454befed754cb93acc6",
+    "promises_study.py": "2aec77449b4494329660f72981f06101d3396938a4aed02a94b8602c6dbf8673",
+    "score.py": "bb6688934ac9b9ce737e7a6996487b7f00517ee47d8f847daef6c3b814685950",
+    "sources.py": "b4b47d4d40322b28b1da310db45deff4285cb20dbb3c907ea1d050a05f247aa4",
+    "summarize.py": "83774e93f95d935124e43ec8cf95c4804b6de684d83b0e829c2d350a71668aab"
+  },
+  "hashes": {
+    "action-review.json": "8c0326110c37bb9fb6dbd9ffaf1d0967cba87a7be4a4e906e8dcad82882c6524",
+    "archives.json": "1de8877d4fb368a2f1c93ab97d1fbd692f3883864fa4a6242d7afafd157223b0",
+    "debian.json": "fc0508ed49262470714e28192eadcd75ae08109b75a8a6a14f9f87277b4aee3f",
+    "inventory.json": "084187d1f81dc2df26939d9329d09493972e6aea86b1228d750f093d0e26a55b",
+    "mrda.json": "ee968dcb89317decbfa568f95e7c218bd8183bbd2761525d35c3fd9eb5d2de9f",
+    "protocol.md": "ae94a4e26efcd61592356196a783f88e4094e29f914af44b52d89a1388095b95",
+    "series.json": "c2672dfb0ce50f620b11102ecaad587da30a556887f1015e8bff517b96c2423d",
+    "w3c.json": "08bdfad00bcf3769ba6a78bbe0c2108dc9580bd0026b5ccc8a5be464164da1a1"
+  },
+  "primary": "default local excerpt responses with lexical evidence gate",
+  "scope": "sha256 of concatenated *.py bytes in filename order within meeting_agent/studio",
+  "secondary": {
+    "corpora": [
+      "academic",
+      "committee",
+      "mot",
+      "vcsum"
+    ],
+    "fusion": "equal min-max normalized scores, ties in original order",
+    "name": "optional multilingual MiniLM",
+    "revision": "1427fd652930e4ba29e8149678df786c240d8825",
+    "shortlist": 12,
+    "splits": [
+      "dev",
+      "test"
+    ],
+    "weights": "1825907d6c1a9001ff78124780bbde20a614a8c3df3b63409cf3c72c6fe5c8b4"
+  }
+}

@@ -616,7 +616,7 @@ def answer(doc, question, minutes, *, reranker=None):
     return {
         "engine": "local",
         "intent": intent,
-        "retrieval": "local_e5" if reranker is not None else "lexical",
+        "retrieval": getattr(reranker, "engine", "local_e5") if reranker is not None else "lexical",
         "related": related if not items else [],
         "items": items[:8],
         "total": len(items),

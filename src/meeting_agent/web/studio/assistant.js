@@ -429,7 +429,10 @@ function recent() {
 }
 
 function modeHint(mode) {
-  if (mode === "semantic") return "本机 E5 排序 · 不发送会议内容";
+  if (mode === "semantic")
+    return S.semantic_engine === "local_cross"
+      ? "本机 MiniLM 问答排序 · 不发送会议内容"
+      : "本机 E5 排序 · 不发送会议内容";
   return mode === "model"
     ? "确认发送前会展示使用范围"
     : "仅检索本场会议 · 请核对关键结论";
@@ -560,7 +563,7 @@ function chat() {
               "strong",
               {},
               result.engine === "local"
-                ? result.retrieval === "local_e5"
+                ? ["local_e5", "local_cross"].includes(result.retrieval)
                   ? "本地语义增强"
                   : "原文检索"
                 : result.model,

@@ -82,6 +82,7 @@ def install_studio(app, workspace):
             "version": __version__,
             "gateway": request.app.state.studio.gateway.info(),
             "semantic_available": request.app.state.semantic is not None,
+            "semantic_engine": getattr(request.app.state.semantic, "engine", None),
         }
 
     @router.post("/imports/preview")

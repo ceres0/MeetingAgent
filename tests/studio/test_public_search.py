@@ -91,3 +91,56 @@ def test_local_fusion_is_bounded_and_does_not_create_unrelated_candidates():
     t = doc("李红：主要安排是整理指南。")["turns"]
     assert not EvidenceIndex(t).search("支付清单供应商发票的归档", reranker=Disabled())
     assert excerpt_for_question(t[0], "主要安排") == t[0]["text"]
+
+
+def test_optional_pairwise_cpu_model_is_checked_and_cannot_expand_the_shortlist(tmp_path):
+    from threading import Lock
+
+    from typer.testing import CliRunner
+
+    from meeting_agent.cli import app
+    from meeting_agent.studio.semantic import LocalCrossEncoder
+
+    (tmp_path / "model_qint8_arm64.onnx").write_bytes(b"unapproved")
+    with pytest.raises(ValueError, match="fingerprint"):
+        LocalCrossEncoder(tmp_path)
+    result = CliRunner().invoke(
+        app, ["studio", "--offline", "--cross-dir", str(tmp_path), "--e5-dir", str(tmp_path)]
+    )
+    assert result.exit_code == 2
+    calls = []
+    encoder = object.__new__(LocalCrossEncoder)
+    encoder.lock = Lock()
+
+    def encode(pairs):
+        calls.append(pairs)
+        return list(range(len(pairs)))
+
+    encoder.encode = encode
+    turns = [{"id": f"t{i}", "speaker": "A", "text": f"Review group {i}"} for i in range(20)]
+    order = encoder.reorder("review group", turns, list(range(20)), [1.0] * 20)
+    assert order[:12] == list(reversed(range(12))) and order[12:] == list(range(12, 20))
+    assert len(calls) == 1 and len(calls[0]) == 12
+    assert all(query == "review group" for query, _ in calls[0])
+    assert encoder.reorder("review group", turns, [1], [1.0] * 20) == [1] and len(calls) == 1
+
+
+def test_semantic_cpu_choice_is_explicit_and_stored_questions_are_not_required(client):
+    class Head:
+        engine = "local_cross"
+
+        def reorder(self, q, turns, order, scores):
+            return order
+
+    client.app.state.semantic = Head()
+    info = client.get("/v1/studio/library").json()
+    assert info["semantic_available"] and info["semantic_engine"] == "local_cross"
+    path = "/v1/studio/meetings/sample"
+    d = client.get(path).json()
+    q = {"source_revision": d["source_revision"], "base_revision": 0, "question": "安卓适配"}
+    assert client.post(path + "/ask", json=q).json()["retrieval"] == "lexical"
+    assert (
+        client.post(path + "/ask", json={**q, "semantic": True}).json()["retrieval"]
+        == "local_cross"
+    )
+    assert client.get(path).json()["recent_jobs"] == []

@@ -99,14 +99,16 @@ def ref_scores(predicted, spans):
 
 
 def _local_model():
-    from meeting_agent.studio.semantic import LocalReranker
+    from meeting_agent.studio.semantic import LocalCrossEncoder, LocalReranker
 
+    if os.environ.get("STUDIO_EVAL_MODEL") == "cross":
+        return LocalCrossEncoder(HOME / "models" / "cross")
     return LocalReranker(HOME / "models" / "e5")
 
 
 def query_score(probe, doc, summary, mapping, zh):
     start = time.perf_counter()
-    if os.environ.get("STUDIO_EVAL_E5") == "1":
+    if os.environ.get("STUDIO_EVAL_MODEL") in {"e5", "cross"}:
         if not hasattr(_local_model, "instance"):
             _local_model.instance = _local_model()
         result = minutes.answer(doc, probe.question, summary, reranker=_local_model.instance)
@@ -318,7 +320,7 @@ def fingerprint():
 
 
 def run(args):
-    os.environ["STUDIO_EVAL_E5"] = "1" if args.e5 else "0"
+    os.environ["STUDIO_EVAL_MODEL"] = "e5" if args.e5 else "cross" if args.cross else "none"
     destination = HOME / "runs" / args.run
     destination.mkdir(exist_ok=True, parents=True, mode=0o700)
     revision = fingerprint()
@@ -368,6 +370,7 @@ def run(args):
                     "split": split,
                     "sample_modulo": args.pilot,
                     "e5": args.e5,
+                    "cross": args.cross,
                     "python": sys.version.split()[0],
                     "manifest": digest("".join(r["id"] + r["sha"] for r in rows)),
                     "elapsed_seconds": round(time.monotonic() - started, 2),
@@ -390,7 +393,9 @@ def main():
     p.add_argument("--chunk", type=int, default=4)
     p.add_argument("--frozen")
     p.add_argument("--resume", action="store_true")
-    p.add_argument("--e5", action="store_true")
+    model = p.add_mutually_exclusive_group()
+    model.add_argument("--e5", action="store_true")
+    model.add_argument("--cross", action="store_true")
     args = p.parse_args()
     if not re.fullmatch("[a-zA-Z0-9][a-zA-Z0-9_-]{0,64}", args.run):
         p.error("unsafe name")
