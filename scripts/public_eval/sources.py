@@ -30,7 +30,7 @@ BANK_ORIGINAL = {
 }
 TEAMS = {
     "train": {"tc", "cinder", "glance", "ironic"},
-    "dev": {"nova", "neutron"},
+    "dev": {"nova", "networking"},
     "test": {"manila", "kolla"},
 }
 BANK_CITIES = {

@@ -14,7 +14,7 @@ HOME = ROOT / "data/local/studio-real-20261226"
 DOWNLOADS = HOME / "downloads"
 MOT = "https://www.mot.gov.cn/xinwen/xinwenfabuhui/"
 OPENDEV = "https://meetings.opendev.org/meetings/"
-TEAMS = ("tc", "cinder", "glance", "ironic", "nova", "neutron", "manila", "kolla")
+TEAMS = ("tc", "cinder", "glance", "ironic", "nova", "networking", "manila", "kolla")
 YEAR = 2025
 QMSUM_REVISION = "83d7768c1f2b4dfeb091385d3dc7e239b8e5bb7e"
 BANK_REVISION = "5b4fb6f67f490be93e249d70b732780932d19fe3"
@@ -36,7 +36,7 @@ class Archive:
         target.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
         if not target.exists():
             for attempt in range(4):
-                time.sleep(max(0, pause * (2 ** attempt) - (time.monotonic() - self.last)))
+                time.sleep(max(0, pause * (2**attempt) - (time.monotonic() - self.last)))
                 try:
                     r = self.client.get(url)
                     if r.status_code not in {502, 503, 504}:

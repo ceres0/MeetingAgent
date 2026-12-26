@@ -1,0 +1,250 @@
+{
+  "corpora": {
+    "academic": {
+      "groups": 59,
+      "partitions": {
+        "dev": {
+          "characters": 555148,
+          "empty_turns": 16,
+          "longest": 100843,
+          "queries": 45,
+          "records": 9,
+          "signature": "a05873d950a973ba918035a99588690d13c260c5bc6a379b8f85eb18daa8c6e6",
+          "turns": 6673
+        },
+        "test": {
+          "characters": 599853,
+          "empty_turns": 17,
+          "longest": 106404,
+          "queries": 49,
+          "records": 9,
+          "signature": "283c4650f9b8197b0612b6c4a37aa88cef117d8d10f3e3949aaafc62c3ad0cfa",
+          "turns": 8043
+        },
+        "train": {
+          "characters": 2549024,
+          "empty_turns": 80,
+          "longest": 105550,
+          "queries": 218,
+          "records": 41,
+          "signature": "bf6407b8be1bccb24214e5d57f453b9500d740da1e795de824a6cc8bdec55e3f",
+          "turns": 33605
+        }
+      }
+    },
+    "bank": {
+      "groups": 1248,
+      "partitions": {
+        "dev": {
+          "characters": 32632793,
+          "empty_turns": 0,
+          "longest": 363125,
+          "queries": 0,
+          "records": 1506,
+          "signature": "7f870f973d12c1b4f2de9459cb1ff2213ff6c6f5d0be6d9a4b477dbcae6914c2",
+          "turns": 1506
+        },
+        "test": {
+          "characters": 10014797,
+          "empty_turns": 0,
+          "longest": 193024,
+          "queries": 0,
+          "records": 1497,
+          "signature": "1840cb76d3513fdc6133f4ea600bc1b1f512580554f592cb13bbb17e441b32d9",
+          "turns": 1497
+        },
+        "train": {
+          "characters": 68982469,
+          "empty_turns": 0,
+          "longest": 375766,
+          "queries": 0,
+          "records": 3889,
+          "signature": "8ccf795c9e6d91ae8e41c1aa149a3d34f72f897424a5892cc0ea775dfc224fff",
+          "turns": 3889
+        }
+      }
+    },
+    "committee": {
+      "groups": 36,
+      "partitions": {
+        "dev": {
+          "characters": 504736,
+          "empty_turns": 1,
+          "longest": 134011,
+          "queries": 67,
+          "records": 6,
+          "signature": "f95e65eddd75d42fc730ec32df3ed9e6842a5fa3e26db1ee3bf5ebad7096dc76",
+          "turns": 1376
+        },
+        "test": {
+          "characters": 483810,
+          "empty_turns": 0,
+          "longest": 117390,
+          "queries": 66,
+          "records": 6,
+          "signature": "db74dcb8eafdd16d19f51a49c4360b9527471bda52f87f37b4efe036dc62d00d",
+          "turns": 1289
+        },
+        "train": {
+          "characters": 1896934,
+          "empty_turns": 1,
+          "longest": 138380,
+          "queries": 284,
+          "records": 24,
+          "signature": "9055f48882952f4d5e17c49acf832fa5ee13fb9f59a14a8721d4f87e4cbe0444",
+          "turns": 4812
+        }
+      }
+    },
+    "mot": {
+      "groups": 15,
+      "partitions": {
+        "dev": {
+          "characters": 43299,
+          "empty_turns": 0,
+          "longest": 8338,
+          "queries": 46,
+          "records": 6,
+          "signature": "2b3f1780f1625d755f895fef1d30e03eb7785af5ddaa3880015ebdd2397baa6b",
+          "turns": 68
+        },
+        "test": {
+          "characters": 32300,
+          "empty_turns": 0,
+          "longest": 8504,
+          "queries": 33,
+          "records": 4,
+          "signature": "95d55f2ec9ccb3472669c98583cfc85ab8e1351dc5d6dfd7b1a6ff9b6ab3405f",
+          "turns": 48
+        },
+        "train": {
+          "characters": 37628,
+          "empty_turns": 0,
+          "longest": 8885,
+          "queries": 39,
+          "records": 5,
+          "signature": "ab1e7c7e53f6987f940f3b139965174ceef968623af28f161321ad9305693f0b",
+          "turns": 57
+        }
+      }
+    },
+    "opendev": {
+      "groups": 8,
+      "partitions": {
+        "dev": {
+          "actions": 4,
+          "characters": 560172,
+          "decisions": 2,
+          "empty_turns": 0,
+          "longest": 20208,
+          "queries": 0,
+          "records": 48,
+          "signature": "a1ab98d335b2c77167721666c297821fe1907a0e027086886a9d51cab05dc147",
+          "turns": 7808
+        },
+        "test": {
+          "actions": 2,
+          "characters": 342199,
+          "decisions": 0,
+          "empty_turns": 0,
+          "longest": 14466,
+          "queries": 0,
+          "records": 48,
+          "signature": "7b6cbaaa99275191d004aff9af18ec173bcdf08c25d7bbd3da7bbaa48c260062",
+          "turns": 4647
+        },
+        "train": {
+          "actions": 29,
+          "characters": 885315,
+          "decisions": 4,
+          "empty_turns": 0,
+          "longest": 27173,
+          "queries": 0,
+          "records": 94,
+          "signature": "d385be3050adfe7bf2cd0c0c5964c683882f9f9fa5657d69db584a6ee8e2bead",
+          "turns": 10947
+        }
+      }
+    },
+    "scenario": {
+      "groups": 35,
+      "partitions": {
+        "dev": {
+          "characters": 586739,
+          "empty_turns": 0,
+          "longest": 46116,
+          "queries": 125,
+          "records": 20,
+          "signature": "f24867316c083df7a49bcb04ec2b7f71b3b0df18a5bb4cce14bfdf243179c4c3",
+          "turns": 12074
+        },
+        "test": {
+          "characters": 578320,
+          "empty_turns": 0,
+          "longest": 39442,
+          "queries": 129,
+          "records": 20,
+          "signature": "2662eeca54c185f294e39571e47a5c23700da2880e29d78dad6edc67a493f612",
+          "turns": 11386
+        },
+        "train": {
+          "characters": 2799985,
+          "empty_turns": 0,
+          "longest": 55407,
+          "queries": 593,
+          "records": 97,
+          "signature": "773bfd0d5aa786e40e8f83c1ce36ba5b109afe0703da5952aa95eb9692f47281",
+          "turns": 49919
+        }
+      }
+    },
+    "vcsum": {
+      "groups": 239,
+      "partitions": {
+        "dev": {
+          "characters": 346291,
+          "empty_turns": 0,
+          "longest": 30403,
+          "queries": 135,
+          "records": 22,
+          "signature": "fec0d5c74716176a1aa26f7a0fddde0439efb2b88fc182528347df77d122b29c",
+          "turns": 1690
+        },
+        "test": {
+          "characters": 348939,
+          "empty_turns": 0,
+          "longest": 44043,
+          "queries": 136,
+          "records": 26,
+          "signature": "f5b8e9ea8d2305cffbcdc9125b9dd2af43aeac8499611582c1e163deaac437d7",
+          "turns": 1867
+        },
+        "train": {
+          "characters": 2761235,
+          "empty_turns": 0,
+          "longest": 44098,
+          "queries": 1088,
+          "records": 191,
+          "signature": "af6a9c86190cb38dbdb43767524d6b5fe4d3870c76e6f54b5d7cbf359c96a9a4",
+          "turns": 13923
+        }
+      }
+    }
+  },
+  "meetingbank_lfs": {
+    "test": "a26c61f1ac554e654bd4e439324a3a3caab5269050c8e378c1a4e615124e44bc",
+    "train": "94bb74e4fe25d1f6f692a060133fd550ec81f1173264a8f146c9a1ee18206874",
+    "validation": "efd90b86345fe7d75d44502ae394d352e977956b2a3983df11ea8a25cd78bf99"
+  },
+  "schema": 1,
+  "vcsum_files": {
+    "long_dev.txt": "02d346d43f1358faf03fb8a154d14dbf3f0272806f735fd455a6c27cd194f4f4",
+    "long_test.txt": "ee564707cf7c487e51973027971490fa0471cfad9e6325d85c61c91b32c40ccd",
+    "long_train.txt": "a024231a47e73611736db75892d8c9c1fa8e33e7afb717bf4e6ada75d804a39d",
+    "overall_context.txt": "12814cb3f20bde67ef785fad89b7720e21761e3f8d8d2d3efc7dedccb2dd76af",
+    "overall_highlights.txt": "8dc43dd40b85c53c3dac493c10d40474268cabfdc2315bc43e0faa67c34fc1d4",
+    "short_dev.txt": "6414aa52153aba24dfc4a99c43ec24a47a61361c0d8372ac0e4972d3b41cc4dd",
+    "short_test.txt": "777643695a458b046366c24d7c540a1ff8eb7eb1496121785ccdb2678893bfe8",
+    "short_train.txt": "7e5094dcd4dec4f7781a1dcfe4e7efdb6bf16c05c6b0e44f2f8ff5b5b4b62568"
+  }
+}
