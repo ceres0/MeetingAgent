@@ -53,7 +53,7 @@ def neighbors(turns, anchor):
             last = other
 
 
-def reorder(index, query, order, scores):
+def reorder(index, query, order, scores, first):
     weights = index.weights(query)
     if not weights or len(order) < 2 or scores[order[0]] <= 0:
         return order
@@ -72,7 +72,9 @@ def reorder(index, query, order, scores):
         repeated = sum(weights[k] for k in sorted(counts) if counts[k] >= 2) / total
         values[i] = scores[i] / peak + 0.7 * coverage + 0.3 * math.log1p(nearby) + 0.4 * repeated
     ranked = sorted(values, key=lambda i: -values[i])
-    selected = []
+    # The old displayed lead may have been promoted for substantive wording.
+    # Keep it even when repeated neighboring terminology beats it numerically.
+    selected = [first]
     for i in ranked:
         if values[i] < FLOOR * values[ranked[0]]:
             break
@@ -84,4 +86,9 @@ def reorder(index, query, order, scores):
             selected.append(i)
         if len(selected) == 5:
             break
-    return selected + [i for i in ranked if i not in selected] + order[SHORTLIST:]
+    for i in ranked:
+        if len(selected) == 5:
+            break
+        if i not in selected:
+            selected.append(i)
+    return selected + [i for i in order if i not in selected]

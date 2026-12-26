@@ -312,18 +312,7 @@ class EvidenceIndex:
             order = reranker.reorder(question, self.turns, order, scored)
         elif enough and chinese:
             order = self._answer_order(question, order, scored)
-        elif (
-            enough
-            and use_clock
-            and len(order) > 1
-            and self.average < 20
-            and timed_evidence.eligible(self.turns, question)
-            and not _speaker_query(question, self.turns)
-            and not query_in_text(question, self.turns[order[0]]["text"])
-        ):
-            order = timed_evidence.reorder(self, question, order, scored)
-            self.used_clock = True
-        if enough and not chinese and not self.used_clock and self.average < 20 and len(order) > 1:
+        if enough and not chinese and self.average < 20 and len(order) > 1:
             # Do not expand or discard the evidence shortlist. A brief
             # repetition of the question rarely contains the answer.
             def substance(i):
@@ -335,7 +324,17 @@ class EvidenceIndex:
                 )
 
             if reranker is None:
-                order[:5] = sorted(order[:5], key=lambda i: -substance(i))
+                initial = sorted(order[:5], key=lambda i: -substance(i))
+                if (
+                    use_clock
+                    and timed_evidence.eligible(self.turns, question)
+                    and not _speaker_query(question, self.turns)
+                    and not query_in_text(question, self.turns[initial[0]]["text"])
+                ):
+                    order = timed_evidence.reorder(self, question, order, scored, initial[0])
+                    self.used_clock = order[:5] != initial
+                else:
+                    order[:5] = initial
         return [self.turns[i] for i in order[:limit]], enough, False
 
     def search(self, question, limit=6, *, reranker=None):
