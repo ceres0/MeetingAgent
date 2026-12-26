@@ -499,15 +499,26 @@ function chat() {
           ),
           result.insufficient
             ? sub("没有定位到足够的依据。试试具体的人名或议题关键词。")
-            : result.items.map((item) =>
-                h(
-                  "p",
-                  "answer-text",
-                  item.text,
-                  " ",
-                  citations(item.refs, true),
+            : result.intent === "clarify"
+              ? group(
+                  h("strong", {}, "有几项可能相关，你指的是哪一项？"),
+                  result.items.map((item) =>
+                    btn(
+                      [item.text, spacer(), icon("right", 15)],
+                      () => ask(item.text + "什么时候交？"),
+                      "quick-prompt",
+                    ),
+                  ),
+                )
+              : result.items.map((item) =>
+                  h(
+                    "p",
+                    "answer-text",
+                    item.text,
+                    " ",
+                    citations(item.refs, true),
+                  ),
                 ),
-              ),
           row(
             span("muted tiny", "已查阅 " + result.scanned_turns + " 段发言"),
             result.total > 8 && span("muted tiny", "仅展示前 8 条"),

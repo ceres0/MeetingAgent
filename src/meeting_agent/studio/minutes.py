@@ -30,7 +30,7 @@ NEGATIVE = re.compile(
     re.I,
 )
 CONDITION = re.compile(
-    r"如果|只有|待.{1,32}(?:通过|确认|到位)后|前提是|必须先|等.{1,30}再|通过后|批准后|才能|才可|否则|\b(?:only if|if |unless|once |subject to)\b",
+    r"如果|只有|待.{1,32}(?:通过|确认|到位)后|前提是|必须先|等.{1,30}再|通过后|批准后|(?:确认|批准|完成|验收|核准|取得).{1,20}后[，,]|才能|才可|否则|\b(?:only if|if |unless|once |subject to)\b",
     re.I,
 )
 CHANGE = re.compile(
@@ -38,7 +38,7 @@ CHANGE = re.compile(
     re.I,
 )
 DATE = re.compile(
-    r"(?<!\d)\d{4}-\d{2}-\d{2}(?!\d)|(?:\d{4}年)?[0-9一二三四五六七八九十]{1,3}月[0-9一二三四五六七八九十]{1,3}[号日]|(?:下下|这|本|下)?周[一二三四五六日天]|今天|明天|后天|月底|下周末|本周末|下周内|\b(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|tomorrow|today)\b",
+    r"(?<!\d)\d{4}-\d{2}-\d{2}(?!\d)|(?:\d{4}\s*年\s*)?[0-9一二三四五六七八九十]{1,3}\s*月\s*[0-9一二三四五六七八九十]{1,3}\s*[号日]|(?:下下|这|本|下)?周[一二三四五六日天]|今天|明天|后天|月底|下周末|本周末|下周内|\b(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|tomorrow|today)\b",
     re.I,
 )
 AMBIGUOUS = re.compile(
@@ -57,6 +57,18 @@ ENGLISH_ACTION = re.compile(
 )
 PASSIVE = re.compile(
     rf"(?:^|[,，。;；])(?P<task>[^，,。！；;]{{2,80}}?)(?:改由|交给|由)(?P<name>我|{NAME})负责(?=[，,。；;]|$)"
+)
+_VERB = r"(?:检查|整理|发送|更新|完成|提交|复测|核对|撰写|编写|联系|交付|撰稿|核实|准备|汇总|修复|跟进|监控|编制|排查|设计|起草|制作|复核|演示|分发|打包|核验|审批|通知|同步|安排|确认|测试|维护|发布|写)"
+_DIRECT = re.compile(
+    rf"(?:(?:确认|确定|决定|改)由|^由)(?P<name>我|{NAME})(?:负责|来)?(?:在|于)?\s*"
+    rf"(?:{DATE.pattern})?(?:之前|前)?\s*(?P<task>{_VERB}.+)"
+)
+_OBJECT_FIRST = re.compile(
+    rf"^(?P<object>[^，,。！？；;：:]{{2,42}}?)(?:由我(?:来)?|我来)(?P<verb>{_VERB})(?=，|,|。|$)"
+)
+_REQUIREMENT = re.compile(
+    rf"^(?P<task>[^，,。！？；;：:]{{2,60}}?)(?:必须|需要|务必|须)在?\s*(?P<due>{DATE.pattern})"
+    r"\s*(?:之前|前)?(?:完成|交付|提交)"
 )
 EXPLICIT = re.compile(
     r"(?:^|[：:，,;；\s])(?:行动项?|待办(?:事项)?|任务|TODO|Action(?: item)?)\s*[：:]\s*([^；;。]+)",
@@ -98,10 +110,11 @@ def sentences(text: str):
 
 
 def date_fields(text, doc):
-    tokens = DATE.findall(text)
+    context = re.sub(r"负责人[：:]\s*(?:待定|未知|未定)", "", text)
+    tokens = DATE.findall(context)
     raw = " / ".join(tokens)[:100] or None
     due = derive_due_date(raw, doc["meeting_date"], doc["meeting_timezone"])
-    if len(tokens) != 1 or AMBIGUOUS.search(text):
+    if len(tokens) != 1 or AMBIGUOUS.search(context):
         due["due_date"] = None
     if (
         due["due_date"]
@@ -118,9 +131,18 @@ def action_for(text, turn, doc):
         return None
     explicit = EXPLICIT.search(text)
     assigned = ASSIGNEE.search(text)
-    personal = PASSIVE.search(text) or ACTION.search(text) or ENGLISH_ACTION.search(text)
+    direct = _DIRECT.search(text)
+    inverted = _OBJECT_FIRST.match(text)
+    requirement = _REQUIREMENT.match(text)
+    personal = direct or PASSIVE.search(text) or ACTION.search(text) or ENGLISH_ACTION.search(text)
     if explicit:
         title = re.split(r"[,，]\s*(?:负责人|截止|owner|due)", explicit[1], flags=re.I)[0]
+        owner = assigned[1] if assigned else None
+    elif inverted:
+        title = inverted["verb"] + inverted["object"]
+        owner = turn.get("speaker")
+    elif requirement and not personal:
+        title = requirement["task"]
         owner = assigned[1] if assigned else None
     elif personal:
         owner = personal["name"]
@@ -162,20 +184,26 @@ def action_for(text, turn, doc):
         flags=re.I,
     )
     title = re.split(
-        r"[,，;；]\s*(?:(?:最晚|最迟|截止|于|预计|争取|在|明天|后天|今天|[本下这]?周|[0-9])|前提是|如果|负责人)|\s+by\s+",
+        r"[,，;；]\s*(?:(?:最晚|最迟|截止|于|预计|争取|在|明天|后天|今天|[本下这]?周|[0-9])|前提是|如果|负责人|替代|取代)|\s+by\s+",
         title,
         flags=re.I,
     )[0]
     title = title.strip("。 .；;：:!！")
     if len(title) < 2 or title.startswith(("说", "参加", "讨论一下", "到", "了", "看一下情况")):
         return None
+    # A retrospective date after an explicit replacement is not a second deadline.
+    scheduling = re.split(r"[,，](?:替代|取代|原定|不再按)", text, maxsplit=1)[0]
+    dates = date_fields(requirement["due"] if requirement and not personal else scheduling, doc)
+    # A date inside the object of a verb can name the record being handled.
+    if dates["due_raw"] and re.search(re.escape(dates["due_raw"]) + r"\s*的", title):
+        dates = {"due_raw": None, "due_date": None}
     condition = text if CONDITION.search(text) else None
     return {
         "text": title[:200],
         "refs": [turn["id"]],
         "owner": owner,
         "condition": condition,
-        **date_fields(text, doc),
+        **dates,
     }
 
 
@@ -183,9 +211,138 @@ def excerpt(text, limit=180):
     return text if len(text) <= limit else text[: limit - 1] + "…"
 
 
+# Separate the lifecycle from the grammar. Only a named action or a unique
+# immediately preceding commitment by the same speaker can be amended.
+_RETRACT = re.compile(
+    r"取消|撤销|不再(?:做|执行|安排)|不用再|不用做|无需(?:再|执行)|不需要再|作废|撤回|cancel(?:led|ed)?\b",
+    re.I,
+)
+_RESCHEDULE = re.compile(
+    r"改到|改至|推迟|延期|调整到|调整至|变更为|改为|延到|提前到|reschedul", re.I
+)
+_SAME_DATE = re.compile(r"(?:时间|日期|交期|期限|截止日)(?:不变|照旧|保持原样)")
+_THIS_TASK = re.compile(r"^(?:这(?:一)?项(?:工作|任务|行动|待办)?|这件事|刚才那项|上述任务)")
+_HISTORY = re.compile(
+    r"以前|之前.{1,8}负责|曾经|原来由|已(?:经)?(?:验收|交接|交付|执行完|结束)|负责的(?:工作|模块|部分|项目)"
+)
+_TENTATIVE_COMMITMENT = re.compile(
+    r"尚未确认|没有确认|还没确认|可能由|暂时由|假设|假如|拟由|不确定|能否"
+)
+_EXTRA_CLAUSE = re.compile(
+    rf"[,，;；、]\s*(?=(?:另外|同时|然后|并)?(?:请|由)?(?:我|{NAME})(?:将负责|负责|来|会在))"
+)
+
+
+def split_promises(sentence):
+    if TENTATIVE.search(sentence) or sentence.endswith(("?", "？")) or EXPLICIT.search(sentence):
+        return [sentence]
+    # A prefix such as "如果通过，林航负责…" belongs to that action.
+    cuts = [m for m in _EXTRA_CLAUSE.finditer(sentence) if ACTION.search(sentence[: m.start()])]
+    if not cuts:
+        return [sentence]
+    clauses, pos = [], 0
+    for split in cuts:
+        clauses.append(sentence[pos : split.start()])
+        pos = split.end()
+    clauses.append(sentence[pos:])
+    return [re.sub(r"^(?:另外|同时|然后|并)(?=.{1,6}负责)", "", c) for c in clauses]
+
+
+class Commitments:
+    """A turn-ordered set of active suggestions. Never changes an approved task."""
+
+    def __init__(self, doc):
+        self.doc = doc
+        self.active = {}
+        self.previous = None
+        self.unresolved = []
+
+    @staticmethod
+    def _key(action):
+        return (action["text"], action["owner"], action["due_raw"], action["condition"])
+
+    def _match(self, text, turn):
+        # Bound work on long transcripts and avoid matching by an owner alone.
+        from itertools import islice
+
+        if _THIS_TASK.search(text):
+            if (
+                not self.previous
+                or turn["speaker"] != self.previous["speaker"]
+                or not turn["speaker"]
+            ):
+                return []
+            return [a for a in self.active.values() if self.previous["id"] in a["refs"]]
+        return [
+            self.active[k]
+            for k in islice(reversed(self.active), 256)
+            if len(k[0]) >= 2 and k[0] in text
+        ]
+
+    def process(self, sentence, turn):
+        if _HISTORY.search(sentence) or _TENTATIVE_COMMITMENT.search(sentence):
+            return False
+        if TENTATIVE.search(sentence) or sentence.endswith(("?", "？")):
+            return False
+        found = False
+        for text in split_promises(sentence):
+            new = action_for(text, turn, self.doc)
+            retract = _RETRACT.search(text)
+            if retract or CHANGE.search(text) or _THIS_TASK.search(text):
+                matches = self._match(text, turn)
+                if len(matches) > 1:
+                    self.unresolved.append(
+                        {
+                            "text": "多项行动都可能受影响，请核对：" + excerpt(text),
+                            "refs": [turn["id"]],
+                        }
+                    )
+                    continue
+                if matches:
+                    old = matches[0]
+                    if retract and not CONDITION.search(text):
+                        del self.active[self._key(old)]
+                        continue
+                    if not new and (_RESCHEDULE.search(text) or _THIS_TASK.search(text)):
+                        dates = date_fields(text, self.doc)
+                        if dates["due_raw"] or CONDITION.search(text):
+                            new = {**old}
+                            if dates["due_raw"]:
+                                new.update(dates)
+                            if CONDITION.search(text):
+                                new["condition"] = text
+                    if new:
+                        if len(old["refs"]) >= 5 and turn["id"] not in old["refs"]:
+                            self.unresolved.append(
+                                {
+                                    "text": "连续变更过多，请核对最新说法：" + excerpt(text),
+                                    "refs": [turn["id"]],
+                                }
+                            )
+                            del self.active[self._key(old)]
+                            continue
+                        new["refs"] = list(dict.fromkeys([*old["refs"], turn["id"]]))
+                        if _SAME_DATE.search(text) and not new["due_raw"]:
+                            new.update(due_raw=old["due_raw"], due_date=old["due_date"])
+                        new["condition"] = new["condition"] or old["condition"]
+                        del self.active[self._key(old)]
+            if new:
+                # A prerequisite in the shared prefix applies conservatively to
+                # every action unless speakers explicitly resolve it later.
+                if text != sentence and CONDITION.search(sentence):
+                    new["condition"] = sentence
+                self.active.setdefault(self._key(new), new)
+                found = True
+        return found
+
+    def finish_turn(self, turn):
+        self.previous = turn
+
+
 def local_minutes(doc):
     groups = {key: [] for key in KINDS}
-    topics, seen, superseded = [], set(), set()
+    topics = []
+    commitments = Commitments(doc)
     for turn in doc["turns"]:
         for text in sentences(turn["text"]):
             entry = {"text": excerpt(text, 500), "refs": [turn["id"]]}
@@ -193,7 +350,7 @@ def local_minutes(doc):
             undecided = OPEN.search(text)
             negative = NEGATIVE.search(text)
             change = CHANGE.search(text)
-            if change and not (suggestion or undecided):
+            if (change or _RETRACT.search(text)) and not (suggestion or undecided):
                 groups["changes"].append(entry)
             if RISK.search(text):
                 groups["risks"].append(entry)
@@ -207,17 +364,12 @@ def local_minutes(doc):
                 and (not negative or change)
             ):
                 groups["decisions"].append(entry)
-            if change and not (suggestion or undecided):
-                for previous in groups["actions"][-100:]:
-                    if previous["text"] in text and previous["refs"][0] != turn["id"]:
-                        superseded.add(previous["refs"][0])
-            action = action_for(text, turn, doc)
-            if action and (action["text"], action["owner"], action["due_raw"]) not in seen:
-                seen.add((action["text"], action["owner"], action["due_raw"]))
-                groups["actions"].append(action)
+            action = commitments.process(text, turn)
             if len(text) >= 8 and not (suggestion or undecided or action or negative):
                 topics.append(entry)
-    groups["actions"] = [a for a in groups["actions"] if a["refs"][0] not in superseded]
+        commitments.finish_turn(turn)
+    groups["actions"] = list(commitments.active.values())
+    groups["questions"].extend(commitments.unresolved)
     # Avoid presenting an explicitly cancelled commitment as still active.
     summary = groups["decisions"][:2] or topics[:2] or groups["questions"][:1]
     if not summary and doc["turns"]:
@@ -275,6 +427,21 @@ def rank(question, turns, limit=6):
 
 def answer(doc, question, minutes):
     question = question.strip()
+    # A deictic question with several possible targets must not return one
+    # unqualified date. Offer the concrete subjects as follow-up choices.
+    if re.search(
+        r"(?:那|这|哪)(?:一)?(?:份|个|项|件)(?:材料|文件|东西|任务|工作|报告|文档|事项)", question
+    ):
+        candidates = minutes["actions"]
+        if len(candidates) > 1 and not any(a["text"] in question for a in candidates):
+            return {
+                "engine": "local",
+                "intent": "clarify",
+                "items": [{"text": a["text"], "refs": a["refs"]} for a in candidates[:6]],
+                "total": len(candidates),
+                "insufficient": False,
+                "scanned_turns": len(doc["turns"]),
+            }
     intent = next((kind for kind, regex in _INTENTS if regex.search(question)), None)
     residual = question
     for _, regex in _INTENTS:
@@ -322,8 +489,12 @@ def answer(doc, question, minutes):
             intent = "changes" if changes else intent
     ids = {item["id"] for item in relevant}
     items = []
+    explicit_tasks = [a for a in minutes["actions"] if a["text"] in question]
+    if intent == "actions" and explicit_tasks:
+        ids = {ref for a in explicit_tasks for ref in a["refs"]}
     if intent:
-        for item in minutes[intent]:
+        choices = explicit_tasks if intent == "actions" and explicit_tasks else minutes[intent]
+        for item in choices:
             if residual and not ids.intersection(item["refs"]):
                 continue
             if intent == "actions":

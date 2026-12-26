@@ -1,0 +1,41 @@
+[
+  {
+    "version": "0.5.0",
+    "fixture_sha256": "3f51c9f8f724478c5786001c7e83f56f4a90aff416bd5585bab7522521c5be32",
+    "model": "local",
+    "requests": 0,
+    "tokens": 0,
+    "results": [
+      {
+        "case": "JV04",
+        "matched": [],
+        "missed": [
+          "send_guide",
+          "check_access",
+          "contact_vehicle"
+        ],
+        "extra_or_mismatch": 2
+      },
+      {
+        "case": "JV05",
+        "matched": [],
+        "missed": [
+          "count_racks",
+          "check_exit"
+        ],
+        "extra_or_mismatch": 0
+      },
+      {
+        "case": "JV06",
+        "matched": [],
+        "missed": [
+          "remeasure_lighting"
+        ],
+        "extra_or_mismatch": 1
+      }
+    ],
+    "expected": 6,
+    "observed": 3,
+    "matched": 0
+  }
+]

@@ -1,0 +1,257 @@
+{
+  "version": "0.6.0",
+  "fixture": "studio-actions-v1.json",
+  "fixture_sha256": "d02c76ac6f17477fde3f0e26df2a38e0cf266701141e7583dd739c99a4edb035",
+  "scope": "Synthetic Chinese-first task diagnostic, authored before measuring 0.5.0. Not representative of user meetings or independent labels.",
+  "cases": 40,
+  "exact_cases": 40,
+  "matched_actions": 27,
+  "expected_actions": 27,
+  "extracted_actions": 27,
+  "negative_cases": 15,
+  "false_alarm_cases": 0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "results": [
+    {
+      "case": "self",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "named",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "unknown",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "condition",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "alternative",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "repeat",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "passive",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "parallel",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "self-parallel",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "handover",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "defer",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "rewrite",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "attribution",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "undated",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "calendar",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "english",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "question",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "tentative",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "cancel",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "report",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "no-longer",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "generic",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "speculate",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "not-assigned",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "uncertain",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "historical",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "late-negative",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "wrong-speaker",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "addressed",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "temporary",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "subset",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "same-title",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "neutral",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "date-in-name",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "condition-late",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "multi-name",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "revisit",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "not-commit",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "multi-day",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "case": "one-off",
+      "passed": true,
+      "missed": [],
+      "extra": []
+    }
+  ]
+}

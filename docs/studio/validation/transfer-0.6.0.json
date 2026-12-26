@@ -1,0 +1,81 @@
+[
+  {
+    "version": "0.6.0",
+    "fixture_sha256": "3f51c9f8f724478c5786001c7e83f56f4a90aff416bd5585bab7522521c5be32",
+    "model": "local",
+    "requests": 0,
+    "tokens": 0,
+    "results": [
+      {
+        "case": "JV04",
+        "matched": [
+          "send_guide",
+          "check_access",
+          "contact_vehicle"
+        ],
+        "missed": [],
+        "extra_or_mismatch": 0
+      },
+      {
+        "case": "JV05",
+        "matched": [
+          "count_racks",
+          "check_exit"
+        ],
+        "missed": [],
+        "extra_or_mismatch": 0
+      },
+      {
+        "case": "JV06",
+        "matched": [
+          "remeasure_lighting"
+        ],
+        "missed": [],
+        "extra_or_mismatch": 0
+      }
+    ],
+    "expected": 6,
+    "observed": 6,
+    "matched": 6
+  },
+  {
+    "version": "0.6.0",
+    "fixture_sha256": "3f51c9f8f724478c5786001c7e83f56f4a90aff416bd5585bab7522521c5be32",
+    "model": "deepseek-v4.1-flash",
+    "requests": 3,
+    "tokens": 3576,
+    "results": [
+      {
+        "case": "JV04",
+        "matched": [
+          "send_guide",
+          "check_access",
+          "contact_vehicle"
+        ],
+        "missed": [],
+        "extra_or_mismatch": 0
+      },
+      {
+        "case": "JV05",
+        "matched": [
+          "check_exit"
+        ],
+        "missed": [
+          "count_racks"
+        ],
+        "extra_or_mismatch": 1
+      },
+      {
+        "case": "JV06",
+        "matched": [
+          "remeasure_lighting"
+        ],
+        "missed": [],
+        "extra_or_mismatch": 0
+      }
+    ],
+    "expected": 6,
+    "observed": 6,
+    "matched": 5
+  }
+]
