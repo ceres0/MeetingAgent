@@ -589,7 +589,16 @@ function chat() {
                   ),
                 ),
           row(
-            span("muted tiny", "已查阅 " + result.scanned_turns + " 段发言"),
+            span(
+              "muted tiny",
+              result.total_turns > result.scanned_turns
+                ? "选读 " +
+                    result.scanned_turns +
+                    " / " +
+                    result.total_turns +
+                    " 段，未覆盖全文"
+                : "已查阅 " + result.scanned_turns + " 段发言",
+            ),
             result.total > 8 && span("muted tiny", "仅展示前 8 条"),
             spacer(),
             !result.insufficient &&

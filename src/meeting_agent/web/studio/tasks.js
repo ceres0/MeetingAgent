@@ -63,6 +63,11 @@ export function approvedFor(item) {
         ).length === 1),
   );
 }
+function placeholderOwner(name) {
+  return /^(?:我|你|他|她|我们|你们|他们|她们|团队|某人|谁|大家|待定|未定|未指定|未知|待确认|待分配|tbd|unassigned|unknown|i|we|you|he|she|it|they|them|(?:speaker|user|发言人|说话人|参会者)[ _-]*\d+)$/i.test(
+    name,
+  );
+}
 export function prepareTasks(items, existing = null) {
   if (isSample()) return samplePrompt();
   const doc = S.doc;
@@ -146,6 +151,10 @@ export function prepareTasks(items, existing = null) {
     if (chosen.some((a) => !a.title || !a.owner))
       return fieldError(
         "请补全选中行动的标题和负责人，也可取消选择暂时无法确认的项。",
+      );
+    if (chosen.some((a) => placeholderOwner(a.owner)))
+      return fieldError(
+        "负责人需填写具体姓名或账号。请先核对说话人，或取消勾选该项。",
       );
     const plan = { ...version(doc), items: chosen };
     const result = await api(path("/tasks/preview", doc), plan);
@@ -310,6 +319,8 @@ export async function editTask(task) {
   };
   update();
   const save = async () => {
+    if (placeholderOwner(owner.value.trim()))
+      return fieldError("请先填写明确的负责人姓名或账号。");
     if (!title.value.trim() || !owner.value.trim())
       return fieldError("请填写标题和负责人。");
     if (

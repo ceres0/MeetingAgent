@@ -20,9 +20,10 @@ _PROTOCOL_NOISE = re.compile(
 )
 _RESERVED = frozenset(
     """
-i we you he she it they me that this there these those one then now some maybe
+i we you he she it they me them us her him that this there these those one then now some maybe
 when where who what why how someone somebody anyone everybody something everything
 people everyone somebody nobody others okay yes also someone probably which
+tbd unassigned unknown unspecified pending 待分派 我 你 他 她 你们 他们 她们 本人 对方
 first next chairman chair committee staff meetings meeting system government
 """.split()
 )

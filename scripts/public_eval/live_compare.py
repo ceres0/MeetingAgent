@@ -198,7 +198,15 @@ def main():
             value, cached = run_one(e, settings)
         except AgentError as exc:
             print(e.case, "failed", exc.code, "reserved", count(LEDGER), flush=True)
-            raise SystemExit(1) from None
+            if exc.code not in {
+                "invalid_response",
+                "invalid_citation",
+                "incomplete_response",
+                "unverified_number",
+                "unverified_date",
+            }:
+                raise SystemExit(1) from None
+            value, cached = {"error": exc.code, "items": [], "tokens": None}, False
         with out.open("x", encoding="utf-8") as f:
             json.dump(
                 {

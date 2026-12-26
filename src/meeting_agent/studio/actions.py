@@ -14,6 +14,7 @@ from pydantic import Field, field_validator
 from meeting_agent.evidence_units import build_evidence_units
 from meeting_agent.schemas import Chunk, RunRequest, StrictModel
 from meeting_agent.storage import Conflict, NotFound, _hash, _json, _now
+from meeting_agent.studio.commitments import is_placeholder
 from meeting_agent.studio.minutes import UNASSIGNED, has_condition
 from meeting_agent.studio.transcript import Versioned, check_version, read_document
 
@@ -41,7 +42,7 @@ class Selection(StrictModel):
     @field_validator("owner")
     @classmethod
     def assigned(cls, value):
-        if value in UNASSIGNED:
+        if value in UNASSIGNED or is_placeholder(value):
             raise ValueError("specify the owner")
         return value
 

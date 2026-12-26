@@ -1,0 +1,110 @@
+"""Factual checks and bounded evidence packing in long model calls, entirely offline."""
+
+import pytest
+from pydantic import ValidationError
+
+from meeting_agent.studio.actions import Selection
+from meeting_agent.studio.gateway import AgentError
+from meeting_agent.studio.grounding import check_values
+from meeting_agent.studio.intelligence import ToolRequest, generate, prepare
+from scripts.public_eval.live_compare import Excerpt, doc_for
+
+
+class Fake:
+    provider = "Mock"
+    endpoint = "local"
+    available = True
+    models = ["test"]
+
+    def __init__(self, answer=None):
+        self.answer = answer
+        self.calls = 0
+
+    def complete(self, *_args):
+        self.calls += 1
+        return self.answer, 1
+
+
+def ask(doc, gw, q="最终确认的交付时间是什么？"):
+    req = ToolRequest(
+        question=q,
+        tool="ask",
+        model="test",
+        base_revision=0,
+        source_revision=doc["source_revision"],
+    )
+    return req, prepare(doc, req, gw, "independent")
+
+
+def fixture_doc():
+    return doc_for(
+        Excerpt(
+            case="safe",
+            question="发布方案",
+            passages=["3月15日演练，提升 １２.５ ％，耗费1,020万元。", "6月10日交付，下周一确认。"],
+        )
+    )
+
+
+@pytest.mark.parametrize(
+    "text,refs,reason",
+    [
+        ("交付定在6月10日", ["t1"], "unverified_number"),
+        ("3月10日交付", ["t1", "t2"], "unverified_date"),
+        ("耗费1020亿元", ["t1"], "unverified_number"),
+        ("提升12.5", ["t1"], "unverified_number"),
+        ("明天确认", ["t2"], "unverified_date"),
+        ("周三确认", ["t2"], "unverified_date"),
+        ("据t2所说", ["t1"], "invalid_citation"),
+        ("增长-12.5%", ["t1"], "unverified_number"),
+    ],
+)
+def test_rejects_even_one_unsupported_statement_without_retry(text, refs, reason):
+    doc = fixture_doc()
+    gw = Fake(
+        {"items": [{"text": "演练在3月15日举行", "refs": ["t1"]}, {"text": text, "refs": refs}]}
+    )
+    req, plan = ask(doc, gw)
+    with pytest.raises(AgentError, match=reason):
+        generate(gw, doc, req, plan, lambda _: None)
+    assert gw.calls == 1
+
+
+def test_preserve_supported_units_dates_and_multiple_refs():
+    check_values(
+        [
+            {"text": "演练耗费1020万元，提升12.5%（t1）。", "refs": ["t1"]},
+            {"text": "下周一确认6月10日交付。", "refs": ["t1", "t2"]},
+        ],
+        {r["id"]: r for r in fixture_doc()["turns"]},
+    )
+
+
+def test_last_critical_hit_survives_window_and_files_are_isolated(monkeypatch):
+    doc = fixture_doc()
+    turns = [
+        {"id": f"t{i}", "text": "测试资料。" * 115, "speaker": None, "part": 0}
+        for i in range(1, 91)
+    ]
+    turns[-1].update(text="最后更正，发布日改到下周一。", part=1)
+    doc["turns"] = turns
+    monkeypatch.setattr(
+        "meeting_agent.studio.intelligence.rank",
+        lambda *_: [turns[-1], *turns[:75:4]],
+    )
+    req, plan = ask(doc, Fake())
+    ids = plan.preview["refs"]
+    assert len(plan.windows) == 1
+    assert ids == [t["id"] for t in plan.turns]
+    assert 20 <= len(ids) < 60
+    assert ids[-1] == "t90" and "t89" not in ids
+    assert plan.preview["max_requests"] == 1 and plan.preview["total_turns"] == 90
+    assert [k[0] for k in plan.windows[0]] == ids
+
+
+@pytest.mark.parametrize(
+    "owner", ["I", "them", "我", "团队", "你们", "Tbd", "SPEAKER_03", "发言人 5"]
+)
+def test_placeholder_is_never_a_confirmed_assignee(owner):
+    with pytest.raises(ValidationError):
+        Selection(refs=["t1"], title="整理测试记录", owner=owner)
