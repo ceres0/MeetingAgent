@@ -31,6 +31,8 @@ jobs:
           uv run --extra codex python -m scripts.public_eval.link_review
       - name: Review spoken commitment coverage and proposal counts
         run: uv run --extra codex python -m scripts.public_eval.spoken_report
+      - name: Keep the version comparison in sync with the measured results
+        run: uv run --extra codex python -m scripts.public_eval.field_scorecard
       - run: uv run --extra codex ruff check .
       - run: uv run --extra codex pytest -q --junitxml=reports/ci/pytest.xml
       - name: Evaluate fixed synthetic meeting locally

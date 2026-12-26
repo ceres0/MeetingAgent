@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';base-uri 'none';form-action 'none'">
+<title>会迹 · 真实材料与产品迭代</title>
+<style>
+:root{color-scheme:light dark;--bg:#f5f6fb;--paper:#fff;--ink:#192137;--sub:#555f76;--line:#dfe4ef;--accent:#5948c5;--ring:#6e5ade;--wash:#f0edff;--bar:#6e7891;--good:#006853;--lost:#aa3c1d;--track:#e9ecf4}
+@media(prefers-color-scheme:dark){:root{--bg:#11141e;--paper:#1b2030;--ink:#edf1ff;--sub:#b8c1da;--line:#373e51;--accent:#c4b6ff;--ring:#9883ff;--wash:#30294c;--bar:#909cb9;--good:#74dcba;--lost:#ffa690;--track:#333b4e}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:1180px;margin:auto;padding:30px clamp(14px,4vw,48px) 48px}
+header,nav,.row,.tags,.case-top,.sources,.tally,.ratio,footer{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+header,footer,.tally,.case-top{justify-content:space-between}
+.brand{font-weight:700;font-size:19px;letter-spacing:1px}
+.brand svg{color:var(--accent);width:32px;height:32px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(26px,4.1vw,44px);font-weight:700;letter-spacing:-.035em;margin:34px 0 5px;line-height:1.3}
+h2{font-size:clamp(22px,3.2vw,32px);line-height:1.35;margin:20px 0 12px;letter-spacing:-.02em}
+h3{font-size:15px}
+.intro{max-width:52em}
+p,.hint,.small,.sources{color:var(--sub)}
+button,a{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--accent);text-underline-offset:4px}
+button{border:0;background:transparent;padding:9px 13px;line-height:1.4;border-radius:9px}
+button:hover{background:var(--wash)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--ring);outline-offset:3px}
+button:disabled{opacity:.45;cursor:default}
+.control{background:var(--paper);box-shadow:inset 0 0 0 1px var(--line)}
+.small,.hint,footer{font-size:13px}
+nav{margin:24px 0 16px;gap:4px}
+nav button[aria-pressed=true]{background:var(--ink);color:var(--paper);font-weight:600}
+nav .hint{margin-left:auto}
+.grid{display:grid;grid-template-columns:minmax(264px,32%) minmax(0,1fr);align-items:start;gap:20px}
+#choices,article,.metrics{display:grid;gap:7px;grid-template-columns:minmax(0,1fr)}
+#choices button{text-align:left;padding:9px 13px;min-height:56px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 5px}
+#choices button[aria-current=true]{background:var(--wash);box-shadow:inset 3px 0 0 var(--ring)}
+#choices button b{font-size:14px;font-weight:550;grid-column:1/-1}
+#choices button span{font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
+#choices button[aria-current=true] span{color:var(--accent);font-weight:650}
+#panel{min-width:0;position:sticky;top:14px}
+article{gap:0;background:var(--paper);padding:clamp(16px,3.1vw,36px);border:1px solid var(--line);border-radius:17px}
+article .case-top,.ratio,.number,#position,.delta{font-variant-numeric:tabular-nums}
+.type,.version{font-size:12px;font-weight:600}
+.version{color:var(--accent);background:var(--wash);border-radius:7px;padding:2px 9px}
+.type{color:var(--sub)}
+.conclusion{color:var(--ink);max-width:42em}
+.metrics{margin:22px 0 18px;gap:16px}
+.metric{border-top:1px solid var(--line);padding-top:15px}
+.tally{margin-bottom:9px;gap:4px}
+.delta{font-size:13px;font-weight:600}
+.good{color:var(--good)}
+.lost{color:var(--lost)}
+.flat{color:var(--sub)}
+.bar{display:grid;grid-template-columns:96px minmax(24px,1fr) 88px 105px;align-items:center;gap:10px;margin:6px 0}
+.bar .caption,.ratio{font-size:13px;color:var(--sub)}
+.rail{background:var(--track);height:10px;overflow:hidden;border-radius:3px}
+.fill{background:var(--bar);height:100%;border-radius:inherit}
+.after .fill{background:var(--ring)}
+.number,.ratio{text-align:right;justify-content:flex-end}
+.after .number{font-weight:700;color:var(--accent)}
+.caution{padding:14px 16px;background:var(--bg);border-radius:10px;line-height:1.65}
+.caution h3{margin-bottom:4px;font-size:13px}
+.caution p,.sources{font-size:14px}
+.sources{margin-top:18px;gap:10px 23px}
+footer{color:var(--sub);margin:14px 0}
+.printout{display:none}
+@media(max-width:850px){.grid{grid-template-columns:235px minmax(0,1fr);gap:10px}.bar{grid-template-columns:80px minmax(20px,1fr) 74px}.ratio{grid-column:3}.bar:has(.ratio:not(:empty)){row-gap:0}.ratio:empty{display:none}article{padding:18px}#choices button b{font-size:13px}}
+@media(max-width:679px){main{padding:20px 14px 32px}h1{margin-top:24px}.grid{display:flex;flex-direction:column-reverse;gap:8px}.grid>*{width:100%}#panel{position:relative;top:auto}#choices{gap:2px}nav{gap:2px;justify-content:flex-start;margin:16px 0 10px}nav button{padding:9px 10px;font-size:14px;min-height:44px}nav .hint{display:none}.brand{font-size:16px}.control{font-size:13px;min-height:43px}.bar{grid-template-columns:68px minmax(24px,1fr) 78px;gap:6px}.tally{align-items:flex-start}.tally h3{font-size:14px}.ratio{font-size:12px}.type{max-width:100%}}
+@media print{body{background:white;color:#181e31;print-color-adjust:exact}main{padding:0}header button,nav,.grid{display:none}.printout{display:block}.printout article{break-inside:avoid;margin:6mm 0}h1{font-size:26px;margin-top:12px}a{color:inherit}h2{font-size:21px;margin-top:10px}article{padding:16px}*{--paper:white;--bg:#f6f7fb;--ink:#182036;--sub:#434b62;--line:#dfe4ef;--accent:#5948c5;--ring:#6e5ade;--wash:#f0edff;--bar:#6e7891;--good:#006853;--lost:#aa3c1d;--track:#e9ecf4}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="row brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="currentColor"/><path d="M8 16v4m5-9v14m5-18v22m5-17v12m5-9v6" stroke="var(--paper)" stroke-width="2.7" stroke-linecap="round"/></svg>会迹 <span class="hint">/ 产品验证</span></div><button class="control" id="print">打印全部案例</button></header>
+<h1>从会议原话到下一次跟进</h1>
+<p class="intro">按版本查看一次次产品决策。每个案例单独列出数据来源、比较条件和遗漏。重复使用的会议、构造的变体和模拟审批不累加为用户量。</p>
+<nav aria-label="按主题筛选"><span class="hint" id="total"></span></nav>
+<div class="grid"><div id="choices" aria-label="案例目录" role="group"></div><div id="panel"><div id="focus" aria-live="polite"></div><footer><button class="control" id="prev">← 上一项</button><span id="position"></span><button class="control" id="next">下一项 →</button></footer></div></div>
+<div class="printout"></div>
+<noscript>请启用本地脚本查看图表。也可以阅读同目录的 Markdown 实验报告。</noscript>
+</main>
+<script type="application/json" id="cases">DATA_PLACEHOLDER</script>
+<script>
+"use strict";
+const byId=id=>document.getElementById(id);
+const stories=JSON.parse(byId('cases').textContent);
+let selected=stories.findIndex(x=>x.version==='1.15'), category='全部';
+const nav=document.querySelector('nav');
+function el(tag,cls,text){
+ const node=document.createElement(tag);
+ if(cls)node.className=cls;
+ if(text!=null)node.textContent=text;
+ return node;
+}
+function link(text,path){
+ const a=el('a','',text);
+ a.href=path;
+ return a;
+}
+function chart(m,story) {
+ const block=el('section','metric');
+ const title=el('div','tally');
+ const change=m.diff;
+ const good=m.lower===null || change===0 ? 'flat':(m.lower ? change<0 : change>0)?'good':'lost';
+ const sign=change>0?'+':change<0?'−':'';
+ const digits=Math.abs(change).toFixed(2).replace(/\.00$/,'');
+ const label=change===0?'持平':sign+digits+m.unit;
+ title.append(el('h3','',m.label),el('span','delta '+good,label));
+ block.append(title);
+ for(const [k,cap] of [['before',story.first],['after',story.second]]){
+   const bar=el('div','bar '+k),rail=el('div','rail'),fill=el('div','fill');
+   const [x,num,n]=m[k];
+   fill.style.width=Math.max(0,Math.min(100,x*100/m.scale))+'%';
+   rail.setAttribute('aria-hidden','true');rail.append(fill);
+   bar.append(el('span','caption',cap),rail,el('span','number',num),el('span','ratio',n));
+   block.append(bar);
+ }
+ return block;
+}
+function panel(s){
+ const card=el('article');
+ const heading=el('div','case-top'),metrics=el('div','metrics'),detail=el('div','caution'),sources=el('div','sources');
+ heading.append(el('span','version','v'+s.version),el('span','type',s.type));
+ detail.append(el('h3','','怎样看这组数据'),el('p','',s.why));
+ for(const m of s.rows)metrics.append(chart(m,s));
+ sources.append(link('核对方案与取舍',s.page+'.md'),link('查看聚合计数','field-validation/'+s.source+'.json'));
+ card.append(heading, el('h2','',s.name),el('p','conclusion',s.take),metrics,detail,sources);
+ return card;
+}
+const included=()=>stories.map((s,i)=>i).filter(i=>category==='全部'||stories[i].group===category);
+function show(i,scroll=false){
+ selected=i;
+ const items=included(), at=items.indexOf(i);
+ byId('focus').replaceChildren(panel(stories[i]));
+ byId('prev').disabled=at===0;
+ byId('next').disabled=at===items.length-1;
+ byId('position').textContent=(at+1)+' / '+items.length;
+ byId('total').textContent=items.length+' 个案例';
+ for(const b of byId('choices').querySelectorAll('button'))b.setAttribute('aria-current',Number(b.dataset.id)===i?'true':'false');
+ for(const b of nav.querySelectorAll('button'))b.setAttribute('aria-pressed',b.textContent===category?'true':'false');
+ if(scroll&&innerWidth<680)byId('panel').scrollIntoView({block:'start'});
+}
+function render(){
+ const parent=byId('choices');
+ parent.replaceChildren(...included().map(i=>{
+   const story=stories[i], button=el('button');
+   button.dataset.id=i;
+   button.append(el('span','','v'+story.version),el('span','',story.group),el('b','',story.name));
+   button.addEventListener('click',()=>show(i,true));return button;
+ }));
+ show(included().includes(selected)?selected:included()[0]);
+}
+for(const name of ['全部',...new Set(stories.map(s=>s.group))]){
+ const b=el('button','',name);
+ b.addEventListener('click',()=>{category=name;render()});nav.insertBefore(b,byId('total'));
+}
+byId('print').onclick=()=>window.print();
+for(const [name,delta] of [['prev',-1],['next',1]])byId(name).onclick=()=>{
+ const list=included();
+ show(list[list.indexOf(selected)+delta],true);
+};
+document.querySelector('.printout').append(...stories.map(panel));
+render();
+</script>
+</body>
+</html>

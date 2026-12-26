@@ -1,0 +1,404 @@
+"""Generate a single offline public portfolio of product decisions, directly from checked counts."""
+
+import argparse
+import json
+from pathlib import Path
+
+from scripts.public_eval.field_archive import PUBLIC
+
+OUTPUT = PUBLIC.parent / "field-scorecard.html"
+SOURCE = Path(__file__).with_name("field_view.html")
+
+
+def load(name):
+    return json.loads((PUBLIC / (name + ".json")).read_text(encoding="utf-8"))
+
+
+def metric(label, before, after, base=None, lower=False, unit="", maximum=None):
+    if base is not None:
+        before = (before, base) if not isinstance(before, tuple) else before
+        after = (after, base) if not isinstance(after, tuple) else after
+
+    def pair(x):
+        if isinstance(x, tuple):
+            if not 0 <= x[0] <= x[1] or x[1] <= 0:
+                raise ValueError("invalid pair")
+            pct = 100 * x[0] / x[1]
+            return pct, f"{pct:.2f}%", " / ".join(f"{v:,}" for v in x)
+        return x, f"{x:,}" + unit, ""
+
+    left, right = pair(before), pair(after)
+    difference = right[0] - left[0]
+    return {
+        "label": label,
+        "before": left,
+        "after": right,
+        "scale": 100 if base else (maximum or max(left[0], right[0], 1)),
+        "lower": lower,
+        "diff": difference,
+        "unit": " 个百分点" if base else unit,
+    }
+
+
+def dataset():
+    result = []
+
+    def story(
+        version, group, name, type_, take, why, source, page, rows, first="基线", second="改进"
+    ):
+        result.append(
+            {
+                "version": version,
+                "group": group,
+                "name": name,
+                "type": type_,
+                "take": take,
+                "why": why,
+                "source": source,
+                "page": page,
+                "rows": rows,
+                "first": first,
+                "second": second,
+            }
+        )
+
+    q = load("qa-split")["results"]["briefing-test"]["standard"]
+    x, y = q["before"], q["after"]
+    story(
+        "1.14.1",
+        "问答",
+        "单个名称能做证据吗",
+        "真实问题与错会对照",
+        "限制只靠一段长名称获得高分的答案。首次方案在这组多命中 43 题，却少拒绝了 5 道错会问题。",
+        "修订后保留 12 道首位净增益。错会问题可能也能被其他会议回答，不能仅凭拒答次数评价质量。",
+        "qa-split",
+        "field-evaluation",
+        [
+            metric("首条落入参考范围", x["first"], y["first"], x["n"]),
+            metric("错会时未直接回答", x["abstained"], y["abstained"], x["controls"]),
+        ],
+        "1.13.1",
+        "1.14.1",
+    )
+    values = load("numbers")["numbers"]
+
+    def total(key, arm="candidate"):
+        return sum(v["total"][key] for v in values[arm].values())
+
+    if total("edited_repair", "baseline"):
+        raise ValueError("baseline exact counts are unknown")
+    story(
+        "1.15",
+        "核对",
+        "数值都对，归属写反",
+        "由真实原句构造的反例",
+        "把主体、数值、单位和方向放在一起核对。能唯一恢复原句时提供可撤销的修改。",
+        "1,113 个原句产生 2,646 对单处改动。给定正确引文时的拦截和在整场中自动找到并修正原句是两项任务。",
+        "numbers",
+        "field-evaluation",
+        [
+            metric(
+                "给定引文时拦下改动",
+                total("edited_guard", "baseline"),
+                total("edited_guard"),
+                total("pairs"),
+            ),
+            metric(
+                "整场检索后精确修回原句",
+                total("edited_repair", "baseline"),
+                total("edited_exact_repair"),
+                total("pairs"),
+            ),
+        ],
+        "1.14",
+        "1.15",
+    )
+    d = load("dialogue")["counts"]
+    a, b = d["before"]["full"], d["after"]["full"]
+    story(
+        "1.16",
+        "问答",
+        "把提问当答复",
+        "保留问答的原始材料",
+        "区分主持人转接、复述要求和实际答复。需要时把复合问题拆开，逐项给出来源。",
+        "354 场的 4,472 道定向问题。引用落在对应答复区间，不代表每个子问题都已经解释清楚。",
+        "dialogue",
+        "field-evaluation",
+        [
+            metric("首条命中答复", a["first"], b["first"], a["n"]),
+            metric("首条仍然是原问题", a["prompt_first"], b["prompt_first"], a["n"], True),
+        ],
+    )
+    pdf = load("pdf")
+    tests = []
+    for k, label in [("ir-test", "中文投资者问答"), ("fed-test", "英文记者会")]:
+        m = pdf[k]["questions"]["metrics"]
+        tests.append(
+            metric(
+                label + "首条命中", m["paste"]["first"], m["paragraphs"]["first"], m["paste"]["n"]
+            )
+        )
+    story(
+        "1.17",
+        "问答",
+        "PDF 换页后还能找对人吗",
+        "真实文字版 PDF",
+        "保留页码和文件边界，把断行还原为发言。点击原话回到来源页，空白页由用户核对。",
+        "两组留出比较的是按行粘贴和产品导入。122 份有效资料共 1,780 页。扫描件仍需先识别文字。",
+        "pdf",
+        "field-evaluation",
+        tests,
+        "按行粘贴",
+        "分页导入",
+    )
+    trace = load("receipts")["sources"]
+
+    def sum_receipts(key, stage):
+        return sum(v[stage]["human"][key] for v in trace.values())
+
+    history = load("chronology")
+
+    def sum_history(key, stage):
+        return sum(v["counts"].get(key, 0) for v in (history[stage]["i18n"], history[stage]["apa"]))
+
+    story(
+        "1.18 – 1.19",
+        "跟进",
+        "后续关闭的是哪一项任务",
+        "真实技术会议与模拟审批",
+        "识别登记编号、负责人和重试。把后续关闭记录带回原任务，只有用户能改变本地状态。",
+        "315 份有效纪要。253 个可定位的后续观察中，118 个条件齐全可供用户核对。未自动修改状态。",
+        "chronology",
+        "field-evaluation",
+        [
+            metric(
+                "去掉机器回执后负责人匹配",
+                sum_receipts("paired_owner", "before"),
+                sum_receipts("paired_owner", "after"),
+                sum_receipts("pairs", "after"),
+            ),
+            metric(
+                "发现可关联的后续记录",
+                sum_history("found", "original"),
+                sum_history("found", "final"),
+                sum_history("eligible", "final"),
+            ),
+        ],
+    )
+    full = load("speech-replay")["complete"]
+    for key, language in (("zh", "中文"), ("en", "英文")):
+        a, b = full[key]["hard"], full[key]["auto"]
+        story(
+            "1.20",
+            "录音",
+            language + "录音的回听成本",
+            "整场录音与人工分段",
+            "保留连续声音，在低能量处决定切点。识别用较长窗口，点击依据时按短句回听。",
+            "同源 12 场合计约 11.17 小时。短句仅指不超过一秒的人工分段。回听片段长度不等于用户操作耗时。固定基线指定语言，产品使用自动模式。",
+            "speech-replay",
+            "speech",
+            [
+                metric(
+                    "字错率" if key == "zh" else "词错率", a["edits"], b["edits"], a["units"], True
+                ),
+                metric(
+                    "回听片段中位长度",
+                    a["median_ms"] / 1000,
+                    b["median_ms"] / 1000,
+                    None,
+                    True,
+                    " 秒",
+                    15,
+                ),
+                metric(
+                    "完全没有覆盖的短句", a["missed_short"], b["missed_short"], a["short"], True
+                ),
+            ],
+            "固定切段",
+            "自动模式",
+        )
+    speakers = load("speaker-groups")
+    groups = speakers["tables"]
+    rows = []
+    for language, label in (("zh", "中文"), ("en", "英文")):
+        model = speakers["selected"][language]
+
+        def stats(which, lang=language, choice=model):
+            return groups[which + "_" + lang]["runs"][choice]
+
+        a, b = stats("dev"), stats("test")
+        rows.append(
+            metric(
+                label + "可明确确认的建议",
+                (a["correct"], a["proposals"]),
+                (b["correct"], b["proposals"]),
+                1,
+            )
+        )
+    story(
+        "1.22",
+        "取舍",
+        "为何不按声音自动分人",
+        "不同分区，不能解释成版本改进",
+        "相似度高不代表整句话来自同一人。保留试听与勾选，整组只写一个版本，后续可撤销。",
+        "12 场各取 5 段，共 60 个窗口。含混合发言的建议按不可靠处理，不能断言已知分错人。未达到两种语言各 95% 的预定门槛。",
+        "speaker-groups",
+        "field-validation/speaker-plan",
+        rows,
+        "开发",
+        "留出",
+    )
+    data = load("community-split")["files"]
+
+    def count(name, stat):
+        return sum(v[name][stat] for v in data.values())
+
+    story(
+        "1.23",
+        "核对",
+        "总标题被当作一场会议",
+        "公开工程纪要与行号复核",
+        "用日期、标题层级和相邻字段分场。保留用户调整起点的入口，延期与重复提示默认不勾选。",
+        "20 份汇编，419 段记录。复核表由助手整理，4 份外部样本已用于修订，不能代表任意文档。写入和重放了 417 条选中记录。",
+        "community-split",
+        "collections",
+        [
+            metric(
+                "多切边界", count("naive", "extra"), count("current", "extra"), None, True, " 处"
+            ),
+            metric(
+                "漏切边界", count("naive", "misses"), count("current", "misses"), None, True, " 处"
+            ),
+            metric(
+                "所有内部边界均符合复核表的文件",
+                count("naive", "exact"),
+                count("current", "exact"),
+                len(data),
+            ),
+        ],
+        "按日期",
+        "识别结构",
+    )
+    base = load("outcomes-base")
+    outcomes = load("topic-controls")
+    y = outcomes["final"]["test"]
+    x = base["test"]
+    rows = []
+    for col, label in [
+        ("number", "按编号找结论"),
+        ("title", "按标题找结论"),
+        ("pending", "按编号找遗留事项"),
+    ]:
+        origin = x["results"][col]
+        rows.append(metric(label, origin["hit"], y["results"][col]["hit"], origin["queries"]))
+    story(
+        "1.24",
+        "问答",
+        "议题和结论写在不同位置",
+        "83 份按时间留出的记录",
+        "先绑定标题和内容，再回答具体问题。找不到所需字段时保留疑问，同号和重名需要澄清。",
+        "首条引用和内容均需对应。问题由原编号或标题构造，年度汇编与逐场记录同源。不同问法可能对应同一处结论。",
+        "topic-controls",
+        "outcomes",
+        rows,
+        "通用检索",
+        "按字段定位",
+    )
+    masks = load("link-review")
+    rows = [
+        metric(label, masks["before"][key], masks["after"][key], None, True, " 处")
+        for label, key in [
+            ("段落残留链接尾部", "residual"),
+            ("遮盖 TXT 的已知域名匹配", "text_hosts"),
+            ("遮盖 JSON 的已知域名匹配", "json_hosts"),
+        ]
+    ]
+    story(
+        "1.24.1",
+        "核对",
+        "分隔冒号时漏出链接",
+        "649 份文件的遮盖复查",
+        "识别协议前缀，跨段遮盖路径，对照来源验证派生文字。旧记录继续复用原回执。",
+        "检查 2,763 行含链接的文字和 1,947 份导出。域名按文件与已知域名对计数。不能保证所有个人信息都已遮盖。",
+        "link-review",
+        "outcomes",
+        rows,
+        "1.23",
+        "修复后",
+    )
+    speech = load("spoken-results")
+    a = speech["before"]["zh-all-auto"]["counts"]
+    b = speech["after"]["zh-all-auto"]["counts"]
+    story(
+        "1.25",
+        "跟进",
+        "口头连接词成了任务负责人",
+        "5 场中文录音的失败回放",
+        "没有确认姓名、只有短谓词时，提供复听入口。保留完整行动草稿，仍需用户确认。",
+        "5 个位置都保留。2 个姓名和 2 处短句已经参与规则修正。复听项增加了需要人判断的位置，未做用户研究。",
+        "spoken-results",
+        "spoken",
+        [
+            metric("错误姓名预填", a["assignments"], b["assignments"], None, True, " 次", 5),
+            metric(
+                "另列待复听位置",
+                0,
+                b["deferred_check_owner"] + b["deferred_incomplete_object"],
+                None,
+                None,
+                " 条",
+                5,
+            ),
+        ],
+    )
+    rank = speech["rank"]["external"]
+    v = speech["after"]["en-test-en_plus"]["counts"]
+    story(
+        "1.25",
+        "取舍",
+        "在文字上赢了一条，在录音上少了一条",
+        "固定复核预算的候选排序",
+        "保留原承诺排序。新方案在补充文字上有轻微收益，但没有通过真实听写的复核。",
+        "第一行按旧口径可计分的候选数计算。第二行按独立参考承诺数计算。两行不相加。参考包含部分会中操作，不都属于会后任务。",
+        "spoken-results",
+        "spoken",
+        [
+            metric(
+                "文字补充组的候选命中",
+                rank["base"]["matches"],
+                rank["point_mix"]["matches"],
+                rank["base"]["scored"],
+            ),
+            metric("英文专用转写的参考承诺覆盖", v["with_review_hit"], v["mix_hit"], v["marked"]),
+        ],
+        "原排序",
+        "候选",
+    )
+    return result
+
+
+def render():
+    stories = dataset()
+    for story in stories:
+        for target in (
+            PUBLIC.parent / (story["page"] + ".md"),
+            PUBLIC / (story["source"] + ".json"),
+        ):
+            if not target.is_file():
+                raise ValueError("unavailable evidence")
+    raw = json.dumps(stories, ensure_ascii=False, separators=(",", ":"), allow_nan=False).replace(
+        "<", r"\u003c"
+    )
+    return SOURCE.read_text("utf-8").replace("DATA_PLACEHOLDER", raw)
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--write", action="store_true")
+    args = p.parse_args()
+    body = render()
+    if args.write:
+        OUTPUT.write_text(body, encoding="utf-8")
+    if OUTPUT.read_text(encoding="utf-8") != body:
+        raise ValueError("rebuild the field scorecard")
+    print("Verified", len(dataset()), "interactive cases against source counts.")

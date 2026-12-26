@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';base-uri 'none';form-action 'none'">
+<title>会迹 · 真实材料与产品迭代</title>
+<style>
+:root{color-scheme:light dark;--bg:#f5f6fb;--paper:#fff;--ink:#192137;--sub:#555f76;--line:#dfe4ef;--accent:#5948c5;--ring:#6e5ade;--wash:#f0edff;--bar:#6e7891;--good:#006853;--lost:#aa3c1d;--track:#e9ecf4}
+@media(prefers-color-scheme:dark){:root{--bg:#11141e;--paper:#1b2030;--ink:#edf1ff;--sub:#b8c1da;--line:#373e51;--accent:#c4b6ff;--ring:#9883ff;--wash:#30294c;--bar:#909cb9;--good:#74dcba;--lost:#ffa690;--track:#333b4e}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:1180px;margin:auto;padding:30px clamp(14px,4vw,48px) 48px}
+header,nav,.row,.tags,.case-top,.sources,.tally,.ratio,footer{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+header,footer,.tally,.case-top{justify-content:space-between}
+.brand{font-weight:700;font-size:19px;letter-spacing:1px}
+.brand svg{color:var(--accent);width:32px;height:32px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(26px,4.1vw,44px);font-weight:700;letter-spacing:-.035em;margin:34px 0 5px;line-height:1.3}
+h2{font-size:clamp(22px,3.2vw,32px);line-height:1.35;margin:20px 0 12px;letter-spacing:-.02em}
+h3{font-size:15px}
+.intro{max-width:52em}
+p,.hint,.small,.sources{color:var(--sub)}
+button,a{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--accent);text-underline-offset:4px}
+button{border:0;background:transparent;padding:9px 13px;line-height:1.4;border-radius:9px}
+button:hover{background:var(--wash)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--ring);outline-offset:3px}
+button:disabled{opacity:.45;cursor:default}
+.control{background:var(--paper);box-shadow:inset 0 0 0 1px var(--line)}
+.small,.hint,footer{font-size:13px}
+nav{margin:24px 0 16px;gap:4px}
+nav button[aria-pressed=true]{background:var(--ink);color:var(--paper);font-weight:600}
+nav .hint{margin-left:auto}
+.grid{display:grid;grid-template-columns:minmax(264px,32%) minmax(0,1fr);align-items:start;gap:20px}
+#choices,article,.metrics{display:grid;gap:7px;grid-template-columns:minmax(0,1fr)}
+#choices button{text-align:left;padding:9px 13px;min-height:56px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 5px}
+#choices button[aria-current=true]{background:var(--wash);box-shadow:inset 3px 0 0 var(--ring)}
+#choices button b{font-size:14px;font-weight:550;grid-column:1/-1}
+#choices button span{font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
+#choices button[aria-current=true] span{color:var(--accent);font-weight:650}
+#panel{min-width:0;position:sticky;top:14px}
+article{gap:0;background:var(--paper);padding:clamp(16px,3.1vw,36px);border:1px solid var(--line);border-radius:17px}
+article .case-top,.ratio,.number,#position,.delta{font-variant-numeric:tabular-nums}
+.type,.version{font-size:12px;font-weight:600}
+.version{color:var(--accent);background:var(--wash);border-radius:7px;padding:2px 9px}
+.type{color:var(--sub)}
+.conclusion{color:var(--ink);max-width:42em}
+.metrics{margin:22px 0 18px;gap:16px}
+.metric{border-top:1px solid var(--line);padding-top:15px}
+.tally{margin-bottom:9px;gap:4px}
+.delta{font-size:13px;font-weight:600}
+.good{color:var(--good)}
+.lost{color:var(--lost)}
+.flat{color:var(--sub)}
+.bar{display:grid;grid-template-columns:96px minmax(24px,1fr) 88px 105px;align-items:center;gap:10px;margin:6px 0}
+.bar .caption,.ratio{font-size:13px;color:var(--sub)}
+.rail{background:var(--track);height:10px;overflow:hidden;border-radius:3px}
+.fill{background:var(--bar);height:100%;border-radius:inherit}
+.after .fill{background:var(--ring)}
+.number,.ratio{text-align:right;justify-content:flex-end}
+.after .number{font-weight:700;color:var(--accent)}
+.caution{padding:14px 16px;background:var(--bg);border-radius:10px;line-height:1.65}
+.caution h3{margin-bottom:4px;font-size:13px}
+.caution p,.sources{font-size:14px}
+.sources{margin-top:18px;gap:10px 23px}
+footer{color:var(--sub);margin:14px 0}
+.printout{display:none}
+@media(max-width:850px){.grid{grid-template-columns:235px minmax(0,1fr);gap:10px}.bar{grid-template-columns:80px minmax(20px,1fr) 74px}.ratio{grid-column:3}.bar:has(.ratio:not(:empty)){row-gap:0}.ratio:empty{display:none}article{padding:18px}#choices button b{font-size:13px}}
+@media(max-width:679px){main{padding:20px 14px 32px}h1{margin-top:24px}.grid{display:flex;flex-direction:column-reverse;gap:8px}.grid>*{width:100%}#panel{position:relative;top:auto}#choices{gap:2px}nav{gap:2px;justify-content:flex-start;margin:16px 0 10px}nav button{padding:9px 10px;font-size:14px;min-height:44px}nav .hint{display:none}.brand{font-size:16px}.control{font-size:13px;min-height:43px}.bar{grid-template-columns:68px minmax(24px,1fr) 78px;gap:6px}.tally{align-items:flex-start}.tally h3{font-size:14px}.ratio{font-size:12px}.type{max-width:100%}}
+@media print{body{background:white;color:#181e31;print-color-adjust:exact}main{padding:0}header button,nav,.grid{display:none}.printout{display:block}.printout article{break-inside:avoid;margin:6mm 0}h1{font-size:26px;margin-top:12px}a{color:inherit}h2{font-size:21px;margin-top:10px}article{padding:16px}*{--paper:white;--bg:#f6f7fb;--ink:#182036;--sub:#434b62;--line:#dfe4ef;--accent:#5948c5;--ring:#6e5ade;--wash:#f0edff;--bar:#6e7891;--good:#006853;--lost:#aa3c1d;--track:#e9ecf4}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="row brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="currentColor"/><path d="M8 16v4m5-9v14m5-18v22m5-17v12m5-9v6" stroke="var(--paper)" stroke-width="2.7" stroke-linecap="round"/></svg>会迹 <span class="hint">/ 产品验证</span></div><button class="control" id="print">打印全部案例</button></header>
+<h1>从会议原话到下一次跟进</h1>
+<p class="intro">按版本查看一次次产品决策。每个案例单独列出数据来源、比较条件和遗漏。重复使用的会议、构造的变体和模拟审批不累加为用户量。</p>
+<nav aria-label="按主题筛选"><span class="hint" id="total"></span></nav>
+<div class="grid"><div id="choices" aria-label="案例目录" role="group"></div><div id="panel"><div id="focus" aria-live="polite"></div><footer><button class="control" id="prev">← 上一项</button><span id="position"></span><button class="control" id="next">下一项 →</button></footer></div></div>
+<div class="printout"></div>
+<noscript>请启用本地脚本查看图表。也可以阅读同目录的 Markdown 实验报告。</noscript>
+</main>
+<script type="application/json" id="cases">[{"version":"1.14.1","group":"问答","name":"单个名称能做证据吗","type":"真实问题与错会对照","take":"限制只靠一段长名称获得高分的答案。首次方案在这组多命中 43 题，却少拒绝了 5 道错会问题。","why":"修订后保留 12 道首位净增益。错会问题可能也能被其他会议回答，不能仅凭拒答次数评价质量。","source":"qa-split","page":"field-evaluation","rows":[{"label":"首条落入参考范围","before":[32.19557195571956,"32.20%","349 / 1,084"],"after":[33.30258302583026,"33.30%","361 / 1,084"],"scale":100,"lower":false,"diff":1.1070110701107012,"unit":" 个百分点"},{"label":"错会时未直接回答","before":[91.83673469387755,"91.84%","540 / 588"],"after":[91.83673469387755,"91.84%","540 / 588"],"scale":100,"lower":false,"diff":0.0,"unit":" 个百分点"}],"first":"1.13.1","second":"1.14.1"},{"version":"1.15","group":"核对","name":"数值都对，归属写反","type":"由真实原句构造的反例","take":"把主体、数值、单位和方向放在一起核对。能唯一恢复原句时提供可撤销的修改。","why":"1,113 个原句产生 2,646 对单处改动。给定正确引文时的拦截和在整场中自动找到并修正原句是两项任务。","source":"numbers","page":"field-evaluation","rows":[{"label":"给定引文时拦下改动","before":[54.72411186696901,"54.72%","1,448 / 2,646"],"after":[100.0,"100.00%","2,646 / 2,646"],"scale":100,"lower":false,"diff":45.27588813303099,"unit":" 个百分点"},{"label":"整场检索后精确修回原句","before":[0.0,"0.00%","0 / 2,646"],"after":[94.21768707482993,"94.22%","2,493 / 2,646"],"scale":100,"lower":false,"diff":94.21768707482993,"unit":" 个百分点"}],"first":"1.14","second":"1.15"},{"version":"1.16","group":"问答","name":"把提问当答复","type":"保留问答的原始材料","take":"区分主持人转接、复述要求和实际答复。需要时把复合问题拆开，逐项给出来源。","why":"354 场的 4,472 道定向问题。引用落在对应答复区间，不代表每个子问题都已经解释清楚。","source":"dialogue","page":"field-evaluation","rows":[{"label":"首条命中答复","before":[91.92754919499106,"91.93%","4,111 / 4,472"],"after":[95.1923076923077,"95.19%","4,257 / 4,472"],"scale":100,"lower":false,"diff":3.2647584973166346,"unit":" 个百分点"},{"label":"首条仍然是原问题","before":[3.3765652951699465,"3.38%","151 / 4,472"],"after":[0.06708407871198568,"0.07%","3 / 4,472"],"scale":100,"lower":true,"diff":-3.309481216457961,"unit":" 个百分点"}],"first":"基线","second":"改进"},{"version":"1.17","group":"问答","name":"PDF 换页后还能找对人吗","type":"真实文字版 PDF","take":"保留页码和文件边界，把断行还原为发言。点击原话回到来源页，空白页由用户核对。","why":"两组留出比较的是按行粘贴和产品导入。122 份有效资料共 1,780 页。扫描件仍需先识别文字。","source":"pdf","page":"field-evaluation","rows":[{"label":"中文投资者问答首条命中","before":[20.48780487804878,"20.49%","84 / 410"],"after":[88.53658536585365,"88.54%","363 / 410"],"scale":100,"lower":false,"diff":68.04878048780488,"unit":" 个百分点"},{"label":"英文记者会首条命中","before":[0.1278772378516624,"0.13%","1 / 782"],"after":[93.47826086956522,"93.48%","731 / 782"],"scale":100,"lower":false,"diff":93.35038363171356,"unit":" 个百分点"}],"first":"按行粘贴","second":"分页导入"},{"version":"1.18 – 1.19","group":"跟进","name":"后续关闭的是哪一项任务","type":"真实技术会议与模拟审批","take":"识别登记编号、负责人和重试。把后续关闭记录带回原任务，只有用户能改变本地状态。","why":"315 份有效纪要。253 个可定位的后续观察中，118 个条件齐全可供用户核对。未自动修改状态。","source":"chronology","page":"field-evaluation","rows":[{"label":"去掉机器回执后负责人匹配","before":[74.6875,"74.69%","239 / 320"],"after":[97.8125,"97.81%","313 / 320"],"scale":100,"lower":false,"diff":23.125,"unit":" 个百分点"},{"label":"发现可关联的后续记录","before":[56.91699604743083,"56.92%","144 / 253"],"after":[100.0,"100.00%","253 / 253"],"scale":100,"lower":false,"diff":43.08300395256917,"unit":" 个百分点"}],"first":"基线","second":"改进"},{"version":"1.20","group":"录音","name":"中文录音的回听成本","type":"整场录音与人工分段","take":"保留连续声音，在低能量处决定切点。识别用较长窗口，点击依据时按短句回听。","why":"同源 12 场合计约 11.17 小时。短句仅指不超过一秒的人工分段。回听片段长度不等于用户操作耗时。固定基线指定语言，产品使用自动模式。","source":"speech-replay","page":"speech","rows":[{"label":"字错率","before":[18.741901016209333,"18.74%","8,244 / 43,987"],"after":[17.839361629572373,"17.84%","7,847 / 43,987"],"scale":100,"lower":true,"diff":-0.9025393866369598,"unit":" 个百分点"},{"label":"回听片段中位长度","before":[15.0,"15.0 秒",""],"after":[3.29,"3.29 秒",""],"scale":15,"lower":true,"diff":-11.71,"unit":" 秒"},{"label":"完全没有覆盖的短句","before":[0.0,"0.00%","0 / 601"],"after":[1.1647254575707155,"1.16%","7 / 601"],"scale":100,"lower":true,"diff":1.1647254575707155,"unit":" 个百分点"}],"first":"固定切段","second":"自动模式"},{"version":"1.20","group":"录音","name":"英文录音的回听成本","type":"整场录音与人工分段","take":"保留连续声音，在低能量处决定切点。识别用较长窗口，点击依据时按短句回听。","why":"同源 12 场合计约 11.17 小时。短句仅指不超过一秒的人工分段。回听片段长度不等于用户操作耗时。固定基线指定语言，产品使用自动模式。","source":"speech-replay","page":"speech","rows":[{"label":"词错率","before":[36.513202900533585,"36.51%","32,025 / 87,708"],"after":[34.97400465179915,"34.97%","30,675 / 87,708"],"scale":100,"lower":true,"diff":-1.5391982487344364,"unit":" 个百分点"},{"label":"回听片段中位长度","before":[15.0,"15.0 秒",""],"after":[2.61,"2.61 秒",""],"scale":15,"lower":true,"diff":-12.39,"unit":" 秒"},{"label":"完全没有覆盖的短句","before":[0.02475860361475613,"0.02%","1 / 4,039"],"after":[6.214409507303788,"6.21%","251 / 4,039"],"scale":100,"lower":true,"diff":6.189650903689032,"unit":" 个百分点"}],"first":"固定切段","second":"自动模式"},{"version":"1.22","group":"取舍","name":"为何不按声音自动分人","type":"不同分区，不能解释成版本改进","take":"相似度高不代表整句话来自同一人。保留试听与勾选，整组只写一个版本，后续可撤销。","why":"12 场各取 5 段，共 60 个窗口。含混合发言的建议按不可靠处理，不能断言已知分错人。未达到两种语言各 95% 的预定门槛。","source":"speaker-groups","page":"field-validation/speaker-plan","rows":[{"label":"中文可明确确认的建议","before":[95.45454545454545,"95.45%","126 / 132"],"after":[83.05084745762711,"83.05%","49 / 59"],"scale":100,"lower":false,"diff":-12.40369799691834,"unit":" 个百分点"},{"label":"英文可明确确认的建议","before":[95.0,"95.00%","38 / 40"],"after":[39.436619718309856,"39.44%","28 / 71"],"scale":100,"lower":false,"diff":-55.563380281690144,"unit":" 个百分点"}],"first":"开发","second":"留出"},{"version":"1.23","group":"核对","name":"总标题被当作一场会议","type":"公开工程纪要与行号复核","take":"用日期、标题层级和相邻字段分场。保留用户调整起点的入口，延期与重复提示默认不勾选。","why":"20 份汇编，419 段记录。复核表由助手整理，4 份外部样本已用于修订，不能代表任意文档。写入和重放了 417 条选中记录。","source":"community-split","page":"collections","rows":[{"label":"多切边界","before":[11,"11 处",""],"after":[0,"0 处",""],"scale":11,"lower":true,"diff":-11,"unit":" 处"},{"label":"漏切边界","before":[4,"4 处",""],"after":[0,"0 处",""],"scale":4,"lower":true,"diff":-4,"unit":" 处"},{"label":"所有内部边界均符合复核表的文件","before":[35.0,"35.00%","7 / 20"],"after":[100.0,"100.00%","20 / 20"],"scale":100,"lower":false,"diff":65.0,"unit":" 个百分点"}],"first":"按日期","second":"识别结构"},{"version":"1.24","group":"问答","name":"议题和结论写在不同位置","type":"83 份按时间留出的记录","take":"先绑定标题和内容，再回答具体问题。找不到所需字段时保留疑问，同号和重名需要澄清。","why":"首条引用和内容均需对应。问题由原编号或标题构造，年度汇编与逐场记录同源。不同问法可能对应同一处结论。","source":"topic-controls","page":"outcomes","rows":[{"label":"按编号找结论","before":[0.0,"0.00%","0 / 377"],"after":[100.0,"100.00%","377 / 377"],"scale":100,"lower":false,"diff":100.0,"unit":" 个百分点"},{"label":"按标题找结论","before":[0.26525198938992045,"0.27%","1 / 377"],"after":[100.0,"100.00%","377 / 377"],"scale":100,"lower":false,"diff":99.73474801061008,"unit":" 个百分点"},{"label":"按编号找遗留事项","before":[0.0,"0.00%","0 / 380"],"after":[100.0,"100.00%","380 / 380"],"scale":100,"lower":false,"diff":100.0,"unit":" 个百分点"}],"first":"通用检索","second":"按字段定位"},{"version":"1.24.1","group":"核对","name":"分隔冒号时漏出链接","type":"649 份文件的遮盖复查","take":"识别协议前缀，跨段遮盖路径，对照来源验证派生文字。旧记录继续复用原回执。","why":"检查 2,763 行含链接的文字和 1,947 份导出。域名按文件与已知域名对计数。不能保证所有个人信息都已遮盖。","source":"link-review","page":"outcomes","rows":[{"label":"段落残留链接尾部","before":[9,"9 处",""],"after":[0,"0 处",""],"scale":9,"lower":true,"diff":-9,"unit":" 处"},{"label":"遮盖 TXT 的已知域名匹配","before":[10,"10 处",""],"after":[0,"0 处",""],"scale":10,"lower":true,"diff":-10,"unit":" 处"},{"label":"遮盖 JSON 的已知域名匹配","before":[10,"10 处",""],"after":[0,"0 处",""],"scale":10,"lower":true,"diff":-10,"unit":" 处"}],"first":"1.23","second":"修复后"},{"version":"1.25","group":"跟进","name":"口头连接词成了任务负责人","type":"5 场中文录音的失败回放","take":"没有确认姓名、只有短谓词时，提供复听入口。保留完整行动草稿，仍需用户确认。","why":"5 个位置都保留。2 个姓名和 2 处短句已经参与规则修正。复听项增加了需要人判断的位置，未做用户研究。","source":"spoken-results","page":"spoken","rows":[{"label":"错误姓名预填","before":[2,"2 次",""],"after":[0,"0 次",""],"scale":5,"lower":true,"diff":-2,"unit":" 次"},{"label":"另列待复听位置","before":[0,"0 条",""],"after":[4,"4 条",""],"scale":5,"lower":null,"diff":4,"unit":" 条"}],"first":"基线","second":"改进"},{"version":"1.25","group":"取舍","name":"在文字上赢了一条，在录音上少了一条","type":"固定复核预算的候选排序","take":"保留原承诺排序。新方案在补充文字上有轻微收益，但没有通过真实听写的复核。","why":"第一行按旧口径可计分的候选数计算。第二行按独立参考承诺数计算。两行不相加。参考包含部分会中操作，不都属于会后任务。","source":"spoken-results","page":"spoken","rows":[{"label":"文字补充组的候选命中","before":[27.710843373493976,"27.71%","23 / 83"],"after":[28.91566265060241,"28.92%","24 / 83"],"scale":100,"lower":false,"diff":1.2048192771084345,"unit":" 个百分点"},{"label":"英文专用转写的参考承诺覆盖","before":[45.0,"45.00%","9 / 20"],"after":[40.0,"40.00%","8 / 20"],"scale":100,"lower":false,"diff":-5.0,"unit":" 个百分点"}],"first":"原排序","second":"候选"}]</script>
+<script>
+"use strict";
+const byId=id=>document.getElementById(id);
+const stories=JSON.parse(byId('cases').textContent);
+let selected=stories.findIndex(x=>x.version==='1.15'), category='全部';
+const nav=document.querySelector('nav');
+function el(tag,cls,text){
+ const node=document.createElement(tag);
+ if(cls)node.className=cls;
+ if(text!=null)node.textContent=text;
+ return node;
+}
+function link(text,path){
+ const a=el('a','',text);
+ a.href=path;
+ return a;
+}
+function chart(m,story) {
+ const block=el('section','metric');
+ const title=el('div','tally');
+ const change=m.diff;
+ const good=m.lower===null || change===0 ? 'flat':(m.lower ? change<0 : change>0)?'good':'lost';
+ const sign=change>0?'+':change<0?'−':'';
+ const digits=Math.abs(change).toFixed(2).replace(/\.00$/,'');
+ const label=change===0?'持平':sign+digits+m.unit;
+ title.append(el('h3','',m.label),el('span','delta '+good,label));
+ block.append(title);
+ for(const [k,cap] of [['before',story.first],['after',story.second]]){
+   const bar=el('div','bar '+k),rail=el('div','rail'),fill=el('div','fill');
+   const [x,num,n]=m[k];
+   fill.style.width=Math.max(0,Math.min(100,x*100/m.scale))+'%';
+   rail.setAttribute('aria-hidden','true');rail.append(fill);
+   bar.append(el('span','caption',cap),rail,el('span','number',num),el('span','ratio',n));
+   block.append(bar);
+ }
+ return block;
+}
+function panel(s){
+ const card=el('article');
+ const heading=el('div','case-top'),metrics=el('div','metrics'),detail=el('div','caution'),sources=el('div','sources');
+ heading.append(el('span','version','v'+s.version),el('span','type',s.type));
+ detail.append(el('h3','','怎样看这组数据'),el('p','',s.why));
+ for(const m of s.rows)metrics.append(chart(m,s));
+ sources.append(link('核对方案与取舍',s.page+'.md'),link('查看聚合计数','field-validation/'+s.source+'.json'));
+ card.append(heading, el('h2','',s.name),el('p','conclusion',s.take),metrics,detail,sources);
+ return card;
+}
+const included=()=>stories.map((s,i)=>i).filter(i=>category==='全部'||stories[i].group===category);
+function show(i,scroll=false){
+ selected=i;
+ const items=included(), at=items.indexOf(i);
+ byId('focus').replaceChildren(panel(stories[i]));
+ byId('prev').disabled=at===0;
+ byId('next').disabled=at===items.length-1;
+ byId('position').textContent=(at+1)+' / '+items.length;
+ byId('total').textContent=items.length+' 个案例';
+ for(const b of byId('choices').querySelectorAll('button'))b.setAttribute('aria-current',Number(b.dataset.id)===i?'true':'false');
+ for(const b of nav.querySelectorAll('button'))b.setAttribute('aria-pressed',b.textContent===category?'true':'false');
+ if(scroll&&innerWidth<680)byId('panel').scrollIntoView({block:'start'});
+}
+function render(){
+ const parent=byId('choices');
+ parent.replaceChildren(...included().map(i=>{
+   const story=stories[i], button=el('button');
+   button.dataset.id=i;
+   button.append(el('span','','v'+story.version),el('span','',story.group),el('b','',story.name));
+   button.addEventListener('click',()=>show(i,true));return button;
+ }));
+ show(included().includes(selected)?selected:included()[0]);
+}
+for(const name of ['全部',...new Set(stories.map(s=>s.group))]){
+ const b=el('button','',name);
+ b.addEventListener('click',()=>{category=name;render()});nav.insertBefore(b,byId('total'));
+}
+byId('print').onclick=()=>window.print();
+for(const [name,delta] of [['prev',-1],['next',1]])byId(name).onclick=()=>{
+ const list=included();
+ show(list[list.indexOf(selected)+delta],true);
+};
+document.querySelector('.printout').append(...stories.map(panel));
+render();
+</script>
+</body>
+</html>

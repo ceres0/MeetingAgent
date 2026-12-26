@@ -14,7 +14,11 @@ export default [
     rules,
   },
   {
-    files: ["scripts/studio_browser.mjs", "scripts/studio_disclosure.mjs"],
+    files: [
+      "scripts/studio_browser.mjs",
+      "scripts/studio_disclosure.mjs",
+      "scripts/check_field_view.mjs",
+    ],
     languageOptions: { globals: { ...globals.browser, ...globals.node } },
     rules,
   },

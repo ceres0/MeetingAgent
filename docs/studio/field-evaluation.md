@@ -1,6 +1,6 @@
 # 会迹现场文件评测 · 1.14 起
 
-[实验方案](field-validation/protocol.md) · [上一阶段的 932 场](real-evaluation.md) · [离线复跑](field-replay.md) · [版本记录](../../CHANGELOG.md)
+[按主题查看案例和代价](field-scorecard.html) · [实验方案](field-validation/protocol.md) · [上一阶段的 932 场](real-evaluation.md) · [离线复跑](field-replay.md) · [版本记录](../../CHANGELOG.md)
 
 这一轮先问一个产品问题。把一份纪要交给同事前，哪些错误会让人照着错误的事实去做？工作台在问答里给出可以回看的原话，在校对里把可能出错的位置拆出来。用新资料检查收益，也把否决过的方案留在记录里。
 
