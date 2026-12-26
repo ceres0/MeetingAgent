@@ -1,0 +1,31 @@
+{
+  "source": "69015ffe8074f238e2fbc559fbdd89cf37a88b06210d3cdf6dd531326d56d084",
+  "before": {
+    "files": 649,
+    "rows_with_links": 2763,
+    "residual": 9,
+    "files_with_residual": 7,
+    "proto_speaker": 11,
+    "empty_decisions": 148,
+    "markdown_hosts": 0,
+    "markdown_uri": 0,
+    "text_hosts": 10,
+    "text_uri": 9,
+    "json_hosts": 10,
+    "json_uri": 9
+  },
+  "after": {
+    "files": 649,
+    "rows_with_links": 2763,
+    "residual": 0,
+    "files_with_residual": 0,
+    "proto_speaker": 0,
+    "empty_decisions": 0,
+    "markdown_hosts": 0,
+    "markdown_uri": 0,
+    "text_hosts": 0,
+    "text_uri": 0,
+    "json_hosts": 0,
+    "json_uri": 0
+  }
+}

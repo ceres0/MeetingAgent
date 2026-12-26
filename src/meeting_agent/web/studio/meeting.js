@@ -38,6 +38,7 @@ import {
   copy,
   projectName,
 } from "./ui.js";
+import { topicsPanel } from "./outcomes.js";
 import { timeline, stopReview } from "./timeline.js";
 import { citations, cloud, jobBanner } from "./assistant.js";
 import {
@@ -589,7 +590,15 @@ function minutes() {
       div(
         "overview-copy",
         summary.map((item) =>
-          h("p", "flow-text", item.text, " ", citations(item.refs, true)),
+          h(
+            "p",
+            "flow-text",
+            item.agenda_number && badge("议题 " + item.agenda_number, "violet"),
+            item.agenda_number && " ",
+            item.text,
+            " ",
+            citations(item.refs, true),
+          ),
         ),
       ),
       doc.ai_minutes &&
@@ -617,6 +626,7 @@ function minutes() {
         ),
         btn("补充信息", editContext, "plain sm link", "calendar"),
       ),
+    local && topicsPanel(m.agenda, citations),
     chapterIndex(doc),
     differences(doc),
     followups(doc),

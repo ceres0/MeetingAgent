@@ -12,11 +12,19 @@ from meeting_agent.studio.records import printed_names
 from meeting_agent.studio.transcript import Versioned
 
 _CONTACT = re.compile(
-    r"(?P<link>(?:https?://|www\.)[^\s<>\u3002\uff0c\uff1b\uff01\uff1f]*)"
+    r"(?P<link>(?:(?:https?|ftps?|file)\s*[:：]\s*//|//(?=[\w.-]+[.][\w-]+)|www\.)[^\s<>\u3002\uff0c\uff1b\uff01\uff1f]*)"
     r"|(?P<email>[a-z0-9_.+\-]{1,96}@[a-z0-9.-]{1,190}\.[a-z]{2,40})"
     r"|(?P<mobile>(?<!\d)(?:\+?86[ -]?)?1[3-9]\d[ -]?\d{4}[ -]?\d{4}(?!\d))",
     re.IGNORECASE,
 )
+# Repeated bare hosts are hidden only after a matching address appeared.
+# Do not classify every build identifier, filename or version as a URL.
+_HOST = re.compile(
+    r"(?:(?:https?|ftps?)\s*[:：]\s*//|(?<!:)//|(?=www\.))"
+    r"(?P<domain>(?:[a-z0-9][a-z0-9-]{0,62}\.)+[a-z]{2,63})",
+    re.I,
+)
+_BARE_PATH = re.compile(r"(?::\d{1,5})?(?:[/?#][^\s<>。；，！？]*)?")
 _ALIAS = re.compile(r"〔成员[A-Z]+〕")
 _REPLACEMENTS = {
     "link": "〔链接〕",
@@ -62,6 +70,8 @@ class DisclosureMask:
         self.trie = {}
         self.labels = {}
         self.reverse = {}
+        self.crossing_refs = set()
+        self.link_refs = set()
         used = set(_ALIAS.findall(question + "\n" + draft))
         for t in turns:
             for v in (t.get("speaker"), t.get("original_speaker"), t["text"]):
@@ -89,6 +99,11 @@ class DisclosureMask:
             for name in printed_names(t):
                 if name and name not in self.labels:
                     self._insert(name, _REPLACEMENTS["term"], True)
+        for text in (question, draft, *(t["text"] for t in turns)):
+            for match in _HOST.finditer(text):
+                domain = match["domain"]
+                if len(domain) <= 253:
+                    self._insert(domain, _REPLACEMENTS["link"], True)
         for term in terms:
             self._insert(term, _REPLACEMENTS["term"], False)
 
@@ -120,7 +135,8 @@ class DisclosureMask:
                     or (j < len(text) and _latin_token(text[j - 1]) and _latin_token(text[j]))
                 ):
                     continue
-                match = i, j, token
+                stop = _BARE_PATH.match(text, j).end() if token == _REPLACEMENTS["link"] else j
+                match = i, stop, token
             if match:
                 yield match
 
@@ -169,6 +185,12 @@ class DisclosureMask:
             parts = []
             while span and span[0] < limit:
                 start, end, token = span
+                if end > offset and (token == _REPLACEMENTS["link"] or "//" in full[start:end]):
+                    self.link_refs.add(turn["id"])
+                if end > offset and (start < offset or end > limit):
+                    # Derived snippets may omit the beginning of a protected
+                    # value. Keep the owning refs, never the raw fragments.
+                    self.crossing_refs.add(turn["id"])
                 if end > offset:
                     parts.extend((full[offset : max(offset, start)], token))
                     offset = min(end, limit)

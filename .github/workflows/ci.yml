@@ -25,6 +25,10 @@ jobs:
         run: uv run --extra codex python -m scripts.public_eval.community_boundaries
       - name: Check date and speaker metadata coverage
         run: uv run --extra codex python -m scripts.public_eval.written_metadata
+      - name: Check scoped topics, ambiguity controls and known link masking
+        run: |
+          uv run --extra codex python -m scripts.public_eval.topic_report
+          uv run --extra codex python -m scripts.public_eval.link_review
       - run: uv run --extra codex ruff check .
       - run: uv run --extra codex pytest -q --junitxml=reports/ci/pytest.xml
       - name: Evaluate fixed synthetic meeting locally

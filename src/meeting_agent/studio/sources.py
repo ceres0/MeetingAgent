@@ -149,6 +149,12 @@ def seconds(value: str) -> float:
     return total
 
 
+def protocol_prefix(name, body):
+    return bool(
+        name and re.search(r"(?:https?|ftps?|file)$", name, re.I) and body.lstrip().startswith("//")
+    )
+
+
 def label(line: str) -> tuple[str | None, str | None, str]:
     """Return clock label, speaker and text without presentation prefixes."""
     text = line.strip()
@@ -167,9 +173,14 @@ def label(line: str) -> tuple[str | None, str | None, str]:
         return stamp, match[1].strip(), text[match.end() :]
     if match := _SPEAKER.match(text):
         name = match["name"].strip()
-        if name.casefold() not in _NOT_PERSON and not name.isdecimal():
+        value = text[match.end() :]
+        if (
+            name.casefold() not in _NOT_PERSON
+            and not name.isdecimal()
+            and not protocol_prefix(name, value)
+        ):
             speaker = name
-            text = text[match.end() :]
+            text = value
     return stamp, speaker, text
 
 

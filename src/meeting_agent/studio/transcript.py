@@ -13,7 +13,7 @@ from meeting_agent.schemas import StrictModel
 from meeting_agent.storage import Conflict, NotFound, _hash, _now
 from meeting_agent.studio.library import source_parts
 from meeting_agent.studio.pdf_text import body_text
-from meeting_agent.studio.sources import label
+from meeting_agent.studio.sources import label, protocol_prefix
 from meeting_agent.studio.speaker_edits import overlays, speaker_payload
 from meeting_agent.studio.written import layout_field, written_parts
 
@@ -131,6 +131,21 @@ def document(meeting: dict, parts: list[dict], edits: list[dict], project_id=Non
         if not body and clock and name and meta.get("speaker") == name:
             continue
         original = meta.get("speaker") or name
+        # Older receipts can hold a speaker label ending at a URI scheme.
+        # Keep the stored source immutable and recover the scheme for masking.
+        if (
+            not name
+            and original
+            and len(original) <= 40
+            and not continuation
+            and not pages
+            and parts
+            and parts[part].get("format") in {"text", "vtt", "srt"}
+            and (split := re.match(r"^" + re.escape(original) + r"\s*[:：](.*)$", body, re.S))
+            and protocol_prefix(original, split[1])
+            and not fields.get(("alias", original))
+        ):
+            original = None
         if (
             part in written
             and layout_field(

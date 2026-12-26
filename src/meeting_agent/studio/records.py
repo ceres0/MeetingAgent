@@ -157,6 +157,16 @@ def source_record(refs, records):
 def printed_names(turn):
     """Extra masking candidates only. Never establish identity from these strings."""
     body = _notice(turn) or turn["text"]
+    written = re.match(
+        r"^\s*[*# -]*(?:汇报人|报告人|纪要人|记录人|列席人员|参会人(?:员)?|presenter|reporter)\s*[*]*[：:]\s*[*]*\s*(.{1,500})$",
+        body,
+        re.I,
+    )
+    if written:
+        for label in re.split(r"[,，、;；/|]|\s+(?:and|与|和|&)\s+", written[1], flags=re.I):
+            proper = re.split(r"[（(〈<]", label.strip("* @"), maxsplit=1)[0].strip()
+            if 2 <= len(proper) <= 80 and re.fullmatch(r"[\w' .·-]+", proper):
+                yield proper
     for pattern in (
         r"\[on ([^\[\]\n]{2,100}?) - due \d{4}-\d\d-\d\d\]",
         r"^action-\d+ (?:-- )?(.{2,60}?) to .+ -- due ",

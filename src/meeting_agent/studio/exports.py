@@ -38,6 +38,7 @@ class Export(MaskingOptions):
     job_id: str | None = Field(default=None, max_length=128)
     include_evidence: bool = False
     include_chapters: bool = False
+    include_agenda: bool = False
     include_memo: bool = False
     redact_contacts: bool = False
     part: int | None = Field(default=None, ge=0, le=9999)
@@ -138,6 +139,30 @@ def _doc(doc, minutes, tasks, options, navigation):
                     cited.append(t)
                     seen.add(tid)
             lines.append(f"- {text} 〔{', '.join(refs)}〕")
+    if options.include_agenda and minutes.get("agenda"):
+        lines += ["", "## 逐项记录", "", "依原文件字段整理。讨论摘要不代表批准，结论可能附有条件。"]
+        for topic in minutes["agenda"]:
+            prefix = f"文件 {topic['part'] + 1} · " if len(doc["parts"]) > 1 else ""
+            lines += [
+                "",
+                f"### {prefix}议题 {topic['number']} · {format_text(topic['title'])} 〔{topic['ref']}〕",
+                "",
+            ]
+            for name, label in (
+                ("outcome", "结论原文"),
+                ("pending", "遗留事项"),
+                ("notes", "讨论记录"),
+            ):
+                rows = topic[name]
+                if not rows and name in topic["labels"]:
+                    lines.append(f"- {label} · 未找到正文")
+                for item in rows:
+                    refs = item["refs"]
+                    lines.append(f"- {label} · {format_text(item['text'])} 〔{', '.join(refs)}〕")
+                    for ref in [topic["ref"], *refs]:
+                        if ref not in seen:
+                            seen.add(ref)
+                            cited.append(loc[ref])
     if tasks:
         lines += ["", "## 已确认任务与当前进度", ""]
         for t in tasks:
@@ -225,12 +250,34 @@ def _private_copy(doc, minutes, tasks, options, navigation):
     )
     title = "会议遮盖副本"
 
+    sanitized = list(guard.rows(doc["turns"]))
+    displayed = {r["id"]: r["text"] for r in sanitized}
+
     def masked(row, keys):
-        return {**row, **{key: guard.text(row[key]) for key in keys if row.get(key)}}
+        related = [
+            *row.get("refs", ()),
+            row.get("ref"),
+            row.get("first"),
+            row.get("last"),
+            row.get("id"),
+        ]
+        crosses = any(ref in guard.crossing_refs for ref in related)
+        links = any(ref in guard.link_refs for ref in related)
+        result = {**row}
+        for field in keys:
+            if not row.get(field):
+                continue
+            value = guard.text(row[field])
+            # A shortened sentence can start *inside* a parameter or host,
+            # even when the original URL fits in a single source turn.
+            if crosses or links and not any(value in displayed.get(ref, "") for ref in related):
+                value = "〔含敏感片段，请在本机核对〕"
+            result[field] = value
+        return result
 
     views = [
         {**masked(row, ("topic",)), **safe}
-        for row, safe in zip(doc["turns"], guard.rows(doc["turns"]), strict=True)
+        for row, safe in zip(doc["turns"], sanitized, strict=True)
     ]
     view = {
         **doc,
@@ -249,6 +296,17 @@ def _private_copy(doc, minutes, tasks, options, navigation):
     safe_minutes = None
     if minutes:
         safe_minutes = {**minutes}
+        if minutes.get("agenda"):
+            safe_minutes["agenda"] = [
+                {
+                    **masked(topic, ("title",)),
+                    **{
+                        k: [masked(row, ("text",)) for row in topic[k]]
+                        for k in ("outcome", "pending", "notes")
+                    },
+                }
+                for topic in minutes["agenda"]
+            ]
         for kind in HEADINGS:
             entries = []
             for item in minutes[kind]:

@@ -1,3 +1,4 @@
+import { fieldContext, fieldLabel, gapReason } from "./outcomes.js";
 import {
   S,
   $,
@@ -923,6 +924,7 @@ function chat() {
           result.partial_excerpt &&
             !result.insufficient &&
             sub("只找到部分相关原话，仍有内容需要核实。"),
+          fieldContext(result),
           questionParts(result, prompt),
           literalMatches(result),
           result.unmatched?.length > 0 &&
@@ -946,13 +948,14 @@ function chat() {
             : result.insufficient
               ? group(
                   sub(
-                    result.clarification_requested
-                      ? "对方可能没有听清，请查看重述请求和上下文。"
-                      : result.mixed_scope
-                        ? "这些问题涉及不同日期的会议，请分别查找。"
-                        : result.intent === "dialogue"
-                          ? "找到了原提问，未定位到可信的接续回答。请查看上下文。"
-                          : "没有定位到足够的依据。试试具体的人名或议题关键词。",
+                    gapReason(result) ||
+                      (result.clarification_requested
+                        ? "对方可能没有听清，请查看重述请求和上下文。"
+                        : result.mixed_scope
+                          ? "这些问题涉及不同日期的会议，请分别查找。"
+                          : result.intent === "dialogue"
+                            ? "找到了原提问，未定位到可信的接续回答。请查看上下文。"
+                            : "没有定位到足够的依据。试试具体的人名或议题关键词。"),
                   ),
                   result.related?.length > 0 &&
                     h(
@@ -985,6 +988,8 @@ function chat() {
                       h(
                         "p",
                         "answer-text",
+                        fieldLabel(item),
+                        item.field && " ",
                         item.text,
                         " ",
                         citations(item.refs, true),

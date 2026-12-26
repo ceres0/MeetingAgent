@@ -212,6 +212,83 @@ function silentWave(rate = 8000, frames = 3 * rate) {
   return b;
 }
 
+async function agendaJourney() {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const source = await readFile(
+    join(root, "data/examples/studio-topics.md"),
+    "utf-8",
+  );
+  await click("导入会议");
+  await dialog().locator("textarea").fill(source);
+  await dialog().getByLabel("会议标题").fill("门店体验评审");
+  await click("预览导入");
+  await click("确认导入");
+  await page.locator(".agenda-board").waitFor();
+  assert.equal(await page.locator(".agenda-item").count(), 4);
+  await page.locator(".agenda-title").first().click();
+  await page
+    .locator(".agenda-detail")
+    .first()
+    .getByText(/未通过前保持关闭/)
+    .waitFor();
+  await page.getByLabel("问答方式").selectOption("local");
+  await page.getByLabel("输入会议问题").fill("议题1和议题2分别有什么结论？");
+  await click("发送问题");
+  const first = page.locator(".exchange").last();
+  await first.locator(".answer-text").first().waitFor();
+  assert.match(await first.locator(".answer-text").nth(1).innerText(), /暂缓/);
+  await page.locator("#toast").waitFor({ state: "hidden" });
+  await page.locator(".agenda-item[open]").waitFor();
+  assert.equal(
+    await page.locator(".agenda-item").nth(2).getByText("核对条件").count(),
+    0,
+  );
+  await widthCheck("topic evidence");
+  await capture("topic-evidence");
+  await audit("topic evidence");
+  await first.locator(".answer-text .cite").first().click();
+  await page
+    .locator(".quote-turn.selected")
+    .getByText(/两家门店/)
+    .waitFor();
+  await click("返回问答");
+  await page.getByLabel("输入会议问题").fill("议题1「离线条码打印」的结论？");
+  await click("发送问题");
+  await page
+    .locator(".exchange")
+    .last()
+    .getByText(/编号与标题无法同时对应/)
+    .waitFor();
+  await click("导出");
+  assert(!(await dialog().getByLabel("附各议题记录").isChecked()));
+  await dialog().getByLabel("附各议题记录").check();
+  await dialog()
+    .locator("pre")
+    .getByText(/逐项记录/)
+    .waitFor();
+  await dialog().getByLabel("另存为遮盖副本").check();
+  await dialog().getByLabel("导出遮盖词").fill("条码");
+  await dialog()
+    .locator("pre")
+    .getByText(/〔已遮盖〕/)
+    .waitFor();
+  assert(!/条码/.test(await dialog().locator("pre").innerText()));
+  await click("取消", dialog());
+  await page.setViewportSize({ width: 360, height: 790 });
+  await click("收起助手");
+  await page.getByLabel("筛选议题").selectOption("follow");
+  assert.equal(await page.locator(".agenda-item").count(), 2);
+  await page.getByLabel("搜索议题").fill("断网");
+  assert.equal(await page.locator(".agenda-item").count(), 1);
+  await page.locator(".agenda-title").click();
+  await widthCheck("filtered topics on mobile");
+  await capture("topic-mobile");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  mark(
+    "agenda retrieval, title mismatch, conditions, citation, filters and masked opt-in",
+  );
+}
+
 async function collectionJourney(real = false) {
   const archive = [
     "# 研发周会年度会议纪要",
@@ -1531,6 +1608,7 @@ try {
     await click("关闭", dialog());
     mark("a conflicting filename never overrides a reviewed meeting date");
   }
+  if (!live) await agendaJourney();
   if (!live) await collectionJourney();
   if (!live) await audioJourney(withAudio);
   if (withCollection) await collectionJourney(true);

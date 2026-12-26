@@ -20,7 +20,7 @@ from meeting_agent.studio.constraints import cautious
 from meeting_agent.studio.dialogue import exchange, scope_mismatch, within_period
 from meeting_agent.studio.evidence import EvidenceIndex, excerpt_for_question, terms
 from meeting_agent.studio.multipart import with_parts
-from meeting_agent.studio.outcomes import agenda, lookup
+from meeting_agent.studio.outcomes import agenda, highlights, lookup
 from meeting_agent.studio.overview import overview
 from meeting_agent.studio.promises import request_cues, review_cues
 from meeting_agent.studio.records import filings, source_record
@@ -40,7 +40,7 @@ _HYPOTHETICAL = re.compile(
     re.I,
 )
 OPEN = re.compile(
-    r"没(?:有)?定|尚未|还未|还没|待定|有待|待确认|未确定|没讨论|未讨论|待讨论|待解决|待核实|没有结论|下次再|[?？]$|\b(?:TBD|unresolved|open question|not decided)\b",
+    r"没(?:有)?定|(?:尚未|未能?|没有|仍未|未曾|难以|有待|还没)(?:达成一致|形成决议|作出决定)|尚未|还未|还没|待定|有待|待确认|未确定|没讨论|未讨论|待讨论|待解决|待核实|没有结论|下次再|[?？]$|\b(?:TBD|unresolved|open question|not decided)\b",
     re.I,
 )
 RISK = re.compile(
@@ -448,6 +448,7 @@ def local_minutes(doc):
                 groups["proposals"].append(entry)
             if (
                 DECISION.search(text)
+                and not re.fullmatch(r"[\s_*#]*(?:会议)?(?:结论|决定)\s*[:：][\s_*#]*", text)
                 and not (
                     suggestion or undecided or has_condition(text) or _HYPOTHETICAL.search(text)
                 )
@@ -466,8 +467,8 @@ def local_minutes(doc):
             action["source_record"] = record
     groups["questions"].extend(commitments.unresolved)
     # Avoid presenting an explicitly cancelled commitment as still active.
-    summary = []
-    if sum(len(t["text"]) for t in doc["turns"]) >= 680:
+    summary = highlights(agenda_records)
+    if not summary and sum(len(t["text"]) for t in doc["turns"]) >= 680:
         # Earlier versions of promises are history. An overview must not
         # accidentally turn them into fresh instructions.
         historical = {ref for a in groups["actions"] for ref in a["refs"][:-1]}

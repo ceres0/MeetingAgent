@@ -59,6 +59,7 @@ def main():
         "selection.js",
         "speakers.js",
         "collections.js",
+        "outcomes.js",
         "recording.js",
         "pages.js",
         "base.css",

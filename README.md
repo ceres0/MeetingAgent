@@ -2,7 +2,7 @@
 
 **把会议里的决定和承诺，带到下一次会议。** 一套本地优先的中文会议助手。导入转写即可使用，支持校正发言人、带出处的问答、发布前核对、行动审批和跨会议跟进。模型服务按需开启。
 
-[批量整理历史纪要](docs/studio/collections.md) · [录音转写与验证](docs/studio/speech.md) · [离线交互报告](docs/studio/scorecard.html) · [现场文件与失败回放](docs/studio/field-evaluation.md) · [首次大规模评测](docs/studio/real-evaluation.md) · [复现实验](docs/studio/reproduce.md) · [使用指南](docs/studio/guide.md) · [产品迭代与实测](docs/studio/iterations.md) · [调研依据](docs/studio/research.md) · [接入协议](docs/studio/connectors.md) · [版本记录](CHANGELOG.md)
+[按议题核对](docs/studio/outcomes.md) · [批量整理历史纪要](docs/studio/collections.md) · [录音转写与验证](docs/studio/speech.md) · [离线交互报告](docs/studio/scorecard.html) · [现场文件与失败回放](docs/studio/field-evaluation.md) · [首次大规模评测](docs/studio/real-evaluation.md) · [复现实验](docs/studio/reproduce.md) · [使用指南](docs/studio/guide.md) · [产品迭代与实测](docs/studio/iterations.md) · [调研依据](docs/studio/research.md) · [接入协议](docs/studio/connectors.md) · [版本记录](CHANGELOG.md)
 
 ![桌面工作台。可从决定和行动项的时间标记回看原话，右侧提供本场问答。](docs/studio/images/desktop.png)
 
@@ -23,6 +23,8 @@ uv run --frozen meeting-agent studio --offline --data-dir runtime/studio
 **试用分页资料。** “导入会议”里选“导入文件”，导入带文字层的 PDF。选“核对文字”按页补录，预览后再确认。在逐字稿点页码，或在问答依据中点“查看来源页”，可以回看导入时的文字。详见[使用限制](docs/studio/guide.md)。
 
 **试用历史汇编。** 选择[周会纪要样例](data/examples/studio-collection.md)后点“按会议拆分”。从日期、行号与原文确认三场会议和一条延期通知。可分别勾选，提交前仍能修改。
+
+**试用议题核对。** 导入[体验评审样例](data/examples/studio-topics.md)，问“议题1和议题2分别有什么结论？”。展开第一项复核前提，再对照刚刚获得的答案和来源。
 
 **试用两场会。** 新建项目，依次导入[第一场 JSON](data/examples/studio-sample.json)和[第二场 VTT](data/examples/studio-followup.vtt)。先确认第一场的任务，给第二场填写会议日期 2026-12-26，再核对已有任务的进度。最后打开“会前简报”，查看下次需要追问的事项。
 

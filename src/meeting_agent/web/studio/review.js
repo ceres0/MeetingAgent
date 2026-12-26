@@ -851,6 +851,7 @@ export function exportPanel() {
   );
   const evidence = choice("附引用发言"),
     chapters = choice("附分段导航"),
+    agenda = choice("附各议题记录"),
     memo = choice("附会后笔记"),
     mask = choice("遮盖常见邮箱与中国大陆手机号", true),
     privateCopy = choice("另存为遮盖副本"),
@@ -871,6 +872,7 @@ export function exportPanel() {
     "row wrap",
     evidence.view,
     !!doc.chapters?.length && chapters.view,
+    S.mode === "local" && !!doc.minutes.agenda?.length && agenda.view,
     doc.memo && memo.view,
   );
   const instructions = sub("");
@@ -938,6 +940,8 @@ export function exportPanel() {
       job_id: S.mode === "ai" ? doc.ai_minutes?.job_id : null,
       include_evidence: evidence.node.checked,
       include_chapters: type.value === "markdown" && chapters.node.checked,
+      include_agenda:
+        type.value === "markdown" && S.mode === "local" && agenda.node.checked,
       include_memo: memo.node.checked,
       redact_contacts: protectedCopy || mask.node.checked,
       mask_sensitive: protectedCopy,
@@ -971,6 +975,7 @@ export function exportPanel() {
     part,
     evidence.node,
     chapters.node,
+    agenda.node,
     memo.node,
     mask.node,
     privateCopy.node,
