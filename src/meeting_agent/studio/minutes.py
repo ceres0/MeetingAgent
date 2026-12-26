@@ -8,9 +8,26 @@ import re
 
 from meeting_agent.retrieval import tokenize
 from meeting_agent.semantic_dates import derive_due_date
+from meeting_agent.studio.commitments import (
+    annotated,
+    english_commitment,
+    is_placeholder,
+    plausible_chinese,
+    protocol_noise,
+)
 
 DECISION = re.compile(
-    r"最终决定|决定|敲定|定下来|结论[：:]|达成一致|一致同意|确认采用|确定采用|确认改为|就按.+执行|拍板|\b(?:decided|decision|agreed to|approved)\b",
+    r"(?:最终|正式|一致|本次|我们|大家|今天|会议|会上|现场|小组|团队|现在|通过表决)决定(?!权|性)"
+    r"|(?:^|[：:，,。])(?:决定(?:[：:]|采用|保留|取消|先|把|将|由|不再)|敲定|确定采用|拍板|结论[：:])"
+    r"|达成一致|一致同意|确认采用|确定采用|确认改为|就按.{1,65}执行|表决通过|全票通过"
+    r"|\b(?:we (?:have |just )?(?:decided (?:to|that|not to)|agreed (?:to|that|on))"
+    r"|it (?:was|is) (?:agreed|decided) (?:that|to)|(?:motion|proposal|amendment) (?:is |was |has been )?(?:approved|adopted|carried|passed)"
+    r"|(?:board|council|committee) (?:voted|agreed|resolved) to)\b",
+    re.I,
+)
+_HYPOTHETICAL = re.compile(
+    r"举个例子|举例来说|比如|打个比方|可能|大概|上次|当年|去年|假设|假如|正在考虑|"
+    r"\b(?:suppose|hypothetical|example|unsure|previously|whether|maybe|last week|last year|haven't|hadn't|didn't)\b",
     re.I,
 )
 OPEN = re.compile(
@@ -148,7 +165,9 @@ def action_for(text, turn, doc):
     direct = _DIRECT.search(text)
     inverted = _OBJECT_FIRST.match(text)
     requirement = _REQUIREMENT.match(text)
-    personal = direct or PASSIVE.search(text) or ACTION.search(text) or ENGLISH_ACTION.search(text)
+    english = ENGLISH_ACTION.search(text)
+    personal = direct or PASSIVE.search(text) or ACTION.search(text) or english
+    raw_owner = None
     if explicit:
         title = re.split(r"[,，]\s*(?:负责人|截止|owner|due)", explicit[1], flags=re.I)[0]
         owner = assigned[1] if assigned else None
@@ -158,8 +177,13 @@ def action_for(text, turn, doc):
     elif requirement and not personal:
         title = requirement["task"]
         owner = assigned[1] if assigned else None
+    elif english:
+        commitment = english_commitment(english["name"], english["task"], turn, doc)
+        if not commitment:
+            return None
+        owner, title = commitment
     elif personal:
-        owner = personal["name"]
+        owner = raw_owner = personal["name"]
         title = personal["task"]
         if owner not in {"我", "I"} and (
             owner.startswith(
@@ -187,9 +211,7 @@ def action_for(text, turn, doc):
         return None
     if owner in {"我", "I"}:
         owner = turn.get("speaker")
-    if owner in UNASSIGNED or (
-        owner and re.fullmatch(r"(?:speaker|说话人|发言人)[ _-]*\d+", owner, re.I)
-    ):
+    if owner in UNASSIGNED or is_placeholder(owner):
         owner = None
     title = re.sub(
         rf"^(?:最晚|在|于)?(?:{DATE.pattern})(?:之前|前|上午|下午|晚上)?[，, ]*",
@@ -203,6 +225,8 @@ def action_for(text, turn, doc):
         flags=re.I,
     )[0]
     title = title.strip("。 .；;：:!！")
+    if raw_owner and not plausible_chinese(raw_owner, title, text, doc):
+        return None
     if len(title) < 2 or title.startswith(("说", "参加", "讨论一下", "到", "了", "看一下情况")):
         return None
     # A retrospective date after an explicit replacement is not a second deadline.
@@ -357,7 +381,32 @@ def local_minutes(doc):
     groups = {key: [] for key in KINDS}
     topics = []
     commitments = Commitments(doc)
+    roster = {name.casefold(): name for name in doc.get("speakers", {})}
     for turn in doc["turns"]:
+        if protocol_noise(turn):
+            commitments.finish_turn(turn)
+            continue
+        tag = annotated(turn, roster)
+        if tag:
+            kind, text, owner = tag
+            if kind == "actions":
+                action = {
+                    "text": text[:200],
+                    "owner": owner,
+                    "refs": [turn["id"]],
+                    "condition": text if has_condition(text) else None,
+                    **date_fields(text, doc),
+                }
+                key = commitments._key(action)
+                existing = commitments.active.get(key)
+                if existing and len(existing["refs"]) < 5:
+                    existing["refs"].append(turn["id"])
+                else:
+                    commitments.active.setdefault(key, action)
+            else:
+                groups[kind].append({"text": excerpt(text, 500), "refs": [turn["id"]]})
+            commitments.finish_turn(turn)
+            continue
         for text in sentences(turn["text"]):
             entry = {"text": excerpt(text, 500), "refs": [turn["id"]]}
             suggestion = TENTATIVE.search(text)
@@ -374,7 +423,9 @@ def local_minutes(doc):
                 groups["proposals"].append(entry)
             if (
                 DECISION.search(text)
-                and not (suggestion or undecided or has_condition(text))
+                and not (
+                    suggestion or undecided or has_condition(text) or _HYPOTHETICAL.search(text)
+                )
                 and (not negative or change)
             ):
                 groups["decisions"].append(entry)
