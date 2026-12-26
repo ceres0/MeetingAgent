@@ -15,6 +15,7 @@ from meeting_agent.studio.commitments import (
     protocol_noise,
 )
 from meeting_agent.studio.evidence import EvidenceIndex, excerpt_for_question, terms
+from meeting_agent.studio.overview import overview
 
 DECISION = re.compile(
     r"(?:最终|正式|一致|本次|我们|大家|今天|会议|会上|现场|小组|团队|现在|通过表决)决定(?!权|性)"
@@ -380,6 +381,7 @@ class Commitments:
 def local_minutes(doc):
     groups = {key: [] for key in KINDS}
     topics = []
+    promised = set()
     commitments = Commitments(doc)
     roster = {name.casefold(): name for name in doc.get("speakers", {})}
     for turn in doc["turns"]:
@@ -390,6 +392,7 @@ def local_minutes(doc):
         if tag:
             kind, text, owner = tag
             if kind == "actions":
+                promised.add(turn["id"])
                 action = {
                     "text": text[:200],
                     "owner": owner,
@@ -430,13 +433,32 @@ def local_minutes(doc):
             ):
                 groups["decisions"].append(entry)
             action = commitments.process(text, turn)
+            if action:
+                promised.add(turn["id"])
             if len(text) >= 8 and not (suggestion or undecided or action or negative):
                 topics.append(entry)
         commitments.finish_turn(turn)
     groups["actions"] = list(commitments.active.values())
     groups["questions"].extend(commitments.unresolved)
     # Avoid presenting an explicitly cancelled commitment as still active.
-    summary = groups["decisions"][:2] or topics[:2] or groups["questions"][:1]
+    summary = []
+    if sum(len(t["text"]) for t in doc["turns"]) >= 680:
+        # Earlier versions of promises are history. An overview must not
+        # accidentally turn them into fresh instructions.
+        historical = {ref for a in groups["actions"] for ref in a["refs"][:-1]}
+        active = {a["refs"][-1] for a in groups["actions"]}
+        summary = overview(doc["turns"], excluded=(promised - active) | historical)
+    if not summary and doc["turns"] and groups["decisions"]:
+        first = doc["turns"][0]
+        if (
+            10 <= len(first["text"]) < 180
+            and first["id"] not in promised
+            and re.search(r"讨论|议题|关注|重点|评审|同步|议程", first["text"])
+            and not re.search(r"感谢|欢迎|大家好|请问", first["text"])
+        ):
+            summary = [{"text": first["text"], "refs": [first["id"]]}]
+    if not summary:
+        summary = groups["decisions"][:2] or topics[:2] or groups["questions"][:1]
     if not summary and doc["turns"]:
         first = doc["turns"][0]
         summary = [{"text": excerpt(first["text"]), "refs": [first["id"]]}]

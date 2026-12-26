@@ -288,6 +288,9 @@
   margin-top: 9px;
   overflow-wrap: anywhere;
 }
+.overview-copy p + p {
+  margin-top: 8px;
+}
 .overview > .row {
   margin-top: 10px;
 }

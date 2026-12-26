@@ -321,6 +321,7 @@ def run(args):
     os.environ["STUDIO_EVAL_E5"] = "1" if args.e5 else "0"
     destination = HOME / "runs" / args.run
     destination.mkdir(exist_ok=True, parents=True, mode=0o700)
+    revision = fingerprint()
     if "test" in args.splits and not args.frozen:
         raise SystemExit("Explicitly supply --frozen <code fingerprint> for the test partition.")
     if args.frozen and args.frozen != fingerprint():
@@ -357,6 +358,8 @@ def run(args):
                                 round(time.monotonic() - started, 1),
                                 flush=True,
                             )
+                if fingerprint() != revision:
+                    raise SystemExit("Product code changed while evaluating. Use a new run.")
                 summary = stats(rows)
                 meta = {
                     "version": __version__,

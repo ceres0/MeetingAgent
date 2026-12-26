@@ -302,20 +302,16 @@ function minutes() {
   const m = current();
   const local = m.engine === "local";
   const doc = S.doc;
-  const first = doc.turns[0];
-  const same =
+  const summary = m.summary;
+  const identical =
     local &&
-    m.decisions.length &&
-    m.summary.every((x) => m.decisions.some((d) => d.text === x.text));
-  const summary =
-    same &&
-    first &&
-    first.text.length >= 10 &&
-    first.text.length < 180 &&
-    /(讨论|议题|关注|重点|评审|同步|议程)/.test(first.text)
-      ? [{ text: first.text, refs: [first.id] }]
-      : m.summary;
-  const identical = same && summary === m.summary;
+    m.decisions.length > 0 &&
+    summary.length === m.decisions.length &&
+    summary.every(
+      (x, i) =>
+        m.decisions[i].text === x.text &&
+        x.refs.join() === m.decisions[i].refs.join(),
+    );
   return div(
     "minutes",
     div(
@@ -326,14 +322,14 @@ function minutes() {
           "h3",
           "section-title",
           icon("spark", 19, true),
-          local ? "会议概览" : "智能摘要",
+          local ? (identical ? "会议决定" : "会议概览") : "智能摘要",
         ),
         span("note-source", local ? "本地摘录" : m.model),
       ),
       div(
         "overview-copy",
         summary.map((item) =>
-          span("", item.text, citations(item.refs, true), " "),
+          h("p", "flow-text", item.text, " ", citations(item.refs, true)),
         ),
       ),
       doc.ai_minutes &&
