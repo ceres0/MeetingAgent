@@ -373,7 +373,11 @@ def speech_draft(raw, part):
         "\n".join(lines),
         segments,
         source_format="local_asr",
-        recording={"mode": draft.mode, "duration": draft.duration},
+        recording={
+            "mode": draft.mode,
+            "duration": draft.duration,
+            **({"selection": draft.selection.model_dump()} if draft.selection else {}),
+        },
     )
 
 

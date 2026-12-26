@@ -1216,3 +1216,73 @@ select {
     gap: 4px;
   }
 }
+
+.range-editor .dialog-body {
+  gap: 12px;
+}
+.range-editor audio {
+  width: 100%;
+  height: 42px;
+}
+.selection-search,
+.selection-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.selection-search > * {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+.selection-rows {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  max-height: min(36vh, 370px);
+  min-height: 105px;
+}
+.selection-row {
+  padding: 9px 8px;
+  border-bottom: 1px solid var(--stroke);
+}
+.selection-row .row {
+  gap: 7px;
+}
+.selection-row.outside {
+  background: #f4f5fa;
+  color: var(--muted);
+}
+.selection-row p {
+  font-size: 14px;
+  line-height: 1.65;
+  padding: 4px 0;
+  margin: 0;
+}
+.range-editor .form-actions {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+@media (max-width: 520px) {
+  .selection-caption {
+    gap: 4px;
+  }
+  .selection-caption button,
+  .selection-row .btn.sm {
+    font-size: 12px;
+    padding: 5px;
+  }
+  .selection-row .row {
+    gap: 4px;
+  }
+  .selection-rows {
+    max-height: 35vh;
+  }
+  .file-list > .row:has(.range-from),
+  .file-list > .row:has(button[aria-label^="选择录音范围"]) {
+    flex-wrap: wrap;
+  }
+  .file-list > .row:has(button[aria-label^="选择录音范围"]) .ellipsis {
+    flex: 1 1 80%;
+    max-width: 90%;
+  }
+}

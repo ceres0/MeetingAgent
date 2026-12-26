@@ -126,3 +126,5 @@ uv run --frozen meeting-agent studio-import meeting.pdf --port 8738 --commit
 ```
 
 原音不放在 JSON、日志或查询字符串内。界面临时关联的文件不能从服务器找回。更多说明见[录音指南](speech.md)。
+
+客户端可在发起文字预览之前先选定起止段。只发送保留的 `cues` 和原 `duration`，可选附带 `selection`。其中 `start` 为首句的原起点或零，`end` 为末句的原终点或时长。未选段时省略这一字段。服务端核对边界并绑定预览，不接收待过滤的额外片段。

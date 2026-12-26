@@ -92,7 +92,7 @@ def assemble(engine, mode, stream, progress=None):
     if total is None or abs(frames / RATE - total) > 1 / RATE:
         raise SpeechError("speech_file")
     result = Transcript(studio_audio="v1", mode=mode, duration=frames / RATE, cues=rows)
-    if len(result.model_dump_json().encode()) > 850000:
+    if len(result.model_dump_json(exclude_none=True).encode()) > 850000:
         raise SpeechError("speech_length")
     return result
 
@@ -110,7 +110,7 @@ def transcribe_file(engine, mode, source: Path, dest: Path, progress=None):
     draft = assemble(engine, mode, blocks(source), progress)
     with tempfile.TemporaryDirectory(dir=dest.parent) as work:
         temp = Path(work) / "draft"
-        temp.write_text(draft.model_dump_json(), encoding="utf-8")
+        temp.write_text(draft.model_dump_json(exclude_none=True), encoding="utf-8")
         temp.chmod(0o600)
         os.link(temp, dest)
     return {"saved": True, "mode": mode, "seconds": draft.duration, "cues": len(draft.cues)}

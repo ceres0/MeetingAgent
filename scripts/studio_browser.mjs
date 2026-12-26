@@ -320,6 +320,41 @@ async function audioJourney(real) {
   assert.equal(calls[0].bytes, 3072000);
   assert.equal(calls.at(-1).more, false);
   await widthCheck("audio draft");
+  await click("选择录音范围 · meeting.wav");
+  await click("从第 2 段起");
+  await click("到第 2 段止");
+  await widthCheck("mobile selection");
+  if (!real) {
+    await audit("recording range");
+    await capture("recording-range");
+  }
+  await click("应用选段");
+  const previewRequest = page.waitForRequest(
+    (req) => req.url() === url + "/v1/studio/imports/preview",
+  );
+  await click("预览导入");
+  const sent = (await previewRequest).postDataJSON();
+  const selected = JSON.parse(sent.parts[0].content);
+  assert.equal(selected.cues.length, 1);
+  assert.equal(selected.selection.start, selected.cues[0].start);
+  assert.equal(selected.selection.end, selected.cues[0].end);
+  assert.equal(selected.duration, length);
+  assert.deepEqual(Object.keys(sent.parts[0]).sort(), [
+    "content",
+    "format",
+    "name",
+  ]);
+  if (!real) {
+    assert(!JSON.stringify(sent).includes("测试数字"));
+    assert(!JSON.stringify(sent).includes("记录到这里"));
+  }
+  await dialog()
+    .getByText(/仅导入/)
+    .waitFor();
+  await click("返回编辑");
+  await click("选择录音范围 · meeting.wav");
+  await click("恢复全段");
+  await click("应用选段");
   await click("预览导入");
   await dialog()
     .getByText(/未判定说话人/)

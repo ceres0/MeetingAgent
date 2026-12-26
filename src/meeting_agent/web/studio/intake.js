@@ -32,6 +32,7 @@ import {
   date,
   badge,
   fieldError,
+  time,
   spacer,
 } from "./ui.js";
 
@@ -40,6 +41,7 @@ import {
   audioPanel,
   recordingFile,
   draftDownload,
+  rangeAction,
   modes,
 } from "./recording.js";
 import { stageMedia } from "./timeline.js";
@@ -230,6 +232,12 @@ export function openImport(project = "", preset = null) {
         row(
           icon("file", 16),
           span("ellipsis", f.name),
+          rangeAction(f, (next) => {
+            const state = snapshot();
+            if (next) state.files[i] = next;
+            S.intakeDraft = state;
+            openImport(state.project, state);
+          }),
           draftDownload(f),
           f.format === "pdf_text" &&
             btn(
@@ -528,6 +536,17 @@ export function openImport(project = "", preset = null) {
         ),
         preview.parts.map((part, i) => [
           pageBadge(part),
+          part.recording?.selection &&
+            hint(
+              "文件 " +
+                (i + 1) +
+                " 仅导入 " +
+                time(part.recording.selection.start) +
+                " – " +
+                time(part.recording.selection.end) +
+                " 范围的文字，时间仍按原文件计算。",
+              "clock",
+            ),
           part.skipped_blank > 0 &&
             hint(
               "文件 " +

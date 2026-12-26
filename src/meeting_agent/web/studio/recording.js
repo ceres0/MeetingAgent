@@ -21,14 +21,36 @@ import {
   badge,
   saveFile,
 } from "./ui.js";
+import { readAudioDraft, chooseRange } from "./selection.js";
 import { localAudio, convertAudio } from "./audio.js";
 
 // No File or object URL is included in an import payload or persisted in storage.
 const links = new WeakMap();
 export const recordingFile = (part) => links.get(part);
+export function rangeAction(part, done) {
+  const draft = readAudioDraft(part);
+  if (!draft) return null;
+  return btn(
+    draft.first ||
+      draft.last < draft.data.cues.length - 1 ||
+      draft.data.selection
+      ? "调整选段"
+      : "选择范围",
+    () => {
+      const file = links.get(part);
+      chooseRange(part, file, (next) => {
+        if (next && file) links.set(next, file);
+        done(next);
+      });
+    },
+    "plain sm link",
+    "clock",
+    { "aria-label": "选择录音范围 · " + part.name },
+  );
+}
 export function draftDownload(part) {
   return (
-    links.has(part) &&
+    readAudioDraft(part) &&
     btn(
       "下载草稿",
       () => saveFile(part.name + ".json", part.content, "application/json"),

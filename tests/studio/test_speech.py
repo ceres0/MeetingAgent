@@ -232,3 +232,54 @@ def test_pinned_weights_no_silent_network_overwrite_or_redirects(tmp_path):
     with pytest.raises(ValueError):
         install(tmp_path, pack, fetch=True)
     assert dest.read_bytes() == b"other"
+
+
+def test_selection_is_part_of_approval_and_preserves_source_clock(client):
+    base = envelope(row("预算上限为 30 万。", 11, 18), duration=90)
+    trimmed = {**base, "selection": {"start": 11, "end": 18}}
+    packet = {"parts": [part(trimmed)]}
+    preview = client.post(IMPORT + "/preview", json=packet).json()
+    assert preview["parts"][0]["recording"]["selection"] == trimmed["selection"]
+    commit = {**packet, "preview_hash": preview["preview_hash"], "idempotency_key": "scoped"}
+    assert client.post(IMPORT, json={**commit, "parts": [part(base)]}).status_code == 409
+    mid = client.post(IMPORT, json=commit).json()["meeting_id"]
+    route = "/v1/studio/meetings/" + mid
+    doc = client.get(route).json()
+    assert [(t["start"], t["end"]) for t in doc["turns"]] == [(11, 18)]
+    assert doc["parts"][0]["recording"]["duration"] == 90
+    output = client.post(
+        route + "/export",
+        json={
+            "format": "vtt",
+            "base_revision": doc["revision"],
+            "source_revision": doc["source_revision"],
+        },
+    ).json()
+    assert "00:00:11.000 --> 00:00:18.000" in output["content"]
+    question = client.post(
+        route + "/ask",
+        json={
+            "base_revision": doc["revision"],
+            "source_revision": doc["source_revision"],
+            "question": "如果会后改为五十万元怎么办？",
+            "strict": True,
+        },
+    ).json()
+    assert question["insufficient"]
+
+
+@pytest.mark.parametrize(
+    "selection",
+    [
+        {"start": 12, "end": 18},
+        {"start": 11, "end": 15},
+        {"start": 0, "end": 90},
+        {"start": -2, "end": 90},
+        {"start": 0, "end": 91},
+        {"start": 0, "end": 18, "text": "隐藏"},
+    ],
+)
+def test_selection_cannot_cut_through_a_turn_or_exceed_the_original(selection):
+    data = envelope(row("会议开始", 11, 18), duration=90, selection=selection)
+    with pytest.raises(SourceError, match="invalid_speech_draft"):
+        normalize(Intake(parts=[part(data)]))

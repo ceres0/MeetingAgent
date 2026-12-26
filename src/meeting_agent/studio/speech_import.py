@@ -80,9 +80,9 @@ class LocalSpeech:
                 if more
                 else draft.duration == expected
             )
-            if not valid or draft.mode != mode:
+            if not valid or draft.mode != mode or draft.selection is not None:
                 raise SpeechError("speech_invalid")
-            return draft.model_dump()
+            return draft.model_dump(exclude_none=True)
         except SpeechError:
             raise
         except (OSError, ValueError, psutil.Error, subprocess.SubprocessError):

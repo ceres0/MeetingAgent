@@ -77,6 +77,14 @@ function attach(file, part, silent = false) {
   const bound = S.doc.meeting_id;
   player.onloadedmetadata = () => {
     const expected = S.doc?.parts[part]?.recording?.duration;
+    const initial = S.doc?.parts[part]?.recording?.selection?.start;
+    if (
+      S.doc?.meeting_id === bound &&
+      initial &&
+      player.currentTime === 0 &&
+      initial < player.duration
+    )
+      player.currentTime = initial;
     if (
       S.doc?.meeting_id === bound &&
       expected &&
@@ -383,13 +391,14 @@ function recordingStatus(doc, t, clip) {
   const recording = doc.parts[t.part]?.recording;
   if (!recording) return;
   const gaps = [];
-  let end = 0;
+  let end = recording.selection?.start ?? 0;
+  const last = recording.selection?.end ?? recording.duration;
   for (const turn of doc.turns) {
     if (turn.part !== t.part) continue;
     if (turn.start - end >= 5) gaps.push([end, turn.start]);
     end = turn.end;
   }
-  if (recording.duration - end >= 5) gaps.push([end, recording.duration]);
+  if (last - end >= 5) gaps.push([end, last]);
   const pick = select(
     gaps.map(([a, b], i) => [String(i), time(a) + " – " + time(b)]),
     "0",
@@ -409,9 +418,13 @@ function recordingStatus(doc, t, clip) {
     h(
       "summary",
       {},
-      "录音转写 · 请核对数字与发言人",
+      recording.selection
+        ? "录音选段 " + time(recording.selection.start) + " – " + time(last)
+        : "录音转写 · 请核对数字与发言人",
       gaps.length > 0 && " · " + gaps.length + " 处空档",
     ),
+    recording.selection &&
+      sub("只有选定范围的文字参加纪要和检索。播放器仍可播放完整的本地录音。"),
     sub(
       "时间为近似定位。多人声音可能混在同一句。请核实承诺和会后内容，点击逐字稿的校正按钮可复听前后文。",
     ),
