@@ -31,6 +31,7 @@ import {
   stamp,
   gotoTab,
   saveFile,
+  scrollToTurn,
   copy,
   choice,
   paint,
@@ -41,6 +42,7 @@ import {
 import { samplePrompt } from "./intake.js";
 import { canGroup, speakerPicker, groupHistory } from "./speakers.js";
 import { listening } from "./timeline.js";
+import { termPicker, termHistory } from "./terms.js";
 import { sourcePage } from "./pages.js";
 import { citations, cloud, evidence } from "./assistant.js";
 import { prepareTasks } from "./tasks.js";
@@ -60,11 +62,13 @@ const kinds = {
   speaker: "发言人调整",
   speakers: "多段标注",
   undo_speakers: "撤销多段标注",
+  terms: "逐处校词",
+  undo_terms: "撤销校词",
   bookmark: "标记发言",
   memo: "会后笔记",
   context: "会议信息",
 };
-export async function correct(kind, target, value) {
+export async function correct(kind, target, value, request = uid()) {
   if (isSample()) return samplePrompt();
   const doc = S.doc;
   const change = {
@@ -72,7 +76,7 @@ export async function correct(kind, target, value) {
     kind,
     target,
     value,
-    idempotency_key: uid(),
+    idempotency_key: request,
   };
   const result = await api(path("/corrections"), change);
   if (doc !== S.doc) return;
@@ -81,9 +85,24 @@ export async function correct(kind, target, value) {
   const fresh = await api(path());
   if (doc !== S.doc) return;
   const changed = doc.content_revision !== fresh.content_revision;
+  let restoredFocus;
   if (changed) {
     S.chapterStart = null;
     S.messages = [];
+    S.answerRefs = S.answerReturn = S.literalFocus = null;
+    if (["terms", "undo_terms"].includes(kind)) {
+      S.transcriptPage = 0;
+      S.transcriptFilter = "";
+      if (S.tab === "transcript") {
+        const item = fresh.changes.find((e) => e.revision === result.revision);
+        if (item) {
+          restoredFocus = JSON.parse(item.value).selected[0]?.ref;
+          S.bookmarks = false;
+          S.speaker = "";
+          S.focus = restoredFocus;
+        }
+      }
+    }
     S.mode = "local";
     S.activeJob = null;
     S.localChecks.delete(doc.meeting_id);
@@ -106,6 +125,7 @@ export async function correct(kind, target, value) {
   S.byId = new Map(doc.turns.map((t) => [t.id, t]));
   closeModal();
   paint();
+  if (restoredFocus) scrollToTurn(restoredFocus);
   toast(
     kind === "bookmark"
       ? value
@@ -302,7 +322,7 @@ export function transcript() {
   function update(reset = true) {
     if (reset) page = 0;
     const term = query.value.trim().toLowerCase();
-    S.transcriptFilter = term;
+    S.transcriptFilter = query.value.trim();
     S.bookmarks = bookmarks.node.checked;
     S.speaker = speaker.value;
     const turns = doc.turns.filter(
@@ -453,7 +473,20 @@ export function transcript() {
   return group(
     jump && div("chapter-jump", icon("align", 16), jump),
     div("transcript-tools", query, speaker, bookmarks.view),
-    row(summary, spacer(), span("muted tiny", "点击姓名可调整发言人")),
+    div(
+      "row wrap",
+      summary,
+      spacer(),
+      span("muted tiny", "点击姓名可调整发言人"),
+      btn(
+        "逐处校词",
+        () =>
+          isSample() ? samplePrompt() : termPicker(query.value.trim(), correct),
+        "btn sm",
+        "edit",
+      ),
+    ),
+
     list,
     pages,
   );
@@ -475,7 +508,7 @@ export function history() {
               "muted",
               edit.target === "meeting"
                 ? ""
-                : edit.kind === "undo_speakers"
+                : ["undo_speakers", "undo_terms"].includes(edit.kind)
                   ? "v" + edit.target
                   : edit.target,
             ),
@@ -484,13 +517,15 @@ export function history() {
           ),
           ["speakers", "undo_speakers"].includes(edit.kind)
             ? groupHistory(edit, correct, history)
-            : edit.kind === "context"
-              ? sub(
-                  Object.values(JSON.parse(edit.value))
-                    .filter(Boolean)
-                    .join(" · "),
-                )
-              : edit.kind !== "bookmark" && sub(edit.value || "恢复原始内容"),
+            : ["terms", "undo_terms"].includes(edit.kind)
+              ? termHistory(edit, correct, history)
+              : edit.kind === "context"
+                ? sub(
+                    Object.values(JSON.parse(edit.value))
+                      .filter(Boolean)
+                      .join(" · "),
+                  )
+                : edit.kind !== "bookmark" && sub(edit.value || "恢复原始内容"),
         ),
       ),
     row(

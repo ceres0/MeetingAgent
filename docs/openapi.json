@@ -3,7 +3,7 @@
   "info": {
     "title": "会迹 · Meeting Agent",
     "description": "工作台使用 /v1/studio。会议转写、校正、带依据的归纳、发布核对、人工确认与后续进度。保留原 /v1 和 /v1/product 接口。",
-    "version": "1.26.0"
+    "version": "1.27.0"
   },
   "paths": {
     "/health": {
@@ -3479,6 +3479,72 @@
         }
       }
     },
+    "/v1/studio/meetings/{mid}/terms/preview": {
+      "post": {
+        "tags": [
+          "Meeting Studio"
+        ],
+        "summary": "Terms",
+        "operationId": "terms_v1_studio_meetings__mid__terms_preview_post",
+        "parameters": [
+          {
+            "name": "mid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Mid"
+            }
+          },
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TermReview"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/studio/meetings/{mid}/corrections": {
       "post": {
         "tags": [
@@ -4748,6 +4814,8 @@
               "speaker",
               "speakers",
               "undo_speakers",
+              "terms",
+              "undo_terms",
               "memo",
               "bookmark",
               "context"
@@ -6252,6 +6320,83 @@
           "reason"
         ],
         "title": "TaskUpdate"
+      },
+      "TermQuery": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Source"
+          },
+          "replacement": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Replacement"
+          },
+          "case_sensitive": {
+            "type": "boolean",
+            "title": "Case Sensitive",
+            "default": true
+          },
+          "part": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Part"
+          },
+          "context": {
+            "type": "string",
+            "maxLength": 80,
+            "title": "Context",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source",
+          "replacement"
+        ],
+        "title": "TermQuery"
+      },
+      "TermReview": {
+        "properties": {
+          "source_revision": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Source Revision"
+          },
+          "base_revision": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Base Revision"
+          },
+          "query": {
+            "$ref": "#/components/schemas/TermQuery"
+          },
+          "skip": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Skip",
+            "default": 0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source_revision",
+          "base_revision",
+          "query"
+        ],
+        "title": "TermReview"
       },
       "ToolRequest": {
         "properties": {

@@ -22,6 +22,8 @@ uv run --frozen meeting-agent studio --offline --data-dir runtime/studio
 
 **从录音开始。** 可选安装[本机语音模型](docs/studio/speech.md)，打开“导入会议 → 录音转写”，试听后点击开始。预览时间片段，导入后可在逐字稿中边听边改。无需云端密钥。
 
+**修改重复的错词。** 打开“逐字稿 → 逐处校词”，填入原词和新词，可按来源和同段其他关键词缩小范围。逐处复听、勾选，再核对所有更改。详见[选择、撤销与实测](docs/studio/terms.md)。
+
 **试用分页资料。** “导入会议”里选“导入文件”，导入带文字层的 PDF。选“核对文字”按页补录，预览后再确认。在逐字稿点页码，或在问答依据中点“查看来源页”，可以回看导入时的文字。详见[使用限制](docs/studio/guide.md)。
 
 **试用历史汇编。** 选择[周会纪要样例](data/examples/studio-collection.md)后点“按会议拆分”。从日期、行号与原文确认三场会议和一条延期通知。可分别勾选，提交前仍能修改。
@@ -70,6 +72,7 @@ uv sync --frozen --extra codex
 uv run --extra codex python scripts/check_studio_release.py
 uv run --extra codex ruff check .
 uv run --extra codex python -m scripts.public_eval.timed_report
+uv run --extra codex python -m scripts.public_eval.term_report
 uv run --extra codex python -m scripts.public_eval.field_scorecard
 uv run --extra codex python scripts/run_refactor_offline.py --all --output reports/ci/regression.json
 uv run --extra codex python scripts/evaluate_studio_actions.py --baseline docs/studio/validation/actions-0.6.0.json

@@ -1,0 +1,329 @@
+{
+  "sources": {
+    "speech-long": "0290a0e9344f1c22448bce823576d7ac9200937f638745f9a7c2d2da7a10bd88",
+    "recording-questions": "dcf0b0fad80610a62366c523826619fdedd34ca5d0cb2a56b4124cc194156160",
+    "speech-files": "9d47f6e3aa845687916537251109d759596ef694cbe17e55457b730cdf3f8b12"
+  },
+  "dev": {
+    "zh": {
+      "input": "0c06c88618395c1d2af3668b489803f1ee3ba16ab83171c8214e676db1656b31",
+      "counts": {
+        "files": 3,
+        "units": 24583,
+        "aligned": 24111,
+        "seeds": 452
+      },
+      "variants": {
+        "literal": {
+          "places": 69,
+          "correct": 50,
+          "unsure": 8,
+          "recurring": 23,
+          "has_repeat": 9,
+          "has_valid_use": 16,
+          "all_agree": 5,
+          "consistent": 11
+        },
+        "unit": {
+          "places": 69,
+          "correct": 50,
+          "unsure": 8,
+          "recurring": 23,
+          "has_repeat": 9,
+          "has_valid_use": 16,
+          "all_agree": 5,
+          "consistent": 11
+        },
+        "nearby": {
+          "places": 31,
+          "correct": 17,
+          "unsure": 3,
+          "recurring": 18,
+          "has_repeat": 9,
+          "has_valid_use": 10,
+          "all_agree": 6,
+          "consistent": 11
+        }
+      },
+      "review": {
+        "files": 3,
+        "seeds": 452,
+        "places": 69,
+        "correct": 50,
+        "unsure": 8,
+        "consistent": 11,
+        "verified": 3,
+        "changed": 8,
+        "multi": 3,
+        "exported": 1797
+      }
+    },
+    "en": {
+      "input": "a39531b6247e74bde02da49508cc97fa00924fdae434553c1c7b1ea4535295f8",
+      "counts": {
+        "files": 9,
+        "units": 78201,
+        "aligned": 77330,
+        "seeds": 663
+      },
+      "variants": {
+        "literal": {
+          "places": 5504,
+          "correct": 4722,
+          "recurring": 320,
+          "has_repeat": 54,
+          "has_valid_use": 276,
+          "all_agree": 15,
+          "unsure": 669,
+          "consistent": 113
+        },
+        "unit": {
+          "places": 4392,
+          "correct": 3983,
+          "recurring": 281,
+          "has_repeat": 54,
+          "has_valid_use": 236,
+          "all_agree": 22,
+          "unsure": 296,
+          "consistent": 113
+        },
+        "nearby": {
+          "places": 1391,
+          "correct": 1243,
+          "recurring": 204,
+          "has_repeat": 29,
+          "has_valid_use": 168,
+          "all_agree": 19,
+          "unsure": 99,
+          "consistent": 49
+        }
+      },
+      "review": {
+        "files": 9,
+        "seeds": 663,
+        "places": 4388,
+        "correct": 3982,
+        "unsure": 294,
+        "consistent": 112,
+        "verified": 9,
+        "changed": 48,
+        "multi": 9,
+        "exported": 8885
+      }
+    },
+    "en_plus": {
+      "input": "fc1d5505528d6fcebb0e5a24f4886bf13237f487d22962713a4d25e8a4b47d8d",
+      "counts": {
+        "files": 9,
+        "units": 81286,
+        "aligned": 80121,
+        "seeds": 519
+      },
+      "variants": {
+        "literal": {
+          "places": 3957,
+          "correct": 3338,
+          "recurring": 276,
+          "has_repeat": 43,
+          "has_valid_use": 250,
+          "all_agree": 12,
+          "consistent": 96,
+          "unsure": 523
+        },
+        "unit": {
+          "places": 3095,
+          "correct": 2791,
+          "recurring": 245,
+          "has_repeat": 43,
+          "has_valid_use": 217,
+          "all_agree": 13,
+          "consistent": 96,
+          "unsure": 208
+        },
+        "nearby": {
+          "places": 983,
+          "correct": 890,
+          "recurring": 179,
+          "has_repeat": 25,
+          "has_valid_use": 161,
+          "all_agree": 10,
+          "unsure": 50,
+          "consistent": 43
+        }
+      },
+      "review": {
+        "files": 9,
+        "seeds": 519,
+        "places": 3095,
+        "correct": 2791,
+        "consistent": 96,
+        "unsure": 208,
+        "verified": 9,
+        "changed": 38,
+        "multi": 8,
+        "exported": 8426
+      }
+    }
+  },
+  "test": {
+    "zh": {
+      "input": "8c75299b747bdae9f62d9d83d11f7f8f74f196e7a1fc337caa760989c667ad1e",
+      "counts": {
+        "files": 2,
+        "units": 16347,
+        "aligned": 16066,
+        "seeds": 323
+      },
+      "variants": {
+        "literal": {
+          "places": 52,
+          "correct": 41,
+          "recurring": 24,
+          "has_repeat": 5,
+          "has_valid_use": 19,
+          "all_agree": 3,
+          "consistent": 6,
+          "unsure": 5
+        },
+        "unit": {
+          "places": 52,
+          "correct": 41,
+          "recurring": 24,
+          "has_repeat": 5,
+          "has_valid_use": 19,
+          "all_agree": 3,
+          "consistent": 6,
+          "unsure": 5
+        },
+        "nearby": {
+          "places": 25,
+          "correct": 21,
+          "recurring": 16,
+          "has_repeat": 4,
+          "has_valid_use": 13,
+          "all_agree": 3,
+          "consistent": 4,
+          "unsure": 0
+        }
+      },
+      "review": {
+        "files": 2,
+        "seeds": 323,
+        "places": 52,
+        "correct": 41,
+        "consistent": 6,
+        "unsure": 5,
+        "verified": 2,
+        "changed": 4,
+        "multi": 2,
+        "exported": 1166
+      }
+    },
+    "en": {
+      "input": "e287863ee5113baadd27c3f206eb97bfc96b26825a0bcc35dd59d21cc6d06906",
+      "counts": {
+        "files": 9,
+        "units": 84086,
+        "aligned": 79622,
+        "seeds": 695
+      },
+      "variants": {
+        "literal": {
+          "places": 5995,
+          "correct": 4694,
+          "unsure": 1175,
+          "recurring": 365,
+          "has_repeat": 77,
+          "has_valid_use": 300,
+          "all_agree": 29,
+          "consistent": 126
+        },
+        "unit": {
+          "places": 4776,
+          "correct": 4026,
+          "unsure": 624,
+          "recurring": 327,
+          "has_repeat": 77,
+          "has_valid_use": 268,
+          "all_agree": 34,
+          "consistent": 126
+        },
+        "nearby": {
+          "places": 1389,
+          "correct": 1137,
+          "unsure": 176,
+          "recurring": 231,
+          "has_repeat": 57,
+          "has_valid_use": 183,
+          "all_agree": 35,
+          "consistent": 76
+        }
+      },
+      "review": {
+        "files": 9,
+        "seeds": 695,
+        "places": 4774,
+        "correct": 4024,
+        "unsure": 624,
+        "consistent": 126,
+        "verified": 9,
+        "changed": 24,
+        "multi": 9,
+        "exported": 10097
+      }
+    },
+    "en_plus": {
+      "input": "e3beae79208dddf478e1932b2f5ec4536558e8d1ffe8cd6200e178321a909ea3",
+      "counts": {
+        "files": 9,
+        "units": 89501,
+        "aligned": 83848,
+        "seeds": 556
+      },
+      "variants": {
+        "literal": {
+          "places": 5334,
+          "correct": 4185,
+          "unsure": 1050,
+          "recurring": 313,
+          "has_repeat": 64,
+          "has_valid_use": 276,
+          "all_agree": 16,
+          "consistent": 99
+        },
+        "unit": {
+          "places": 4335,
+          "correct": 3654,
+          "unsure": 582,
+          "recurring": 275,
+          "has_repeat": 64,
+          "has_valid_use": 230,
+          "all_agree": 24,
+          "consistent": 99
+        },
+        "nearby": {
+          "places": 1222,
+          "correct": 988,
+          "unsure": 179,
+          "recurring": 210,
+          "has_repeat": 39,
+          "has_valid_use": 172,
+          "all_agree": 25,
+          "consistent": 55
+        }
+      },
+      "review": {
+        "files": 9,
+        "seeds": 556,
+        "places": 4335,
+        "correct": 3654,
+        "unsure": 582,
+        "consistent": 99,
+        "verified": 9,
+        "changed": 30,
+        "multi": 9,
+        "exported": 9712
+      }
+    }
+  }
+}

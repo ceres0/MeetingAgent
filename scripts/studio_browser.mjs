@@ -212,6 +212,79 @@ function silentWave(rate = 8000, frames = 3 * rate) {
   return b;
 }
 
+async function termsJourney(mid) {
+  const inspect = () => get("/v1/studio/meetings/" + mid);
+  const original = await inspect();
+  await click("逐字稿");
+  await click("逐处校词");
+  await dialog().getByLabel("原词").fill("Battery");
+  await dialog().getByLabel("改成").fill("Battery pack");
+  await page.setViewportSize({ width: 350, height: 790 });
+  await widthCheck("term search form");
+  await audit("term search");
+  const nearby = dialog().getByLabel("同段还包含（可选）");
+  await nearby.fill("unrelated");
+  await click("查找位置");
+  await dialog()
+    .getByText(/没有可替换的位置/)
+    .waitFor();
+  await click("更换用词");
+  await nearby.fill("replacement");
+  await click("查找位置");
+  await dialog()
+    .getByText(/找到 11 处/)
+    .waitFor();
+  const boxes = dialog().locator(".term-places input[type=checkbox]");
+  assert.equal(await boxes.count(), 11);
+  assert.equal(await dialog().locator(".term-places input:checked").count(), 0);
+  assert(await button("核对更改").isDisabled());
+  await click("复听第 8 段");
+  await page.waitForFunction(
+    () => document.querySelector("dialog audio")?.paused === false,
+  );
+  await boxes.nth(2).check();
+  await widthCheck("terms with media");
+  await capture("term-choices");
+  await boxes.nth(5).check();
+  await click("核对更改");
+  assert.equal(await dialog().locator(".term-places del").count(), 2);
+  assert.equal(await dialog().locator(".term-places ins").count(), 2);
+  assert.equal((await inspect()).revision, original.revision);
+  await click("返回选择");
+  assert.equal(await dialog().locator(".term-places input:checked").count(), 2);
+  await click("核对更改");
+  await widthCheck("mobile term preview");
+  await audit("term changes before approval");
+  await capture("term-review");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await click("确认校正 2 处");
+  await waitClosed();
+  const changed = await inspect();
+  assert.equal(changed.revision, original.revision + 1);
+  assert.equal(await page.locator(".exchange").count(), 0);
+  assert.deepEqual(
+    changed.turns.filter((v) => v.edited).map((v) => v.id),
+    ["t8", "t46"],
+  );
+  assert.equal(changed.turns[7].text, "Battery pack replacement cost.");
+  assert.equal(changed.turns[7].quote, original.turns[7].quote);
+  await page.reload();
+  await ready();
+  await click("版本记录");
+  await text("查看涉及的 2 段发言", dialog()).click();
+  await click("回看当前第 46 段");
+  await waitClosed();
+  await page.locator("#turn-t46.selected").waitFor();
+  await click("版本记录");
+  await click("撤销这次校词");
+  await click("确认撤销", dialog());
+  await waitClosed();
+  assert.deepEqual((await inspect()).turns, original.turns);
+  mark(
+    "term corrections: review, seek, confirm two of eleven, refresh and restore",
+  );
+}
+
 async function timeChoice(post) {
   await page.setViewportSize({ width: 1440, height: 900 });
   const at = new Set([5, 6, 7, 8, 9, 45, 46, 73, 74, 99, 100]);
@@ -285,6 +358,7 @@ async function timeChoice(post) {
   assert.deepEqual(await order(), changed);
   await click("恢复原顺序");
   assert.deepEqual(await order(), before);
+  await termsJourney(saved.meeting_id);
   await page.goto(url + "/#/meetings/sample");
   await ready();
   mark(

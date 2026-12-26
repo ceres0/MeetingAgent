@@ -338,6 +338,15 @@ function drawTrack(turns, coords, duration) {
   node.append(fragment);
   return node;
 }
+export function canListen(turn) {
+  return (
+    media.has(turn.part) &&
+    turn.start != null &&
+    turn.end != null &&
+    turn.end > turn.start
+  );
+}
+
 export function groupPlayer(part) {
   const clip = media.get(part);
   if (!clip) return null;
@@ -349,8 +358,8 @@ export function groupPlayer(part) {
     "aria-label": "逐段核对录音",
   });
   let until = Infinity;
-  function close() {
-    if (dialog.open && node.isConnected) return;
+  function close(force) {
+    if (force !== true && dialog.open && node.isConnected) return;
     dialog.removeEventListener("close", close);
     node.pause();
     node.removeAttribute("src");
@@ -365,6 +374,7 @@ export function groupPlayer(part) {
   };
   return {
     node,
+    close: () => close(true),
     async play(t) {
       if (t.part !== part || !node.isConnected) return;
       node.currentTime = Math.max(0, t.start - 0.2);

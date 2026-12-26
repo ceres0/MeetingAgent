@@ -28,6 +28,8 @@ def overlays(edits):
     for item in edits:
         kind = item["kind"]
         target = item["target"]
+        if kind in {"text", "terms", "undo_terms"}:
+            continue
         if kind in {"speakers", "undo_speakers"}:
             data = json.loads(item["value"])
             if kind == "speakers":

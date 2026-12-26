@@ -36,6 +36,7 @@ from meeting_agent.studio.series_import import (
 from meeting_agent.studio.sources import ImportRequest, Intake, SourceError, normalize
 from meeting_agent.studio.speech_import import MIME, SpeechError
 from meeting_agent.studio.speech_packet import Mode
+from meeting_agent.studio.term_edits import TermQuery, preview_terms
 from meeting_agent.studio.transcript import SCHEMA as EDIT_SCHEMA
 from meeting_agent.studio.transcript import (
     Correction,
@@ -60,6 +61,11 @@ SCHEMA = (
 
 class Manuscript(Versioned):
     draft: ExactText = Field(min_length=1, max_length=12_000)
+
+
+class TermReview(Versioned):
+    query: TermQuery
+    skip: int = Field(default=0, ge=0, strict=True)
 
 
 class Ask(Versioned):
@@ -203,6 +209,15 @@ def install_studio(app, workspace):
             **request.app.state.studio.current(scope, doc),
             **followups(request.app.state.store, scope, doc, request.state.actor_id),
         }
+
+    @router.post("/meetings/{mid}/terms/preview")
+    def terms(mid: str, payload: TermReview, request: Request, scope: str = Depends(workspace)):
+        doc = load(request.app.state.store, scope, mid)
+        check_version(doc, payload)
+        try:
+            return preview_terms(doc, payload.query, payload.skip)
+        except ValueError:
+            raise HTTPException(422, detail="INVALID_CORRECTION") from None
 
     @router.post("/meetings/{mid}/corrections")
     def correction(

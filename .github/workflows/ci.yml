@@ -33,6 +33,8 @@ jobs:
         run: uv run --extra codex python -m scripts.public_eval.spoken_report
       - name: Compare time-aligned evidence and preserved first quotes
         run: uv run --extra codex python -m scripts.public_eval.timed_report
+      - name: Verify term edits, unchanged words and undo counts
+        run: uv run --extra codex python -m scripts.public_eval.term_report
       - name: Keep the version comparison in sync with the measured results
         run: uv run --extra codex python -m scripts.public_eval.field_scorecard
       - run: uv run --extra codex ruff check .

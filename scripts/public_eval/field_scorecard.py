@@ -424,6 +424,44 @@ def dataset():
         "原问答",
         "增加核对",
     )
+    terms = load("term-results")
+    groups = [v for split in ("dev", "test") for v in terms[split].values()]
+
+    def sum_places(stage, key):
+        return sum(
+            (v["review"] if stage == "review" else v["variants"][stage])[key] for v in groups
+        )
+
+    story(
+        "1.27",
+        "核对",
+        "一个词听错了，其他地方也要改吗",
+        "23 场录音与模拟的首处校正",
+        "英文按完整词查找，默认不勾选。先复听每处，再一次保存。相同写法常常原本就对。",
+        "同一批英文录音有两种转写。查找结果少了 4,198 处，漏掉一处紧邻数字的可改词。共 41 份稿，人工对齐只在评测器用于模拟选择。",
+        "term-results",
+        "terms",
+        [
+            metric(
+                "需要人查看的后续位置",
+                sum_places("literal", "places"),
+                sum_places("review", "places"),
+                None,
+                True,
+                " 处",
+            ),
+            metric(
+                "与首次改法一致的位置",
+                sum_places("literal", "consistent"),
+                sum_places("review", "consistent"),
+                None,
+                False,
+                " 处",
+            ),
+        ],
+        "直接子串",
+        "逐处校词",
+    )
     return result
 
 

@@ -15,6 +15,7 @@ from meeting_agent.studio.library import source_parts
 from meeting_agent.studio.pdf_text import body_text
 from meeting_agent.studio.sources import label, protocol_prefix
 from meeting_agent.studio.speaker_edits import overlays, speaker_payload
+from meeting_agent.studio.term_edits import history_item, term_payload, text_overlays
 from meeting_agent.studio.written import layout_field, written_parts
 
 SCHEMA = """
@@ -64,7 +65,16 @@ class ContextFields(StrictModel):
 
 class Correction(Versioned):
     kind: Literal[
-        "alias", "text", "speaker", "speakers", "undo_speakers", "memo", "bookmark", "context"
+        "alias",
+        "text",
+        "speaker",
+        "speakers",
+        "undo_speakers",
+        "terms",
+        "undo_terms",
+        "memo",
+        "bookmark",
+        "context",
     ]
     target: str = Field(min_length=1, max_length=160)
     value: str = Field(max_length=20000)
@@ -104,6 +114,9 @@ def _ranges(meeting):
 
 def document(meeting: dict, parts: list[dict], edits: list[dict], project_id=None, provider=None):
     fields, undoable = overlays(edits)
+    text_fields, reversible = text_overlays(edits)
+    fields.update(text_fields)
+    undoable.update(reversible)
     context = json.loads(fields.get(("context", "meeting"), "{}"))
     turns, part = [], 0
     written = written_parts(meeting["transcript"], parts)
@@ -209,17 +222,22 @@ def document(meeting: dict, parts: list[dict], edits: list[dict], project_id=Non
             (
                 e["revision"]
                 for e in reversed(edits)
-                if e["kind"] in {"alias", "text", "speaker", "speakers", "undo_speakers", "context"}
+                if e["kind"]
+                in {
+                    "alias",
+                    "text",
+                    "speaker",
+                    "speakers",
+                    "undo_speakers",
+                    "terms",
+                    "undo_terms",
+                    "context",
+                }
             ),
             0,
         ),
         "memo": fields.get(("memo", "meeting"), ""),
-        "changes": [
-            {**item, "undoable": item["revision"] in undoable}
-            if item["kind"] == "speakers"
-            else item
-            for item in edits
-        ],
+        "changes": [history_item(item, undoable) for item in edits],
     }
 
 
@@ -274,6 +292,8 @@ def correct(store, workspace, meeting_id, edit: Correction, actor):
         value = edit.value
         if edit.kind in {"speakers", "undo_speakers"}:
             value = speaker_payload(doc, edit)
+        elif edit.kind in {"terms", "undo_terms"}:
+            value = term_payload(doc, edit)
         elif edit.kind == "alias":
             if edit.target not in {t["original_speaker"] for t in doc["turns"]}:
                 raise NotFound()
