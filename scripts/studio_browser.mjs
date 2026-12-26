@@ -821,12 +821,50 @@ try {
   await click("会议纪要");
   await click("返回问答");
   mark("sample preview, local Q&A and citation navigation");
-  await page.getByLabel("问答方式").selectOption("strict");
+  await page.getByLabel("问答方式").selectOption("local");
   await page
     .getByLabel("输入会议问题")
     .fill("用户灰度开放的比例是 70% 还是 80%？");
   await click("发送问题");
   const recent = page.locator(".exchange").last();
+  await recent.getByText(/未逐字出现「70%」「80%」/).waitFor();
+  await page.evaluate(() =>
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: {
+        writeText: async (v) => {
+          document.documentElement.dataset.copied = v;
+        },
+      },
+    }),
+  );
+  await click("复制回答", recent);
+  const copied = await page.evaluate(
+    () => document.documentElement.dataset.copied,
+  );
+  assert.match(copied, /未逐字出现「70%」「80%」/);
+  assert.match(copied, /\d{2}:\d{2} · 第 /);
+  const questionDraft = "下一条还没想好";
+  await page.getByLabel("输入会议问题").fill(questionDraft);
+  await widthCheck("number warning");
+  await capture("numbers-in-answer");
+  await audit("number warning");
+  const localRequest = page.waitForRequest((req) => req.url().endsWith("/ask"));
+  await click("用原问题谨慎查证", recent);
+  const recheckPacket = (await localRequest).postDataJSON();
+  assert(recheckPacket.strict && !recheckPacket.semantic);
+  assert.equal(recheckPacket.question, "用户灰度开放的比例是 70% 还是 80%？");
+  await recent.getByText(/未逐字找到/).waitFor();
+  assert.equal(
+    await page.getByLabel("输入会议问题").inputValue(),
+    questionDraft,
+  );
+  assert.equal(await page.getByLabel("问答方式").inputValue(), "local");
+  await page.getByLabel("输入会议问题").fill("");
+  await page.getByLabel("问答方式").selectOption("strict");
+  mark(
+    "unmatched numbers travel with copied timestamps, strict follow-up preserves the unsent draft",
+  );
   await recent.getByText(/未逐字找到/).waitFor();
   assert.match(await recent.innerText(), /「70%」「80%」/);
   assert.equal(await recent.locator(".answer-text").count(), 0);

@@ -70,3 +70,29 @@ def test_cautious_qa_is_local_and_does_not_modify_a_meeting_or_task(client):
     assert reply.status_code == 200 and reply.json()["insufficient"]
     assert client.get(url).json() == d
     assert client.get("/v1/product/tasks").json() == []
+
+
+def test_default_excerpt_warns_without_declining_the_original_question():
+    d = sample()
+    m = local_minutes(d)
+    reply = answer(d, "服务端上线灰度范围是不是 25% 或 5%？", m)
+    assert reply["items"] and reply["unseen_numbers"] == ["5%"]
+    assert not reply.get("cautious") and not reply["unchecked_numbers"]
+    assert "unseen_numbers" not in answer(d, "服务端上线灰度范围是不是 ２５％？", m)
+    assert "unseen_numbers" not in answer(d, "服务端上线灰度范围是不是 5%？", m, strict=True)
+
+
+def test_warning_is_limited_to_displayed_text_with_a_bounded_review_budget():
+    from meeting_agent.studio.constraints import check_excerpt_numbers
+
+    result = {"items": [{"text": "版本 1.32 已经上线，票据 FIX-235。", "refs": ["t1"]}]}
+    updated = check_excerpt_numbers("FIX-23 是 1.3 或 1.32 吗，涉及 SDK 吗？", result)
+    assert updated["unseen_numbers"] == ["FIX-23", "1.3"]
+    assert (
+        check_excerpt_numbers("共 " + " ".join(f"{n}%" for n in range(15)), result)[
+            "unchecked_numbers"
+        ]
+        == 3
+    )
+    assert "unseen_numbers" not in result
+    assert check_excerpt_numbers("FIX-23", {"items": []}) == {"items": []}

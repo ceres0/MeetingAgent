@@ -695,8 +695,23 @@ function dialogueAnswer(result) {
     ),
   );
 }
+function numberWarning(result) {
+  const messages = [];
+  if (result.unseen_numbers?.length)
+    messages.push(
+      "以下摘录未逐字出现「" +
+        result.unseen_numbers.join("」「") +
+        "」。请核对数字或编号的出处。",
+    );
+  if (result.unchecked_numbers > 0)
+    messages.push(
+      "另有 " + result.unchecked_numbers + " 项未核对，请拆开提问。",
+    );
+  return messages.join("");
+}
 function copyAnswer(result) {
   const lines = [];
+  if (numberWarning(result)) lines.push(numberWarning(result));
   if (result.items.some((t) => t.turn_order))
     lines.push("含按连续发言顺序定位的内容，请回看原话。");
   if (result.unfinished_quote) lines.push("未说完的原话，尚未定位到答复。");
@@ -715,7 +730,7 @@ function copyAnswer(result) {
       .filter(Boolean)
       .map(
         (t) =>
-          (t.page
+          (t.page || t.start != null || t.clock
             ? (S.doc.parts.length > 1 ? "文件 " + (t.part + 1) + " · " : "") +
               stamp(t) +
               " · "
@@ -870,11 +885,11 @@ function chat() {
     "aria-label": "发送问题",
     title: "发送问题",
   });
-  async function ask(question) {
+  async function ask(question, recheck = false) {
     if (!question.trim()) return prompt.focus();
     if (S.activeJob && ["queued", "running"].includes(S.activeJob.status))
       return toast("正在处理上一项模型请求。");
-    if (mode.value === "model") {
+    if (!recheck && mode.value === "model") {
       return cloud("ask", { question: question.trim() });
     }
     if (send.disabled) return;
@@ -884,13 +899,13 @@ function chat() {
       const answer = await api(path("/ask", doc), {
         ...version(doc),
         question: question.trim(),
-        semantic: mode.value === "semantic",
-        strict: mode.value === "strict",
+        semantic: !recheck && mode.value === "semantic",
+        strict: recheck || mode.value === "strict",
         chapter_start: chapter?.first,
       });
       if (S.doc !== doc || revision !== doc.revision) return;
       remember({ question, answer });
-      if (S.unsent === question) S.unsent = "";
+      if (!recheck && S.unsent === question) S.unsent = "";
       paint();
       $("#question-form textarea")?.focus({ preventScroll: true });
     } finally {
@@ -985,6 +1000,18 @@ function chat() {
           fieldContext(result),
           questionParts(result, prompt),
           literalMatches(result),
+          numberWarning(result) &&
+            div(
+              "number-warning",
+              hint(numberWarning(result), "alert"),
+              (result.chapter?.first ?? null) === (chapter?.first ?? null) &&
+                btn(
+                  "用原问题谨慎查证",
+                  () => ask(m.question, true),
+                  "plain sm link",
+                  "search",
+                ),
+            ),
           result.unmatched?.length > 0 &&
             result.checked_refs?.length > 0 &&
             hint(

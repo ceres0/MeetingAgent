@@ -1546,3 +1546,11 @@
 .quote-turn .listen-clip .muted {
   font-variant-numeric: tabular-nums;
 }
+
+.number-warning {
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+.number-warning .link {
+  margin-top: 6px;
+}

@@ -16,7 +16,7 @@ from meeting_agent.studio.commitments import (
     protocol_noise,
     withdrawn_entries,
 )
-from meeting_agent.studio.constraints import cautious
+from meeting_agent.studio.constraints import cautious, check_excerpt_numbers
 from meeting_agent.studio.dialogue import exchange, scope_mismatch, within_period
 from meeting_agent.studio.evidence import EvidenceIndex, excerpt_for_question, terms
 from meeting_agent.studio.multipart import with_parts
@@ -588,7 +588,7 @@ def answer(doc, question, minutes, *, reranker=None, strict=False):
     )
     query = within_period(doc, question)
     result = with_parts(doc, query, result, strict=strict)
-    return cautious(doc, query, result) if strict else result
+    return cautious(doc, query, result) if strict else check_excerpt_numbers(query, result)
 
 
 def _answer(doc, question, minutes, *, reranker=None, allow_order=False):

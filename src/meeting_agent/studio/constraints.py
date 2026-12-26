@@ -81,6 +81,27 @@ def _background_only(question, missing, texts):
     return False
 
 
+def check_excerpt_numbers(question, result):
+    """Alert on numbers missing from the text the user can read and copy.
+
+    Only inspect visible excerpts. Do not turn a partial search into a negative
+    claim about a whole meeting, or treat a visible number as verified.
+    """
+    if result.get("insufficient") or not result.get("items"):
+        return result
+    targets = [v for v in requirements(question) if any(c.isdecimal() for c in v)]
+    if not targets:
+        return result
+    missing = absent(targets[:LIMIT], [v["text"] for v in result["items"]])
+    if not missing and len(targets) <= LIMIT:
+        return result
+    return {
+        **result,
+        "unseen_numbers": missing,
+        "unchecked_numbers": max(0, len(targets) - LIMIT),
+    }
+
+
 def cautious(doc, question, result):
     """Inspect only evidence that the user can open, never hidden retrieval results."""
     if result["intent"] in {"clarify", "different_meeting", "prompt_source"}:
