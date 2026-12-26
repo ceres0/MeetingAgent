@@ -203,8 +203,7 @@ def main():
             json.dump(data, f, indent=2)
             f.write("\n")
     validate(load(FIRST))
-    if REPLAY.is_file():
-        validate(load(REPLAY), True)
+    validate(load(REPLAY), True)
     print("Verified pinned metadata and paired speech tables without raw recordings.")
 
 
