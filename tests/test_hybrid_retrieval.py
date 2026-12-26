@@ -25,6 +25,7 @@ class StubIndex:
 
 def settings(tmp_path, mode="hybrid", fallback=True):
     return Settings(_env_file=None, data_dir=tmp_path, provider="fake", retrieval_mode=mode,
+                    retrieval_structure="legacy",
                     retrieval_fallback=fallback)
 
 

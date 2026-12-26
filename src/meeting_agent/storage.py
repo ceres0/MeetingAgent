@@ -18,19 +18,29 @@ from typing import Any
 from uuid import uuid4
 
 from meeting_agent.retrieval import chunk_transcript
-from meeting_agent.schemas import Action, Chunk, MeetingInput, RunRequest
+from meeting_agent.schemas import Action, Chunk, MeetingInput, RunRequest, TranscriptSegment
 
 
 class NotFound(Exception):
     """The requested resource does not exist in this workspace."""
 
+    code = "not_found"
+
 
 class Conflict(Exception):
     """An immutable payload, approval, or idempotency key conflicts."""
 
+    def __init__(self, message: str, code: str = "conflict"):
+        super().__init__(message)
+        self.code = code
+
 
 class Forbidden(Exception):
     """The requested effect is not authorized by the business state."""
+
+    def __init__(self, message: str, code: str = "forbidden"):
+        super().__init__(message)
+        self.code = code
 
 
 def _json(value: Any) -> str:
@@ -59,6 +69,11 @@ CREATE TABLE IF NOT EXISTS chunks (
     UNIQUE(workspace_id, meeting_id, ordinal),
     FOREIGN KEY(workspace_id, meeting_id) REFERENCES meetings(workspace_id, meeting_id)
 );
+CREATE TABLE IF NOT EXISTS meeting_metadata (
+    workspace_id TEXT NOT NULL, meeting_id TEXT NOT NULL, segments TEXT NOT NULL,
+    PRIMARY KEY(workspace_id, meeting_id),
+    FOREIGN KEY(workspace_id, meeting_id) REFERENCES meetings(workspace_id, meeting_id)
+);
 CREATE TABLE IF NOT EXISTS external_imports (
     workspace_id TEXT NOT NULL, source_key TEXT NOT NULL,
     meeting_id TEXT NOT NULL, input_hash TEXT NOT NULL,
@@ -73,6 +88,11 @@ CREATE TABLE IF NOT EXISTS runs (
     created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
     UNIQUE(workspace_id, run_id), UNIQUE(workspace_id, idempotency_key),
     FOREIGN KEY(workspace_id, meeting_id) REFERENCES meetings(workspace_id, meeting_id)
+);
+CREATE TABLE IF NOT EXISTS run_metadata (
+    workspace_id TEXT NOT NULL, run_id TEXT NOT NULL, retrieval_filters TEXT NOT NULL,
+    PRIMARY KEY(workspace_id, run_id),
+    FOREIGN KEY(workspace_id, run_id) REFERENCES runs(workspace_id, run_id)
 );
 CREATE TABLE IF NOT EXISTS events (
     event_id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -100,7 +120,12 @@ CREATE TABLE IF NOT EXISTS tasks (
 """
 
 
-class Store:
+from meeting_agent.product_store import PRODUCT_SCHEMA, ProductStoreMixin  # noqa: E402
+from meeting_agent.refactor_storage import REFACTOR_SCHEMA, RefactorStoreMixin  # noqa: E402
+from meeting_agent.review_packets import REVIEW_PACKET_SCHEMA, ReviewPacketMixin  # noqa: E402
+
+
+class Store(ReviewPacketMixin, ProductStoreMixin, RefactorStoreMixin):
     def __init__(self, path: str | Path):
         self.path = str(path)
         self._anchor: sqlite3.Connection | None = None
@@ -114,6 +139,19 @@ class Store:
         with self._connection() as connection:
             connection.execute("PRAGMA journal_mode=WAL")
             connection.executescript(_SCHEMA)
+            connection.executescript(REFACTOR_SCHEMA)
+            connection.executescript(PRODUCT_SCHEMA)
+            connection.executescript(REVIEW_PACKET_SCHEMA)
+        # Re-entrant additive backfill: old text stays addressable even if an
+        # external legacy writer later changes the live meeting row.
+        with self._connection(write=True) as connection:
+            for row in connection.execute("SELECT workspace_id,meeting_id FROM meetings").fetchall():
+                self._source_snapshot(connection, row["workspace_id"], row["meeting_id"])
+            for row in connection.execute("SELECT workspace_id,run_id,meeting_id FROM runs").fetchall():
+                source = self._source_snapshot(connection, row["workspace_id"], row["meeting_id"])
+                connection.execute("INSERT OR IGNORE INTO legacy_run_sources VALUES(?,?,?)", (
+                    row["workspace_id"], row["run_id"], source["source_revision"],
+                ))
 
     def close(self) -> None:
         if self._anchor is not None:
@@ -167,6 +205,47 @@ class Store:
             data["id"] = data["event_id"]
         return data
 
+    @staticmethod
+    def _meeting_segments(connection: sqlite3.Connection, workspace_id: str,
+                          meeting_id: str) -> list[TranscriptSegment]:
+        row = connection.execute(
+            "SELECT segments FROM meeting_metadata WHERE workspace_id=? AND meeting_id=?",
+            (workspace_id, meeting_id),
+        ).fetchone()
+        return [] if row is None else [
+            TranscriptSegment.model_validate(value) for value in json.loads(row["segments"])
+        ]
+
+    def _meeting_result(self, connection: sqlite3.Connection, row: sqlite3.Row) -> dict:
+        data = self._decode(row)
+        data["segments"] = [segment.model_dump(mode="json") for segment in self._meeting_segments(
+            connection, row["workspace_id"], row["meeting_id"],
+        )]
+        context = connection.execute(
+            "SELECT meeting_timezone FROM meeting_context WHERE workspace_id=? AND meeting_id=?",
+            (row["workspace_id"], row["meeting_id"]),
+        ).fetchone()
+        data["meeting_timezone"] = None if context is None else context["meeting_timezone"]
+        data["source_revision"] = self._source_digest(data)
+        return data
+
+    def _run_result(self, connection: sqlite3.Connection, row: sqlite3.Row) -> dict:
+        data = self._decode(row)
+        metadata = connection.execute(
+            "SELECT retrieval_filters FROM run_metadata WHERE workspace_id=? AND run_id=?",
+            (row["workspace_id"], row["run_id"]),
+        ).fetchone()
+        data["retrieval_filters"] = None if metadata is None else json.loads(metadata["retrieval_filters"])
+        refactor = connection.execute(
+            "SELECT metadata FROM refactor_runs WHERE workspace_id=? AND run_id=?",
+            (row["workspace_id"], row["run_id"]),
+        ).fetchone()
+        if refactor is not None:
+            data.update(json.loads(refactor["metadata"]))
+        if connection.execute("SELECT 1 FROM refactor_run_intents WHERE workspace_id=? AND run_id=?", (row["workspace_id"], row["run_id"])).fetchone():
+            data["refactor_intent"] = True
+        return data
+
     def _insert_meeting(self, connection: sqlite3.Connection,
                         workspace_id: str, meeting: MeetingInput) -> dict:
         """Insert meeting and chunks inside the caller's active write transaction."""
@@ -183,7 +262,20 @@ class Store:
             [(chunk.chunk_id, workspace_id, meeting_id, chunk.ordinal, chunk.text,
               chunk.line_start, chunk.line_end, chunk.char_start, chunk.char_end) for chunk in chunks],
         )
-        return self._decode(self._require(connection, "meetings", workspace_id, meeting_id))
+        if meeting.segments:
+            connection.execute(
+                "INSERT INTO meeting_metadata(workspace_id,meeting_id,segments) VALUES (?,?,?)",
+                (workspace_id, meeting_id, _json([
+                    segment.model_dump(mode="json") for segment in meeting.segments
+                ])),
+            )
+        if meeting.meeting_timezone is not None:
+            connection.execute("INSERT INTO meeting_context VALUES(?,?,?)", (
+                workspace_id, meeting_id, meeting.meeting_timezone,
+            ))
+        return self._meeting_result(
+            connection, self._require(connection, "meetings", workspace_id, meeting_id),
+        )
 
     def create_meeting(self, workspace_id: str, meeting: MeetingInput) -> dict:
         with self._connection(write=True) as connection:
@@ -198,7 +290,13 @@ class Store:
         Meeting, chunks, and source mapping commit together, including on retries
         from a different process; the mapping never points to a partial import.
         """
-        digest = _hash(meeting.model_dump(mode="json"))
+        # Empty optional metadata preserves hashes written by older releases.
+        payload = meeting.model_dump(mode="json")
+        if not meeting.segments:
+            payload.pop("segments")
+        if meeting.meeting_timezone is None:
+            payload.pop("meeting_timezone", None)
+        digest = _hash(payload)
         with self._connection(write=True) as connection:
             existing = connection.execute(
                 "SELECT meeting_id, input_hash FROM external_imports WHERE workspace_id=? AND source_key=?",
@@ -207,7 +305,7 @@ class Store:
             if existing is not None:
                 if existing["input_hash"] != digest:
                     raise Conflict("source key already used with a different meeting")
-                return self._decode(self._require(
+                return self._meeting_result(connection, self._require(
                     connection, "meetings", workspace_id, existing["meeting_id"],
                 )), False
             saved = self._insert_meeting(connection, workspace_id, meeting)
@@ -219,7 +317,9 @@ class Store:
 
     def get_meeting(self, workspace_id: str, meeting_id: str) -> dict:
         with self._connection() as connection:
-            return self._decode(self._require(connection, "meetings", workspace_id, meeting_id))
+            return self._meeting_result(
+                connection, self._require(connection, "meetings", workspace_id, meeting_id),
+            )
 
     def list_meetings(self, workspace_id: str) -> list[dict]:
         with self._connection() as connection:
@@ -230,14 +330,42 @@ class Store:
     def get_chunks(self, workspace_id: str, meeting_id: str) -> list[Chunk]:
         with self._connection() as connection:
             self._require(connection, "meetings", workspace_id, meeting_id)
-            return [Chunk.model_validate({key: row[key] for key in Chunk.model_fields})
-                    for row in connection.execute(
-                        "SELECT * FROM chunks WHERE workspace_id=? AND meeting_id=? ORDER BY ordinal",
-                        (workspace_id, meeting_id),
-                    )]
+            segments = self._meeting_segments(connection, workspace_id, meeting_id)
+            chunks = []
+            for row in connection.execute(
+                "SELECT * FROM chunks WHERE workspace_id=? AND meeting_id=? ORDER BY ordinal",
+                (workspace_id, meeting_id),
+            ):
+                # Keep the original chunk table and citation offsets untouched.
+                chunk = Chunk.model_validate({key: row[key] for key in row.keys()
+                                              if key in Chunk.model_fields})
+                annotations = [segment.model_copy(update={
+                    "char_start": max(segment.char_start, chunk.char_start),
+                    "char_end": min(segment.char_end, chunk.char_end),
+                }) for segment in segments
+                    if segment.char_start < chunk.char_end and segment.char_end > chunk.char_start]
+                speakers = list(dict.fromkeys(segment.speaker for segment in annotations if segment.speaker))
+                topics = {segment.topic for segment in annotations if segment.topic}
+                starts = [segment.timestamp_start for segment in annotations if segment.timestamp_start is not None]
+                ends = [segment.timestamp_end for segment in annotations if segment.timestamp_end is not None]
+                chunks.append(chunk.model_copy(update={
+                    "segments": annotations,
+                    "speakers": speakers,
+                    "speaker": speakers[0] if len(speakers) == 1 else None,
+                    "topic": next(iter(topics)) if len(topics) == 1 else None,
+                    "timestamp_start": min(starts) if starts else None,
+                    "timestamp_end": max(ends) if ends else None,
+                }))
+            return chunks
 
-    def create_run(self, workspace_id: str, request: RunRequest) -> tuple[dict, bool]:
-        digest = _hash(request.model_dump(mode="json", exclude={"idempotency_key"}))
+    def create_run(self, workspace_id: str, request: RunRequest, *, refactor_intent: bool = False) -> tuple[dict, bool]:
+        payload = request.model_dump(mode="json", exclude={"idempotency_key"})
+        if request.retrieval_filters is None:
+            payload.pop("retrieval_filters")
+        for name in set(payload) - {"meeting_id", "question", "mode", "retrieval_filters"}:
+            if payload[name] == type(request).model_fields[name].default:
+                payload.pop(name)
+        digest = _hash(payload)
         with self._connection(write=True) as connection:
             existing = connection.execute(
                 "SELECT * FROM runs WHERE workspace_id=? AND idempotency_key=?",
@@ -246,7 +374,7 @@ class Store:
             if existing is not None:
                 if existing["input_hash"] != digest:
                     raise Conflict("idempotency key already used with a different request")
-                return self._decode(existing), False
+                return self._run_result(connection, existing), False
             self._require(connection, "meetings", workspace_id, request.meeting_id)
             run_id, now = f"r_{uuid4().hex}", _now()
             connection.execute(
@@ -254,11 +382,26 @@ class Store:
                 (run_id, workspace_id, request.meeting_id, request.question, request.mode,
                  request.idempotency_key, digest, "pending", None, None, now, now),
             )
-            return self._decode(self._require(connection, "runs", workspace_id, run_id)), True
+            source = self._source_snapshot(connection, workspace_id, request.meeting_id)
+            connection.execute("INSERT INTO legacy_run_sources VALUES(?,?,?)", (
+                workspace_id, run_id, source["source_revision"],
+            ))
+            if refactor_intent:
+                connection.execute("INSERT INTO refactor_run_intents VALUES(?,?)", (workspace_id, run_id))
+            if request.retrieval_filters is not None:
+                connection.execute(
+                    "INSERT INTO run_metadata(workspace_id,run_id,retrieval_filters) VALUES (?,?,?)",
+                    (workspace_id, run_id, _json(request.retrieval_filters.model_dump(mode="json"))),
+                )
+            return self._run_result(
+                connection, self._require(connection, "runs", workspace_id, run_id),
+            ), True
 
     def get_run(self, workspace_id: str, run_id: str) -> dict:
         with self._connection() as connection:
-            return self._decode(self._require(connection, "runs", workspace_id, run_id))
+            return self._run_result(
+                connection, self._require(connection, "runs", workspace_id, run_id),
+            )
 
     def update_run(self, workspace_id: str, run_id: str, **fields) -> dict:
         if fields.keys() - {"status", "result", "error"}:
@@ -272,7 +415,9 @@ class Store:
                 "UPDATE runs SET " + ",".join(f"{key}=?" for key in values) + " WHERE workspace_id=? AND run_id=?",
                 (*values.values(), workspace_id, run_id),
             )
-            return self._decode(self._require(connection, "runs", workspace_id, run_id))
+            return self._run_result(
+                connection, self._require(connection, "runs", workspace_id, run_id),
+            )
 
     def append_event(self, workspace_id: str, run_id: str, event: str, data: dict) -> dict:
         with self._connection(write=True) as connection:
@@ -292,10 +437,18 @@ class Store:
             )]
 
     def save_proposal(self, workspace_id: str, run_id: str, actions: list[dict]) -> dict:
-        canonical_actions = [Action.model_validate(action).model_dump(mode="json") for action in actions]
+        # Preserve the pre-refactor hash schema for legacy runs and approvals.
+        canonical_actions = []
+        for value in actions:
+            action = Action.model_validate(value)
+            canonical_actions.append({"title": action.title, "owner": action.owner,
+                "due_date": action.due_date, "citations": [
+                    {"chunk_id": cite.chunk_id, "quote": cite.quote} for cite in action.citations
+                ]})
         digest = _hash(canonical_actions)
         with self._connection(write=True) as connection:
             run = self._require(connection, "runs", workspace_id, run_id)
+            self._assert_legacy_path(connection, workspace_id, run_id)
             if run["mode"] != "actions":
                 raise Forbidden("qa runs cannot create action proposals")
             existing = connection.execute(
@@ -314,16 +467,26 @@ class Store:
     def get_proposal(self, workspace_id: str, run_id: str) -> dict | None:
         with self._connection() as connection:
             self._require(connection, "runs", workspace_id, run_id)
+            revision = self._current_revision(connection, workspace_id, run_id)
+            if revision is not None:
+                return self._revision_result(connection, revision)
             row = connection.execute(
                 "SELECT * FROM proposals WHERE workspace_id=? AND run_id=?", (workspace_id, run_id),
             ).fetchone()
             return None if row is None else self._decode(row)
 
-    def decide_proposal(self, workspace_id: str, run_id: str, proposal_hash: str, decision: str) -> dict:
+    def decide_proposal(self, workspace_id: str, run_id: str, proposal_hash: str, decision: str,
+                        *, actor_id: str | None = None, revision: int | None = None,
+                        execution_target: str = "local_tasks") -> dict:
+        if self._has_versioned_proposal(workspace_id, run_id):
+            return self._decide_version(workspace_id, run_id, proposal_hash, decision,
+                                        actor_id, revision, execution_target)
         if decision not in {"approve", "reject"}:
             raise ValueError("decision must be approve or reject")
         with self._connection(write=True) as connection:
             proposal = self._require(connection, "proposals", workspace_id, run_id)
+            self._assert_legacy_path(connection, workspace_id, run_id)
+            self._assert_legacy_source(connection, workspace_id, run_id)
             if proposal["proposal_hash"] != proposal_hash:
                 raise Conflict("proposal hash does not match reviewed content")
             if proposal["decision"] is not None:
@@ -336,9 +499,16 @@ class Store:
             )
             return self._decode(self._require(connection, "proposals", workspace_id, run_id))
 
-    def execute_proposal(self, workspace_id: str, run_id: str, proposal_hash: str) -> list[dict]:
+    def execute_proposal(self, workspace_id: str, run_id: str, proposal_hash: str,
+                         *, actor_id: str | None = None, revision: int | None = None,
+                         execution_target: str = "local_tasks", authorized: bool = True) -> list[dict]:
+        if self._has_versioned_proposal(workspace_id, run_id):
+            return self._execute_version(workspace_id, run_id, proposal_hash, actor_id,
+                                         revision, execution_target, authorized)
         with self._connection(write=True) as connection:
             proposal = self._require(connection, "proposals", workspace_id, run_id)
+            self._assert_legacy_path(connection, workspace_id, run_id)
+            self._assert_legacy_source(connection, workspace_id, run_id)
             if proposal["proposal_hash"] != proposal_hash:
                 raise Conflict("proposal hash does not match reviewed content")
             if proposal["status"] not in {"approved", "executed"}:
@@ -368,6 +538,6 @@ class Store:
 
     def list_tasks(self, workspace_id: str) -> list[dict]:
         with self._connection() as connection:
-            return [self._decode(row) for row in connection.execute(
+            return [self._task_result(connection, row) for row in connection.execute(
                 "SELECT * FROM tasks WHERE workspace_id=? ORDER BY created_at,task_id", (workspace_id,),
             )]

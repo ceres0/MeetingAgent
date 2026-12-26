@@ -85,12 +85,23 @@ def _configuration(report):
         raise ValueError("Configuration SHA does not match its frozen configuration")
     if type(config["fake"]) is not bool or type(config["retrieval_fallback"]) is not bool:
         raise ValueError("Configuration fake/retrieval_fallback must be booleans")
+    codex = config["provider"] == "openai-codex"
     for key in ["provider", "model", "thinking", "reasoning_effort"]:
+        if key == "reasoning_effort" and config["provider"] == "mimo" and config[key] is None:
+            continue
+        if key in {"thinking", "reasoning_effort"} and config[key] is None and (codex or config["fake"]):
+            continue
         if not isinstance(config[key], str) or not config[key].strip():
             raise ValueError(f"Missing critical generation parameter: {key}")
-    if not config["fake"] and not config["provider_endpoint"]:
+    if codex and config["model"] == "sdk-default":
+        raise ValueError("Codex comparisons require an explicit CODEX_MODEL to freeze generation configuration")
+    if codex and config["reasoning_effort"] is None:
+        raise ValueError("Codex comparisons require an explicit CODEX_REASONING_EFFORT to freeze generation configuration")
+    if not codex and not config["fake"] and not config["provider_endpoint"]:
         raise ValueError("A real generation provider endpoint is required")
     for key in ["max_output_tokens", "max_context_chars", "retrieval_candidates"]:
+        if key == "max_output_tokens" and codex and config[key] is None:
+            continue
         if type(config[key]) is not int or config[key] <= 0:
             raise ValueError(f"Invalid generation/retrieval budget: {key}")
     if (type(config["llm_timeout_seconds"]) not in {int, float}

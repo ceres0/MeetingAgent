@@ -11,7 +11,7 @@ import re
 from bisect import bisect_left, bisect_right
 from copy import deepcopy
 
-from meeting_agent.schemas import Chunk
+from meeting_agent.schemas import Chunk, TranscriptSegment
 
 _LINE_BREAK = re.compile(r"\r\n|[\n\r\v\f\x1c-\x1e\x85\u2028\u2029]")
 _SENTENCE_END = re.compile(r"[。！？；](?:[ \t]+)?|[.!?;](?:[ \t]+|$)")
@@ -25,9 +25,48 @@ def _integer(value: object, *, minimum: int = 0) -> bool:
 
 
 def _identifier(unit: dict) -> str:
-    content = json.dumps(["evidence-unit-v1", *(unit[key] for key in _UNIT_FIELDS)],
-                         ensure_ascii=False, separators=(",", ":"))
+    identity = ["evidence-unit-v1", *(unit[key] for key in _UNIT_FIELDS)]
+    if unit.get("source_metadata"):
+        identity.append({"source_metadata": unit["source_metadata"]})
+    for key in ("workspace_id", "source_revision"):
+        if unit.get(key) is not None:
+            identity.append({key: unit[key]})
+    content = json.dumps(identity,
+                         ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     return "eu_" + hashlib.sha256(content.encode("utf-8")).hexdigest()[:24]
+
+
+def _source_metadata(chunk: dict, start: int, end: int) -> list[dict]:
+    """Clip annotation characters, keeping recorded times at their source scope.
+
+    Character cuts cannot establish a word's exact recording time. These times
+    remain anchors from the enclosing source annotation, without interpolation.
+    """
+    result = []
+    annotations = chunk.get("segments", [])
+    if annotations:
+        for raw in annotations:
+            segment = TranscriptSegment.model_validate(raw)
+            low, high = max(start, segment.char_start), min(end, segment.char_end)
+            values = segment.model_dump(exclude_none=True, exclude={"char_start", "char_end"})
+            if low >= high or not values:
+                continue
+            row = {"char_start": low, "char_end": high, **values}
+            if segment.timestamp_start is not None or segment.timestamp_end is not None:
+                row["timestamp_basis"] = "source_segment_recording_seconds"
+            result.append(row)
+    else:
+        # Older callers can supply chunk summaries without per-turn annotations.
+        # Preserve that coarser provenance instead of inventing speaker spans.
+        values = {key: chunk[key] for key in (
+            "speaker", "speakers", "topic", "timestamp_start", "timestamp_end",
+        ) if chunk.get(key) is not None and chunk.get(key) != []}
+        if values:
+            row = {"char_start": start, "char_end": end, "metadata_scope": "source_chunk", **values}
+            if chunk.get("timestamp_start") is not None or chunk.get("timestamp_end") is not None:
+                row["timestamp_basis"] = "source_chunk_recording_seconds"
+            result.append(row)
+    return result
 
 
 def _line_spans(text: str, max_chars: int) -> list[tuple[int, int]]:
@@ -117,6 +156,12 @@ def build_evidence_units(evidence: list[dict | Chunk], *, max_unit_chars: int = 
                 "line_start": chunk["line_start"] + bisect_right(line_break_ends, start),
                 "line_end": chunk["line_start"] + bisect_left(line_break_ends, end),
             }
+            for key in ("workspace_id", "source_revision"):
+                if chunk.get(key) is not None:
+                    unit[key] = chunk[key]
+            metadata = _source_metadata(chunk, unit["char_start"], unit["char_end"])
+            if metadata:
+                unit["source_metadata"] = metadata
             unit["unit_id"] = _identifier(unit)
             units.append(unit)
     return units
@@ -127,6 +172,7 @@ def _unit_registry(units: list[dict]) -> dict[str, dict]:
         raise ValueError("evidence units must be a list")
     registry: dict[str, dict] = {}
     scope: str | None = None
+    authority: tuple | None = None
     for unit in units:
         if not isinstance(unit, dict) or any(key not in unit for key in (*_UNIT_FIELDS, "unit_id")):
             raise ValueError("malformed evidence unit")
@@ -147,6 +193,10 @@ def _unit_registry(units: list[dict]) -> dict[str, dict]:
         if scope is not None and unit["meeting_id"] != scope:
             raise ValueError("evidence units cross meeting scope")
         scope = unit["meeting_id"]
+        current_authority = (unit.get("workspace_id"), unit.get("source_revision"))
+        if authority is not None and current_authority != authority:
+            raise ValueError("evidence units cross workspace or source revision")
+        authority = current_authority
         if unit["unit_id"] in registry:
             raise ValueError("duplicate evidence unit identifier")
         registry[unit["unit_id"]] = unit
@@ -174,6 +224,8 @@ def resolve_model_draft(raw: dict, units: list[dict]) -> dict:
                 raise ValueError(f"{group} entries must be objects")
             if "citations" in item:
                 raise ValueError("model draft must choose evidence_ids, not supply citations")
+            if item.get("duplicate_resolution", "unresolved") != "unresolved":
+                raise ValueError("model cannot authorize duplicate identity confirmation")
             identifiers = item.pop("evidence_ids", None)
             if not isinstance(identifiers, list) or not 1 <= len(identifiers) <= 5:
                 raise ValueError("each claim/action requires one to five evidence_ids")
@@ -184,7 +236,16 @@ def resolve_model_draft(raw: dict, units: list[dict]) -> dict:
                 raise ValueError("duplicate evidence_id in claim/action")
             if any(identifier not in registry for identifier in identifiers):
                 raise ValueError("unknown evidence_id outside supplied context")
+            for support in item.get("field_support", {}).values():
+                field_ids = support.get("supporting_evidence_ids", []) + support.get("contradicting_evidence_ids", [])
+                if any(identifier not in registry or identifier not in identifiers for identifier in field_ids):
+                    raise ValueError("field evidence_id outside supplied context")
             item["citations"] = [{"chunk_id": registry[identifier]["chunk_id"],
-                                  "quote": registry[identifier]["quote"]}
+                                  "quote": registry[identifier]["quote"],
+                                  **({"evidence_id": identifier,
+                                      **{key: registry[identifier][key] for key in (
+                                          "meeting_id", "workspace_id", "source_revision", "char_start", "char_end", "line_start", "line_end")
+                                         if key in registry[identifier]}}
+                                     if registry[identifier].get("source_revision") is not None else {})}
                                  for identifier in identifiers]
     return resolved

@@ -27,6 +27,7 @@ def main():
         raise SystemExit("Refusing to overwrite a diagnostic report.")
     dataset = json.loads(args.dataset.read_bytes())
     report = json.loads(args.report.read_bytes())
+    original_config = report.get("configuration", report)
     case = next(c for c in dataset["cases"] if c["case_id"] == args.case_id)
     original = next(c for c in report["cases"] if c["case_id"] == args.case_id)
     meeting = next(m for m in dataset["meetings"] if m["meeting_id"] == case["meeting_id"])
@@ -41,7 +42,7 @@ def main():
                 "ordinals": [c["ordinal"] for c in selected]}
 
     raw_query = [c.model_dump() for c in retrieve(chunks, [case["question"]],
-        max_chars=report["max_context_chars"])]
+        max_chars=original_config["max_context_chars"])]
     oracle = [c.model_dump() for c in chunks if any(quote in c.text for quote in gold)]
     if not all(coverage(oracle)["gold_quotes_present"]):
         raise SystemExit("This diagnostic requires whole gold quotes mapped to source chunks.")
@@ -56,12 +57,16 @@ def main():
                               "A successful oracle call does not change the original end-to-end failure or prove a production fix."]}
     if args.oracle_call:
         settings = Settings()
-        if settings.provider != "deepseek" or settings.model != report["model"]:
+        if (not settings.is_real_provider
+                or settings.provider != original_config.get("provider")
+                or settings.effective_model != original_config.get("model")):
             raise SystemExit("Diagnostic must use the original real model.")
         if sum(len(c["text"]) for c in oracle) > settings.max_context_chars:
             raise SystemExit("Oracle context exceeds the existing context budget.")
-        result["model"] = settings.model
-        result["max_output_tokens"] = settings.max_output_tokens
+        result["provider"] = settings.provider
+        result["model"] = settings.effective_model
+        result["max_output_tokens"] = settings.effective_max_output_tokens
+        result["provider_package_versions"] = settings.provider_package_versions
         try:
             draft, usage = make_model(settings).complete("draft", {
                 "question": case["question"], "mode": case.get("mode", "qa"),

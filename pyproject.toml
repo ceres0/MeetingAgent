@@ -21,6 +21,11 @@ dev = ["pytest>=8,<10", "ruff>=0.11,<1"]
 [project.scripts]
 meeting-agent = "meeting_agent.cli:app"
 
+[project.optional-dependencies]
+codex = [
+    "openai-codex>=0.160.1,<0.161",
+]
+
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"

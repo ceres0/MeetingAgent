@@ -1,0 +1,2358 @@
+{
+  "schema_version": 1,
+  "kind": "saved_journey_failure_excerpts",
+  "created_on": "2026-10-10",
+  "provenance": {
+    "source_log": "reports/journey-evaluation-20261010/live/model-calls.json",
+    "source_log_sha256": "24377962855e424e435cac539bb46a2b3171879100a9344e34436f2be44691e1",
+    "source_dataset": "reports/journey-evaluation-20261010/live/dataset.json",
+    "source_dataset_sha256": "3f51c9f8f724478c5786001c7e83f56f4a90aff416bd5585bab7522521c5be32",
+    "record_index_base": 0,
+    "hash_algorithm": "sha256 canonical JSON (UTF-8, sorted keys, compact separators) for records/excerpts; raw bytes for files",
+    "source_kind": "synthetic_only",
+    "excerpt_values_unchanged": true,
+    "frozen_journey_gold_modified": false,
+    "limitations": [
+      "真实历史输出保持原样；新代码解析或拒绝旧输出不证明重新调用真实模型已改善。",
+      "new_edge_cases是另行编写的工程边界，不属于冻结journey-v1的新增金标。",
+      "受控新响应必须显式标为scripted，不得冒充模型自动修好了旧输出。"
+    ]
+  },
+  "sources": [
+    {
+      "id": "reading_20261009",
+      "group_id": "riverside_reading",
+      "title": "河岸读书会准备确认",
+      "transcript": "林朔：今天把 10 月 18 日河岸读书会的准备事项定下来。我们借的是社区二楼阅览室，现场最多接待三十人，不增加现场售票。\n叶岚：参加指南我原先想在 10 月 12 日发出去，这只是草稿排期，还没有群发。\n林朔：纸质签到卡也先放在备选里。我们上次有人临时忘带证件，这次最好让参加者在指南里提前看清要求。\n孟遥：我负责检查无障碍通道，10 月 12 日前完成检查。\n周澈：阅读区旁边还会摆三箱流动图书。如果货梯不能用，搬运路线可能经过消防门，需要先让安保确认。\n林朔：对，路线没确认就不能安排车辆。这里说的是运输安排，不是让你现在就叫车。\n叶岚：场馆刚通知，12 日上午要维护入口。指南里的入口示意图要等维护结束才能定稿，所以 12 日发不合适。\n林朔：那就确定由叶岚在下周二发送参加指南，替代刚才的 10 月 12 日排期。\n叶岚：收到，下周二就是 10 月 13 日，我按这个最终日期发送。\n孟遥：签到改用现有二维码就够了，纸质卡反而会分散志愿者的注意力。\n林朔：纸质签到卡取消，不再印制；现有二维码继续使用，不另开制作任务。\n周澈：安保确认临时搬运路线后，我负责联系搬运车辆，最晚 10 月 14 日完成联系。\n林朔：截至现在安保还没有确认，所以联系车辆这项暂时不能开始，先保留这个前置条件。\n叶岚：参加指南和联系车辆是两件事，指南还是按 13 日发，不用等车辆安排完成。",
+      "meeting_date": "2026-10-09",
+      "meeting_timezone": "Asia/Shanghai"
+    },
+    {
+      "id": "exhibit_20261009",
+      "group_id": "xiqiao_exhibit",
+      "title": "西桥展馆布置检查分工",
+      "transcript": "顾棠：西桥展馆的小型摄影展下周布置，今天先把现场检查工作分清。入口宣传文案已经定稿，这次不安排重新撰写。\n顾棠：展架数量核对必须在 10 月 14 日前完成，负责人今天还没有确定。\n迟雨：展架这项不要先挂在我名下，我只承担出口标识的检查。\n顾棠：确认由迟雨检查出口标识，10 月 12 日前完成。\n迟雨：我会记录哪些位置被展板遮挡，但是否采购新标识不在今天的决定里。\n顾棠：收到。展架负责人等会后排班再指定，当前记录里保留未定；不要因为缺人就把这项漏掉。",
+      "meeting_date": "2026-10-09",
+      "meeting_timezone": "Asia/Shanghai"
+    }
+  ],
+  "saved_excerpts": [
+    {
+      "id": "jv04_direct_dates",
+      "record_index": 46,
+      "trial_id": "JV04-direct-r2",
+      "stage": "extract_window",
+      "json_path": "output.actions",
+      "selected_indices": [
+        0,
+        1,
+        2
+      ],
+      "record_sha256": "6cff900d191c8ddad32c894b153ae97c2eb739a4584a55c3f8e9edee2900e953",
+      "excerpt_sha256": "62cafc1312be15938fc424fecdcacbea30aab7dcc5438bf9ae773e71a7806cb1",
+      "value": [
+        {
+          "item_id": null,
+          "source_action_quote": null,
+          "title": "发送10月18日河岸读书会参加指南",
+          "owner": "叶岚",
+          "due_date": null,
+          "due_raw": "下周二就是 10 月 13 日",
+          "due_date_derivation": null,
+          "due_date_ambiguous": true,
+          "owner_raw": "叶岚",
+          "semantic_status": "confirmed",
+          "condition": null,
+          "condition_status": "unknown",
+          "duplicate_resolution": "unresolved",
+          "supersedes_item_ids": [],
+          "related_item_ids": [],
+          "relation_type": null,
+          "field_support": {
+            "title": {
+              "origin": "meeting_explicit",
+              "support": "supported",
+              "raw_value": "发送参加指南",
+              "supporting_evidence_ids": [
+                "eu_02ba7411508ef3cba6a0c4ba"
+              ],
+              "contradicting_evidence_ids": [],
+              "derivation": null,
+              "human_change_event_id": null
+            },
+            "owner": {
+              "origin": "meeting_explicit",
+              "support": "supported",
+              "raw_value": "叶岚",
+              "supporting_evidence_ids": [
+                "eu_02ba7411508ef3cba6a0c4ba",
+                "eu_0869bc3b56ababb529c750f8"
+              ],
+              "contradicting_evidence_ids": [],
+              "derivation": null,
+              "human_change_event_id": null
+            },
+            "due_date": {
+              "origin": "meeting_explicit",
+              "support": "supported",
+              "raw_value": "下周二就是 10 月 13 日",
+              "supporting_evidence_ids": [
+                "eu_0869bc3b56ababb529c750f8"
+              ],
+              "contradicting_evidence_ids": [],
+              "derivation": "会议日期2026-10-09为周五，下周二为2026-10-13",
+              "human_change_event_id": null
+            },
+            "semantic_status": {
+              "origin": "meeting_explicit",
+              "support": "supported",
+              "raw_value": "那就确定由叶岚在下周二发送参加指南",
+              "supporting_evidence_ids": [
+                "eu_02ba7411508ef3cba6a0c4ba",
+                "eu_0869bc3b56ababb529c750f8"
+              ],
+              "contradicting_evidence_ids": [],
+              "derivation": null,
+              "human_change_event_id": null
+            }
+          },
+          "citations": [
+            {
+              "chunk_id": "scan_f2ebba60d312af3cab159cf3d0e77b1a",
+              "quote": "叶岚：参加指南我原先想在 10 月 12 日发出去，这只是草稿排期，还没有群发。\n",
+              "evidence_id": "eu_570e538bdf5d02dad95d6ed2",
+              "meeting_id": "m_8a8f23d6c79c4c80adc9245b52685120",
+              "workspace_id": "journey",
+              "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+              "char_start": 62,
+              "char_end": 103,
+              "line_start": 2,
+              "line_end": 2
+            },
+            {
+              "chunk_id": "scan_ac6ed3deccf7bfb14639354ebb612645",
+              "quote": "叶岚：场馆刚通知，12 日上午要维护入口。指南里的入口示意图要等维护结束才能定稿，所以 12 日发不合适。\n",
+              "evidence_id": "eu_a9d4e6156fd9147054c46693",
+              "meeting_id": "m_8a8f23d6c79c4c80adc9245b52685120",
+              "workspace_id": "journey",
+              "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+              "char_start": 269,
+              "char_end": 323,
+              "line_start": 7,
+              "line_end": 7
+            },
+            {
+              "chunk_id": "scan_7ab78254c615150c1b4a8c4a294d4548",
+              "quote": "林朔：那就确定由叶岚在下周二发送参加指南，替代刚才的 10 月 12 日排期。\n",
+              "evidence_id": "eu_02ba7411508ef3cba6a0c4ba",
+              "meeting_id": "m_8a8f23d6c79c4c80adc9245b52685120",
+              "workspace_id": "journey",
+              "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+              "char_start": 323,
+              "char_end": 363,
+              "line_start": 8,
+              "line_end": 8
+            },
+            {
+              "chunk_id": "scan_ee233de74f72468f14dfa2c97308eaa8",
+              "quote": "叶岚：收到，下周二就是 10 月 13 日，我按这个最终日期发送。\n",
+              "evidence_id": "eu_0869bc3b56ababb529c750f8",
+              "meeting_id": "m_8a8f23d6c79c4c80adc9245b52685120",
+              "workspace_id": "journey",
+              "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+              "char_start": 363,
+              "char_end": 397,
+              "line_start": 9,
+              "line_end": 9
+            },
+            {
+              "chunk_id": "scan_594248e4ef039a7c259b217e4debc865",
+              "quote": "叶岚：参加指南和联系车辆是两件事，指南还是按 13 日发，不用等车辆安排完成。",
+              "evidence_id": "eu_6dca0757353a21fb4a9b7bae",
+              "meeting_id": "m_8a8f23d6c79c4c80adc9245b52685120",
+              "workspace_id": "journey",
+              "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+              "char_start": 549,
+              "char_end": 588,
+              "line_start": 14,
+              "line_end": 14
+            }
+          ]
+        },
+        {
+          "item_id": null,
+          "source_action_quote": null,
+          "title": "检查无障碍通道",
+          "owner": "孟遥",
+          "due_date": null,
+          "due_raw": "10 月 12 日前完成检查",
+          "due_date_derivation": null,
+          "due_date_ambiguous": true,
+          "owner_raw": "孟遥",
+          "semantic_status": "confirmed",
+          "condition": null,
+          "condition_status": "unknown",
+          "duplicate_resolution": "unresolved",
+          "supersedes_item_ids": [],
+          "related_item_ids": [],
+          "relation_type": null,
+          "field_support": {
+            "title": {
+              "origin": "meeting_explicit",
+              "support": "supported",
+              "raw_value": "检查无障碍通道",
+              "supporting_evidence_ids": [
+                "eu_c5ba7df58b9e98bf3aa4c18e"
+              ],
+              "contradicting_evidence_ids": [],
+              "derivation": null,
+              "human_change_event_id": null
+            },
+            "owner": {
+              "origin": "meeting_explicit",
+              "support": "supported",
+              "raw_value": "孟遥",
+              "supporting_evidence_ids": [
+                "eu_c5ba7df58b9e98bf3aa4c18e"
+              ],
+              "contradicting_evidence_ids": [],
+              "derivation": null,
+              "human_change_event_id": null
+            },
+            "due_date": {
+              "origin": "meeting_explicit",
+              "support": "supported",
+              "raw_value": "10 月 12 日前完成检查",
+              "supporting_evidence_ids": [
+                "eu_c5ba7df58b9e98bf3aa4c18e"
+              ],
+              "contradicting_evidence_ids": [],
+              "derivation": null,
+              "human_change_event_id": null
+            },
+            "semantic_status": {
+              "origin": "meeting_explicit",
+              "support": "supported",
+              "raw_value": "10 月 12 日前完成检查",
+              "supporting_evidence_ids": [
+                "eu_c5ba7df58b9e98bf3aa4c18e"
+              ],
+              "contradicting_evidence_ids": [],
+              "derivation": null,
+              "human_change_event_id": null
+            }
+          },
+          "citations": [
+            {
+              "chunk_id": "scan_ab82b36abb841d6e947e221fcaabd01b",
+              "quote": "孟遥：我负责检查无障碍通道，10 月 12 日前完成检查。\n",
+              "evidence_id": "eu_c5ba7df58b9e98bf3aa4c18e",
+              "meeting_id": "m_8a8f23d6c79c4c80adc9245b52685120",
+              "workspace_id": "journey",
+              "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+              "char_start": 152,
+              "char_end": 182,
+              "line_start": 4,
+              "line_end": 4
+            }
+          ]
+        },
+        {
+          "item_id": null,
+          "source_action_quote": null,
+          "title": "联系搬运车辆",
+          "owner": "周澈",
+          "due_date": null,
+          "due_raw": "最晚 10 月 14 日完成联系",
+          "due_date_derivation": null,
+          "due_date_ambiguous": true,
+          "owner_raw": "周澈",
+          "semantic_status": "conditional",
+          "condition": "安保先确认临时搬运路线（含货梯不可用时经消防门的路线）后才能开始联系车辆",
+          "condition_status": "unmet",
+          "duplicate_resolution": "unresolved",
+          "supersedes_item_ids": [],
+          "related_item_ids": [],
+          "relation_type": null,
+          "field_support": {
+            "title": {
+              "origin": "meeting_explicit",
+              "support": "supported",
+              "raw_value": "联系搬运车辆",
+              "supporting_evidence_ids": [
+                "eu_a2e4d5646a7f335d07477462"
+              ],
+              "contradicting_evidence_ids": [],
+              "derivation": null,
+              "human_change_event_id": null
+            },
+            "owner": {
+              "origin": "meeting_explicit",
+              "support": "supported",
+              "raw_value": "周澈",
+              "supporting_evidence_ids": [
+                "eu_a2e4d5646a7f335d07477462"
+              ],
+              "contradicting_evidence_ids": [],
+              "derivation": null,
+              "human_change_event_id": null
+            },
+            "due_date": {
+              "origin": "meeting_explicit",
+              "support": "supported",
+              "raw_value": "最晚 10 月 14 日完成联系",
+              "supporting_evidence_ids": [
+                "eu_a2e4d5646a7f335d07477462"
+              ],
+              "contradicting_evidence_ids": [],
+              "derivation": null,
+              "human_change_event_id": null
+            },
+            "condition": {
+              "origin": "meeting_explicit",
+              "support": "supported",
+              "raw_value": "安保确认临时搬运路线后",
+              "supporting_evidence_ids": [
+                "eu_84fa15107c323cc7611912b4",
+                "eu_5ef7b35ea9c34f1ee1f45b16"
+              ],
+              "contradicting_evidence_ids": [],
+              "derivation": null,
+              "human_change_event_id": null
+            },
+            "condition_status": {
+              "origin": "meeting_explicit",
+              "support": "supported",
+              "raw_value": "截至现在安保还没有确认",
+              "supporting_evidence_ids": [
+                "eu_5ef7b35ea9c34f1ee1f45b16"
+              ],
+              "contradicting_evidence_ids": [],
+              "derivation": null,
+              "human_change_event_id": null
+            },
+            "semantic_status": {
+              "origin": "meeting_explicit",
+              "support": "supported",
+              "raw_value": "联系车辆这项暂时不能开始，先保留这个前置条件",
+              "supporting_evidence_ids": [
+                "eu_5ef7b35ea9c34f1ee1f45b16"
+              ],
+              "contradicting_evidence_ids": [],
+              "derivation": null,
+              "human_change_event_id": null
+            }
+          },
+          "citations": [
+            {
+              "chunk_id": "scan_ed6fbe411454b66006593b62fbefd161",
+              "quote": "周澈：阅读区旁边还会摆三箱流动图书。如果货梯不能用，搬运路线可能经过消防门，需要先让安保确认。\n",
+              "evidence_id": "eu_84fa15107c323cc7611912b4",
+              "meeting_id": "m_8a8f23d6c79c4c80adc9245b52685120",
+              "workspace_id": "journey",
+              "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+              "char_start": 182,
+              "char_end": 230,
+              "line_start": 5,
+              "line_end": 5
+            },
+            {
+              "chunk_id": "scan_37da792d1242fefbddea6b8cba75544d",
+              "quote": "林朔：对，路线没确认就不能安排车辆。这里说的是运输安排，不是让你现在就叫车。\n",
+              "evidence_id": "eu_a9a2e49305a85a4e33c97ecd",
+              "meeting_id": "m_8a8f23d6c79c4c80adc9245b52685120",
+              "workspace_id": "journey",
+              "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+              "char_start": 230,
+              "char_end": 269,
+              "line_start": 6,
+              "line_end": 6
+            },
+            {
+              "chunk_id": "scan_f2f1daa5c3bac223d7010cb85d5814cf",
+              "quote": "周澈：安保确认临时搬运路线后，我负责联系搬运车辆，最晚 10 月 14 日完成联系。\n",
+              "evidence_id": "eu_a2e4d5646a7f335d07477462",
+              "meeting_id": "m_8a8f23d6c79c4c80adc9245b52685120",
+              "workspace_id": "journey",
+              "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+              "char_start": 465,
+              "char_end": 508,
+              "line_start": 12,
+              "line_end": 12
+            },
+            {
+              "chunk_id": "scan_6fdc8687c275596c7d4f3d28b2129079",
+              "quote": "林朔：截至现在安保还没有确认，所以联系车辆这项暂时不能开始，先保留这个前置条件。\n",
+              "evidence_id": "eu_5ef7b35ea9c34f1ee1f45b16",
+              "meeting_id": "m_8a8f23d6c79c4c80adc9245b52685120",
+              "workspace_id": "journey",
+              "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+              "char_start": 508,
+              "char_end": 549,
+              "line_start": 13,
+              "line_end": 13
+            },
+            {
+              "chunk_id": "scan_594248e4ef039a7c259b217e4debc865",
+              "quote": "叶岚：参加指南和联系车辆是两件事，指南还是按 13 日发，不用等车辆安排完成。",
+              "evidence_id": "eu_6dca0757353a21fb4a9b7bae",
+              "meeting_id": "m_8a8f23d6c79c4c80adc9245b52685120",
+              "workspace_id": "journey",
+              "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+              "char_start": 549,
+              "char_end": 588,
+              "line_start": 14,
+              "line_end": 14
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jv04_overlap_candidates",
+      "record_index": 12,
+      "trial_id": "JV04-workflow-r2",
+      "stage": "reconcile_actions",
+      "json_path": "payload.candidates",
+      "selected_indices": [
+        3,
+        4
+      ],
+      "record_sha256": "410e5e97cc2e16fb5a9dce8d76f7fe8ecff89122b78e19047a4e9aa92488f835",
+      "excerpt_sha256": "b51207e5225c81bf40374062547668ccbed62f992ac0fcdc1c8781bc4d799fc1",
+      "value": [
+        {
+          "item_id": "item_944228fa755ab59cb301b6df",
+          "source_action_quote": "那就确定由叶岚在下周二发送参加指南",
+          "title": "由叶岚在下周二发送参加指南（替代原先10月12日发送的草稿排期）",
+          "owner": "叶岚",
+          "due_date": "2026-10-13",
+          "due_raw": "下周二",
+          "due_date_derivation": "calendar_week_monday_v1;meeting_date=2026-10-09;timezone=Asia/Shanghai;raw=下周二",
+          "due_date_ambiguous": false,
+          "owner_raw": "叶岚",
+          "semantic_status": "confirmed",
+          "condition": "须等12日上午入口维护结束后才能定稿指南入口示意图",
+          "condition_status": "unknown",
+          "duplicate_resolution": "unresolved",
+          "supersedes_item_ids": [],
+          "related_item_ids": [],
+          "relation_type": null,
+          "field_support": {
+            "title": {
+              "origin": "meeting_explicit",
+              "support": "supported",
+              "raw_value": null,
+              "supporting_evidence_ids": [
+                "eu_312b778fe0eeb1981a18d9b5",
+                "eu_4d380ba455f525668205a9ba"
+              ],
+              "contradicting_evidence_ids": [],
+              "derivation": null,
+              "human_change_event_id": null
+            },
+            "owner": {
+              "origin": "meeting_explicit",
+              "support": "supported",
+              "raw_value": null,
+              "supporting_evidence_ids": [
+                "eu_312b778fe0eeb1981a18d9b5"
+              ],
+              "contradicting_evidence_ids": [],
+              "derivation": null,
+              "human_change_event_id": null
+            },
+            "due_date": {
+              "origin": "meeting_inferred",
+              "support": "supported",
+              "raw_value": "下周二",
+              "supporting_evidence_ids": [
+                "eu_312b778fe0eeb1981a18d9b5"
+              ],
+              "contradicting_evidence_ids": [
+                "eu_747f05d5ac26992ae0b845f8"
+              ],
+              "derivation": "calendar_week_monday_v1;meeting_date=2026-10-09;timezone=Asia/Shanghai;raw=下周二",
+              "human_change_event_id": null
+            },
+            "condition": {
+              "origin": "meeting_explicit",
+              "support": "supported",
+              "raw_value": null,
+              "supporting_evidence_ids": [
+                "eu_4d380ba455f525668205a9ba"
+              ],
+              "contradicting_evidence_ids": [],
+              "derivation": null,
+              "human_change_event_id": null
+            },
+            "semantic_status": {
+              "origin": "meeting_explicit",
+              "support": "supported",
+              "raw_value": null,
+              "supporting_evidence_ids": [
+                "eu_312b778fe0eeb1981a18d9b5"
+              ],
+              "contradicting_evidence_ids": [],
+              "derivation": null,
+              "human_change_event_id": null
+            },
+            "duplicate_resolution": {
+              "origin": "meeting_explicit",
+              "support": "supported",
+              "raw_value": null,
+              "supporting_evidence_ids": [
+                "eu_747f05d5ac26992ae0b845f8"
+              ],
+              "contradicting_evidence_ids": [],
+              "derivation": null,
+              "human_change_event_id": null
+            }
+          },
+          "citations": [
+            {
+              "chunk_id": "scan_2ef4b56f9e2c1989cee994feca708e9a",
+              "quote": "林朔：那就确定由叶岚在下周二发送参加指南，替代刚才的",
+              "evidence_id": "eu_312b778fe0eeb1981a18d9b5",
+              "meeting_id": "m_93fd8b3b8a7f4cba8c83548fe9f3bf36",
+              "workspace_id": "journey",
+              "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+              "char_start": 323,
+              "char_end": 349,
+              "line_start": 8,
+              "line_end": 8
+            },
+            {
+              "chunk_id": "scan_ac6ed3deccf7bfb14639354ebb612645",
+              "quote": "叶岚：场馆刚通知，12 日上午要维护入口。指南里的入口示意图要等维护结束才能定稿，所以 12 日发不合适。\n",
+              "evidence_id": "eu_4d380ba455f525668205a9ba",
+              "meeting_id": "m_93fd8b3b8a7f4cba8c83548fe9f3bf36",
+              "workspace_id": "journey",
+              "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+              "char_start": 269,
+              "char_end": 323,
+              "line_start": 7,
+              "line_end": 7
+            },
+            {
+              "chunk_id": "scan_f2ebba60d312af3cab159cf3d0e77b1a",
+              "quote": "叶岚：参加指南我原先想在 10 月 12 日发出去，这只是草稿排期，还没有群发。\n",
+              "evidence_id": "eu_747f05d5ac26992ae0b845f8",
+              "meeting_id": "m_93fd8b3b8a7f4cba8c83548fe9f3bf36",
+              "workspace_id": "journey",
+              "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+              "char_start": 62,
+              "char_end": 103,
+              "line_start": 2,
+              "line_end": 2
+            }
+          ]
+        },
+        {
+          "item_id": "item_3da6c1b0ac028c284bdbe1b9",
+          "source_action_quote": "那就确定由叶岚在下周二发送参加指南，替代刚才的 10 月 12 日排期。",
+          "title": "由叶岚在下周二（10月13日）发送参加指南，替代原10月12日排期",
+          "owner": "叶岚",
+          "due_date": null,
+          "due_raw": "下周二（10月13日）",
+          "due_date_derivation": null,
+          "due_date_ambiguous": true,
+          "owner_raw": "叶岚",
+          "semantic_status": "confirmed",
+          "condition": "入口示意图须等12日上午入口维护结束后才能定稿",
+          "condition_status": "unknown",
+          "duplicate_resolution": "unresolved",
+          "supersedes_item_ids": [],
+          "related_item_ids": [],
+          "relation_type": null,
+          "field_support": {
+            "title": {
+              "origin": "meeting_explicit",
+              "support": "supported",
+              "raw_value": null,
+              "supporting_evidence_ids": [
+                "eu_4397ff2c8bbb99803ae70318"
+              ],
+              "contradicting_evidence_ids": [],
+              "derivation": null,
+              "human_change_event_id": null
+            },
+            "owner": {
+              "origin": "meeting_explicit",
+              "support": "supported",
+              "raw_value": null,
+              "supporting_evidence_ids": [
+                "eu_4397ff2c8bbb99803ae70318",
+                "eu_e4f5f4c13366758352bc54f4"
+              ],
+              "contradicting_evidence_ids": [],
+              "derivation": null,
+              "human_change_event_id": null
+            },
+            "due_date": {
+              "origin": "meeting_explicit",
+              "support": "supported",
+              "raw_value": "10月13日",
+              "supporting_evidence_ids": [
+                "eu_4397ff2c8bbb99803ae70318",
+                "eu_e4f5f4c13366758352bc54f4"
+              ],
+              "contradicting_evidence_ids": [],
+              "derivation": null,
+              "human_change_event_id": null
+            },
+            "condition": {
+              "origin": "meeting_explicit",
+              "support": "supported",
+              "raw_value": null,
+              "supporting_evidence_ids": [
+                "eu_4d380ba455f525668205a9ba"
+              ],
+              "contradicting_evidence_ids": [],
+              "derivation": null,
+              "human_change_event_id": null
+            },
+            "condition_status": {
+              "origin": "meeting_explicit",
+              "support": "insufficient",
+              "raw_value": null,
+              "supporting_evidence_ids": [],
+              "contradicting_evidence_ids": [],
+              "derivation": null,
+              "human_change_event_id": null
+            },
+            "semantic_status": {
+              "origin": "meeting_explicit",
+              "support": "supported",
+              "raw_value": null,
+              "supporting_evidence_ids": [
+                "eu_4397ff2c8bbb99803ae70318"
+              ],
+              "contradicting_evidence_ids": [],
+              "derivation": null,
+              "human_change_event_id": null
+            },
+            "duplicate_resolution": {
+              "origin": "meeting_explicit",
+              "support": "supported",
+              "raw_value": null,
+              "supporting_evidence_ids": [
+                "eu_4397ff2c8bbb99803ae70318"
+              ],
+              "contradicting_evidence_ids": [],
+              "derivation": null,
+              "human_change_event_id": null
+            }
+          },
+          "citations": [
+            {
+              "chunk_id": "scan_ac6ed3deccf7bfb14639354ebb612645",
+              "quote": "叶岚：场馆刚通知，12 日上午要维护入口。指南里的入口示意图要等维护结束才能定稿，所以 12 日发不合适。\n",
+              "evidence_id": "eu_4d380ba455f525668205a9ba",
+              "meeting_id": "m_93fd8b3b8a7f4cba8c83548fe9f3bf36",
+              "workspace_id": "journey",
+              "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+              "char_start": 269,
+              "char_end": 323,
+              "line_start": 7,
+              "line_end": 7
+            },
+            {
+              "chunk_id": "scan_7ab78254c615150c1b4a8c4a294d4548",
+              "quote": "林朔：那就确定由叶岚在下周二发送参加指南，替代刚才的 10 月 12 日排期。\n",
+              "evidence_id": "eu_4397ff2c8bbb99803ae70318",
+              "meeting_id": "m_93fd8b3b8a7f4cba8c83548fe9f3bf36",
+              "workspace_id": "journey",
+              "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+              "char_start": 323,
+              "char_end": 363,
+              "line_start": 8,
+              "line_end": 8
+            },
+            {
+              "chunk_id": "scan_ee233de74f72468f14dfa2c97308eaa8",
+              "quote": "叶岚：收到，下周二就是 10 月 13 日，我按这个最终日期发送。\n",
+              "evidence_id": "eu_e4f5f4c13366758352bc54f4",
+              "meeting_id": "m_93fd8b3b8a7f4cba8c83548fe9f3bf36",
+              "workspace_id": "journey",
+              "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+              "char_start": 363,
+              "char_end": 397,
+              "line_start": 9,
+              "line_end": 9
+            },
+            {
+              "chunk_id": "scan_594248e4ef039a7c259b217e4debc865",
+              "quote": "叶岚：参加指南和联系车辆是两件事，指南还是按 13 日发，不用等车辆安排完成。",
+              "evidence_id": "eu_85617fde4431e2add5fdc87c",
+              "meeting_id": "m_93fd8b3b8a7f4cba8c83548fe9f3bf36",
+              "workspace_id": "journey",
+              "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+              "char_start": 549,
+              "char_end": 588,
+              "line_start": 14,
+              "line_end": 14
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jv04_linked_duplicate_output",
+      "record_index": 12,
+      "trial_id": "JV04-workflow-r2",
+      "stage": "reconcile_actions",
+      "json_path": "output.actions",
+      "selected_indices": [
+        3,
+        4
+      ],
+      "record_sha256": "410e5e97cc2e16fb5a9dce8d76f7fe8ecff89122b78e19047a4e9aa92488f835",
+      "excerpt_sha256": "f8e0823375675ea73f5016858fbd0295e5cef1cc230d7a3f2bc37e4156b33a91",
+      "value": [
+        {
+          "item_id": "item_944228fa755ab59cb301b6df",
+          "source_action_quote": "那就确定由叶岚在下周二发送参加指南，替代刚才的 10 月 12 日排期。",
+          "title": "由叶岚在下周二发送参加指南（替代原先10月12日草稿排期）",
+          "owner": "叶岚",
+          "due_date": "2026-10-13",
+          "due_raw": "下周二",
+          "due_date_derivation": "calendar_week_monday_v1;meeting_date=2026-10-09;timezone=Asia/Shanghai;raw=下周二",
+          "due_date_ambiguous": false,
+          "owner_raw": "叶岚",
+          "semantic_status": "confirmed",
+          "condition": "须等12日上午入口维护结束后才能定稿指南入口示意图",
+          "condition_status": "unknown",
+          "duplicate_resolution": "unresolved",
+          "supersedes_item_ids": [],
+          "related_item_ids": [
+            "item_3da6c1b0ac028c284bdbe1b9"
+          ],
+          "relation_type": "coreference",
+          "field_support": {
+            "title": {
+              "origin": "meeting_explicit",
+              "support": "supported",
+              "raw_value": null,
+              "supporting_evidence_ids": [
+                "eu_4397ff2c8bbb99803ae70318"
+              ],
+              "contradicting_evidence_ids": [],
+              "derivation": null,
+              "human_change_event_id": null
+            },
+            "owner": {
+              "origin": "meeting_explicit",
+              "support": "supported",
+              "raw_value": "叶岚",
+              "supporting_evidence_ids": [
+                "eu_4397ff2c8bbb99803ae70318"
+              ],
+              "contradicting_evidence_ids": [],
+              "derivation": null,
+              "human_change_event_id": null
+            },
+            "due_date": {
+              "origin": "meeting_inferred",
+              "support": "supported",
+              "raw_value": "下周二",
+              "supporting_evidence_ids": [
+                "eu_e4f5f4c13366758352bc54f4",
+                "eu_4397ff2c8bbb99803ae70318"
+              ],
+              "contradicting_evidence_ids": [
+                "eu_747f05d5ac26992ae0b845f8"
+              ],
+              "derivation": "calendar_week_monday_v1;meeting_date=2026-10-09;timezone=Asia/Shanghai;raw=下周二",
+              "human_change_event_id": null
+            },
+            "condition": {
+              "origin": "meeting_explicit",
+              "support": "supported",
+              "raw_value": null,
+              "supporting_evidence_ids": [
+                "eu_4d380ba455f525668205a9ba"
+              ],
+              "contradicting_evidence_ids": [],
+              "derivation": null,
+              "human_change_event_id": null
+            },
+            "semantic_status": {
+              "origin": "meeting_explicit",
+              "support": "supported",
+              "raw_value": null,
+              "supporting_evidence_ids": [
+                "eu_4397ff2c8bbb99803ae70318",
+                "eu_e4f5f4c13366758352bc54f4"
+              ],
+              "contradicting_evidence_ids": [],
+              "derivation": null,
+              "human_change_event_id": null
+            },
+            "duplicate_resolution": {
+              "origin": "meeting_explicit",
+              "support": "supported",
+              "raw_value": null,
+              "supporting_evidence_ids": [
+                "eu_747f05d5ac26992ae0b845f8"
+              ],
+              "contradicting_evidence_ids": [],
+              "derivation": null,
+              "human_change_event_id": null
+            }
+          },
+          "citations": [
+            {
+              "chunk_id": "scan_7ab78254c615150c1b4a8c4a294d4548",
+              "quote": "林朔：那就确定由叶岚在下周二发送参加指南，替代刚才的 10 月 12 日排期。\n",
+              "evidence_id": "eu_4397ff2c8bbb99803ae70318",
+              "meeting_id": "m_93fd8b3b8a7f4cba8c83548fe9f3bf36",
+              "workspace_id": "journey",
+              "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+              "char_start": 323,
+              "char_end": 363,
+              "line_start": 8,
+              "line_end": 8
+            },
+            {
+              "chunk_id": "scan_ac6ed3deccf7bfb14639354ebb612645",
+              "quote": "叶岚：场馆刚通知，12 日上午要维护入口。指南里的入口示意图要等维护结束才能定稿，所以 12 日发不合适。\n",
+              "evidence_id": "eu_4d380ba455f525668205a9ba",
+              "meeting_id": "m_93fd8b3b8a7f4cba8c83548fe9f3bf36",
+              "workspace_id": "journey",
+              "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+              "char_start": 269,
+              "char_end": 323,
+              "line_start": 7,
+              "line_end": 7
+            },
+            {
+              "chunk_id": "scan_ee233de74f72468f14dfa2c97308eaa8",
+              "quote": "叶岚：收到，下周二就是 10 月 13 日，我按这个最终日期发送。\n",
+              "evidence_id": "eu_e4f5f4c13366758352bc54f4",
+              "meeting_id": "m_93fd8b3b8a7f4cba8c83548fe9f3bf36",
+              "workspace_id": "journey",
+              "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+              "char_start": 363,
+              "char_end": 397,
+              "line_start": 9,
+              "line_end": 9
+            },
+            {
+              "chunk_id": "scan_f2ebba60d312af3cab159cf3d0e77b1a",
+              "quote": "叶岚：参加指南我原先想在 10 月 12 日发出去，这只是草稿排期，还没有群发。\n",
+              "evidence_id": "eu_747f05d5ac26992ae0b845f8",
+              "meeting_id": "m_93fd8b3b8a7f4cba8c83548fe9f3bf36",
+              "workspace_id": "journey",
+              "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+              "char_start": 62,
+              "char_end": 103,
+              "line_start": 2,
+              "line_end": 2
+            },
+            {
+              "chunk_id": "scan_594248e4ef039a7c259b217e4debc865",
+              "quote": "叶岚：参加指南和联系车辆是两件事，指南还是按 13 日发，不用等车辆安排完成。",
+              "evidence_id": "eu_85617fde4431e2add5fdc87c",
+              "meeting_id": "m_93fd8b3b8a7f4cba8c83548fe9f3bf36",
+              "workspace_id": "journey",
+              "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+              "char_start": 549,
+              "char_end": 588,
+              "line_start": 14,
+              "line_end": 14
+            }
+          ]
+        },
+        {
+          "item_id": "item_3da6c1b0ac028c284bdbe1b9",
+          "source_action_quote": "那就确定由叶岚在下周二发送参加指南，替代刚才的 10 月 12 日排期。",
+          "title": "由叶岚在下周二（10月13日）发送参加指南，替代原10月12日排期",
+          "owner": "叶岚",
+          "due_date": "10月13日",
+          "due_raw": "下周二（10月13日）",
+          "due_date_derivation": null,
+          "due_date_ambiguous": true,
+          "owner_raw": "叶岚",
+          "semantic_status": "confirmed",
+          "condition": "入口示意图须等12日上午入口维护结束后才能定稿",
+          "condition_status": "unknown",
+          "duplicate_resolution": "unresolved",
+          "supersedes_item_ids": [],
+          "related_item_ids": [
+            "item_944228fa755ab59cb301b6df"
+          ],
+          "relation_type": "coreference",
+          "field_support": {
+            "title": {
+              "origin": "meeting_explicit",
+              "support": "supported",
+              "raw_value": null,
+              "supporting_evidence_ids": [
+                "eu_4397ff2c8bbb99803ae70318"
+              ],
+              "contradicting_evidence_ids": [],
+              "derivation": null,
+              "human_change_event_id": null
+            },
+            "owner": {
+              "origin": "meeting_explicit",
+              "support": "supported",
+              "raw_value": "叶岚",
+              "supporting_evidence_ids": [
+                "eu_4397ff2c8bbb99803ae70318",
+                "eu_e4f5f4c13366758352bc54f4"
+              ],
+              "contradicting_evidence_ids": [],
+              "derivation": null,
+              "human_change_event_id": null
+            },
+            "due_date": {
+              "origin": "meeting_explicit",
+              "support": "supported",
+              "raw_value": "10月13日",
+              "supporting_evidence_ids": [
+                "eu_4397ff2c8bbb99803ae70318",
+                "eu_e4f5f4c13366758352bc54f4"
+              ],
+              "contradicting_evidence_ids": [],
+              "derivation": null,
+              "human_change_event_id": null
+            },
+            "condition": {
+              "origin": "meeting_explicit",
+              "support": "supported",
+              "raw_value": null,
+              "supporting_evidence_ids": [
+                "eu_4d380ba455f525668205a9ba"
+              ],
+              "contradicting_evidence_ids": [],
+              "derivation": null,
+              "human_change_event_id": null
+            },
+            "condition_status": {
+              "origin": "meeting_explicit",
+              "support": "insufficient",
+              "raw_value": null,
+              "supporting_evidence_ids": [],
+              "contradicting_evidence_ids": [],
+              "derivation": null,
+              "human_change_event_id": null
+            },
+            "semantic_status": {
+              "origin": "meeting_explicit",
+              "support": "supported",
+              "raw_value": null,
+              "supporting_evidence_ids": [
+                "eu_4397ff2c8bbb99803ae70318"
+              ],
+              "contradicting_evidence_ids": [],
+              "derivation": null,
+              "human_change_event_id": null
+            },
+            "duplicate_resolution": {
+              "origin": "meeting_explicit",
+              "support": "supported",
+              "raw_value": null,
+              "supporting_evidence_ids": [
+                "eu_4397ff2c8bbb99803ae70318"
+              ],
+              "contradicting_evidence_ids": [],
+              "derivation": null,
+              "human_change_event_id": null
+            }
+          },
+          "citations": [
+            {
+              "chunk_id": "scan_7ab78254c615150c1b4a8c4a294d4548",
+              "quote": "林朔：那就确定由叶岚在下周二发送参加指南，替代刚才的 10 月 12 日排期。\n",
+              "evidence_id": "eu_4397ff2c8bbb99803ae70318",
+              "meeting_id": "m_93fd8b3b8a7f4cba8c83548fe9f3bf36",
+              "workspace_id": "journey",
+              "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+              "char_start": 323,
+              "char_end": 363,
+              "line_start": 8,
+              "line_end": 8
+            },
+            {
+              "chunk_id": "scan_ee233de74f72468f14dfa2c97308eaa8",
+              "quote": "叶岚：收到，下周二就是 10 月 13 日，我按这个最终日期发送。\n",
+              "evidence_id": "eu_e4f5f4c13366758352bc54f4",
+              "meeting_id": "m_93fd8b3b8a7f4cba8c83548fe9f3bf36",
+              "workspace_id": "journey",
+              "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+              "char_start": 363,
+              "char_end": 397,
+              "line_start": 9,
+              "line_end": 9
+            },
+            {
+              "chunk_id": "scan_ac6ed3deccf7bfb14639354ebb612645",
+              "quote": "叶岚：场馆刚通知，12 日上午要维护入口。指南里的入口示意图要等维护结束才能定稿，所以 12 日发不合适。\n",
+              "evidence_id": "eu_4d380ba455f525668205a9ba",
+              "meeting_id": "m_93fd8b3b8a7f4cba8c83548fe9f3bf36",
+              "workspace_id": "journey",
+              "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+              "char_start": 269,
+              "char_end": 323,
+              "line_start": 7,
+              "line_end": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jv05_false_condition",
+      "record_index": 3,
+      "trial_id": "JV05-workflow-r1",
+      "stage": "reconcile_actions",
+      "json_path": "output.actions",
+      "selected_indices": [
+        0
+      ],
+      "record_sha256": "650b6025610ab4061f819c26a43cb2b2bc5b2492948601aaf8944200e0f5fcf8",
+      "excerpt_sha256": "654b00f92431723629f44c6a078c5b8c5848f69a7b61f5b1a18a18e50233c794",
+      "value": [
+        {
+          "item_id": "item_5e58b0c04de740d048a146b4",
+          "source_action_quote": "展架数量核对必须在 10 月 14 日前完成，负责人今天还没有确定",
+          "title": "核对展架数量",
+          "owner": null,
+          "due_date": "2026-10-14",
+          "due_raw": "10 月 14 日前",
+          "due_date_derivation": "依据会议日期 2026-10-09（Asia/Shanghai），‘10 月 14 日前’推导为 2026-10-14",
+          "due_date_ambiguous": false,
+          "owner_raw": null,
+          "semantic_status": "conditional",
+          "condition": "展架负责人等会后排班再指定，当前记录里保留未定",
+          "condition_status": "unknown",
+          "duplicate_resolution": "unresolved",
+          "supersedes_item_ids": [],
+          "related_item_ids": [],
+          "relation_type": null,
+          "field_support": {
+            "title": {
+              "origin": "meeting_explicit",
+              "support": "supported",
+              "raw_value": "展架数量核对",
+              "supporting_evidence_ids": [
+                "eu_1cd9a084c94c850fd9809a92"
+              ],
+              "contradicting_evidence_ids": [],
+              "derivation": null,
+              "human_change_event_id": null
+            },
+            "owner": {
+              "origin": "meeting_explicit",
+              "support": "ambiguous",
+              "raw_value": "负责人今天还没有确定",
+              "supporting_evidence_ids": [
+                "eu_1cd9a084c94c850fd9809a92",
+                "eu_7c6b136e06b74dcccaacd790"
+              ],
+              "contradicting_evidence_ids": [
+                "eu_bdfeb7ce282d3926516d2619"
+              ],
+              "derivation": "迟雨明确表示展架不挂在其名下，负责人保持未定",
+              "human_change_event_id": null
+            },
+            "due_date": {
+              "origin": "meeting_explicit",
+              "support": "supported",
+              "raw_value": "10 月 14 日前",
+              "supporting_evidence_ids": [
+                "eu_1cd9a084c94c850fd9809a92"
+              ],
+              "contradicting_evidence_ids": [],
+              "derivation": null,
+              "human_change_event_id": null
+            },
+            "condition": {
+              "origin": "meeting_explicit",
+              "support": "supported",
+              "raw_value": "展架负责人等会后排班再指定，当前记录里保留未定",
+              "supporting_evidence_ids": [
+                "eu_7c6b136e06b74dcccaacd790"
+              ],
+              "contradicting_evidence_ids": [],
+              "derivation": null,
+              "human_change_event_id": null
+            },
+            "condition_status": {
+              "origin": "meeting_inferred",
+              "support": "insufficient",
+              "raw_value": null,
+              "supporting_evidence_ids": [],
+              "contradicting_evidence_ids": [],
+              "derivation": "会议未说明排班是否已完成，条件状态未知",
+              "human_change_event_id": null
+            },
+            "semantic_status": {
+              "origin": "meeting_explicit",
+              "support": "supported",
+              "raw_value": "必须在 10 月 14 日前完成",
+              "supporting_evidence_ids": [
+                "eu_1cd9a084c94c850fd9809a92",
+                "eu_7c6b136e06b74dcccaacd790"
+              ],
+              "contradicting_evidence_ids": [],
+              "derivation": null,
+              "human_change_event_id": null
+            },
+            "duplicate_resolution": {
+              "origin": "meeting_inferred",
+              "support": "insufficient",
+              "raw_value": null,
+              "supporting_evidence_ids": [],
+              "contradicting_evidence_ids": [],
+              "derivation": "本轮无重复归并依据",
+              "human_change_event_id": null
+            }
+          },
+          "citations": [
+            {
+              "chunk_id": "scan_4ab44f0ad240a409c6b274464e0cfa10",
+              "quote": "顾棠：展架数量核对必须在 10 月 14 日前完成，负责人今天还没有确定。\n",
+              "evidence_id": "eu_1cd9a084c94c850fd9809a92",
+              "meeting_id": "m_7eb9cf2510774f899cb09bbe32926f51",
+              "workspace_id": "journey",
+              "source_revision": "8bfb4b688abbaddfaa6ed8cc3c32519807b9ed58018f3047baaf389594f86584",
+              "char_start": 53,
+              "char_end": 91,
+              "line_start": 2,
+              "line_end": 2
+            },
+            {
+              "chunk_id": "scan_92e2169b2e5219817c826667d412dc3c",
+              "quote": "顾棠：收到。展架负责人等会后排班再指定，当前记录里保留未定；不要因为缺人就把这项漏掉。",
+              "evidence_id": "eu_7c6b136e06b74dcccaacd790",
+              "meeting_id": "m_7eb9cf2510774f899cb09bbe32926f51",
+              "workspace_id": "journey",
+              "source_revision": "8bfb4b688abbaddfaa6ed8cc3c32519807b9ed58018f3047baaf389594f86584",
+              "char_start": 184,
+              "char_end": 227,
+              "line_start": 6,
+              "line_end": 6
+            },
+            {
+              "chunk_id": "scan_a9334c61d09bd9c4bdb16975bd1edaed",
+              "quote": "迟雨：展架这项不要先挂在我名下，我只承担出口标识的检查。\n",
+              "evidence_id": "eu_bdfeb7ce282d3926516d2619",
+              "meeting_id": "m_7eb9cf2510774f899cb09bbe32926f51",
+              "workspace_id": "journey",
+              "source_revision": "8bfb4b688abbaddfaa6ed8cc3c32519807b9ed58018f3047baaf389594f86584",
+              "char_start": 91,
+              "char_end": 120,
+              "line_start": 3,
+              "line_end": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jv05_initial_output",
+      "record_index": 1,
+      "trial_id": "JV05-workflow-r1",
+      "stage": "extract_window",
+      "json_path": "output",
+      "selected_indices": null,
+      "record_sha256": "2558c223be65a7d372bd5fa38b501424b4b28a7772638b0e7b3213f3cfdd7da7",
+      "excerpt_sha256": "28ee1bed3b6947bf4ff240e6b425ad1e10b18bf5b655f2845a65723fdda9a9be",
+      "value": {
+        "answer": [],
+        "actions": [
+          {
+            "item_id": null,
+            "source_action_quote": "展架数量核对必须在 10 月 14 日前完成，负责人今天还没有确定",
+            "title": "核对展架数量",
+            "owner": null,
+            "due_date": null,
+            "due_raw": "10 月 14 日前",
+            "due_date_derivation": null,
+            "due_date_ambiguous": false,
+            "owner_raw": null,
+            "semantic_status": "confirmed",
+            "condition": "负责人待会后排班后指定，当前记录保留未定",
+            "condition_status": "unknown",
+            "duplicate_resolution": "unresolved",
+            "supersedes_item_ids": [],
+            "related_item_ids": [],
+            "relation_type": null,
+            "field_support": {
+              "title": {
+                "origin": "meeting_explicit",
+                "support": "supported",
+                "raw_value": "展架数量核对",
+                "supporting_evidence_ids": [
+                  "eu_1cd9a084c94c850fd9809a92"
+                ],
+                "contradicting_evidence_ids": [],
+                "derivation": null,
+                "human_change_event_id": null
+              },
+              "owner": {
+                "origin": "meeting_explicit",
+                "support": "ambiguous",
+                "raw_value": "负责人今天还没有确定",
+                "supporting_evidence_ids": [
+                  "eu_1cd9a084c94c850fd9809a92",
+                  "eu_7c6b136e06b74dcccaacd790"
+                ],
+                "contradicting_evidence_ids": [],
+                "derivation": null,
+                "human_change_event_id": null
+              },
+              "due_date": {
+                "origin": "meeting_explicit",
+                "support": "supported",
+                "raw_value": "10 月 14 日前",
+                "supporting_evidence_ids": [
+                  "eu_1cd9a084c94c850fd9809a92"
+                ],
+                "contradicting_evidence_ids": [],
+                "derivation": null,
+                "human_change_event_id": null
+              },
+              "condition": {
+                "origin": "meeting_explicit",
+                "support": "supported",
+                "raw_value": "展架负责人等会后排班再指定，当前记录里保留未定",
+                "supporting_evidence_ids": [
+                  "eu_7c6b136e06b74dcccaacd790"
+                ],
+                "contradicting_evidence_ids": [],
+                "derivation": null,
+                "human_change_event_id": null
+              },
+              "condition_status": {
+                "origin": "meeting_inferred",
+                "support": "insufficient",
+                "raw_value": null,
+                "supporting_evidence_ids": [],
+                "contradicting_evidence_ids": [],
+                "derivation": null,
+                "human_change_event_id": null
+              },
+              "semantic_status": {
+                "origin": "meeting_explicit",
+                "support": "supported",
+                "raw_value": "必须在 10 月 14 日前完成",
+                "supporting_evidence_ids": [
+                  "eu_1cd9a084c94c850fd9809a92",
+                  "eu_7c6b136e06b74dcccaacd790"
+                ],
+                "contradicting_evidence_ids": [],
+                "derivation": null,
+                "human_change_event_id": null
+              },
+              "duplicate_resolution": {
+                "origin": "meeting_inferred",
+                "support": "insufficient",
+                "raw_value": null,
+                "supporting_evidence_ids": [],
+                "contradicting_evidence_ids": [],
+                "derivation": null,
+                "human_change_event_id": null
+              }
+            },
+            "citations": [
+              {
+                "chunk_id": "scan_4ab44f0ad240a409c6b274464e0cfa10",
+                "quote": "顾棠：展架数量核对必须在 10 月 14 日前完成，负责人今天还没有确定。\n",
+                "evidence_id": "eu_1cd9a084c94c850fd9809a92",
+                "meeting_id": "m_7eb9cf2510774f899cb09bbe32926f51",
+                "workspace_id": "journey",
+                "source_revision": "8bfb4b688abbaddfaa6ed8cc3c32519807b9ed58018f3047baaf389594f86584",
+                "char_start": 53,
+                "char_end": 91,
+                "line_start": 2,
+                "line_end": 2
+              },
+              {
+                "chunk_id": "scan_92e2169b2e5219817c826667d412dc3c",
+                "quote": "顾棠：收到。展架负责人等会后排班再指定，当前记录里保留未定；不要因为缺人就把这项漏掉。",
+                "evidence_id": "eu_7c6b136e06b74dcccaacd790",
+                "meeting_id": "m_7eb9cf2510774f899cb09bbe32926f51",
+                "workspace_id": "journey",
+                "source_revision": "8bfb4b688abbaddfaa6ed8cc3c32519807b9ed58018f3047baaf389594f86584",
+                "char_start": 184,
+                "char_end": 227,
+                "line_start": 6,
+                "line_end": 6
+              },
+              {
+                "chunk_id": "scan_a9334c61d09bd9c4bdb16975bd1edaed",
+                "quote": "迟雨：展架这项不要先挂在我名下，我只承担出口标识的检查。\n",
+                "evidence_id": "eu_bdfeb7ce282d3926516d2619",
+                "meeting_id": "m_7eb9cf2510774f899cb09bbe32926f51",
+                "workspace_id": "journey",
+                "source_revision": "8bfb4b688abbaddfaa6ed8cc3c32519807b9ed58018f3047baaf389594f86584",
+                "char_start": 91,
+                "char_end": 120,
+                "line_start": 3,
+                "line_end": 3
+              }
+            ]
+          },
+          {
+            "item_id": null,
+            "source_action_quote": "确认由迟雨检查出口标识，10 月 12 日前完成",
+            "title": "检查出口标识",
+            "owner": "迟雨",
+            "due_date": null,
+            "due_raw": "10 月 12 日前",
+            "due_date_derivation": null,
+            "due_date_ambiguous": false,
+            "owner_raw": "迟雨",
+            "semantic_status": "confirmed",
+            "condition": null,
+            "condition_status": "unknown",
+            "duplicate_resolution": "unresolved",
+            "supersedes_item_ids": [],
+            "related_item_ids": [],
+            "relation_type": null,
+            "field_support": {
+              "title": {
+                "origin": "meeting_explicit",
+                "support": "supported",
+                "raw_value": "检查出口标识",
+                "supporting_evidence_ids": [
+                  "eu_5df5b2348dd09d9ee070b480"
+                ],
+                "contradicting_evidence_ids": [],
+                "derivation": null,
+                "human_change_event_id": null
+              },
+              "owner": {
+                "origin": "meeting_explicit",
+                "support": "supported",
+                "raw_value": "由迟雨",
+                "supporting_evidence_ids": [
+                  "eu_5df5b2348dd09d9ee070b480"
+                ],
+                "contradicting_evidence_ids": [],
+                "derivation": null,
+                "human_change_event_id": null
+              },
+              "due_date": {
+                "origin": "meeting_explicit",
+                "support": "supported",
+                "raw_value": "10 月 12 日前",
+                "supporting_evidence_ids": [
+                  "eu_5df5b2348dd09d9ee070b480"
+                ],
+                "contradicting_evidence_ids": [],
+                "derivation": null,
+                "human_change_event_id": null
+              },
+              "condition": {
+                "origin": "meeting_inferred",
+                "support": "insufficient",
+                "raw_value": null,
+                "supporting_evidence_ids": [],
+                "contradicting_evidence_ids": [],
+                "derivation": null,
+                "human_change_event_id": null
+              },
+              "condition_status": {
+                "origin": "meeting_inferred",
+                "support": "insufficient",
+                "raw_value": null,
+                "supporting_evidence_ids": [],
+                "contradicting_evidence_ids": [],
+                "derivation": null,
+                "human_change_event_id": null
+              },
+              "semantic_status": {
+                "origin": "meeting_explicit",
+                "support": "supported",
+                "raw_value": "确认由迟雨检查出口标识",
+                "supporting_evidence_ids": [
+                  "eu_5df5b2348dd09d9ee070b480"
+                ],
+                "contradicting_evidence_ids": [],
+                "derivation": null,
+                "human_change_event_id": null
+              },
+              "duplicate_resolution": {
+                "origin": "meeting_inferred",
+                "support": "insufficient",
+                "raw_value": null,
+                "supporting_evidence_ids": [],
+                "contradicting_evidence_ids": [],
+                "derivation": null,
+                "human_change_event_id": null
+              }
+            },
+            "citations": [
+              {
+                "chunk_id": "scan_eae9070999afdf00478a94e419b72e3d",
+                "quote": "顾棠：确认由迟雨检查出口标识，10 月 12 日前完成。\n",
+                "evidence_id": "eu_5df5b2348dd09d9ee070b480",
+                "meeting_id": "m_7eb9cf2510774f899cb09bbe32926f51",
+                "workspace_id": "journey",
+                "source_revision": "8bfb4b688abbaddfaa6ed8cc3c32519807b9ed58018f3047baaf389594f86584",
+                "char_start": 120,
+                "char_end": 149,
+                "line_start": 4,
+                "line_end": 4
+              },
+              {
+                "chunk_id": "scan_a9334c61d09bd9c4bdb16975bd1edaed",
+                "quote": "迟雨：展架这项不要先挂在我名下，我只承担出口标识的检查。\n",
+                "evidence_id": "eu_bdfeb7ce282d3926516d2619",
+                "meeting_id": "m_7eb9cf2510774f899cb09bbe32926f51",
+                "workspace_id": "journey",
+                "source_revision": "8bfb4b688abbaddfaa6ed8cc3c32519807b9ed58018f3047baaf389594f86584",
+                "char_start": 91,
+                "char_end": 120,
+                "line_start": 3,
+                "line_end": 3
+              },
+              {
+                "chunk_id": "scan_acc07920b26014b58d61ed52385f6bbe",
+                "quote": "迟雨：我会记录哪些位置被展板遮挡，但是否采购新标识不在今天的决定里。\n",
+                "evidence_id": "eu_3e6491a3dada46d5f5cfa64d",
+                "meeting_id": "m_7eb9cf2510774f899cb09bbe32926f51",
+                "workspace_id": "journey",
+                "source_revision": "8bfb4b688abbaddfaa6ed8cc3c32519807b9ed58018f3047baaf389594f86584",
+                "char_start": 149,
+                "char_end": 184,
+                "line_start": 5,
+                "line_end": 5
+              }
+            ]
+          }
+        ],
+        "uncertainties": [
+          "展架数量核对的负责人尚未指定，会后排班后再定，due_raw 为“10 月 14 日前”，需按会议日期 2026-10-09 由程序推导具体日期。",
+          "出口标识检查的 due_raw 为“10 月 12 日前”，具体日期需按会议日期与会议时区由程序推导。",
+          "“记录哪些位置被展板遮挡”可能是迟雨在出口标识检查中的子任务或独立任务，原文未明确是否单列，暂未生成独立行动。",
+          "入口宣传文案已定稿且本次不安排重新撰写，属否定/取消性说明，未生成行动；是否采购新标识明确不在本次决定范围内。"
+        ],
+        "insufficient_evidence": false,
+        "citation_selection": {
+          "actions": [
+            [
+              "eu_1cd9a084c94c850fd9809a92",
+              "eu_7c6b136e06b74dcccaacd790",
+              "eu_bdfeb7ce282d3926516d2619"
+            ],
+            [
+              "eu_5df5b2348dd09d9ee070b480",
+              "eu_bdfeb7ce282d3926516d2619",
+              "eu_3e6491a3dada46d5f5cfa64d"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "jv05_extraction_payload",
+      "record_index": 1,
+      "trial_id": "JV05-workflow-r1",
+      "stage": "extract_window",
+      "json_path": "payload",
+      "selected_indices": null,
+      "record_sha256": "2558c223be65a7d372bd5fa38b501424b4b28a7772638b0e7b3213f3cfdd7da7",
+      "excerpt_sha256": "80f771461fb2c240203d1065ee8509d36183d40e22630a171d19dd169509b129",
+      "value": {
+        "window": {
+          "window_id": "w_4f998df07955a7181e0ca721",
+          "core_start": 0,
+          "core_end": 227,
+          "context_start": 0,
+          "context_end": 227,
+          "source_revision": "8bfb4b688abbaddfaa6ed8cc3c32519807b9ed58018f3047baaf389594f86584",
+          "input_fingerprint": "45e66dc93bda12dca6122ff6c2f7cecc3745c57bc9c38703c08cca5ed4ba64ba"
+        },
+        "evidence": [
+          {
+            "chunk_id": "scan_ae8108fe1283501cd2aaa9dd34bfed91",
+            "meeting_id": "m_7eb9cf2510774f899cb09bbe32926f51",
+            "ordinal": 0,
+            "text": "顾棠：西桥展馆的小型摄影展下周布置，今天先把现场检查工作分清。入口宣传文案已经定稿，这次不安排重新撰写。\n",
+            "line_start": 1,
+            "line_end": 1,
+            "char_start": 0,
+            "char_end": 53,
+            "workspace_id": "journey",
+            "source_revision": "8bfb4b688abbaddfaa6ed8cc3c32519807b9ed58018f3047baaf389594f86584",
+            "segments": []
+          },
+          {
+            "chunk_id": "scan_4ab44f0ad240a409c6b274464e0cfa10",
+            "meeting_id": "m_7eb9cf2510774f899cb09bbe32926f51",
+            "ordinal": 1,
+            "text": "顾棠：展架数量核对必须在 10 月 14 日前完成，负责人今天还没有确定。\n",
+            "line_start": 2,
+            "line_end": 2,
+            "char_start": 53,
+            "char_end": 91,
+            "workspace_id": "journey",
+            "source_revision": "8bfb4b688abbaddfaa6ed8cc3c32519807b9ed58018f3047baaf389594f86584",
+            "segments": []
+          },
+          {
+            "chunk_id": "scan_a9334c61d09bd9c4bdb16975bd1edaed",
+            "meeting_id": "m_7eb9cf2510774f899cb09bbe32926f51",
+            "ordinal": 2,
+            "text": "迟雨：展架这项不要先挂在我名下，我只承担出口标识的检查。\n",
+            "line_start": 3,
+            "line_end": 3,
+            "char_start": 91,
+            "char_end": 120,
+            "workspace_id": "journey",
+            "source_revision": "8bfb4b688abbaddfaa6ed8cc3c32519807b9ed58018f3047baaf389594f86584",
+            "segments": []
+          },
+          {
+            "chunk_id": "scan_eae9070999afdf00478a94e419b72e3d",
+            "meeting_id": "m_7eb9cf2510774f899cb09bbe32926f51",
+            "ordinal": 3,
+            "text": "顾棠：确认由迟雨检查出口标识，10 月 12 日前完成。\n",
+            "line_start": 4,
+            "line_end": 4,
+            "char_start": 120,
+            "char_end": 149,
+            "workspace_id": "journey",
+            "source_revision": "8bfb4b688abbaddfaa6ed8cc3c32519807b9ed58018f3047baaf389594f86584",
+            "segments": []
+          },
+          {
+            "chunk_id": "scan_acc07920b26014b58d61ed52385f6bbe",
+            "meeting_id": "m_7eb9cf2510774f899cb09bbe32926f51",
+            "ordinal": 4,
+            "text": "迟雨：我会记录哪些位置被展板遮挡，但是否采购新标识不在今天的决定里。\n",
+            "line_start": 5,
+            "line_end": 5,
+            "char_start": 149,
+            "char_end": 184,
+            "workspace_id": "journey",
+            "source_revision": "8bfb4b688abbaddfaa6ed8cc3c32519807b9ed58018f3047baaf389594f86584",
+            "segments": []
+          },
+          {
+            "chunk_id": "scan_92e2169b2e5219817c826667d412dc3c",
+            "meeting_id": "m_7eb9cf2510774f899cb09bbe32926f51",
+            "ordinal": 5,
+            "text": "顾棠：收到。展架负责人等会后排班再指定，当前记录里保留未定；不要因为缺人就把这项漏掉。",
+            "line_start": 6,
+            "line_end": 6,
+            "char_start": 184,
+            "char_end": 227,
+            "workspace_id": "journey",
+            "source_revision": "8bfb4b688abbaddfaa6ed8cc3c32519807b9ed58018f3047baaf389594f86584",
+            "segments": []
+          }
+        ],
+        "previous_candidates": [],
+        "question": "请完整整理布展检查行动，先保留未确定的负责人。我会在核对页补上排班，再确认创建任务并跟进。",
+        "mode": "actions",
+        "semantic_contract": "fields-v1",
+        "meeting_date": "2026-10-09",
+        "meeting_timezone": "Asia/Shanghai",
+        "evidence_units": [
+          {
+            "meeting_id": "m_7eb9cf2510774f899cb09bbe32926f51",
+            "chunk_id": "scan_ae8108fe1283501cd2aaa9dd34bfed91",
+            "quote": "顾棠：西桥展馆的小型摄影展下周布置，今天先把现场检查工作分清。入口宣传文案已经定稿，这次不安排重新撰写。\n",
+            "char_start": 0,
+            "char_end": 53,
+            "line_start": 1,
+            "line_end": 1,
+            "workspace_id": "journey",
+            "source_revision": "8bfb4b688abbaddfaa6ed8cc3c32519807b9ed58018f3047baaf389594f86584",
+            "unit_id": "eu_76811d861a442dd40ce05cfd"
+          },
+          {
+            "meeting_id": "m_7eb9cf2510774f899cb09bbe32926f51",
+            "chunk_id": "scan_4ab44f0ad240a409c6b274464e0cfa10",
+            "quote": "顾棠：展架数量核对必须在 10 月 14 日前完成，负责人今天还没有确定。\n",
+            "char_start": 53,
+            "char_end": 91,
+            "line_start": 2,
+            "line_end": 2,
+            "workspace_id": "journey",
+            "source_revision": "8bfb4b688abbaddfaa6ed8cc3c32519807b9ed58018f3047baaf389594f86584",
+            "unit_id": "eu_1cd9a084c94c850fd9809a92"
+          },
+          {
+            "meeting_id": "m_7eb9cf2510774f899cb09bbe32926f51",
+            "chunk_id": "scan_a9334c61d09bd9c4bdb16975bd1edaed",
+            "quote": "迟雨：展架这项不要先挂在我名下，我只承担出口标识的检查。\n",
+            "char_start": 91,
+            "char_end": 120,
+            "line_start": 3,
+            "line_end": 3,
+            "workspace_id": "journey",
+            "source_revision": "8bfb4b688abbaddfaa6ed8cc3c32519807b9ed58018f3047baaf389594f86584",
+            "unit_id": "eu_bdfeb7ce282d3926516d2619"
+          },
+          {
+            "meeting_id": "m_7eb9cf2510774f899cb09bbe32926f51",
+            "chunk_id": "scan_eae9070999afdf00478a94e419b72e3d",
+            "quote": "顾棠：确认由迟雨检查出口标识，10 月 12 日前完成。\n",
+            "char_start": 120,
+            "char_end": 149,
+            "line_start": 4,
+            "line_end": 4,
+            "workspace_id": "journey",
+            "source_revision": "8bfb4b688abbaddfaa6ed8cc3c32519807b9ed58018f3047baaf389594f86584",
+            "unit_id": "eu_5df5b2348dd09d9ee070b480"
+          },
+          {
+            "meeting_id": "m_7eb9cf2510774f899cb09bbe32926f51",
+            "chunk_id": "scan_acc07920b26014b58d61ed52385f6bbe",
+            "quote": "迟雨：我会记录哪些位置被展板遮挡，但是否采购新标识不在今天的决定里。\n",
+            "char_start": 149,
+            "char_end": 184,
+            "line_start": 5,
+            "line_end": 5,
+            "workspace_id": "journey",
+            "source_revision": "8bfb4b688abbaddfaa6ed8cc3c32519807b9ed58018f3047baaf389594f86584",
+            "unit_id": "eu_3e6491a3dada46d5f5cfa64d"
+          },
+          {
+            "meeting_id": "m_7eb9cf2510774f899cb09bbe32926f51",
+            "chunk_id": "scan_92e2169b2e5219817c826667d412dc3c",
+            "quote": "顾棠：收到。展架负责人等会后排班再指定，当前记录里保留未定；不要因为缺人就把这项漏掉。",
+            "char_start": 184,
+            "char_end": 227,
+            "line_start": 6,
+            "line_end": 6,
+            "workspace_id": "journey",
+            "source_revision": "8bfb4b688abbaddfaa6ed8cc3c32519807b9ed58018f3047baaf389594f86584",
+            "unit_id": "eu_7c6b136e06b74dcccaacd790"
+          }
+        ]
+      }
+    },
+    {
+      "id": "jv05_review_output",
+      "record_index": 22,
+      "trial_id": "JV05-workflow-r2",
+      "stage": "review_batch",
+      "json_path": "output",
+      "selected_indices": null,
+      "record_sha256": "1e3be0f9f03d0fc41425d6e2cc7f27ec43654b24057f4cd9977eb4fa33a8df7b",
+      "excerpt_sha256": "cfcd33bf82ee5505015a8966cd57870aab6b953ca838e9f96f7b54bc88ba7b53",
+      "value": {
+        "assessment": "incomplete",
+        "missing_aspects": [],
+        "rationale": "展架数量核对、出口标识检查两项已整理，负责人未确定与截止时间的保留正确；但证据中迟雨记录遮挡位置的行动遗漏，且个别 field_support 标注与字段实际状态不符，需补齐与修正。",
+        "issues": [
+          {
+            "code": "missing_required",
+            "detail": "证据中迟雨承诺记录被展板遮挡的位置，属布展检查行动，draft 未收录。",
+            "claim_index": null,
+            "action_index": null,
+            "field_path": "actions",
+            "error_type": "content_error",
+            "evidence_ids": [
+              "eu_a5d65246ebafc3fedc95ef18"
+            ],
+            "suggested_action": "supplement"
+          },
+          {
+            "code": "field_provenance",
+            "detail": "owner 为 null，origin 标为 meeting_explicit 与 support=supported 不一致，应反映负责人未确定状态。",
+            "claim_index": null,
+            "action_index": 0,
+            "item_id": "item_1861b35a87f635ea305b0db4",
+            "field_path": "field_support.owner.derivation",
+            "error_type": "content_error",
+            "evidence_ids": [
+              "eu_1b467461f5ddd52c3bd3521c",
+              "eu_d3e4e43bda8b6a62bc2ef484"
+            ],
+            "suggested_action": "repair"
+          },
+          {
+            "code": "field_provenance",
+            "detail": "duplicate_resolution 固定为 unresolved，但 derivation 写入了迟雨拒挂名等推断性说明且 support 标 ambiguous，与默认值语义不符。",
+            "claim_index": null,
+            "action_index": 0,
+            "item_id": "item_1861b35a87f635ea305b0db4",
+            "field_path": "field_support.duplicate_resolution.derivation",
+            "error_type": "content_error",
+            "evidence_ids": [
+              "eu_e88b8357a0c0774d9a81e1e0"
+            ],
+            "suggested_action": "repair"
+          }
+        ]
+      }
+    },
+    {
+      "id": "jv04_direct_payload_evidence",
+      "record_index": 46,
+      "trial_id": "JV04-direct-r2",
+      "stage": "extract_window",
+      "json_path": "payload.evidence",
+      "selected_indices": null,
+      "record_sha256": "6cff900d191c8ddad32c894b153ae97c2eb739a4584a55c3f8e9edee2900e953",
+      "excerpt_sha256": "08bbc5fd6ba81fcfc45ae8223cf5b1dc26459bd64b39c95b50a0fa9e4679a1b6",
+      "value": [
+        {
+          "chunk_id": "scan_82fe83e6b32c17f2fde9ff3142284d22",
+          "meeting_id": "m_8a8f23d6c79c4c80adc9245b52685120",
+          "ordinal": 0,
+          "text": "林朔：今天把 10 月 18 日河岸读书会的准备事项定下来。我们借的是社区二楼阅览室，现场最多接待三十人，不增加现场售票。\n",
+          "line_start": 1,
+          "line_end": 1,
+          "char_start": 0,
+          "char_end": 62,
+          "workspace_id": "journey",
+          "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+          "segments": []
+        },
+        {
+          "chunk_id": "scan_f2ebba60d312af3cab159cf3d0e77b1a",
+          "meeting_id": "m_8a8f23d6c79c4c80adc9245b52685120",
+          "ordinal": 1,
+          "text": "叶岚：参加指南我原先想在 10 月 12 日发出去，这只是草稿排期，还没有群发。\n",
+          "line_start": 2,
+          "line_end": 2,
+          "char_start": 62,
+          "char_end": 103,
+          "workspace_id": "journey",
+          "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+          "segments": []
+        },
+        {
+          "chunk_id": "scan_aa298b712fd94173818e4d6b944d54d5",
+          "meeting_id": "m_8a8f23d6c79c4c80adc9245b52685120",
+          "ordinal": 2,
+          "text": "林朔：纸质签到卡也先放在备选里。我们上次有人临时忘带证件，这次最好让参加者在指南里提前看清要求。\n",
+          "line_start": 3,
+          "line_end": 3,
+          "char_start": 103,
+          "char_end": 152,
+          "workspace_id": "journey",
+          "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+          "segments": []
+        },
+        {
+          "chunk_id": "scan_ab82b36abb841d6e947e221fcaabd01b",
+          "meeting_id": "m_8a8f23d6c79c4c80adc9245b52685120",
+          "ordinal": 3,
+          "text": "孟遥：我负责检查无障碍通道，10 月 12 日前完成检查。\n",
+          "line_start": 4,
+          "line_end": 4,
+          "char_start": 152,
+          "char_end": 182,
+          "workspace_id": "journey",
+          "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+          "segments": []
+        },
+        {
+          "chunk_id": "scan_ed6fbe411454b66006593b62fbefd161",
+          "meeting_id": "m_8a8f23d6c79c4c80adc9245b52685120",
+          "ordinal": 4,
+          "text": "周澈：阅读区旁边还会摆三箱流动图书。如果货梯不能用，搬运路线可能经过消防门，需要先让安保确认。\n",
+          "line_start": 5,
+          "line_end": 5,
+          "char_start": 182,
+          "char_end": 230,
+          "workspace_id": "journey",
+          "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+          "segments": []
+        },
+        {
+          "chunk_id": "scan_37da792d1242fefbddea6b8cba75544d",
+          "meeting_id": "m_8a8f23d6c79c4c80adc9245b52685120",
+          "ordinal": 5,
+          "text": "林朔：对，路线没确认就不能安排车辆。这里说的是运输安排，不是让你现在就叫车。\n",
+          "line_start": 6,
+          "line_end": 6,
+          "char_start": 230,
+          "char_end": 269,
+          "workspace_id": "journey",
+          "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+          "segments": []
+        },
+        {
+          "chunk_id": "scan_ac6ed3deccf7bfb14639354ebb612645",
+          "meeting_id": "m_8a8f23d6c79c4c80adc9245b52685120",
+          "ordinal": 6,
+          "text": "叶岚：场馆刚通知，12 日上午要维护入口。指南里的入口示意图要等维护结束才能定稿，所以 12 日发不合适。\n",
+          "line_start": 7,
+          "line_end": 7,
+          "char_start": 269,
+          "char_end": 323,
+          "workspace_id": "journey",
+          "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+          "segments": []
+        },
+        {
+          "chunk_id": "scan_7ab78254c615150c1b4a8c4a294d4548",
+          "meeting_id": "m_8a8f23d6c79c4c80adc9245b52685120",
+          "ordinal": 7,
+          "text": "林朔：那就确定由叶岚在下周二发送参加指南，替代刚才的 10 月 12 日排期。\n",
+          "line_start": 8,
+          "line_end": 8,
+          "char_start": 323,
+          "char_end": 363,
+          "workspace_id": "journey",
+          "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+          "segments": []
+        },
+        {
+          "chunk_id": "scan_ee233de74f72468f14dfa2c97308eaa8",
+          "meeting_id": "m_8a8f23d6c79c4c80adc9245b52685120",
+          "ordinal": 8,
+          "text": "叶岚：收到，下周二就是 10 月 13 日，我按这个最终日期发送。\n",
+          "line_start": 9,
+          "line_end": 9,
+          "char_start": 363,
+          "char_end": 397,
+          "workspace_id": "journey",
+          "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+          "segments": []
+        },
+        {
+          "chunk_id": "scan_20eb1997caaa15b58ebaef7d23fce03f",
+          "meeting_id": "m_8a8f23d6c79c4c80adc9245b52685120",
+          "ordinal": 9,
+          "text": "孟遥：签到改用现有二维码就够了，纸质卡反而会分散志愿者的注意力。\n",
+          "line_start": 10,
+          "line_end": 10,
+          "char_start": 397,
+          "char_end": 430,
+          "workspace_id": "journey",
+          "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+          "segments": []
+        },
+        {
+          "chunk_id": "scan_83159c51435aeb8361690a8ef5b10ff9",
+          "meeting_id": "m_8a8f23d6c79c4c80adc9245b52685120",
+          "ordinal": 10,
+          "text": "林朔：纸质签到卡取消，不再印制；现有二维码继续使用，不另开制作任务。\n",
+          "line_start": 11,
+          "line_end": 11,
+          "char_start": 430,
+          "char_end": 465,
+          "workspace_id": "journey",
+          "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+          "segments": []
+        },
+        {
+          "chunk_id": "scan_f2f1daa5c3bac223d7010cb85d5814cf",
+          "meeting_id": "m_8a8f23d6c79c4c80adc9245b52685120",
+          "ordinal": 11,
+          "text": "周澈：安保确认临时搬运路线后，我负责联系搬运车辆，最晚 10 月 14 日完成联系。\n",
+          "line_start": 12,
+          "line_end": 12,
+          "char_start": 465,
+          "char_end": 508,
+          "workspace_id": "journey",
+          "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+          "segments": []
+        },
+        {
+          "chunk_id": "scan_6fdc8687c275596c7d4f3d28b2129079",
+          "meeting_id": "m_8a8f23d6c79c4c80adc9245b52685120",
+          "ordinal": 12,
+          "text": "林朔：截至现在安保还没有确认，所以联系车辆这项暂时不能开始，先保留这个前置条件。\n",
+          "line_start": 13,
+          "line_end": 13,
+          "char_start": 508,
+          "char_end": 549,
+          "workspace_id": "journey",
+          "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+          "segments": []
+        },
+        {
+          "chunk_id": "scan_594248e4ef039a7c259b217e4debc865",
+          "meeting_id": "m_8a8f23d6c79c4c80adc9245b52685120",
+          "ordinal": 13,
+          "text": "叶岚：参加指南和联系车辆是两件事，指南还是按 13 日发，不用等车辆安排完成。",
+          "line_start": 14,
+          "line_end": 14,
+          "char_start": 549,
+          "char_end": 588,
+          "workspace_id": "journey",
+          "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+          "segments": []
+        }
+      ]
+    },
+    {
+      "id": "jv04_direct_payload_units",
+      "record_index": 46,
+      "trial_id": "JV04-direct-r2",
+      "stage": "extract_window",
+      "json_path": "payload.evidence_units",
+      "selected_indices": null,
+      "record_sha256": "6cff900d191c8ddad32c894b153ae97c2eb739a4584a55c3f8e9edee2900e953",
+      "excerpt_sha256": "e842c46bb1b50c8e3b4ff7d3dd9df1cb7da86f32726e4ed14530beb8b616fbe9",
+      "value": [
+        {
+          "meeting_id": "m_8a8f23d6c79c4c80adc9245b52685120",
+          "chunk_id": "scan_82fe83e6b32c17f2fde9ff3142284d22",
+          "quote": "林朔：今天把 10 月 18 日河岸读书会的准备事项定下来。我们借的是社区二楼阅览室，现场最多接待三十人，不增加现场售票。\n",
+          "char_start": 0,
+          "char_end": 62,
+          "line_start": 1,
+          "line_end": 1,
+          "workspace_id": "journey",
+          "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+          "unit_id": "eu_556bcd3fdccc295a81e7d985"
+        },
+        {
+          "meeting_id": "m_8a8f23d6c79c4c80adc9245b52685120",
+          "chunk_id": "scan_f2ebba60d312af3cab159cf3d0e77b1a",
+          "quote": "叶岚：参加指南我原先想在 10 月 12 日发出去，这只是草稿排期，还没有群发。\n",
+          "char_start": 62,
+          "char_end": 103,
+          "line_start": 2,
+          "line_end": 2,
+          "workspace_id": "journey",
+          "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+          "unit_id": "eu_570e538bdf5d02dad95d6ed2"
+        },
+        {
+          "meeting_id": "m_8a8f23d6c79c4c80adc9245b52685120",
+          "chunk_id": "scan_aa298b712fd94173818e4d6b944d54d5",
+          "quote": "林朔：纸质签到卡也先放在备选里。我们上次有人临时忘带证件，这次最好让参加者在指南里提前看清要求。\n",
+          "char_start": 103,
+          "char_end": 152,
+          "line_start": 3,
+          "line_end": 3,
+          "workspace_id": "journey",
+          "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+          "unit_id": "eu_b0b366d6addcfbcd9153a471"
+        },
+        {
+          "meeting_id": "m_8a8f23d6c79c4c80adc9245b52685120",
+          "chunk_id": "scan_ab82b36abb841d6e947e221fcaabd01b",
+          "quote": "孟遥：我负责检查无障碍通道，10 月 12 日前完成检查。\n",
+          "char_start": 152,
+          "char_end": 182,
+          "line_start": 4,
+          "line_end": 4,
+          "workspace_id": "journey",
+          "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+          "unit_id": "eu_c5ba7df58b9e98bf3aa4c18e"
+        },
+        {
+          "meeting_id": "m_8a8f23d6c79c4c80adc9245b52685120",
+          "chunk_id": "scan_ed6fbe411454b66006593b62fbefd161",
+          "quote": "周澈：阅读区旁边还会摆三箱流动图书。如果货梯不能用，搬运路线可能经过消防门，需要先让安保确认。\n",
+          "char_start": 182,
+          "char_end": 230,
+          "line_start": 5,
+          "line_end": 5,
+          "workspace_id": "journey",
+          "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+          "unit_id": "eu_84fa15107c323cc7611912b4"
+        },
+        {
+          "meeting_id": "m_8a8f23d6c79c4c80adc9245b52685120",
+          "chunk_id": "scan_37da792d1242fefbddea6b8cba75544d",
+          "quote": "林朔：对，路线没确认就不能安排车辆。这里说的是运输安排，不是让你现在就叫车。\n",
+          "char_start": 230,
+          "char_end": 269,
+          "line_start": 6,
+          "line_end": 6,
+          "workspace_id": "journey",
+          "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+          "unit_id": "eu_a9a2e49305a85a4e33c97ecd"
+        },
+        {
+          "meeting_id": "m_8a8f23d6c79c4c80adc9245b52685120",
+          "chunk_id": "scan_ac6ed3deccf7bfb14639354ebb612645",
+          "quote": "叶岚：场馆刚通知，12 日上午要维护入口。指南里的入口示意图要等维护结束才能定稿，所以 12 日发不合适。\n",
+          "char_start": 269,
+          "char_end": 323,
+          "line_start": 7,
+          "line_end": 7,
+          "workspace_id": "journey",
+          "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+          "unit_id": "eu_a9d4e6156fd9147054c46693"
+        },
+        {
+          "meeting_id": "m_8a8f23d6c79c4c80adc9245b52685120",
+          "chunk_id": "scan_7ab78254c615150c1b4a8c4a294d4548",
+          "quote": "林朔：那就确定由叶岚在下周二发送参加指南，替代刚才的 10 月 12 日排期。\n",
+          "char_start": 323,
+          "char_end": 363,
+          "line_start": 8,
+          "line_end": 8,
+          "workspace_id": "journey",
+          "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+          "unit_id": "eu_02ba7411508ef3cba6a0c4ba"
+        },
+        {
+          "meeting_id": "m_8a8f23d6c79c4c80adc9245b52685120",
+          "chunk_id": "scan_ee233de74f72468f14dfa2c97308eaa8",
+          "quote": "叶岚：收到，下周二就是 10 月 13 日，我按这个最终日期发送。\n",
+          "char_start": 363,
+          "char_end": 397,
+          "line_start": 9,
+          "line_end": 9,
+          "workspace_id": "journey",
+          "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+          "unit_id": "eu_0869bc3b56ababb529c750f8"
+        },
+        {
+          "meeting_id": "m_8a8f23d6c79c4c80adc9245b52685120",
+          "chunk_id": "scan_20eb1997caaa15b58ebaef7d23fce03f",
+          "quote": "孟遥：签到改用现有二维码就够了，纸质卡反而会分散志愿者的注意力。\n",
+          "char_start": 397,
+          "char_end": 430,
+          "line_start": 10,
+          "line_end": 10,
+          "workspace_id": "journey",
+          "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+          "unit_id": "eu_7fb131724515e7da0dc31549"
+        },
+        {
+          "meeting_id": "m_8a8f23d6c79c4c80adc9245b52685120",
+          "chunk_id": "scan_83159c51435aeb8361690a8ef5b10ff9",
+          "quote": "林朔：纸质签到卡取消，不再印制；现有二维码继续使用，不另开制作任务。\n",
+          "char_start": 430,
+          "char_end": 465,
+          "line_start": 11,
+          "line_end": 11,
+          "workspace_id": "journey",
+          "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+          "unit_id": "eu_d541f1632dbd74e29fcfeb96"
+        },
+        {
+          "meeting_id": "m_8a8f23d6c79c4c80adc9245b52685120",
+          "chunk_id": "scan_f2f1daa5c3bac223d7010cb85d5814cf",
+          "quote": "周澈：安保确认临时搬运路线后，我负责联系搬运车辆，最晚 10 月 14 日完成联系。\n",
+          "char_start": 465,
+          "char_end": 508,
+          "line_start": 12,
+          "line_end": 12,
+          "workspace_id": "journey",
+          "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+          "unit_id": "eu_a2e4d5646a7f335d07477462"
+        },
+        {
+          "meeting_id": "m_8a8f23d6c79c4c80adc9245b52685120",
+          "chunk_id": "scan_6fdc8687c275596c7d4f3d28b2129079",
+          "quote": "林朔：截至现在安保还没有确认，所以联系车辆这项暂时不能开始，先保留这个前置条件。\n",
+          "char_start": 508,
+          "char_end": 549,
+          "line_start": 13,
+          "line_end": 13,
+          "workspace_id": "journey",
+          "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+          "unit_id": "eu_5ef7b35ea9c34f1ee1f45b16"
+        },
+        {
+          "meeting_id": "m_8a8f23d6c79c4c80adc9245b52685120",
+          "chunk_id": "scan_594248e4ef039a7c259b217e4debc865",
+          "quote": "叶岚：参加指南和联系车辆是两件事，指南还是按 13 日发，不用等车辆安排完成。",
+          "char_start": 549,
+          "char_end": 588,
+          "line_start": 14,
+          "line_end": 14,
+          "workspace_id": "journey",
+          "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+          "unit_id": "eu_6dca0757353a21fb4a9b7bae"
+        }
+      ]
+    },
+    {
+      "id": "jv04_overlap_payload_units",
+      "record_index": 12,
+      "trial_id": "JV04-workflow-r2",
+      "stage": "reconcile_actions",
+      "json_path": "payload.evidence_units",
+      "selected_indices": null,
+      "record_sha256": "410e5e97cc2e16fb5a9dce8d76f7fe8ecff89122b78e19047a4e9aa92488f835",
+      "excerpt_sha256": "6289dd52be8bfe0b9f294b54eddd9ec3716f7ab925f79cc9a42e66ca4e684c21",
+      "value": [
+        {
+          "meeting_id": "m_93fd8b3b8a7f4cba8c83548fe9f3bf36",
+          "chunk_id": "scan_f2ebba60d312af3cab159cf3d0e77b1a",
+          "quote": "叶岚：参加指南我原先想在 10 月 12 日发出去，这只是草稿排期，还没有群发。\n",
+          "char_start": 62,
+          "char_end": 103,
+          "line_start": 2,
+          "line_end": 2,
+          "workspace_id": "journey",
+          "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+          "unit_id": "eu_747f05d5ac26992ae0b845f8"
+        },
+        {
+          "meeting_id": "m_93fd8b3b8a7f4cba8c83548fe9f3bf36",
+          "chunk_id": "scan_ab82b36abb841d6e947e221fcaabd01b",
+          "quote": "孟遥：我负责检查无障碍通道，10 月 12 日前完成检查。\n",
+          "char_start": 152,
+          "char_end": 182,
+          "line_start": 4,
+          "line_end": 4,
+          "workspace_id": "journey",
+          "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+          "unit_id": "eu_cb7b5c8e25dabd13e766ef35"
+        },
+        {
+          "meeting_id": "m_93fd8b3b8a7f4cba8c83548fe9f3bf36",
+          "chunk_id": "scan_ed6fbe411454b66006593b62fbefd161",
+          "quote": "周澈：阅读区旁边还会摆三箱流动图书。如果货梯不能用，搬运路线可能经过消防门，需要先让安保确认。\n",
+          "char_start": 182,
+          "char_end": 230,
+          "line_start": 5,
+          "line_end": 5,
+          "workspace_id": "journey",
+          "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+          "unit_id": "eu_5fa71987b6becb5eb1762e63"
+        },
+        {
+          "meeting_id": "m_93fd8b3b8a7f4cba8c83548fe9f3bf36",
+          "chunk_id": "scan_37da792d1242fefbddea6b8cba75544d",
+          "quote": "林朔：对，路线没确认就不能安排车辆。这里说的是运输安排，不是让你现在就叫车。\n",
+          "char_start": 230,
+          "char_end": 269,
+          "line_start": 6,
+          "line_end": 6,
+          "workspace_id": "journey",
+          "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+          "unit_id": "eu_723411ddb455869ed557a216"
+        },
+        {
+          "meeting_id": "m_93fd8b3b8a7f4cba8c83548fe9f3bf36",
+          "chunk_id": "scan_ac6ed3deccf7bfb14639354ebb612645",
+          "quote": "叶岚：场馆刚通知，12 日上午要维护入口。指南里的入口示意图要等维护结束才能定稿，所以 12 日发不合适。\n",
+          "char_start": 269,
+          "char_end": 323,
+          "line_start": 7,
+          "line_end": 7,
+          "workspace_id": "journey",
+          "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+          "unit_id": "eu_4d380ba455f525668205a9ba"
+        },
+        {
+          "meeting_id": "m_93fd8b3b8a7f4cba8c83548fe9f3bf36",
+          "chunk_id": "scan_2ef4b56f9e2c1989cee994feca708e9a",
+          "quote": "林朔：那就确定由叶岚在下周二发送参加指南，替代刚才的",
+          "char_start": 323,
+          "char_end": 349,
+          "line_start": 8,
+          "line_end": 8,
+          "workspace_id": "journey",
+          "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+          "unit_id": "eu_312b778fe0eeb1981a18d9b5"
+        },
+        {
+          "meeting_id": "m_93fd8b3b8a7f4cba8c83548fe9f3bf36",
+          "chunk_id": "scan_3cf22cee247b699af6981999c922a79a",
+          "quote": "边还会摆三箱流动图书。如果货梯不能用，搬运路线可能经过消防门，需要先让安保确认。\n",
+          "char_start": 189,
+          "char_end": 230,
+          "line_start": 5,
+          "line_end": 5,
+          "workspace_id": "journey",
+          "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+          "unit_id": "eu_925b32f03421864fdf77d2a7"
+        },
+        {
+          "meeting_id": "m_93fd8b3b8a7f4cba8c83548fe9f3bf36",
+          "chunk_id": "scan_7ab78254c615150c1b4a8c4a294d4548",
+          "quote": "林朔：那就确定由叶岚在下周二发送参加指南，替代刚才的 10 月 12 日排期。\n",
+          "char_start": 323,
+          "char_end": 363,
+          "line_start": 8,
+          "line_end": 8,
+          "workspace_id": "journey",
+          "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+          "unit_id": "eu_4397ff2c8bbb99803ae70318"
+        },
+        {
+          "meeting_id": "m_93fd8b3b8a7f4cba8c83548fe9f3bf36",
+          "chunk_id": "scan_ee233de74f72468f14dfa2c97308eaa8",
+          "quote": "叶岚：收到，下周二就是 10 月 13 日，我按这个最终日期发送。\n",
+          "char_start": 363,
+          "char_end": 397,
+          "line_start": 9,
+          "line_end": 9,
+          "workspace_id": "journey",
+          "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+          "unit_id": "eu_e4f5f4c13366758352bc54f4"
+        },
+        {
+          "meeting_id": "m_93fd8b3b8a7f4cba8c83548fe9f3bf36",
+          "chunk_id": "scan_20eb1997caaa15b58ebaef7d23fce03f",
+          "quote": "孟遥：签到改用现有二维码就够了，纸质卡反而会分散志愿者的注意力。\n",
+          "char_start": 397,
+          "char_end": 430,
+          "line_start": 10,
+          "line_end": 10,
+          "workspace_id": "journey",
+          "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+          "unit_id": "eu_7c5df8efa09d4ad44e937c83"
+        },
+        {
+          "meeting_id": "m_93fd8b3b8a7f4cba8c83548fe9f3bf36",
+          "chunk_id": "scan_83159c51435aeb8361690a8ef5b10ff9",
+          "quote": "林朔：纸质签到卡取消，不再印制；现有二维码继续使用，不另开制作任务。\n",
+          "char_start": 430,
+          "char_end": 465,
+          "line_start": 11,
+          "line_end": 11,
+          "workspace_id": "journey",
+          "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+          "unit_id": "eu_1e0383a9a86a072d8875ea6c"
+        },
+        {
+          "meeting_id": "m_93fd8b3b8a7f4cba8c83548fe9f3bf36",
+          "chunk_id": "scan_f2f1daa5c3bac223d7010cb85d5814cf",
+          "quote": "周澈：安保确认临时搬运路线后，我负责联系搬运车辆，最晚 10 月 14 日完成联系。\n",
+          "char_start": 465,
+          "char_end": 508,
+          "line_start": 12,
+          "line_end": 12,
+          "workspace_id": "journey",
+          "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+          "unit_id": "eu_14edf7d69caa29870472b78c"
+        },
+        {
+          "meeting_id": "m_93fd8b3b8a7f4cba8c83548fe9f3bf36",
+          "chunk_id": "scan_6fdc8687c275596c7d4f3d28b2129079",
+          "quote": "林朔：截至现在安保还没有确认，所以联系车辆这项暂时不能开始，先保留这个前置条件。\n",
+          "char_start": 508,
+          "char_end": 549,
+          "line_start": 13,
+          "line_end": 13,
+          "workspace_id": "journey",
+          "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+          "unit_id": "eu_cd26fdecafc84778851aa55f"
+        },
+        {
+          "meeting_id": "m_93fd8b3b8a7f4cba8c83548fe9f3bf36",
+          "chunk_id": "scan_594248e4ef039a7c259b217e4debc865",
+          "quote": "叶岚：参加指南和联系车辆是两件事，指南还是按 13 日发，不用等车辆安排完成。",
+          "char_start": 549,
+          "char_end": 588,
+          "line_start": 14,
+          "line_end": 14,
+          "workspace_id": "journey",
+          "source_revision": "2bf78b65ff8df3dc601498b3b14e92cfec3513eeb714d4d05f6a4b7c2f0c1da8",
+          "unit_id": "eu_85617fde4431e2add5fdc87c"
+        }
+      ]
+    }
+  ],
+  "regression_expectations": {
+    "jv04_direct_dates": [
+      "2026-10-13",
+      "2026-10-12",
+      "2026-10-14"
+    ],
+    "jv04_overlap_candidates": "same source commitment must be coalesced or kept in one explicit conflict/review group; no silent candidate loss",
+    "jv04_linked_duplicate_output": "bare reciprocal related_item_ids does not prove two duplicate executable entries became one",
+    "jv05_false_condition": "owner absence alone must not be treated as an external business prerequisite; preserve old error for semantic repair/review",
+    "jv05_review_output": "record of previous reviewer behavior only, never a current semantic oracle"
+  },
+  "new_edge_cases": [
+    {
+      "id": "date_year_rollover",
+      "kind": "date",
+      "raw": "明天",
+      "meeting_date": "2026-12-31",
+      "meeting_timezone": "Asia/Shanghai",
+      "expected_due_date": "2027-01-01",
+      "expected_ambiguous": false
+    },
+    {
+      "id": "date_negated",
+      "kind": "date",
+      "raw": "不是 10 月 12 日",
+      "meeting_date": "2026-10-09",
+      "meeting_timezone": "Asia/Shanghai",
+      "expected_due_date": null,
+      "expected_ambiguous": true
+    },
+    {
+      "id": "date_alternatives",
+      "kind": "date",
+      "raw": "10 月 12 日或 10 月 14 日",
+      "meeting_date": "2026-10-09",
+      "meeting_timezone": "Asia/Shanghai",
+      "expected_due_date": null,
+      "expected_ambiguous": true
+    },
+    {
+      "id": "date_conflicting_equivalence",
+      "kind": "date",
+      "raw": "下周二就是 10 月 15 日",
+      "meeting_date": "2026-10-09",
+      "meeting_timezone": "Asia/Shanghai",
+      "expected_due_date": null,
+      "expected_ambiguous": true
+    },
+    {
+      "id": "same_label_two_owners",
+      "kind": "identity_separation",
+      "transcript": "温律：我负责提交巡检照片。\n穆亭：我也负责提交巡检照片，范围是另一层楼。",
+      "actions": [
+        {
+          "title": "提交巡检照片",
+          "owner": "温律",
+          "source_action_quote": "我负责提交巡检照片",
+          "quote": "温律：我负责提交巡检照片。"
+        },
+        {
+          "title": "提交巡检照片",
+          "owner": "穆亭",
+          "source_action_quote": "我也负责提交巡检照片",
+          "quote": "穆亭：我也负责提交巡检照片，范围是另一层楼。"
+        }
+      ],
+      "expected_candidate_count": 2
+    },
+    {
+      "id": "one_sentence_two_objects",
+      "kind": "identity_separation",
+      "transcript": "温律：我负责校对海报标题，并检查展厅插座。",
+      "actions": [
+        {
+          "title": "校对海报标题",
+          "owner": "温律",
+          "source_action_quote": "校对海报标题",
+          "quote": "温律：我负责校对海报标题，并检查展厅插座。"
+        },
+        {
+          "title": "检查展厅插座",
+          "owner": "温律",
+          "source_action_quote": "检查展厅插座",
+          "quote": "温律：我负责校对海报标题，并检查展厅插座。"
+        }
+      ],
+      "expected_candidate_count": 2
+    },
+    {
+      "id": "real_budget_condition",
+      "kind": "condition_semantics",
+      "transcript": "贺砚：预算获批后我才联系设备租赁方。主持人：预算还没有获批，先不要联系。",
+      "expected": {
+        "owner": "贺砚",
+        "condition": "预算获批",
+        "semantic_status": "conditional",
+        "condition_status": "unmet",
+        "must_remain_blocked_after_approval": true
+      }
+    },
+    {
+      "id": "missing_owner_not_gate",
+      "kind": "condition_semantics",
+      "transcript": "主持人：复核走廊指示牌要在 10 月 16 日前完成，负责人稍后排班再定；目前只是负责人字段没填。",
+      "expected": {
+        "owner": null,
+        "condition": null,
+        "semantic_status": "confirmed",
+        "condition_status": "unknown",
+        "must_remain_editable": true
+      }
+    }
+  ]
+}

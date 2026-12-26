@@ -132,8 +132,7 @@ def test_matrix_uses_production_retriever_for_each_mode_without_gold_in_prompts(
     for row in report["cases"]:
         diag = row["result"]["retrieval_diagnostics"]
         assert diag["requested_mode"] == row["retrieval_mode"]
-        assert diag["profile"] == ("existing_enhanced_bm25" if row["retrieval_mode"] == "bm25"
-                                   else "controlled_common_packer")
+        assert diag["profile"] == "controlled_parent_child"
     payloads = json.dumps(calls, ensure_ascii=False)
     assert LABEL_ONLY not in payloads and '"expected"' not in payloads
     assert '"gold_quotes"' not in payloads and '"required_facts"' not in payloads

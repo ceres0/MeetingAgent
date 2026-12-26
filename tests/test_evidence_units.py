@@ -1,5 +1,6 @@
 """Citation IDs cannot change source text or expand the retrieval scope."""
 
+import json
 from copy import deepcopy
 
 import pytest
@@ -217,3 +218,52 @@ def test_resolver_rejects_bad_registry_duplicates_scope_conflicts_and_tampering(
 def test_resolver_rejects_malformed_draft_shape(raw):
     with pytest.raises(ValueError):
         resolve_model_draft(raw, [])
+
+
+def test_unit_metadata_is_clipped_without_inventing_quote_timestamps():
+    text = "First source statement.\nSecond source statement.\n"
+    source = evidence(text, char_start=100)
+    source["segments"] = [
+        {"char_start": 100, "char_end": 100 + len(text), "speaker": "Source Speaker",
+         "topic": "Original topic", "timestamp_start": 12.5, "timestamp_end": 80},
+        {"char_start": 500, "char_end": 600, "speaker": "Unselected Speaker",
+         "topic": "Unselected topic", "timestamp_start": 999},
+    ]
+    units = build_evidence_units([source], max_unit_chars=25)
+    assert len(units) == 2
+    for unit in units:
+        assert unit["source_metadata"] == [{
+            "char_start": unit["char_start"], "char_end": unit["char_end"],
+            "speaker": "Source Speaker", "topic": "Original topic",
+            "timestamp_start": 12.5, "timestamp_end": 80,
+            "timestamp_basis": "source_segment_recording_seconds",
+        }]
+    assert "Unselected" not in json.dumps(units)
+    restored = json.loads(json.dumps(units, sort_keys=True))
+    resolve_model_draft(model_draft(restored[0]["unit_id"]), restored)
+
+
+def test_unit_metadata_binds_identity_and_does_not_fill_unknown_annotations():
+    source = evidence("Actual source with no embedded speaker prefix.")
+    plain = build_evidence_units([source])[0]
+    source["segments"] = [{"char_start": 0, "char_end": len(source["text"]), "speaker": "Alice"}]
+    annotated = build_evidence_units([source])[0]
+    assert annotated["unit_id"] != plain["unit_id"]
+    tampered = deepcopy(annotated)
+    tampered["source_metadata"][0]["speaker"] = "Bob"
+    with pytest.raises(ValueError, match="identifier"):
+        resolve_model_draft(model_draft(tampered["unit_id"]), [tampered])
+    source["segments"][0].pop("speaker")
+    source["speaker"] = "Chunk summary must not override unknown turn"
+    assert build_evidence_units([source])[0] == plain
+
+
+def test_chunk_summary_fallback_is_marked_as_coarser_source_metadata():
+    source = evidence("The source was provided without turn annotations.")
+    source.update(speakers=["Alice", "Bob"], topic="Planning", timestamp_start=45)
+    unit = build_evidence_units([source])[0]
+    assert unit["source_metadata"] == [{
+        "char_start": 0, "char_end": len(source["text"]), "metadata_scope": "source_chunk",
+        "speakers": ["Alice", "Bob"], "topic": "Planning", "timestamp_start": 45,
+        "timestamp_basis": "source_chunk_recording_seconds",
+    }]

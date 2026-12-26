@@ -13,6 +13,7 @@ import pytest
 from pydantic import SecretStr
 
 from meeting_agent.retrieval import chunk_transcript
+from meeting_agent.schemas import RetrievalFilters, TranscriptSegment
 from meeting_agent.vector_index import (
     CHUNKER_CONTRACT,
     INDEX_FORMAT_VERSION,
@@ -66,10 +67,15 @@ class FakeQdrant:
         return httpx.Response(200, content=json.dumps({"status": "ok", "result": result}))
 
     def matching(self, body):
-        required = {condition["key"]: condition["match"]["value"] for condition in body["filter"]["must"]}
+        conditions = body["filter"]["must"]
+        required = {condition["key"]: condition["match"]["value"] for condition in conditions
+                    if "value" in condition["match"]}
         assert set(required) == {"workspace_id", "meeting_id", "index_version"}
+        allowed_ids = [condition["match"]["any"] for condition in conditions
+                       if condition["key"] == "source_chunk_id"]
         return [point for point in self.points.values()
-                if all(point["payload"].get(key) == value for key, value in required.items())]
+                if all(point["payload"].get(key) == value for key, value in required.items())
+                and all(point["payload"]["source_chunk_id"] in allowed for allowed in allowed_ids)]
 
     def __call__(self, request):
         self.requests.append(request)
@@ -159,7 +165,7 @@ def test_build_request_shape_scoped_manifest_and_payload(setup_index):
     assert json.loads(created.content) == {"vectors": {"size": 2, "distance": "Cosine"}}
     fields = [json.loads(request.content)["field_name"] for request in backend.requests
               if request.url.path.endswith("/index")]
-    assert fields == ["workspace_id", "meeting_id", "index_version"]
+    assert fields == ["workspace_id", "meeting_id", "index_version", "source_chunk_id"]
     for chunk, point in zip(chunks, backend.points.values(), strict=True):
         assert UUID(point["id"]).version == 5
         assert point["payload"]["source_chunk_id"] == chunk.chunk_id
@@ -420,6 +426,10 @@ def test_different_workspaces_and_meetings_get_distinct_point_ids(setup_index):
     ("char_start", 999), ("char_end", 999), ("line_start", 999), ("line_end", 999),
     ("line_start", True),
     ("ordinal", 999), ("chunker_contract", "different-chunker"), ("index_format", "future"),
+    ("speaker", "Mallory"), ("speakers", ["Mallory"]), ("topic", "unrelated-topic"),
+    ("timestamp_start", 999.0), ("timestamp_end", 999.0),
+    ("segments", [{"char_start": 0, "char_end": 1, "speaker": "Mallory"}]),
+    ("chunking_version", "future-chunker"),
 ])
 def test_any_tampered_payload_field_rejects_whole_response(setup_index, field, value):
     index, backend, _, chunks = setup_index
@@ -651,3 +661,85 @@ def test_empty_source_has_a_ready_zero_count_without_calling_embedder(setup_inde
     assert index.search("ws-a", "meeting-a", [], "battery") == []
     assert index.search("ws-a", "meeting-a", [], "battery", exact=False) == []
     assert embedder.calls == []
+
+
+@pytest.mark.parametrize("metadata", [
+    {"speaker": "Carol"}, {"speakers": ["Carol"]}, {"topic": "cost"},
+    {"timestamp_start": 10.0}, {"timestamp_end": 20.0},
+    {"segments": [TranscriptSegment(char_start=0, char_end=2, speaker="Carol")]},
+    {"chunking_version": "semantic-child-v2"},
+])
+def test_metadata_change_invalidates_ready_version_without_changing_text(setup_index, metadata):
+    index, _, _, chunks = setup_index
+    built = index.build("ws-a", "meeting-a", chunks)
+    updated = [chunks[0].model_copy(update=metadata), *chunks[1:]]
+    status = index.status("ws-a", "meeting-a", updated)
+    assert status["status"] == "missing"
+    assert status["index_version"] != built["index_version"]
+    with pytest.raises(IndexNotReady):
+        index.search("ws-a", "meeting-a", updated, "battery")
+
+
+def test_parent_mapping_does_not_change_dense_index_identity_or_ranking(setup_index):
+    index, backend, embedder, chunks = setup_index
+    built = index.build("ws-a", "meeting-a", chunks)
+    original_points = set(backend.points)
+    baseline = index.search("ws-a", "meeting-a", chunks, "battery")
+    updated = [chunk.model_copy(update={"parent_id": "topic-parent"}) for chunk in chunks]
+    reused = index.build("ws-a", "meeting-a", updated)
+    assert reused["reused"] is True
+    assert reused["index_version"] == built["index_version"]
+    assert set(backend.points) == original_points
+    assert index.search("ws-a", "meeting-a", updated, "battery") == baseline
+    assert sum(call == [chunk.text for chunk in chunks] for call in embedder.calls) == 1
+    assert all("parent_id" not in point["payload"] for point in backend.points.values())
+
+
+def test_dense_metadata_filter_uses_full_manifest_and_filters_before_top_k(setup_index):
+    index, backend, _, chunks = setup_index
+    chunks = [chunk.model_copy(update={
+        "speaker": "Bob" if i == len(chunks) - 1 else "Alice", "topic": "cost",
+        "timestamp_start": float(i * 10), "timestamp_end": float(i * 10 + 5),
+        "segments": [],
+    }) for i, chunk in enumerate(chunks)]
+    built = index.build("ws-a", "meeting-a", chunks)
+    hits = index.search("ws-a", "meeting-a", chunks, "cost", limit=20,
+                        filters=RetrievalFilters(speaker="Bob", topic="cost", timestamp_start=10))
+    assert [hit["chunk_id"] for hit in hits] == [chunks[-1].chunk_id]
+    body = json.loads(backend.requests[-1].content)
+    assert body["filter"]["must"] == [
+        {"key": "workspace_id", "match": {"value": "ws-a"}},
+        {"key": "meeting_id", "match": {"value": "meeting-a"}},
+        {"key": "index_version", "match": {"value": built["index_version"]}},
+        {"key": "source_chunk_id", "match": {"any": [chunks[-1].chunk_id]}},
+    ]
+    assert index.status("ws-a", "meeting-a", chunks)["status"] == "ready"
+
+
+def test_empty_metadata_filter_result_skips_embedding_and_query_even_without_an_index(setup_index):
+    index, backend, embedder, chunks = setup_index
+    assert index.search("ws-a", "meeting-a", chunks, "cost",
+                        filters=RetrievalFilters(speaker="unknown")) == []
+    assert backend.requests == []
+    assert embedder.calls == []
+
+
+def test_dense_filter_rejects_backend_hit_outside_authoritative_eligible_ids(setup_index):
+    index, backend, _, chunks = setup_index
+    chunks = [chunk.model_copy(update={"speaker": "Bob" if i == 0 else "Alice", "segments": []})
+              for i, chunk in enumerate(chunks)]
+    index.build("ws-a", "meeting-a", chunks)
+    ineligible_point = next(point for point in backend.points.values()
+                            if point["payload"]["source_chunk_id"] == chunks[-1].chunk_id)
+    backend.query_transform = lambda points: [{**copy.deepcopy(ineligible_point), "score": 0.9}]
+    with pytest.raises(IndexIntegrityError, match="ineligible"):
+        index.search("ws-a", "meeting-a", chunks, "cost", filters=RetrievalFilters(speaker="Bob"))
+
+
+def test_dense_filter_still_rejects_missing_eligible_points(setup_index):
+    index, backend, _, chunks = setup_index
+    chunks = [chunk.model_copy(update={"speaker": "Bob", "segments": []}) for chunk in chunks]
+    index.build("ws-a", "meeting-a", chunks)
+    backend.query_transform = lambda points: points[:1]
+    with pytest.raises(IndexIntegrityError, match="fewer points"):
+        index.search("ws-a", "meeting-a", chunks, "cost", filters=RetrievalFilters(speaker="Bob"))

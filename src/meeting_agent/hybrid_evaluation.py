@@ -336,6 +336,7 @@ def evaluate_hybrid(
     meetings = {meeting["meeting_id"]: meeting for meeting in data["meetings"] if meeting["meeting_id"] in selected_ids}
     evaluation_settings = settings.model_copy(update={
         "retrieval_candidates": CANDIDATE_LIMIT, "vector_exact": True, "retrieval_fallback": False,
+        "retrieval_structure": "legacy",
     })
     evaluation_settings.data_dir.mkdir(parents=True, exist_ok=True)
     owned_store, owned_retriever = store is None, retrieval_service is None

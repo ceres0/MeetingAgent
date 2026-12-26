@@ -29,9 +29,19 @@ MODES = ("bm25", "dense", "hybrid")
 SOURCE_FILES = (
     "agent_evaluation.py", "evaluation_dataset.py", "model_evaluation.py", "provider.py", "prompts.py",
     "workflow.py", "retrieval.py", "hybrid_retrieval.py", "embeddings.py",
+    "chunking.py", "parent_context.py", "metadata_filters.py",
+    "evidence_packing.py", "query_retrieval.py", "topic_boundaries.py",
+    "ami_topics.py", "vcsum_topics.py", "chunk_context.py", "chunk_profiles.py", "chunk_transforms.py",
+    "semantic_chunking.py", "refined_semantic_chunking.py", "source_topic_chunking.py",
+    "budget_parent_chunking.py",
+    "local_dependencies.py", "dependency_returns.py",
+    "budget_selection.py",
+    "local_reranker.py", "model_reranking.py",
+    "aspect_recall.py",
     "vector_index.py", "storage.py", "schemas.py", "validation.py", "config.py", "evidence_units.py",
     "evaluation_archive.py", "evaluation_review.py",
-    "review_anchors.py",
+    "review_anchors.py", "model_transport.py", "codex_transport.py",
+    "jev_review.py", "jev_client.py",
 )
 
 
@@ -97,18 +107,47 @@ def load_dataset(path: str | Path) -> tuple[dict, str]:
 
 def _configuration(settings, modes, *, fake, repetitions, split, case_ids, order_seed):
     # Explicit allowlist; never serialize Settings or credentials to reports.
-    fields = ["thinking", "reasoning_effort", "max_output_tokens", "max_context_chars",
-              "llm_timeout_seconds", "retrieval_fallback", "retrieval_candidates", "embedding_model",
+    fields = ["max_context_chars",
+              "llm_timeout_seconds", "retrieval_fallback", "retrieval_candidates", "standard_route_candidates", "embedding_model",
               "embedding_dimension", "embedding_num_gpu", "embedding_batch_size", "embedding_timeout",
-              "ollama_url", "qdrant_url", "qdrant_collection", "vector_exact"]
+              "ollama_url", "qdrant_url", "qdrant_collection", "vector_exact",
+              "retrieval_structure", "child_chunking", "parent_chunking", "chunking_backend",
+              "chunking_similarity_threshold", "chunking_min_semantic_chars", "child_max_chars",
+              "parent_max_chars", "parent_window_radius", "parent_overlap_turns",
+              "retrieval_pipeline", "retrieval_route_candidates", "retrieval_pool_candidates",
+              "retrieval_reranking", "context_packing", "context_temporal",
+              "context_use_planned_aspects", "parent_protect_dialogue_pairs", "chunking_engine",
+              "semantic_child_min_chars", "semantic_child_threshold", "semantic_parent_min_chars",
+              "semantic_parent_target_chars", "semantic_parent_cohesion_weight",
+              "semantic_parent_boundary_penalty", "semantic_parent_size_weight",
+              "semantic_context_unit_chars", "child_search_context", "dependency_context_chars",
+              "parent_dependency_overlap", "source_topic_refinement", "budget_parent_passages",
+              "dependency_protect_cut", "dependency_return_expansion", "model_reranker", "reranker_input",
+              "query_aspect_recall", "aspect_coverage_selection"]
     return {**{key: getattr(settings, key) for key in fields},
+            "jev_mode": "off" if fake else settings.jev_mode,
+            "jev_model": settings.jev_model,
+            "jev_accept_threshold": settings.jev_accept_threshold,
+            "jev_timeout_seconds": settings.jev_timeout_seconds,
+            "jev_max_state_chars": settings.jev_max_state_chars,
+            "reranker_model_dir": str(settings.reranker_model_dir),
+            "reranker_manifest": str(settings.reranker_manifest),
+            "reranker_manifest_sha256": (hashlib.sha256(settings.reranker_manifest.read_bytes()).hexdigest()
+                                         if settings.model_reranker != "none" else None),
+            "chunking_profile": str(settings.chunking_profile) if settings.chunking_profile else None,
+            "chunking_profile_sha256": (hashlib.sha256(settings.chunking_profile.read_bytes()).hexdigest()
+                                        if settings.chunking_profile else None),
             "provider": "fake" if fake else settings.provider,
-            "model": "deterministic-fixture-v1" if fake else settings.model,
-            "provider_endpoint": None if fake else settings.base_url,
+            "model": "deterministic-fixture-v1" if fake else settings.effective_model,
+            "provider_endpoint": None if fake else settings.provider_endpoint,
+            "thinking": None if fake else settings.effective_thinking,
+            "reasoning_effort": None if fake else settings.effective_reasoning_effort,
+            "max_output_tokens": settings.max_output_tokens if fake else settings.effective_max_output_tokens,
+            "provider_package_versions": {} if fake else settings.provider_package_versions,
             "prompt_version": PROMPT_VERSION, "retrieval_modes": modes,
             "repetitions": repetitions, "split": split, "case_ids": sorted(case_ids),
             "order_seed": order_seed, "fake": fake,
-            "retrieval_profile": "production; enhanced BM25 or dense/hybrid common packer"}
+            "retrieval_profile": "production; configured retrieval_structure with explicit chunking parameters"}
 
 
 def _basic_summary(report):
@@ -176,6 +215,8 @@ def run_evaluation(dataset_path: str | Path, output: str | Path, settings: Setti
             raise ValueError("Frozen environment cannot be a symbolic link")
         runtime_versions = {"python": platform.python_version(), "packages": {name: version(name) for name in
             ["langchain-openai", "langgraph", "pydantic", "httpx", "fastapi", "langgraph-checkpoint-sqlite"]}}
+        if not options.get("fake", False):
+            runtime_versions["packages"].update(settings.provider_package_versions)
         if environment.exists() and json.loads(environment.read_text()) != runtime_versions:
             raise ValueError("Runtime dependencies changed within the frozen round")
         if not environment.exists():
@@ -246,7 +287,7 @@ def _run_evaluation(dataset_path: str | Path, output: str | Path, settings: Sett
         raise ValueError("Explicit bounded cases, runs and repetitions are required")
     if stop_after_failures < 1:
         raise ValueError("stop_after_failures must be positive")
-    if not fake and settings.provider != "deepseek":
+    if not fake and not settings.is_real_provider:
         raise ValueError("Real provider required unless --fake is explicitly selected")
     meetings = {m["meeting_id"]: m for m in dataset["meetings"]}
     if set(case_ids) - {c["case_id"] for c in dataset["cases"]}:

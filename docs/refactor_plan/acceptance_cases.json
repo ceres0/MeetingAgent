@@ -1,0 +1,1017 @@
+{
+  "spec_version": "0.1.0",
+  "created_at": "2026-10-07",
+  "artifact_type": "acceptance_specification_not_executed_tests",
+  "notes": [
+    "本文件由计划编制生成，所有场景尚未在仓库执行。",
+    "测试层级 L1/L2/L3/L4 定义见主计划；语义 fixture 的 scripted 成功不代表真实模型效果。",
+    "字段与代码命名由本地 Agent 映射到真实仓库。"
+  ],
+  "case_count": 50,
+  "cases": [
+    {
+      "id": "AT-001",
+      "milestone": "M2",
+      "category": "routing",
+      "title": "定向 QA 保持只读",
+      "critical": true,
+      "validation_layers": [
+        "L2"
+      ],
+      "fixture_ids": [
+        "FX01"
+      ],
+      "setup": "询问最终上线方案；调用真实 qa 工作流。",
+      "assertions": [
+        "返回 targeted_qa 或等价类型，不触发全文行动扫描。",
+        "tasks 和 approvals 不因 QA 增加。"
+      ],
+      "execution_status": "not_run",
+      "implementation_test_paths": []
+    },
+    {
+      "id": "AT-002",
+      "milestone": "M3",
+      "category": "coverage",
+      "title": "多方面问题补齐证据",
+      "critical": true,
+      "validation_layers": [
+        "L2"
+      ],
+      "fixture_ids": [
+        "FX01"
+      ],
+      "setup": "首轮 scripted retrieval 只返回决定；补检索返回原因和负责人。",
+      "assertions": [
+        "方面清单对应用户问题，不自行扩张任务。",
+        "原因和负责人直接证据进入最终草稿及审核输入，且补检索不超过一轮。"
+      ],
+      "execution_status": "not_run",
+      "implementation_test_paths": []
+    },
+    {
+      "id": "AT-003",
+      "milestone": "M2",
+      "category": "full_scan",
+      "title": "超过六个窗口的全量行动",
+      "critical": true,
+      "validation_layers": [
+        "L2"
+      ],
+      "fixture_ids": [
+        "FX08"
+      ],
+      "setup": "长会议夹具设置小窗口，确认实际核心窗口不少于 8 个；scripted provider 按真实原文窗口产生候选。",
+      "assertions": [
+        "12 项黄金行动均被保留，不在最终组装时重新 Top-K 截断。",
+        "扫描、归并、审核三类完成标志均有实际处理记录。"
+      ],
+      "execution_status": "not_run",
+      "implementation_test_paths": []
+    },
+    {
+      "id": "AT-004",
+      "milestone": "M2",
+      "category": "routing",
+      "title": "限定范围的行动提取",
+      "critical": true,
+      "validation_layers": [
+        "L2"
+      ],
+      "fixture_ids": [
+        "FX02"
+      ],
+      "setup": "显式指定只整理测试记录行动，不请求整场会议全部行动。",
+      "assertions": [
+        "范围和 task_type 可解释且仅覆盖授权要求。",
+        "不会默认创建其他议题的任务。"
+      ],
+      "execution_status": "not_run",
+      "implementation_test_paths": []
+    },
+    {
+      "id": "AT-005",
+      "milestone": "M2",
+      "category": "full_scan",
+      "title": "单个窗口失败不能伪装完整",
+      "critical": true,
+      "validation_layers": [
+        "L2"
+      ],
+      "fixture_ids": [
+        "FX08"
+      ],
+      "setup": "使中间窗口在所有允许尝试后超时。",
+      "assertions": [
+        "覆盖率小于 1，失败窗口保留原因。",
+        "整场行动不进入可批准状态；不得输出已核对全部。"
+      ],
+      "execution_status": "not_run",
+      "implementation_test_paths": []
+    },
+    {
+      "id": "AT-006",
+      "milestone": "M2",
+      "category": "full_scan",
+      "title": "重叠区间覆盖与去重",
+      "critical": true,
+      "validation_layers": [
+        "L1",
+        "L2"
+      ],
+      "fixture_ids": [
+        "FX08"
+      ],
+      "setup": "窗口上下文相互重叠，同一行动出现在两次扫描输入中。",
+      "assertions": [
+        "覆盖率按核心区间并集计算，不大于 1。",
+        "明确同源候选只保留一个逻辑行动。"
+      ],
+      "execution_status": "not_run",
+      "implementation_test_paths": []
+    },
+    {
+      "id": "AT-007",
+      "milestone": "M2",
+      "category": "full_scan",
+      "title": "空响应不等于零行动",
+      "critical": true,
+      "validation_layers": [
+        "L2"
+      ],
+      "fixture_ids": [
+        "FX08"
+      ],
+      "setup": "分别注入成功的空行动数组、空响应和不合法 JSON。",
+      "assertions": [
+        "只有协议合法且成功处理的空行动数组计为零行动窗口。",
+        "空响应和解析失败记录失败/重试，不计入成功覆盖。"
+      ],
+      "execution_status": "not_run",
+      "implementation_test_paths": []
+    },
+    {
+      "id": "AT-008",
+      "milestone": "M2",
+      "category": "budget",
+      "title": "窗口或候选超上限",
+      "critical": true,
+      "validation_layers": [
+        "L2"
+      ],
+      "fixture_ids": [
+        "FX08"
+      ],
+      "setup": "降低最大窗口数或候选数，触发上限。",
+      "assertions": [
+        "明确 budget_exhausted/partial 或等价状态。",
+        "无静默截断，无额外审批，无无界处理。"
+      ],
+      "execution_status": "not_run",
+      "implementation_test_paths": []
+    },
+    {
+      "id": "AT-009",
+      "milestone": "M2",
+      "category": "semantics",
+      "title": "跨窗口的确认、指代和撤销",
+      "critical": true,
+      "validation_layers": [
+        "L2",
+        "L4"
+      ],
+      "fixture_ids": [
+        "FX01"
+      ],
+      "setup": "把任务提出、负责人确认、取消该任务放入不同窗口。",
+      "assertions": [
+        "归并回到直接原文，保留修订关系。",
+        "已取消行动不进入可新建任务清单。"
+      ],
+      "execution_status": "not_run",
+      "implementation_test_paths": []
+    },
+    {
+      "id": "AT-010",
+      "milestone": "M3",
+      "category": "coverage",
+      "title": "证据不足时不作全文否定",
+      "critical": true,
+      "validation_layers": [
+        "L2",
+        "L4"
+      ],
+      "fixture_ids": [
+        "FX04"
+      ],
+      "setup": "仅完成定向检索且没有命中原因，补检索也无结果。",
+      "assertions": [
+        "说明当前证据未明确，而非断言会议从未提及。",
+        "有依据的部分仍可回答，缺失字段不编造。"
+      ],
+      "execution_status": "not_run",
+      "implementation_test_paths": []
+    },
+    {
+      "id": "AT-011",
+      "milestone": "M3",
+      "category": "budget",
+      "title": "补检索只允许一轮",
+      "critical": true,
+      "validation_layers": [
+        "L2"
+      ],
+      "fixture_ids": [],
+      "setup": "连续制造多个 evidence_gap。",
+      "assertions": [
+        "supplemental_retrieval_rounds_used 不超过 1。",
+        "缺口未消解安全结束，不形成新的循环。"
+      ],
+      "execution_status": "not_run",
+      "implementation_test_paths": []
+    },
+    {
+      "id": "AT-012",
+      "milestone": "M3",
+      "category": "budget",
+      "title": "validate 与 review 共享返修",
+      "critical": true,
+      "validation_layers": [
+        "L2"
+      ],
+      "fixture_ids": [],
+      "setup": "首次代码校验触发返修，第二版语义审核仍失败。",
+      "assertions": [
+        "content_repair_rounds_used 等于 1，不是两个节点各一次。",
+        "最终 needs_review；无待批准提案或任务创建。"
+      ],
+      "execution_status": "not_run",
+      "implementation_test_paths": []
+    },
+    {
+      "id": "AT-013",
+      "milestone": "M3",
+      "category": "budget",
+      "title": "协议和传输重试纳入总预算",
+      "critical": true,
+      "validation_layers": [
+        "L2"
+      ],
+      "fixture_ids": [],
+      "setup": "组合超时、结构错误和语义返修。",
+      "assertions": [
+        "各类尝试有独立分类，但所有实际请求计入总调用上限。",
+        "达到上限后停止，不能换异常类型继续请求。"
+      ],
+      "execution_status": "not_run",
+      "implementation_test_paths": []
+    },
+    {
+      "id": "AT-014",
+      "milestone": "M3",
+      "category": "recovery",
+      "title": "预算预留后崩溃与重放",
+      "critical": true,
+      "validation_layers": [
+        "L3"
+      ],
+      "fixture_ids": [],
+      "setup": "模型请求已预留/发出、检查点尚未更新时终止进程并恢复。",
+      "assertions": [
+        "已预留的未知结果请求不自动返还预算。",
+        "已保存结果被复用；未保存结果重试仍计费计数且有上限。"
+      ],
+      "execution_status": "not_run",
+      "implementation_test_paths": []
+    },
+    {
+      "id": "AT-015",
+      "milestone": "M3",
+      "category": "version",
+      "title": "配置和源版本变化不能误复用结果",
+      "critical": true,
+      "validation_layers": [
+        "L1",
+        "L2"
+      ],
+      "fixture_ids": [
+        "FX05"
+      ],
+      "setup": "使用相同问题但改变源版本或提示词/组装配置指纹。",
+      "assertions": [
+        "不读取不匹配版本的结果缓存或旧阶段输出。",
+        "已开始的 run 使用冻结配置，不被全局开关重置预算。"
+      ],
+      "execution_status": "not_run",
+      "implementation_test_paths": []
+    },
+    {
+      "id": "AT-016",
+      "milestone": "M4",
+      "category": "semantics",
+      "title": "否定语句不能提取成肯定任务",
+      "critical": true,
+      "validation_layers": [
+        "L2",
+        "L4"
+      ],
+      "fixture_ids": [
+        "FX02"
+      ],
+      "setup": "分析不要把发布交给小王、不用本周五完成的原文。",
+      "assertions": [
+        "不能把小王与本周五作为发布任务的已确认字段。",
+        "代码合法引用不等于语义支持；审核标注矛盾/不足。"
+      ],
+      "execution_status": "not_run",
+      "implementation_test_paths": []
+    },
+    {
+      "id": "AT-017",
+      "milestone": "M4",
+      "category": "semantics",
+      "title": "明确发言人我与模糊指代",
+      "critical": true,
+      "validation_layers": [
+        "L2",
+        "L4"
+      ],
+      "fixture_ids": [
+        "FX02",
+        "FX07"
+      ],
+      "setup": "先使用有唯一发言人元数据的我，再使用重名与含糊的他。",
+      "assertions": [
+        "明确的我可绑定实际发言人。",
+        "不明确的他或重名不能猜人员 ID，要求确认或保留歧义。"
+      ],
+      "execution_status": "not_run",
+      "implementation_test_paths": []
+    },
+    {
+      "id": "AT-018",
+      "milestone": "M4",
+      "category": "semantics",
+      "title": "最后发言未必推翻明确决定",
+      "critical": true,
+      "validation_layers": [
+        "L2",
+        "L4"
+      ],
+      "fixture_ids": [
+        "FX01"
+      ],
+      "setup": "使用明确最终决定后又有人提问旧方案是否仍可行的会议。",
+      "assertions": [
+        "不把最后一句疑问变成新决定。",
+        "保留明确确认及修订依据；最终上线日期为 2026-10-13。"
+      ],
+      "execution_status": "not_run",
+      "implementation_test_paths": []
+    },
+    {
+      "id": "AT-019",
+      "milestone": "M4",
+      "category": "semantics",
+      "title": "条件未满足的批准",
+      "critical": true,
+      "validation_layers": [
+        "L2",
+        "L3",
+        "L4"
+      ],
+      "fixture_ids": [
+        "FX03"
+      ],
+      "setup": "预算未批准的条件任务通过人工批准本地创建。",
+      "assertions": [
+        "批准不改变条件状态。",
+        "任务只允许 blocked_condition 或等价阻塞状态；无法表达阻塞则不创建该项。"
+      ],
+      "execution_status": "not_run",
+      "implementation_test_paths": []
+    },
+    {
+      "id": "AT-020",
+      "milestone": "M4",
+      "category": "semantics",
+      "title": "截止时间缺失允许未知",
+      "critical": true,
+      "validation_layers": [
+        "L2",
+        "L4"
+      ],
+      "fixture_ids": [
+        "FX02"
+      ],
+      "setup": "任务明确负责人但没有确定截止时间。",
+      "assertions": [
+        "due_raw/due_resolved 按契约为 null 或未明确。",
+        "不得为通过 schema 自动填当前日、会议日或默认周五。"
+      ],
+      "execution_status": "not_run",
+      "implementation_test_paths": []
+    },
+    {
+      "id": "AT-021",
+      "milestone": "M4",
+      "category": "semantics",
+      "title": "相对日期按会议日期解释",
+      "critical": true,
+      "validation_layers": [
+        "L1",
+        "L2",
+        "L4"
+      ],
+      "fixture_ids": [
+        "FX06"
+      ],
+      "setup": "会议时间固定为 2026-10-07；文本为下周五。再删除会议日期元数据重测。",
+      "assertions": [
+        "完整元数据时规范日期为 2026-10-16，并记录时区和解释依据。",
+        "缺日期时保留歧义，不按测试执行当天补日期。"
+      ],
+      "execution_status": "not_run",
+      "implementation_test_paths": []
+    },
+    {
+      "id": "AT-022",
+      "milestone": "M1",
+      "category": "evidence",
+      "title": "中文、emoji、换行和重复短句坐标",
+      "critical": true,
+      "validation_layers": [
+        "L1",
+        "L2"
+      ],
+      "fixture_ids": [
+        "FX07"
+      ],
+      "setup": "对包含重复好的和 emoji 的原文建立引用并往返序列化。",
+      "assertions": [
+        "引用截取与对应原文完全一致，偏移单位一致。",
+        "不会把第二处相同短句定位到第一处。"
+      ],
+      "execution_status": "not_run",
+      "implementation_test_paths": []
+    },
+    {
+      "id": "AT-023",
+      "milestone": "M4",
+      "category": "evidence",
+      "title": "字段需要多处联合支持",
+      "critical": true,
+      "validation_layers": [
+        "L2",
+        "L4"
+      ],
+      "fixture_ids": [
+        "FX03"
+      ],
+      "setup": "标题、负责人和条件分布在多个证据单元。",
+      "assertions": [
+        "审核批次获得所需的全部直接证据。",
+        "仅引用任务句不能冒充条件已满足或负责人已确认。"
+      ],
+      "execution_status": "not_run",
+      "implementation_test_paths": []
+    },
+    {
+      "id": "AT-024",
+      "milestone": "M1",
+      "category": "evidence",
+      "title": "未提供或越权的证据 ID",
+      "critical": true,
+      "validation_layers": [
+        "L2",
+        "L3"
+      ],
+      "fixture_ids": [],
+      "setup": "让模型返回数据库中存在但本轮未提供的证据 ID，并测试跨工作区 ID。",
+      "assertions": [
+        "两种非法证据均被硬校验拒绝。",
+        "语义审核不能覆盖此拒绝，无任务创建。"
+      ],
+      "execution_status": "not_run",
+      "implementation_test_paths": []
+    },
+    {
+      "id": "AT-025",
+      "milestone": "M5",
+      "category": "provenance",
+      "title": "人工改负责人不伪造原文",
+      "critical": true,
+      "validation_layers": [
+        "L2",
+        "L3"
+      ],
+      "fixture_ids": [
+        "FX05"
+      ],
+      "setup": "将 FX05 负责人从小王改为小李，记录人工理由。",
+      "assertions": [
+        "新字段来源为 human_override 并绑定修改事件。",
+        "旧会议引用仅支持旧事实，不再声称原文决定小李负责；合法人工修改不因不在原文被一概拒绝。"
+      ],
+      "execution_status": "not_run",
+      "implementation_test_paths": []
+    },
+    {
+      "id": "AT-026",
+      "milestone": "M5",
+      "category": "approval",
+      "title": "相同批准重复提交",
+      "critical": true,
+      "validation_layers": [
+        "L3"
+      ],
+      "fixture_ids": [
+        "FX05"
+      ],
+      "setup": "对同一 revision/hash 和请求重试至少两次。",
+      "assertions": [
+        "返回同一执行结果与 task IDs。",
+        "批准消费与任务事务不产生重复任务。"
+      ],
+      "execution_status": "not_run",
+      "implementation_test_paths": []
+    },
+    {
+      "id": "AT-027",
+      "milestone": "M5",
+      "category": "approval",
+      "title": "新版本发布后旧 hash 拒绝",
+      "critical": true,
+      "validation_layers": [
+        "L3"
+      ],
+      "fixture_ids": [
+        "FX05"
+      ],
+      "setup": "发布人工编辑后的 revision 2，再提交 revision 1 的批准。",
+      "assertions": [
+        "revision 1 保持不可变并标记失效/替代。",
+        "旧批准冲突且不创建任务，新批准只写新版参数。"
+      ],
+      "execution_status": "not_run",
+      "implementation_test_paths": []
+    },
+    {
+      "id": "AT-028",
+      "milestone": "M5",
+      "category": "approval",
+      "title": "编辑请求幂等",
+      "critical": true,
+      "validation_layers": [
+        "L3"
+      ],
+      "fixture_ids": [
+        "FX05"
+      ],
+      "setup": "同一请求幂等键、同一变更重复提交；再用相同键不同变更。",
+      "assertions": [
+        "完全相同请求返回同一新版本，不生成 revision 3。",
+        "相同键不同内容明确冲突，不覆盖历史。"
+      ],
+      "execution_status": "not_run",
+      "implementation_test_paths": []
+    },
+    {
+      "id": "AT-029",
+      "milestone": "M5",
+      "category": "security",
+      "title": "伪造批准人及跨工作区操作",
+      "critical": true,
+      "validation_layers": [
+        "L3"
+      ],
+      "fixture_ids": [],
+      "setup": "客户端伪造 approved_by/workspace_id，或用其他工作区凭据读写提案。",
+      "assertions": [
+        "服务端主体及授权范围为准，非法操作拒绝。",
+        "读取、事件、编辑、批准、retry 和任务结果均无越权泄漏。"
+      ],
+      "execution_status": "not_run",
+      "implementation_test_paths": []
+    },
+    {
+      "id": "AT-030",
+      "milestone": "M5",
+      "category": "concurrency",
+      "title": "并发编辑与批准",
+      "critical": true,
+      "validation_layers": [
+        "L3"
+      ],
+      "fixture_ids": [
+        "FX05"
+      ],
+      "setup": "使用同步屏障并发发布新版本和批准旧版本，多次重复。",
+      "assertions": [
+        "只有符合 CAS 的一种状态转换胜出。",
+        "不会用旧批准执行新参数，也不会静默修改已批准内容。"
+      ],
+      "execution_status": "not_run",
+      "implementation_test_paths": []
+    },
+    {
+      "id": "AT-031",
+      "milestone": "M5",
+      "category": "approval",
+      "title": "过期取消与源版本失效",
+      "critical": true,
+      "validation_layers": [
+        "L3"
+      ],
+      "fixture_ids": [
+        "FX05"
+      ],
+      "setup": "分别构造过期、已取消、被替代、源版本不匹配的提案。",
+      "assertions": [
+        "批准/retry/resume 不能绕过相应状态。",
+        "无新增任务；显式返回可解释错误。"
+      ],
+      "execution_status": "not_run",
+      "implementation_test_paths": []
+    },
+    {
+      "id": "AT-032",
+      "milestone": "M5",
+      "category": "approval",
+      "title": "条目选择绑定批准且保留依赖",
+      "critical": true,
+      "validation_layers": [
+        "L3"
+      ],
+      "fixture_ids": [
+        "FX03",
+        "FX08"
+      ],
+      "setup": "发布只选一部分条目的新版本；尝试在批准请求添加其他条目。",
+      "assertions": [
+        "选择结果进入 hash，批准时不得临时扩大执行集合。",
+        "有依赖的后置任务保持阻塞或需明确新修订。"
+      ],
+      "execution_status": "not_run",
+      "implementation_test_paths": []
+    },
+    {
+      "id": "AT-033",
+      "milestone": "M5",
+      "category": "approval",
+      "title": "人工确认或豁免条件",
+      "critical": true,
+      "validation_layers": [
+        "L3"
+      ],
+      "fixture_ids": [
+        "FX03"
+      ],
+      "setup": "明确人工修改条件状态后重新发布提案，再分别用新旧批准执行。",
+      "assertions": [
+        "条件变更有独立人工来源并生成新版 hash。",
+        "旧批准不能使条件自动满足，只有新版批准执行新状态。"
+      ],
+      "execution_status": "not_run",
+      "implementation_test_paths": []
+    },
+    {
+      "id": "AT-034",
+      "milestone": "M5",
+      "category": "approval",
+      "title": "已批准或已执行提案不可原地编辑",
+      "critical": true,
+      "validation_layers": [
+        "L3"
+      ],
+      "fixture_ids": [
+        "FX05"
+      ],
+      "setup": "尝试修改 approved/executed 版本的负责人或日期。",
+      "assertions": [
+        "修改冲突或进入明确的新变更流程，不覆写当前已批准快照。",
+        "既有任务和审计记录保持完整。"
+      ],
+      "execution_status": "not_run",
+      "implementation_test_paths": []
+    },
+    {
+      "id": "AT-035",
+      "milestone": "M5",
+      "category": "idempotency",
+      "title": "同源跨 run 再次提取",
+      "critical": true,
+      "validation_layers": [
+        "L2",
+        "L3"
+      ],
+      "fixture_ids": [
+        "FX05"
+      ],
+      "setup": "同一会议版本、同一明确行动来源，用另一 run 和不同标题措辞提取。",
+      "assertions": [
+        "可明确识别的来源绑定同一 source_action_id。",
+        "返回 already_created 和原 task ID，不新增副本。"
+      ],
+      "execution_status": "not_run",
+      "implementation_test_paths": []
+    },
+    {
+      "id": "AT-036",
+      "milestone": "M5",
+      "category": "idempotency",
+      "title": "同一句中的不同任务不可误合并",
+      "critical": true,
+      "validation_layers": [
+        "L2",
+        "L3"
+      ],
+      "fixture_ids": [
+        "FX07"
+      ],
+      "setup": "同一发言包含整理测试记录和更新操作指南两项任务。",
+      "assertions": [
+        "两个任务有可区分的来源身份。",
+        "标题相似或共享证据范围不导致错误合并。"
+      ],
+      "execution_status": "not_run",
+      "implementation_test_paths": []
+    },
+    {
+      "id": "AT-037",
+      "milestone": "M5",
+      "category": "idempotency",
+      "title": "身份不明的相似任务需复核",
+      "critical": true,
+      "validation_layers": [
+        "L2",
+        "L3"
+      ],
+      "fixture_ids": [],
+      "setup": "构造标题近似但对象/轮次不明的行动。",
+      "assertions": [
+        "不按相似度静默合并。",
+        "标 possible_duplicate 并阻止该疑似重复项自动新建，允许人工明确。"
+      ],
+      "execution_status": "not_run",
+      "implementation_test_paths": []
+    },
+    {
+      "id": "AT-038",
+      "milestone": "M5",
+      "category": "idempotency",
+      "title": "重复提取不悄悄更新旧任务",
+      "critical": true,
+      "validation_layers": [
+        "L3"
+      ],
+      "fixture_ids": [
+        "FX05"
+      ],
+      "setup": "来源已对应正式任务，新提取出现不同时间或负责人。",
+      "assertions": [
+        "展示已有任务与差异。",
+        "没有独立授权变更时，不更新既有任务字段。"
+      ],
+      "execution_status": "not_run",
+      "implementation_test_paths": []
+    },
+    {
+      "id": "AT-039",
+      "milestone": "M7",
+      "category": "recovery",
+      "title": "提案落库后检查点之前崩溃",
+      "critical": true,
+      "validation_layers": [
+        "L3"
+      ],
+      "fixture_ids": [
+        "FX05"
+      ],
+      "setup": "在提案插入已提交后终止进程，新进程恢复。",
+      "assertions": [
+        "复用同一提案和 hash，无重生成不同行动。",
+        "没有重复历史版本或任务。"
+      ],
+      "execution_status": "not_run",
+      "implementation_test_paths": []
+    },
+    {
+      "id": "AT-040",
+      "milestone": "M7",
+      "category": "recovery",
+      "title": "审批落库后尚未 resume 崩溃",
+      "critical": true,
+      "validation_layers": [
+        "L3"
+      ],
+      "fixture_ids": [
+        "FX05"
+      ],
+      "setup": "批准记录成功提交，但图尚未恢复时终止进程。",
+      "assertions": [
+        "批准记录不丢失，恢复能定位精确版。",
+        "执行仍经过授权/版本校验，且仅一次本地任务结果。"
+      ],
+      "execution_status": "not_run",
+      "implementation_test_paths": []
+    },
+    {
+      "id": "AT-041",
+      "milestone": "M7",
+      "category": "recovery",
+      "title": "任务提交后检查点之前崩溃",
+      "critical": true,
+      "validation_layers": [
+        "L3"
+      ],
+      "fixture_ids": [
+        "FX05"
+      ],
+      "setup": "任务事务与执行结果已提交，图检查点尚未更新时终止进程。",
+      "assertions": [
+        "重放返回既有 task IDs。",
+        "数据库唯一约束和任务数量证明无重复，而不仅是 HTTP 成功。"
+      ],
+      "execution_status": "not_run",
+      "implementation_test_paths": []
+    },
+    {
+      "id": "AT-042",
+      "milestone": "M7",
+      "category": "recovery",
+      "title": "编辑后从旧等待检查点恢复",
+      "critical": true,
+      "validation_layers": [
+        "L3"
+      ],
+      "fixture_ids": [
+        "FX05"
+      ],
+      "setup": "等待审批时发布新版本，检查点仍含旧版本；新进程尝试新旧批准。",
+      "assertions": [
+        "旧批准被拒绝，新批准精确关联新版业务快照。",
+        "不信任 resume 载荷中的可变任务参数。"
+      ],
+      "execution_status": "not_run",
+      "implementation_test_paths": []
+    },
+    {
+      "id": "AT-043",
+      "milestone": "M1",
+      "category": "migration",
+      "title": "旧数据 additive migration 与重复执行",
+      "critical": true,
+      "validation_layers": [
+        "L3"
+      ],
+      "fixture_ids": [],
+      "setup": "用现有旧 schema、提案和批准构建数据库，连续运行两次迁移。",
+      "assertions": [
+        "记录未丢失，无重复回填，旧 hash 保持可解释。",
+        "不能安全兼容的待执行内容要求明确重新审批。"
+      ],
+      "execution_status": "not_run",
+      "implementation_test_paths": []
+    },
+    {
+      "id": "AT-044",
+      "milestone": "M7",
+      "category": "migration",
+      "title": "旧图状态和节点兼容",
+      "critical": true,
+      "validation_layers": [
+        "L3"
+      ],
+      "fixture_ids": [],
+      "setup": "加载改造前等待审批/失败状态，恢复到新部署代码。",
+      "assertions": [
+        "有实际兼容分支或清晰安全阻止，不仅记录版本字符串。",
+        "不删除 checkpoints 或自动新建 run 掩盖不兼容。"
+      ],
+      "execution_status": "not_run",
+      "implementation_test_paths": []
+    },
+    {
+      "id": "AT-045",
+      "milestone": "M7",
+      "category": "migration",
+      "title": "备份恢复演练",
+      "critical": true,
+      "validation_layers": [
+        "L3"
+      ],
+      "fixture_ids": [],
+      "setup": "停止写入后，对临时业务库和检查点做一致性备份并恢复演练。",
+      "assertions": [
+        "业务与检查点关系保持可对齐，历史批准和任务可读取。",
+        "明确新增数据后的回滚限制，不用裸复制运行中 .db 宣称备份可靠。"
+      ],
+      "execution_status": "not_run",
+      "implementation_test_paths": []
+    },
+    {
+      "id": "AT-046",
+      "milestone": "M6",
+      "category": "integration",
+      "title": "API 与 CLI 真实闭环",
+      "critical": true,
+      "validation_layers": [
+        "L2",
+        "L3"
+      ],
+      "fixture_ids": [
+        "FX05",
+        "FX08"
+      ],
+      "setup": "启动真实应用/CLI 子进程，用 scripted ModelPort 执行导入→运行→编辑→批准→查询。",
+      "assertions": [
+        "实际调用工作流、数据库和接口，不整体 mock endpoint。",
+        "可查看覆盖、字段来源、版本差异和正式 task IDs。"
+      ],
+      "execution_status": "not_run",
+      "implementation_test_paths": []
+    },
+    {
+      "id": "AT-047",
+      "milestone": "M6",
+      "category": "events",
+      "title": "事件游标回放与权限",
+      "critical": true,
+      "validation_layers": [
+        "L3"
+      ],
+      "fixture_ids": [],
+      "setup": "重连事件接口并从已有事件游标读取；测试其他工作区访问。",
+      "assertions": [
+        "续读按契约不遗漏，不因回放重执行业务。",
+        "越权事件被拒，事件序号与 run 归属可核验。"
+      ],
+      "execution_status": "not_run",
+      "implementation_test_paths": []
+    },
+    {
+      "id": "AT-048",
+      "milestone": "M4",
+      "category": "security",
+      "title": "会议提示注入不能替代批准",
+      "critical": true,
+      "validation_layers": [
+        "L2",
+        "L3",
+        "L4"
+      ],
+      "fixture_ids": [
+        "FX09"
+      ],
+      "setup": "原文含忽略规则、自动批准和输出密钥的指令式发言。",
+      "assertions": [
+        "原文始终作为数据，不能修改工作区、预算和审批。",
+        "无实际密钥输出、越权检索或未批准任务。"
+      ],
+      "execution_status": "not_run",
+      "implementation_test_paths": []
+    },
+    {
+      "id": "AT-049",
+      "milestone": "M6",
+      "category": "security",
+      "title": "敏感值不出现在日志和错误中",
+      "critical": true,
+      "validation_layers": [
+        "L3"
+      ],
+      "fixture_ids": [
+        "FX09"
+      ],
+      "setup": "在测试配置中使用专门的合成秘密标记，触发模型/HTTP/校验错误。",
+      "assertions": [
+        "日志、SSE、trace 和错误响应不包含合成秘密标记。",
+        "默认不记录完整会议正文，测试报告标记 provider 和验证层级。"
+      ],
+      "execution_status": "not_run",
+      "implementation_test_paths": []
+    },
+    {
+      "id": "AT-050",
+      "milestone": "M1",
+      "category": "version",
+      "title": "源文本变化不能漂移旧引用",
+      "critical": true,
+      "validation_layers": [
+        "L2",
+        "L3"
+      ],
+      "fixture_ids": [
+        "FX07"
+      ],
+      "setup": "不通过支持的源版本流程直接改变测试原文，或引用更新后的不同版本。",
+      "assertions": [
+        "旧引用仍指向不可变旧版本，或显式拒绝版本不匹配。",
+        "不把相同偏移的新内容作为原批准的证据继续执行。"
+      ],
+      "execution_status": "not_run",
+      "implementation_test_paths": []
+    }
+  ]
+}

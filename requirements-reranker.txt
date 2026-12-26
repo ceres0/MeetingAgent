@@ -1,0 +1,5 @@
+# Optional local cross-encoder experiment; main application remains usable without these.
+torch==2.8.0
+transformers==4.57.6
+sentencepiece==0.2.2
+safetensors==0.8.0

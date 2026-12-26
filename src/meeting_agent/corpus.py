@@ -289,7 +289,8 @@ def corpus_records(corpus: str | Path = DEFAULT_CORPUS) -> list[dict]:
 
 def import_corpus(store: Store, corpus: str | Path = DEFAULT_CORPUS, *, workspace_id="local",
                   source_corpus: str | None = None, split: str = "train", limit: int | None = None,
-                  include_private: bool = False, record_id: str | None = None) -> dict:
+                  include_private: bool = False, record_id: str | None = None,
+                  source_topics: bool = False) -> dict:
     """Import inputs only. References and AI minutes never enter Store or model context."""
     if limit is not None and limit < 1:
         raise ValueError("limit must be positive")
@@ -319,13 +320,37 @@ def import_corpus(store: Store, corpus: str | Path = DEFAULT_CORPUS, *, workspac
         meeting = MeetingInput.model_validate_json(path.read_bytes())
         if hashlib.sha256(meeting.transcript.encode()).hexdigest() != row["transcript_sha256"]:
             raise ValueError("transcript hash differs from record index")
-        checked.append((row, meeting))
+        topic_audit = None
+        if source_topics:
+            raw_root = corpus / "source/public/raw" / row["source_corpus"]
+            if row["source_corpus"] == "ami":
+                from meeting_agent.ami_topics import align_ami_topics
+
+                segments, audit = align_ami_topics(raw_root, row["source_id"], meeting.transcript)
+            elif row["source_corpus"] == "vcsum":
+                from meeting_agent.vcsum_topics import align_vcsum_topics
+
+                segments, audit = align_vcsum_topics(raw_root, row["source_id"], meeting.transcript)
+            else:
+                raise ValueError("Source topic import currently supports AMI and VCSum only")
+            if (audit["confidence"] != "exact" or audit.get("unaligned_transcript_chars", 0)
+                    or audit.get("transcript_sha256") != row["transcript_sha256"] or not segments):
+                raise ValueError("Source topics must align exactly before import")
+            meeting = MeetingInput.model_validate({**meeting.model_dump(), "segments": segments})
+            topic_audit = {key: audit[key] for key in (
+                "version", "raw_source_sha256", "transcript_sha256", "confidence", "alignment_method",
+            )}
+            topic_audit["region_count"] = len(audit["reference_regions"])
+        checked.append((row, meeting, topic_audit))
     imported = []
-    for row, meeting in checked:
+    for row, meeting, topic_audit in checked:
         key = f"{CORPUS_VERSION}:{manifest['archive_sha256']}:{row['record_id']}"
+        if topic_audit:
+            key += f":source-topics:{topic_audit['version']}:{topic_audit['raw_source_sha256']}"
         saved, created = store.import_meeting(workspace_id, key, meeting)
         imported.append({"record_id": row["record_id"], "meeting_id": saved["meeting_id"],
-                         "created": created, "split": row["split"], "visibility": row["visibility"]})
+                         "created": created, "split": row["split"], "visibility": row["visibility"],
+                         **({"source_topics": topic_audit} if topic_audit else {})})
     return {"selected": len(imported), "created": sum(item["created"] for item in imported),
             "reused": sum(not item["created"] for item in imported), "workspace_id": workspace_id,
             "model_calls": 0, "meetings": imported}

@@ -97,6 +97,37 @@ def update_config(report, **changes):
     report["config_sha256"] = canonical_sha256(report["configuration"])
 
 
+def codex_report_fixture():
+    report = report_fixture()
+    update_config(report, provider="openai-codex", provider_endpoint=None, thinking=None,
+                  reasoning_effort="low", max_output_tokens=None)
+    for row in report["cases"]:
+        for usage in row["result"]["usage"]:
+            usage.update(provider="openai-codex", configured_thinking=None, effective_thinking=None)
+    return report
+
+
+def test_codex_comparison_accepts_sdk_specific_unset_parameters():
+    before = codex_report_fixture()
+    compare(before, copy.deepcopy(before))
+
+
+def test_codex_comparison_requires_a_pinned_model_and_observed_model_match():
+    before = codex_report_fixture()
+    default = copy.deepcopy(before)
+    update_config(default, model="sdk-default")
+    with pytest.raises(ValueError, match="CODEX_MODEL"):
+        compare(default, default)
+    inherited_effort = copy.deepcopy(before)
+    update_config(inherited_effort, reasoning_effort=None)
+    with pytest.raises(ValueError, match="CODEX_REASONING_EFFORT"):
+        compare(inherited_effort, inherited_effort)
+    changed = copy.deepcopy(before)
+    changed["cases"][0]["result"]["usage"][0]["model"] = "unexpected-model"
+    with pytest.raises(ValueError, match="model does not match"):
+        compare(before, changed)
+
+
 def update_row_and_plan(report, key, value, index=0):
     report["cases"][index][key] = value
     if key in report["planned_evaluations"][index]:

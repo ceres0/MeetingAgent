@@ -4,12 +4,24 @@ Controlled BM25/dense/hybrid comparisons share queries and the context packer.
 The existing enhanced lexical workflow remains a separate compatibility mode.
 """
 
+import hashlib
+import json
 import time
-from collections import Counter
+from collections import Counter, OrderedDict
+from dataclasses import replace
 from typing import Protocol
 
+from meeting_agent.budget_parent_chunking import budgetize_hierarchy
+from meeting_agent.chunk_context import enrich_child_context
+from meeting_agent.chunk_profiles import resolve_chunking_config
+from meeting_agent.chunk_transforms import apply_dependency_overlap, semantic_hierarchy_from_chunks
+from meeting_agent.chunking import ChunkHierarchy, ChunkingConfig, hierarchy_from_chunks
 from meeting_agent.config import Settings
 from meeting_agent.embeddings import EmbeddingError, OllamaEmbedder
+from meeting_agent.evidence_packing import pack_evidence_context
+from meeting_agent.metadata_filters import filter_chunks
+from meeting_agent.parent_context import pack_parent_context
+from meeting_agent.query_retrieval import plan_retrieval, rerank_candidates
 from meeting_agent.retrieval import (
     _TEMPORAL_QUESTION,
     _coalesce_context,
@@ -18,7 +30,8 @@ from meeting_agent.retrieval import (
     _source_window,
     retrieve_for_question,
 )
-from meeting_agent.schemas import Chunk
+from meeting_agent.schemas import Chunk, RetrievalFilters
+from meeting_agent.semantic_chunking import SemanticChunkingConfig
 from meeting_agent.vector_index import QdrantIndex, VectorIndexError
 
 HYBRID_VERSION = "scoped-dense-bm25-rrf-v1"
@@ -26,12 +39,17 @@ HYBRID_VERSION = "scoped-dense-bm25-rrf-v1"
 
 class RetrieverPort(Protocol):
     def retrieve(self, workspace_id: str, meeting_id: str, chunks: list[Chunk], question: str,
-                 planned_queries: list[str], *, top_k: int = 6, max_chars: int = 6000) -> tuple[list[Chunk], dict]: ...
+                 planned_queries: list[str], *, top_k: int = 6, max_chars: int = 6000,
+                 filters: RetrievalFilters | None = None,
+                 aspects: list[str] | None = None) -> tuple[list[Chunk], dict]: ...
 
 
 def lexical_ranking(chunks: list[Chunk], query: str, limit: int = 20) -> list[dict]:
     """Use the current lexical tokenizer/IDF scope; no Qdrant BM25 substitution."""
-    ranked = _independent_rankings(chunks, [query])[0] if chunks else []
+    # Index-only context never replaces the authoritative source returned below.
+    searchable = [chunk.model_copy(update={"text": chunk.search_text}) if chunk.search_text else chunk
+                  for chunk in chunks]
+    ranked = _independent_rankings(searchable, [query])[0] if chunks else []
     return [{"chunk_id": c.chunk_id, "rank": i, "score": None}
             for i, c in enumerate(ranked[:limit], start=1)]
 
@@ -120,12 +138,64 @@ def pack_context(chunks: list[Chunk], candidates: list[dict], question: str, *, 
 
 
 class RetrievalService:
-    def __init__(self, settings: Settings, *, index=None, embedder=None):
+    def __init__(self, settings: Settings, *, index=None, embedder=None, reranker=None):
         self.settings = settings
         self._index = index
         self._embedder = embedder
         self._owns_index = index is None
         self._owns_embedder = embedder is None
+        self._reranker = reranker
+        self._owns_reranker = reranker is None
+        self._hierarchies: OrderedDict[str, ChunkHierarchy] = OrderedDict()
+
+    def chunking_config(self) -> ChunkingConfig | SemanticChunkingConfig:
+        return resolve_chunking_config(self.settings)
+
+    @property
+    def reranker(self):
+        if self._reranker is None:
+            from meeting_agent.local_reranker import LocalCrossEncoder
+
+            self._reranker = LocalCrossEncoder(self.settings.reranker_model_dir,
+                self.settings.reranker_manifest, self.settings.data_dir / "reranker-scores.sqlite")
+        return self._reranker
+
+    def prepare_hierarchy(self, workspace_id: str, meeting_id: str, chunks: list[Chunk], *,
+                          config: ChunkingConfig | SemanticChunkingConfig | None = None) -> ChunkHierarchy:
+        if not workspace_id or any(chunk.meeting_id != meeting_id for chunk in chunks):
+            raise ValueError("chunks do not match requested scope")
+        config = config or self.chunking_config()
+        embedder = self.embedder if config.semantic_backend == "embedding" else None
+        fingerprint = embedder.fingerprint() if embedder is not None else "lexical"
+        if embedder is not None and self.settings.chunking_profile is not None:
+            profile = json.loads(self.settings.chunking_profile.read_text(encoding="utf-8"))
+            expected = profile.get("embedding_identity", {}).get("fingerprint")
+            if expected is not None and expected != fingerprint:
+                raise EmbeddingError("CHUNKING_PROFILE_MODEL_CHANGED")
+        key = hashlib.sha256(json.dumps([
+            workspace_id, meeting_id, repr(config), fingerprint,
+            self.settings.child_search_context, self.settings.parent_dependency_overlap,
+            self.settings.dependency_context_chars,
+            self.settings.source_topic_refinement,
+            self.settings.budget_parent_passages, self.settings.max_context_chars,
+            [chunk.model_dump(mode="json") for chunk in chunks],
+        ], sort_keys=True).encode()).hexdigest()
+        if key not in self._hierarchies:
+            builder = semantic_hierarchy_from_chunks if isinstance(config, SemanticChunkingConfig) else hierarchy_from_chunks
+            options = {"refine_source_topics": self.settings.source_topic_refinement} if isinstance(config, SemanticChunkingConfig) else {}
+            hierarchy = builder(chunks, config=config, embedder=embedder, **options)
+            if self.settings.budget_parent_passages:
+                hierarchy, _, _ = budgetize_hierarchy(hierarchy, config=config, embedder=embedder,
+                                                       context_budget=self.settings.max_context_chars, top_k=6)
+            if self.settings.child_search_context:
+                hierarchy, _ = enrich_child_context(hierarchy, max_context_chars=self.settings.dependency_context_chars)
+            if self.settings.parent_dependency_overlap:
+                hierarchy, _ = apply_dependency_overlap(hierarchy, max_context_chars=self.settings.dependency_context_chars)
+            self._hierarchies[key] = hierarchy
+            while len(self._hierarchies) > 8:
+                self._hierarchies.popitem(last=False)
+        self._hierarchies.move_to_end(key)
+        return self._hierarchies[key]
 
     @property
     def embedder(self):
@@ -149,7 +219,197 @@ class RetrievalService:
         return self._index
 
     def index_meeting(self, workspace_id: str, meeting_id: str, chunks: list[Chunk], *, force=False) -> dict:
+        if self.settings.retrieval_structure == "parent_child":
+            hierarchy = self.prepare_hierarchy(workspace_id, meeting_id, chunks)
+            return self.index.build(workspace_id, meeting_id, hierarchy.children, force=force) | {
+                "chunking": hierarchy.diagnostics,
+            }
         return self.index.build(workspace_id, meeting_id, chunks, force=force)
+
+    def _pack(self, hierarchy: ChunkHierarchy, candidates: list[dict], question: str, *,
+              top_k: int, max_chars: int, aspects: list[str] | None = None,
+              filters: RetrievalFilters | None = None) -> tuple[list[Chunk], dict]:
+        if self.settings.linked_parent_selection:
+            from meeting_agent.linked_parent_selection import pack_linked_parent_context
+
+            return pack_linked_parent_context(hierarchy, candidates, question, top_k=top_k, max_chars=max_chars)
+        if self.settings.aspect_coverage_selection:
+            from meeting_agent.aspect_recall import aspect_queries, coverage_select
+
+            by_id = {child.chunk_id: child for child in hierarchy.children}
+            values = []
+            for query in aspect_queries(question):
+                scores = self.reranker.score(query, [by_id[row["chunk_id"]].text for row in candidates])
+                values.append({row["chunk_id"]: scored["score"] for row, scored in zip(candidates, scores, strict=True)})
+            return coverage_select(hierarchy, candidates, question, values, top_k=top_k, max_chars=max_chars)
+        if self.settings.context_packing in {"budget_whole", "budget_crop"}:
+            from meeting_agent.budget_selection import pack_budget_selection
+
+            return pack_budget_selection(hierarchy, candidates, question,
+                                         policy=self.settings.context_packing, top_k=top_k, max_chars=max_chars)
+        if self.settings.dependency_protect_cut:
+            from meeting_agent.dependency_returns import protect_return_boundaries
+
+            view, boundary_trace = protect_return_boundaries(hierarchy, enabled=True)
+            chunks, trace = pack_parent_context(view, candidates, question, top_k=top_k, max_chars=max_chars)
+            return chunks, trace | {"B1": boundary_trace}
+        if self.settings.dependency_return_expansion:
+            from meeting_agent.dependency_returns import expand_dependency_returns
+
+            return expand_dependency_returns(hierarchy, candidates, question, enabled=True,
+                                             top_k=top_k, max_chars=max_chars,
+                                             allowed_source_spans=[(c.char_start, c.char_end)
+                                                 for c in filter_chunks(hierarchy.children, filters)]
+                                             if filters is not None else None)
+        if self.settings.context_packing == "parent" or hierarchy.config.parent_strategy == "flat":
+            return pack_parent_context(hierarchy, candidates, question, top_k=top_k, max_chars=max_chars)
+        return pack_evidence_context(hierarchy, candidates, question, top_k=top_k, max_chars=max_chars,
+                                     aspects=aspects if self.settings.context_use_planned_aspects else None,
+                                     temporal=self.settings.context_temporal,
+                                     policy=self.settings.context_packing)
+
+    def retrieve_aspects(self, workspace_id: str, meeting_id: str, hierarchy: ChunkHierarchy,
+                         question: str, planned_queries: list[str], *, mode: str,
+                         aspects: list[str] | None = None, filters: RetrievalFilters | None = None,
+                         top_k: int = 6, max_chars: int = 6000) -> tuple[list[Chunk], dict]:
+        """Wider per-query recall and source-aware reranking; no internal model call."""
+        if mode not in {"bm25", "dense", "hybrid"} or not workspace_id:
+            raise ValueError("valid retrieval mode and workspace required")
+        if any(chunk.meeting_id != meeting_id for chunk in hierarchy.children):
+            raise ValueError("chunks do not match requested scope")
+        filters = RetrievalFilters.model_validate(filters) if filters is not None else None
+        planning = {"actual_backend": "provided", "question_only": True}
+        if not planned_queries:
+            plan, planning = plan_retrieval(question)
+            planned_queries = plan.queries
+            aspects = aspects or plan.aspects
+        queries = list(dict.fromkeys([question, *planned_queries]))
+        children = hierarchy.children
+        eligible = filter_chunks(children, filters)
+        eligible_ids = {child.chunk_id for child in eligible}
+        routes = []
+        started = time.monotonic()
+        for index, query in enumerate(queries):
+            left = lexical_ranking(eligible, query, self.settings.retrieval_route_candidates) if mode in {"bm25", "hybrid"} else []
+            right = []
+            if eligible and mode in {"dense", "hybrid"}:
+                kwargs = {"filters": filters} if filters is not None else {}
+                right = self.index.search(workspace_id, meeting_id, children, query,
+                    limit=self.settings.retrieval_route_candidates, exact=self.settings.vector_exact, **kwargs)
+                if any(row["chunk_id"] not in eligible_ids for row in right):
+                    raise VectorIndexError("Vector candidates violate structured filters.")
+            routes.append({"query": query, "source": "original" if index == 0 else "aspect",
+                           "bm25": left, "dense": right})
+        candidates, ranking = rerank_candidates(hierarchy, question, aspects or [], routes,
+            limit=self.settings.retrieval_candidates, pool_limit=self.settings.retrieval_pool_candidates,
+            strategy=self.settings.retrieval_reranking)
+        structured_only = bool(not candidates and eligible and filters is not None
+                               and filters.model_dump(exclude_none=True) and mode in {"bm25", "hybrid"})
+        if structured_only:
+            ordered = sorted(eligible, key=lambda child: (child.char_start, child.ordinal, child.chunk_id))
+            candidates = [{"chunk_id": child.chunk_id, "rank": rank, "score": None}
+                          for rank, child in enumerate(ordered[:self.settings.retrieval_candidates], 1)]
+        evidence, packing = self._pack(hierarchy, candidates, question, top_k=top_k,
+                                      max_chars=max_chars, aspects=aspects, filters=filters)
+        return evidence, {
+            **ranking, **packing, "strategy_version": "aspect-parent-retrieval-v1",
+            "profile": "aspect_parent_child", "requested_mode": mode, "actual_mode": mode,
+            "fallback": False, "exact": self.settings.vector_exact,
+            "candidate_limit": self.settings.retrieval_candidates,
+            "route_candidate_limit": self.settings.retrieval_route_candidates,
+            "pool_candidate_limit": self.settings.retrieval_pool_candidates,
+            "candidate_ids": [row["chunk_id"] for row in candidates], "candidate_ranks": candidates,
+            "planning": planning, "aspect_count": len(aspects or []), "chunking": hierarchy.diagnostics,
+            "retrieval_aspects": ranking.get("aspects", []), "packing_aspects": packing.get("aspects", []),
+            "filters": filters.model_dump(exclude_none=True) if filters is not None else None,
+            "eligible_child_count": len(eligible), "metadata_only_fallback": structured_only,
+            "candidate_route": "structured_only" if structured_only else self.settings.retrieval_reranking,
+            "filter_scope": "matching_children; returned_parents_include_discussion_context",
+            "retrieval_ms": round((time.monotonic() - started) * 1000, 3),
+        }
+
+    def retrieve_hierarchy(self, workspace_id: str, meeting_id: str, hierarchy: ChunkHierarchy,
+                           question: str, planned_queries: list[str], *, mode: str,
+                           top_k: int = 6, max_chars: int = 6000,
+                           filters: RetrievalFilters | None = None,
+                           aspects: list[str] | None = None) -> tuple[list[Chunk], dict]:
+        """Rank children once, then expand their source parents. Never silently fall back."""
+        if mode not in {"bm25", "dense", "hybrid"}:
+            raise ValueError("unsupported retrieval mode")
+        if not workspace_id or any(chunk.meeting_id != meeting_id for chunk in hierarchy.children):
+            raise ValueError("chunks do not match requested scope")
+        if filters is not None:
+            filters = RetrievalFilters.model_validate(filters)
+        started = time.monotonic()
+        chunks = hierarchy.children
+        eligible = filter_chunks(chunks, filters)
+        if self.settings.query_aspect_recall:
+            if planned_queries:
+                raise ValueError("question-only aspect recall cannot consume supplied planner queries")
+            from meeting_agent.aspect_recall import aspect_queries
+
+            planned_queries = aspect_queries(question)
+        queries = list(dict.fromkeys([question, *planned_queries]))
+        weights = [1.0] + ([1.0 / (len(queries) - 1)] * (len(queries) - 1) if len(queries) > 1 else [])
+        limit = self.settings.retrieval_candidates
+        route_limit = self.settings.standard_route_candidates or limit
+        lexical, dense, routes = [], [], []
+        for query, weight in zip(queries, weights, strict=True):
+            left = lexical_ranking(eligible, query, route_limit) if mode in {"bm25", "hybrid"} else []
+            right = []
+            if eligible and mode in {"dense", "hybrid"}:
+                kwargs = {"filters": filters} if filters is not None else {}
+                right = self.index.search(workspace_id, meeting_id, chunks, query,
+                                          limit=route_limit, exact=self.settings.vector_exact, **kwargs)
+                eligible_ids = {chunk.chunk_id for chunk in eligible}
+                if any(row["chunk_id"] not in eligible_ids for row in right):
+                    raise VectorIndexError("Vector candidates violate structured filters.")
+            lexical.append(left)
+            dense.append(right)
+            routes.append({"query": query, "weight": weight,
+                           "bm25_ids": [row["chunk_id"] for row in left],
+                           "dense_ids": [row["chunk_id"] for row in right]})
+        bm25_rank = rrf(lexical, weights=weights, limit=route_limit)
+        dense_rank = rrf(dense, weights=weights, limit=route_limit)
+        candidates = (bm25_rank[:limit] if mode == "bm25" else dense_rank[:limit] if mode == "dense"
+                      else rrf([bm25_rank, dense_rank], limit=limit))
+        model_reranking = None
+        if self.settings.model_reranker != "none":
+            if mode != "hybrid" or (len(queries) != 1 and not self.settings.query_aspect_recall):
+                raise ValueError("model reranker experiment requires original-question Hybrid retrieval")
+            from meeting_agent.model_reranking import rerank_source_pool
+
+            pool = candidates if self.settings.model_reranker == "fused20" else rrf([bm25_rank, dense_rank], limit=2 * limit)
+            candidates, model_reranking = rerank_source_pool(hierarchy, pool, question, self.reranker,
+                                                           limit=limit, input_mode=self.settings.reranker_input)
+            model_reranking["placement"] = self.settings.model_reranker
+        structured_only = bool(not candidates and eligible and filters is not None
+                               and filters.model_dump(exclude_none=True)
+                               and mode in {"bm25", "hybrid"})
+        if structured_only:
+            # An exact source constraint is useful even when its name exists only
+            # in metadata ("What did Alice say?"). This route has no semantic
+            # relevance score, and is never enabled by an empty/missing filter.
+            ordered = sorted(eligible, key=lambda chunk: (chunk.char_start, chunk.ordinal, chunk.chunk_id))
+            candidates = [{"chunk_id": chunk.chunk_id, "rank": rank, "score": None}
+                          for rank, chunk in enumerate(ordered[:limit], start=1)]
+        evidence, packing = self._pack(hierarchy, candidates, question,
+                                      top_k=top_k, max_chars=max_chars, aspects=aspects, filters=filters)
+        return evidence, {
+            "strategy_version": "parent-child-rrf-v1", "profile": "controlled_parent_child",
+            **({"route_candidate_limit": route_limit} if self.settings.standard_route_candidates is not None else {}),
+            **({"model_reranking": model_reranking} if model_reranking is not None else {}),
+            "requested_mode": mode, "actual_mode": mode, "fallback": False,
+            "exact": self.settings.vector_exact, "candidate_limit": limit, "rrf_constant": 60,
+            "candidate_ids": [row["chunk_id"] for row in candidates], "candidate_ranks": candidates,
+            "query_routes": routes, "chunking": hierarchy.diagnostics,
+            "filters": filters.model_dump(exclude_none=True) if filters is not None else None,
+            "eligible_child_count": len(eligible),
+            "candidate_route": "structured_only" if structured_only else mode,
+            "metadata_only_fallback": structured_only,
+            "filter_scope": "matching_children; returned_parents_include_discussion_context",
+            "retrieval_ms": round((time.monotonic() - started) * 1000, 3), **packing,
+        }
 
     def controlled(self, workspace_id: str, meeting_id: str, chunks: list[Chunk], question: str,
                    planned_queries: list[str], *, mode: str, top_k=6, max_chars=6000,
@@ -187,8 +447,36 @@ class RetrievalService:
                           "retrieval_ms": round((time.monotonic()-started)*1000, 3), **packing}
 
     def retrieve(self, workspace_id: str, meeting_id: str, chunks: list[Chunk], question: str,
-                 planned_queries: list[str], *, top_k=6, max_chars=6000) -> tuple[list[Chunk], dict]:
+                 planned_queries: list[str], *, top_k=6, max_chars=6000,
+                 filters: RetrievalFilters | None = None,
+                 aspects: list[str] | None = None) -> tuple[list[Chunk], dict]:
         mode = self.settings.retrieval_mode
+        # Explicit metadata constraints always take the source-aware path. Legacy
+        # coalescing/temporal neighbors would otherwise bypass those constraints.
+        if self.settings.retrieval_structure == "parent_child" or filters is not None:
+            hierarchy = None
+            try:
+                hierarchy = self.prepare_hierarchy(workspace_id, meeting_id, chunks)
+                method = self.retrieve_aspects if self.settings.retrieval_pipeline == "aspect" else self.retrieve_hierarchy
+                return method(workspace_id, meeting_id, hierarchy, question,
+                                               planned_queries, mode=mode, top_k=top_k,
+                                               max_chars=max_chars, filters=filters, aspects=aspects)
+            except (EmbeddingError, VectorIndexError) as exc:
+                if not self.settings.retrieval_fallback:
+                    raise
+                segmentation_fallback = hierarchy is None
+                if hierarchy is None:
+                    hierarchy = self.prepare_hierarchy(workspace_id, meeting_id, chunks,
+                        config=replace(self.chunking_config(), semantic_backend="lexical"))
+                method = self.retrieve_aspects if self.settings.retrieval_pipeline == "aspect" else self.retrieve_hierarchy
+                evidence, trace = method(workspace_id, meeting_id, hierarchy,
+                    question, planned_queries, mode="bm25", top_k=top_k,
+                    max_chars=max_chars, filters=filters, aspects=aspects)
+                return evidence, trace | {
+                    "requested_mode": mode, "fallback": True,
+                    "fallback_reason": type(exc).__name__, "segmentation_fallback": segmentation_fallback,
+                    "requested_chunking_backend": self.chunking_config().semantic_backend,
+                }
         if mode == "bm25":
             evidence, trace = retrieve_for_question(chunks, question, planned_queries,
                                                      top_k=top_k, max_chars=max_chars)
@@ -207,7 +495,10 @@ class RetrievalService:
                                       "profile": "existing_enhanced_bm25"}
 
     def close(self):
+        self._hierarchies.clear()
         if self._index is not None and self._owns_index:
             self._index.close()
         if self._embedder is not None and self._owns_embedder:
             self._embedder.close()
+        if self._reranker is not None and self._owns_reranker:
+            self._reranker.close()

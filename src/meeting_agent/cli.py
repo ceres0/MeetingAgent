@@ -1,20 +1,30 @@
 """CLI entry points, using the same application service as HTTP."""
 
 import json
+import re
 from contextlib import ExitStack, contextmanager
 from pathlib import Path
 from uuid import uuid4
 
 import typer
+from pydantic import ValidationError
 
 from meeting_agent.config import Settings
 from meeting_agent.hybrid_retrieval import RetrievalService
 from meeting_agent.provider import FakeModel, make_model
-from meeting_agent.schemas import ApprovalRequest, MeetingInput, RunRequest
-from meeting_agent.storage import Store
+from meeting_agent.schemas import (
+    ApprovalRequest,
+    MeetingInput,
+    ProposalCancelRequest,
+    ProposalEditRequest,
+    RetrievalFilters,
+    RunRequest,
+)
+from meeting_agent.storage import Conflict, Forbidden, NotFound, Store
 from meeting_agent.workflow import Workflow
 
-app = typer.Typer(help="DecisionOps：会议证据与人工审批 Agent", no_args_is_help=True)
+app = typer.Typer(help="DecisionOps：会议证据与人工审批 Agent", no_args_is_help=True,
+                  pretty_exceptions_show_locals=False)
 
 
 def emit(value):
@@ -38,9 +48,19 @@ def service(data_dir: Path | None = None, fake: bool = False, retrieval: str | N
         resources.callback(retriever.close)
         flow = Workflow(store, FakeModel() if fake else make_model(settings),
                         settings.data_dir / "checkpoints.db",
-                        max_context_chars=settings.max_context_chars, retriever=retriever)
+                        max_context_chars=settings.max_context_chars, retriever=retriever,
+                        **settings.workflow_options)
         resources.callback(flow.close)
-        yield store, flow
+        try:
+            yield store, flow
+        except (Conflict, Forbidden, NotFound) as exc:
+            code = getattr(exc, "code", type(exc).__name__.lower())
+            code = code if re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,79}", code) else "conflict"
+            emit({"error": type(exc).__name__.upper(), "code": code})
+            raise typer.Exit(1) from None
+        except (ValidationError, json.JSONDecodeError):
+            emit({"error": "INVALID_REQUEST"})
+            raise typer.Exit(2) from None
 
 
 @app.command()
@@ -49,17 +69,34 @@ def ingest(path: Path, data_dir: Path | None = None):
     settings = Settings()
     root = data_dir or settings.data_dir
     root.mkdir(parents=True, exist_ok=True)
-    meeting = MeetingInput.model_validate_json(path.read_text(encoding="utf-8"))
-    emit(Store(root / "business.db").create_meeting("local", meeting))
+    try:
+        meeting = MeetingInput.model_validate_json(path.read_text(encoding="utf-8"))
+    except ValidationError:
+        emit({"error": "INVALID_REQUEST"})
+        raise typer.Exit(2) from None
+    store = Store(root / "business.db")
+    try:
+        emit(store.create_meeting("local", meeting))
+    finally:
+        store.close()
 
 
 @app.command()
 def run(meeting_id: str, question: str, actions: bool = False, fake: bool = False,
-        key: str | None = None, data_dir: Path | None = None, retrieval: str | None = None):
+        key: str | None = None, data_dir: Path | None = None, retrieval: str | None = None,
+        speaker: str | None = None, topic: str | None = None,
+        timestamp_start: float | None = None, timestamp_end: float | None = None,
+        scope: str = "auto", task_type: str | None = None):
     """执行检索与提案；--actions 进入行动模式，暂停等待独立审批。"""
     with service(data_dir, fake, retrieval) as (_, flow):
+        filters = None
+        if any(value is not None for value in (speaker, topic, timestamp_start, timestamp_end)):
+            filters = RetrievalFilters(speaker=speaker, topic=topic,
+                                       timestamp_start=timestamp_start, timestamp_end=timestamp_end)
         emit(flow.start("local", RunRequest(meeting_id=meeting_id, question=question,
                                             mode="actions" if actions else "qa",
+                                            scope=scope, task_type=task_type,
+                                            retrieval_filters=filters,
                                             idempotency_key=key or uuid4().hex)))
 
 
@@ -72,18 +109,47 @@ def show(run_id: str, data_dir: Path | None = None):
 
 @app.command()
 def approve(run_id: str, proposal_hash: str, reject: bool = False,
-            data_dir: Path | None = None):
+            data_dir: Path | None = None, revision: int | None = None):
     """批准所显示的提案哈希；--reject 拒绝。审批不会再次调用模型。"""
     with service(data_dir, fake=True) as (_, flow):
         emit(flow.resume("local", run_id, ApprovalRequest(proposal_hash=proposal_hash,
-                                                          decision="reject" if reject else "approve")))
+                                                          decision="reject" if reject else "approve",
+                                                          revision=revision), actor_id="local-cli"))
+
+
+@app.command()
+def proposal(run_id: str, history: bool = False, data_dir: Path | None = None):
+    """查看当前提案或 --history 不可变历史（字段来源、选择项和差异）。"""
+    with service(data_dir, fake=True) as (store, _):
+        value = (store.list_proposal_versions("local", run_id) if history
+                 else store.get_proposal("local", run_id))
+        if value is None:
+            raise NotFound()
+        emit(value)
+
+
+@app.command("edit-proposal")
+def edit_proposal(run_id: str, request_file: Path, data_dir: Path | None = None):
+    """按 JSON 请求发布新提案版本；文件需含 base_revision/base_hash/patches/reason。"""
+    with service(data_dir, fake=True) as (_, flow):
+        request = ProposalEditRequest.model_validate_json(request_file.read_text(encoding="utf-8"))
+        emit(flow.edit_proposal("local", run_id, request, actor_id="local-cli"))
+
+
+@app.command()
+def cancel(run_id: str, proposal_hash: str, revision: int, reason: str,
+           data_dir: Path | None = None):
+    """取消当前待审批版本；取消后不能再创建任务。"""
+    with service(data_dir, fake=True) as (_, flow):
+        request = ProposalCancelRequest(base_revision=revision, base_hash=proposal_hash, reason=reason)
+        emit(flow.cancel("local", run_id, request, actor_id="local-cli"))
 
 
 @app.command()
 def retry(run_id: str, fake: bool = False, data_dir: Path | None = None):
     """在同一 run 的检查点继续失败流程。provider 应与原 run 一致。"""
     with service(data_dir, fake) as (_, flow):
-        emit(flow.retry("local", run_id))
+        emit(flow.retry("local", run_id, actor_id="local-cli"))
 
 
 @app.command()
@@ -149,7 +215,7 @@ def dataset_info(corpus: Path = Path("data/local/meeting-corpus")):
 def import_dataset(corpus: Path = Path("data/local/meeting-corpus"),
                    source: str | None = None, split: str = "train", limit: int | None = None,
                    include_private: bool = False, record_id: str | None = None,
-                   data_dir: Path | None = None):
+                   data_dir: Path | None = None, source_topics: bool = False):
     """原子、幂等导入会议输入，返回源ID到运行ID的映射；不导入参考答案。"""
     from meeting_agent.corpus import import_corpus
 
@@ -158,7 +224,8 @@ def import_dataset(corpus: Path = Path("data/local/meeting-corpus"),
     store = Store(root / "business.db")
     try:
         result = import_corpus(store, corpus, source_corpus=source, split=split, limit=limit,
-                               include_private=include_private, record_id=record_id)
+                               include_private=include_private, record_id=record_id,
+                               source_topics=source_topics)
     finally:
         store.close()
     emit(result)
@@ -179,6 +246,39 @@ def index_meeting(meeting_id: str, data_dir: Path | None = None, force: bool = F
         store.close()
 
 
+@app.command("ingest-ami-topics")
+def ingest_ami_topics(source_meeting_id: str,
+                      corpus_root: Path = Path("data/local/meeting-corpus/source"),
+                      topic_level: int = 0, data_dir: Path | None = None):
+    """精确对齐 AMI 原始议题／词时间后导入；不读取摘要或问答标签。"""
+    from meeting_agent.ami_topics import align_ami_topics
+
+    identifier = source_meeting_id.removeprefix("ami-")
+    if not re.fullmatch(r"[A-Z]{2}\d{4}[a-d]", identifier) or topic_level < 0:
+        raise typer.BadParameter("AMI ID must look like ES2005d and topic level must be nonnegative")
+    transcript_path = corpus_root / "public/processed/ami" / identifier / "transcript.txt"
+    transcript = transcript_path.read_text(encoding="utf-8")
+    segments, audit = align_ami_topics(corpus_root / "public/raw/ami", identifier, transcript,
+                                      topic_level=topic_level)
+    if (audit["confidence"] != "exact" or audit["unaligned_transcript_chars"]
+            or audit["unaligned_rendered_source_words"] or not any(segment.topic for segment in segments)):
+        raise typer.BadParameter("Source topics must align exactly before this import; inspect adapter audit")
+    directory = data_dir or Settings().data_dir
+    store = Store(directory / "business.db")
+    try:
+        meeting, created = store.import_meeting("local",
+            f"ami-source-topics-v1:{identifier}:{topic_level}:{audit['raw_source_sha256']}",
+            MeetingInput(title=f"AMI {identifier} (source topics)", transcript=transcript, segments=segments))
+    finally:
+        store.close()
+    emit({"meeting_id": meeting["meeting_id"], "created": created,
+          "source_meeting_id": identifier, "alignment": {key: audit[key] for key in (
+              "version", "topic_level", "confidence", "alignment_method", "raw_source_sha256",
+              "transcript_sha256", "matched_source_words", "aligned_transcript_chars",
+              "unaligned_transcript_chars", "source_words_without_rendered_act",
+          )}, "topic_region_count": len(audit["reference_regions"]), "segment_count": len(segments)})
+
+
 @app.command("retrieval-health")
 def retrieval_health():
     """读取本地embedding模型身份与Qdrant状态，不读取或发送会议正文。"""
@@ -196,6 +296,40 @@ def retrieval_health():
         retriever.close()
 
 
+@app.command("retrieve-evidence")
+def retrieve_evidence(meeting_id: str, question: str, data_dir: Path | None = None,
+                      retrieval: str | None = None, pipeline: str | None = None,
+                      packing: str | None = None):
+    """只检索并显示原文证据与诊断；不会调用外部回答或规划模型。"""
+    settings = Settings()
+    updates = {}
+    for name, value, choices in (
+        ("retrieval_mode", retrieval, {"bm25", "dense", "hybrid"}),
+        ("retrieval_pipeline", pipeline, {"standard", "aspect"}),
+        ("context_packing", packing, {"parent", "coalesced", "coverage", "budget_whole", "budget_crop"}),
+    ):
+        if value is not None:
+            if value not in choices:
+                raise typer.BadParameter(f"{name} must be one of {sorted(choices)}")
+            updates[name] = value
+    if data_dir is not None:
+        updates["data_dir"] = data_dir
+    # Preserve which fields were explicitly supplied. Serializing every default
+    # would turn them into overrides of the frozen chunking profile.
+    settings = Settings(_env_file=None, **({name: getattr(settings, name)
+                                          for name in settings.model_fields_set} | updates))
+    with ExitStack() as resources:
+        store = Store(settings.data_dir / "business.db")
+        resources.callback(store.close)
+        retriever = RetrievalService(settings)
+        resources.callback(retriever.close)
+        chunks = store.get_chunks("local", meeting_id)
+        evidence, diagnostics = retriever.retrieve("local", meeting_id, chunks, question, [],
+                                                   max_chars=settings.max_context_chars)
+        emit({"evidence": [chunk.model_dump() for chunk in evidence], "diagnostics": diagnostics,
+              "answer_model_called": False})
+
+
 @app.command("eval-hybrid")
 def eval_hybrid(dataset: Path = Path("data/local/meeting-corpus/evaluation/hybrid-qa-v1.json"),
                 output: Path = Path("reports/hybrid-retrieval-v1.json"), split: str = "all",
@@ -208,6 +342,27 @@ def eval_hybrid(dataset: Path = Path("data/local/meeting-corpus/evaluation/hybri
     emit({"report": str(output), "strategies": {name: value["summary"]
                                                for name, value in report["strategies"].items()}})
     if any(value["summary"]["error_count"] for value in report["strategies"].values()):
+        raise typer.Exit(1)
+
+
+@app.command("eval-chunking")
+def eval_chunking(dataset: Path = Path("data/eval/chunking-v1.json"),
+                  output: Path = Path("reports/chunking-ablation.json"), split: str = "all",
+                  retrieval: str = "bm25", semantic_backend: str = "lexical",
+                  data_dir: Path = Path("runtime/chunking-evaluation")):
+    """分别对照返回粒度、子块切法、父块边界与overlap；不调用生成模型。"""
+    from meeting_agent.chunking_evaluation import evaluate_chunking
+
+    if retrieval not in {"bm25", "dense", "hybrid"}:
+        raise typer.BadParameter("retrieval must be bm25, dense or hybrid")
+    if semantic_backend not in {"lexical", "embedding"}:
+        raise typer.BadParameter("semantic-backend must be lexical or embedding")
+    config = Settings().model_copy(update={"data_dir": data_dir})
+    report = evaluate_chunking(dataset, output, config, split=split, mode=retrieval,
+                               semantic_backend=semantic_backend)
+    emit({"report": str(output), "status": report["status"],
+          "strategies": {name: value["summary"] for name, value in report["strategies"].items()}})
+    if report["status"] != "completed":
         raise typer.Exit(1)
 
 

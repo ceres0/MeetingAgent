@@ -1,0 +1,558 @@
+{
+  "files_scanned": 177,
+  "exclusion_groups": [
+    "ES2001",
+    "ES2002",
+    "ES2003",
+    "ES2004",
+    "ES2005",
+    "ES2006",
+    "ES2010",
+    "ES2012",
+    "ES2014",
+    "ES2099",
+    "IS1000",
+    "IS1001",
+    "IS1002",
+    "IS1004",
+    "TS3004",
+    "TS3005",
+    "TS3010",
+    "TS3012"
+  ],
+  "matched_files": {
+    "data/eval/agent-quality-v2.calibration.json": [
+      "ES2003",
+      "ES2006",
+      "IS1000",
+      "TS3004"
+    ],
+    "data/eval/agent-quality-v1.manifest.json": [
+      "ES2002",
+      "ES2003",
+      "ES2004",
+      "ES2005",
+      "ES2006",
+      "ES2012",
+      "ES2014",
+      "IS1000",
+      "IS1001",
+      "IS1004",
+      "TS3004",
+      "TS3005",
+      "TS3010",
+      "TS3012"
+    ],
+    "data/local/meeting-corpus/evaluation/flash-public-20260910T150231Z.json": [
+      "ES2014",
+      "TS3012"
+    ],
+    "data/local/meeting-corpus/evaluation/longfix-semantic-first-20260910T154152Z.json": [
+      "ES2002",
+      "ES2004",
+      "ES2014",
+      "TS3012"
+    ],
+    "data/local/meeting-corpus/evaluation/r3-vs-r2-comparison.json": [
+      "ES2006",
+      "IS1000",
+      "TS3004"
+    ],
+    "data/local/meeting-corpus/evaluation/longfix-regressions-v4-20260910T154152Z.json": [
+      "ES2014"
+    ],
+    "data/local/meeting-corpus/evaluation/r2-vs-r1-comparison.json": [
+      "ES2006",
+      "IS1000",
+      "TS3004"
+    ],
+    "data/local/meeting-corpus/evaluation/packing-diagnosis-with-quotes.json": [
+      "ES2005",
+      "ES2012",
+      "IS1001",
+      "IS1004",
+      "TS3005",
+      "TS3010"
+    ],
+    "data/local/meeting-corpus/evaluation/agent-quality-v1-e2e-20260914.json": [
+      "ES2003",
+      "ES2006",
+      "IS1000",
+      "TS3004"
+    ],
+    "data/local/meeting-corpus/evaluation/agent-quality-failure-queue-20260914.json": [
+      "ES2003",
+      "ES2006",
+      "IS1000",
+      "TS3004"
+    ],
+    "data/local/meeting-corpus/evaluation/chunking-improvement-holdout-v1.audit.json": [
+      "ES2001",
+      "ES2002",
+      "ES2003",
+      "ES2004",
+      "ES2005",
+      "ES2006",
+      "ES2010",
+      "ES2012",
+      "ES2014",
+      "ES2099",
+      "IS1000",
+      "IS1001",
+      "IS1002",
+      "IS1004",
+      "TS3004",
+      "TS3005",
+      "TS3010",
+      "TS3012"
+    ],
+    "data/local/meeting-corpus/evaluation/flash-scope-diagnostic-20260910T150231Z.json": [
+      "ES2014"
+    ],
+    "data/local/meeting-corpus/evaluation/r1-response-evidence-bm25.json": [
+      "ES2006",
+      "IS1000",
+      "TS3004"
+    ],
+    "data/local/meeting-corpus/evaluation/hybrid-qa-v1-audit.json": [
+      "ES2002",
+      "ES2004",
+      "ES2005",
+      "ES2012",
+      "ES2014",
+      "IS1001",
+      "IS1004",
+      "TS3005",
+      "TS3010",
+      "TS3012"
+    ],
+    "data/local/meeting-corpus/evaluation/agent-quality-round1-12.json": [
+      "ES2002",
+      "ES2004",
+      "ES2005",
+      "ES2006",
+      "ES2012",
+      "ES2014",
+      "IS1000",
+      "IS1001",
+      "IS1004",
+      "TS3004",
+      "TS3005",
+      "TS3010",
+      "TS3012"
+    ],
+    "data/local/meeting-corpus/evaluation/source-audit-ami-20260914.json": [
+      "ES2003",
+      "ES2006",
+      "IS1000",
+      "TS3004"
+    ],
+    "data/local/meeting-corpus/evaluation/long-meeting-holdout-v1.json": [
+      "ES2002",
+      "ES2004"
+    ],
+    "data/local/meeting-corpus/evaluation/public-meeting-checks-v1.json": [
+      "ES2014",
+      "TS3012"
+    ],
+    "data/local/meeting-corpus/evaluation/longfix-semantic-final-20260910T154152Z.json": [
+      "ES2002",
+      "ES2004",
+      "ES2014",
+      "TS3012"
+    ],
+    "data/local/meeting-corpus/evaluation/longfix-public-20260910T154152Z.json": [
+      "ES2014",
+      "TS3012"
+    ],
+    "data/local/meeting-corpus/evaluation/r2-consistency-bm25.json": [
+      "ES2006",
+      "IS1000",
+      "TS3004"
+    ],
+    "data/local/meeting-corpus/evaluation/agent-quality-v1.annotation-review.json": [
+      "ES2003",
+      "ES2006",
+      "IS1000",
+      "TS3004"
+    ],
+    "data/local/meeting-corpus/evaluation/agent-quality-v1.json": [
+      "ES2002",
+      "ES2003",
+      "ES2004",
+      "ES2005",
+      "ES2006",
+      "ES2012",
+      "ES2014",
+      "IS1000",
+      "IS1001",
+      "IS1004",
+      "TS3004",
+      "TS3005",
+      "TS3010",
+      "TS3012"
+    ],
+    "data/local/meeting-corpus/evaluation/r3-vs-r1-comparison.json": [
+      "ES2006",
+      "IS1000",
+      "TS3004"
+    ],
+    "data/local/meeting-corpus/evaluation/chunking-improvement-holdout-v1.selection.json": [
+      "ES2001",
+      "ES2002",
+      "ES2003",
+      "ES2004",
+      "ES2005",
+      "ES2006",
+      "ES2010",
+      "ES2012",
+      "ES2014",
+      "ES2099",
+      "IS1000",
+      "IS1001",
+      "IS1002",
+      "IS1004",
+      "TS3004",
+      "TS3005",
+      "TS3010",
+      "TS3012"
+    ],
+    "data/local/meeting-corpus/evaluation/r3-anchored-review-bm25.json": [
+      "ES2006",
+      "IS1000",
+      "TS3004"
+    ],
+    "data/local/meeting-corpus/evaluation/chunking-improvement-holdout-v1.supplemental-scan.json": [
+      "ES2003",
+      "ES2005",
+      "ES2006",
+      "ES2012",
+      "IS1000",
+      "IS1001",
+      "IS1004",
+      "TS3004",
+      "TS3005",
+      "TS3010"
+    ],
+    "data/local/meeting-corpus/evaluation/r3-vs-r0-comparison.json": [
+      "ES2006",
+      "IS1000",
+      "TS3004"
+    ],
+    "data/local/meeting-corpus/evaluation/chunking-improvement-holdout-v1.json": [
+      "ES2010",
+      "IS1002"
+    ],
+    "data/local/meeting-corpus/evaluation/longfix-regressions-v1.json": [
+      "ES2014"
+    ],
+    "data/local/meeting-corpus/evaluation/r0-calibrated-bm25-12.json": [
+      "ES2006",
+      "IS1000",
+      "TS3004"
+    ],
+    "data/local/meeting-corpus/evaluation/hybrid-qa-v1.json": [
+      "ES2005",
+      "ES2012",
+      "IS1001",
+      "IS1004",
+      "TS3005",
+      "TS3010"
+    ],
+    "data/local/meeting-corpus/evaluation/longfix-holdout-final-20260910T154152Z.json": [
+      "ES2002",
+      "ES2004"
+    ],
+    "data/local/meeting-corpus/evaluation/longfix-public-final-20260910T154152Z.json": [
+      "ES2014",
+      "TS3012"
+    ],
+    "data/local/meeting-corpus/evaluation/r1-vs-r0-comparison.json": [
+      "ES2006",
+      "IS1000",
+      "TS3004"
+    ],
+    "data/local/meeting-corpus/evaluation/longfix-holdout-20260910T154152Z.json": [
+      "ES2002",
+      "ES2004"
+    ],
+    "data/local/meeting-corpus/evaluation/retrieval-holdout-human-review-v1/mapping-after-review.json": [
+      "ES2010",
+      "IS1002"
+    ],
+    "data/local/meeting-corpus/evaluation/retrieval-holdout-human-review-v1/review.json": [
+      "ES2010",
+      "IS1002"
+    ],
+    "data/local/meeting-corpus/evaluation/hybrid-work/ami-test.json": [
+      "ES2012",
+      "IS1001",
+      "TS3005"
+    ],
+    "data/local/meeting-corpus/evaluation/hybrid-work/ami-dev.json": [
+      "ES2005",
+      "IS1004",
+      "TS3010"
+    ],
+    "data/local/meeting-corpus/evaluation/public-review-20260914/private/source-report.json": [
+      "ES2003",
+      "ES2006",
+      "IS1000",
+      "TS3004"
+    ],
+    "data/local/meeting-corpus/evaluation/round-review-set-c/private/source-report.json": [
+      "ES2006",
+      "IS1000",
+      "TS3004"
+    ],
+    "data/local/meeting-corpus/evaluation/round-review-set-d/private/source-report.json": [
+      "ES2006",
+      "IS1000",
+      "TS3004"
+    ],
+    "data/local/meeting-corpus/evaluation/round-review-set-b/private/source-report.json": [
+      "ES2006",
+      "IS1000",
+      "TS3004"
+    ],
+    "data/local/meeting-corpus/evaluation/round-review-set-a/private/source-report.json": [
+      "ES2006",
+      "IS1000",
+      "TS3004"
+    ],
+    "reports/retrieval-iteration-stage1-v2.json": [
+      "ES2005",
+      "ES2012",
+      "IS1001",
+      "IS1004",
+      "TS3005",
+      "TS3010"
+    ],
+    "reports/chunking-granularity-audit-v1.json": [
+      "ES2005",
+      "ES2012",
+      "IS1001",
+      "IS1004",
+      "TS3005",
+      "TS3010"
+    ],
+    "reports/chunking-parent-budget-probe.json": [
+      "ES2005",
+      "ES2012",
+      "IS1001",
+      "IS1004",
+      "TS3005",
+      "TS3010"
+    ],
+    "reports/retrieval-improvement-independent-audit-v1.json": [
+      "ES2010"
+    ],
+    "reports/chunking-real-bm25-embedding-v2.json": [
+      "ES2005",
+      "ES2012",
+      "IS1001",
+      "IS1004",
+      "TS3005",
+      "TS3010"
+    ],
+    "reports/chunking-real-bm25-lexical-v1.json": [
+      "ES2005",
+      "ES2012",
+      "IS1001",
+      "IS1004",
+      "TS3005",
+      "TS3010"
+    ],
+    "reports/hybrid-retrieval-v1.json": [
+      "ES2005",
+      "ES2012",
+      "IS1001",
+      "IS1004",
+      "TS3005",
+      "TS3010"
+    ],
+    "reports/hybrid-retrieval-cpu-v1.json": [
+      "ES2005",
+      "ES2012",
+      "IS1001",
+      "IS1004",
+      "TS3005",
+      "TS3010"
+    ],
+    "reports/chunking-real-hybrid-embedding-v2.json": [
+      "ES2005",
+      "ES2012",
+      "IS1001",
+      "IS1004",
+      "TS3005",
+      "TS3010"
+    ],
+    "reports/chunking-real-hybrid-embedding-v1.json": [
+      "ES2005",
+      "IS1004",
+      "TS3010"
+    ],
+    "reports/retrieval-improvement-holdout-v1.json": [
+      "ES2010",
+      "IS1002"
+    ],
+    "reports/retrieval-iteration-stage3-v1.json": [
+      "ES2005",
+      "ES2012",
+      "IS1001",
+      "IS1004",
+      "TS3005",
+      "TS3010"
+    ],
+    "reports/chunking-candidate-diagnosis.json": [
+      "ES2005",
+      "ES2012",
+      "IS1001",
+      "IS1004",
+      "TS3005",
+      "TS3010"
+    ],
+    "reports/chunking-real-bm25-lexical-v2.json": [
+      "ES2005",
+      "ES2012",
+      "IS1001",
+      "IS1004",
+      "TS3005",
+      "TS3010"
+    ],
+    "reports/retrieval-iteration-stage2-v1.json": [
+      "ES2005",
+      "ES2012",
+      "IS1001",
+      "IS1004",
+      "TS3005",
+      "TS3010"
+    ],
+    "reports/chunking-failure-qualitative.json": [
+      "ES2005",
+      "ES2012",
+      "IS1001",
+      "IS1004",
+      "TS3005",
+      "TS3010"
+    ],
+    "reports/chunking-context-diagnosis.json": [
+      "ES2005",
+      "ES2012",
+      "IS1001",
+      "IS1004",
+      "TS3005",
+      "TS3010"
+    ],
+    "reports/retrieval-iteration-stage1-v1.json": [
+      "ES2005",
+      "ES2012",
+      "IS1001",
+      "IS1004",
+      "TS3005",
+      "TS3010"
+    ],
+    "reports/hybrid-retrieval-v1-initial-ollama-failure.json": [
+      "ES2005",
+      "ES2012",
+      "IS1001",
+      "IS1004",
+      "TS3005",
+      "TS3010"
+    ],
+    "reports/evaluation-improvement/packing-diagnosis-v2.json": [
+      "ES2005",
+      "ES2012",
+      "IS1001",
+      "IS1004",
+      "TS3005",
+      "TS3010"
+    ],
+    "reports/evaluation-improvement/packing-diagnosis.json": [
+      "ES2005",
+      "ES2012",
+      "IS1001",
+      "IS1004",
+      "TS3005",
+      "TS3010"
+    ],
+    "reports/evaluation-improvement/failure-triage-20260914.json": [
+      "ES2003",
+      "ES2006",
+      "IS1000",
+      "TS3004"
+    ],
+    "reports/evaluation-improvement/campaign-results-20260914.json": [
+      "ES2003",
+      "ES2006",
+      "IS1000",
+      "TS3004"
+    ],
+    "reports/evaluation-improvement/public-e2e-diagnosis-20260914.json": [
+      "ES2003",
+      "ES2006",
+      "IS1000",
+      "TS3004"
+    ],
+    "reports/evaluation-rounds/iteration-progress-20260914.json": [
+      "ES2006",
+      "IS1000",
+      "TS3004"
+    ],
+    "reports/evaluation-rounds/r3-anchored-review-bm25/revisions/0001/manifest.json": [
+      "ES2006",
+      "IS1000",
+      "TS3004"
+    ],
+    "reports/evaluation-rounds/r0-calibrated-bm25-12/revisions/0002/manifest.json": [
+      "ES2006",
+      "IS1000",
+      "TS3004"
+    ],
+    "reports/evaluation-rounds/r0-calibrated-bm25-12/revisions/0001/manifest.json": [
+      "ES2006",
+      "IS1000",
+      "TS3004"
+    ],
+    "reports/evaluation-rounds/r0-baseline-20260914/revisions/0001/manifest.json": [
+      "ES2003",
+      "ES2006",
+      "IS1000",
+      "TS3004"
+    ],
+    "reports/evaluation-rounds/r1-response-evidence-bm25/revisions/0002/manifest.json": [
+      "ES2006"
+    ],
+    "reports/evaluation-rounds/r1-response-evidence-bm25/revisions/0001/manifest.json": [
+      "ES2006",
+      "IS1000",
+      "TS3004"
+    ],
+    "reports/evaluation-rounds/r2-consistency-bm25/revisions/0002/manifest.json": [
+      "ES2006",
+      "TS3004"
+    ],
+    "reports/evaluation-rounds/r2-consistency-bm25/revisions/0001/manifest.json": [
+      "ES2006",
+      "IS1000",
+      "TS3004"
+    ]
+  },
+  "frozen_at": "2026-09-15T15:29:52.954056+00:00",
+  "manifest_sha256": "e222c41c6818c8a6592a60d8e804917393a3a46bbbede00547b4e5fbf03d4e65",
+  "scan_note": "Only regex meeting identifiers were extracted from prior JSON; prior retrieval scores and question text were not loaded into the evaluator or selection logic.",
+  "selected_groups": [
+    "ami:ES2007",
+    "ami:IS1003",
+    "ami:TS3003",
+    "ami:ES2008",
+    "ami:IS1006",
+    "ami:TS3006"
+  ],
+  "prior_overlap_groups": [],
+  "pending_source_alignment": false,
+  "source_integrity_audit": "data/eval/ami-topic-boundaries-v1.source-integrity.json",
+  "secondary_scan_note": "Repeated pre-score scan for all standalone ES/IS/TS 4-digit series/session IDs, without requiring ami prefix. No additional excluded series and no selected-series overlap.",
+  "secondary_scan_additional_groups": [],
+  "secondary_scan_selected_overlap": []
+}

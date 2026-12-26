@@ -1,0 +1,79 @@
+{
+  "dataset_id": "ami-topic-boundaries-v1",
+  "frozen_at": "2026-09-15T15:29:52.954056+00:00",
+  "frozen_before_candidate_scores": true,
+  "selection_rule": "Within ES/IS/TS, select earliest two unused series with prepared d-session and topic XML; first eligible series to dev, second to test. Existing QA and diagnostic meeting IDs exclude their whole series. Eligibility uses only file availability, never annotation boundary counts or scores.",
+  "reference_granularity": "AMI source top-level topic node instance (topic_level=0); repeated ontology names remain distinct occurrences.",
+  "reference_policy": "Raw word topic membership projected by source adapter into prepared source coordinates. Alignment failures are reported; replacement allowed only for source integrity and must be audited before scoring.",
+  "inference_isolation": "Automatic arms receive original transcript and independently parsed speaker/time metadata only. Source topic annotation is scoring-only. Explicit-source arm is a separate source-assisted ceiling, not automatic detection.",
+  "selection_objective": [
+    "max macro parent tolerant F1 (one source-independent atomic unit)",
+    "min macro parent WindowDiff",
+    "min macro parent fragmentation excess",
+    "lexicographic config ID"
+  ],
+  "meetings": [
+    {
+      "meeting_id": "ami-ES2007d",
+      "group_id": "ami:ES2007",
+      "benchmark_split": "dev",
+      "meeting_path": "data/local/meeting-corpus/prepared/meetings/ami-ES2007d.json",
+      "transcript_sha256": "95f5f10258b76c44f7648a4da562337770bc2b693c8b54202ba8d90522466b88",
+      "transcript_chars": 31631,
+      "topic_xml_path": "data/local/meeting-corpus/source/public/raw/ami/topics/ES2007d.topic.xml",
+      "topic_xml_sha256": "fcaa9e30d687efcb1114cd062e6c6c56aa1acd84426ecf702b8a16df76d1f872"
+    },
+    {
+      "meeting_id": "ami-IS1003d",
+      "group_id": "ami:IS1003",
+      "benchmark_split": "dev",
+      "meeting_path": "data/local/meeting-corpus/prepared/meetings/ami-IS1003d.json",
+      "transcript_sha256": "9eabb970c1ed112ebd36bcb18babfb10af0cdff203f340e32f6e143c6fc436c2",
+      "transcript_chars": 62155,
+      "topic_xml_path": "data/local/meeting-corpus/source/public/raw/ami/topics/IS1003d.topic.xml",
+      "topic_xml_sha256": "6645e168ab73c6ae48da0e144fe1efd3e6ff5bb7e89dbab1cb8ae67f35024133"
+    },
+    {
+      "meeting_id": "ami-TS3003d",
+      "group_id": "ami:TS3003",
+      "benchmark_split": "dev",
+      "meeting_path": "data/local/meeting-corpus/prepared/meetings/ami-TS3003d.json",
+      "transcript_sha256": "74cee690222f31fabbac723692ec597a8ce116a13ff016705b0745b36eef214b",
+      "transcript_chars": 55716,
+      "topic_xml_path": "data/local/meeting-corpus/source/public/raw/ami/topics/TS3003d.topic.xml",
+      "topic_xml_sha256": "344405254a0f0724695f9fc37e9768bd65f7845896b82d18eac15e7b42845f15"
+    },
+    {
+      "meeting_id": "ami-ES2008d",
+      "group_id": "ami:ES2008",
+      "benchmark_split": "test",
+      "meeting_path": "data/local/meeting-corpus/prepared/meetings/ami-ES2008d.json",
+      "transcript_sha256": "77c0d5c52ed06bbf7701e41d23c201f97355228e5878bc2eb7988541c8fb9b44",
+      "transcript_chars": 82084,
+      "topic_xml_path": "data/local/meeting-corpus/source/public/raw/ami/topics/ES2008d.topic.xml",
+      "topic_xml_sha256": "35a5c5def45d1d85a0b6e27a2677b923f5ebeb034b2b9a18eb42040ddabb824d"
+    },
+    {
+      "meeting_id": "ami-IS1006d",
+      "group_id": "ami:IS1006",
+      "benchmark_split": "test",
+      "meeting_path": "data/local/meeting-corpus/prepared/meetings/ami-IS1006d.json",
+      "transcript_sha256": "08421398349c0a466572ff97475616d800df97496f765fc90e873adfafa52aa9",
+      "transcript_chars": 59099,
+      "topic_xml_path": "data/local/meeting-corpus/source/public/raw/ami/topics/IS1006d.topic.xml",
+      "topic_xml_sha256": "f0365bb235016e13f5cabbe48e6472f0d3debc5ca8eb00ca340a7da40e6e4744"
+    },
+    {
+      "meeting_id": "ami-TS3006d",
+      "group_id": "ami:TS3006",
+      "benchmark_split": "test",
+      "meeting_path": "data/local/meeting-corpus/prepared/meetings/ami-TS3006d.json",
+      "transcript_sha256": "19d6dfa81c9f31382c3c39ce2e0f8c63108cfea006eba9dc618bdb6c880dc688",
+      "transcript_chars": 90149,
+      "topic_xml_path": "data/local/meeting-corpus/source/public/raw/ami/topics/TS3006d.topic.xml",
+      "topic_xml_sha256": "c79c3b1a536990da69513768f07a24c528c96d13caeafa6e3e1e32c8ae44436d"
+    }
+  ],
+  "raw_root": "data/local/meeting-corpus/source/public/raw/ami",
+  "test_access_policy": "Run all frozen configurations on dev; write frozen selection with dev report hash; then run baseline, frozen winner, and source-assisted reference on test once. No selection or further tuning on test."
+}

@@ -1,0 +1,20 @@
+{
+  "generated_from": "pre-refactor dirty workspace snapshot; real Workflow + SQLite, scripted FX05 ModelPort",
+  "fixture_id": "FX05",
+  "run_key": "recovery-fx05",
+  "baseline_files": {
+    "storage.py": "9f47b09729daef5c74d4d9892a8c8cde7010d8ffbbe130acc6461d854421772a",
+    "workflow.py": "dea189686fb3deb3decbdcc84758a4c074f76dee8bebf14fd619b17edff45c86",
+    "schemas.py": "c15bd721ab00bb1a6a4282dc6bb28b513d6c8f2c97d3c614c373ac0c68fca1a8",
+    "provider.py": "459eb381516ff090022d858efed1752fc9ee641607512fc5ffa2010021bfcf9f"
+  },
+  "files": {
+    "failed_checkpoints.sql": "d3f25421116160111e624d190e8ec030928c45380556a2ea142e5eb2e37ec03f",
+    "failed_business.sql": "51d2520747e0b14e286c1e79fceda25eb386a678d5800783322df9865fab7d9a",
+    "waiting_business.sql": "0159369f30b9dc4eefabd9ad62e6ed9cce2a9c4a50617a25a8f11bd4520ad1ca",
+    "approved_business.sql": "ff65c6c775310d75fbea3f35d4197997e52fe00091ec2b5485976739fa34d56e",
+    "waiting_checkpoints.sql": "804f50f5ee19e5959717fb44501a7e08351a9c565a5713e47105ad17af3a6fd9"
+  },
+  "generation_command": "PYTHONPATH=<pre-refactor snapshot>/src .venv/bin/python scripts/refactor_recovery_probe.py start <temporary-dir>; approve <temporary-dir> --crash-after decide_proposal; SQLite iterdump after all subprocesses exit",
+  "failed_generation": "Same pre-refactor snapshot: start <temporary-dir> --fail-model-stage draft; SQLite iterdump after subprocess exits"
+}

@@ -25,12 +25,14 @@ from uuid import NAMESPACE_URL, uuid5
 
 import httpx
 
-from meeting_agent.schemas import Chunk
+from meeting_agent.chunk_context import render_child_search_text
+from meeting_agent.metadata_filters import filter_chunks
+from meeting_agent.schemas import Chunk, RetrievalFilters, SourceContextSpan
 
-INDEX_FORMAT_VERSION = "qdrant-source-chunks-v1"
+INDEX_FORMAT_VERSION = "qdrant-source-chunks-v2"
 # Actual chunk boundaries, ordinals and hashes are also part of every version,
 # so changing the chunk size changes the version whenever it changes the input.
-CHUNKER_CONTRACT = "speaker-lines-v1:python-char-half-open:source-chunks-only"
+CHUNKER_CONTRACT = "metadata-aware-children-v2:python-char-half-open:source-chunks-only"
 UPSERT_BATCH_SIZE = 64
 _TRANSIENT_STATUSES = frozenset({408, 429, 500, 502, 503, 504})
 
@@ -65,6 +67,55 @@ def _canonical(value: Any) -> str:
 
 def _sha256(value: str) -> str:
     return hashlib.sha256(value.encode("utf-8")).hexdigest()
+
+
+def _search_context_manifest(chunks: list[Chunk]) -> dict[str, dict]:
+    """Verify search-only context against the complete authoritative child source.
+
+    A contextual input contains exactly the referenced source snippets followed
+    by the original child, with deterministic provenance labels. No generated
+    paraphrase, foreign-meeting text or uncited helper text can enter an embedding. Plain
+    sources retain the v2 manifest and do not require a complete partition.
+    """
+    contextual = [chunk for chunk in chunks if chunk.search_text is not None
+                  or chunk.search_context_spans or chunk.search_context_reason is not None]
+    if not contextual:
+        return {}
+    ordered = sorted(chunks, key=lambda chunk: (chunk.char_start, chunk.char_end))
+    previous_end = 0
+    for chunk in ordered:
+        if chunk.char_start != previous_end:
+            raise IndexIntegrityError("Contextual search requires a complete non-overlapping source partition.")
+        previous_end = chunk.char_end
+    source = "".join(chunk.text for chunk in ordered)
+    entries = {}
+    for chunk in contextual:
+        if not isinstance(chunk.search_text, str) or not chunk.search_text.strip():
+            raise IndexIntegrityError("Contextual search requires nonempty search text.")
+        if (chunk.search_context_reason is not None
+                and (not isinstance(chunk.search_context_reason, str)
+                     or not chunk.search_context_reason.strip())):
+            raise IndexIntegrityError("Search context reason must be nonempty when provided.")
+        context_end = 0
+        for span in chunk.search_context_spans:
+            # model_copy bypasses validation; verify even already-instantiated
+            # spans before slicing source or sending anything to the embedder.
+            if (not isinstance(span, SourceContextSpan)
+                    or type(span.char_start) is not int or type(span.char_end) is not int
+                    or not 0 <= span.char_start < span.char_end <= len(source)
+                    or span.char_start < context_end
+                    or (span.char_start < chunk.char_end and span.char_end > chunk.char_start)
+                    or span.role not in {"antecedent", "question", "previous_clause"}):
+                raise IndexIntegrityError("Search context spans must be ordered exact external source ranges.")
+            context_end = span.char_end
+        if chunk.search_text != render_child_search_text(chunk, source, chunk.search_context_spans):
+            raise IndexIntegrityError("Search text does not match its authoritative source context and child.")
+        entries[chunk.chunk_id] = {
+            "search_text_sha256": _sha256(chunk.search_text),
+            "search_context_spans": [span.model_dump(mode="json") for span in chunk.search_context_spans],
+            "search_context_reason": chunk.search_context_reason,
+        }
+    return entries
 
 
 def _validate_url(value: str) -> str:
@@ -247,10 +298,19 @@ class QdrantIndex:
                 raise IndexIntegrityError("Source chunk offsets are invalid.")
             seen.add(chunk.chunk_id)
         ordered = sorted(chunks, key=lambda chunk: (chunk.ordinal, chunk.chunk_id))
+        contextual_manifest = _search_context_manifest(ordered)
         manifest = [{
             "source_chunk_id": chunk.chunk_id, "text_sha256": _sha256(chunk.text),
             "ordinal": chunk.ordinal, "char_start": chunk.char_start, "char_end": chunk.char_end,
             "line_start": chunk.line_start, "line_end": chunk.line_end,
+            "speaker": chunk.speaker, "speakers": chunk.speakers,
+            "timestamp_start": chunk.timestamp_start, "timestamp_end": chunk.timestamp_end,
+            "topic": chunk.topic,
+            "segments": [segment.model_dump(mode="json") for segment in chunk.segments],
+            "chunking_version": chunk.chunking_version,
+            **contextual_manifest.get(chunk.chunk_id, {}),
+            # Parent mapping is authoritative application state, never index
+            # identity: changing return context must preserve child rankings.
         } for chunk in ordered]
         fingerprint = self._fingerprint()
         chunks_sha256 = _sha256(_canonical(manifest))
@@ -333,7 +393,7 @@ class QdrantIndex:
             ) from None
         # These fields are always set by the server-side adapter, never by a
         # caller-supplied filter. Indexes keep filtering practical at larger size.
-        for field_name in ("workspace_id", "meeting_id", "index_version"):
+        for field_name in ("workspace_id", "meeting_id", "index_version", "source_chunk_id"):
             self._result(self._request("PUT", "/index?wait=true", body={
                 "field_name": field_name, "field_schema": "keyword",
             }))
@@ -425,7 +485,10 @@ class QdrantIndex:
                 source_chunks = context["chunks"]
                 for offset in range(0, len(source_chunks), UPSERT_BATCH_SIZE):
                     batch = source_chunks[offset:offset + UPSERT_BATCH_SIZE]
-                    vectors = self._embed([chunk.text for chunk in batch])
+                    vectors = self._embed([
+                        chunk.search_text if chunk.search_text is not None else chunk.text
+                        for chunk in batch
+                    ])
                     points = [{
                         "id": self._point_id(context, chunk.chunk_id), "vector": vector,
                         "payload": self._payload(context, entry),
@@ -452,13 +515,15 @@ class QdrantIndex:
 
     def search(
         self, workspace_id: str, meeting_id: str, chunks: list[Chunk], query: str,
-        limit: int = 20, exact: bool = True,
+        limit: int = 20, exact: bool = True, filters: RetrievalFilters | None = None,
     ) -> list[dict]:
         """Search a ready version, verifying every hit against authoritative chunks.
 
         Cosine scores are ranking signals, not evidence-sufficiency scores. Any
         scope, source or point-ID mismatch rejects the whole response rather than
-        silently accepting a partly corrupted result set.
+        silently accepting a partly corrupted result set. Metadata constraints
+        select eligible source IDs before top-k while the full source manifest
+        still identifies the built version.
         """
         if isinstance(limit, bool) or not isinstance(limit, int) or limit < 1:
             raise VectorConfigurationError("Vector search limit must be a positive integer.")
@@ -467,16 +532,22 @@ class QdrantIndex:
         if not isinstance(query, str) or not query.strip():
             raise VectorConfigurationError("Vector search query must be nonempty.")
         context = self._context(workspace_id, meeting_id, chunks)
+        eligible_ids = {chunk.chunk_id for chunk in filter_chunks(chunks, filters)}
+        if not eligible_ids:
+            return []
         record = self._record(context)
         if not record or record["status"] != "ready":
             raise IndexNotReady("Vector index is not ready for the current source and embedding version.")
-        if not chunks:
-            return []
         vector = self._embed([query])[0]
         if self._fingerprint() != context["embedding_fingerprint"]:
             raise IndexNotReady("Embedding model changed during query embedding.")
+        query_filter = self._filter(context)
+        if filters is not None:
+            query_filter["must"].append({
+                "key": "source_chunk_id", "match": {"any": sorted(eligible_ids)},
+            })
         result = self._result(self._request("POST", "/points/query", body={
-            "query": vector, "filter": self._filter(context), "limit": limit,
+            "query": vector, "filter": query_filter, "limit": limit,
             "params": {"exact": exact}, "with_payload": True, "with_vector": False,
         }))
         points = result.get("points") if isinstance(result, dict) else None
@@ -487,7 +558,7 @@ class QdrantIndex:
             # neighbor even in ANN mode. Missing remote points are a backend
             # integrity failure, not a successful evidence-free dense result.
             raise IndexIntegrityError("Qdrant ANN search returned no points for a nonempty source manifest.")
-        if exact and len(points) != min(limit, context["chunk_count"]):
+        if exact and len(points) != min(limit, len(eligible_ids)):
             # With no score threshold, an exact query over a complete version
             # must return all requested neighbors. A vanished collection/point
             # must not look like a valid, evidence-free answer to the caller.
@@ -498,10 +569,11 @@ class QdrantIndex:
         for point in points:
             payload = point.get("payload") if isinstance(point, dict) else None
             chunk_id = payload.get("source_chunk_id") if isinstance(payload, dict) else None
-            if not isinstance(chunk_id, str) or chunk_id not in authority or chunk_id in seen:
-                raise IndexIntegrityError("Qdrant returned a duplicate or unknown source chunk.")
+            if not isinstance(chunk_id, str) or chunk_id not in eligible_ids or chunk_id in seen:
+                raise IndexIntegrityError("Qdrant returned a duplicate, ineligible or unknown source chunk.")
             expected = self._payload(context, authority[chunk_id])
-            if any(type(payload.get(key)) is not type(value) or payload.get(key) != value
+            if any(key not in payload or type(payload[key]) is not type(value)
+                   or _canonical(payload[key]) != _canonical(value)
                    for key, value in expected.items()):
                 raise IndexIntegrityError("Qdrant result failed source, scope or version verification.")
             if point.get("id") != self._point_id(context, chunk_id):

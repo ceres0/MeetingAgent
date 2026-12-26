@@ -28,8 +28,8 @@ def main():
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     settings = Settings()
-    if settings.provider != "deepseek":
-        raise SystemExit("Set HARNESS_PROVIDER=deepseek for this real-provider check; no fake fallback.")
+    if not settings.is_real_provider:
+        raise SystemExit("Set HARNESS_PROVIDER=deepseek, openai-codex, or mimo for this real-provider check; no fake fallback.")
     fixture = root / "data/examples/launch-review.json"
     raw = fixture.read_bytes()
     cases = [
@@ -38,12 +38,16 @@ def main():
         ("unanswerable", "本次项目批准的预算金额是多少？", "qa"),
     ]
     report = {"kind": "real_provider_smoke_not_benchmark", "created_at": datetime.now(UTC).isoformat(),
-              "python": platform.python_version(), "provider": settings.provider, "model": settings.model,
-              "thinking": settings.thinking, "reasoning_effort": settings.reasoning_effort,
-              "max_output_tokens": settings.max_output_tokens, "timeout_seconds": settings.llm_timeout_seconds,
+              "python": platform.python_version(), "provider": settings.provider, "model": settings.effective_model,
+              "provider_endpoint": settings.provider_endpoint,
+              "thinking": settings.effective_thinking, "reasoning_effort": settings.effective_reasoning_effort,
+              "max_output_tokens": settings.effective_max_output_tokens,
+              "provider_package_versions": settings.provider_package_versions,
+              "timeout_seconds": settings.llm_timeout_seconds,
               "fixture_sha256": hashlib.sha256(raw).hexdigest(), "cases": [],
               "source_sha256": {name: hashlib.sha256((root / "src/meeting_agent" / name).read_bytes()).hexdigest()
-                                for name in ["provider.py", "prompts.py", "workflow.py", "retrieval.py", "validation.py"]},
+                                for name in ["provider.py", "model_transport.py", "codex_transport.py", "config.py",
+                                             "prompts.py", "workflow.py", "retrieval.py", "validation.py"]},
               "limitations": ["三个公开合成样例，非盲测、非生产效果评估。", "引用匹配不等于语义蕴含；结果需要人工审阅。", "只生成提案，不批准真实模型的行动。"]}
     with TemporaryDirectory(prefix="decisionops-live-") as directory:
         store = Store(Path(directory) / "business.db")

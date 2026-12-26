@@ -1,0 +1,1751 @@
+{
+  "dataset_id": "ami-topic-boundaries-v1",
+  "source_only_no_chunker_scores": true,
+  "source_failures": [],
+  "replacement_sources": [],
+  "meetings": [
+    {
+      "meeting_id": "ami-ES2007d",
+      "benchmark_split": "dev",
+      "audit": {
+        "version": "ami-source-topics-v1",
+        "meeting_id": "ES2007d",
+        "topic_level": 0,
+        "topics": [
+          {
+            "id": "ES2007d.topic.rdhillon.1",
+            "type_ids": [
+              "top.14"
+            ],
+            "level": 0,
+            "parent_id": null
+          },
+          {
+            "id": "ES2007d.topic.rdhillon.2",
+            "type_ids": [
+              "top.13"
+            ],
+            "level": 0,
+            "parent_id": null
+          },
+          {
+            "id": "ES2007d.topic.rdhillon.3",
+            "type_ids": [
+              "top.27"
+            ],
+            "level": 0,
+            "parent_id": null
+          },
+          {
+            "id": "ES2007d.topic.rdhillon.4",
+            "type_ids": [
+              "top.36"
+            ],
+            "level": 1,
+            "parent_id": "ES2007d.topic.rdhillon.3"
+          },
+          {
+            "id": "ES2007d.topic.rdhillon.5",
+            "type_ids": [
+              "top.13"
+            ],
+            "level": 0,
+            "parent_id": null
+          },
+          {
+            "id": "ES2007d.topic.rdhillon.6",
+            "type_ids": [
+              "top.211"
+            ],
+            "level": 0,
+            "parent_id": null
+          },
+          {
+            "id": "ES2007d.topic.rdhillon.7",
+            "type_ids": [
+              "top.13"
+            ],
+            "level": 1,
+            "parent_id": "ES2007d.topic.rdhillon.6"
+          },
+          {
+            "id": "ES2007d.topic.rdhillon.8",
+            "type_ids": [
+              "top.13"
+            ],
+            "level": 0,
+            "parent_id": null
+          },
+          {
+            "id": "ES2007d.topic.rdhillon.9",
+            "type_ids": [
+              "top.29"
+            ],
+            "level": 0,
+            "parent_id": null
+          },
+          {
+            "id": "ES2007d.topic.rdhillon.10",
+            "type_ids": [
+              "top.210"
+            ],
+            "level": 0,
+            "parent_id": null
+          },
+          {
+            "id": "ES2007d.topic.rdhillon.12",
+            "type_ids": [
+              "top.13"
+            ],
+            "level": 1,
+            "parent_id": "ES2007d.topic.rdhillon.10"
+          },
+          {
+            "id": "ES2007d.topic.rdhillon.13",
+            "type_ids": [
+              "top.13"
+            ],
+            "level": 1,
+            "parent_id": "ES2007d.topic.rdhillon.10"
+          },
+          {
+            "id": "ES2007d.topic.rdhillon.11",
+            "type_ids": [
+              "top.12"
+            ],
+            "level": 0,
+            "parent_id": null
+          }
+        ],
+        "source_files_sha256": {
+          "words/ES2007d.A.words.xml": "dc11863ab487bee6be6b0c96901a996940c145fd8754bcd174b792cc9d766aaa",
+          "words/ES2007d.B.words.xml": "44e50090ceccd2c363fbec8c853dd598c6a5c5a56af4e00041943f35180cac6b",
+          "words/ES2007d.C.words.xml": "f4bf709598196a8707ef93c1ea74e3ba850ba2f4dbefb0d1fe5417a7ebb28730",
+          "words/ES2007d.D.words.xml": "fde6bdaa37e72ef8c50c68dbdae8ccca37a78fbaa4296692785d65bda69dacec",
+          "corpusResources/meetings.xml": "8ab6cdcf03ed863e839418f31c7380392397a2eed892d73b9bc1b438c7ec520a",
+          "dialogueActs/ES2007d.A.dialog-act.xml": "6e774710c98f50b95e2fb0e87e36e4e1626b1c4d2c0617dd262f1d9bea6d0dfe",
+          "dialogueActs/ES2007d.B.dialog-act.xml": "d2c37869ae923516bbfbb7b73aa78d6e7876683d8687fec74fde46fcbd7e60c5",
+          "dialogueActs/ES2007d.C.dialog-act.xml": "f40531fecbe4d138ab54477fef0792e38b2f80bb7b240f52fa9bd844e7ead72c",
+          "dialogueActs/ES2007d.D.dialog-act.xml": "6666d790740f27453345fe42f2139187dd2105765b89c2bc32bd65282d1fd9fc",
+          "topics/ES2007d.topic.xml": "fcaa9e30d687efcb1114cd062e6c6c56aa1acd84426ecf702b8a16df76d1f872"
+        },
+        "raw_source_sha256": "431b8594f7ff927261e9737b19a06bd2c332f482a4e574195ed468565815260c",
+        "transcript_sha256": "95f5f10258b76c44f7648a4da562337770bc2b693c8b54202ba8d90522466b88",
+        "alignment_method": "exact-source-render",
+        "exact_source_coordinate_verification": true,
+        "confidence": "exact",
+        "total_source_words": 3875,
+        "matched_source_words": 3875,
+        "unaligned_source_words": 0,
+        "source_words_without_rendered_act": 0,
+        "unaligned_rendered_source_words": 0,
+        "total_source_word_chars": 13342,
+        "matched_source_word_chars": 13342,
+        "matched_source_char_fraction": 1.0,
+        "matched_word_occurrences": 3875,
+        "annotated_word_chars": 13342,
+        "transcript_chars": 31631,
+        "aligned_transcript_chars": 31631,
+        "unaligned_transcript_chars": 0,
+        "source_act_count": 546,
+        "aligned_act_count": 546,
+        "unaligned_transcript_lines": 0,
+        "ambiguous_transcript_lines": 0,
+        "ambiguous_topic_words": 0,
+        "unlabeled_aligned_word_occurrences": 0,
+        "errors": [],
+        "reference_regions": [
+          {
+            "char_start": 0,
+            "char_end": 1159,
+            "topic": "ES2007d.topic.rdhillon.1",
+            "topic_id": "ES2007d.topic.rdhillon.1",
+            "level": 0
+          },
+          {
+            "char_start": 1159,
+            "char_end": 1477,
+            "topic": "ES2007d.topic.rdhillon.2",
+            "topic_id": "ES2007d.topic.rdhillon.2",
+            "level": 0
+          },
+          {
+            "char_start": 1477,
+            "char_end": 7935,
+            "topic": "ES2007d.topic.rdhillon.3",
+            "topic_id": "ES2007d.topic.rdhillon.3",
+            "level": 0
+          },
+          {
+            "char_start": 7935,
+            "char_end": 9051,
+            "topic": "ES2007d.topic.rdhillon.5",
+            "topic_id": "ES2007d.topic.rdhillon.5",
+            "level": 0
+          },
+          {
+            "char_start": 9051,
+            "char_end": 12069,
+            "topic": "ES2007d.topic.rdhillon.6",
+            "topic_id": "ES2007d.topic.rdhillon.6",
+            "level": 0
+          },
+          {
+            "char_start": 12069,
+            "char_end": 12894,
+            "topic": "ES2007d.topic.rdhillon.8",
+            "topic_id": "ES2007d.topic.rdhillon.8",
+            "level": 0
+          },
+          {
+            "char_start": 12894,
+            "char_end": 20882,
+            "topic": "ES2007d.topic.rdhillon.9",
+            "topic_id": "ES2007d.topic.rdhillon.9",
+            "level": 0
+          },
+          {
+            "char_start": 20882,
+            "char_end": 31367,
+            "topic": "ES2007d.topic.rdhillon.10",
+            "topic_id": "ES2007d.topic.rdhillon.10",
+            "level": 0
+          },
+          {
+            "char_start": 31367,
+            "char_end": 31631,
+            "topic": "ES2007d.topic.rdhillon.11",
+            "topic_id": "ES2007d.topic.rdhillon.11",
+            "level": 0
+          }
+        ],
+        "reference_boundaries": [
+          {
+            "char_offset": 1159,
+            "left_topic": "ES2007d.topic.rdhillon.1",
+            "right_topic": "ES2007d.topic.rdhillon.2",
+            "level": 0
+          },
+          {
+            "char_offset": 1477,
+            "left_topic": "ES2007d.topic.rdhillon.2",
+            "right_topic": "ES2007d.topic.rdhillon.3",
+            "level": 0
+          },
+          {
+            "char_offset": 7935,
+            "left_topic": "ES2007d.topic.rdhillon.3",
+            "right_topic": "ES2007d.topic.rdhillon.5",
+            "level": 0
+          },
+          {
+            "char_offset": 9051,
+            "left_topic": "ES2007d.topic.rdhillon.5",
+            "right_topic": "ES2007d.topic.rdhillon.6",
+            "level": 0
+          },
+          {
+            "char_offset": 12069,
+            "left_topic": "ES2007d.topic.rdhillon.6",
+            "right_topic": "ES2007d.topic.rdhillon.8",
+            "level": 0
+          },
+          {
+            "char_offset": 12894,
+            "left_topic": "ES2007d.topic.rdhillon.8",
+            "right_topic": "ES2007d.topic.rdhillon.9",
+            "level": 0
+          },
+          {
+            "char_offset": 20882,
+            "left_topic": "ES2007d.topic.rdhillon.9",
+            "right_topic": "ES2007d.topic.rdhillon.10",
+            "level": 0
+          },
+          {
+            "char_offset": 31367,
+            "left_topic": "ES2007d.topic.rdhillon.10",
+            "right_topic": "ES2007d.topic.rdhillon.11",
+            "level": 0
+          }
+        ],
+        "word_alignment_count": 3875,
+        "word_alignments_canonical_sha256": "ea0d1aea0f4568002eda892eeefa04b6f3a7c8e2859a7f6b3e82dcaf4aab3110",
+        "word_alignments_reproduction": "align_ami_topics(raw_root, raw_meeting_id, transcript, topic_level=0)[1][word_alignments]"
+      }
+    },
+    {
+      "meeting_id": "ami-IS1003d",
+      "benchmark_split": "dev",
+      "audit": {
+        "version": "ami-source-topics-v1",
+        "meeting_id": "IS1003d",
+        "topic_level": 0,
+        "topics": [
+          {
+            "id": "IS1003d.topic.vkaraisk.10",
+            "type_ids": [
+              "top.14"
+            ],
+            "level": 0,
+            "parent_id": null
+          },
+          {
+            "id": "IS1003d.topic.vkaraisk.11",
+            "type_ids": [
+              "top.11"
+            ],
+            "level": 0,
+            "parent_id": null
+          },
+          {
+            "id": "IS1003d.topic.vkaraisk.13",
+            "type_ids": [
+              "top.4"
+            ],
+            "level": 0,
+            "parent_id": null
+          },
+          {
+            "id": "IS1003d.topic.vkaraisk.14",
+            "type_ids": [
+              "top.4"
+            ],
+            "level": 1,
+            "parent_id": "IS1003d.topic.vkaraisk.13"
+          },
+          {
+            "id": "IS1003d.topic.vkaraisk.17",
+            "type_ids": [
+              "top.4"
+            ],
+            "level": 0,
+            "parent_id": null
+          },
+          {
+            "id": "IS1003d.topic.vkaraisk.18",
+            "type_ids": [
+              "top.4"
+            ],
+            "level": 1,
+            "parent_id": "IS1003d.topic.vkaraisk.17"
+          },
+          {
+            "id": "IS1003d.topic.vkaraisk.19",
+            "type_ids": [
+              "top.4"
+            ],
+            "level": 1,
+            "parent_id": "IS1003d.topic.vkaraisk.17"
+          },
+          {
+            "id": "IS1003d.topic.vkaraisk.20",
+            "type_ids": [
+              "top.4"
+            ],
+            "level": 1,
+            "parent_id": "IS1003d.topic.vkaraisk.17"
+          },
+          {
+            "id": "IS1003d.topic.vkaraisk.21",
+            "type_ids": [
+              "top.4"
+            ],
+            "level": 0,
+            "parent_id": null
+          },
+          {
+            "id": "IS1003d.topic.vkaraisk.22",
+            "type_ids": [
+              "top.4"
+            ],
+            "level": 1,
+            "parent_id": "IS1003d.topic.vkaraisk.21"
+          },
+          {
+            "id": "IS1003d.topic.vkaraisk.23",
+            "type_ids": [
+              "top.4"
+            ],
+            "level": 0,
+            "parent_id": null
+          },
+          {
+            "id": "IS1003d.topic.vkaraisk.24",
+            "type_ids": [
+              "top.4"
+            ],
+            "level": 0,
+            "parent_id": null
+          },
+          {
+            "id": "IS1003d.topic.vkaraisk.25",
+            "type_ids": [
+              "top.4"
+            ],
+            "level": 0,
+            "parent_id": null
+          },
+          {
+            "id": "IS1003d.topic.vkaraisk.26",
+            "type_ids": [
+              "top.12"
+            ],
+            "level": 0,
+            "parent_id": null
+          }
+        ],
+        "source_files_sha256": {
+          "words/IS1003d.A.words.xml": "8694dddca42b313d4a33fd74e1e6c72a553e5c9506cb62bed3361f7f7ab21d25",
+          "words/IS1003d.B.words.xml": "534a382389fe345b0673beccbf3d3a2e80ec287a3c388c00a07d96c08570a83b",
+          "words/IS1003d.C.words.xml": "c66f5ccca24230e55ea69b9203c841beee646fbfaa20a446a23575d1170df897",
+          "words/IS1003d.D.words.xml": "5fa089315a2f79a63fb6cbc595de8f95e2a51d44cef189b93ecbd3a93ef5636e",
+          "corpusResources/meetings.xml": "8ab6cdcf03ed863e839418f31c7380392397a2eed892d73b9bc1b438c7ec520a",
+          "dialogueActs/IS1003d.A.dialog-act.xml": "89edbbb71d7d3dbe313b84b52c0654c9fa593cd20ef77192cb87933b862f7949",
+          "dialogueActs/IS1003d.B.dialog-act.xml": "e09b437e2ce2685f1819a84833a80df357ebdd076bdd0f9295f9f398451563db",
+          "dialogueActs/IS1003d.C.dialog-act.xml": "12dcc15095ddc2ef4293132e8a1059a0bb42df6c749cf97e5e7e5909850a4782",
+          "dialogueActs/IS1003d.D.dialog-act.xml": "e9ef76c3a98139b547ce5adbb8fc93d76dbf89e188f642488bb77b713a26fa2f",
+          "topics/IS1003d.topic.xml": "6645e168ab73c6ae48da0e144fe1efd3e6ff5bb7e89dbab1cb8ae67f35024133"
+        },
+        "raw_source_sha256": "a29a69a651a88cbfd42244f2f26d46655bfc0453bbec8abb6052d951dc26695c",
+        "transcript_sha256": "9eabb970c1ed112ebd36bcb18babfb10af0cdff203f340e32f6e143c6fc436c2",
+        "alignment_method": "exact-source-render",
+        "exact_source_coordinate_verification": true,
+        "confidence": "exact",
+        "total_source_words": 7378,
+        "matched_source_words": 7313,
+        "unaligned_source_words": 65,
+        "source_words_without_rendered_act": 65,
+        "unaligned_rendered_source_words": 0,
+        "total_source_word_chars": 24560,
+        "matched_source_word_chars": 24371,
+        "matched_source_char_fraction": 0.9923045602605863,
+        "matched_word_occurrences": 7313,
+        "annotated_word_chars": 24371,
+        "transcript_chars": 62155,
+        "aligned_transcript_chars": 62155,
+        "unaligned_transcript_chars": 0,
+        "source_act_count": 1122,
+        "aligned_act_count": 1122,
+        "unaligned_transcript_lines": 0,
+        "ambiguous_transcript_lines": 0,
+        "ambiguous_topic_words": 0,
+        "unlabeled_aligned_word_occurrences": 0,
+        "errors": [],
+        "reference_regions": [
+          {
+            "char_start": 0,
+            "char_end": 860,
+            "topic": "IS1003d.topic.vkaraisk.10",
+            "topic_id": "IS1003d.topic.vkaraisk.10",
+            "level": 0
+          },
+          {
+            "char_start": 860,
+            "char_end": 1898,
+            "topic": "IS1003d.topic.vkaraisk.11",
+            "topic_id": "IS1003d.topic.vkaraisk.11",
+            "level": 0
+          },
+          {
+            "char_start": 1898,
+            "char_end": 1975,
+            "topic": "IS1003d.topic.vkaraisk.13",
+            "topic_id": "IS1003d.topic.vkaraisk.13",
+            "level": 0
+          },
+          {
+            "char_start": 1975,
+            "char_end": 2087,
+            "topic": "IS1003d.topic.vkaraisk.11",
+            "topic_id": "IS1003d.topic.vkaraisk.11",
+            "level": 0
+          },
+          {
+            "char_start": 2087,
+            "char_end": 9644,
+            "topic": "IS1003d.topic.vkaraisk.13",
+            "topic_id": "IS1003d.topic.vkaraisk.13",
+            "level": 0
+          },
+          {
+            "char_start": 9644,
+            "char_end": 9695,
+            "topic": "IS1003d.topic.vkaraisk.17",
+            "topic_id": "IS1003d.topic.vkaraisk.17",
+            "level": 0
+          },
+          {
+            "char_start": 9695,
+            "char_end": 9758,
+            "topic": "IS1003d.topic.vkaraisk.13",
+            "topic_id": "IS1003d.topic.vkaraisk.13",
+            "level": 0
+          },
+          {
+            "char_start": 9758,
+            "char_end": 9808,
+            "topic": "IS1003d.topic.vkaraisk.17",
+            "topic_id": "IS1003d.topic.vkaraisk.17",
+            "level": 0
+          },
+          {
+            "char_start": 9808,
+            "char_end": 9863,
+            "topic": "IS1003d.topic.vkaraisk.13",
+            "topic_id": "IS1003d.topic.vkaraisk.13",
+            "level": 0
+          },
+          {
+            "char_start": 9863,
+            "char_end": 34309,
+            "topic": "IS1003d.topic.vkaraisk.17",
+            "topic_id": "IS1003d.topic.vkaraisk.17",
+            "level": 0
+          },
+          {
+            "char_start": 34309,
+            "char_end": 47779,
+            "topic": "IS1003d.topic.vkaraisk.21",
+            "topic_id": "IS1003d.topic.vkaraisk.21",
+            "level": 0
+          },
+          {
+            "char_start": 47779,
+            "char_end": 49229,
+            "topic": "IS1003d.topic.vkaraisk.23",
+            "topic_id": "IS1003d.topic.vkaraisk.23",
+            "level": 0
+          },
+          {
+            "char_start": 49229,
+            "char_end": 53081,
+            "topic": "IS1003d.topic.vkaraisk.24",
+            "topic_id": "IS1003d.topic.vkaraisk.24",
+            "level": 0
+          },
+          {
+            "char_start": 53081,
+            "char_end": 60604,
+            "topic": "IS1003d.topic.vkaraisk.25",
+            "topic_id": "IS1003d.topic.vkaraisk.25",
+            "level": 0
+          },
+          {
+            "char_start": 60604,
+            "char_end": 62155,
+            "topic": "IS1003d.topic.vkaraisk.26",
+            "topic_id": "IS1003d.topic.vkaraisk.26",
+            "level": 0
+          }
+        ],
+        "reference_boundaries": [
+          {
+            "char_offset": 860,
+            "left_topic": "IS1003d.topic.vkaraisk.10",
+            "right_topic": "IS1003d.topic.vkaraisk.11",
+            "level": 0
+          },
+          {
+            "char_offset": 1898,
+            "left_topic": "IS1003d.topic.vkaraisk.11",
+            "right_topic": "IS1003d.topic.vkaraisk.13",
+            "level": 0
+          },
+          {
+            "char_offset": 1975,
+            "left_topic": "IS1003d.topic.vkaraisk.13",
+            "right_topic": "IS1003d.topic.vkaraisk.11",
+            "level": 0
+          },
+          {
+            "char_offset": 2087,
+            "left_topic": "IS1003d.topic.vkaraisk.11",
+            "right_topic": "IS1003d.topic.vkaraisk.13",
+            "level": 0
+          },
+          {
+            "char_offset": 9644,
+            "left_topic": "IS1003d.topic.vkaraisk.13",
+            "right_topic": "IS1003d.topic.vkaraisk.17",
+            "level": 0
+          },
+          {
+            "char_offset": 9695,
+            "left_topic": "IS1003d.topic.vkaraisk.17",
+            "right_topic": "IS1003d.topic.vkaraisk.13",
+            "level": 0
+          },
+          {
+            "char_offset": 9758,
+            "left_topic": "IS1003d.topic.vkaraisk.13",
+            "right_topic": "IS1003d.topic.vkaraisk.17",
+            "level": 0
+          },
+          {
+            "char_offset": 9808,
+            "left_topic": "IS1003d.topic.vkaraisk.17",
+            "right_topic": "IS1003d.topic.vkaraisk.13",
+            "level": 0
+          },
+          {
+            "char_offset": 9863,
+            "left_topic": "IS1003d.topic.vkaraisk.13",
+            "right_topic": "IS1003d.topic.vkaraisk.17",
+            "level": 0
+          },
+          {
+            "char_offset": 34309,
+            "left_topic": "IS1003d.topic.vkaraisk.17",
+            "right_topic": "IS1003d.topic.vkaraisk.21",
+            "level": 0
+          },
+          {
+            "char_offset": 47779,
+            "left_topic": "IS1003d.topic.vkaraisk.21",
+            "right_topic": "IS1003d.topic.vkaraisk.23",
+            "level": 0
+          },
+          {
+            "char_offset": 49229,
+            "left_topic": "IS1003d.topic.vkaraisk.23",
+            "right_topic": "IS1003d.topic.vkaraisk.24",
+            "level": 0
+          },
+          {
+            "char_offset": 53081,
+            "left_topic": "IS1003d.topic.vkaraisk.24",
+            "right_topic": "IS1003d.topic.vkaraisk.25",
+            "level": 0
+          },
+          {
+            "char_offset": 60604,
+            "left_topic": "IS1003d.topic.vkaraisk.25",
+            "right_topic": "IS1003d.topic.vkaraisk.26",
+            "level": 0
+          }
+        ],
+        "word_alignment_count": 7313,
+        "word_alignments_canonical_sha256": "72e9f5c8240fb1323b245912e4a01922bcfc6d8bae6281cb5d4b4b9f25875617",
+        "word_alignments_reproduction": "align_ami_topics(raw_root, raw_meeting_id, transcript, topic_level=0)[1][word_alignments]"
+      }
+    },
+    {
+      "meeting_id": "ami-TS3003d",
+      "benchmark_split": "dev",
+      "audit": {
+        "version": "ami-source-topics-v1",
+        "meeting_id": "TS3003d",
+        "topic_level": 0,
+        "topics": [
+          {
+            "id": "TS3003d.topic.vkaraisk.2",
+            "type_ids": [
+              "top.11"
+            ],
+            "level": 0,
+            "parent_id": null
+          },
+          {
+            "id": "TS3003d.topic.vkaraisk.3",
+            "type_ids": [
+              "top.27"
+            ],
+            "level": 0,
+            "parent_id": null
+          },
+          {
+            "id": "TS3003d.topic.vkaraisk.4",
+            "type_ids": [
+              "top.36"
+            ],
+            "level": 1,
+            "parent_id": "TS3003d.topic.vkaraisk.3"
+          },
+          {
+            "id": "TS3003d.topic.vkaraisk.5",
+            "type_ids": [
+              "top.211"
+            ],
+            "level": 0,
+            "parent_id": null
+          },
+          {
+            "id": "TS3003d.topic.vkaraisk.6",
+            "type_ids": [
+              "top.35"
+            ],
+            "level": 1,
+            "parent_id": "TS3003d.topic.vkaraisk.5"
+          },
+          {
+            "id": "TS3003d.topic.vkaraisk.7",
+            "type_ids": [
+              "top.35"
+            ],
+            "level": 1,
+            "parent_id": "TS3003d.topic.vkaraisk.5"
+          },
+          {
+            "id": "TS3003d.topic.vkaraisk.11",
+            "type_ids": [
+              "top.27"
+            ],
+            "level": 0,
+            "parent_id": null
+          },
+          {
+            "id": "TS3003d.topic.vkaraisk.12",
+            "type_ids": [
+              "top.36"
+            ],
+            "level": 1,
+            "parent_id": "TS3003d.topic.vkaraisk.11"
+          },
+          {
+            "id": "TS3003d.topic.vkaraisk.13",
+            "type_ids": [
+              "top.13"
+            ],
+            "level": 0,
+            "parent_id": null
+          },
+          {
+            "id": "TS3003d.topic.vkaraisk.14",
+            "type_ids": [
+              "top.29"
+            ],
+            "level": 0,
+            "parent_id": null
+          },
+          {
+            "id": "TS3003d.topic.vkaraisk.15",
+            "type_ids": [
+              "top.210"
+            ],
+            "level": 0,
+            "parent_id": null
+          },
+          {
+            "id": "TS3003d.topic.vkaraisk.16",
+            "type_ids": [
+              "top.211"
+            ],
+            "level": 0,
+            "parent_id": null
+          },
+          {
+            "id": "TS3003d.topic.vkaraisk.17",
+            "type_ids": [
+              "top.23"
+            ],
+            "level": 0,
+            "parent_id": null
+          },
+          {
+            "id": "TS3003d.topic.vkaraisk.18",
+            "type_ids": [
+              "top.13"
+            ],
+            "level": 0,
+            "parent_id": null
+          }
+        ],
+        "source_files_sha256": {
+          "words/TS3003d.A.words.xml": "8a760c88f852f4d6d4877f057340a622d0a3c4d235ab156a1e1852b48674947f",
+          "words/TS3003d.B.words.xml": "24a6209d78212b3274dfb889a4e913f519d0692dc4195e29f1d99a04c1cef17f",
+          "words/TS3003d.C.words.xml": "d7e83f317bf109be954c33b5521af6db49cfbd49266f830056e445c0f9c2cc9f",
+          "words/TS3003d.D.words.xml": "6b1990546af8af9f704901335b5918f08c5953d599478003f2c49634023e09dd",
+          "corpusResources/meetings.xml": "8ab6cdcf03ed863e839418f31c7380392397a2eed892d73b9bc1b438c7ec520a",
+          "dialogueActs/TS3003d.A.dialog-act.xml": "8ce7e8838b41e1a72d710e88d206644ebdd4f0445daf99f23f7a08fd3b3db813",
+          "dialogueActs/TS3003d.B.dialog-act.xml": "560d7fb5220a0395b3c484bd135eeb43a7cea1583a70d8063a59e8f4c22144aa",
+          "dialogueActs/TS3003d.C.dialog-act.xml": "d526a9ce959b42131500a41d5c0b9702393e5641440f032afbf634e8b890d423",
+          "dialogueActs/TS3003d.D.dialog-act.xml": "f165e1df4fe8928bf0cab3cd1e5e60699c35be5fbe032653359d472ff2b10230",
+          "topics/TS3003d.topic.xml": "344405254a0f0724695f9fc37e9768bd65f7845896b82d18eac15e7b42845f15"
+        },
+        "raw_source_sha256": "de32dda861c57c17387e5b21f2501aed0a4b74339494872238162af449200d09",
+        "transcript_sha256": "74cee690222f31fabbac723692ec597a8ce116a13ff016705b0745b36eef214b",
+        "alignment_method": "exact-source-render",
+        "exact_source_coordinate_verification": true,
+        "confidence": "exact",
+        "total_source_words": 6419,
+        "matched_source_words": 6394,
+        "unaligned_source_words": 25,
+        "source_words_without_rendered_act": 25,
+        "unaligned_rendered_source_words": 0,
+        "total_source_word_chars": 21975,
+        "matched_source_word_chars": 21903,
+        "matched_source_char_fraction": 0.9967235494880546,
+        "matched_word_occurrences": 6394,
+        "annotated_word_chars": 21903,
+        "transcript_chars": 55716,
+        "aligned_transcript_chars": 55716,
+        "unaligned_transcript_chars": 0,
+        "source_act_count": 1025,
+        "aligned_act_count": 1025,
+        "unaligned_transcript_lines": 0,
+        "ambiguous_transcript_lines": 0,
+        "ambiguous_topic_words": 0,
+        "unlabeled_aligned_word_occurrences": 0,
+        "errors": [],
+        "reference_regions": [
+          {
+            "char_start": 0,
+            "char_end": 2335,
+            "topic": "TS3003d.topic.vkaraisk.2",
+            "topic_id": "TS3003d.topic.vkaraisk.2",
+            "level": 0
+          },
+          {
+            "char_start": 2335,
+            "char_end": 8770,
+            "topic": "TS3003d.topic.vkaraisk.3",
+            "topic_id": "TS3003d.topic.vkaraisk.3",
+            "level": 0
+          },
+          {
+            "char_start": 8770,
+            "char_end": 25291,
+            "topic": "TS3003d.topic.vkaraisk.5",
+            "topic_id": "TS3003d.topic.vkaraisk.5",
+            "level": 0
+          },
+          {
+            "char_start": 25291,
+            "char_end": 33346,
+            "topic": "TS3003d.topic.vkaraisk.11",
+            "topic_id": "TS3003d.topic.vkaraisk.11",
+            "level": 0
+          },
+          {
+            "char_start": 33346,
+            "char_end": 34048,
+            "topic": "TS3003d.topic.vkaraisk.13",
+            "topic_id": "TS3003d.topic.vkaraisk.13",
+            "level": 0
+          },
+          {
+            "char_start": 34048,
+            "char_end": 42960,
+            "topic": "TS3003d.topic.vkaraisk.14",
+            "topic_id": "TS3003d.topic.vkaraisk.14",
+            "level": 0
+          },
+          {
+            "char_start": 42960,
+            "char_end": 49659,
+            "topic": "TS3003d.topic.vkaraisk.15",
+            "topic_id": "TS3003d.topic.vkaraisk.15",
+            "level": 0
+          },
+          {
+            "char_start": 49659,
+            "char_end": 51368,
+            "topic": "TS3003d.topic.vkaraisk.16",
+            "topic_id": "TS3003d.topic.vkaraisk.16",
+            "level": 0
+          },
+          {
+            "char_start": 51368,
+            "char_end": 52701,
+            "topic": "TS3003d.topic.vkaraisk.17",
+            "topic_id": "TS3003d.topic.vkaraisk.17",
+            "level": 0
+          },
+          {
+            "char_start": 52701,
+            "char_end": 55716,
+            "topic": "TS3003d.topic.vkaraisk.18",
+            "topic_id": "TS3003d.topic.vkaraisk.18",
+            "level": 0
+          }
+        ],
+        "reference_boundaries": [
+          {
+            "char_offset": 2335,
+            "left_topic": "TS3003d.topic.vkaraisk.2",
+            "right_topic": "TS3003d.topic.vkaraisk.3",
+            "level": 0
+          },
+          {
+            "char_offset": 8770,
+            "left_topic": "TS3003d.topic.vkaraisk.3",
+            "right_topic": "TS3003d.topic.vkaraisk.5",
+            "level": 0
+          },
+          {
+            "char_offset": 25291,
+            "left_topic": "TS3003d.topic.vkaraisk.5",
+            "right_topic": "TS3003d.topic.vkaraisk.11",
+            "level": 0
+          },
+          {
+            "char_offset": 33346,
+            "left_topic": "TS3003d.topic.vkaraisk.11",
+            "right_topic": "TS3003d.topic.vkaraisk.13",
+            "level": 0
+          },
+          {
+            "char_offset": 34048,
+            "left_topic": "TS3003d.topic.vkaraisk.13",
+            "right_topic": "TS3003d.topic.vkaraisk.14",
+            "level": 0
+          },
+          {
+            "char_offset": 42960,
+            "left_topic": "TS3003d.topic.vkaraisk.14",
+            "right_topic": "TS3003d.topic.vkaraisk.15",
+            "level": 0
+          },
+          {
+            "char_offset": 49659,
+            "left_topic": "TS3003d.topic.vkaraisk.15",
+            "right_topic": "TS3003d.topic.vkaraisk.16",
+            "level": 0
+          },
+          {
+            "char_offset": 51368,
+            "left_topic": "TS3003d.topic.vkaraisk.16",
+            "right_topic": "TS3003d.topic.vkaraisk.17",
+            "level": 0
+          },
+          {
+            "char_offset": 52701,
+            "left_topic": "TS3003d.topic.vkaraisk.17",
+            "right_topic": "TS3003d.topic.vkaraisk.18",
+            "level": 0
+          }
+        ],
+        "word_alignment_count": 6394,
+        "word_alignments_canonical_sha256": "ea939e85cebddd154f7704561caa96970c4a5d8fe4de0e7de4788a235bec4ccd",
+        "word_alignments_reproduction": "align_ami_topics(raw_root, raw_meeting_id, transcript, topic_level=0)[1][word_alignments]"
+      }
+    },
+    {
+      "meeting_id": "ami-ES2008d",
+      "benchmark_split": "test",
+      "audit": {
+        "version": "ami-source-topics-v1",
+        "meeting_id": "ES2008d",
+        "topic_level": 0,
+        "topics": [
+          {
+            "id": "ES2008d.topic.rdhillon.1",
+            "type_ids": [
+              "top.11"
+            ],
+            "level": 0,
+            "parent_id": null
+          },
+          {
+            "id": "ES2008d.topic.rdhillon.11",
+            "type_ids": [
+              "top.27"
+            ],
+            "level": 0,
+            "parent_id": null
+          },
+          {
+            "id": "ES2008d.topic.rdhillon.13",
+            "type_ids": [
+              "top.36"
+            ],
+            "level": 1,
+            "parent_id": "ES2008d.topic.rdhillon.11"
+          },
+          {
+            "id": "ES2008d.topic.rdhillon.12",
+            "type_ids": [
+              "top.37"
+            ],
+            "level": 1,
+            "parent_id": "ES2008d.topic.rdhillon.11"
+          },
+          {
+            "id": "ES2008d.topic.rdhillon.14",
+            "type_ids": [
+              "top.29"
+            ],
+            "level": 0,
+            "parent_id": null
+          },
+          {
+            "id": "ES2008d.topic.rdhillon.15",
+            "type_ids": [
+              "top.36"
+            ],
+            "level": 1,
+            "parent_id": "ES2008d.topic.rdhillon.14"
+          },
+          {
+            "id": "ES2008d.topic.rdhillon.16",
+            "type_ids": [
+              "top.13"
+            ],
+            "level": 1,
+            "parent_id": "ES2008d.topic.rdhillon.14"
+          },
+          {
+            "id": "ES2008d.topic.rdhillon.17",
+            "type_ids": [
+              "top.36"
+            ],
+            "level": 1,
+            "parent_id": "ES2008d.topic.rdhillon.14"
+          },
+          {
+            "id": "ES2008d.topic.rdhillon.18",
+            "type_ids": [
+              "top.36"
+            ],
+            "level": 1,
+            "parent_id": "ES2008d.topic.rdhillon.14"
+          },
+          {
+            "id": "ES2008d.topic.rdhillon.19",
+            "type_ids": [
+              "top.35"
+            ],
+            "level": 1,
+            "parent_id": "ES2008d.topic.rdhillon.14"
+          },
+          {
+            "id": "ES2008d.topic.rdhillon.20",
+            "type_ids": [
+              "top.36"
+            ],
+            "level": 1,
+            "parent_id": "ES2008d.topic.rdhillon.14"
+          },
+          {
+            "id": "ES2008d.topic.rdhillon.21",
+            "type_ids": [
+              "top.37"
+            ],
+            "level": 1,
+            "parent_id": "ES2008d.topic.rdhillon.14"
+          },
+          {
+            "id": "ES2008d.topic.rdhillon.22",
+            "type_ids": [
+              "top.36"
+            ],
+            "level": 1,
+            "parent_id": "ES2008d.topic.rdhillon.14"
+          },
+          {
+            "id": "ES2008d.topic.rdhillon.23",
+            "type_ids": [
+              "top.211"
+            ],
+            "level": 0,
+            "parent_id": null
+          },
+          {
+            "id": "ES2008d.topic.rdhillon.24",
+            "type_ids": [
+              "top.13"
+            ],
+            "level": 1,
+            "parent_id": "ES2008d.topic.rdhillon.23"
+          },
+          {
+            "id": "ES2008d.topic.rdhillon.25",
+            "type_ids": [
+              "top.35"
+            ],
+            "level": 1,
+            "parent_id": "ES2008d.topic.rdhillon.23"
+          },
+          {
+            "id": "ES2008d.topic.rdhillon.26",
+            "type_ids": [
+              "top.36"
+            ],
+            "level": 1,
+            "parent_id": "ES2008d.topic.rdhillon.23"
+          },
+          {
+            "id": "ES2008d.topic.rdhillon.27",
+            "type_ids": [
+              "top.210"
+            ],
+            "level": 0,
+            "parent_id": null
+          },
+          {
+            "id": "ES2008d.topic.rdhillon.28",
+            "type_ids": [
+              "top.35"
+            ],
+            "level": 1,
+            "parent_id": "ES2008d.topic.rdhillon.27"
+          },
+          {
+            "id": "ES2008d.topic.rdhillon.29",
+            "type_ids": [
+              "top.12"
+            ],
+            "level": 0,
+            "parent_id": null
+          },
+          {
+            "id": "ES2008d.topic.rdhillon.30",
+            "type_ids": [
+              "top.28"
+            ],
+            "level": 0,
+            "parent_id": null
+          },
+          {
+            "id": "ES2008d.topic.rdhillon.31",
+            "type_ids": [
+              "top.13"
+            ],
+            "level": 0,
+            "parent_id": null
+          },
+          {
+            "id": "ES2008d.topic.rdhillon.33",
+            "type_ids": [
+              "top.28"
+            ],
+            "level": 0,
+            "parent_id": null
+          },
+          {
+            "id": "ES2008d.topic.rdhillon.34",
+            "type_ids": [
+              "top.210"
+            ],
+            "level": 0,
+            "parent_id": null
+          }
+        ],
+        "source_files_sha256": {
+          "words/ES2008d.A.words.xml": "a9924bc8ee1598aa11d7f2ccf769e697c1883a512212ca26f544223c4a884b96",
+          "words/ES2008d.B.words.xml": "ae4738bd470b78283bf65147f33a1a98afc1250b106001e9dffba32df13d809a",
+          "words/ES2008d.C.words.xml": "1ad8a7eeec309669340d3d422b52f6dd90e6a198620f857fb91eb626336954b9",
+          "words/ES2008d.D.words.xml": "833089509312444e9cb0489f2aa1aeddb841948f5375ef596832cb35e9566f56",
+          "corpusResources/meetings.xml": "8ab6cdcf03ed863e839418f31c7380392397a2eed892d73b9bc1b438c7ec520a",
+          "dialogueActs/ES2008d.A.dialog-act.xml": "41276217b96329d40f3010964c7a1b81c40c53c6bf92d74c0750ff0af68c19ad",
+          "dialogueActs/ES2008d.B.dialog-act.xml": "dba583565dab411834868c038a94c5a0cfd723d67ef2fc6b6fce4b190230613e",
+          "dialogueActs/ES2008d.C.dialog-act.xml": "604f7bab29c3124d20d8c4f4956702ce17c85733ced73efd680a6ae5846d1adf",
+          "dialogueActs/ES2008d.D.dialog-act.xml": "59f2833416d96bacdc6b9cc2642e6dfee304a2adba507e8dceae1a38e413b74c",
+          "topics/ES2008d.topic.xml": "35a5c5def45d1d85a0b6e27a2677b923f5ebeb034b2b9a18eb42040ddabb824d"
+        },
+        "raw_source_sha256": "205f1ed5bf2bf9a67a37828d6a2ea02a04e971b7eff544cab3722e91c008fbc8",
+        "transcript_sha256": "77c0d5c52ed06bbf7701e41d23c201f97355228e5878bc2eb7988541c8fb9b44",
+        "alignment_method": "exact-source-render",
+        "exact_source_coordinate_verification": true,
+        "confidence": "exact",
+        "total_source_words": 9211,
+        "matched_source_words": 9210,
+        "unaligned_source_words": 1,
+        "source_words_without_rendered_act": 1,
+        "unaligned_rendered_source_words": 0,
+        "total_source_word_chars": 32883,
+        "matched_source_word_chars": 32882,
+        "matched_source_char_fraction": 0.9999695891494085,
+        "matched_word_occurrences": 9210,
+        "annotated_word_chars": 32882,
+        "transcript_chars": 82084,
+        "aligned_transcript_chars": 82084,
+        "unaligned_transcript_chars": 0,
+        "source_act_count": 1422,
+        "aligned_act_count": 1422,
+        "unaligned_transcript_lines": 0,
+        "ambiguous_transcript_lines": 0,
+        "ambiguous_topic_words": 0,
+        "unlabeled_aligned_word_occurrences": 0,
+        "errors": [],
+        "reference_regions": [
+          {
+            "char_start": 0,
+            "char_end": 1754,
+            "topic": "ES2008d.topic.rdhillon.1",
+            "topic_id": "ES2008d.topic.rdhillon.1",
+            "level": 0
+          },
+          {
+            "char_start": 1754,
+            "char_end": 12257,
+            "topic": "ES2008d.topic.rdhillon.11",
+            "topic_id": "ES2008d.topic.rdhillon.11",
+            "level": 0
+          },
+          {
+            "char_start": 12257,
+            "char_end": 38418,
+            "topic": "ES2008d.topic.rdhillon.14",
+            "topic_id": "ES2008d.topic.rdhillon.14",
+            "level": 0
+          },
+          {
+            "char_start": 38418,
+            "char_end": 49323,
+            "topic": "ES2008d.topic.rdhillon.23",
+            "topic_id": "ES2008d.topic.rdhillon.23",
+            "level": 0
+          },
+          {
+            "char_start": 49323,
+            "char_end": 55077,
+            "topic": "ES2008d.topic.rdhillon.27",
+            "topic_id": "ES2008d.topic.rdhillon.27",
+            "level": 0
+          },
+          {
+            "char_start": 55077,
+            "char_end": 56068,
+            "topic": "ES2008d.topic.rdhillon.29",
+            "topic_id": "ES2008d.topic.rdhillon.29",
+            "level": 0
+          },
+          {
+            "char_start": 56068,
+            "char_end": 57818,
+            "topic": "ES2008d.topic.rdhillon.30",
+            "topic_id": "ES2008d.topic.rdhillon.30",
+            "level": 0
+          },
+          {
+            "char_start": 57818,
+            "char_end": 58167,
+            "topic": "ES2008d.topic.rdhillon.31",
+            "topic_id": "ES2008d.topic.rdhillon.31",
+            "level": 0
+          },
+          {
+            "char_start": 58167,
+            "char_end": 59195,
+            "topic": "ES2008d.topic.rdhillon.33",
+            "topic_id": "ES2008d.topic.rdhillon.33",
+            "level": 0
+          },
+          {
+            "char_start": 59195,
+            "char_end": 82084,
+            "topic": "ES2008d.topic.rdhillon.34",
+            "topic_id": "ES2008d.topic.rdhillon.34",
+            "level": 0
+          }
+        ],
+        "reference_boundaries": [
+          {
+            "char_offset": 1754,
+            "left_topic": "ES2008d.topic.rdhillon.1",
+            "right_topic": "ES2008d.topic.rdhillon.11",
+            "level": 0
+          },
+          {
+            "char_offset": 12257,
+            "left_topic": "ES2008d.topic.rdhillon.11",
+            "right_topic": "ES2008d.topic.rdhillon.14",
+            "level": 0
+          },
+          {
+            "char_offset": 38418,
+            "left_topic": "ES2008d.topic.rdhillon.14",
+            "right_topic": "ES2008d.topic.rdhillon.23",
+            "level": 0
+          },
+          {
+            "char_offset": 49323,
+            "left_topic": "ES2008d.topic.rdhillon.23",
+            "right_topic": "ES2008d.topic.rdhillon.27",
+            "level": 0
+          },
+          {
+            "char_offset": 55077,
+            "left_topic": "ES2008d.topic.rdhillon.27",
+            "right_topic": "ES2008d.topic.rdhillon.29",
+            "level": 0
+          },
+          {
+            "char_offset": 56068,
+            "left_topic": "ES2008d.topic.rdhillon.29",
+            "right_topic": "ES2008d.topic.rdhillon.30",
+            "level": 0
+          },
+          {
+            "char_offset": 57818,
+            "left_topic": "ES2008d.topic.rdhillon.30",
+            "right_topic": "ES2008d.topic.rdhillon.31",
+            "level": 0
+          },
+          {
+            "char_offset": 58167,
+            "left_topic": "ES2008d.topic.rdhillon.31",
+            "right_topic": "ES2008d.topic.rdhillon.33",
+            "level": 0
+          },
+          {
+            "char_offset": 59195,
+            "left_topic": "ES2008d.topic.rdhillon.33",
+            "right_topic": "ES2008d.topic.rdhillon.34",
+            "level": 0
+          }
+        ],
+        "word_alignment_count": 9210,
+        "word_alignments_canonical_sha256": "83d2eeff9fc4a46228dd6071e241145cd00359e413d1db26a4cf2ba0e12074b2",
+        "word_alignments_reproduction": "align_ami_topics(raw_root, raw_meeting_id, transcript, topic_level=0)[1][word_alignments]"
+      }
+    },
+    {
+      "meeting_id": "ami-IS1006d",
+      "benchmark_split": "test",
+      "audit": {
+        "version": "ami-source-topics-v1",
+        "meeting_id": "IS1006d",
+        "topic_level": 0,
+        "topics": [
+          {
+            "id": "IS1006d.topic.vkaraisk.1",
+            "type_ids": [],
+            "level": 0,
+            "parent_id": null
+          },
+          {
+            "id": "IS1006d.topic.vkaraisk.6",
+            "type_ids": [],
+            "level": 0,
+            "parent_id": null
+          },
+          {
+            "id": "IS1006d.topic.vkaraisk.7",
+            "type_ids": [],
+            "level": 1,
+            "parent_id": "IS1006d.topic.vkaraisk.6"
+          },
+          {
+            "id": "IS1006d.topic.vkaraisk.8",
+            "type_ids": [],
+            "level": 1,
+            "parent_id": "IS1006d.topic.vkaraisk.6"
+          },
+          {
+            "id": "IS1006d.topic.vkaraisk.9",
+            "type_ids": [],
+            "level": 0,
+            "parent_id": null
+          },
+          {
+            "id": "IS1006d.topic.vkaraisk.10",
+            "type_ids": [],
+            "level": 1,
+            "parent_id": "IS1006d.topic.vkaraisk.9"
+          },
+          {
+            "id": "IS1006d.topic.vkaraisk.12",
+            "type_ids": [],
+            "level": 1,
+            "parent_id": "IS1006d.topic.vkaraisk.9"
+          },
+          {
+            "id": "IS1006d.topic.vkaraisk.15",
+            "type_ids": [],
+            "level": 0,
+            "parent_id": null
+          },
+          {
+            "id": "IS1006d.topic.vkaraisk.16",
+            "type_ids": [],
+            "level": 1,
+            "parent_id": "IS1006d.topic.vkaraisk.15"
+          },
+          {
+            "id": "IS1006d.topic.vkaraisk.17",
+            "type_ids": [],
+            "level": 0,
+            "parent_id": null
+          },
+          {
+            "id": "IS1006d.topic.vkaraisk.18",
+            "type_ids": [],
+            "level": 0,
+            "parent_id": null
+          }
+        ],
+        "source_files_sha256": {
+          "words/IS1006d.A.words.xml": "a940683d8f427db0b1b05c07209c428f8eba1d656893b67535605f58c2a88fb5",
+          "words/IS1006d.B.words.xml": "ea76b366318147b27dad0b766fbc73f704e2f7edb3679edc9fbcf7db71ef0f37",
+          "words/IS1006d.C.words.xml": "8c34b0aeec796e5b19c2074784f359360ddcc9795a41f0d94316b1a9862f41d3",
+          "words/IS1006d.D.words.xml": "736e4e3df26386dcf0b55d1cdca3f1874aaefffd47550dcc6a1008c3668f1f6c",
+          "corpusResources/meetings.xml": "8ab6cdcf03ed863e839418f31c7380392397a2eed892d73b9bc1b438c7ec520a",
+          "dialogueActs/IS1006d.A.dialog-act.xml": "03cd1d26a21b081bfb5dde1b1364ac24d2eb19d6271ceeb6786820fa3f1903dd",
+          "dialogueActs/IS1006d.B.dialog-act.xml": "f0f16eed1549a60048fc1ed67b446049c9ff065987644913d93122d26c1e9480",
+          "dialogueActs/IS1006d.C.dialog-act.xml": "2e804a68ac13b49655b13365dbc7a46d18e6b4b49a09960d759fcd73993d46a9",
+          "dialogueActs/IS1006d.D.dialog-act.xml": "210e8437c20610cd5387bb1e50e7e74cbb651c20ab21d342f43254488ceb2ee2",
+          "topics/IS1006d.topic.xml": "f0365bb235016e13f5cabbe48e6472f0d3debc5ca8eb00ca340a7da40e6e4744"
+        },
+        "raw_source_sha256": "49f0d6af698630b229246c500fe05c95998ed70d6c1898db2c577ce9e78ea3c6",
+        "transcript_sha256": "08421398349c0a466572ff97475616d800df97496f765fc90e873adfafa52aa9",
+        "alignment_method": "exact-source-render",
+        "exact_source_coordinate_verification": true,
+        "confidence": "exact",
+        "total_source_words": 6277,
+        "matched_source_words": 6262,
+        "unaligned_source_words": 15,
+        "source_words_without_rendered_act": 15,
+        "unaligned_rendered_source_words": 0,
+        "total_source_word_chars": 20062,
+        "matched_source_word_chars": 20036,
+        "matched_source_char_fraction": 0.9987040175456087,
+        "matched_word_occurrences": 6262,
+        "annotated_word_chars": 20036,
+        "transcript_chars": 59099,
+        "aligned_transcript_chars": 59099,
+        "unaligned_transcript_chars": 0,
+        "source_act_count": 1191,
+        "aligned_act_count": 1191,
+        "unaligned_transcript_lines": 0,
+        "ambiguous_transcript_lines": 0,
+        "ambiguous_topic_words": 0,
+        "unlabeled_aligned_word_occurrences": 0,
+        "errors": [],
+        "reference_regions": [
+          {
+            "char_start": 0,
+            "char_end": 1053,
+            "topic": "IS1006d.topic.vkaraisk.1",
+            "topic_id": "IS1006d.topic.vkaraisk.1",
+            "level": 0
+          },
+          {
+            "char_start": 1053,
+            "char_end": 11353,
+            "topic": "IS1006d.topic.vkaraisk.6",
+            "topic_id": "IS1006d.topic.vkaraisk.6",
+            "level": 0
+          },
+          {
+            "char_start": 11353,
+            "char_end": 33055,
+            "topic": "IS1006d.topic.vkaraisk.9",
+            "topic_id": "IS1006d.topic.vkaraisk.9",
+            "level": 0
+          },
+          {
+            "char_start": 33055,
+            "char_end": 51890,
+            "topic": "IS1006d.topic.vkaraisk.15",
+            "topic_id": "IS1006d.topic.vkaraisk.15",
+            "level": 0
+          },
+          {
+            "char_start": 51890,
+            "char_end": 55448,
+            "topic": "IS1006d.topic.vkaraisk.17",
+            "topic_id": "IS1006d.topic.vkaraisk.17",
+            "level": 0
+          },
+          {
+            "char_start": 55448,
+            "char_end": 59099,
+            "topic": "IS1006d.topic.vkaraisk.18",
+            "topic_id": "IS1006d.topic.vkaraisk.18",
+            "level": 0
+          }
+        ],
+        "reference_boundaries": [
+          {
+            "char_offset": 1053,
+            "left_topic": "IS1006d.topic.vkaraisk.1",
+            "right_topic": "IS1006d.topic.vkaraisk.6",
+            "level": 0
+          },
+          {
+            "char_offset": 11353,
+            "left_topic": "IS1006d.topic.vkaraisk.6",
+            "right_topic": "IS1006d.topic.vkaraisk.9",
+            "level": 0
+          },
+          {
+            "char_offset": 33055,
+            "left_topic": "IS1006d.topic.vkaraisk.9",
+            "right_topic": "IS1006d.topic.vkaraisk.15",
+            "level": 0
+          },
+          {
+            "char_offset": 51890,
+            "left_topic": "IS1006d.topic.vkaraisk.15",
+            "right_topic": "IS1006d.topic.vkaraisk.17",
+            "level": 0
+          },
+          {
+            "char_offset": 55448,
+            "left_topic": "IS1006d.topic.vkaraisk.17",
+            "right_topic": "IS1006d.topic.vkaraisk.18",
+            "level": 0
+          }
+        ],
+        "word_alignment_count": 6262,
+        "word_alignments_canonical_sha256": "e124ce446b66074a87d5a506582b8584af109c7f4cbe0c92704ae47e00ca86ef",
+        "word_alignments_reproduction": "align_ami_topics(raw_root, raw_meeting_id, transcript, topic_level=0)[1][word_alignments]"
+      }
+    },
+    {
+      "meeting_id": "ami-TS3006d",
+      "benchmark_split": "test",
+      "audit": {
+        "version": "ami-source-topics-v1",
+        "meeting_id": "TS3006d",
+        "topic_level": 0,
+        "topics": [
+          {
+            "id": "TS3006d.topic.dharshi.5",
+            "type_ids": [
+              "top.4"
+            ],
+            "level": 0,
+            "parent_id": null
+          },
+          {
+            "id": "TS3006d.topic.dharshi.2",
+            "type_ids": [
+              "top.28"
+            ],
+            "level": 0,
+            "parent_id": null
+          },
+          {
+            "id": "TS3006d.topic.dharshi.3",
+            "type_ids": [
+              "top.13"
+            ],
+            "level": 0,
+            "parent_id": null
+          },
+          {
+            "id": "TS3006d.topic.dharshi.4",
+            "type_ids": [
+              "top.29"
+            ],
+            "level": 0,
+            "parent_id": null
+          },
+          {
+            "id": "TS3006d.topic.dharshi.7",
+            "type_ids": [
+              "top.13"
+            ],
+            "level": 0,
+            "parent_id": null
+          },
+          {
+            "id": "TS3006d.topic.dharshi.10",
+            "type_ids": [
+              "top.4"
+            ],
+            "level": 0,
+            "parent_id": null
+          },
+          {
+            "id": "TS3006d.topic.dharshi.12",
+            "type_ids": [
+              "top.13"
+            ],
+            "level": 1,
+            "parent_id": "TS3006d.topic.dharshi.10"
+          },
+          {
+            "id": "TS3006d.topic.dharshi.13",
+            "type_ids": [
+              "top.13"
+            ],
+            "level": 1,
+            "parent_id": "TS3006d.topic.dharshi.10"
+          },
+          {
+            "id": "TS3006d.topic.dharshi.14",
+            "type_ids": [
+              "top.13"
+            ],
+            "level": 1,
+            "parent_id": "TS3006d.topic.dharshi.10"
+          },
+          {
+            "id": "TS3006d.topic.dharshi.11",
+            "type_ids": [
+              "top.13"
+            ],
+            "level": 0,
+            "parent_id": null
+          },
+          {
+            "id": "TS3006d.topic.dharshi.8",
+            "type_ids": [
+              "top.210"
+            ],
+            "level": 0,
+            "parent_id": null
+          },
+          {
+            "id": "TS3006d.topic.dharshi.9",
+            "type_ids": [
+              "top.12"
+            ],
+            "level": 0,
+            "parent_id": null
+          }
+        ],
+        "source_files_sha256": {
+          "words/TS3006d.A.words.xml": "dc631b86af7159db899f796a86ac4459b3ec577be7016eb97452bfcfcba843a7",
+          "words/TS3006d.B.words.xml": "8d580ead281b74a584b6a97244faffd70fcf2940a649b633fdf0b5f313bc4992",
+          "words/TS3006d.C.words.xml": "2982381a7620e8251bb94877f1c6f912be7fc3fa188a1a30ebd6eae3d9e14d63",
+          "words/TS3006d.D.words.xml": "21298d80d9536318f5accde2dcfa82ac534ae1e004a52f847dd844f7a3ad0e7d",
+          "corpusResources/meetings.xml": "8ab6cdcf03ed863e839418f31c7380392397a2eed892d73b9bc1b438c7ec520a",
+          "dialogueActs/TS3006d.A.dialog-act.xml": "bf7a706667c87d897e91ce3a7ff587083711673e7a5baebdd693749ead16d816",
+          "dialogueActs/TS3006d.B.dialog-act.xml": "3570315b603ad1e85ed87d23624f0486f6e5331648cd555191846dc5c16f4ae7",
+          "dialogueActs/TS3006d.C.dialog-act.xml": "62fb87c735c9e25e2e4e76a541d6aa759861ba6484f6f323a6ff2b4371b8c47e",
+          "dialogueActs/TS3006d.D.dialog-act.xml": "f72e4be5e2724160799f3d0987e4bee84e5ce69e41c2ef784014763ed08cef3b",
+          "topics/TS3006d.topic.xml": "c79c3b1a536990da69513768f07a24c528c96d13caeafa6e3e1e32c8ae44436d"
+        },
+        "raw_source_sha256": "bf249116ff8c0c44bb167a312d362e68f7786def105a8642a2e20b1b3b69c3ce",
+        "transcript_sha256": "19d6dfa81c9f31382c3c39ce2e0f8c63108cfea006eba9dc618bdb6c880dc688",
+        "alignment_method": "exact-source-render",
+        "exact_source_coordinate_verification": true,
+        "confidence": "exact",
+        "total_source_words": 10218,
+        "matched_source_words": 10218,
+        "unaligned_source_words": 0,
+        "source_words_without_rendered_act": 0,
+        "unaligned_rendered_source_words": 0,
+        "total_source_word_chars": 34055,
+        "matched_source_word_chars": 34055,
+        "matched_source_char_fraction": 1.0,
+        "matched_word_occurrences": 10218,
+        "annotated_word_chars": 34055,
+        "transcript_chars": 90149,
+        "aligned_transcript_chars": 90149,
+        "unaligned_transcript_chars": 0,
+        "source_act_count": 1670,
+        "aligned_act_count": 1670,
+        "unaligned_transcript_lines": 0,
+        "ambiguous_transcript_lines": 0,
+        "ambiguous_topic_words": 0,
+        "unlabeled_aligned_word_occurrences": 0,
+        "errors": [],
+        "reference_regions": [
+          {
+            "char_start": 0,
+            "char_end": 29171,
+            "topic": "TS3006d.topic.dharshi.5",
+            "topic_id": "TS3006d.topic.dharshi.5",
+            "level": 0
+          },
+          {
+            "char_start": 29171,
+            "char_end": 30046,
+            "topic": "TS3006d.topic.dharshi.2",
+            "topic_id": "TS3006d.topic.dharshi.2",
+            "level": 0
+          },
+          {
+            "char_start": 30046,
+            "char_end": 31517,
+            "topic": "TS3006d.topic.dharshi.3",
+            "topic_id": "TS3006d.topic.dharshi.3",
+            "level": 0
+          },
+          {
+            "char_start": 31517,
+            "char_end": 61275,
+            "topic": "TS3006d.topic.dharshi.4",
+            "topic_id": "TS3006d.topic.dharshi.4",
+            "level": 0
+          },
+          {
+            "char_start": 61275,
+            "char_end": 61675,
+            "topic": "TS3006d.topic.dharshi.7",
+            "topic_id": "TS3006d.topic.dharshi.7",
+            "level": 0
+          },
+          {
+            "char_start": 61675,
+            "char_end": 80078,
+            "topic": "TS3006d.topic.dharshi.10",
+            "topic_id": "TS3006d.topic.dharshi.10",
+            "level": 0
+          },
+          {
+            "char_start": 80078,
+            "char_end": 81849,
+            "topic": "TS3006d.topic.dharshi.11",
+            "topic_id": "TS3006d.topic.dharshi.11",
+            "level": 0
+          },
+          {
+            "char_start": 81849,
+            "char_end": 89196,
+            "topic": "TS3006d.topic.dharshi.8",
+            "topic_id": "TS3006d.topic.dharshi.8",
+            "level": 0
+          },
+          {
+            "char_start": 89196,
+            "char_end": 90149,
+            "topic": "TS3006d.topic.dharshi.9",
+            "topic_id": "TS3006d.topic.dharshi.9",
+            "level": 0
+          }
+        ],
+        "reference_boundaries": [
+          {
+            "char_offset": 29171,
+            "left_topic": "TS3006d.topic.dharshi.5",
+            "right_topic": "TS3006d.topic.dharshi.2",
+            "level": 0
+          },
+          {
+            "char_offset": 30046,
+            "left_topic": "TS3006d.topic.dharshi.2",
+            "right_topic": "TS3006d.topic.dharshi.3",
+            "level": 0
+          },
+          {
+            "char_offset": 31517,
+            "left_topic": "TS3006d.topic.dharshi.3",
+            "right_topic": "TS3006d.topic.dharshi.4",
+            "level": 0
+          },
+          {
+            "char_offset": 61275,
+            "left_topic": "TS3006d.topic.dharshi.4",
+            "right_topic": "TS3006d.topic.dharshi.7",
+            "level": 0
+          },
+          {
+            "char_offset": 61675,
+            "left_topic": "TS3006d.topic.dharshi.7",
+            "right_topic": "TS3006d.topic.dharshi.10",
+            "level": 0
+          },
+          {
+            "char_offset": 80078,
+            "left_topic": "TS3006d.topic.dharshi.10",
+            "right_topic": "TS3006d.topic.dharshi.11",
+            "level": 0
+          },
+          {
+            "char_offset": 81849,
+            "left_topic": "TS3006d.topic.dharshi.11",
+            "right_topic": "TS3006d.topic.dharshi.8",
+            "level": 0
+          },
+          {
+            "char_offset": 89196,
+            "left_topic": "TS3006d.topic.dharshi.8",
+            "right_topic": "TS3006d.topic.dharshi.9",
+            "level": 0
+          }
+        ],
+        "word_alignment_count": 10218,
+        "word_alignments_canonical_sha256": "b427a87e019d973c6c354201cb34a719fd81638347ee1c1cbcc4e32a527a8b7e",
+        "word_alignments_reproduction": "align_ami_topics(raw_root, raw_meeting_id, transcript, topic_level=0)[1][word_alignments]"
+      }
+    }
+  ]
+}

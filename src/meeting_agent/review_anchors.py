@@ -8,11 +8,43 @@ from the output text that an assertion quote may reference.
 
 from __future__ import annotations
 
+from meeting_agent.schemas import ModelActionCoverageReview
+
 _QUESTION_CODES = frozenset({"missing_required", "unresolved_reference", "task_scope"})
 _ASSERTION_CODES = frozenset({
     "correction_not_applied", "contradiction", "unsupported_claim", "citation_support",
-    "task_scope",
+    "task_scope", "negation", "condition", "date_derivation", "cancelled_action", "field_provenance",
 })
+
+
+def validate_action_review(review: dict, payload: dict) -> None:
+    """Validate new batch-review targets against only the supplied draft/source.
+
+    An omitted action has no draft item. Its collection target and nonempty
+    in-batch evidence anchor the omission instead. This checks provenance, not
+    whether a semantic criticism is correct; legacy QA anchors are unchanged.
+    """
+    parsed = ModelActionCoverageReview.model_validate(review)
+    actions = payload.get("draft", {}).get("actions", [])
+    item_ids = {item.get("item_id") for item in actions if item.get("item_id")}
+    registry_ids = {unit["unit_id"] for unit in payload.get("evidence_units", [])}
+    if parsed.assessment == "complete" and (parsed.issues or parsed.missing_aspects):
+        raise ValueError("REVIEW_COMPLETE_HAS_UNRESOLVED_ISSUES")
+    for issue in parsed.issues:
+        if any(identifier not in registry_ids for identifier in issue.evidence_ids):
+            raise ValueError("REVIEW_EVIDENCE_OUTSIDE_BATCH")
+        if issue.field_path == "actions":
+            if (issue.code != "missing_required" or issue.item_id is not None
+                    or issue.action_index is not None or issue.claim_index is not None
+                    or not issue.evidence_ids):
+                raise ValueError("REVIEW_MISSING_ACTION_UNANCHORED")
+            continue
+        if not issue.item_id or issue.item_id not in item_ids or issue.claim_index is not None:
+            raise ValueError("REVIEW_FIELD_ISSUE_UNANCHORED")
+        if issue.action_index is not None and (
+            issue.action_index >= len(actions) or actions[issue.action_index].get("item_id") != issue.item_id
+        ):
+            raise ValueError("REVIEW_ITEM_INDEX_MISMATCH")
 
 
 def _quote(issue: dict, field: str, *, required: bool) -> str | None:

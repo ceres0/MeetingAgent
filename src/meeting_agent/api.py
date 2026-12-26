@@ -2,17 +2,30 @@
 
 import hmac
 import json
+import re
 from contextlib import ExitStack, asynccontextmanager
+from pathlib import Path
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
+from fastapi.staticfiles import StaticFiles
 
 from meeting_agent.config import Settings
 from meeting_agent.embeddings import EmbeddingError
+from meeting_agent.feishu_delivery import FeishuDeliveryService
 from meeting_agent.hybrid_retrieval import RetrievalService
+from meeting_agent.product_api import SHARES_SCHEMA, install_product_routes
+from meeting_agent.product_jobs import ProductJobs
 from meeting_agent.provider import ModelPort, make_model
-from meeting_agent.schemas import ApprovalRequest, MeetingInput, RunRequest
+from meeting_agent.review_packets import ReviewResolutionRequest
+from meeting_agent.schemas import (
+    ApprovalRequest,
+    MeetingInput,
+    ProposalCancelRequest,
+    ProposalEditRequest,
+    RunRequest,
+)
 from meeting_agent.storage import Conflict, Forbidden, NotFound, Store
 from meeting_agent.vector_index import VectorIndexError
 from meeting_agent.workflow import Workflow
@@ -63,13 +76,41 @@ def create_app(settings: Settings | None = None, model: ModelPort | None = None)
             app.state.workflow = Workflow(app.state.store, model or make_model(settings),
                                           settings.data_dir / "checkpoints.db",
                                           max_context_chars=settings.max_context_chars,
-                                          retriever=app.state.retriever)
+                                          retriever=app.state.retriever, **settings.workflow_options)
             resources.callback(app.state.workflow.close)
+            with app.state.store._connection() as connection:
+                connection.executescript(SHARES_SCHEMA)
+            app.state.feishu = FeishuDeliveryService(app.state.store)
+            resources.callback(app.state.feishu.close)
+            app.state.product_jobs = ProductJobs(app.state.store, app.state.workflow)
+            resources.callback(app.state.product_jobs.close)
             yield
 
     app = FastAPI(title="DecisionOps Agent", version="0.1.0", lifespan=lifespan,
                   description="会议证据检索 → 可追溯回答 → 人工审批 → 幂等本地任务。/events 是持久事件回放。")
     app.add_middleware(BodyLimitMiddleware)
+
+    web_root = Path(__file__).parent / "web"
+    app.mount("/web", StaticFiles(directory=web_root), name="workbench-assets")
+
+    @app.get("/", include_in_schema=False)
+    @app.get("/share/{token}", include_in_schema=False)
+    @app.get("/meetings/{meeting_id}", include_in_schema=False)
+    def browser_entry():
+        return FileResponse(web_root / "index.html", headers={"Cache-Control": "no-store"})
+
+    @app.middleware("http")
+    async def workbench_headers(request: Request, call_next):
+        response = await call_next(request)
+        response.headers["Referrer-Policy"] = "no-referrer"
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        if request.url.path.startswith("/v1/"):
+            response.headers["Cache-Control"] = "no-store"
+        return response
+
+    @app.get("/favicon.ico", include_in_schema=False, status_code=204)
+    def favicon():
+        return Response(status_code=204)
 
     def workspace(request: Request, x_api_key: str | None = Header(default=None)) -> str:
         if not settings.api_tokens:
@@ -78,10 +119,12 @@ def create_app(settings: Settings | None = None, model: ModelPort | None = None)
             host = request.client.host if request.client else ""
             if host not in {"127.0.0.1", "::1", "localhost", "testclient"}:
                 raise HTTPException(403, detail="LOCAL_MODE_ONLY")
+            request.state.actor_id = "local-api"
             return "local"
         if x_api_key:
             for name, token in settings.api_tokens.items():
                 if hmac.compare_digest(x_api_key.encode("utf-8"), token.get_secret_value().encode("utf-8")):
+                    request.state.actor_id = f"api-key:{name}"
                     return name
         raise HTTPException(401, detail="INVALID_API_KEY")
 
@@ -90,12 +133,17 @@ def create_app(settings: Settings | None = None, model: ModelPort | None = None)
         return JSONResponse({"error": "NOT_FOUND"}, status_code=404)
 
     @app.exception_handler(Conflict)
-    async def conflict(_request, _exc):
-        return JSONResponse({"error": "CONFLICT"}, status_code=409)
+    async def conflict(_request, exc):
+        code = getattr(exc, "code", "conflict")
+        # Exceptions are allowed to carry diagnostics internally; never echo them.
+        code = code if re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,79}", code) else "conflict"
+        return JSONResponse({"error": "CONFLICT", "code": code}, status_code=409)
 
     @app.exception_handler(Forbidden)
-    async def forbidden(_request, _exc):
-        return JSONResponse({"error": "FORBIDDEN"}, status_code=403)
+    async def forbidden(_request, exc):
+        code = getattr(exc, "code", "forbidden")
+        code = code if re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,79}", code) else "forbidden"
+        return JSONResponse({"error": "FORBIDDEN", "code": code}, status_code=403)
 
     @app.exception_handler(EmbeddingError)
     @app.exception_handler(VectorIndexError)
@@ -105,7 +153,13 @@ def create_app(settings: Settings | None = None, model: ModelPort | None = None)
     @app.exception_handler(RequestValidationError)
     async def invalid(_request, exc):
         # FastAPI's default errors include input values; transcripts do not belong there.
-        issues = [{"loc": error["loc"], "type": error["type"]} for error in exc.errors()]
+        issues = []
+        for error in exc.errors():
+            location = list(error["loc"])
+            if error["type"] == "extra_forbidden" and location:
+                # An unknown JSON property name is also untrusted input.
+                location[-1] = "<unknown_field>"
+            issues.append({"loc": location, "type": error["type"]})
         return JSONResponse({"error": "INVALID_REQUEST", "issues": issues}, status_code=422)
 
     @app.get("/health")
@@ -128,6 +182,14 @@ def create_app(settings: Settings | None = None, model: ModelPort | None = None)
     def chunks(meeting_id: str, request: Request, scope: str = Depends(workspace)):
         return [c.model_dump() for c in request.app.state.store.get_chunks(scope, meeting_id)]
 
+    @app.get("/v1/meetings/{meeting_id}/hierarchy")
+    def hierarchy(meeting_id: str, request: Request, scope: str = Depends(workspace)):
+        source = request.app.state.store.get_chunks(scope, meeting_id)
+        result = request.app.state.retriever.prepare_hierarchy(scope, meeting_id, source)
+        return {"children": [chunk.model_dump() for chunk in result.children],
+                "parents": [chunk.model_dump() for chunk in result.parents],
+                "diagnostics": result.diagnostics}
+
     @app.post("/v1/meetings/{meeting_id}/index")
     def index_meeting(meeting_id: str, request: Request, force: bool = False,
                       scope: str = Depends(workspace)):
@@ -145,11 +207,46 @@ def create_app(settings: Settings | None = None, model: ModelPort | None = None)
     @app.post("/v1/runs/{run_id}/approval")
     def approve(run_id: str, payload: ApprovalRequest, request: Request,
                 scope: str = Depends(workspace)):
-        return request.app.state.workflow.resume(scope, run_id, payload)
+        return request.app.state.workflow.resume(scope, run_id, payload,
+                                                 actor_id=request.state.actor_id)
+
+    @app.get("/v1/runs/{run_id}/proposal")
+    def proposal(run_id: str, request: Request, scope: str = Depends(workspace)):
+        current = request.app.state.store.get_proposal(scope, run_id)
+        if current is None:
+            raise NotFound()
+        return current
+
+    @app.get("/v1/runs/{run_id}/proposal/history")
+    def proposal_history(run_id: str, request: Request, scope: str = Depends(workspace)):
+        return request.app.state.store.list_proposal_versions(scope, run_id)
+
+    @app.get("/v1/runs/{run_id}/review-packet")
+    def review_packet(run_id: str, request: Request, scope: str = Depends(workspace)):
+        request.app.state.workflow.get(scope, run_id)
+        return request.app.state.store.get_review_packet(scope, run_id)
+
+    @app.post("/v1/runs/{run_id}/review-packet/resolutions", status_code=201)
+    def resolve_review_packet(run_id: str, payload: ReviewResolutionRequest, request: Request,
+                              scope: str = Depends(workspace)):
+        return request.app.state.workflow.resolve_review_packet(scope, run_id, payload,
+                                                                 actor_id=request.state.actor_id)
+
+    @app.post("/v1/runs/{run_id}/proposal/revisions", status_code=201)
+    def edit_proposal(run_id: str, payload: ProposalEditRequest, request: Request,
+                      scope: str = Depends(workspace)):
+        return request.app.state.workflow.edit_proposal(scope, run_id, payload,
+                                                        actor_id=request.state.actor_id)
+
+    @app.post("/v1/runs/{run_id}/cancel")
+    def cancel(run_id: str, payload: ProposalCancelRequest, request: Request,
+               scope: str = Depends(workspace)):
+        return request.app.state.workflow.cancel(scope, run_id, payload,
+                                                 actor_id=request.state.actor_id)
 
     @app.post("/v1/runs/{run_id}/retry")
     def retry(run_id: str, request: Request, scope: str = Depends(workspace)):
-        return request.app.state.workflow.retry(scope, run_id)
+        return request.app.state.workflow.retry(scope, run_id, actor_id=request.state.actor_id)
 
     @app.get("/v1/runs/{run_id}/events")
     def events(run_id: str, request: Request, after: int = Query(default=0, ge=0, le=2**63-1),
@@ -176,4 +273,5 @@ def create_app(settings: Settings | None = None, model: ModelPort | None = None)
     def tasks(request: Request, scope: str = Depends(workspace)):
         return request.app.state.store.list_tasks(scope)
 
+    install_product_routes(app, settings, workspace)
     return app

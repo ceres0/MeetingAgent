@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "artifact_type": "empty_human_usability_session_template",
+  "created_on": "2026-10-10",
+  "status": "not_started",
+  "human_sessions_observed": 0,
+  "protocol_reference": "docs/journey-evaluation.md",
+  "study_plan": {
+    "participants_min": 3,
+    "participants_max": 5,
+    "meetings_per_participant": 2,
+    "conditions": {
+      "A": "read transcript and manually prepare the agreed action-list fields",
+      "B": "review frozen generated content in the workbench, correct and confirm"
+    },
+    "assignment": "counterbalance condition order and meeting-to-condition mapping; record imbalance for odd participant counts",
+    "per_task_time_limit_seconds": 600,
+    "live_feishu": false,
+    "freeze_outputs_before_sessions": true
+  },
+  "measurement_notes": [
+    "All null values mean not measured, not zero.",
+    "record_template is a blank form, not an observed session.",
+    "Copy record_template into sessions only when an actual consenting human session occurs.",
+    "Manual baseline has no generated-draft correction phase: correction_seconds stays null.",
+    "Count observed browser actions; do not convert API requests or scripted operations into clicks.",
+    "Keep timeout, abandonment and failed outcomes; do not remove them from participant-level results.",
+    "No time-saving, satisfaction, accuracy or real-user performance conclusion is populated by this template."
+  ],
+  "failure_severity": {
+    "S0": "wrong or unauthorized actionable result submitted, or unmet condition bypassed",
+    "S1": "critical task blocked or moderator takeover required",
+    "S2": "substantive problem independently found and corrected by participant",
+    "S3": "interface friction without final correctness impact"
+  },
+  "record_template": {
+    "participant_id": null,
+    "session_id": null,
+    "consent_recorded": null,
+    "date": null,
+    "timezone": "Asia/Shanghai",
+    "observer_id": null,
+    "sequence_position": null,
+    "condition": null,
+    "meeting_fixture_id": null,
+    "meeting_sha256": null,
+    "gold_review_id": null,
+    "app_source_sha256": null,
+    "initial_output_sha256": null,
+    "baseline_tool": null,
+    "timing": {
+      "started_at": null,
+      "submitted_or_stopped_at": null,
+      "total_elapsed_seconds": null,
+      "active_work_seconds": null,
+      "waiting_seconds": null,
+      "correction_seconds": null,
+      "source_review_seconds": null,
+      "timed_out": null,
+      "assistance_seconds": null
+    },
+    "operations": {
+      "clicks": null,
+      "field_edits": null,
+      "saves": null,
+      "approvals": null,
+      "source_jumps": null,
+      "help_requests": null
+    },
+    "outcome": {
+      "task_completed": null,
+      "independent_reviewer_id": null,
+      "output_review_id": null,
+      "omitted_actions": null,
+      "extra_actions": null,
+      "wrong_owners": null,
+      "wrong_dates": null,
+      "cancelled_action_retained": null,
+      "unmet_condition_bypassed": null,
+      "unauthorized_write": null,
+      "final_artifact_reference": null
+    },
+    "failures": [],
+    "events": [],
+    "participant_feedback": {
+      "next_step_understood": null,
+      "result_location_understood": null,
+      "remaining_uncertainty_description": null,
+      "most_confusing_step": null
+    },
+    "observer_notes": null
+  },
+  "sessions": []
+}
