@@ -299,6 +299,46 @@ function followups(doc) {
     ),
   );
 }
+function speechReview(doc) {
+  const items = doc.minutes.review_cues || [];
+  if (!items.length) return null;
+  return h(
+    "details",
+    "chapter-index speech-review",
+    h(
+      "summary",
+      {},
+      icon("chat", 17),
+      h("strong", {}, "待复核的口头承诺"),
+      badge(items.length),
+      spacer(),
+      icon("down", 16),
+    ),
+    h(
+      "p",
+      "chapter-note",
+      "本地模型标出了可能需要跟进的英文发言。有些只涉及会上操作。请先看上下文，需要时再从逐字稿补充任务。",
+    ),
+    items.map(({ ref }) => {
+      const t = S.byId.get(ref);
+      return div(
+        "speech-cue",
+        row(
+          span("muted tiny", t.speaker || "未标注"),
+          citations([ref], true),
+          spacer(),
+          btn(
+            "回看原文",
+            () => gotoTab("transcript", ref),
+            "plain sm link",
+            "align",
+          ),
+        ),
+        h("p", "flow-text", t.text),
+      );
+    }),
+  );
+}
 function chapterIndex(doc) {
   const chapters = doc.chapters;
   if (!chapters?.length) return null;
@@ -440,6 +480,7 @@ function minutes() {
     followups(doc),
     !identical && minutesGroup("关键决定", "flag", "violet", m.decisions, true),
     m.actions.length ? actionList(m.actions) : null,
+    local && speechReview(doc),
     minutesGroup("风险与阻塞", "alert", "gold", m.risks),
     minutesGroup("待确认问题", "chat", "blue", m.questions),
     minutesGroup("变更与更正", "history", "sea", m.changes),

@@ -28,23 +28,12 @@ def rows():
 
 
 def fit(data):
-    import numpy as np
+    from scripts.public_eval.linear import logistic
 
-    x = np.asarray([[1.0, *v] for _, _, x, *_ in data for v in x.values()], dtype=float)
-    y = np.asarray([label for *_, labels in data for label in labels], dtype=float)
-    # IRLS for L2-regularized logistic regression. Exclude the intercept from shrinkage.
-    penalty = 2 * np.eye(x.shape[1])
-    penalty[0, 0] = 0
-    beta = np.zeros(x.shape[1])
-    for _ in range(24):
-        p = 1 / (1 + np.exp(-np.clip(x @ beta, -32, 32)))
-        step = np.linalg.solve(
-            x.T @ ((p * (1 - p))[:, None] * x) + penalty, x.T @ (p - y) + penalty @ beta
-        )
-        beta -= step
-        if abs(step).max() < 1e-8:
-            break
-    return [round(float(v), 7) for v in beta]
+    return logistic(
+        (v for _, _, x, *_ in data for v in x.values()),
+        (label for *_, labels in data for label in labels),
+    )
 
 
 def evaluate(data):

@@ -1,0 +1,179 @@
+{
+  "folds": [
+    9,
+    8,
+    8,
+    8,
+    8
+  ],
+  "grid": [
+    {
+      "threshold": 0.05,
+      "records": 41,
+      "proposed": 242,
+      "tp": 79,
+      "marked": 225,
+      "excluded": 1,
+      "mean": 5.902,
+      "precision": 0.32645,
+      "recall": 0.35111,
+      "f1": 0.33833
+    },
+    {
+      "threshold": 0.1,
+      "records": 41,
+      "proposed": 222,
+      "tp": 77,
+      "marked": 225,
+      "excluded": 1,
+      "mean": 5.415,
+      "precision": 0.34685,
+      "recall": 0.34222,
+      "f1": 0.34452
+    },
+    {
+      "threshold": 0.15,
+      "records": 41,
+      "proposed": 197,
+      "tp": 73,
+      "marked": 225,
+      "excluded": 0,
+      "mean": 4.805,
+      "precision": 0.37056,
+      "recall": 0.32444,
+      "f1": 0.34597
+    },
+    {
+      "threshold": 0.2,
+      "records": 41,
+      "proposed": 168,
+      "tp": 64,
+      "marked": 225,
+      "excluded": 0,
+      "mean": 4.098,
+      "precision": 0.38095,
+      "recall": 0.28444,
+      "f1": 0.3257
+    },
+    {
+      "threshold": 0.25,
+      "records": 41,
+      "proposed": 150,
+      "tp": 57,
+      "marked": 225,
+      "excluded": 0,
+      "mean": 3.659,
+      "precision": 0.38,
+      "recall": 0.25333,
+      "f1": 0.304
+    },
+    {
+      "threshold": 0.3,
+      "records": 41,
+      "proposed": 116,
+      "tp": 49,
+      "marked": 225,
+      "excluded": 0,
+      "mean": 2.829,
+      "precision": 0.42241,
+      "recall": 0.21778,
+      "f1": 0.28739
+    },
+    {
+      "threshold": 0.35,
+      "records": 41,
+      "proposed": 93,
+      "tp": 42,
+      "marked": 225,
+      "excluded": 0,
+      "mean": 2.268,
+      "precision": 0.45161,
+      "recall": 0.18667,
+      "f1": 0.26415
+    },
+    {
+      "threshold": 0.4,
+      "records": 41,
+      "proposed": 70,
+      "tp": 34,
+      "marked": 225,
+      "excluded": 0,
+      "mean": 1.707,
+      "precision": 0.48571,
+      "recall": 0.15111,
+      "f1": 0.23051
+    },
+    {
+      "threshold": 0.45,
+      "records": 41,
+      "proposed": 51,
+      "tp": 28,
+      "marked": 225,
+      "excluded": 0,
+      "mean": 1.244,
+      "precision": 0.54902,
+      "recall": 0.12444,
+      "f1": 0.2029
+    },
+    {
+      "threshold": 0.5,
+      "records": 41,
+      "proposed": 39,
+      "tp": 23,
+      "marked": 225,
+      "excluded": 0,
+      "mean": 0.951,
+      "precision": 0.58974,
+      "recall": 0.10222,
+      "f1": 0.17424
+    },
+    {
+      "threshold": 0.55,
+      "records": 41,
+      "proposed": 30,
+      "tp": 19,
+      "marked": 225,
+      "excluded": 0,
+      "mean": 0.732,
+      "precision": 0.63333,
+      "recall": 0.08444,
+      "f1": 0.14902
+    },
+    {
+      "threshold": 0.6,
+      "records": 41,
+      "proposed": 26,
+      "tp": 16,
+      "marked": 225,
+      "excluded": 0,
+      "mean": 0.634,
+      "precision": 0.61538,
+      "recall": 0.07111,
+      "f1": 0.12749
+    },
+    {
+      "threshold": 0.65,
+      "records": 41,
+      "proposed": 15,
+      "tp": 8,
+      "marked": 225,
+      "excluded": 0,
+      "mean": 0.366,
+      "precision": 0.53333,
+      "recall": 0.03556,
+      "f1": 0.06667
+    }
+  ],
+  "winner": {
+    "threshold": 0.15,
+    "records": 41,
+    "proposed": 197,
+    "tp": 73,
+    "marked": 225,
+    "excluded": 0,
+    "mean": 4.805,
+    "precision": 0.37056,
+    "recall": 0.32444,
+    "f1": 0.34597
+  }
+}

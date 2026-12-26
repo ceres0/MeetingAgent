@@ -1190,3 +1190,16 @@
     gap: 6px;
   }
 }
+
+.speech-cue {
+  border-top: 1px solid var(--stroke);
+  padding: 12px 0 14px;
+}
+.speech-cue .flow-text {
+  margin-top: 5px;
+  color: var(--body);
+  line-height: 1.75;
+}
+.speech-review summary svg:first-child {
+  color: #976420;
+}

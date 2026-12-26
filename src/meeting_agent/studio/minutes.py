@@ -16,6 +16,7 @@ from meeting_agent.studio.commitments import (
 )
 from meeting_agent.studio.evidence import EvidenceIndex, excerpt_for_question, terms
 from meeting_agent.studio.overview import overview
+from meeting_agent.studio.promises import review_cues
 
 DECISION = re.compile(
     r"(?:最终|正式|一致|本次|我们|大家|今天|会议|会上|现场|小组|团队|现在|通过表决)决定(?!权|性)"
@@ -465,6 +466,7 @@ def local_minutes(doc):
     return {
         "engine": "local",
         "summary": summary,
+        "review_cues": review_cues(doc["turns"], groups["actions"]),
         **groups,
         "scanned_turns": len(doc["turns"]),
         "content_revision": doc["content_revision"],
