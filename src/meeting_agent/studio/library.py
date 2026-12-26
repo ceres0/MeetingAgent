@@ -1,0 +1,145 @@
+"""Transactional ingestion and small projections shared by the studio UI and adapters."""
+
+import json
+from collections import Counter
+
+from meeting_agent.storage import Conflict, Store, _hash, _json, _now
+from meeting_agent.studio.sources import ImportRequest, Intake, normalize
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS studio_sources(
+    workspace_id TEXT NOT NULL, meeting_id TEXT NOT NULL, origin TEXT,
+    parts TEXT NOT NULL, fingerprint TEXT NOT NULL, revision TEXT NOT NULL,
+    PRIMARY KEY(workspace_id,meeting_id),
+    UNIQUE(workspace_id,fingerprint),
+    FOREIGN KEY(workspace_id,meeting_id) REFERENCES meetings(workspace_id,meeting_id)
+);
+CREATE TABLE IF NOT EXISTS studio_receipts(
+    workspace_id TEXT NOT NULL, request_key TEXT NOT NULL, fingerprint TEXT NOT NULL,
+    meeting_id TEXT NOT NULL, created_at TEXT NOT NULL,
+    PRIMARY KEY(workspace_id,request_key),
+    FOREIGN KEY(workspace_id,meeting_id) REFERENCES studio_sources(workspace_id,meeting_id)
+);
+CREATE INDEX IF NOT EXISTS studio_by_date ON meetings(workspace_id,meeting_date,created_at);
+"""
+
+
+def source_parts(db, workspace: str, meeting: dict) -> tuple[list[dict], str | None]:
+    row = db.execute(
+        "SELECT parts,origin,revision FROM studio_sources WHERE workspace_id=? AND meeting_id=?",
+        (workspace, meeting["meeting_id"]),
+    ).fetchone()
+    if row is None:
+        return [
+            {"name": "历史转写", "format": "text", "start": 0, "end": len(meeting["transcript"])}
+        ], None
+    if row["revision"] != meeting["source_revision"]:
+        raise Conflict("transcript changed", "source_revision_conflict")
+    return json.loads(row["parts"]), json.loads(row["origin"])["provider"] if row[
+        "origin"
+    ] else None
+
+
+def ingest(store: Store, workspace: str, payload: Intake) -> dict:
+    meeting, parts = normalize(payload)
+    origin = payload.origin.model_dump() if payload.origin else None
+    # Equivalent files renamed on disk refer to the same source. Boundaries are
+    # significant because the clock starts anew for each recording.
+    fingerprint = _hash(
+        {
+            "meeting": meeting.model_dump(mode="json"),
+            "project_id": payload.project_id,
+            "parts": [(p["start"], p["end"]) for p in parts],
+            "origin": origin,
+        }
+    )
+    preview_hash = _hash({"version": 1, "fingerprint": fingerprint, "parts": parts})
+    commit = isinstance(payload, ImportRequest)
+    if commit and preview_hash != payload.preview_hash:
+        raise Conflict("preview is stale", "stale_preview")
+    with store._connection(write=commit) as db:
+        if payload.project_id:
+            store._product_project(db, workspace, payload.project_id)
+        keys = []
+        if commit:
+            keys.append("import:" + _hash(payload.idempotency_key))
+        if origin:
+            keys.append("origin:" + _hash(origin))
+        for key in keys:
+            receipt = db.execute(
+                "SELECT fingerprint FROM studio_receipts WHERE workspace_id=? AND request_key=?",
+                (workspace, key),
+            ).fetchone()
+            if receipt and receipt["fingerprint"] != fingerprint:
+                raise Conflict("event key reused with different content", "import_conflict")
+        prior = db.execute(
+            "SELECT meeting_id FROM studio_sources WHERE workspace_id=? AND fingerprint=?",
+            (workspace, fingerprint),
+        ).fetchone()
+        if not commit:
+            return {
+                "preview_hash": preview_hash,
+                "title": meeting.title,
+                "meeting_date": meeting.meeting_date,
+                "meeting_timezone": meeting.meeting_timezone,
+                "char_count": len(meeting.transcript),
+                "segment_count": len(meeting.segments),
+                "parts": parts,
+                "speakers": dict(Counter(s.speaker for s in meeting.segments if s.speaker)),
+                "timed": sum(s.timestamp_start is not None for s in meeting.segments),
+                "sample": meeting.transcript[:1200],
+                "duplicate_id": prior[0] if prior else None,
+            }
+        if prior:
+            meeting_id = prior["meeting_id"]
+        else:
+            saved = store._insert_meeting(db, workspace, meeting)
+            meeting_id = saved["meeting_id"]
+            db.execute(
+                "INSERT INTO studio_sources VALUES(?,?,?,?,?,?)",
+                (
+                    workspace,
+                    meeting_id,
+                    _json(origin) if origin else None,
+                    _json(parts),
+                    fingerprint,
+                    saved["source_revision"],
+                ),
+            )
+            if payload.project_id:
+                db.execute(
+                    "INSERT INTO meeting_projects VALUES(?,?,?,?)",
+                    (workspace, payload.project_id, meeting_id, _now()),
+                )
+        for key in keys:
+            db.execute(
+                "INSERT OR IGNORE INTO studio_receipts VALUES(?,?,?,?,?)",
+                (workspace, key, fingerprint, meeting_id, _now()),
+            )
+        return {"meeting_id": meeting_id, "created": not prior}
+
+
+def catalog(store: Store, workspace: str) -> dict:
+    """Do not load transcripts, member directories, run histories or provider payloads here."""
+    with store._connection() as db:
+        meetings = [
+            dict(row)
+            for row in db.execute(
+                """SELECT m.meeting_id,m.title,NULLIF(m.meeting_date,'') AS meeting_date,m.created_at,
+                      p.project_id,length(m.transcript) AS char_count,
+                      json_array_length(md.segments) AS segment_count
+               FROM meetings m LEFT JOIN meeting_projects p USING(workspace_id,meeting_id)
+               LEFT JOIN meeting_metadata md USING(workspace_id,meeting_id)
+               WHERE m.workspace_id=? ORDER BY m.created_at DESC,m.meeting_id""",
+                (workspace,),
+            )
+        ]
+        projects = [
+            dict(row)
+            for row in db.execute(
+                """SELECT project_id,name,description FROM projects
+               WHERE workspace_id=? ORDER BY created_at DESC,project_id""",
+                (workspace,),
+            )
+        ]
+    return {"meetings": meetings, "projects": projects}

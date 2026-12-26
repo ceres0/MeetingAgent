@@ -1,0 +1,325 @@
+"""Convert ordered text sources into a single immutable, addressable transcript.
+
+Adapters consume *data*, never URLs, paths, credentials or instructions to join a call.
+Every timestamp is relative to its original part. Plain [HH:MM] clock labels are
+kept as text, never silently converted into recording offsets.
+"""
+
+import json
+import re
+from dataclasses import dataclass
+from datetime import date
+from html import unescape
+from typing import Literal, Protocol
+
+from pydantic import Field, ValidationError, model_validator
+
+from meeting_agent.schemas import ExactText, MeetingInput, StrictModel, TranscriptSegment
+
+MAX_TURNS = 10_000
+MAX_CHARS = 200_000
+
+
+class SourceError(ValueError):
+    def __init__(self, code: str, part: int = 1, cue: int | None = None):
+        super().__init__(code)
+        self.code, self.part, self.cue = code, part, cue
+
+
+class SourcePart(StrictModel):
+    name: str = Field(default="粘贴文本", min_length=1, max_length=200)
+    format: Literal["text", "srt", "vtt", "json"] = "text"
+    content: ExactText = Field(min_length=1, max_length=850_000)
+
+
+class Origin(StrictModel):
+    """Stable provider event identity. No user-supplied URL is ever fetched."""
+
+    provider: str = Field(pattern=r"^[a-z][a-z0-9_-]{0,39}$")
+    external_id: str = Field(min_length=1, max_length=256)
+    revision: str = Field(default="1", min_length=1, max_length=80)
+
+
+class Intake(StrictModel):
+    title: str | None = Field(default=None, min_length=1, max_length=200)
+    meeting_date: date | None = None
+    meeting_timezone: str | None = Field(default=None, max_length=100)
+    project_id: str | None = Field(default=None, min_length=1, max_length=128)
+    parts: list[SourcePart] = Field(min_length=1, max_length=12)
+    origin: Origin | None = None
+
+    @model_validator(mode="after")
+    def size(self):
+        if sum(len(p.content.encode("utf-8")) for p in self.parts) > 850_000:
+            raise ValueError("source files too large")
+        return self
+
+
+class ImportRequest(Intake):
+    # Binding confirmation to the exact reviewed normalization prevents drift.
+    preview_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
+    idempotency_key: str = Field(min_length=1, max_length=128)
+
+
+@dataclass(frozen=True)
+class Parsed:
+    transcript: str
+    segments: list[TranscriptSegment]
+    title: str | None = None
+    meeting_date: date | None = None
+    meeting_timezone: str | None = None
+
+
+class SourceAdapter(Protocol):
+    def __call__(self, text: str, part: int) -> Parsed: ...
+
+
+_CLOCK = re.compile(
+    r"^\s*[\[(（【]?(?P<stamp>(?:[0-9]{1,3}:)?[0-5]?[0-9]:[0-5][0-9](?:[.,]\d{1,3})?)"
+    r"(?:[\])）】]\s*|\s+)"
+)
+_SPEAKER = re.compile(
+    r"^(?P<name>[\w·.\-@][\w .·\-@]{0,31}?)\s*(?:(?:\[(?:\d{1,2}:){1,2}\d\d\])\s*)?[：:]\s*(?=\S)"
+)
+_NOT_PERSON = {
+    "行动",
+    "行动项",
+    "任务",
+    "负责人",
+    "日期",
+    "截止",
+    "待办",
+    "会议主题",
+    "决定",
+    "结论",
+    "最终决定",
+    "决策",
+    "确认",
+    "建议",
+    "问题",
+    "风险",
+    "讨论",
+    "时间",
+    "note",
+    "todo",
+    "decision",
+    "action",
+    "owner",
+    "http",
+    "https",
+    "risk",
+    "deadline",
+}
+_TIMESTAMP = r"(?:\d{1,3}:)?[0-5]\d:[0-5]\d[.,]\d{3}"
+_TIMING = re.compile(rf"^({_TIMESTAMP})\s+-->\s+({_TIMESTAMP})(?:[ \t]+.*)?$")
+_VOICE = re.compile(r"^<v(?:\.[^ >]+)*\s+([^>]{1,80})>", re.I)
+_MARKUP = re.compile(r"</?(?:[biu]|c(?:\.[^ >]+)*|v|ruby|rt|lang)(?:\s+[^>]*)?>|<\d[\d:.]*>", re.I)
+
+
+def seconds(value: str) -> float:
+    total = 0.0
+    for unit in value.replace(",", ".").split(":"):
+        total = total * 60 + float(unit)
+    return total
+
+
+def label(line: str) -> tuple[str | None, str | None, str]:
+    """Return clock label, speaker and text without presentation prefixes."""
+    text = line.strip()
+    stamp = None
+    if match := _CLOCK.match(text):
+        stamp = match["stamp"]
+        text = text[match.end() :]
+    speaker = None
+    if match := _SPEAKER.match(text):
+        name = match["name"].strip()
+        if name.casefold() not in _NOT_PERSON and not name.isdecimal():
+            speaker = name
+            text = text[match.end() :]
+    return stamp, speaker, text
+
+
+def text_segments(text: str, offset: int = 0) -> list[TranscriptSegment]:
+    segments = []
+    for line in text.splitlines(keepends=True):
+        if line.strip():
+            stamp, speaker, _ = label(line)
+            segments.append(
+                TranscriptSegment(
+                    char_start=offset,
+                    char_end=offset + len(line.rstrip("\r\n")),
+                    speaker=speaker,
+                    timestamp_start=seconds(stamp) if stamp and stamp.count(":") == 2 else None,
+                )
+            )
+            if len(segments) > MAX_TURNS:
+                raise SourceError("too_many_turns")
+        offset += len(line)
+    return segments
+
+
+def plain(text: str, part: int) -> Parsed:
+    return Parsed(text, text_segments(text))
+
+
+def subtitles(text: str, part: int) -> Parsed:
+    blocks = re.split(r"\n[ \t]*\n+", text.replace("\r\n", "\n").replace("\r", "\n").strip())
+    parts, segments, pos = [], [], 0
+    for number, block in enumerate(blocks, start=1):
+        lines = block.strip().splitlines()
+        if (
+            not lines
+            or lines[0].startswith(("NOTE ", "NOTE\t"))
+            or lines[0] in {"NOTE", "STYLE", "REGION"}
+        ):
+            continue
+        if number == 1 and lines[0].startswith("WEBVTT"):
+            if not any("-->" in line for line in lines):
+                continue
+            lines = lines[1:]
+        if lines and "-->" not in lines[0]:
+            lines = lines[1:]  # numeric SRT index or arbitrary VTT cue identifier
+        match = _TIMING.fullmatch(lines[0].strip()) if lines else None
+        cue = len(segments) + 1
+        if not match or len(lines) < 2 or any("-->" in line for line in lines[1:]):
+            raise SourceError("invalid_cue", part, cue)
+        start, end = seconds(match[1]), seconds(match[2])
+        if end <= start or (segments and start < segments[-1].timestamp_start):
+            raise SourceError("invalid_timing", part, cue)
+        body = " ".join(line.strip() for line in lines[1:]).strip()
+        voice = _VOICE.match(body)
+        if voice:
+            if _VOICE.search(body[voice.end() :].lstrip()) or "<v " in body[voice.end() :].lower():
+                raise SourceError("multiple_voices_in_cue", part, cue)
+            body = f"{voice[1].strip()}：{body[voice.end() :].strip()}"
+        body = unescape(_MARKUP.sub("", body)).strip()
+        if not body or (voice and not body.split("：", 1)[-1].strip()):
+            raise SourceError("empty_cue", part, cue)
+        _, speaker, _ = label(body)
+        segments.append(
+            TranscriptSegment(
+                char_start=pos,
+                char_end=pos + len(body),
+                speaker=speaker,
+                timestamp_start=start,
+                timestamp_end=end,
+            )
+        )
+        parts.append(body)
+        pos += len(body) + 1
+        if len(segments) > MAX_TURNS:
+            raise SourceError("too_many_turns", part)
+    if not parts:
+        raise SourceError("no_subtitles", part)
+    return Parsed("\n".join(parts), segments)
+
+
+def structured(text: str, part: int) -> Parsed:
+    """MeetingInput JSON or a normalized turns envelope for future connectors."""
+    raw = json.loads(text)
+    if not isinstance(raw, dict):
+        raise SourceError("invalid_json", part)
+    if "turns" in raw:
+        turns = raw.pop("turns")
+        if (
+            not isinstance(turns, list)
+            or not 1 <= len(turns) <= MAX_TURNS
+            or {"segments", "transcript"} & raw.keys()
+        ):
+            raise SourceError("invalid_turns", part)
+        lines, segments, pos = [], [], 0
+        for number, turn in enumerate(turns, start=1):
+            if (
+                not isinstance(turn, dict)
+                or not isinstance(turn.get("text"), str)
+                or not turn["text"].strip()
+            ):
+                raise SourceError("invalid_turn", part, number)
+            body = turn.pop("text")
+            segments.append(TranscriptSegment(char_start=pos, char_end=pos + len(body), **turn))
+            lines.append(body)
+            pos += len(body) + 1
+        raw.update(transcript="\n".join(lines), segments=segments)
+    supplied_title = raw.get("title")
+    raw.setdefault("title", "未命名会议")
+    parsed = MeetingInput.model_validate(raw)
+    return Parsed(
+        parsed.transcript,
+        parsed.segments or text_segments(parsed.transcript),
+        supplied_title,
+        parsed.meeting_date,
+        parsed.meeting_timezone,
+    )
+
+
+ADAPTERS: dict[str, SourceAdapter] = {
+    "text": plain,
+    "srt": subtitles,
+    "vtt": subtitles,
+    "json": structured,
+}
+
+
+def normalize(payload: Intake) -> tuple[MeetingInput, list[dict]]:
+    texts, ranges, segments = [], [], []
+    pos = 0
+    title, day, timezone = payload.title, payload.meeting_date, payload.meeting_timezone
+    for index, source in enumerate(payload.parts, start=1):
+        try:
+            content = source.content.removeprefix("\ufeff")
+            if not content.strip() or "\x00" in content:
+                raise SourceError("invalid_text", index)
+            item = ADAPTERS[source.format](content, index)
+            if "\x00" in item.transcript:
+                raise SourceError("invalid_text", index)
+            item.transcript.encode("utf-8")
+        except SourceError:
+            raise
+        except (ValueError, TypeError, RecursionError, OverflowError):
+            raise SourceError("invalid_" + source.format, index) from None
+        if len(segments) + len(item.segments) > MAX_TURNS or pos + len(item.transcript) > MAX_CHARS:
+            raise SourceError("source_too_long", index)
+        if (
+            not payload.meeting_date and day and item.meeting_date and day != item.meeting_date
+        ) or (
+            not payload.meeting_timezone
+            and timezone
+            and item.meeting_timezone
+            and timezone != item.meeting_timezone
+        ):
+            raise SourceError("metadata_conflict", index)
+        title, day, timezone = (
+            title or item.title,
+            day or item.meeting_date,
+            timezone or item.meeting_timezone,
+        )
+        texts.append(item.transcript)
+        ranges.append(
+            {
+                "name": source.name,
+                "format": source.format,
+                "start": pos,
+                "end": pos + len(item.transcript),
+            }
+        )
+        segments.extend(
+            segment.model_copy(
+                update={
+                    "char_start": pos + segment.char_start,
+                    "char_end": pos + segment.char_end,
+                }
+            )
+            for segment in item.segments
+        )
+        pos += len(item.transcript) + 1
+    fallback = payload.parts[0].name.rsplit(".", 1)[0]
+    try:
+        return MeetingInput(
+            title=title or ("未命名会议" if fallback == "粘贴文本" else fallback),
+            meeting_date=day,
+            meeting_timezone=timezone,
+            transcript="\n".join(texts),
+            segments=segments,
+        ), ranges
+    except ValidationError:
+        raise SourceError("invalid_meeting") from None

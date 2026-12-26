@@ -11,6 +11,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
+from meeting_agent import __version__
 from meeting_agent.config import Settings
 from meeting_agent.embeddings import EmbeddingError
 from meeting_agent.feishu_delivery import FeishuDeliveryService
@@ -27,6 +28,8 @@ from meeting_agent.schemas import (
     RunRequest,
 )
 from meeting_agent.storage import Conflict, Forbidden, NotFound, Store
+from meeting_agent.studio.api import install_studio
+from meeting_agent.studio.library import SCHEMA as STUDIO_SCHEMA
 from meeting_agent.vector_index import VectorIndexError
 from meeting_agent.workflow import Workflow
 
@@ -80,13 +83,14 @@ def create_app(settings: Settings | None = None, model: ModelPort | None = None)
             resources.callback(app.state.workflow.close)
             with app.state.store._connection() as connection:
                 connection.executescript(SHARES_SCHEMA)
+                connection.executescript(STUDIO_SCHEMA)
             app.state.feishu = FeishuDeliveryService(app.state.store)
             resources.callback(app.state.feishu.close)
             app.state.product_jobs = ProductJobs(app.state.store, app.state.workflow)
             resources.callback(app.state.product_jobs.close)
             yield
 
-    app = FastAPI(title="DecisionOps Agent", version="0.1.0", lifespan=lifespan,
+    app = FastAPI(title="DecisionOps Agent", version=__version__, lifespan=lifespan,
                   description="会议证据检索 → 可追溯回答 → 人工审批 → 幂等本地任务。/events 是持久事件回放。")
     app.add_middleware(BodyLimitMiddleware)
 
@@ -164,7 +168,7 @@ def create_app(settings: Settings | None = None, model: ModelPort | None = None)
 
     @app.get("/health")
     def health():
-        return {"status": "ok", "version": "0.1.0"}
+        return {"status": "ok", "version": __version__}
 
     @app.post("/v1/meetings", status_code=201)
     def ingest(payload: MeetingInput, request: Request, scope: str = Depends(workspace)):
@@ -274,4 +278,5 @@ def create_app(settings: Settings | None = None, model: ModelPort | None = None)
         return request.app.state.store.list_tasks(scope)
 
     install_product_routes(app, settings, workspace)
+    install_studio(app, workspace)
     return app
