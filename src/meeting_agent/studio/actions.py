@@ -15,6 +15,7 @@ from meeting_agent.evidence_units import build_evidence_units
 from meeting_agent.schemas import Chunk, RunRequest, StrictModel
 from meeting_agent.storage import Conflict, NotFound, _hash, _json, _now
 from meeting_agent.studio.commitments import is_placeholder
+from meeting_agent.studio.distinct import bind_evidence, separate_review
 from meeting_agent.studio.minutes import UNASSIGNED, has_condition
 from meeting_agent.studio.records import filings, source_record
 from meeting_agent.studio.transcript import Versioned, check_version, read_document
@@ -55,6 +56,7 @@ class Plan(Versioned):
 class Confirmation(Plan):
     preview_hash: str = Field(pattern=r"^[a-f0-9]{64}$")
     decision: Literal["approve"]
+    separate_records: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
 
 
 def _plan(doc, plan, actor, workspace):
@@ -109,7 +111,10 @@ def _plan(doc, plan, actor, workspace):
 def preview_tasks(store, workspace, meeting_id, plan: Plan, actor):
     with store._connection() as db:
         db.execute("BEGIN")
-        return _plan(read_document(store, db, workspace, meeting_id), plan, actor, workspace)
+        preview = _plan(read_document(store, db, workspace, meeting_id), plan, actor, workspace)
+        if separate := separate_review(db, workspace, meeting_id, preview):
+            preview["separate"] = separate
+        return preview
 
 
 def _evidence(doc, workspace, transcript, selected):
@@ -197,7 +202,14 @@ def confirm_tasks(store, workspace, meeting_id, plan: Confirmation, actor):
             key,
         ).fetchone()
         if prior:
-            return {**json.loads(prior[0]), "replayed": True}
+            prior_result = json.loads(prior[0])
+            if plan.separate_records != prior_result.get("separate_records"):
+                raise Conflict("separate decision changed", "stale_preview")
+            return {**prior_result, "replayed": True}
+        separate = separate_review(db, workspace, meeting_id, preview)
+        if (separate or {}).get("token") != plan.separate_records:
+            raise Conflict("review separately filed work", "separate_review_required")
+        distinct = set(separate["indexes"]) if separate else set()
         original = store._require(db, "meetings", workspace, meeting_id)["transcript"]
         chunks, units = _evidence(doc, workspace, original, preview["items"])
         run, created = store.create_run(
@@ -220,6 +232,8 @@ def confirm_tasks(store, workspace, meeting_id, plan: Confirmation, actor):
             item_id = f"selection_{i + 1}"
             actions.append(_initial(item, item_id, units))
             patches[item_id] = {k: item[k] for k in ("title", "owner", "due_date")}
+            if i in distinct:
+                patches[item_id]["duplicate_resolution"] = "confirmed_distinct"
         original = store.save_versioned_proposal(workspace, rid, actions, allow_review=True)
         reviewed = store.edit_proposal(
             workspace,
@@ -227,7 +241,9 @@ def confirm_tasks(store, workspace, meeting_id, plan: Confirmation, actor):
             base_hash=original["proposal_hash"],
             base_revision=original["revision"],
             patches=patches,
-            reason="会后核对任务内容、负责人和日期",
+            reason="已核实同名任务登记编号、负责人及出处不同，分别建立本地任务"
+            if distinct
+            else "会后核对任务内容、负责人和日期",
             actor_id=actor,
             idempotency_key=plan.preview_hash,
         )
@@ -238,7 +254,11 @@ def confirm_tasks(store, workspace, meeting_id, plan: Confirmation, actor):
             raise Conflict("check existing task before creating", "possible_duplicate")
         if any(t.get("already_created") and t.get("differences") for t in tasks):
             raise Conflict("change existing task instead", "task_already_created")
+        for i in distinct:
+            if not tasks[i].get("already_created"):
+                bind_evidence(db, workspace, tasks[i])
         result = {
+            **({"separate_records": plan.separate_records} if separate else {}),
             "task_ids": [t["task_id"] for t in tasks],
             "run_id": rid,
             "created": sum(not t.get("already_created") for t in tasks),

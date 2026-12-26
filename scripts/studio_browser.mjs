@@ -1018,6 +1018,45 @@ try {
   mark(
     "Scribe HTML, separate receipt state, optional filed date and explicit local approval",
   );
+  const pairedPacket = {
+    title: "联合验收",
+    parts: [
+      {
+        content: [
+          "Action: anna: review the release notes",
+          "trackbot: Created ACTION-10 - Review the release notes [on Anna Chen - due 2026-11-16].",
+          "Action: bri: review the release notes",
+          "trackbot: Created ACTION-11 - Review the release notes [on Bri Green - due 2026-11-16].",
+        ].join("\n"),
+      },
+    ],
+  };
+  const pairedPreview = await post("/v1/studio/imports/preview", pairedPacket);
+  const pairedMeeting = await post("/v1/studio/imports", {
+    ...pairedPacket,
+    preview_hash: pairedPreview.preview_hash,
+    idempotency_key: "two-reviewers",
+  });
+  await page.goto(url + "/#/meetings/" + pairedMeeting.meeting_id);
+  await click("核对登记记录");
+  const priorCount = (await get("/v1/product/tasks")).length;
+  for (const label of ["行动 1", "行动 2"])
+    await dialog().getByLabel(label, { exact: true }).check();
+  await click("预览任务", dialog());
+  await click("确认分别创建", dialog());
+  await dialog()
+    .getByText(/若实际只有一项/)
+    .waitFor();
+  assert.equal((await get("/v1/product/tasks")).length, priorCount);
+  await dialog()
+    .getByLabel(/已核对不同的登记编号/)
+    .check();
+  await widthCheck("separate owners on one title");
+  await capture("separate");
+  await click("确认分别创建", dialog());
+  await waitClosed();
+  assert.equal((await get("/v1/product/tasks")).length, priorCount + 2);
+  mark("two recorded owners require a separate human confirmation");
   if (withScribe) {
     usingPublic = true;
     const base = join(root, "data/local/studio-next-20261226/sources");

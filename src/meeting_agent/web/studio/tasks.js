@@ -274,6 +274,9 @@ export function prepareTasks(items, existing = null) {
     const plan = { ...version(doc), items: chosen };
     const result = await api(path("/tasks/preview", doc), plan);
     if (!dialog.open || !form[0].wrap.isConnected) return;
+    const separate =
+      result.separate &&
+      choice("已核对不同的登记编号、负责人和原始分工，确认分别建立任务");
     const repeats =
       chosen.some((t) => priorTasks(t.title).length) ||
       result.items.some((v) => preferExisting(v.source_record));
@@ -305,13 +308,42 @@ export function prepareTasks(items, existing = null) {
           ),
         ),
       ),
+      separate &&
+        div(
+          "record-notice",
+          h("strong", {}, "同名分工需要分别确认"),
+          result.separate.groups.map((entry) =>
+            group(
+              h("strong", "flow-text", entry.title),
+              entry.records.map((v, i) =>
+                h(
+                  "p",
+                  "flow-text",
+                  (i < entry.existing ? "已有任务 · " : "本次选择 · ") +
+                    v.record +
+                    " · " +
+                    v.owner +
+                    "（登记人 " +
+                    v.person +
+                    "） · 第 " +
+                    v.ref.slice(1) +
+                    " 段",
+                ),
+              ),
+            ),
+          ),
+          separate.view,
+        ),
       buttons(
         btn("返回修改", () => prepareTasks(items, data)),
         primary(
-          repeats ? "确认另建任务" : "确认创建",
+          separate ? "确认分别创建" : repeats ? "确认另建任务" : "确认创建",
           async () => {
+            if (separate && !separate.node.checked)
+              return fieldError("请核对同名分工。若实际只有一项，请返回修改。");
             const receipt = await api(path("/tasks", doc), {
               ...plan,
+              ...(separate ? { separate_records: result.separate.token } : {}),
               decision: "approve",
               preview_hash: result.preview_hash,
             });

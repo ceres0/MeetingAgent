@@ -326,6 +326,8 @@ export const errors = {
   stale_document: "会议已被修订。刷新页面后，请重新核对发言。",
   stale_task_version: "任务已被修改，请刷新后再试。",
   source_revision_conflict: "底稿已变化，请用新的版本重新导入。",
+  separate_review_required:
+    "同名分工有变化，请重新预览并分别核对登记编号与负责人。",
   possible_duplicate: "有同名任务可能重复。请先在行动跟进中检查。",
   task_already_created: "这段发言已有任务。请在行动跟进中修改原任务。",
   duplicate_selection: "同一段发言被重复选择。请区分具体任务。",
