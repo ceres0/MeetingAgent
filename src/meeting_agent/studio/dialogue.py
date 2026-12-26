@@ -14,33 +14,46 @@ _DATE_SCOPE = re.compile(
     r"(?:会议|例会|周会|晨会|发布会|评审会|复盘会|月会|季度会|汇报会|讨论会|碰头会|启动会|座谈会)"
 )
 _LITERAL = re.compile(
-    r"原话|谁问|谁提问|提问者|什么问题|问题清单|提了哪些问题|逐字稿|原文里|哪句|谁提出|"
+    r"原[话話]|[谁誰][问問]|[谁誰]提[问問]|提[问問]者|(?:提了?|[问問]了?)(?:什么|甚麼)[问問][题題]|"
+    r"[问問][题題]清[单單]|提了哪些[问問][题題]|逐字稿|原文[里裡]|哪句|[谁誰]提出|"
     r"\b(?:who asked|which questions?|exact words?|verbatim|original quote)\b",
     re.I,
 )
 _ASKER = re.compile(
-    r"^(?:(?:是|刚才|之前|请问)?谁(?:提问|问|提出)(?:了|过)?(?:关于)?|who asked(?: about)?)\s*[：:“\x22]?",
+    r"^(?:(?:是|[刚剛]才|之前|[请請][问問])?[谁誰](?:提[问問]|[问問]|提出)(?:了|[过過])?(?:[关關][于於])?|who asked(?: about)?)\s*[：:“\x22]?",
     re.I,
 )
-_TRIM = re.compile(r"(?:谢谢(?:您|大家)?|多谢|thanks?|thank you)[。！.! ]*$", re.I)
-_ENDS = re.compile(r"[?？](?:\s*(?:谢谢(?:您|大家)?|多谢|thanks?|thank you)[。！.! ]*)?$", re.I)
+_THANKS = r"(?:[谢謝]{2}(?:您|你|大家|特首|[局處处司部]長|[局处司部]长)?|多[谢謝](?:你|您|大家)?|thanks?|thank you)[。！.! ]*"
+_TRIM = re.compile(_THANKS + r"$", re.I)
+_ENDS = re.compile(r"[?？](?:\s*" + _THANKS + r")?$", re.I)
 _REQUEST = re.compile(
-    r"请问|想问|能否|可否|怎么看|请.{0,12}(?:介绍|说明|分析|解读|展望|解释)|如何看"
+    r"[请請][问問]|想[问問]|能否|能不能|可否|有哪些|採取哪些|采取哪些|怎[么麼]看|有何(?:展望|考[虑慮]|意[见見]|[评評][论論])|"
+    r"[请請].{0,14}(?:介[绍紹]|[说說]明|分析|解[读讀]|展望|[总總][结結]|回[顾顧]|解[释釋]|[证證][实實]|回[应應]|[评評][价價])|如何看"
+)
+_NEW_REQUEST = re.compile(
+    r"(?:^|[。！？，,：:]\s*)(?:[请請][问問]|[请請](?:[发發]言人|[简簡]要)|"
+    r"(?:我|也)?想[问問]|[请請](?:你|您|再)?(?:介[绍紹]|[说說]明|解[读讀]|回[顾顧]|[总總][结結]))[^。！!]{1,115}[。！!]?\s*$"
+)
+_SPOKEN_QUERY = re.compile(
+    r"^(?:[（(]?(?:有[关關]|[关關][于於]).{0,65})?(?:(?:其[实實]|那[么麼]|[请請][问問]|[这這][样樣]|你[們们]?|您|政府)[，, ]*){0,3}"
+    r"(?:[会會]否|是不是|可不可以|有冇|能不能|[会會]不[会會])"
 )
 _PIVOT = re.compile(
     r"^(?:下一个问题|我们请下一位|有请|换个话题|会议到此|散会|这个问题先跳过|"
+    r"下一個問題|我們請下一位|有請|換個話題|會議到此|散會|這個問題先跳過|"
     r"next (?:topic|question|speaker)|let'?s move on|we(?:'re| are) out of time|#\w+)",
     re.I,
 )
 _SIGNAL = re.compile(
-    r"^(?:(?:谢谢|感谢).{0,15}(?:提问|问题|关注)|回答|关于|你提到|您提到|"
+    r"^(?:(?:谢谢|感谢|謝謝|感謝|多謝).{0,15}(?:提[问問]|[问問][题題]|[关關]注)|回答|[关關][于於]|你提到|您提到|"
     r"是的|不是|还没|不确定|目前无法|暂时|没有|可以|不能|同意|不同意|不知道|我不清楚|我来|我负责|负责人|我们将|已经|我会|"
-    r"今天|明天|后天|[本下这]?周[一二三四五六日天]|[0-9]+|"
+    r"尚未|還沒|不確定|暫時|沒有|我們將|已經|我會|我負責|負責人|"
+    r"今天|明天|[后後]天|[本下这這]?[周週][一二三四五六日天]|[0-9]+|"
     r"(?:thank(?:s| you).{0,12}question|yes|no|sure|not yet|we will|i don't know|it is|the answer)\b)",
     re.I,
 )
 _ACK = re.compile(
-    r"^(?:好的?|嗯+|谢谢(?:您|你的提问|您的提问)?|感谢(?:你|您)的提问|ok(?:ay)?|thank you|thanks|thanks for the question)[\s!。！.]*$",
+    r"^(?:好的?|嗯+|(?:[谢謝]{2}|多[谢謝])(?:[您你]|[您你]的提[问問])?|感[谢謝](?:你|您)的提[问問]|ok(?:ay)?|thank you|thanks|thanks for the question)[\s!。！.]*$",
     re.I,
 )
 
@@ -98,8 +111,12 @@ def _close(a, b):
 def _is_question(text):
     return (
         _ENDS.search(text)
-        or (("？" in text or "?" in text) and _TRIM.search(text))
-        or (_REQUEST.search(text) and not re.search(r"提问|我来回答", text[:25]))
+        or _SPOKEN_QUERY.search(text)
+        or (("？" in text or "?" in text or "如何" in text) and _TRIM.search(text))
+        or (
+            _REQUEST.search(text)
+            and not re.search(r"(?:你的|您的|這個|这个)提[问問]|我[来來]回答", text[:25])
+        )
     )
 
 
@@ -120,6 +137,19 @@ def _replies(turns, i, question):
             continue
         speaker = reply.get("speaker")
         if not speaker or speaker == prompt.get("speaker"):
+            break
+        # A respondent may discuss whether a plan is feasible. Only a
+        # direct question/request boundary should suppress their statement.
+        if re.match(
+            r"^(?:我|我們|我们)(?:有|還有|还有)?(?:一|二|兩|两|三|幾|几|[123])[個个][問问][題题]",
+            body,
+        ):
+            break
+        if (
+            _SPOKEN_QUERY.search(body)
+            or _NEW_REQUEST.search(_TRIM.sub("", body).strip())
+            or (_TRIM.search(body) and re.search(r"[?？][^?？]{0,48}$", body))
+        ):
             break
         if _ENDS.search(body):
             if _SIGNAL.search(body) and "。" in body:
@@ -153,7 +183,8 @@ def exchange(turns, question):
         or not (
             _is_question(question)
             or re.search(
-                r"[?？]|为什么|怎么|谁|何时|多少|几号|怎样|哪里|是否|能否|是什么", question
+                r"[?？]|为什[么麼]|怎[么麼]|[谁誰]|何[时時]|多少|[几幾][号號]|怎[样樣]|哪[里裡]|是否|能否|是什[么麼]",
+                question,
             )
         )
     ):

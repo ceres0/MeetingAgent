@@ -125,7 +125,11 @@ def cautious(doc, question, result):
     if not result["insufficient"] and (
         len(literals) > LIMIT
         or (len(missing) > 1 and not background)
-        or (thin and not joined and not (result.get("focused_lead") and not missing))
+        or (
+            thin
+            and not joined
+            and not ((result.get("focused_lead") or result.get("partial_excerpt")) and not missing)
+        )
     ):
         return {
             **response,

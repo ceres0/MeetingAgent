@@ -16,6 +16,7 @@ OUT = HOME / "runs"
 PUBLIC = ROOT / "docs/studio/field-validation"
 KIND = {
     "history": r"https://www\.stats\.gov\.cn/sj/sjjd/202302/t202302\d\d_\d+\.html",
+    "media": r"https://www\.info\.gov\.hk/gia/general/202[3-6]\d\d/\d\d/P\d{13}\.htm",
     "hk2": r"https://www\.info\.gov\.hk/gia/general/202[3-6]\d\d/\d\d/P\d{13}\.htm",
     "hk": r"https://www\.info\.gov\.hk/gia/general/202[3-6]\d\d/\d\d/P\d{13}\.htm",
     "earlier": r"https://www\.gwytb\.gov\.cn/xwdt/xwfb/xwfbh/202[012]\d\d/t\d{8}_\d+\.htm",

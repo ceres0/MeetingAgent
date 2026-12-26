@@ -72,3 +72,27 @@ unset PYTHONPATH
 ```
 
 比较 `data/local/studio-next-20261226/runs/values/numbers.json` 和[发布快照](field-validation/numbers.json)。版本指纹应相同。开发中间方案只保存[计数和输入指纹](field-validation/number-trials.json)，不将它们当成独立发布。最早脚本中的 `false_alarm` 字段按“未换数字的拼接被拦截”解释，正式报告改名为 `unchanged_value_blocked`。跨主题连句可能改变了语义，不能直接判为误报。
+
+## 连问和原提问回放
+
+在上述 `studio_source` 函数可用的同一终端执行。追加香港政府公报采用相同星期二索引，选择含“傳媒”和“談話全文”或“答問”的其他部门访谈。只从公开原页提取中文问答。
+
+```bash
+.venv/bin/python -m scripts.public_eval.field_archive --fetch hk2 media
+parts=("${qa[@]}" "${extra[@]}" extra-test hk2-test history-test media-dev media-test)
+run_parts() {
+  .venv/bin/python -m scripts.public_eval.field_qa --run "$1" --sets "${parts[@]}" --frozen "$frozen"
+  .venv/bin/python -m scripts.public_eval.field_dialogue --run "$1" --frozen "$frozen"
+}
+studio_source c31d2bd
+before="$frozen"
+run_parts previous
+release=$(git log -1 --format=%H --fixed-strings --grep='(1.16.0)')
+studio_source "$release"
+run_parts compound
+.venv/bin/python -m scripts.public_eval.field_qa --run compound --sets "${parts[@]}" --compare previous --against-code "$before"
+.venv/bin/python -m scripts.public_eval.dialogue_report --baseline previous --candidate compound
+unset PYTHONPATH
+```
+
+`compound/qa.json` 和 `compound/dialogue.json` 对应两个输入设置。前者删除所有问题，后者保留匿名问题和发言。末尾小问按最后一个满足长度要求的问号分句抽取，每场缺答对照从所有题目中按稳定散列取一题，去掉整段参考回答，保留后续其他人的发言。

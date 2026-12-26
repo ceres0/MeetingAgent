@@ -285,6 +285,31 @@ try {
   await capture("literal-checks");
   await page.getByLabel("问答方式").selectOption("local");
   mark("cautious check, missing numeric alternatives and source lookup");
+  await page
+    .getByLabel("输入会议问题")
+    .fill("灰度用户清单由谁整理？启动时长优化报告什么时候交？");
+  await click("发送问题");
+  await recent.locator(".question-parts summary").click();
+  assert.equal(await recent.locator(".part-query").count(), 2);
+  const asked = await page.locator(".exchange").count();
+  await recent.getByRole("button", { name: "编辑第 2 个小问" }).click();
+  assert.equal(
+    await page.getByLabel("输入会议问题").inputValue(),
+    "启动时长优化报告什么时候交？",
+  );
+  assert.equal(await page.locator(".exchange").count(), asked);
+  await recent.getByRole("button", { name: "编辑第 1 个小问" }).click();
+  assert.equal(
+    await page.getByLabel("输入会议问题").inputValue(),
+    "启动时长优化报告什么时候交？",
+  );
+  await widthCheck("compound question parts");
+  await page.getByLabel("输入会议问题").fill("");
+  await audit("question parts");
+  await capture("compound");
+  mark(
+    "edit one question without overwriting an unsent draft or submitting it",
+  );
   await click("保存示例", page.locator(".topbar"));
   await page.waitForURL("**/#/meetings/m_*");
   await button("收藏会议").waitFor();

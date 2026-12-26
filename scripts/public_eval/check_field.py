@@ -6,6 +6,7 @@ from scripts.public_eval.field_archive import PUBLIC, path_for
 from scripts.public_eval.summarize import load
 
 ARCHIVES = {
+    "media": 52,
     "briefing": 111,
     "earlier": 41,
     "history": 23,
@@ -124,9 +125,48 @@ def check_numbers(old, reference):
         )
 
 
+def check_dialogue():
+    qa = load(PUBLIC / "compound.json")
+    first = load(PUBLIC / "compound-first.json")
+    stats = load(PUBLIC / "dialogue.json")
+    require(
+        qa["candidate"] == stats["after"] and qa["baseline"] == stats["before"],
+        "question revisions",
+    )
+    for name, row in first["results"].items():
+        other = qa["results"][name]
+        require(
+            row["signature"] == other["signature"]
+            and row["standard"]["selection"] == other["standard"]["selection"],
+            "compound pairing",
+        )
+    require(
+        sum(v["records"] for v in stats["sources"].values()) == stats["groups"] == 354,
+        "dialogue count",
+    )
+    for label in ("before", "after"):
+        for metric, counts in stats["counts"][label].items():
+            for key, n in counts.items():
+                require(
+                    sum(v[label][metric].get(key, 0) for v in stats["sources"].values()) == n,
+                    "overall dialogue metric",
+                )
+    for trial in load(PUBLIC / "dialogue-trials.json"):
+        for name, counts in trial["counts"].items():
+            require(
+                all(
+                    v.get("n") == stats["sources"][name]["before"][k].get("n")
+                    for k, v in counts.items()
+                ),
+                "modified prompts",
+            )
+    require(stats["counts"]["after"]["full"]["n"] == 4472, "prompt count")
+
+
 if __name__ == "__main__":
     total = check_sources()
     check_numbers(*check_qa())
+    check_dialogue()
     print(
         "Field checks passed:",
         total,

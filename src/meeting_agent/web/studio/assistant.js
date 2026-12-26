@@ -625,10 +625,13 @@ function dialogueAnswer(result) {
 }
 function copyAnswer(result) {
   const lines = [];
+  if (result.unfinished_quote) lines.push("未说完的原话，尚未定位到答复。");
+  if (result.question_parts?.length)
+    lines.push("本次为多个问题的相关摘录，请逐项核对。");
   if (result.unmatched?.length && result.cautious)
     lines.push("以下摘录中未核到「" + result.unmatched.join("」「") + "」。");
   if (result.background_unverified) lines.push("提问中的背景信息未确认。");
-  if (result.low_coverage || result.focused_lead)
+  if (result.low_coverage || result.focused_lead || result.partial_excerpt)
     lines.push("仅作相关摘录，请核对原话。");
   if (result.literal_checks?.some((v) => v.locations.length))
     lines.push("字面匹配，数值对应的事项仍需核对。");
@@ -640,6 +643,53 @@ function copyAnswer(result) {
     lines.push(item.text + (refs.length ? " [" + refs.join("、") + "]" : ""));
   }
   return copy(lines.join("\n"));
+}
+function questionParts(result, prompt) {
+  const parts = result.question_parts;
+  if (!parts?.length) return null;
+  const matched = parts.filter((p) => p.refs.length).length;
+  function fillQuestion(text) {
+    if (prompt.value.trim() && prompt.value.trim() !== text.trim()) {
+      return toast("输入框里还有草稿，请先保留或清空。");
+    }
+    prompt.value = text;
+    S.unsent = text;
+    prompt.focus();
+    prompt.setSelectionRange(text.length, text.length);
+    toast("已放入输入框，可编辑后再发送。");
+  }
+  return h(
+    "details",
+    { class: "question-parts", open: !!result.mixed_scope },
+    h(
+      "summary",
+      {},
+      parts.length +
+        " 个小问 · " +
+        (matched ? matched + " 个找到相关用词" : "可拆开查找"),
+    ),
+    sub("只对照本次列出的原话。点击小问放入输入框，不会自动发送。"),
+    parts.map((p, i) =>
+      div(
+        "part-entry",
+        btn(
+          [span("part-no", String(i + 1)), span("part-text", p.question)],
+          () => fillQuestion(p.question),
+          "part-query",
+          null,
+          { "aria-label": "编辑第 " + (i + 1) + " 个小问" },
+        ),
+        div(
+          "row wrap part-links",
+          p.refs.length
+            ? [span("muted tiny", "相关原话"), citations(p.refs, true)]
+            : span("muted tiny", "没有单独定位"),
+        ),
+      ),
+    ),
+    result.omitted_parts > 0 &&
+      sub("另有 " + result.omitted_parts + " 问未展开，请分批编辑。"),
+  );
 }
 function literalMatches(result) {
   if (!result.cautious) return null;
@@ -838,6 +888,15 @@ function chat() {
           result.focused_lead &&
             !result.insufficient &&
             sub("只有一段发言与问题中的多个关键词集中匹配，请结合上下文核对。"),
+          result.unfinished_quote &&
+            hint(
+              "找到同一句未说完的话，暂时不能判断后面是否有人作答。",
+              "alert",
+            ),
+          result.partial_excerpt &&
+            !result.insufficient &&
+            sub("只找到部分相关原话，仍有内容需要核实。"),
+          questionParts(result, prompt),
           literalMatches(result),
           result.unmatched?.length > 0 &&
             result.checked_refs?.length > 0 &&
@@ -860,9 +919,11 @@ function chat() {
             : result.insufficient
               ? group(
                   sub(
-                    result.intent === "dialogue"
-                      ? "找到了原提问，未定位到可信的接续回答。请查看上下文。"
-                      : "没有定位到足够的依据。试试具体的人名或议题关键词。",
+                    result.mixed_scope
+                      ? "这些问题涉及不同日期的会议，请分别查找。"
+                      : result.intent === "dialogue"
+                        ? "找到了原提问，未定位到可信的接续回答。请查看上下文。"
+                        : "没有定位到足够的依据。试试具体的人名或议题关键词。",
                   ),
                   result.related?.length > 0 &&
                     h(
