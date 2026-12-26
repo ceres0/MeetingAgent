@@ -87,7 +87,7 @@ function priorTasks(title) {
   );
 }
 function placeholderOwner(name) {
-  return /^(?:我|你|他|她|我们|你们|他们|她们|团队|某人|谁|大家|待定|未定|未指定|未知|待确认|待分配|tbd|unassigned|unknown|i|we|you|he|she|it|they|them|(?:speaker|user|发言人|说话人|参会者)[ _-]*\d+)$/i.test(
+  return /^(?:我|你|他|她|我们|你们|他们|她们|团队|某人|谁|大家|待定|未定|未指定|未知|待确认|待分配|tbd|unassigned|unknown|i|we|you|he|she|it|they|them|〔成员[A-Z]+〕|(?:speaker|user|发言人|说话人|参会者)[ _-]*\d+)$/i.test(
     name,
   );
 }

@@ -1,0 +1,247 @@
+"""Per-plan pseudonyms and literal redaction. No persistent mapping or NER claims."""
+
+import re
+import unicodedata
+from typing import Annotated
+
+from pydantic import Field, StrictBool, model_validator
+
+from meeting_agent.studio.commitments import is_placeholder
+from meeting_agent.studio.gateway import AgentError
+from meeting_agent.studio.transcript import Versioned
+
+_CONTACT = re.compile(
+    r"(?P<link>(?:https?://|www\.)[^\s<>\u3002\uff0c\uff1b\uff01\uff1f]*)"
+    r"|(?P<email>[a-z0-9_.+\-]{1,96}@[a-z0-9.-]{1,190}\.[a-z]{2,40})"
+    r"|(?P<mobile>(?<!\d)(?:\+?86[ -]?)?1[3-9]\d[ -]?\d{4}[ -]?\d{4}(?!\d))",
+    re.IGNORECASE,
+)
+_ALIAS = re.compile(r"〔成员[A-Z]+〕")
+_REPLACEMENTS = {
+    "link": "〔链接〕",
+    "email": "〔邮箱〕",
+    "mobile": "〔手机〕",
+    "term": "〔已遮盖〕",
+}
+
+
+class MaskingOptions(Versioned):
+    mask_sensitive: StrictBool = False
+    private_terms: list[Annotated[str, Field(min_length=2, max_length=80)]] = Field(
+        default_factory=list, max_length=24, repr=False
+    )
+
+    @model_validator(mode="after")
+    def require_mask(self):
+        if self.private_terms and not self.mask_sensitive:
+            raise ValueError("private terms require masking")
+        return self
+
+
+def _letters(index):
+    word = ""
+    while index:
+        index, n = divmod(index - 1, 26)
+        word = chr(65 + n) + word
+    return word
+
+
+def _latin_token(c):
+    return c.isascii() and (c.isalnum() or c == "_")
+
+
+def _fold(char):
+    return unicodedata.normalize("NFKC", char).casefold()
+
+
+class DisclosureMask:
+    """Map label references locally and apply longest literal matches in one pass."""
+
+    def __init__(self, turns, question, draft, terms):
+        self.trie = {}
+        self.labels = {}
+        self.reverse = {}
+        used = set(_ALIAS.findall(question + "\n" + draft))
+        for t in turns:
+            for v in (t.get("speaker"), t.get("original_speaker"), t["text"]):
+                if v:
+                    used.update(_ALIAS.findall(v))
+        index = 0
+        for t in turns:
+            for name in (t.get("speaker"), t.get("original_speaker")):
+                if not name or name in self.labels:
+                    continue
+                while True:
+                    index += 1
+                    token = "〔成员" + _letters(index) + "〕"
+                    if token not in used:
+                        break
+                self.labels[name] = token
+                # If a speaker label itself contains contact data, never
+                # restore it as a generated owner or embed it into a draft.
+                if not _CONTACT.search(name):
+                    self.reverse[token] = name
+                self._insert(name, token, True)
+        for term in terms:
+            self._insert(term, _REPLACEMENTS["term"], False)
+
+    def _insert(self, word, token, boundary):
+        node = self.trie
+        for ch in word:
+            node = node.setdefault(_fold(ch), {})
+        # Two display labels differing only in case must not imply the same person.
+        if None in node and node[None][0] != token:
+            node[None] = (_REPLACEMENTS["term"], False)
+        else:
+            node[None] = (token, boundary)
+
+    def _word_spans(self, text):
+        for i in range(len(text)):
+            node = self.trie
+            match = None
+            j = i
+            while j < len(text):
+                node = node.get(_fold(text[j]))
+                if not node:
+                    break
+                j += 1
+                if None not in node:
+                    continue
+                token, boundary = node[None]
+                if boundary and (
+                    (i > 0 and _latin_token(text[i - 1]) and _latin_token(text[i]))
+                    or (j < len(text) and _latin_token(text[j - 1]) and _latin_token(text[j]))
+                ):
+                    continue
+                match = i, j, token
+            if match:
+                yield match
+
+    def _spans(self, value):
+        found = [(m.start(), m.end(), _REPLACEMENTS[m.lastgroup]) for m in _CONTACT.finditer(value)]
+        found.extend(self._word_spans(value))
+        spans = []
+        for start, end, token in sorted(found, key=lambda it: (it[0], -it[1])):
+            if not spans or start >= spans[-1][1]:
+                spans.append((start, end, token))
+            elif end > spans[-1][1]:
+                # A partial overlap cannot expose the tail of another protected term.
+                spans[-1] = (spans[-1][0], end, _REPLACEMENTS["term"])
+        return spans
+
+    def text(self, value):
+        parts = []
+        offset = 0
+        for start, end, token in self._spans(value):
+            parts.extend((value[offset:start], token))
+            offset = end
+        parts.append(value[offset:])
+        return "".join(parts)
+
+    def _masked_line(self, group):
+        # Long ASR rows can be split for presentation inside an address,
+        # name or URL. Match the original contiguous line, preserve IDs, and
+        # put a placeholder on both sides of a split protected value.
+        strings = []
+        offsets = []
+        cursor = 0
+        for i, t in enumerate(group):
+            if i and (
+                group[i - 1].get("quote", "")[-1:].isspace() or t.get("quote", "")[:1].isspace()
+            ):
+                strings.append(" ")
+                cursor += 1
+            offsets.append(cursor)
+            strings.append(t["text"])
+            cursor += len(t["text"])
+        full = "".join(strings)
+        spans = iter(self._spans(full))
+        span = next(spans, None)
+        for turn, offset in zip(group, offsets, strict=True):
+            limit = offset + len(turn["text"])
+            parts = []
+            while span and span[0] < limit:
+                start, end, token = span
+                if end > offset:
+                    parts.extend((full[offset : max(offset, start)], token))
+                    offset = min(end, limit)
+                if end > limit:
+                    break
+                span = next(spans, None)
+            parts.append(full[offset:limit])
+            yield {
+                "id": turn["id"],
+                "part": turn.get("part"),
+                "speaker": self.labels.get(turn.get("speaker")),
+                "text": "".join(parts),
+            }
+
+    def rows(self, turns):
+        group = []
+        for t in turns:
+            if group and (
+                t.get("char_start") is None
+                or group[-1].get("char_end") != t.get("char_start")
+                or group[-1].get("part") != t.get("part")
+            ):
+                yield from self._masked_line(group)
+                group = []
+            group.append(t)
+        if group:
+            yield from self._masked_line(group)
+
+    def turn(self, t):
+        return next(self._masked_line([t]))
+
+    def restore_item(self, item, masked, *, review=False):
+        allowed = set()
+        for key in item.get("refs", []):
+            t = masked[key]
+            allowed.update(_ALIAS.findall(t["text"]))
+            if t.get("speaker"):
+                allowed.add(t["speaker"])
+
+        def restore(m):
+            token = m.group()
+            if token not in self.reverse:
+                return token
+            if token not in allowed:
+                if review:
+                    return "〔未核对成员〕"
+                raise AgentError("invalid_citation")
+            return self.reverse[token]
+
+        # The original claim, its offsets and IDs must stay byte-for-byte intact.
+        fields = ("suggestion", "reason") if review else ("text", "condition", "owner")
+        for field in fields:
+            value = item.get(field)
+            if not value:
+                continue
+            if field == "owner" and (value not in self.reverse or value not in allowed):
+                item[field] = None
+                continue
+            new = _ALIAS.sub(restore, value)
+            if field == "owner" and is_placeholder(new):
+                new = None
+            cap = {
+                "owner": 100,
+                "text": 200 if "owner" in item else 800,
+                "suggestion": 800,
+                "reason": 600,
+                "condition": 800,
+            }[field]
+            if new and len(new) > cap:
+                raise AgentError("invalid_response")
+            item[field] = new
+
+    def restore(self, result, tool, masked):
+        if tool == "verify":
+            for row in result["lines"]:
+                self.restore_item(row, masked, review=True)
+        elif tool == "ask":
+            for row in result["items"]:
+                self.restore_item(row, masked)
+        else:
+            for rows in result.values():
+                for row in rows:
+                    self.restore_item(row, masked)

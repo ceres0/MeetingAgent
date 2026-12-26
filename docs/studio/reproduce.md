@@ -61,3 +61,12 @@ uv run --frozen --with numpy python -m scripts.public_eval.promises_study --run 
 - 分段模型只用 191 场 VCSum 训练会议，承诺模型只用与 QMSum 训练分区一致的 41 场 ICSI。部署时仅加载小型数值系数。原始模型和分区见[第一轮结果](real-validation/extensions.json)。成对排序和单点排序用 `python -m scripts.public_eval.rank_study --run ranktrial --splits train dev` 在含 NumPy 的环境执行。
 - [第二轮冻结文件](real-validation/freeze-next.json)的两个版本对应 [d97e9d3](https://github.com/ceres0/MeetingAgent/commit/d97e9d3) 和 [8c42bc9](https://github.com/ceres0/MeetingAgent/commit/8c42bc9)。分别从两份源代码调用 `python -m scripts.public_eval.speech_review baseline` 与 `python -m scripts.public_eval.speech_review candidate`，之后用 `report` 读取已公布的分类。需要自行复核时以 `prepare` 生成隐藏版本的本地文件。不要将其中的会议内容提交到仓库。
 - 本地网关对照的[请求汇总](real-validation/models.json)与预先核验的短片段分开保存。脚本默认不发网络请求。自动清理不能穷尽人名、机构、编号或上下文识别风险，不能用程序替代逐条授权。可在本地重新选择与评阅片段。真实外部调用不能按历史凭据重做，也不保证同一模型再次生成相同文字。
+
+## 离线预览及遮盖检查
+
+先完成主表和扩展语料的只读校验。下列命令让一个没有 HTTP 连接的替身接收生成函数构造的载荷，核对窗口、汇总、发言人标签和正文中可检测的格式。它不验证模型回答质量或全部隐私风险。浏览器的独立替身也没有在线请求能力。
+
+~~~bash
+.venv/bin/python -m scripts.public_eval.disclosure_study data/local/studio-real-20261226/runs/disclosure-copy.json
+node scripts/studio_disclosure.mjs
+~~~

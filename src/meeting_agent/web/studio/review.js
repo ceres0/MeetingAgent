@@ -746,7 +746,21 @@ export function exportPanel() {
   const evidence = choice("附引用发言"),
     chapters = choice("附分段导航"),
     memo = choice("附会后笔记"),
-    mask = choice("遮盖常见邮箱与中国大陆手机号", true);
+    mask = choice("遮盖常见邮箱与中国大陆手机号", true),
+    privateCopy = choice("另存为遮盖副本"),
+    terms = h("textarea", {
+      rows: 2,
+      maxlength: 2100,
+      placeholder: "例：内部项目名、客户名称。每行一个",
+      "aria-label": "导出遮盖词",
+    });
+  const privateOptions = group(
+    sub(
+      "另用代称替换已知发言人与任务负责人，隐藏常见链接，使用通用文件名。日期、时间和未识别的称呼仍可能保留。",
+    ),
+    label("额外遮盖词（可选）", terms, "最多 24 行，每项 2 至 80 字。"),
+  );
+  privateOptions.hidden = true;
   const extra = div(
     "row wrap",
     evidence.view,
@@ -755,12 +769,23 @@ export function exportPanel() {
   );
   const instructions = sub("");
   const preview = h("pre", "preview");
+  const full = btn(
+    "展开完整内容",
+    () => {
+      preview.textContent = data.content;
+      full.hidden = true;
+      preview.focus();
+    },
+    "plain link sm",
+    "down",
+  );
+  full.hidden = true;
   const copyButton = btn("复制", () => copy(data.content), "btn", "copy");
   const save = primary(
     "下载文件",
     () =>
       saveFile(
-        doc.title +
+        (privateCopy.node.checked ? "会议遮盖副本" : doc.title) +
           (scope.hidden ? "" : "-" + (Number(part.value) + 1)) +
           "." +
           data.extension,
@@ -770,15 +795,36 @@ export function exportPanel() {
     "download",
   );
   let data = null,
-    ticket = 0;
+    ticket = 0,
+    timer;
   const update = async () => {
     const now = ++ticket;
+    clearTimeout(timer);
+    const protectedCopy = privateCopy.node.checked;
+    privateOptions.hidden = !protectedCopy;
+    mask.view.hidden = protectedCopy;
+    full.hidden = true;
+    const privateTerms = protectedCopy
+      ? terms.value
+          .split(/\r?\n/)
+          .map((t) => t.trim())
+          .filter(Boolean)
+      : [];
     const separate =
       doc.parts.length > 1 && ["vtt", "json"].includes(type.value);
     scope.hidden = !separate;
     extra.hidden = type.value !== "markdown";
     save.disabled = copyButton.disabled = true;
     preview.textContent = "生成预览…";
+    if (
+      privateTerms.length > 24 ||
+      privateTerms.some(
+        (t) => Array.from(t).length < 2 || Array.from(t).length > 80,
+      )
+    ) {
+      preview.textContent = "请检查额外遮盖词的数量和长度。";
+      return;
+    }
     const packet = {
       ...version(doc),
       format: type.value,
@@ -787,7 +833,9 @@ export function exportPanel() {
       include_evidence: evidence.node.checked,
       include_chapters: type.value === "markdown" && chapters.node.checked,
       include_memo: memo.node.checked,
-      redact_contacts: mask.node.checked,
+      redact_contacts: protectedCopy || mask.node.checked,
+      mask_sensitive: protectedCopy,
+      private_terms: privateTerms,
       part: separate ? Number(part.value) : null,
     };
     try {
@@ -803,6 +851,7 @@ export function exportPanel() {
         (next.content.length > 3000
           ? "\n… 预览已截断，文件将包含完整内容。"
           : "");
+      full.hidden = next.content.length <= 3000;
       save.disabled = copyButton.disabled = false;
     } catch (err) {
       if (now === ticket) {
@@ -818,16 +867,29 @@ export function exportPanel() {
     chapters.node,
     memo.node,
     mask.node,
+    privateCopy.node,
   ])
     ctrl.onchange = update;
+  terms.oninput = () => {
+    ++ticket;
+    clearTimeout(timer);
+    save.disabled = copyButton.disabled = full.hidden = true;
+    preview.textContent = "正在更新遮盖内容…";
+    timer = setTimeout(() => {
+      if (terms.isConnected && dialog.open) update();
+    }, 240);
+  };
   modal(
     "导出会议",
     label("文件类型", type),
     scope,
     extra,
+    privateCopy.view,
+    privateOptions,
     mask.view,
     instructions,
     preview,
+    full,
     buttons(btn("取消", closeModal), spacer(), copyButton, save),
   );
   dialog.className = "wide";

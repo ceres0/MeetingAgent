@@ -14,7 +14,7 @@ export default [
     rules,
   },
   {
-    files: ["scripts/studio_browser.mjs"],
+    files: ["scripts/studio_browser.mjs", "scripts/studio_disclosure.mjs"],
     languageOptions: { globals: { ...globals.browser, ...globals.node } },
     rules,
   },

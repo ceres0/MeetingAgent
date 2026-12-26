@@ -109,6 +109,8 @@ export function avatar(name, cls = "", color = hue(name)) {
 export function h(tag, props, ...children) {
   const node = document.createElement(tag);
   if (typeof props === "string") props = { class: props };
+  if (props?.class === "preview" || props?.class === "source-block")
+    node.tabIndex = 0;
   for (const [k, v] of Object.entries(props || {})) {
     if (v === undefined || v === null || v === false) continue;
     if (k.startsWith("on") && typeof v === "function")

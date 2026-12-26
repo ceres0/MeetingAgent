@@ -10,8 +10,9 @@ from pydantic import Field
 
 from meeting_agent.storage import Conflict
 from meeting_agent.studio.chapters import outline
+from meeting_agent.studio.masking import DisclosureMask, MaskingOptions
 from meeting_agent.studio.minutes import local_minutes
-from meeting_agent.studio.transcript import Versioned, check_version
+from meeting_agent.studio.transcript import check_version
 
 HEADINGS = {
     "summary": "会议摘要",
@@ -31,7 +32,7 @@ STATES = {
 }
 
 
-class Export(Versioned):
+class Export(MaskingOptions):
     format: Literal["markdown", "text", "vtt", "json", "calendar"]
     ai: bool = False
     job_id: str | None = Field(default=None, max_length=128)
@@ -63,7 +64,7 @@ def _caption(t):
     return (f"{t['speaker']}：" if t["speaker"] else "") + t["text"]
 
 
-def _doc(doc, minutes, tasks, options):
+def _doc(doc, minutes, tasks, options, navigation):
     def format_text(value):
         return _markdown(redact(value) if options.redact_contacts else value)
 
@@ -82,9 +83,9 @@ def _doc(doc, minutes, tasks, options):
     ]
     seen = set()
     cited = []
-    if options.include_chapters and (chapters := outline(doc["turns"])):
+    if navigation:
         lines += ["", "## 分段导航（来源议程或本地估计）", ""]
-        for entry in chapters:
+        for entry in navigation:
             start = loc[entry["first"]]
             when = timestamp(start["start"])[:-4] if start["start"] is not None else start["clock"]
             label = f"第 {entry['number']} 节"
@@ -195,8 +196,66 @@ def calendar(tasks):
     return "\r\n".join(_fold(line) for line in [*lines, "END:VCALENDAR"]) + "\r\n", count
 
 
+def _private_copy(doc, minutes, tasks, options, navigation):
+    # Work on presentation fields only. Do not rewrite the source or re-run
+    # task extraction on pseudonyms. Keep the original timestamps and IDs.
+    owners = [t["owner"] for t in tasks if t.get("owner")]
+    if minutes:
+        owners.extend(a["owner"] for a in minutes["actions"] if a.get("owner"))
+    roster = [*doc["turns"], *({"text": "", "speaker": name} for name in owners)]
+    guard = DisclosureMask(
+        roster, doc["title"], doc["memo"] if options.include_memo else "", options.private_terms
+    )
+    title = "会议遮盖副本"
+
+    def masked(row, keys):
+        return {**row, **{key: guard.text(row[key]) for key in keys if row.get(key)}}
+
+    views = [
+        {**masked(row, ("topic",)), **safe}
+        for row, safe in zip(doc["turns"], guard.rows(doc["turns"]), strict=True)
+    ]
+    view = {
+        **doc,
+        "turns": views,
+        "title": title,
+        "memo": guard.text(doc["memo"]) if options.include_memo else "",
+    }
+    safe_tasks = [
+        {
+            **masked(t, ("title",)),
+            "owner": guard.labels.get(t.get("owner"), "待确认"),
+            "meeting_title": title,
+        }
+        for t in tasks
+    ]
+    safe_minutes = None
+    if minutes:
+        safe_minutes = {**minutes}
+        for kind in HEADINGS:
+            entries = []
+            for item in minutes[kind]:
+                safe = masked(item, ("text", "condition", "due_raw"))
+                if item.get("owner"):
+                    safe["owner"] = guard.labels.get(item["owner"])
+                entries.append(safe)
+            safe_minutes[kind] = entries
+    sections = [masked(c, ("title", "excerpt")) for c in navigation]
+    return view, safe_minutes, safe_tasks, sections
+
+
 def export_document(doc, ai, tasks, options):
     check_version(doc, options)
+    minutes = None
+    navigation = []
+    if options.format == "markdown":
+        if options.ai and not ai:
+            raise Conflict("no current minutes", "stale_document")
+        minutes = ai if options.ai else local_minutes(doc)
+        if options.include_chapters:
+            navigation = outline(doc["turns"])
+    if options.mask_sensitive:
+        doc, minutes, tasks, navigation = _private_copy(doc, minutes, tasks, options, navigation)
     turns = [t for t in doc["turns"] if options.part is None or t["part"] == options.part]
     if not turns:
         raise Conflict("invalid range", "invalid_part")
@@ -212,9 +271,7 @@ def export_document(doc, ai, tasks, options):
         content, count = calendar(tasks)
         extension, mime = "ics", "text/calendar"
     elif kind == "markdown":
-        if options.ai and not ai:
-            raise Conflict("no current minutes", "stale_document")
-        content = _doc(doc, ai if options.ai else local_minutes(doc), tasks, options)
+        content = _doc(doc, minutes, tasks, options, navigation)
         extension, mime = "md", "text/markdown"
     elif kind == "json":
         data = {k: doc[k] for k in ("title", "meeting_date", "meeting_timezone")}

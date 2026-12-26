@@ -9,9 +9,12 @@ import {
   ib,
   btn,
   group,
+  label,
+  choice,
   row,
   primary,
   closeModal,
+  dialog,
   modal,
   buttons,
   badge,
@@ -49,7 +52,11 @@ export function modelPicker() {
     { "aria-label": "选择模型", onchange: (e) => changeModel(e.target.value) },
   );
 }
-export async function cloud(tool, extra = {}) {
+export async function cloud(
+  tool,
+  extra = {},
+  privacy = { mask: true, words: "" },
+) {
   if (!S.gateway.available) return settings();
   const doc = S.doc;
   const requestNo = ++latestPreview;
@@ -58,6 +65,13 @@ export async function cloud(tool, extra = {}) {
     ...version(),
     tool,
     ...extra,
+    mask_sensitive: privacy.mask,
+    private_terms: privacy.mask
+      ? privacy.words
+          .split(/\r?\n/)
+          .map((t) => t.trim())
+          .filter(Boolean)
+      : [],
     model: S.model || S.gateway.models[0],
   };
   const base = path("/assist");
@@ -65,13 +79,16 @@ export async function cloud(tool, extra = {}) {
   if (
     doc !== S.doc ||
     S.page !== "meetings" ||
+    (privacy.origin && (!dialog.open || !privacy.origin.isConnected)) ||
     requestNo !== latestPreview ||
     doc.revision !== revision
   )
     return;
   const request_key = uid();
+  let dirty = false;
   const confirm = async () => {
     if (
+      dirty ||
       requestNo !== latestPreview ||
       S.doc !== doc ||
       doc.revision !== revision
@@ -91,69 +108,137 @@ export async function cloud(tool, extra = {}) {
     watch(job, doc);
   };
   const selector = modelPicker();
-  selector.onchange = () => {
-    changeModel(selector.value);
-    closeModal();
-    cloud(tool, extra).catch(showError);
+  const masked = choice("替换发言人，遮盖常见联系方式和链接", privacy.mask);
+  const words = h("textarea", {
+    placeholder: "可填项目代号、机构名称等，每行一个",
+    maxlength: 2100,
+    rows: 2,
+    value: privacy.words,
+    "aria-label": "额外遮盖词",
+  });
+  const extraBox = label(
+    "额外遮盖词（可选）",
+    words,
+    "最多 24 行，每项 2 至 80 字。只在此次预览使用。",
+  );
+  extraBox.hidden = !privacy.mask;
+  const wire = plan.disclosure;
+  const disposition = div(
+    "setting-box",
+    div(
+      "row wrap",
+      icon("file"),
+      h("strong", {}, plan.turns + " / " + plan.total_turns + " 段发言"),
+      badge(plan.characters.toLocaleString() + " 字"),
+    ),
+  );
+  const action = primary("确认发送并分析", confirm, "spark");
+  const renew = primary(
+    "更新发送预览",
+    async () => {
+      const entries = words.value
+        .split(/\r?\n/)
+        .map((t) => t.trim())
+        .filter(Boolean);
+      if (
+        masked.node.checked &&
+        (entries.length > 24 ||
+          entries.some(
+            (t) => Array.from(t).length < 2 || Array.from(t).length > 80,
+          ))
+      )
+        throw Error("请填写最多 24 个遮盖词，每行 2 至 80 个字符。");
+      changeModel(selector.value);
+      return cloud(tool, extra, {
+        mask: masked.node.checked,
+        words: words.value,
+        origin: renew,
+      });
+    },
+    "history",
+  );
+  renew.hidden = true;
+  const stale = hint("选项已改变，请更新发送预览后再核对。", "alert");
+  stale.hidden = true;
+  const invalidate = () => {
+    dirty = true;
+    action.disabled = action.hidden = disposition.hidden = true;
+    stale.hidden = renew.hidden = false;
+    extraBox.hidden = !masked.node.checked;
+    if (renew.hasAttribute("aria-busy")) ++latestPreview;
   };
+  masked.node.addEventListener("change", invalidate);
+  words.addEventListener("input", invalidate);
+  selector.addEventListener("change", invalidate);
   const detail =
     tool === "verify"
       ? "以及待核对的纪要"
       : tool === "ask"
         ? "以及本次问题"
         : "";
-  modal(
-    "确认使用 " + plan.provider,
-    group(h("h3", {}, operation[tool]), sub(doc.title), selector),
-    div(
-      "setting-box",
-      row(
-        icon("file"),
-        h("strong", {}, plan.turns + " / " + plan.total_turns + " 段发言"),
-        badge(plan.characters.toLocaleString() + " 字"),
-      ),
-      sub(
-        "将发送发言人、校正后的文字、会议日期与时区" +
-          detail +
-          "。不含音视频、个人笔记、任务历史或工作区密钥。",
-      ),
-      h(
-        "details",
-        "details",
-        h("summary", {}, "查看将发送的会议内容"),
-        h(
-          "pre",
-          "preview",
-          [
-            doc.meeting_date || "未提供日期",
-            doc.meeting_timezone || "未提供时区",
-            ...plan.refs.map((id) => {
-              const t = S.byId.get(id);
-              return id + " · " + (t.speaker || "未标注") + "　" + t.text;
-            }),
-            packet.question,
-            packet.draft,
-          ]
-            .filter(Boolean)
-            .join("\n"),
-        ),
-      ),
-      plan.turns < plan.total_turns &&
-        hint("长会议仅发送相关片段及相邻上下文，本次未覆盖全文。", "alert"),
-      sub(
-        "接收方为 " +
-          new URL(plan.endpoint).hostname +
-          "，本次最多 " +
-          plan.max_requests +
-          " 次模型请求，可能消耗额度。",
-      ),
+  disposition.append(
+    sub(
+      "接收方为 " +
+        new URL(plan.endpoint).hostname +
+        "，本次最多 " +
+        plan.max_requests +
+        " 次模型请求，可能消耗额度。",
     ),
-    hint("只有确认后才会调用模型。归纳结果仍需核对，不会自动执行任务。"),
-    buttons(
-      btn("取消", closeModal),
-      primary("确认发送并分析", confirm, "spark"),
+    sub(
+      "将发送" +
+        (plan.mask_sensitive ? "代称与遮盖后的发言" : "发言人和当前发言文本") +
+        "、会议日期与时区" +
+        detail +
+        "。不含媒体、会后笔记和任务历史。",
+    ),
+    h(
+      "details",
+      { class: "details", open: !!privacy.words && privacy.mask },
+      h("summary", {}, "查看将发送的会议内容"),
+      h(
+        "pre",
+        "preview",
+        [
+          wire.meeting_date || "未提供日期",
+          wire.timezone || "未提供时区",
+          ...wire.turns.map(
+            ([id, name, body]) => id + " · " + (name || "未标注") + "　" + body,
+          ),
+          wire.question && "问题　" + wire.question,
+          ...wire.claims.map(([id, body]) => id + " · " + body),
+        ]
+          .filter(Boolean)
+          .join("\n"),
+      ),
     ),
   );
+  if (plan.turns < plan.total_turns)
+    disposition.append(
+      hint("只发送相关片段及邻近上下文，未覆盖全文。", "alert"),
+    );
+  modal(
+    "确认使用 " + plan.provider,
+    div(
+      "title-row",
+      group(h("h3", {}, operation[tool]), sub(doc.title)),
+      selector,
+    ),
+    group(masked.view, extraBox),
+    hint(
+      "仅确认后才调用模型。自动遮盖可能遗漏人名、地址或业务信息，请先检查下方内容。",
+    ),
+    stale,
+    disposition,
+    buttons(
+      btn("取消", () => {
+        ++latestPreview;
+        closeModal();
+      }),
+      renew,
+      action,
+    ),
+  );
+  dialog.className = "wide disclosure-dialog";
 }
 
 function remember(msg) {
@@ -569,6 +654,7 @@ function chat() {
                 : result.model,
             ),
           ),
+          result.mask_sensitive && badge("已遮盖后发送", "sea"),
           result.semantic_fallback &&
             sub("本机语义模型暂不可用，本次使用关键词检索。"),
           result.insufficient

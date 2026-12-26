@@ -1063,3 +1063,25 @@ select {
   padding: 8px 11px;
   border-radius: 9px;
 }
+
+.disclosure-dialog .dialog-body {
+  gap: 14px;
+}
+.disclosure-dialog .stack {
+  gap: 8px;
+}
+.disclosure-dialog .title-row .stack {
+  gap: 2px;
+}
+.disclosure-dialog textarea {
+  min-height: 60px;
+}
+.disclosure-dialog .preview {
+  max-height: clamp(9rem, 22vh, 15rem);
+}
+.disclosure-dialog .setting-box {
+  gap: 8px;
+}
+.disclosure-dialog .hint {
+  font-size: 13px;
+}

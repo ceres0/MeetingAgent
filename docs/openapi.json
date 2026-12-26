@@ -3,7 +3,7 @@
   "info": {
     "title": "会迹 · Meeting Agent",
     "description": "工作台使用 /v1/studio。会议转写、校正、带依据的归纳、发布核对、人工确认与后续进度。保留原 /v1 和 /v1/product 接口。",
-    "version": "1.10.0"
+    "version": "1.11.0"
   },
   "paths": {
     "/health": {
@@ -4196,6 +4196,21 @@
             "minimum": 0.0,
             "title": "Base Revision"
           },
+          "mask_sensitive": {
+            "type": "boolean",
+            "title": "Mask Sensitive",
+            "default": false
+          },
+          "private_terms": {
+            "items": {
+              "type": "string",
+              "maxLength": 80,
+              "minLength": 2
+            },
+            "type": "array",
+            "maxItems": 24,
+            "title": "Private Terms"
+          },
           "tool": {
             "type": "string",
             "enum": [
@@ -4468,6 +4483,21 @@
             "type": "integer",
             "minimum": 0.0,
             "title": "Base Revision"
+          },
+          "mask_sensitive": {
+            "type": "boolean",
+            "title": "Mask Sensitive",
+            "default": false
+          },
+          "private_terms": {
+            "items": {
+              "type": "string",
+              "maxLength": 80,
+              "minLength": 2
+            },
+            "type": "array",
+            "maxItems": 24,
+            "title": "Private Terms"
           },
           "format": {
             "type": "string",
@@ -5778,6 +5808,21 @@
             "type": "integer",
             "minimum": 0.0,
             "title": "Base Revision"
+          },
+          "mask_sensitive": {
+            "type": "boolean",
+            "title": "Mask Sensitive",
+            "default": false
+          },
+          "private_terms": {
+            "items": {
+              "type": "string",
+              "maxLength": 80,
+              "minLength": 2
+            },
+            "type": "array",
+            "maxItems": 24,
+            "title": "Private Terms"
           },
           "tool": {
             "type": "string",

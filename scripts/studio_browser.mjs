@@ -539,6 +539,28 @@ try {
   await widthCheck("1440×900 explicit sections");
   await capture("chapters");
   await audit("agenda and local section scope");
+  await click("导出");
+  await dialog().getByLabel("另存为遮盖副本").check();
+  await dialog().getByLabel("文件类型").selectOption("json");
+  await dialog().getByLabel("导出遮盖词").fill("门店");
+  assert(await button("下载文件", dialog()).isDisabled());
+  await dialog()
+    .locator("pre")
+    .getByText(/〔已遮盖〕/)
+    .waitFor();
+  const privateDownload = page.waitForEvent("download");
+  await click("下载文件", dialog());
+  const maskedFile = await privateDownload;
+  assert.equal(maskedFile.suggestedFilename(), "会议遮盖副本.json");
+  const masked = await readFile(await maskedFile.path(), "utf8");
+  assert.doesNotMatch(masked, /门店|栖岸|秦月|邓海|徐静/);
+  assert.match(masked, /〔成员A〕/);
+  assert.equal(JSON.parse(masked).turns.length, 12);
+  await click("取消", dialog());
+  assert((await page.locator("h1").innerText()).includes("门店"));
+  mark(
+    "opt-in protected export, custom terms, generic file name and preserved source",
+  );
   await page.setViewportSize({ width: 390, height: 844 });
   await click("收起助手");
   await widthCheck("390×844 explicit sections");
