@@ -367,6 +367,22 @@ def eval_chunking(dataset: Path = Path("data/eval/chunking-v1.json"),
 
 
 @app.command()
+def studio(port: int = typer.Option(8000, min=1, max=65535), data_dir: Path | None = None,
+           offline: bool = False):
+    """启动会迹工作台。默认本地分析，可按次使用服务器上的 Bohrium 密钥。"""
+    import uvicorn
+
+    from meeting_agent.api import create_app
+
+    options = {"data_dir": data_dir} if data_dir else {}
+    settings = Settings(provider="fake", retrieval_mode="bm25", jev_mode="off",
+                        chunking_backend="lexical", model_reranker="none", **options)
+    typer.echo(f"会迹工作台 http://127.0.0.1:{port}/")
+    uvicorn.run(create_app(settings, offline=offline), host="127.0.0.1", port=port,
+                workers=1, proxy_headers=False, access_log=False)
+
+
+@app.command()
 def serve(host: str = "127.0.0.1", port: int = 8000, fake: bool = False):
     """单 worker HTTP API 与 /docs；配置服务端 API key 后才能绑定外网。"""
     import uvicorn

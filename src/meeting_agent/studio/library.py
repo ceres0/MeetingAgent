@@ -127,8 +127,10 @@ def catalog(store: Store, workspace: str) -> dict:
             for row in db.execute(
                 """SELECT m.meeting_id,m.title,NULLIF(m.meeting_date,'') AS meeting_date,m.created_at,
                       p.project_id,length(m.transcript) AS char_count,
+                      coalesce(f.pinned,0) AS pinned,coalesce(f.archived,0) AS archived,
                       json_array_length(md.segments) AS segment_count
                FROM meetings m LEFT JOIN meeting_projects p USING(workspace_id,meeting_id)
+               LEFT JOIN studio_library_flags f USING(workspace_id,meeting_id)
                LEFT JOIN meeting_metadata md USING(workspace_id,meeting_id)
                WHERE m.workspace_id=? ORDER BY m.created_at DESC,m.meeting_id""",
                 (workspace,),

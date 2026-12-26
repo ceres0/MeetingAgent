@@ -83,7 +83,9 @@ def _check(line, doc):
             kind = "changed"
             evidence.append(later[-1])
         elif (OPEN.search(source) or TENTATIVE.search(source)) and not (
-            OPEN.search(text) or TENTATIVE.search(text) or (DECISION.search(source) and not NEGATIVE.search(source))
+            OPEN.search(text)
+            or TENTATIVE.search(text)
+            or (DECISION.search(source) and not NEGATIVE.search(source))
         ):
             kind = "tentative"
         elif CONDITION.search(source) and not CONDITION.search(comparable):

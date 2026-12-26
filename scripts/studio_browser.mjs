@@ -1,0 +1,432 @@
+/** Reproducible browser journeys on a temporary SQLite instance with synthetic data.
+ * Run npm test after uv sync, npm ci and npx playwright install chromium.
+ * Override PW_EXECUTABLE_PATH to select an existing headless Chromium installation.
+ */
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { once } from "node:events";
+import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { createServer } from "node:net";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
+import { fileURLToPath } from "node:url";
+import { chromium } from "playwright";
+import { AxeBuilder } from "@axe-core/playwright";
+
+const root = fileURLToPath(new URL("../", import.meta.url));
+const temp = await mkdtemp(join(tmpdir(), "studio-journey-"));
+const out = resolve(
+  process.env.STUDIO_REPORTS || join(root, "reports", "ci", "browser"),
+);
+await mkdir(out, { recursive: true });
+const host = "127.0.0.1";
+const probe = createServer();
+probe.listen(0, host);
+await once(probe, "listening");
+const port = probe.address().port;
+await new Promise((done) => probe.close(done));
+const url = "http://" + host + ":" + port;
+const python =
+  process.env.STUDIO_PYTHON || join(root, ".venv", "bin", "python");
+const server = spawn(
+  python,
+  [
+    "-m",
+    "meeting_agent.cli",
+    "studio",
+    "--offline",
+    "--port",
+    String(port),
+    "--data-dir",
+    temp,
+  ],
+  {
+    cwd: temp,
+    env: {
+      PATH: process.env.PATH,
+      HOME: temp,
+      PYTHONPATH: join(root, "src"),
+      PYTHONUTF8: "1",
+    },
+    stdio: ["ignore", "ignore", "inherit"],
+  },
+);
+const record = {
+  scenarios: [],
+  checks: [],
+  clicks: {},
+  accessibility: [],
+  errors: [],
+  external: [],
+};
+const mark = (name) => {
+  record.scenarios.push(name);
+  console.log("✓", name);
+};
+let browser, page;
+const button = (name, host = page) =>
+  host.getByRole("button", { name, exact: true });
+const click = async (name, host) => button(name, host).click();
+const text = (name, host = page) => host.getByText(name, { exact: true });
+const dialog = () => page.locator("dialog[open]");
+const ready = () => page.locator(".meeting-heading h1").waitFor();
+
+const waitClosed = () => page.locator("dialog").waitFor({ state: "hidden" });
+const get = async (endpoint) => (await fetch(url + endpoint)).json();
+async function capture(name) {
+  await page.waitForTimeout(120);
+  await page.screenshot({
+    path: join(out, name + ".png"),
+    animations: "disabled",
+  });
+}
+async function widthCheck(name) {
+  const overflow = await page.evaluate(() =>
+    Array.from(
+      document.querySelectorAll(
+        "html,#main,.workspace,.assistant,dialog[open],.tabs,.topbar,.form-actions,.action-list",
+      ),
+    )
+      .filter((n) => n.scrollWidth - n.clientWidth > 1)
+      .map((n) => [n.className, n.scrollWidth, n.clientWidth]),
+  );
+  assert.deepEqual(overflow, [], name);
+  record.checks.push(name);
+}
+async function audit(name) {
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze();
+  record.accessibility.push({
+    name,
+    violations: violations.map((v) => ({
+      id: v.id,
+      impact: v.impact,
+      count: v.nodes.length,
+      targets: v.nodes.slice(0, 8).map((n) => n.target.join(" ")),
+      sample: v.nodes[0].failureSummary,
+    })),
+  });
+}
+async function slot(name, fn) {
+  let count = 0;
+  const clicks = (r) => {
+    if (r.type() === "debug" && r.text() === "studio-click") count++;
+  };
+  page.on("console", clicks);
+  try {
+    await fn();
+    record.clicks[name] = count;
+  } finally {
+    page.off("console", clicks);
+  }
+}
+async function open(size) {
+  const ctx = await browser.newContext({
+    viewport: size,
+    locale: "zh-CN",
+    timezoneId: "Asia/Shanghai",
+    acceptDownloads: true,
+  });
+  const p = await ctx.newPage();
+  p.setDefaultTimeout(6500);
+  p.on("pageerror", (e) => record.errors.push(e.message));
+  p.on("console", (msg) => {
+    if (msg.type() === "error") record.errors.push(msg.text().slice(0, 120));
+  });
+  await p.route("**/*", async (route) => {
+    const u = new URL(route.request().url());
+    if (u.protocol.startsWith("http") && u.origin !== url) {
+      record.external.push(u.origin);
+      return route.abort();
+    }
+    return route.continue();
+  });
+  await p.addInitScript(() =>
+    document.addEventListener(
+      "click",
+      (e) => {
+        if (e.isTrusted) console.debug("studio-click");
+      },
+      true,
+    ),
+  );
+  return p;
+}
+function silentWave() {
+  // Three seconds of PCM silence for verifying local seeking. No microphone or music.
+  const b = Buffer.alloc(44 + 3 * 8000 * 2);
+  b.write("RIFF", 0);
+  b.writeUInt32LE(b.length - 8, 4);
+  b.write("WAVEfmt ", 8);
+  b.writeUInt32LE(16, 16);
+  b.writeUInt16LE(1, 20);
+  b.writeUInt16LE(1, 22);
+  b.writeUInt32LE(8000, 24);
+  b.writeUInt32LE(16000, 28);
+  b.writeUInt16LE(2, 32);
+  b.writeUInt16LE(16, 34);
+  b.write("data", 36);
+  b.writeUInt32LE(b.length - 44, 40);
+  return b;
+}
+
+try {
+  for (let i = 0; i < 160; i++) {
+    if (server.exitCode !== null) throw Error("temporary server stopped");
+    try {
+      record.version = (await get("/health")).version;
+      break;
+    } catch {
+      await delay(150);
+    }
+  }
+  assert(record.version);
+  browser = await chromium.launch({
+    headless: true,
+    executablePath: process.env.PW_EXECUTABLE_PATH || undefined,
+  });
+  record.browser = browser.version();
+  page = await open({ width: 1440, height: 900 });
+  await page.goto(url);
+  await ready();
+  assert.deepEqual((await get("/v1/studio/library")).meetings, []);
+  await widthCheck("1440×900 sample");
+  await capture("desktop");
+  await audit("sample");
+  await click("谁负责哪些行动？");
+  await page.locator(".answer-text").first().waitFor();
+  assert.match(await page.locator(".messages").innerText(), /周航/);
+  await page.locator(".answer-text .cite").first().click();
+  await page.locator(".quote-turn.selected").waitFor();
+  await click("查看逐字稿");
+  await page.locator(".transcript-item.selected").waitFor();
+  await click("会议纪要");
+  await click("返回问答");
+  mark("sample preview, local Q&A and citation navigation");
+  await click("保存示例", page.locator(".topbar"));
+  await page.waitForURL("**/#/meetings/m_*");
+  await button("收藏会议").waitFor();
+  await slot("approve_three_suggestions", async () => {
+    await click("核对并创建");
+    await dialog().getByLabel("负责人 1").fill("李欣");
+    await click("预览任务");
+    await text("确认创建 3 个本地任务").waitFor();
+    assert.equal((await get("/v1/product/tasks")).length, 0);
+    await click("确认创建");
+    await waitClosed();
+    await button("查看跟进").waitFor();
+  });
+  const tasks = await get("/v1/product/tasks");
+  assert.equal(tasks.length, 3);
+  assert(tasks.some((t) => t.owner === "李欣"));
+  await click("查看跟进");
+  await page.locator(".task-line").first().click();
+  await dialog().getByLabel("当前状态").selectOption("in_progress");
+  await click("保存进度");
+  await waitClosed();
+  await page.reload();
+  await page.locator(".task-line").first().waitFor();
+  assert(
+    (await get("/v1/product/tasks")).some(
+      (t) => t.status === "in_progress" && t.history.length === 1,
+    ),
+  );
+  await widthCheck("1440×900 tasks");
+  await capture("tasks");
+  await audit("tasks");
+  mark("review before atomic approval, progress and reload");
+  await click("项目空间");
+  await click("新建项目");
+  await dialog().getByLabel("项目名称").fill("灰度计划");
+  await click("创建项目");
+  await click("关联已有会议");
+  await click("关联会议");
+  await waitClosed();
+  await text("拾光 App 2.4 发布评审", page.locator("#main")).waitFor();
+  const content =
+    "1\n00:00:00,000 --> 00:00:01,000\nSpeaker 1：最终决定保留首页入口。\n\n2\n00:00:01,500 --> 00:00:02,000\nSpeaker 2：我负责提交文稿。";
+  await click("导入会议", page.locator("#main"));
+  await click("导入文件");
+  await dialog()
+    .locator("input[type=file]")
+    .setInputFiles([
+      {
+        name: "评审.srt",
+        mimeType: "text/plain",
+        buffer: Buffer.from(content),
+      },
+      {
+        name: "补充.vtt",
+        mimeType: "text/vtt",
+        buffer: Buffer.from(
+          "WEBVTT\n\n00:00.020 --> 00:01.000\n<v Speaker 1>本期的风险是安卓适配时间不足。</v>",
+        ),
+      },
+    ]);
+  await dialog().getByLabel("会议标题").fill("第二次灰度评审");
+  await click("预览导入");
+  await text("2 个来源").waitFor();
+  await click("确认导入");
+  await page
+    .locator("h1")
+    .getByText("第二次灰度评审", { exact: true })
+    .waitFor();
+  await page.locator(".timeline input[type=file]").setInputFiles({
+    name: "silent.wav",
+    mimeType: "audio/wav",
+    buffer: silentWave(),
+  });
+  await page.locator("audio").waitFor();
+  await click("逐字稿");
+  await page.locator(".turn-meta .code").nth(1).click();
+  await page.waitForFunction(
+    () => Math.abs(document.querySelector("audio")?.currentTime - 1.5) < 0.05,
+  );
+  await page.locator(".speaker-name").first().click();
+  await dialog().getByLabel("显示名称").fill("程林");
+  await click("保存姓名");
+  await waitClosed();
+  assert.equal(
+    await page.locator(".speaker-name").filter({ hasText: "程林" }).count(),
+    2,
+  );
+  await page
+    .locator(".turn-meta")
+    .nth(1)
+    .getByRole("button", { name: "校正发言" })
+    .click();
+  await dialog().getByLabel("发言内容").fill("我负责提交测试报告。");
+  await click("保存校正");
+  await waitClosed();
+  await page
+    .locator(".turn-text")
+    .getByText("我负责提交测试报告。", { exact: true })
+    .waitFor();
+  await click("标记发言", page.locator(".turn-meta").first());
+  await button("取消标记").waitFor();
+  await click("笔记");
+  await page
+    .locator(".tab-body textarea")
+    .fill("下次讨论，不能出现在默认分享稿。");
+  await click("保存笔记");
+  await text("已保存到工作区").waitFor();
+  await click("导出");
+  await dialog()
+    .locator("pre")
+    .getByText(/会议摘要/)
+    .waitFor();
+  assert(!(await dialog().locator("pre").innerText()).includes("默认分享稿"));
+  await dialog().getByLabel("文件类型").selectOption("vtt");
+  await dialog()
+    .locator("pre")
+    .getByText(/WEBVTT/)
+    .waitFor();
+  const pending = page.waitForEvent("download");
+  await click("下载文件");
+  const file = await pending;
+  const vtt = await readFile(await file.path(), "utf8");
+  assert.match(vtt, /程林/);
+  assert.match(vtt, /提交测试报告/);
+  assert(!vtt.includes("安卓适配"));
+  await click("取消", dialog());
+  mark(
+    "ordered file ingest, local media seek, corrections, private notes and timed export",
+  );
+  await click("纪要核对");
+  await page
+    .locator(".tab-body textarea")
+    .fill("最终决定保留首页入口。\n采购预算是五万元。");
+  await click("本地核对");
+  await page.locator(".check-item").first().waitFor();
+  assert.match(await page.locator(".check-results").innerText(), /依据不足/);
+  await click("保留原句");
+  await button("恢复核对").waitFor();
+  await page.keyboard.press("Control+k");
+  await dialog().getByRole("searchbox").fill("测试报告");
+  await dialog().locator(".search-excerpt").first().click();
+  await page.locator(".transcript-item.selected").waitFor();
+  await click("会前简报");
+  await page.locator(".panel-form textarea").fill("首页\n安卓");
+  await click("生成会前简报");
+  await page.locator(".brief-hit").first().waitFor();
+  assert.match(await page.locator(".brief-banner").innerText(), /2 \/ 2/);
+  await widthCheck("1440×900 brief");
+  await capture("brief");
+  await audit("brief");
+  mark("pre-publication check, cross-meeting search and project briefing");
+
+  await page.context().close();
+  page = await open({ width: 390, height: 844 });
+  await page.goto(url + "/#/meetings/sample");
+  await ready();
+  await widthCheck("390×844 sample");
+  await capture("mobile");
+  await audit("mobile sample");
+  await click("打开会议助手");
+  await click("有哪些风险？");
+  await page.locator(".answer-text").first().waitFor();
+  await widthCheck("390×844 assistant");
+  await click("收起助手");
+  await click("打开菜单");
+  await slot("paste_and_import", async () => {
+    await click("导入会议");
+    await widthCheck("390×844 import");
+    await capture("mobile-import");
+    await audit("import dialog");
+    await dialog()
+      .locator("textarea")
+      .fill(
+        "王琪：我负责核对设计稿，明天交付。\n陈晨：这个版本的预算尚未确定。",
+      );
+    await dialog().getByLabel("会议标题").fill("手机端评审");
+    await click("预览导入");
+    await click("确认导入");
+    await page.locator("h1").getByText("手机端评审", { exact: true }).waitFor();
+  });
+  await widthCheck("390×844 imported");
+  await click("核对并创建");
+  await widthCheck("390×844 approval");
+  await capture("mobile-approval");
+  await click("取消", dialog());
+  await click("打开菜单");
+  await click("行动跟进");
+  await page.locator(".task-line").first().waitFor();
+  await widthCheck("390×844 tasks");
+  for (const width of [320, 768, 1024, 1120, 1280]) {
+    await page.setViewportSize({ width, height: 768 });
+    await page.goto(url + "/#/meetings/sample");
+    await ready();
+    await page.reload();
+    await ready();
+    await widthCheck(width + "×768 sample");
+  }
+  mark("mobile import, approval dialog, question, tasks and responsive widths");
+  assert.deepEqual(record.errors, []);
+  assert.deepEqual(record.external, []);
+  console.log(
+    "Accessibility:",
+    JSON.stringify(
+      record.accessibility.map((a) => [a.name, a.violations.map((v) => v.id)]),
+    ),
+  );
+  console.log("Clicks:", record.clicks);
+  assert.deepEqual(
+    record.accessibility.flatMap((a) => a.violations),
+    [],
+  );
+} catch (err) {
+  if (page && !page.isClosed()) {
+    await capture("failure");
+    console.error((await page.locator("body").innerText()).slice(-1100));
+  }
+  throw err;
+} finally {
+  if (browser) await browser.close();
+  if (server.exitCode === null) server.kill("SIGTERM");
+  await writeFile(
+    join(out, "journey.json"),
+    JSON.stringify(record, null, 2) + "\n",
+  );
+}

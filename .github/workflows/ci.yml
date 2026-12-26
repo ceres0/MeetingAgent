@@ -14,6 +14,8 @@ jobs:
       - run: mkdir -p reports/ci
       - run: uv run --extra codex ruff check .
       - run: uv run --extra codex pytest -q --junitxml=reports/ci/pytest.xml
+      - name: Evaluate fixed synthetic meeting locally
+        run: uv run --extra codex python scripts/evaluate_studio.py --output reports/ci/studio-eval.json
       - run: uv run --extra codex meeting-agent demo > reports/ci/offline-demo.json
       - name: Verify product journeys, correction, recovery and delivery receipts
         run: >-
@@ -34,3 +36,27 @@ jobs:
           path: reports/ci/
           if-no-files-found: warn
           retention-days: 30
+  studio-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: uv sync --frozen
+      - run: npm ci --ignore-scripts
+      - run: npm run lint && npm run format:check
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: meeting-studio-browser-${{ github.run_id }}-${{ github.run_attempt }}
+          path: reports/ci/browser/
+          if-no-files-found: warn
+          retention-days: 14

@@ -1,0 +1,509 @@
+import {
+  S,
+  $,
+  h,
+  div,
+  row,
+  span,
+  group,
+  icon,
+  label,
+  input,
+  select,
+  sub,
+  btn,
+  ib,
+  primary,
+  closeModal,
+  buttons,
+  modal,
+  dialog,
+  api,
+  product,
+  toast,
+  navigate,
+  uid,
+  path,
+  reload,
+  showError,
+  link,
+  key,
+  hint,
+  date,
+  badge,
+  fieldError,
+  spacer,
+} from "./ui.js";
+
+const defaultZone = () =>
+  Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Shanghai";
+
+export function projectInput(value = "", empty = "暂不归入项目", attrs = {}) {
+  return select(
+    [["", empty], ...S.projects.map((p) => [p.project_id, p.name])],
+    value,
+    attrs,
+  );
+}
+
+export function newProject(done) {
+  const name = input("", {
+    autofocus: true,
+    required: true,
+    maxlength: 200,
+    placeholder: "例如  产品体验优化",
+  });
+  const description = h("textarea", {
+    rows: 3,
+    maxlength: 10000,
+    placeholder: "这个项目关注什么？",
+  });
+  const submit = async () => {
+    if (!name.value.trim()) return fieldError("请填写项目名称。");
+    const p = await product("/projects", {
+      name: name.value.trim(),
+      description: description.value,
+    });
+    S.projects.unshift(p);
+    closeModal();
+    toast("已创建项目");
+    if (done) done(p);
+    else navigate("projects/" + p.project_id);
+  };
+  const ok = primary("创建项目", submit);
+  name.onkeydown = (e) => {
+    if (e.key === "Enter" && !e.isComposing) ok.click();
+  };
+  modal(
+    "新建项目",
+    label("项目名称", name),
+    label("项目说明", description),
+    buttons(btn("取消", closeModal), ok),
+  );
+}
+
+export function attachMeeting(doc) {
+  if (doc.project_id) return navigate("projects/" + doc.project_id);
+  if (!S.projects.length) return newProject(() => attachMeeting(doc));
+  let box = projectInput(S.projects[0].project_id);
+  modal(
+    "归入项目",
+    sub(doc.title),
+    label("目标项目", box),
+    hint(
+      "归入后将参与该项目的会前简报。若已有共享链接，链接持有人也可查看本场标题和已确认任务。",
+      "alert",
+    ),
+    buttons(
+      btn("新建项目", () => newProject(() => attachMeeting(doc)), "btn"),
+      primary("确认归入", async () => {
+        if (!box.value) return fieldError("请选择项目。");
+        await product(
+          "/projects/" + encodeURIComponent(box.value) + path("", doc),
+          {},
+          "PUT",
+        );
+        closeModal();
+        reload();
+        toast("已归入项目");
+      }),
+    ),
+  );
+}
+
+export async function storeSample() {
+  const packet = await api("/sample");
+  const preview = await api("/imports/preview", packet);
+  const saved = await api("/imports", {
+    ...packet,
+    preview_hash: preview.preview_hash,
+    idempotency_key: "sample-" + preview.preview_hash,
+  });
+  toast(
+    saved.created
+      ? "示例已加入会议库，可以开始修订和跟进"
+      : "已打开会议库中的示例",
+  );
+  navigate("meetings/" + saved.meeting_id);
+}
+
+export function samplePrompt() {
+  modal(
+    "保存示例会议",
+    sub(
+      "这是一场只读合成会议。保存到本地会议库后，可以修改发言、添加笔记和确认任务。",
+    ),
+    buttons(
+      btn("取消", closeModal),
+      primary("保存到会议库", storeSample, "plus"),
+    ),
+  );
+}
+
+export function openImport(project = "", preset = null) {
+  let mode = preset?.mode || "paste",
+    files = preset?.files || [],
+    order = 0;
+  const keyId = uid();
+  const title = input(preset?.title || "", {
+    placeholder: "留空则使用文件名或自动命名",
+    maxlength: 200,
+  });
+  const when = input(preset?.when || "", { type: "date" });
+  const zone = input(preset?.zone || defaultZone(), {
+    placeholder: "Asia/Shanghai",
+  });
+  const projectBox = projectInput(project);
+  const paste = h("textarea", {
+    rows: 8,
+    autofocus: true,
+    maxlength: 850000,
+    value: preset?.text || "",
+    placeholder:
+      "粘贴会议逐字稿，每位发言人单独一行。\n\n林悦：最终决定先向内部团队开放试用。\n周航：我来整理试用名单，明天交付。",
+  });
+  const format = select(
+    [
+      ["auto", "自动识别"],
+      ["text", "普通文本"],
+      ["srt", "SRT 字幕"],
+      ["vtt", "WebVTT 字幕"],
+      ["json", "JSON 数据"],
+    ],
+    preset?.format || "auto",
+    { "aria-label": "粘贴内容格式" },
+  );
+  const pick = input("", {
+    type: "file",
+    accept: ".txt,.md,.srt,.vtt,.json",
+    multiple: true,
+    hidden: true,
+  });
+  const source = div("stack"),
+    tabs = div("switch"),
+    list = div("file-list");
+  const fileTypes = {
+    txt: "text",
+    md: "text",
+    srt: "srt",
+    vtt: "vtt",
+    json: "json",
+  };
+  const snapshot = () => ({
+    mode,
+    files,
+    title: title.value,
+    when: when.value,
+    zone: zone.value,
+    text: paste.value,
+    format: format.value,
+  });
+  function drawFiles() {
+    list.replaceChildren(
+      ...files.map((f, i) =>
+        row(
+          icon("file", 16),
+          span("ellipsis", f.name),
+          spacer(),
+          i > 0 &&
+            ib(
+              "up",
+              "上移 " + f.name,
+              () => {
+                [files[i - 1], files[i]] = [files[i], files[i - 1]];
+                drawFiles();
+              },
+              "",
+              15,
+            ),
+          ib(
+            "close",
+            "移除 " + f.name,
+            () => {
+              files.splice(i, 1);
+              drawFiles();
+            },
+            "",
+            16,
+          ),
+        ),
+      ),
+    );
+  }
+  async function addFiles(inputFiles) {
+    try {
+      const all = Array.from(inputFiles);
+      if (!all.length) return;
+      if (all.length + files.length > 12)
+        throw Error("每场最多合并 12 个文件。");
+      if (
+        [...all, ...files].reduce(
+          (n, f) => n + (f.size ?? new Blob([f.content]).size),
+          0,
+        ) > 850000
+      )
+        throw Error("文件合计请控制在 850 KB 内。");
+      const selected = await Promise.all(
+        all.map(async (f) => {
+          const ext = f.name.toLowerCase().split(".").pop();
+          if (!Object.hasOwn(fileTypes, ext))
+            throw Error("请选择 TXT、MD、SRT、VTT 或 JSON 文件。");
+          let content;
+          try {
+            content = new TextDecoder("utf-8", { fatal: true }).decode(
+              await f.arrayBuffer(),
+            );
+          } catch {
+            throw Error("文件编码无法读取，请另存为 UTF-8。");
+          }
+          return { content, name: f.name, format: fileTypes[ext] };
+        }),
+      );
+      files.push(...selected);
+      drawFiles();
+      $(".form-error", dialog).hidden = true;
+    } catch (e) {
+      showError(e);
+    } finally {
+      pick.value = "";
+    }
+  }
+  pick.onchange = () => addFiles(pick.files);
+  const area = btn(
+    [
+      icon("upload", 24),
+      h("strong", {}, "选择文件或拖到这里"),
+      span("muted", "TXT、Markdown、SRT、VTT、JSON · 共 850 KB"),
+    ],
+    () => pick.click(),
+    "dropzone",
+  );
+  area.ondragover = (e) => {
+    e.preventDefault();
+    area.classList.add("over");
+  };
+  area.ondragleave = () => area.classList.remove("over");
+  area.ondrop = (e) => {
+    e.preventDefault();
+    area.classList.remove("over");
+    addFiles(e.dataTransfer.files);
+  };
+  function switchSource(next) {
+    mode = next;
+    tabs.replaceChildren(
+      ...[
+        ["paste", "粘贴转写", "align"],
+        ["file", "导入文件", "upload"],
+      ].map(([id, name, sym]) =>
+        btn(
+          name,
+          () => switchSource(id),
+          "plain switch-item " + (mode === id ? "active" : ""),
+          sym,
+        ),
+      ),
+    );
+    if (mode === "paste") {
+      source.replaceChildren(
+        paste,
+        row(
+          format,
+          spacer(),
+          btn(
+            "填入示例",
+            async () => {
+              const packet = await api("/sample");
+              if (!paste.value.trim()) {
+                const data = JSON.parse(packet.parts[0].content);
+                paste.value = data.turns
+                  .map((t) => t.speaker + "：" + t.text)
+                  .join("\n");
+                title.value = packet.title;
+                when.value = packet.meeting_date;
+                zone.value = packet.meeting_timezone;
+                format.value = "text";
+              } else fieldError("当前已有转写，请先清空再填入示例。");
+            },
+            "plain link",
+            "spark",
+          ),
+        ),
+      );
+    } else {
+      source.replaceChildren(
+        area,
+        pick,
+        list,
+        sub("按列表顺序合并为同一场会议。每个文件的时间从各自录音起点计算。"),
+      );
+      drawFiles();
+    }
+  }
+  function guess(text) {
+    if (/^WEBVTT/i.test(text)) return "vtt";
+    if (/^\s*(?:\d+\s*)?(?:\d+:)?\d{2}:\d\d[.,]\d{3}\s+-->/.test(text))
+      return "srt";
+    if (/^\s*\{/.test(text)) return "json";
+    return "text";
+  }
+  async function review() {
+    const current = ++order;
+    const snapshotNow = snapshot();
+    const sourceFormat =
+      format.value === "auto" ? guess(paste.value.trim()) : format.value;
+    const parts =
+      mode === "file"
+        ? [...files]
+        : [{ content: paste.value, format: sourceFormat, name: "粘贴文本" }];
+    if (!parts.length || parts.some((p) => !p.content.trim()))
+      return fieldError(
+        mode === "file" ? "请先选择转写文件。" : "请粘贴会议转写。",
+      );
+    const keepJsonZone =
+      parts.some((p) => p.format === "json") &&
+      zone.value === defaultZone() &&
+      !when.value;
+    const packet = {
+      title: title.value.trim() || null,
+      meeting_date: when.value || null,
+      meeting_timezone: keepJsonZone ? null : zone.value.trim() || null,
+      project_id: projectBox.value || null,
+      parts,
+    };
+    const preview = await api("/imports/preview", packet);
+    if (!dialog.open || current !== order || !source.isConnected) return;
+    const names = Object.keys(preview.speakers);
+    const save = async () => {
+      const result = await api("/imports", {
+        ...packet,
+        preview_hash: preview.preview_hash,
+        idempotency_key: keyId,
+      });
+      toast(
+        result.created
+          ? "会议已导入，已生成本地摘录"
+          : "这份转写已存在，已打开原会议",
+      );
+      navigate("meetings/" + result.meeting_id);
+    };
+    modal(
+      "确认导入",
+      group(
+        h("h3", {}, preview.title),
+        row(
+          badge(date(preview.meeting_date)),
+          badge(preview.meeting_timezone || "时区未提供"),
+          badge(parts.length + " 个来源"),
+        ),
+        sub(
+          preview.char_count.toLocaleString() +
+            " 字 · " +
+            preview.segment_count +
+            " 段转写 · " +
+            preview.timed +
+            " 个时间标记",
+        ),
+        names.length > 0 &&
+          div(
+            "row wrap",
+            names
+              .slice(0, 10)
+              .map((n) => badge(n + " · " + preview.speakers[n], "violet")),
+            names.length > 10 && "…",
+          ),
+        h(
+          "pre",
+          "preview",
+          preview.sample + (preview.char_count > 1200 ? "\n…" : ""),
+        ),
+        !preview.meeting_date &&
+          hint("未提供会议日期，明天、下周等表述会保留原样。", "calendar"),
+        preview.duplicate_id &&
+          hint("会议库中已有相同内容，继续将打开已有会议。", "link"),
+        hint(
+          "仅保存到当前工作区，并生成本地摘录。导入不会调用模型或创建任务。",
+        ),
+      ),
+      buttons(
+        btn("返回编辑", () => openImport(projectBox.value, snapshotNow)),
+        primary(
+          preview.duplicate_id ? "打开已有会议" : "确认导入",
+          save,
+          "check",
+        ),
+      ),
+    );
+  }
+  switchSource(mode);
+  modal(
+    "导入会议",
+    tabs,
+    source,
+    label("会议标题", title),
+    div("form-grid", label("会议日期（可选）", when), label("时区", zone)),
+    row(
+      label("所属项目", projectBox),
+      btn(
+        "新建",
+        () => newProject((p) => openImport(p.project_id, snapshot())),
+        "btn field-add",
+        "plus",
+      ),
+    ),
+    buttons(btn("取消", closeModal), primary("预览导入", review, "right")),
+  );
+  dialog.className = "wide";
+}
+
+export function settings() {
+  const token = input(S.key, {
+    type: "password",
+    placeholder: "本地未启用鉴权时留空",
+    autocomplete: "off",
+  });
+  const gateway = S.gateway;
+  modal(
+    "工作区设置",
+    div(
+      "setting-box",
+      row(
+        icon("shield"),
+        h("strong", {}, "本地优先"),
+        spacer(),
+        badge("v" + (S.version || "—")),
+      ),
+      sub(
+        "转写、校正、任务和个人笔记存放在本机服务。音视频文件只在当前浏览器中打开。",
+      ),
+    ),
+    group(
+      row(
+        h("h3", {}, "模型连接"),
+        badge(
+          gateway.available ? "Bohrium 已配置" : "本地模式",
+          gateway.available ? "sea" : "",
+        ),
+      ),
+      sub(
+        gateway.available
+          ? "每次使用模型前都可预览发送范围。可选模型：" +
+              gateway.models.join("、")
+          : "本地摘录、问答和核对无需密钥。如需模型归纳，请在服务端设置 BOHRIUM_API_KEY 后重启。请勿把模型密钥填到下面的工作区密钥栏。",
+      ),
+    ),
+    label("工作区密钥", token, "仅用于访问当前服务，在此标签页会话中保存。"),
+    div(
+      "setting-links",
+      link("高级工作台与飞书交付", "/classic#/integrations"),
+      link("接口文档", "/docs"),
+    ),
+    buttons(
+      btn("取消", closeModal),
+      primary("保存连接", () => {
+        key(token.value.trim());
+        closeModal();
+        location.reload();
+      }),
+    ),
+  );
+}

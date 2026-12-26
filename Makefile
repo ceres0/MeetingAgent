@@ -1,4 +1,4 @@
-.PHONY: install test lint demo eval serve
+.PHONY: install test lint demo eval serve offline browser
 
 install:
 	uv sync --frozen
@@ -16,4 +16,12 @@ eval:
 	uv run meeting-agent eval
 
 serve:
-	uv run meeting-agent serve --fake
+	uv run --frozen meeting-agent studio
+
+offline:
+	uv run --frozen meeting-agent studio --offline
+
+browser:
+	npm run lint
+	npm run format:check
+	npm test

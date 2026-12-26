@@ -9,6 +9,9 @@ from meeting_agent.schemas import ExactText
 from meeting_agent.studio.actions import SCHEMA as TASK_SCHEMA
 from meeting_agent.studio.actions import Confirmation, Plan, confirm_tasks, preview_tasks
 from meeting_agent.studio.checks import check_draft
+from meeting_agent.studio.continuity import SCHEMA as FLAGS_SCHEMA
+from meeting_agent.studio.continuity import Agenda, Flags, Search, brief, flags, search
+from meeting_agent.studio.exports import Export, export_document
 from meeting_agent.studio.gateway import AgentError
 from meeting_agent.studio.intelligence import ApprovedTool, ToolRequest, prepare
 from meeting_agent.studio.jobs import SCHEMA as JOB_SCHEMA
@@ -27,7 +30,7 @@ from meeting_agent.studio.transcript import (
     sample_input,
 )
 
-SCHEMA = LIBRARY_SCHEMA + EDIT_SCHEMA + TASK_SCHEMA + JOB_SCHEMA
+SCHEMA = LIBRARY_SCHEMA + EDIT_SCHEMA + TASK_SCHEMA + JOB_SCHEMA + FLAGS_SCHEMA
 
 
 class Manuscript(Versioned):
@@ -144,5 +147,25 @@ def install_studio(app, workspace):
     @router.get("/jobs/{job_id}")
     def job(job_id: str, request: Request, scope: str = Depends(workspace)):
         return request.app.state.studio.get(scope, job_id)
+
+    @router.post("/search")
+    def find(payload: Search, request: Request, scope: str = Depends(workspace)):
+        return search(request.app.state.store, scope, payload)
+
+    @router.post("/brief")
+    def briefing(payload: Agenda, request: Request, scope: str = Depends(workspace)):
+        return brief(request.app.state.store, scope, payload)
+
+    @router.patch("/meetings/{mid}/flags")
+    def set_flags(mid: str, payload: Flags, request: Request, scope: str = Depends(workspace)):
+        return flags(request.app.state.store, scope, mid, payload)
+
+    @router.post("/meetings/{mid}/export")
+    def export(mid: str, payload: Export, request: Request, scope: str = Depends(workspace)):
+        state = request.app.state
+        doc = load(state.store, scope, mid)
+        tasks = [] if mid == "sample" else state.store.list_product_tasks(scope, meeting_id=mid)
+        ai = state.studio.current(scope, doc)["ai_minutes"] if payload.ai else None
+        return export_document(doc, ai, tasks, payload)
 
     app.include_router(router)

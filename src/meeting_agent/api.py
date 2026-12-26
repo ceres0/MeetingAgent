@@ -14,7 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from meeting_agent import __version__
 from meeting_agent.config import Settings
 from meeting_agent.embeddings import EmbeddingError
-from meeting_agent.feishu_delivery import FeishuDeliveryService
+from meeting_agent.feishu_delivery import FeishuConfig, FeishuDeliveryService
 from meeting_agent.hybrid_retrieval import RetrievalService
 from meeting_agent.product_api import SHARES_SCHEMA, install_product_routes
 from meeting_agent.product_jobs import ProductJobs
@@ -68,7 +68,7 @@ class BodyLimitMiddleware:
 
 
 def create_app(settings: Settings | None = None, model: ModelPort | None = None, *,
-               gateway: Gateway | None = None) -> FastAPI:
+               gateway: Gateway | None = None, offline: bool = False) -> FastAPI:
     settings = settings or Settings()
 
     @asynccontextmanager
@@ -87,11 +87,14 @@ def create_app(settings: Settings | None = None, model: ModelPort | None = None,
             with app.state.store._connection() as connection:
                 connection.executescript(SHARES_SCHEMA)
                 connection.executescript(STUDIO_SCHEMA)
-            app.state.feishu = FeishuDeliveryService(app.state.store)
+            app.state.feishu = (FeishuDeliveryService(app.state.store, FeishuConfig.from_env({}))
+                                if offline else FeishuDeliveryService(app.state.store))
             resources.callback(app.state.feishu.close)
             app.state.product_jobs = ProductJobs(app.state.store, app.state.workflow)
             resources.callback(app.state.product_jobs.close)
-            app.state.studio = StudioJobs(app.state.store, gateway or Gateway(GatewaySettings()))
+            configured = (Gateway(GatewaySettings(_env_file=None, BOHRIUM_API_KEY=""))
+                          if offline else gateway or Gateway(GatewaySettings()))
+            app.state.studio = StudioJobs(app.state.store, configured)
             resources.callback(app.state.studio.close)
             yield
 
@@ -103,16 +106,32 @@ def create_app(settings: Settings | None = None, model: ModelPort | None = None,
     app.mount("/web", StaticFiles(directory=web_root), name="workbench-assets")
 
     @app.get("/", include_in_schema=False)
-    @app.get("/share/{token}", include_in_schema=False)
     @app.get("/meetings/{meeting_id}", include_in_schema=False)
     def browser_entry():
+        return FileResponse(web_root / "studio" / "index.html", headers={"Cache-Control": "no-store"})
+
+    @app.get("/classic", include_in_schema=False)
+    @app.get("/share/{token}", include_in_schema=False)
+    def prior_workbench():
         return FileResponse(web_root / "index.html", headers={"Cache-Control": "no-store"})
 
     @app.middleware("http")
     async def workbench_headers(request: Request, call_next):
+        if request.method in {"POST", "PUT", "PATCH", "DELETE"} and request.url.path.startswith("/v1/"):
+            origin = request.headers.get("origin")
+            if origin and origin.rstrip("/") != str(request.base_url).rstrip("/"):
+                return JSONResponse({"error": "ORIGIN_MISMATCH"}, status_code=403)
         response = await call_next(request)
         response.headers["Referrer-Policy"] = "no-referrer"
         response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
+        if request.url.path.startswith(("/web/studio/", "/meetings/")) or request.url.path == "/":
+            response.headers["Content-Security-Policy"] = (
+                "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+                "media-src 'self' blob:; img-src 'self' data: blob:; object-src 'none'; "
+                "connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
+            )
+            response.headers["Cache-Control"] = "no-cache"
         if request.url.path.startswith("/v1/"):
             response.headers["Cache-Control"] = "no-store"
         return response

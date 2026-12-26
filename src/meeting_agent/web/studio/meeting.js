@@ -1,0 +1,333 @@
+import {
+  S,
+  h,
+  div,
+  row,
+  span,
+  group,
+  icon,
+  sub,
+  btn,
+  ib,
+  primary,
+  buttons,
+  modal,
+  api,
+  toast,
+  navigate,
+  path,
+  isSample,
+  date,
+  badge,
+  spacer,
+  avatar,
+  current,
+  paint,
+  gotoTab,
+  titleRow,
+  copy,
+  projectName,
+} from "./ui.js";
+import { timeline, stopReview } from "./timeline.js";
+import { citations, cloud, jobBanner } from "./assistant.js";
+import { notes, verify, transcript, history, exportPanel } from "./review.js";
+import { actionList } from "./tasks.js";
+import { attachMeeting, storeSample } from "./intake.js";
+
+function details() {
+  const doc = S.doc;
+  modal(
+    "会议信息",
+    h("h3", {}, doc.title),
+    row(
+      icon("calendar", 16),
+      date(doc.meeting_date),
+      doc.meeting_timezone || "未提供时区",
+    ),
+    row(
+      icon("folder", 16),
+      projectName(doc.project_id) || "未归入项目",
+      spacer(),
+      !isSample() &&
+        btn(
+          doc.project_id ? "查看项目" : "归入项目",
+          () => attachMeeting(doc),
+          "plain link sm",
+          "right",
+        ),
+    ),
+    titleRow("发言人", badge(Object.keys(doc.speakers).length + " 人")),
+    div(
+      "row wrap",
+      Object.entries(doc.speakers).map(([s, n]) =>
+        span("person-tag", avatar(s, "small"), s, span("muted", n + " 段")),
+      ),
+    ),
+    titleRow("来源文件", badge(doc.parts.length + " 个")),
+    doc.parts.map((p, i) =>
+      row(
+        icon("file", 15),
+        span("ellipsis", p.name),
+        badge(p.format.toUpperCase()),
+      ),
+    ),
+    buttons(
+      btn("版本记录", history, "btn sm", "history"),
+      spacer(),
+      isSample()
+        ? primary("保存示例", storeSample, "plus")
+        : btn(
+            "复制本机链接",
+            () => copy(location.origin + path()),
+            "btn sm",
+            "link",
+          ),
+    ),
+  );
+}
+function minutesGroup(title, symbol, tone, items, numbered = false) {
+  if (!items.length) return null;
+  return h(
+    "section",
+    "minutes-section",
+    h(
+      "h3",
+      "section-title",
+      span("section-icon " + tone, icon(symbol, 18)),
+      title,
+      span("count", items.length),
+    ),
+    div(
+      "point-list",
+      items.map((item, i) =>
+        div(
+          "point",
+          numbered
+            ? span("num", String(i + 1).padStart(2, "0"))
+            : span("point-dot " + tone),
+          h("p", "flow-text", item.text, " ", citations(item.refs)),
+        ),
+      ),
+    ),
+  );
+}
+function minutes() {
+  const m = current();
+  const local = m.engine === "local";
+  const doc = S.doc;
+  const first = doc.turns[0];
+  const same =
+    local &&
+    m.decisions.length &&
+    m.summary.every((x) => m.decisions.some((d) => d.text === x.text));
+  const summary =
+    same &&
+    first &&
+    first.text.length >= 10 &&
+    first.text.length < 180 &&
+    /(讨论|议题|关注|重点|评审|同步|议程)/.test(first.text)
+      ? [{ text: first.text, refs: [first.id] }]
+      : m.summary;
+  const identical = same && summary === m.summary;
+  return div(
+    "minutes",
+    div(
+      "overview",
+      div(
+        "title-row",
+        h(
+          "h3",
+          "section-title",
+          icon("spark", 19, true),
+          local ? "会议概览" : "智能摘要",
+        ),
+        span("note-source", local ? "本地摘录" : m.model),
+      ),
+      div(
+        "overview-copy",
+        summary.map((item) =>
+          span("", item.text, citations(item.refs, true), " "),
+        ),
+      ),
+      doc.ai_minutes &&
+        div(
+          "row wrap",
+          btn(
+            S.mode === "ai" ? "切回本地摘录" : "查看模型归纳",
+            () => {
+              S.mode = S.mode === "ai" ? "local" : "ai";
+              paint();
+            },
+            "plain link sm",
+            "history",
+          ),
+        ),
+    ),
+    !identical && minutesGroup("关键决定", "flag", "violet", m.decisions, true),
+    m.actions.length ? actionList(m.actions) : null,
+    minutesGroup("风险与阻塞", "alert", "gold", m.risks),
+    minutesGroup("待确认问题", "chat", "blue", m.questions),
+    minutesGroup("变更与更正", "history", "sea", m.changes),
+    minutesGroup("讨论中的建议", "idea", "sage", m.proposals),
+    !m.actions.length &&
+      !m.decisions.length &&
+      div(
+        "small-card",
+        h("strong", {}, "没有提取到明确的决定或承诺"),
+        sub("可以在逐字稿中选中一段发言，用加号补充行动。"),
+        btn("查看逐字稿", () => gotoTab("transcript"), "plain link", "align"),
+      ),
+    div(
+      "endnote",
+      icon("shield", 15),
+      span(
+        "",
+        local
+          ? "本地提取已检查 " +
+              m.scanned_turns +
+              " 段发言。若有遗漏，可从逐字稿补充行动。"
+          : "内容由模型归纳，请逐项核对来源。",
+      ),
+    ),
+    isSample() &&
+      div(
+        "small-card sample-callout",
+        group(
+          h("strong", {}, "这是合成示例"),
+          sub("保存到会议库后可以校正发言和跟进行动。"),
+        ),
+        btn("保存示例", storeSample, "btn", "plus"),
+      ),
+  );
+}
+
+export function meetingTools() {
+  const doc = S.doc;
+  const item = S.meetings.find((m) => m.meeting_id === doc.meeting_id);
+  return [
+    item &&
+      ib(
+        "star",
+        item.pinned ? "取消收藏" : "收藏会议",
+        async () => {
+          await api(path("/flags"), { pinned: !item.pinned }, "PATCH");
+          item.pinned = !item.pinned;
+          paint();
+          toast(item.pinned ? "会议已收藏" : "已取消收藏");
+        },
+        item.pinned ? "starred" : "",
+      ),
+    ib("history", "版本记录", history, "desktop-only"),
+    btn("导出", exportPanel, "btn sm export", "download"),
+    isSample() && btn("保存示例", storeSample, "btn sm desktop-only", "plus"),
+    ib("more", "会议信息", details),
+    !S.assistant &&
+      btn(
+        [icon("spark", 16, true), span("desktop-only", "会议助手")],
+        () => {
+          S.assistant = true;
+          S.rail = "ask";
+          paint();
+        },
+        "btn tint sm",
+        null,
+        { "aria-label": "打开会议助手" },
+      ),
+  ];
+}
+
+export function meetingPage() {
+  const doc = S.doc;
+  const speakers = Object.keys(doc.speakers);
+  const last = doc.turns.at(-1);
+  const duration =
+    doc.parts.length === 1 && last?.end != null
+      ? Math.ceil(last.end / 60)
+      : null;
+  const tabs = [
+    ["minutes", "会议纪要"],
+    ["transcript", "逐字稿"],
+    ["verify", "纪要核对"],
+    ["notes", "笔记"],
+  ];
+  const piece = { minutes, transcript, verify, notes }[S.tab] || minutes;
+  return div(
+    "meeting-content",
+    div(
+      "meeting-heading",
+      div(
+        "headline",
+        h("h1", "flow-text", doc.title),
+        isSample() && badge("示例", "demo"),
+      ),
+      div(
+        "metadata",
+        span("", icon("calendar", 15), date(doc.meeting_date)),
+        span("meta-dot"),
+        span(
+          "",
+          icon(duration ? "clock" : "align", 15),
+          duration ? duration + " 分钟" : doc.turns.length + " 段发言",
+        ),
+        speakers.length > 0 && [
+          span("meta-dot"),
+          btn(
+            [
+              span(
+                "avatars",
+                speakers.slice(0, 4).map((s) => avatar(s, "small")),
+              ),
+              speakers.length + " 位发言人",
+            ],
+            details,
+            "speaker-group",
+          ),
+        ],
+        !!doc.project_id && [
+          span("meta-dot"),
+          btn(
+            projectName(doc.project_id),
+            () => navigate("projects/" + doc.project_id),
+            "plain meta-project",
+            "folder",
+          ),
+        ],
+      ),
+    ),
+    timeline(doc),
+    jobBanner(),
+    div(
+      "tabs",
+      tabs.map(([id, name]) =>
+        btn(
+          name,
+          () => {
+            stopReview();
+            gotoTab(id);
+          },
+          "tab " + (S.tab === id ? "active" : ""),
+          null,
+          { "aria-pressed": String(S.tab === id) },
+        ),
+      ),
+      spacer(),
+      S.tab === "minutes" &&
+        btn(
+          [
+            icon("spark", 15),
+            span("desktop-only", S.gateway.available ? "模型精读" : "连接模型"),
+          ],
+          () => cloud("minutes"),
+          "plain link sm model-read",
+          null,
+          {
+            "aria-label": S.gateway.available ? "模型精读" : "连接模型",
+            title: S.gateway.available
+              ? "使用模型归纳本场会议"
+              : "配置可选的模型网关",
+          },
+        ),
+    ),
+    h("section", { class: "tab-body", id: "content-" + S.tab }, piece()),
+  );
+}

@@ -1,0 +1,244 @@
+"""Portable outputs. No internal ledgers, raw prompts or unselected private notes."""
+
+import json
+import re
+from datetime import UTC, date, datetime
+from html import escape
+from typing import Literal
+
+from pydantic import Field
+
+from meeting_agent.storage import Conflict
+from meeting_agent.studio.minutes import local_minutes
+from meeting_agent.studio.transcript import Versioned, check_version
+
+HEADINGS = {
+    "summary": "会议摘要",
+    "decisions": "会议决定",
+    "changes": "更正与变更",
+    "actions": "待确认行动",
+    "risks": "风险",
+    "questions": "待确认问题",
+    "proposals": "讨论中的建议",
+}
+STATES = {
+    "open": "待开始",
+    "in_progress": "进行中",
+    "blocked": "阻塞",
+    "completed": "已完成",
+    "cancelled": "已取消",
+}
+
+
+class Export(Versioned):
+    format: Literal["markdown", "text", "vtt", "json", "calendar"]
+    ai: bool = False
+    include_evidence: bool = False
+    include_memo: bool = False
+    redact_contacts: bool = False
+    part: int | None = Field(default=None, ge=0, le=9999)
+
+
+def redact(value):
+    value = re.sub(r"(?i)[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}", "[邮箱]", value)
+    return re.sub(r"(?<!\d)(?:\+?86[ -]?)?1[3-9]\d(?:[ -]?\d){8}(?!\d)", "[手机号]", value)
+
+
+def timestamp(value):
+    if not 0 <= value <= 3_600_000:
+        raise Conflict("invalid time", "incomplete_timing")
+    t = round(1000 * value)
+    return f"{t // 3600000:02d}:{(t // 60000) % 60:02d}:{(t // 1000) % 60:02d}.{t % 1000:03d}"
+
+
+def _markdown(value):
+    value = escape(str(value or "").replace("\r", " ").replace("\n", " "), quote=False)
+    return re.sub(r"([\\\x60*_\[\]#|])", r"\\\1", value)
+
+
+def _caption(t):
+    return (f"{t['speaker']}：" if t["speaker"] else "") + t["text"]
+
+
+def _doc(doc, minutes, tasks, options):
+    loc = {t["id"]: t for t in doc["turns"]}
+    lines = [
+        f"# {_markdown(doc['title'])}",
+        "",
+        f"{doc['meeting_date'] or '日期未提供'} · 修订 {doc['revision']} · "
+        + (
+            "本地摘录"
+            if minutes["engine"] == "local"
+            else f"模型归纳 / {_markdown(minutes['model'])}"
+        ),
+        "",
+        "以下为整理稿，请在发送前核对。",
+    ]
+    seen = set()
+    cited = []
+    for key, label in HEADINGS.items():
+        if not minutes[key]:
+            continue
+        lines += ["", "## " + label, ""]
+        for item in minutes[key]:
+            text = _markdown(item["text"])
+            if key == "actions":
+                text = f"{_markdown(item['owner'] or '负责人待定')} · {text} · {_markdown(item['due_date'] or item['due_raw'] or '期限待定')}"
+                if item.get("condition"):
+                    text += " · 前提：" + _markdown(item["condition"])
+            refs = []
+            for tid in item["refs"]:
+                t = loc[tid]
+                stamp = timestamp(t["start"])[:-4] if t["start"] is not None else t["clock"]
+                refs.append(f"{tid} {stamp}" if stamp else tid)
+                if tid not in seen:
+                    cited.append(t)
+                    seen.add(tid)
+            lines.append(f"- {text} 〔{', '.join(refs)}〕")
+    if tasks:
+        lines += ["", "## 已确认任务与当前进度", ""]
+        for t in tasks:
+            lines.append(
+                f"- {_markdown(t['owner'])} · {_markdown(t['title'])} · {_markdown(t['due_date'] or '日期未定')} · {STATES.get(t['status'], '待确认')}"
+            )
+    if options.include_evidence and cited:
+        lines += ["", "## 引用发言", ""]
+        for t in cited:
+            suffix = "（含人工校正）" if t["edited"] else ""
+            lines.append(f"- {t['id']} · 第 {t['part'] + 1} 段 · {_markdown(_caption(t))}{suffix}")
+    if options.include_memo and doc["memo"]:
+        lines += ["", "## 个人笔记", "", *[_markdown(line) for line in doc["memo"].splitlines()]]
+    return "\n".join(lines) + "\n"
+
+
+def _ical(value):
+    return (
+        str(value)
+        .replace("\\", "\\\\")
+        .replace("\r", "")
+        .replace("\n", "\\n")
+        .replace(",", "\\,")
+        .replace(";", "\\;")
+    )
+
+
+def _fold(value):
+    chunks = [""]
+    length = 0
+    for char in value:
+        count = len(char.encode("utf-8"))
+        if length + count > 75:
+            chunks.append(" ")
+            length = 1
+        chunks[-1] += char
+        length += count
+    return "\r\n".join(chunks)
+
+
+def calendar(tasks):
+    lines = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Meeting Agent//Meeting Studio//ZH",
+        "CALSCALE:GREGORIAN",
+    ]
+    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+    count = 0
+    for task in tasks:
+        if task["status"] in {"completed", "cancelled"}:
+            continue
+        try:
+            day = date.fromisoformat(task.get("due_date") or "")
+        except ValueError:
+            continue
+        count += 1
+        lines += [
+            "BEGIN:VEVENT",
+            f"UID:{task['task_id']}@meeting-agent.local",
+            f"DTSTAMP:{stamp}",
+            f"SEQUENCE:{task['version']}",
+            f"DTSTART;VALUE=DATE:{day.strftime('%Y%m%d')}",
+            "SUMMARY:" + _ical(f"到期 · {task['title']}"),
+            "DESCRIPTION:"
+            + _ical(f"{task['owner']} · {STATES[task['status']]} · {task['meeting_title']}"),
+            "TRANSP:TRANSPARENT",
+            "END:VEVENT",
+        ]
+    if not count:
+        raise Conflict("no calendar dates", "no_calendar_dates")
+    return "\r\n".join(_fold(line) for line in [*lines, "END:VCALENDAR"]) + "\r\n", count
+
+
+def export_document(doc, ai, tasks, options):
+    check_version(doc, options)
+    turns = [t for t in doc["turns"] if options.part is None or t["part"] == options.part]
+    if not turns:
+        raise Conflict("invalid range", "invalid_part")
+    kind = options.format
+    count = len(turns)
+    if kind == "calendar":
+        # Redact before line folding so long names cannot split a contact in half.
+        if options.redact_contacts:
+            tasks = [
+                {**task, **{key: redact(task[key]) for key in ("owner", "title", "meeting_title")}}
+                for task in tasks
+            ]
+        content, count = calendar(tasks)
+        extension, mime = "ics", "text/calendar"
+    elif kind == "markdown":
+        if options.ai and not ai:
+            raise Conflict("no current minutes", "stale_document")
+        content = _doc(doc, ai if options.ai else local_minutes(doc), tasks, options)
+        extension, mime = "md", "text/markdown"
+    elif kind == "json":
+        data = {k: doc[k] for k in ("title", "meeting_date", "meeting_timezone")}
+        data["turns"] = [
+            {
+                "text": t["text"],
+                "speaker": t["speaker"],
+                "timestamp_start": t["start"],
+                "timestamp_end": t["end"],
+            }
+            for t in turns
+        ]
+        content = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
+        extension, mime = "json", "application/json"
+    elif kind == "vtt":
+        if (
+            len({t["part"] for t in turns}) != 1
+            or any(
+                t["start"] is None
+                or t["end"] is None
+                or t["end"] > 3600000
+                or round(t["end"] * 1000) <= round(t["start"] * 1000)
+                for t in turns
+            )
+            or any(t["start"] < prev["start"] for prev, t in zip(turns, turns[1:], strict=False))
+        ):
+            raise Conflict("complete timed captions required", "incomplete_timing")
+        lines = ["WEBVTT", ""]
+        for i, t in enumerate(turns, 1):
+            lines.extend(
+                [
+                    str(i),
+                    f"{timestamp(t['start'])} --> {timestamp(t['end'])}",
+                    escape(" ".join(_caption(t).splitlines()), quote=False),
+                    "",
+                ]
+            )
+        content = "\n".join(lines) + "\n"
+        extension, mime = "vtt", "text/vtt"
+    else:
+        lines = []
+        prior = None
+        for t in turns:
+            if prior != t["part"] and len(doc["parts"]) > 1:
+                lines.append(f"【第 {t['part'] + 1} 段】")
+            prior = t["part"]
+            stamp = timestamp(t["start"]) if t["start"] is not None else t["clock"]
+            lines.append((f"[{stamp}] " if stamp else "") + _caption(t))
+        content = "\n".join(lines) + "\n"
+        extension, mime = "txt", "text/plain"
+    if options.redact_contacts and kind != "calendar":
+        content = redact(content)
+    return {"content": content, "extension": extension, "mime": mime, "count": count}

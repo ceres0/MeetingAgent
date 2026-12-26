@@ -17,3 +17,7 @@ dist/
 *.egg-info/
 reports/ci/
 *.json.lock
+
+node_modules/
+test-results/
+playwright-report/

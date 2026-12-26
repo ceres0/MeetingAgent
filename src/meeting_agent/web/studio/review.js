@@ -1,0 +1,720 @@
+import {
+  S,
+  uid,
+  h,
+  div,
+  row,
+  span,
+  group,
+  icon,
+  label,
+  input,
+  select,
+  sub,
+  btn,
+  ib,
+  primary,
+  closeModal,
+  buttons,
+  modal,
+  dialog,
+  api,
+  toast,
+  path,
+  isSample,
+  hint,
+  badge,
+  fieldError,
+  spacer,
+  version,
+  day,
+  stamp,
+  saveFile,
+  copy,
+  choice,
+  paint,
+  avatar,
+  empty,
+  titleRow,
+} from "./ui.js";
+import { samplePrompt } from "./intake.js";
+import { citations, cloud } from "./assistant.js";
+import { prepareTasks } from "./tasks.js";
+
+const categories = {
+  aligned: "表述相符",
+  conflict: "字段不一致",
+  changed: "后文有调整",
+  condition: "遗漏条件",
+  tentative: "提议或未决",
+  unsupported: "依据不足",
+  review: "待核对语义",
+};
+const kinds = {
+  alias: "批量改名",
+  text: "发言校正",
+  speaker: "发言人调整",
+  bookmark: "标记发言",
+  memo: "会后笔记",
+};
+export async function correct(kind, target, value) {
+  if (isSample()) return samplePrompt();
+  const doc = S.doc;
+  const change = {
+    ...version(doc),
+    kind,
+    target,
+    value,
+    idempotency_key: uid(),
+  };
+  const result = await api(path("/corrections"), change);
+  if (doc !== S.doc) return;
+  if (result.revision !== doc.revision + 1)
+    throw Error("会议已变化，请重新打开后再试。");
+  const fresh = await api(path());
+  if (doc !== S.doc) return;
+  const changed = doc.content_revision !== fresh.content_revision;
+  if (changed) {
+    S.messages = [];
+    S.mode = "local";
+    S.activeJob = null;
+    S.localChecks.delete(doc.meeting_id);
+    S.reviewFilter = "all";
+  }
+  if (kind === "memo") S.notes.delete(doc.meeting_id);
+  if (changed)
+    S.questions.set(doc.meeting_id + ":" + fresh.content_revision, S.messages);
+  Object.assign(doc, fresh);
+  S.byId = new Map(doc.turns.map((t) => [t.id, t]));
+  closeModal();
+  paint();
+  toast(
+    kind === "bookmark"
+      ? value
+        ? "发言已标记"
+        : "已取消标记"
+      : "已保存第 " + result.revision + " 版",
+  );
+}
+function editTurn(turn) {
+  if (isSample()) return samplePrompt();
+  const text = h("textarea", {
+    rows: 6,
+    maxlength: 2000,
+    value: turn.text,
+    autofocus: true,
+  });
+  modal(
+    "校正发言",
+    row(
+      avatar(turn.speaker, "small"),
+      turn.speaker || "未标注",
+      badge(stamp(turn)),
+    ),
+    label("发言内容", text),
+    h(
+      "details",
+      "details",
+      h("summary", {}, "查看未经校正的原话"),
+      sub(turn.quote),
+    ),
+    hint(
+      "保留原话与历史版本。将更新本地摘录，旧模型结果和核对结果会退出当前版本。已确认任务不变。",
+    ),
+    buttons(
+      turn.text !== turn.original_text &&
+        btn("恢复原话", () => (text.value = turn.original_text), "plain link"),
+      spacer(),
+      btn("取消", closeModal),
+      primary(
+        "保存校正",
+        () => {
+          if (!text.value.trim()) return fieldError("请输入发言内容。");
+          if (turn.text === text.value.trim()) return closeModal();
+          return correct(
+            "text",
+            turn.id,
+            text.value.trim() === turn.original_text ? "" : text.value.trim(),
+          );
+        },
+        "check",
+      ),
+    ),
+  );
+}
+function rename(turn) {
+  if (isSample()) return samplePrompt();
+  const name = input(turn.speaker || "", { maxlength: 100, autofocus: true });
+  const total = S.doc.turns.filter(
+    (t) => t.original_speaker === turn.original_speaker,
+  ).length;
+  const range = select(
+    [
+      ["speaker", "仅这一段"],
+      ...(turn.original_speaker
+        ? [
+            [
+              "alias",
+              "全部「" + turn.original_speaker + "」发言（" + total + " 段）",
+            ],
+          ]
+        : []),
+    ],
+    turn.original_speaker && total > 1 ? "alias" : "speaker",
+  );
+  modal(
+    "调整发言人",
+    label("显示名称", name, "留空可清除该范围的改名。"),
+    label("应用范围", range),
+    hint("逐段设置优先于批量改名。已确认任务的负责人不会自动改变。"),
+    buttons(
+      btn("取消", closeModal),
+      primary(
+        "保存姓名",
+        () =>
+          correct(
+            range.value,
+            range.value === "alias" ? turn.original_speaker : turn.id,
+            name.value,
+          ),
+        "check",
+      ),
+    ),
+  );
+}
+export function transcript() {
+  const doc = S.doc;
+  const query = input(S.transcriptFilter || "", {
+    type: "search",
+    placeholder: "查找发言内容",
+    "aria-label": "查找发言内容",
+  });
+  const speaker = select(
+    [
+      ["", "所有发言人"],
+      ...Object.keys(doc.speakers).map((name) => [name, name]),
+    ],
+    S.speaker || "",
+    { "aria-label": "按发言人筛选" },
+  );
+  const bookmarks = choice("仅标记", Boolean(S.bookmarks), () => update());
+  const list = div("transcript-list"),
+    summary = span("muted tiny"),
+    pages = div("pagination");
+  let page = S.transcriptPage || 0;
+  function update(reset = true) {
+    if (reset) page = 0;
+    const term = query.value.trim().toLowerCase();
+    S.transcriptFilter = term;
+    S.bookmarks = bookmarks.node.checked;
+    S.speaker = speaker.value;
+    const turns = doc.turns.filter(
+      (t) =>
+        (!S.speaker || t.speaker === S.speaker) &&
+        (!S.bookmarks || t.bookmark) &&
+        (!term ||
+          t.text.toLowerCase().includes(term) ||
+          t.speaker?.toLowerCase().includes(term)),
+    );
+    const selected = turns.findIndex((t) => t.id === S.focus);
+    if (!reset && selected !== -1) page = Math.floor(selected / 80);
+    const last = Math.max(0, Math.ceil(turns.length / 80) - 1);
+    page = Math.min(last, page);
+    S.transcriptPage = page;
+    summary.textContent = turns.length + " 段发言";
+    pages.replaceChildren();
+    if (last > 0)
+      pages.append(
+        btn(
+          "上一页",
+          () => {
+            page--;
+            S.focus = null;
+            update(false);
+            list.scrollIntoView();
+          },
+          "btn sm",
+          null,
+          { disabled: page === 0 },
+        ),
+        span("muted", page + 1 + " / " + (last + 1)),
+        btn(
+          "下一页",
+          () => {
+            page++;
+            S.focus = null;
+            update(false);
+            list.scrollIntoView();
+          },
+          "btn sm",
+          null,
+          { disabled: page === last },
+        ),
+      );
+    const rows = turns.slice(page * 80, page * 80 + 80).map((t) => {
+      const name = t.speaker || "未标注";
+      const caption = btn(
+        [avatar(t.speaker), h("strong", {}, name), icon("down", 13)],
+        () => rename(t),
+        "speaker-name",
+        null,
+        { title: "调整发言人" },
+      );
+      const mark = btn(
+        icon("bookmark", 16, t.bookmark),
+        () => correct("bookmark", t.id, t.bookmark ? "" : "1"),
+        "icon-btn " + (t.bookmark ? "link" : ""),
+        null,
+        {
+          "aria-label": t.bookmark ? "取消标记" : "标记发言",
+          title: t.bookmark ? "取消标记" : "标记发言",
+        },
+      );
+      return h(
+        "article",
+        {
+          id: "turn-" + t.id,
+          class: "transcript-item " + (t.id === S.focus ? "selected" : ""),
+        },
+        div(
+          "turn-meta",
+          caption,
+          btn(
+            stamp(t),
+            () => {
+              S.seek?.(t.id);
+            },
+            "plain link code",
+          ),
+          doc.parts.length > 1 && badge("文件 " + (t.part + 1)),
+          t.edited && badge("已校正", "gold"),
+          spacer(),
+          mark,
+          ib("edit", "校正发言", () => editTurn(t), "", 16),
+          ib(
+            "plus",
+            "从发言补充任务",
+            () =>
+              prepareTasks([
+                { refs: [t.id], text: t.text.slice(0, 200), owner: null },
+              ]),
+            "",
+            16,
+          ),
+        ),
+        h("p", "turn-text", t.text),
+        t.edited &&
+          h(
+            "details",
+            "details turn-original",
+            h("summary", {}, "原始发言"),
+            sub(t.quote),
+          ),
+      );
+    });
+    list.replaceChildren(...rows);
+    if (!rows.length)
+      list.append(
+        empty(
+          "没有找到匹配的发言",
+          "可以切换发言人或清空搜索内容。",
+          btn(
+            "清空筛选",
+            () => {
+              query.value = "";
+              speaker.value = "";
+              bookmarks.node.checked = false;
+              update();
+            },
+            "btn sm",
+          ),
+          "search",
+        ),
+      );
+  }
+  query.oninput = () => update();
+  speaker.onchange = () => update();
+  update(false);
+  return group(
+    div("transcript-tools", query, speaker, bookmarks.view),
+    row(summary, spacer(), span("muted tiny", "点击姓名可调整发言人")),
+    list,
+    pages,
+  );
+}
+export function history() {
+  const doc = S.doc;
+  modal(
+    "版本记录",
+    hint("原始转写始终保留。人工校正只修改工作台中展示和分析的内容。"),
+    [...doc.changes]
+      .reverse()
+      .map((edit) =>
+        div(
+          "small-card",
+          row(
+            badge("v" + edit.revision),
+            h("strong", {}, kinds[edit.kind]),
+            span("muted", edit.target === "meeting" ? "" : edit.target),
+            spacer(),
+            day(edit.created_at),
+          ),
+          edit.kind !== "bookmark" && sub(edit.value || "恢复原始内容"),
+        ),
+      ),
+    row(
+      badge("v0"),
+      h("strong", {}, "原始转写"),
+      spacer(),
+      day(doc.created_at),
+    ),
+  );
+}
+export function notes() {
+  const doc = S.doc;
+  const area = h("textarea", {
+    rows: 10,
+    placeholder: "记录需要带到下次例会的问题、自己的观察，或会后确认的信息。",
+    maxlength: 20000,
+    value: S.notes.get(doc.meeting_id) ?? doc.memo,
+    oninput: (e) => {
+      S.notes.set(doc.meeting_id, e.target.value);
+      status.textContent = "尚未保存";
+    },
+  });
+  const status = span(
+    "muted tiny",
+    S.notes.has(doc.meeting_id) ? "尚未保存" : doc.memo ? "已保存到工作区" : "",
+  );
+  const saved = doc.turns.filter((t) => t.bookmark);
+  return group(
+    titleRow("会后笔记", status, "edit"),
+    area,
+    div(
+      "note-actions",
+      sub("不会发给模型，导出纪要时可选择是否附上。"),
+      primary(
+        "保存笔记",
+        () => correct("memo", "meeting", area.value),
+        "check",
+      ),
+    ),
+    titleRow("标记的发言", badge(saved.length + " 段"), "bookmark"),
+    saved.length
+      ? saved.map((t) =>
+          div(
+            "small-card",
+            row(h("strong", {}, t.speaker || "发言"), citations([t.id])),
+            h("p", "flow-text", t.text),
+          ),
+        )
+      : sub("在逐字稿中点书签图标，即可把重点发言收在这里。"),
+  );
+}
+function finalDraft(draft, review) {
+  const chars = Array.from(draft);
+  for (const line of [...review.lines].reverse())
+    if (review.accepted.has(line.id))
+      chars.splice(line.start, line.end - line.start, line.suggestion);
+  return chars.join("");
+}
+export function verify() {
+  const doc = S.doc;
+  const id = doc.meeting_id;
+  const review = S.localChecks.get(id);
+  const area = h("textarea", {
+    maxlength: 12000,
+    rows: review ? 4 : 8,
+    value: S.drafts.get(id) || "",
+    placeholder:
+      "粘贴你或其他工具整理的纪要，每行一个说法。\n例如：本周五将面向全量用户发布。",
+  });
+  const results = div("check-results");
+  area.oninput = () => {
+    S.drafts.set(id, area.value);
+    S.localChecks.delete(id);
+    results.replaceChildren(sub("草稿已改动，请重新核对。"));
+  };
+  const check = async (useModel) => {
+    if (!area.value.trim()) return toast("请先粘贴需要核对的纪要。", true);
+    S.drafts.set(id, area.value);
+    if (useModel) return cloud("verify", { draft: area.value });
+    const draft = area.value;
+    const res = await api(path("/verify"), { ...version(), draft });
+    if (S.doc !== doc || area.value !== draft) return;
+    S.localChecks.set(id, {
+      ...res,
+      draft,
+      content_revision: doc.content_revision,
+      accepted: new Set(),
+      ignored: new Set(),
+    });
+    S.reviewFilter = "all";
+    paint();
+  };
+  const file = input("", { type: "file", accept: ".txt,.md", hidden: true });
+  file.onchange = async () => {
+    const f = file.files[0];
+    if (!f) return;
+    const text = f.size <= 48000 ? await f.text() : "";
+    if (!text || Array.from(text).length > 12000)
+      return toast("请选择 12,000 字以内的文本。", true);
+    area.value = text;
+    area.oninput();
+  };
+  const valid =
+    review &&
+    review.content_revision === doc.content_revision &&
+    review.draft === area.value;
+  if (valid) {
+    const render = () => {
+      const concerns = review.lines.filter(
+        (l) =>
+          l.kind !== "aligned" &&
+          !review.accepted.has(l.id) &&
+          !review.ignored.has(l.id),
+      );
+      const edited = finalDraft(area.value, review);
+      const filters = select(
+        [
+          ["all", "全部 " + review.lines.length + " 项"],
+          ["concerns", "待处理 " + concerns.length + " 项"],
+        ],
+        S.reviewFilter || "all",
+        {
+          "aria-label": "核对结果筛选",
+          onchange: (e) => {
+            S.reviewFilter = e.target.value;
+            render();
+          },
+        },
+      );
+      const visible = S.reviewFilter === "concerns" ? concerns : review.lines;
+      results.replaceChildren(
+        row(
+          h("strong", {}, review.engine === "local" ? "本地核对" : "模型核对"),
+          badge("已查 " + review.scanned_turns + " 段"),
+          spacer(),
+          filters,
+        ),
+        sub("相符只表示找到了相关依据。请结合转写确认语义与是否有遗漏。"),
+        ...visible.map((line) => {
+          const accepted = review.accepted.has(line.id),
+            dismissed = review.ignored.has(line.id);
+          const take = () => {
+            review.ignored.delete(line.id);
+            accepted
+              ? review.accepted.delete(line.id)
+              : review.accepted.add(line.id);
+            render();
+          };
+          const ignore = () => {
+            review.accepted.delete(line.id);
+            dismissed
+              ? review.ignored.delete(line.id)
+              : review.ignored.add(line.id);
+            render();
+          };
+          return div(
+            "check-item",
+            row(
+              badge(
+                categories[line.kind],
+                line.kind === "aligned" ? "sea" : "gold",
+              ),
+              citations(line.refs, true),
+              spacer(),
+              accepted
+                ? badge("已采纳", "sea")
+                : dismissed
+                  ? badge("保留原句")
+                  : null,
+            ),
+            h("strong", "flow-text", line.text),
+            sub(line.reason),
+            line.suggestion &&
+              div("suggestion", h("strong", {}, "建议改为　"), line.suggestion),
+            line.kind !== "aligned" &&
+              row(
+                line.suggestion &&
+                  btn(
+                    accepted ? "撤销采纳" : "采纳修订",
+                    take,
+                    "plain link sm",
+                    "check",
+                  ),
+                btn(dismissed ? "恢复核对" : "保留原句", ignore, "plain sm"),
+              ),
+          );
+        }),
+        titleRow(
+          "修订稿",
+          badge("采纳 " + review.accepted.size + " 项", "violet"),
+        ),
+        h("pre", "preview", edited),
+        div(
+          "row wrap",
+          btn("复制修订稿", () => copy(edited), "btn sm", "copy"),
+          btn(
+            "导出 Markdown",
+            () => saveFile(doc.title + "-修订稿.md", edited, "text/markdown"),
+            "btn sm",
+            "download",
+          ),
+          btn(
+            "下载核对记录",
+            () =>
+              saveFile(
+                doc.title + "-核对.json",
+                JSON.stringify(
+                  {
+                    ...review,
+                    accepted: Array.from(review.accepted),
+                    ignored: Array.from(review.ignored),
+                    edited,
+                  },
+                  null,
+                  2,
+                ),
+                "application/json",
+              ),
+            "btn sm",
+            "file",
+          ),
+        ),
+      );
+    };
+    render();
+  }
+  return group(
+    titleRow(
+      "发布前核对",
+      btn("读取草稿", () => file.click(), "plain link sm", "file"),
+      "shield",
+    ),
+    sub("逐条检查负责人、时间、执行前提和后续更正。草稿与修订结果可单独下载。"),
+    file,
+    area,
+    div(
+      "row wrap",
+      isSample() &&
+        btn(
+          "试用示例草稿",
+          () => {
+            if (area.value.trim()) return toast("请先清空现有草稿。");
+            area.value =
+              "本周五直接全量发布。\n周航负责整理灰度用户清单，明天交付。\n客户预算为 50 万元。";
+            area.oninput();
+          },
+          "plain link sm",
+          "spark",
+        ),
+      spacer(),
+      S.gateway.available &&
+        btn("模型核对", () => check(true), "btn sm", "spark"),
+      primary("本地核对", () => check(false), "shield"),
+    ),
+    !valid &&
+      hint(
+        "本地模式只比对原文与关键词，最多 60 行。关闭页面前请导出需要保存的草稿和核对记录。",
+      ),
+    results,
+  );
+}
+
+export function exportPanel() {
+  const doc = S.doc;
+  const type = select(
+    [
+      ["markdown", "会议纪要 · Markdown"],
+      ["text", "逐字稿 · TXT"],
+      ["json", "结构化转写 · JSON"],
+      ["vtt", "字幕 · WebVTT"],
+      ["calendar", "任务日历 · ICS"],
+    ],
+    "markdown",
+  );
+  const part = select(
+    doc.parts.map((p, i) => [String(i), "第 " + (i + 1) + " 段 · " + p.name]),
+    "0",
+  );
+  const scope = label(
+    "选择文件",
+    part,
+    "多段录音分别保留原始时间，请按文件导出。",
+  );
+  const evidence = choice("附引用发言"),
+    memo = choice("附会后笔记"),
+    mask = choice("遮盖常见邮箱与中国大陆手机号", true);
+  const extra = div("row wrap", evidence.view, doc.memo && memo.view);
+  const instructions = sub("");
+  const preview = h("pre", "preview");
+  const copyButton = btn("复制", () => copy(data.content), "btn", "copy");
+  const save = primary(
+    "下载文件",
+    () =>
+      saveFile(
+        doc.title +
+          (scope.hidden ? "" : "-" + (Number(part.value) + 1)) +
+          "." +
+          data.extension,
+        data.content,
+        data.mime,
+      ),
+    "download",
+  );
+  let data = null,
+    ticket = 0;
+  const update = async () => {
+    const now = ++ticket;
+    const separate =
+      doc.parts.length > 1 && ["vtt", "json"].includes(type.value);
+    scope.hidden = !separate;
+    extra.hidden = type.value !== "markdown";
+    save.disabled = copyButton.disabled = true;
+    preview.textContent = "生成预览…";
+    const packet = {
+      ...version(doc),
+      format: type.value,
+      ai: S.mode === "ai",
+      include_evidence: evidence.node.checked,
+      include_memo: memo.node.checked,
+      redact_contacts: mask.node.checked,
+      part: separate ? Number(part.value) : null,
+    };
+    try {
+      const next = await api(path("/export", doc), packet);
+      if (now !== ticket) return;
+      data = next;
+      instructions.textContent =
+        type.value === "calendar"
+          ? next.count + " 项有截止日的未完成任务，导入后显示为全天事件。"
+          : "内容预览 · 下载前请复核敏感信息，自动遮盖无法识别所有格式。";
+      preview.textContent =
+        next.content.slice(0, 3000) +
+        (next.content.length > 3000
+          ? "\n… 预览已截断，文件将包含完整内容。"
+          : "");
+      save.disabled = copyButton.disabled = false;
+    } catch (err) {
+      if (now === ticket) {
+        instructions.textContent = "";
+        preview.textContent = err.message;
+      }
+    }
+  };
+  for (const ctrl of [type, part, evidence.node, memo.node, mask.node])
+    ctrl.onchange = update;
+  modal(
+    "导出会议",
+    label("文件类型", type),
+    scope,
+    extra,
+    mask.view,
+    instructions,
+    preview,
+    buttons(btn("取消", closeModal), spacer(), copyButton, save),
+  );
+  dialog.className = "wide";
+  update();
+}
