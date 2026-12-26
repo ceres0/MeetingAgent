@@ -2,6 +2,7 @@
 
 import json
 
+from meeting_agent.studio.outcomes import complete_heading
 from meeting_agent.studio.transcript import read_document
 
 PAGE = 40
@@ -60,43 +61,70 @@ def possible(db, workspace, project, needle):
 
 
 def relevant(doc, needle):
-    # Text matches come before passages attributed to the named speaker.
+    # Prefer a whole agenda heading to a passing mention. Preserve all meetings.
+    headings = []
     direct = []
     speakers = []
     for turn in doc["turns"]:
         where = _bounds(turn["text"], needle)
         if where:
-            direct.append((turn, where))
-            if len(direct) == 2:
-                break
+            if complete_heading(turn["text"], needle):
+                headings.append((turn, where))
+                if len(headings) == 2:
+                    break
+            elif len(direct) < 2:
+                direct.append((turn, where))
         elif len(speakers) < 2 and needle in (turn["speaker"] or "").casefold():
             speakers.append((turn, None))
-    return (direct + speakers)[:2]
+    return (headings + direct + speakers)[:2], bool(headings)
+
+
+def _display(meeting, found, kind, hit, needle):
+    quotes = []
+    for t, location in found:
+        item = hit(meeting, t)
+        if location:
+            item["text"], item["highlight"] = window(t["text"], location)
+        else:
+            item["by_speaker"] = True
+        quotes.append(item)
+    return {
+        **meeting,
+        "exact": True,
+        "in_title": needle in meeting["title"].casefold(),
+        "kind": kind,
+        "hits": quotes,
+    }
 
 
 def exact_results(store, db, workspace, query, meetings, hit):
     needle = query.query.casefold()
     maybe = possible(db, workspace, query.project_id, needle)
+    groups = {"title": [], "topic": [], "mention": []}
+
+    def verify(m):
+        if m["meeting_id"] in maybe:
+            return relevant(read_document(store, db, workspace, m["meeting_id"]), needle)
+        return [], False
+
+    for m in meetings:
+        title = m["title"].casefold()
+        found, heading = verify(m)
+        if not found and needle not in title:
+            continue
+        kind = "title" if title == needle else "topic" if heading else "mention"
+        group = groups[kind]
+        # Retain only the lightweight identifier/title beyond the first 40
+        # results per tier. Re-read deeper pages within this same transaction.
+        ready = _display(m, found, kind, hit, needle) if len(group) < PAGE else None
+        group.append((m, ready))
     output = []
     matched = 0
-    for m in meetings:
-        mid = m["meeting_id"]
-        title = needle in m["title"].casefold()
-        found = []
-        if mid in maybe:
-            doc = read_document(store, db, workspace, mid)
-            found = relevant(doc, needle)
-        if not found and not title:
-            continue
-        if query.offset <= matched < query.offset + PAGE:
-            quotes = []
-            for t, location in found:
-                item = hit(m, t)
-                if location:
-                    item["text"], item["highlight"] = window(t["text"], location)
-                quotes.append(item)
-            output.append({**m, "exact": True, "in_title": title, "hits": quotes})
-        matched += 1
+    for kind, group in groups.items():
+        start = max(query.offset - matched, 0)
+        for m, ready in group[start : start + PAGE - len(output)]:
+            output.append(ready or _display(m, verify(m)[0], kind, hit, needle))
+        matched += len(group)
     return {
         "mode": "exact",
         "meetings": output,

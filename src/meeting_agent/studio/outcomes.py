@@ -60,6 +60,11 @@ def _plain(value):
     return re.sub(r"^(?:#{1,5}\s+|[-+]\s+)", "", value.strip()).replace("**", "").strip(" \t*_#")
 
 
+def complete_heading(text, folded):
+    title = _TITLE.fullmatch(_plain(text))
+    return bool(title and title[2].casefold() == folded)
+
+
 def _source(turn):
     if turn.get("edited") or not turn.get("quote"):
         return turn["text"].strip()
