@@ -32,6 +32,9 @@ import {
   gotoTab,
   stamp,
   titleRow,
+  label,
+  select,
+  fieldError,
   copy,
   projectName,
 } from "./ui.js";
@@ -195,6 +198,14 @@ function differences(doc) {
 }
 
 const issueNames = {
+  record_id_only: "只找到相同编号，缺少相邻的任务说明。请手动核对。",
+  record_difference:
+    "标题、登记人、期限或登记状态不完全一致，请打开原任务核对。",
+  record_reopened: "后续记录显示重新打开。请查明原因后决定是否恢复本地任务。",
+  record_edited: "原会议或任务已修改，请对照原始批准内容。",
+  record_newer: "另有同日、更新或日期未明的记录，请先确认先后顺序。",
+  record_verify: "登记信息一致。关闭可能是完成或取消，需你判断。",
+
   ambiguous: "存在多种对应关系，需手动核对",
   check_reply: "相邻发言可能在回应这项任务，请核对回答者和实际进度",
   check_status: "识别到同一任务，进度尚不明确",
@@ -256,6 +267,70 @@ function confirmProgress(lead, doc) {
     ),
   );
 }
+function resolveFiling(lead, doc) {
+  const record = lead.registration;
+  const next = select(
+    [
+      ["", "请核对原因后选择"],
+      ["completed", "工作已完成"],
+      ["cancelled", "工作已取消"],
+    ],
+    "",
+    { "aria-label": "本地处理结果" },
+  );
+  modal(
+    "核对登记关闭原因",
+    group(
+      h("h3", "flow-text", lead.title),
+      row(badge(record.id, "violet"), badge("本地 · " + statuses[lead.status])),
+      sub(
+        "来自《" +
+          lead.meeting_title +
+          "》 · " +
+          lead.owner +
+          " · 第 " +
+          lead.task_version +
+          " 版",
+      ),
+      h("strong", {}, "最初分工"),
+      h("blockquote", "source-block", record.origin),
+      sub("登记人 " + record.assignee + " · 登记期限 " + record.due),
+      h("strong", {}, "本次记录"),
+      h("blockquote", "source-block", lead.prompt.text, "\n", lead.text),
+    ),
+    hint(
+      "登记关闭不代表工作已完成。请核对原因。无法确认时直接返回，任务将保持原状。",
+      "alert",
+    ),
+    label("本地处理结果", next),
+    sub(
+      "只更新原本地任务。不会请求外部平台。已分享的项目可能展示更新后的状态。",
+    ),
+    buttons(
+      btn("返回", closeModal),
+      primary(
+        "确认本地结果",
+        async () => {
+          const resolution = next.value;
+          if (!resolution)
+            return fieldError("请选择已核对的结果，无法确认时请返回。");
+          await api(path("/followups", doc), {
+            ...version(doc),
+            task_id: lead.task_id,
+            task_version: lead.task_version,
+            preview_hash: lead.resolutions[resolution],
+            resolution,
+            decision: "confirm",
+          });
+          closeModal();
+          reload();
+          toast("原任务已更新为" + statuses[resolution]);
+        },
+        "check",
+      ),
+    ),
+  );
+}
 function followups(doc) {
   if (!doc.followups?.length && !doc.applied?.length) return null;
   return h(
@@ -271,6 +346,27 @@ function followups(doc) {
           badge(statuses[t.status]),
         ),
         sub("来自《" + t.meeting_title + "》 · " + t.owner),
+        t.registration &&
+          div(
+            "row wrap",
+            badge(t.registration.id, "violet"),
+            badge(
+              t.registration.state === "reopened" ? "记录中重开" : "记录中关闭",
+              "gold",
+            ),
+            btn(
+              "回看最初分工",
+              () =>
+                navigate(
+                  "meetings/" +
+                    t.meeting_id +
+                    "/transcript/" +
+                    t.registration.source_ref,
+                ),
+              "plain sm link",
+              "leave",
+            ),
+          ),
         t.prompt &&
           h(
             "p",
@@ -293,14 +389,21 @@ function followups(doc) {
           t.issue
             ? sub(issueNames[t.issue])
             : badge("可能已更新为「" + statuses[t.suggested] + "」", "sea"),
-          t.suggested
+          t.resolutions
             ? btn(
-                "核对进度",
-                () => confirmProgress(t, doc),
+                "核对关闭原因",
+                () => resolveFiling(t, doc),
                 "btn sm",
-                "checked",
+                "history",
               )
-            : btn("查看原任务", () => editTask(t), "btn sm", "leave"),
+            : t.suggested
+              ? btn(
+                  "核对进度",
+                  () => confirmProgress(t, doc),
+                  "btn sm",
+                  "checked",
+                )
+              : btn("查看原任务", () => editTask(t), "btn sm", "leave"),
         ),
       ),
     ),

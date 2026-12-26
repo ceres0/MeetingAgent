@@ -1020,6 +1020,8 @@ try {
   );
   const pairedPacket = {
     title: "联合验收",
+    project_id: oldTask.project_id,
+    meeting_date: "2026-11-09",
     parts: [
       {
         content: [
@@ -1057,6 +1059,57 @@ try {
   await waitClosed();
   assert.equal((await get("/v1/product/tasks")).length, priorCount + 2);
   mark("two recorded owners require a separate human confirmation");
+  const noticePacket = {
+    title: "第二次联合验收",
+    project_id: oldTask.project_id,
+    meeting_date: "2026-11-14",
+    parts: [
+      {
+        content: [
+          "主持：核对上次分工的处理情况。",
+          "trackbot: action-10: Anna Chen to review the release notes -- due 2026-11-16 -- OPEN",
+          "trackbot: Closed action-10.",
+          "trackbot: Closed action-11.",
+        ].join("\n"),
+      },
+    ],
+  };
+  const noticePlan = await post("/v1/studio/imports/preview", noticePacket);
+  const noticeSaved = await post("/v1/studio/imports", {
+    ...noticePacket,
+    preview_hash: noticePlan.preview_hash,
+    idempotency_key: "check-closure",
+  });
+  await page.goto(url + "/#/meetings/" + noticeSaved.meeting_id);
+  await page.getByText(/只找到相同编号/).waitFor();
+  assert.equal(await button("核对关闭原因").count(), 1);
+  await click("核对关闭原因");
+  const resolution = dialog().getByLabel("本地处理结果", { exact: true });
+  assert.equal(await resolution.inputValue(), "");
+  await click("确认本地结果");
+  await dialog()
+    .getByText(/请选择已核对的结果/)
+    .waitFor();
+  const activeReviewers = async () =>
+    (await get("/v1/product/tasks")).filter(
+      (t) => t.meeting_id === pairedMeeting.meeting_id,
+    );
+  assert((await activeReviewers()).every((t) => t.status === "open"));
+  await resolution.selectOption("completed");
+  await widthCheck("manual receipt decision");
+  await audit("closure resolution");
+  await capture("closure");
+  await click("确认本地结果");
+  await waitClosed();
+  await page.reload();
+  await ready();
+  const results = await activeReviewers();
+  assert.equal(results.length, 2);
+  assert.equal(results.find((t) => t.owner === "anna").status, "completed");
+  assert.equal(results.find((t) => t.owner === "bri").status, "open");
+  mark(
+    "closure matching, no preselected outcome and only the verified original task updated",
+  );
   if (withScribe) {
     usingPublic = true;
     const base = join(root, "data/local/studio-next-20261226/sources");

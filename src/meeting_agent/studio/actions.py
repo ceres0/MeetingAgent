@@ -265,8 +265,14 @@ def confirm_tasks(store, workspace, meeting_id, plan: Confirmation, actor):
             "replayed": False,
         }
         store.update_run(workspace, rid, status="completed", result=result)
+        frozen = [
+            {**v, "approved_content_revision": doc["content_revision"]}
+            if v.get("source_record")
+            else v
+            for v in preview["items"]
+        ]
         db.execute(
             "INSERT INTO studio_task_receipts VALUES(?,?,?,?,?,?,?)",
-            (*key, rid, _json(preview["items"]), _json(result), _now()),
+            (*key, rid, _json(frozen), _json(result), _now()),
         )
         return result

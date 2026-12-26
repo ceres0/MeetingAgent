@@ -253,12 +253,38 @@ def check_receipts():
         )
 
 
+def check_chronology():
+    history = load(PUBLIC / "chronology.json")
+    for team in ("i18n", "apa"):
+        for result in history.values():
+            for field in ("selection", "observations"):
+                require(
+                    result[team][field] == history["original"][team][field],
+                    "different chronological replay",
+                )
+        before = history["separate"][team]["counts"]
+        after = history["final"][team]["counts"]
+        require(before["eligible"] == after["eligible"] == after["linked"], "missed task links")
+        require(
+            after["can_resolve"] <= after["eligible_fields"]
+            and not after["unsafe"]
+            and not after["unrelated_resolution"],
+            "unsupported registration edit",
+        )
+    require(
+        history["original"]["apa"]["counts"]["rejected"] == 4
+        and history["separate"]["apa"]["counts"]["separate_reviews"] == 2,
+        "independent work confirmation",
+    )
+
+
 if __name__ == "__main__":
     total = check_sources()
     check_numbers(*check_qa())
     check_dialogue()
     check_pdf()
     check_receipts()
+    check_chronology()
     print(
         "Field checks passed:",
         total,

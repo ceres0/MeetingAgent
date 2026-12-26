@@ -87,6 +87,10 @@ def series(c, group):
                 expected.add(task)
                 cue = leads.get(task, {})
                 options = bool(cue.get("resolutions"))
+                if same:
+                    totals["details_" + (cue.get("issue") or "none")] += 1
+                if cue and not cue.get("registration"):
+                    totals["title_only"] += 1
                 totals.update(
                     eligible=1,
                     eligible_fields=int(same),

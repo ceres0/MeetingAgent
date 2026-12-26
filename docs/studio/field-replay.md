@@ -141,3 +141,18 @@ unset PYTHONPATH
 ```
 
 对照 `filings/receipts.json` 和[统计快照](field-validation/receipts.json)。输入变体用独立的段落读取器，完整导入再通过产品 HTML 适配器，按原始段落坐标检查证据。旧格式重试走单例核对。可以额外运行 `node scripts/studio_browser.mjs --public-scribe` 检查两个实际文件，公开资料只读回执，不审批生成任务。
+
+## 跨会议时间线
+
+准备 `i18n` 与 `apa` 两组原页。对 1.18.0、1.18.1 和 1.19.0 分别执行。命令在临时库里模拟批准明确登记项，完全离线，结束后检查所有任务状态版本仍为 1。
+
+```bash
+for v in 1.18.0 1.18.1 1.19.0; do
+  revision=$(git log -1 --format=%H --fixed-strings --grep="($v)")
+  studio_source "$revision"
+  .venv/bin/python -m scripts.public_eval.receipt_history --run "history_${v//./_}" --frozen "$frozen"
+done
+unset PYTHONPATH
+```
+
+核对每份 `chronology.json` 的 `selection`、`observations` 与[各版记录](field-validation/chronology.json)对应。前两版运行时后加的分层诊断字段可忽略，独立的草稿选择、证据标记和重复批次数不能变。

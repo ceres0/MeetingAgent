@@ -14,6 +14,8 @@ from pydantic import Field
 from meeting_agent.storage import Conflict, _hash, _json, _now
 from meeting_agent.studio.library import task_rows
 from meeting_agent.studio.minutes import OPEN, TENTATIVE, has_condition, sentences
+from meeting_agent.studio.records import _notice
+from meeting_agent.studio.registration_history import registration_leads
 from meeting_agent.studio.sources import seconds
 from meeting_agent.studio.transcript import Versioned, check_version, read_document
 
@@ -49,6 +51,7 @@ class Followup(Versioned):
     task_version: int = Field(ge=1)
     preview_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
     decision: Literal["confirm"]
+    resolution: Literal["completed", "cancelled"] | None = None
 
 
 def normalize(text):
@@ -135,8 +138,10 @@ def _reply_status(prompt, reply, task):
 def _leads(db, workspace, doc, actor):
     if not doc.get("project_id"):
         return []
+    tasks = task_rows(db, workspace, doc["project_id"])
+    registrations = registration_leads(db, workspace, doc, actor, tasks)
     by_title = defaultdict(list)
-    for t in task_rows(db, workspace, doc["project_id"]):
+    for t in tasks:
         if (
             t["archived"]
             or t["meeting_id"] == doc["meeting_id"]
@@ -152,12 +157,14 @@ def _leads(db, workspace, doc, actor):
         if len(title) >= 4:
             by_title[title].append(t)
     if not by_title:
-        return []
+        return registrations
     by_prefix = defaultdict(list)
     for title in by_title:
         by_prefix[title[:4]].append(title)
     hits = defaultdict(list)
     for index, turn in enumerate(doc["turns"]):
+        if _notice(turn) is not None:
+            continue
         normal = normalize(turn["text"])
         titles = {
             title
@@ -232,6 +239,16 @@ def _leads(db, workspace, doc, actor):
                     ]
                 )
             leads.append(proposal)
+    # A tracker observation is a separate event, not evidence of why it
+    # was closed. Conflicting ordinary progress warrants a manual check.
+    if registrations:
+        indexed = {row["task_id"]: row for row in registrations}
+        for lead in leads:
+            if lead.get("suggested") and lead["task_id"] in indexed:
+                row = indexed[lead["task_id"]]
+                row.pop("resolutions", None)
+                row["issue"] = "ambiguous"
+        leads = [row for row in leads if row["task_id"] not in indexed] + registrations
     return leads
 
 
@@ -268,6 +285,8 @@ def apply_followup(store, workspace, meeting_id, payload, actor):
         ).fetchone()
         if previous:
             receipt = json.loads(previous[0])
+            if payload.resolution != receipt.get("resolution"):
+                raise Conflict("resolution does not match receipt", "stale_followup")
             if receipt["task_version"] != payload.task_version + 1:
                 raise Conflict("wrong version", "stale_task_version")
             return {**receipt, "replayed": True}
@@ -277,13 +296,21 @@ def apply_followup(store, workspace, meeting_id, payload, actor):
                 for r in _leads(db, workspace, doc, actor)
                 if r["task_id"] == payload.task_id
                 and r["task_version"] == payload.task_version
-                and r.get("preview_hash") == payload.preview_hash
+                and (
+                    r.get("resolutions", {}).get(payload.resolution)
+                    if payload.resolution
+                    else r.get("preview_hash")
+                )
+                == payload.preview_hash
             ),
             None,
         )
         if not lead:
             raise Conflict("stale recommendation", "stale_followup")
-        patch = {"status": lead["suggested"]}
+        if payload.resolution:
+            lead.pop("resolutions", None)
+            lead.update(preview_hash=payload.preview_hash, resolution=payload.resolution)
+        patch = {"status": payload.resolution or lead["suggested"]}
         if lead["suggested"] == "blocked":
             patch["blocked_reason"] = "经后续会议核对，进度受阻。请与负责人确认解除条件。"
         task = store.update_task_progress(
@@ -292,7 +319,12 @@ def apply_followup(store, workspace, meeting_id, payload, actor):
             base_version=payload.task_version,
             patch=patch,
             actor_id=actor,
-            reason=f"核对后续会议《{doc['title']}》第 {lead['ref'][1:]} 段后确认进度",
+            reason=f"核对后续会议《{doc['title']}》第 {lead['ref'][1:]} 段后确认进度"
+            + (
+                f"（核对 {lead['registration']['id']} 关闭原因后人工选择）"
+                if payload.resolution
+                else ""
+            ),
             idempotency_key="followup:" + payload.preview_hash,
         )
         receipt = {
@@ -305,6 +337,7 @@ def apply_followup(store, workspace, meeting_id, payload, actor):
             "content_revision": doc["content_revision"],
             "refs": lead["refs"],
             "replayed": False,
+            **({"resolution": payload.resolution} if payload.resolution else {}),
         }
         db.execute(
             "INSERT INTO studio_followups VALUES(?,?,?,?,?,?,?,?,?,?)",
@@ -346,6 +379,11 @@ def task_detail(store, workspace, task_id):
                     "speaker": evidence["speaker"],
                     "text": evidence["text"],
                     "prompt": evidence.get("prompt"),
+                    **(
+                        {"registration": evidence["registration"]}
+                        if evidence.get("registration")
+                        else {}
+                    ),
                     "refs": evidence.get("refs", [evidence["ref"]]),
                 }
         return task

@@ -609,6 +609,12 @@ export async function editTask(task) {
                     " · " +
                     v.followup.text,
                 ),
+                v.followup.registration &&
+                  sub(
+                    "已核对 " +
+                      v.followup.registration.id +
+                      " 的登记回执与最初分工",
+                  ),
                 btn(
                   "查看后续会议",
                   () =>
