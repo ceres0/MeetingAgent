@@ -1,6 +1,6 @@
 # v0.1 实际验收记录
 
-日期：2026-09-10。平台：macOS arm64，Python 3.13.3。机器可读记录见 [verification.json](../reports/verification.json)，锁定依赖见 [uv.lock](../uv.lock)。
+日期：2026-09-10。平台：macOS arm64，Python 3.13.3。历史原始运行日志未随此发布版分发。锁定依赖见 [uv.lock](../uv.lock)。
 
 ## 工程验收
 

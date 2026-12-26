@@ -4,7 +4,6 @@
 
 每轮完整输入、输出、源码、审核理由及失败详情均已封存。入口为[归档索引](../reports/evaluation-rounds/README.md)，结构化结果为[迭代汇总 JSON](../reports/evaluation-rounds/iteration-progress-20260914.json)。
 
-面试讲述可使用[逐轮 STAR 复盘稿](interview-star-evaluation-iterations.md)。
 
 ## 比较口径
 
