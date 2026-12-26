@@ -22,7 +22,7 @@ uv run --frozen meeting-agent studio-import data/examples/studio-followup.vtt --
 
 ## 标准事件
 
-每份文件使用 `{name, format, content}`。格式为 `text`、`json`、`srt`、`vtt` 或 `pdf_text`，MD 走 `text`。JSON 文件的 content 是序列化一次的字符串，支持下面两种互斥形式。
+每份文件使用 `{name, format, content}`。格式为 `text`、`json`、`srt`、`vtt`、`html` 或 `pdf_text`，MD 走 `text`。JSON 文件的 content 是序列化一次的字符串，支持下面两种互斥形式。
 
 - [按发言组织](../../data/examples/studio-sample.json)的 `turns` 数组。每条包含字符串 `text`，可选 `speaker`、`timestamp_start`、`timestamp_end`、`topic`。时间为从本段录音起点算起的秒数。未提供的值不补零。
 - 已有 `transcript` 原文和可选的 `segments` 数组。每条必须有 `char_start` 和 `char_end`，以 Unicode 码点为单位，从 0 开始，含首不含尾，按位置升序且互不重叠。不能直接用 JS 字符串的 UTF-16 下标。没有标注的原文区间仍然可读。
@@ -105,3 +105,9 @@ uv run --frozen meeting-agent studio-import meeting.pdf --port 8738 --commit
 `layout` 可选 `lines`。改过的页面用从 1 开始的页码标在 `edited_pages` 中。服务器依据有序文字重新计算页码区间，不能由客户端指定任意引用坐标。预览会传回每个来源的页码映射、略过行数和角色估计数。相同文字的分页发生变化，或改动了导入前编辑记录，需要重新预览。系统不证明原件真伪。
 
 转换错误用 `pdf_no_text`、`pdf_locked`、`pdf_pages`、`pdf_budget`、`pdf_timeout` 等代码区分，返回值不附加解析器错误原文。普通 API 的 1 MB 限制未放宽。仅 PDF 二进制入口上限 8 MB，单服务进程最多两个并发解析。解析器经标准输入读取，隔离应用环境、禁用字节码缓存，使用 [pypdf 的解码限制](https://pypdf.readthedocs.io/en/stable/user/security.html)、16 秒超时和约 512 MiB 的驻留内存监测。Linux 另设地址空间上限。监测为定时采样，不能代替操作系统级隔离，尤其是共享服务部署。
+
+## Scribe 会议记录
+
+采用 `format: "html"` 和 UTF-8 静态正文。识别以 `main#meeting` 或旧式 `div.meeting` 标注的单一会议区域、会议段落类名与 `cite` 标签。议程标题可用于章节导航。忽略会外导航、页脚、文末重复汇总和脚本。不接受远程 URL、会议密码或通用网页作为指令。命令行同样支持 .html 和 .htm。
+
+若相邻的 Trackbot 创建回执与本次分工文字一致，行动的 `source_record` 给出文件中记载的编号、姓名、登记期限、状态与引用。它不代表实时查询。客户端应将其排除在默认批量创建之外，明确核对后才能自行另建本地跟进。状态可能是 created、error、closed、reopened 或 ambiguous。任务预览也会按原文再次计算对应信息。登记期限不替代本地任务的 `due_date`。可复用这个来源层支持其他会议系统，但不要把不同项目的相同编号当作同一事项。

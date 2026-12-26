@@ -179,7 +179,7 @@ export function openImport(project = "", preset = null) {
   );
   const pick = input("", {
     type: "file",
-    accept: ".txt,.md,.srt,.vtt,.json,.pdf",
+    accept: ".txt,.md,.srt,.vtt,.json,.pdf,.html,.htm",
     multiple: true,
     hidden: true,
   });
@@ -193,6 +193,8 @@ export function openImport(project = "", preset = null) {
     vtt: "vtt",
     json: "json",
     pdf: "pdf_text",
+    html: "html",
+    htm: "html",
   };
   const snapshot = () => ({
     mode,
@@ -292,7 +294,9 @@ export function openImport(project = "", preset = null) {
         if (!active()) return;
         const ext = f.name.toLowerCase().split(".").pop();
         if (!Object.hasOwn(fileTypes, ext))
-          throw Error("请选择 PDF、TXT、MD、SRT、VTT 或 JSON 文件。");
+          throw Error(
+            "请选择 PDF、TXT、MD、SRT、VTT、JSON 或 Scribe HTML 文件。",
+          );
         let content;
         if (ext === "pdf") {
           if (f.size > 8000000) throw Error("单个 PDF 请控制在 8 MB 内。");
@@ -343,7 +347,7 @@ export function openImport(project = "", preset = null) {
     [
       icon("upload", 24),
       h("strong", {}, "选择文件或拖到这里"),
-      span("muted", "PDF、TXT、Markdown、SRT、VTT、JSON"),
+      span("muted", "PDF、TXT、Markdown、SRT、VTT、JSON、Scribe HTML"),
     ],
     () => pick.click(),
     "dropzone",
@@ -503,11 +507,13 @@ export function openImport(project = "", preset = null) {
             ),
           part.source_format &&
             hint(
-              part.source_format === "timed_segments"
-                ? "已识别带时间的分段转写，并核对正文一致。"
-                : part.source_format === "speaker_vector"
-                  ? "已逐项对齐发言人和转写。附带的摘要、议程标题、分段及高亮标注不会导入。"
-                  : "仅提取原始转写。文件中附带的参考摘要、问题与其他注释不会导入。",
+              part.source_format === "scribe"
+                ? "已读取会议正文和议程。不会加载网页资源，文末重复摘要已略过。登记回执仅供核对。"
+                : part.source_format === "timed_segments"
+                  ? "已识别带时间的分段转写，并核对正文一致。"
+                  : part.source_format === "speaker_vector"
+                    ? "已逐项对齐发言人和转写。附带的摘要、议程标题、分段及高亮标注不会导入。"
+                    : "仅提取原始转写。文件中附带的参考摘要、问题与其他注释不会导入。",
               "shield",
             ),
         ]),

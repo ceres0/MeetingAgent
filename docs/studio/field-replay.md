@@ -117,3 +117,27 @@ unset PYTHONPATH
 ```
 
 结果 `input_pdf/pdf.json` 对应[发布快照](field-validation/pdf.json)。每页文字保留统计使用归一化字母、汉字、数字的五元组多重集，分母为独立参考文本。页眉处理或两种引擎输出差异会影响值。明确的答复开头按页、标记和角色数量匹配。续行选取标记后非终止行的下一行，用最多 14 个有意义字符定位。开发中间版本只保留汇总。可选浏览器实测为 `node scripts/studio_browser.mjs --public-pdf`，需已有 Playwright 浏览器和上述原件，不抓取真实资料的截图。
+
+## 技术纪要、失败重试和额外复核
+
+使用[历史语料步骤](reproduce.md)准备 ICSI、Debian、OpenDev 和 QMSum 的旧组，使用上一节中的 `studio_source` 函数。
+
+```bash
+.venv/bin/python -m scripts.public_eval.field_archive --fetch i18n apa
+run_receipts() {
+  for team in i18n apa; do
+    .venv/bin/python -m scripts.public_eval.receipt_study --team "$team" --run "$1" --splits dev test later --frozen "$frozen"
+  done
+  .venv/bin/python -m scripts.public_eval.followup_transfer --run "$1" --frozen "$frozen"
+}
+studio_source 027df8d
+run_receipts earlier
+release=$(git log -1 --format=%H --fixed-strings --grep='(1.18.0)')
+studio_source "$release"
+run_receipts filings
+.venv/bin/python -m scripts.public_eval.receipt_html --run filings --frozen "$frozen"
+.venv/bin/python -m scripts.public_eval.receipt_report --baseline earlier --candidate filings
+unset PYTHONPATH
+```
+
+对照 `filings/receipts.json` 和[统计快照](field-validation/receipts.json)。输入变体用独立的段落读取器，完整导入再通过产品 HTML 适配器，按原始段落坐标检查证据。旧格式重试走单例核对。可以额外运行 `node scripts/studio_browser.mjs --public-scribe` 检查两个实际文件，公开资料只读回执，不审批生成任务。

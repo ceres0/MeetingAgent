@@ -323,7 +323,10 @@ function followups(doc) {
   );
 }
 function speechReview(doc) {
-  const items = doc.minutes.review_cues || [];
+  const items = [
+    ...(doc.minutes.review_cues || []),
+    ...(doc.minutes.request_cues || []),
+  ];
   if (!items.length) return null;
   return h(
     "details",
@@ -332,7 +335,13 @@ function speechReview(doc) {
       "summary",
       {},
       icon("chat", 17),
-      h("strong", {}, "待复核的口头承诺"),
+      h(
+        "strong",
+        {},
+        items.some((c) => c.kind === "request")
+          ? "待复核的分工线索"
+          : "待复核的口头承诺",
+      ),
       badge(items.length),
       spacer(),
       icon("down", 16),
@@ -340,14 +349,15 @@ function speechReview(doc) {
     h(
       "p",
       "chapter-note",
-      "本地模型标出了可能需要跟进的英文发言。有些只涉及会上操作。请先看上下文，需要时再从逐字稿补充任务。",
+      "这些英文发言可能涉及会后工作，也可能只是建议或当场操作。请先核对上下文，需要时再从逐字稿补充任务。",
     ),
-    items.map(({ ref }) => {
+    items.map(({ ref, kind }) => {
       const t = S.byId.get(ref);
       return div(
         "speech-cue",
         row(
           span("muted tiny", t.speaker || "未标注"),
+          kind === "request" && badge("有请求，未确认承接", "gold"),
           citations([ref], true),
           spacer(),
           btn(

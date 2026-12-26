@@ -1363,3 +1363,25 @@
   margin: 4px 0 9px;
   flex-wrap: wrap;
 }
+
+.record-notice {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding: 12px;
+  background: #faf8f2;
+  border: 1px solid #e6decd;
+  border-radius: 10px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.record-notice p {
+  margin: 0;
+  line-height: 1.65;
+}
+.record-notice .muted {
+  color: #66553a;
+}
+.record-notice .details p {
+  padding-top: 6px;
+}

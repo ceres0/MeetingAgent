@@ -17,7 +17,8 @@ import { AxeBuilder } from "@axe-core/playwright";
 const live = process.argv.includes("--live");
 const withPublic = process.argv.includes("--public-journey");
 const withPdf = process.argv.includes("--public-pdf");
-if (live && (withPublic || withPdf))
+const withScribe = process.argv.includes("--public-scribe");
+if (live && (withPublic || withPdf || withScribe))
   throw Error("Public fixture journeys must use the offline server.");
 if (live && !process.env.BOHRIUM_API_KEY)
   throw Error("--live requires BOHRIUM_API_KEY in the process environment");
@@ -958,6 +959,107 @@ try {
     mark(
       "real gateway: preview cancellation, confirmed summary, replay, question and check",
     );
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const notes =
+    "<!doctype html><html><header><h1>发布准备周会</h1><h2>05 November 2026</h2></header>" +
+    '<main id="meeting"><h3>交付安排</h3><p class="phone"><cite>Nora:</cite> 我们先把下一步写下来。</p>' +
+    '<p class="action">Action: dana: distribute the rollout checklist</p>' +
+    '<p class="bot"><cite>&lt;trackbot&gt;</cite> Created ACTION-85 - Distribute the rollout checklist [on Dana Lee - due 2026-11-12].</p>' +
+    '<p class="action">Action: ora: prepare the new design brief</p>' +
+    '<p class="bot"><cite>&lt;trackbot&gt;</cite> Error creating an ACTION: unavailable</p>' +
+    '<p class="phone"><script>document.title="unexpected"</script>Ready.</p></main>' +
+    '<div><p class="action">Action: dana: distribute the rollout checklist</p></div></html>';
+  await click("导入会议");
+  await click("导入文件");
+  await dialog()
+    .locator("input[type=file]")
+    .setInputFiles({
+      name: "review.html",
+      mimeType: "text/html",
+      buffer: Buffer.from(notes),
+    });
+  await click("预览导入");
+  await dialog()
+    .getByText(/登记回执仅供核对/)
+    .waitFor();
+  await click("确认导入");
+  await page.getByRole("heading", { name: "发布准备周会", level: 1 }).waitFor();
+  assert.equal(await page.locator(".action-row").count(), 2);
+  await page.getByText("记录中已登记 · ACTION-85", { exact: true }).waitFor();
+  await page.getByText("记录中登记失败", { exact: true }).waitFor();
+  const pendingTasks = (await get("/v1/product/tasks")).length;
+  await click("核对并创建");
+  assert.equal(await dialog().locator(".edit-task").count(), 1);
+  assert.equal(await dialog().getByLabel("负责人 1").inputValue(), "ora");
+  await click("取消", dialog());
+  await click("distribute the rollout checklist");
+  const chooseTracked = dialog().getByLabel("行动 1", { exact: true });
+  assert.equal(await chooseTracked.isChecked(), false);
+  await page.setViewportSize({ width: 360, height: 780 });
+  await widthCheck("mobile receipt review");
+  await capture("record-mobile");
+  await chooseTracked.check();
+  const selectedDue = dialog().locator('input[type="date"]');
+  assert.equal(await selectedDue.inputValue(), "");
+  await click("采用登记期限 2026-11-12", dialog());
+  assert.equal(await selectedDue.inputValue(), "2026-11-12");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await click("预览任务");
+  await button("确认另建任务", dialog()).waitFor();
+  assert.equal((await get("/v1/product/tasks")).length, pendingTasks);
+  await audit("filing notice");
+  await capture("receipt");
+  await click("确认另建任务", dialog());
+  await waitClosed();
+  await page.reload();
+  await ready();
+  assert.equal((await get("/v1/product/tasks")).length, pendingTasks + 1);
+  mark(
+    "Scribe HTML, separate receipt state, optional filed date and explicit local approval",
+  );
+  if (withScribe) {
+    usingPublic = true;
+    const base = join(root, "data/local/studio-next-20261226/sources");
+    record.receipts = [];
+    for (const file of [
+      "i18n/2021-01-07-i18n-minutes.html",
+      "apa/2021-06-30-apa-minutes.html",
+    ]) {
+      const title = "技术记录 " + record.receipts.length;
+      const before = (await get("/v1/product/tasks")).length;
+      await click("导入会议");
+      await click("导入文件");
+      await dialog()
+        .locator("input[type=file]")
+        .setInputFiles(join(base, file));
+      await dialog().getByLabel("会议标题").fill(title);
+      await click("预览导入");
+      await click("确认导入");
+      await page.getByRole("heading", { name: title, level: 1 }).waitFor();
+      const doc = await get(
+        "/v1/studio/meetings/" + page.url().split("/").at(-1),
+      );
+      const withRecord = doc.minutes.actions.filter((a) => a.source_record?.id);
+      assert(withRecord.length >= 1);
+      const index = doc.minutes.actions.indexOf(withRecord[0]);
+      await page.locator(".action-body .item-title").nth(index).click();
+      assert.equal(
+        await dialog().getByLabel("行动 1", { exact: true }).isChecked(),
+        false,
+      );
+      await dialog().locator(".record-notice summary").click();
+      await widthCheck("scribe record details");
+      await click("取消", dialog());
+      assert.equal((await get("/v1/product/tasks")).length, before);
+      record.receipts.push({
+        file,
+        actions: doc.minutes.actions.length,
+        linked: withRecord.length,
+        previewWrites: 0,
+      });
+    }
+    mark("public Scribe records and retry notices without task creation");
   }
   if (withPublic) {
     usingPublic = true;

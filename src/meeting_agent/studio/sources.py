@@ -16,6 +16,7 @@ from pydantic import Field, ValidationError, model_validator
 
 from meeting_agent.schemas import ExactText, MeetingInput, StrictModel, TranscriptSegment
 from meeting_agent.studio.pdf_text import LayoutError, PageText, reflow
+from meeting_agent.studio.scribe import read_minutes
 
 MAX_TURNS = 10_000
 MAX_CHARS = 500_000
@@ -35,7 +36,7 @@ class SourceError(ValueError):
 
 class SourcePart(StrictModel):
     name: str = Field(default="粘贴文本", min_length=1, max_length=200)
-    format: Literal["text", "srt", "vtt", "json", "pdf_text"] = "text"
+    format: Literal["text", "srt", "vtt", "json", "pdf_text", "html"] = "text"
     content: ExactText = Field(min_length=1, max_length=850_000)
 
 
@@ -390,6 +391,18 @@ def structured(text: str, part: int) -> Parsed:
     )
 
 
+def scribe(text: str, part: int) -> Parsed:
+    try:
+        data = read_minutes(text)
+    except (ValueError, TypeError, RecursionError, AssertionError):
+        raise SourceError("invalid_html", part) from None
+    if not data.lines:
+        raise SourceError("no_speech", part)
+    return Parsed(
+        "\n".join(data.lines), data.segments, data.title, data.day, source_format="scribe"
+    )
+
+
 def paged(text: str, part: int) -> Parsed:
     try:
         packet = PageText.model_validate_json(text)
@@ -403,6 +416,7 @@ def paged(text: str, part: int) -> Parsed:
 
 ADAPTERS: dict[str, SourceAdapter] = {
     "pdf_text": paged,
+    "html": scribe,
     "text": plain,
     "srt": subtitles,
     "vtt": subtitles,

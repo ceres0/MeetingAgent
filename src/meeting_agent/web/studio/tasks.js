@@ -87,10 +87,65 @@ function priorTasks(title) {
   );
 }
 function placeholderOwner(name) {
-  return /^(?:我|你|他|她|我们|你们|他们|她们|团队|某人|谁|大家|待定|未定|未指定|未知|待确认|待分配|tbd|unassigned|unknown|i|we|you|he|she|it|they|them|〔成员[A-Z]+〕|(?:speaker|user|发言人|说话人|参会者)[ _-]*\d+)$/i.test(
+  return /^(?:我|你|他|她|我们|你们|他们|她们|团队|某人|谁|大家|待定|未定|未指定|未知|待确认|待分配|tbd|unassigned|unknown|i|we|you|he|she|it|提问|答复|回答|主持人|记者|發言人|提問|答覆|記者|未标注|scribe|trackbot|rrsagent|meetbot|they|them|〔成员[A-Z]+〕|(?:speaker|user|发言人|说话人|参会者)[ _-]*\d+)$/i.test(
     name,
   );
 }
+const recordLabels = {
+  created: "记录中已登记",
+  closed: "记录中已关闭",
+  reopened: "记录中重新打开",
+  error: "记录中登记失败",
+  ambiguous: "多条登记待核对",
+};
+function registration(a) {
+  if (a.source_record) return a.source_record;
+  if (S.mode !== "ai") return null;
+  return S.doc.minutes.actions.find(
+    (v) => v.source_record && v.refs.some((ref) => a.refs.includes(ref)),
+  )?.source_record;
+}
+function preferExisting(record) {
+  return Boolean(record && record.state !== "error");
+}
+function recordNotice(record, action, editable) {
+  if (!record) return null;
+  const lines = record.refs.map((ref) => S.byId.get(ref)).filter(Boolean);
+  return div(
+    "record-notice",
+    div(
+      "row wrap",
+      badge(recordLabels[record.state], "gold"),
+      record.id && h("strong", {}, record.id),
+    ),
+    h("p", "flow-text", action),
+    record.assignee &&
+      sub("登记人 " + record.assignee + " · 登记期限 " + record.due),
+    sub(
+      record.state === "error"
+        ? "登记未成功。确认是否需要另建本地任务。"
+        : editable
+          ? "仅为导入记录，未查询外部系统。如需本地跟进，请手动勾选。登记期限可能是系统默认值。"
+          : "请确认需要在本地另建跟进。外部记录不会被更新。",
+    ),
+    h(
+      "details",
+      "details",
+      h(
+        "summary",
+        {},
+        record.retry_refs?.length ? "查看回执与此前失败的尝试" : "查看原始回执",
+      ),
+      [
+        ...(record.retry_refs || [])
+          .map((ref) => S.byId.get(ref))
+          .filter(Boolean),
+        ...lines,
+      ].map((t) => h("p", "flow-text", stamp(t) + " · " + t.text)),
+    ),
+  );
+}
+
 export function prepareTasks(items, existing = null) {
   if (isSample()) return samplePrompt();
   const doc = S.doc;
@@ -98,6 +153,7 @@ export function prepareTasks(items, existing = null) {
     const original = existing?.[i];
     const t = S.byId.get(a.refs[0]);
     const priors = priorTasks(a.text);
+    const record = registration(a);
     const title = input(original?.title ?? a.text, {
       maxlength: 200,
       required: true,
@@ -115,7 +171,9 @@ export function prepareTasks(items, existing = null) {
     });
     const tick = choice(
       "行动 " + (i + 1),
-      existing ? Boolean(original?.enabled) : !priors.length,
+      existing
+        ? Boolean(original?.enabled)
+        : !priors.length && !preferExisting(record),
     );
     const condition = choice(
       "需要满足前置条件",
@@ -130,6 +188,17 @@ export function prepareTasks(items, existing = null) {
             a.due_raw +
             "」" +
             (!a.due_date ? "，缺少确定日期，请核对。" : ""),
+        ),
+      ["created", "reopened"].includes(record?.state) &&
+        record.due &&
+        btn(
+          "采用登记期限 " + record.due,
+          () => {
+            due.value = record.due;
+            due.focus();
+          },
+          "plain link sm",
+          "calendar",
         ),
       condition.view,
       h(
@@ -148,6 +217,7 @@ export function prepareTasks(items, existing = null) {
     const wrap = div(
       "edit-task",
       tick.view,
+      recordNotice(record, a.text, true),
       priors.length > 0 &&
         group(
           hint(
@@ -204,7 +274,9 @@ export function prepareTasks(items, existing = null) {
     const plan = { ...version(doc), items: chosen };
     const result = await api(path("/tasks/preview", doc), plan);
     if (!dialog.open || !form[0].wrap.isConnected) return;
-    const repeats = chosen.some((t) => priorTasks(t.title).length);
+    const repeats =
+      chosen.some((t) => priorTasks(t.title).length) ||
+      result.items.some((v) => preferExisting(v.source_record));
     modal(
       "确认创建 " + chosen.length + " 个本地任务",
       hint("请核对最终版本。确认后仅写入本地行动跟进，不会向参会人发送消息。"),
@@ -214,6 +286,7 @@ export function prepareTasks(items, existing = null) {
           priorTasks(a.title).length > 0 &&
             hint("已有未完成的同名任务，确认后会另建一项。", "alert"),
           h("strong", {}, a.title),
+          recordNotice(a.source_record, a.title, false),
           row(
             avatar(a.owner, "small"),
             a.owner,
@@ -270,10 +343,12 @@ export function prepareTasks(items, existing = null) {
 }
 export function actionList(items) {
   const page = paginate(items, "actions", 30);
-  const missing = page.items.filter(
+  const pending = page.items.filter(
     (a) => !approvedFor(a) && !priorTasks(a.text).length,
   );
+  const missing = pending.filter((a) => !preferExisting(registration(a)));
   const cards = page.items.map((a) => {
+    const record = registration(a);
     const task = approvedFor(a);
     const owner = task?.owner ?? a.owner;
     const prior = !task && priorTasks(a.text).length > 0;
@@ -293,6 +368,12 @@ export function actionList(items) {
         btn(task?.title || a.text, open, "plain item-title"),
         a.condition && badge("有前提", "gold"),
         prior && badge("上次已有同名任务", "gold"),
+        record &&
+          badge(
+            [recordLabels[record.state], record.id].filter(Boolean).join(" · "),
+            "gold",
+          ),
+        record && citations(record.refs, true),
         citations(a.refs, true),
       ),
       span("action-owner", owner && avatar(owner, "small"), owner || "待认领"),
@@ -327,7 +408,14 @@ export function actionList(items) {
             "plain link sm",
             "check",
           )
-        : btn("查看跟进", () => navigate("tasks"), "plain link sm", "next"),
+        : pending.length
+          ? btn(
+              "核对登记记录",
+              () => prepareTasks(pending),
+              "plain link sm",
+              "check",
+            )
+          : btn("查看跟进", () => navigate("tasks"), "plain link sm", "next"),
     ),
     div("action-list", cards),
     page.nav,

@@ -19,6 +19,8 @@ from meeting_agent.studio.sources import Intake, SourcePart
 DATABASES = ("business.db", "checkpoints.db")
 FORMATS = {
     ".pdf": "pdf_text",
+    ".html": "html",
+    ".htm": "html",
     ".txt": "text",
     ".md": "text",
     ".json": "json",

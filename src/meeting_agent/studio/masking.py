@@ -8,6 +8,7 @@ from pydantic import Field, StrictBool, model_validator
 
 from meeting_agent.studio.commitments import is_placeholder
 from meeting_agent.studio.gateway import AgentError
+from meeting_agent.studio.records import printed_names
 from meeting_agent.studio.transcript import Versioned
 
 _CONTACT = re.compile(
@@ -82,6 +83,12 @@ class DisclosureMask:
                 if not _CONTACT.search(name):
                     self.reverse[token] = name
                 self._insert(name, token, True)
+        for t in turns:
+            # An assignee named only by a tracker is not an authenticated
+            # participant. Do not add a reversible alias for such a string.
+            for name in printed_names(t):
+                if name and name not in self.labels:
+                    self._insert(name, _REPLACEMENTS["term"], True)
         for term in terms:
             self._insert(term, _REPLACEMENTS["term"], False)
 

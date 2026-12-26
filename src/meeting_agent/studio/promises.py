@@ -3,7 +3,7 @@
 import math
 import re
 
-from meeting_agent.studio.commitments import is_floor_announcement, protocol_noise
+from meeting_agent.studio.commitments import is_floor_announcement, protocol_noise, speech_status
 
 _MODAL = re.compile(
     r"\b(?P<subject>i|we) (?P<modal>ll|will|could|can|might|would|should|shall|"
@@ -169,6 +169,56 @@ def choose(scores, threshold, skip, limit=6):
     ][:limit]
 
 
+_FOLLOWUP_REQUEST = re.compile(
+    r"^(?:(?:please|to)\s+|(?P<actor>@?[a-z][a-z0-9_.-]{1,35}(?: [a-z]{1,22})?)\s+to\s+)?"
+    r"(?:ping|email|send|forward|notify|circulate|prepare|submit|share|draft|file|create|add|remind|clean up|"
+    r"publish|update|review|reopen|follow[ -]up(?: (?:on|with))?|respond to|reply to|check with|investigate|"
+    r"coordinate|schedule|verify|contact|organize|organise|merge|upload|release|write up|"
+    r"revise|distribute|document)\s+(?P<subject>.+)$",
+    re.I,
+)
+_NOT_A_DIRECTIVE = re.compile(
+    r"(?:^|\s)(?:already|should|won't|not|don't|never|maybe|might|could|would|yesterday)\b|"
+    r"^(?:the |my )?screen\b|^(?:minutes|notes) (?:are|will|have|were)\b|"
+    r"^(?:this|that|it|one|now|here|there|later|soon|you|me|us)[.! ]*$|"
+    r"^(?:and|or|for|of|on|in|is|was|are)\b",
+    re.I,
+)
+
+
+def _directive(turn):
+    line = re.sub(r"^(?:owner|assignee|负责人)\s*[:：]\s*", "", turn["text"].strip(), flags=re.I)
+    if (
+        not 10 <= len(line) <= 220
+        or protocol_noise(turn)
+        or re.search(r"[?？]|^#|^https?://", line)
+        or speech_status(line) != "ordinary"
+    ):
+        return False
+    m = _FOLLOWUP_REQUEST.match(line)
+    if not m or (not turn.get("speaker") and not m["actor"]):
+        return False
+    if m["actor"] and re.search(
+        r"\b(?:to|have|need|going|want|try|should|we|they|not|ought|had|like|you|how|plan|way|used|able|important|hard|difficult|possible|easy|time)\b",
+        m["actor"],
+        re.I,
+    ):
+        return False
+    if re.search(
+        r"^(?:\{pause\}\s*)?(?:all of )?(?:them|it|this|that)\b|\b(?:a|an|the|of|to)\s*$",
+        m["subject"],
+        re.I,
+    ):
+        return False
+    if (
+        len(m["subject"]) < 4
+        or _NOT_A_DIRECTIVE.search(m["subject"])
+        or _FLOOR.search(re.sub(r"\bthe floor plans?\b", "", line, flags=re.I))
+    ):
+        return False
+    return True
+
+
 def review_cues(turns, actions):
     """Only surface pointers. They are neither tasks nor executable payloads."""
     from meeting_agent.studio.promise_weights import COEFFICIENTS, THRESHOLD
@@ -178,3 +228,20 @@ def review_cues(turns, actions):
     ranked = score(evidence(turns), COEFFICIENTS)
     indexes = choose(ranked, THRESHOLD, skip)
     return [{"ref": turns[i]["id"]} for i in indexes]
+
+
+def request_cues(turns, actions, review, ignored=()):
+    """Fill spare slots with uncategorised requests, never displace an existing proposal."""
+    used = (
+        {r for action in actions for r in action["refs"]}
+        | {v["ref"] for v in review}
+        | set(ignored)
+    )
+    cues = []
+    for t in turns:
+        if len(cues) + len(review) >= 6:
+            break
+        if t["id"] not in used and _directive(t):
+            # Never infer who accepted a direction from who happened to say it.
+            cues.append({"ref": t["id"], "kind": "request"})
+    return cues

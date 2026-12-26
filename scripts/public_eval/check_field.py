@@ -6,6 +6,7 @@ from scripts.public_eval.field_archive import PUBLIC, path_for
 from scripts.public_eval.summarize import load
 
 ARCHIVES = {
+    "apa": 152,
     "media": 52,
     "briefing": 111,
     "earlier": 41,
@@ -213,11 +214,51 @@ def check_pdf():
                 require(entry["signature"] == data[g][kind]["signature"], "PDF probe drift")
 
 
+def check_receipts():
+    report = load(PUBLIC / "receipts.json")
+    require(
+        report["whole"]["code"] == report["after"]
+        and report["before"] == load(PUBLIC / "pdf.json")["code"],
+        "receipt versions",
+    )
+    observed = 0
+    for value in report["sources"].values():
+        a = value["before"]
+        b = value["after"]
+        for mode, row in b.items():
+            require(
+                all(row[k] == a[mode][k] for k in ("meetings", "marked", "pairs")),
+                "receipt group changed",
+            )
+            require(row["extracted"] + row.get("review_match", 0) <= row["marked"], "cue overlap")
+        require(
+            b["human"]["id_match"] == b["unmarked"]["id_match"] == 0,
+            "receipts leaked into blind input",
+        )
+        require(
+            b["full"]["id_match"] == b["full"]["pairs"] and b["full"]["automatic_deadline"] == 0,
+            "registration fields",
+        )
+        observed += b["human"]["pairs"]
+    counts = report["whole"]["apa"]["counts"]
+    require(
+        observed == 320 and counts["retry_actions"] == 1 and counts["retry_traces"] == 2,
+        "receipt inventory",
+    )
+    for group, row in report["transfer"]["before"].items():
+        after = report["transfer"]["after"][group]
+        require(
+            row["selection"] == after["selection"] and row["prior_cues"] == after["prior_cues"],
+            "lost previous cues",
+        )
+
+
 if __name__ == "__main__":
     total = check_sources()
     check_numbers(*check_qa())
     check_dialogue()
     check_pdf()
+    check_receipts()
     print(
         "Field checks passed:",
         total,

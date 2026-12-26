@@ -6,6 +6,8 @@ An explicit tag is a useful human annotation, not execution authority.
 
 import re
 
+from meeting_agent.studio.records import without_locator
+
 _TAG = re.compile(
     r"^(?:#(?P<command>action|agreed)\b[\s:：]*|"
     r"(?P<label>proposed\s+resolution|action(?:\s+item)?|resolution|resolved|decision)\s*[:：]\s*)"
@@ -24,7 +26,8 @@ i we you he she it they me them us her him that this there these those one then 
 when where who what why how someone somebody anyone everybody something everything
 people everyone somebody nobody others okay yes also someone probably which
 tbd unassigned unknown unspecified pending 待分派 我 你 他 她 你们 他们 她们 本人 对方
-first next chairman chair committee staff meetings meeting system government
+first next chairman chair committee staff meetings meeting system government scribe trackbot meetbot rrsagent
+提问 答复 回答 主持人 记者 發言人 提問 答覆 記者 未标注 未知
 """.split()
 )
 _EN_PRONOUN = re.compile(r"^(?:i|we|he|she|they|that|it|you)\b", re.I)
@@ -144,12 +147,63 @@ def is_placeholder(name):
 
 
 def protocol_noise(turn):
-    return (turn.get("speaker") or "").casefold() in {
-        "opendevmeet",
-        "meetbot",
-        "github-bot",
-        "rrsagent",
-    } or _PROTOCOL_NOISE.match(turn["text"])
+    return (
+        (turn.get("speaker") or "").casefold()
+        in {
+            "opendevmeet",
+            "meetbot",
+            "github-bot",
+            "rrsagent",
+            "trackbot",
+        }
+        or _PROTOCOL_NOISE.match(turn["text"])
+        or (not turn.get("speaker") and turn["text"].lstrip().lower().startswith("<trackbot> "))
+    )
+
+
+def _explicit_actor(raw, body, match, explicit_to):
+    if not match or not raw[0].isalpha() or is_placeholder(raw):
+        return False
+    if raw.lower() in {
+        "todo",
+        "note",
+        "draft",
+        "status",
+        "team",
+        "task",
+        "action",
+        "due",
+        "review",
+        "item",
+        "owner",
+        "need",
+        "needs",
+        "please",
+        "next",
+        "go",
+        "date",
+        "follow",
+        "before",
+        "all",
+        "everyone",
+    }:
+        return False
+    if _EN_TASK.match(raw + " this"):
+        return False
+    # A clear assignment can be made to somebody who never spoke. A bare
+    # first word still needs a matching participant or an explicit @handle.
+    return bool(
+        re.match(re.escape(raw) + r"\s*[:：]", body, re.I)
+        or explicit_to
+        and (
+            _EN_TASK.match(explicit_to[1])
+            or re.match(
+                r"^(?:ensure|go through|respond to|organise|prioriti[sz]e|look over|draw up|keep track of|reopen)\s+\S",
+                explicit_to[1],
+                re.I,
+            )
+        )
+    )
 
 
 def annotated(turn, roster):
@@ -166,7 +220,7 @@ def annotated(turn, roster):
             ):
                 return "questions", text, None
             return "decisions", text, None
-        body = match["body"].strip()
+        body = without_locator(match["body"].strip())
         if re.search(r"[,;；，]\s*(?:owner|assignee|负责人)\s*[：:]", body, re.I):
             return None  # Existing explicit field parser handles this format.
     else:
@@ -177,7 +231,7 @@ def annotated(turn, roster):
         raw, tail = candidate.groups()
         name = roster.get(raw.casefold())
         explicit_to = re.match(r"^(?:to|will|shall)\s+(.+)$", tail, re.I)
-        if name or body.startswith("@"):
+        if name or body.startswith("@") or _explicit_actor(raw, body, match, explicit_to):
             if not match and not (
                 explicit_to
                 and _EN_TASK.match(explicit_to[1])
@@ -197,6 +251,14 @@ def annotated(turn, roster):
     if not match and not owner:
         return None
     return "actions", body, owner
+
+
+_BY_DATE = (
+    r"(?:today|tonight|tomorrow|noon|midnight|EOD|EOW|COB|the end of|end of|"
+    r"next (?:week|month|sprint|meeting)|(?:this |next )?(?:mon(?:day)?|tue(?:sday)?|wed(?:nesday)?|thu(?:rsday)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?)|"
+    r"jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|\d{1,4})\b"
+)
+DELIVERY_BY = re.compile(r"\s+by\s+(?=" + _BY_DATE + ")", re.I)
 
 
 def english_commitment(owner, task, turn, doc):
@@ -231,8 +293,11 @@ def english_commitment(owner, task, turn, doc):
         return None
     if owner == "We":
         # An inclusive pronoun never becomes a real person's name.
-        if not re.search(
-            r"\b(?:go ahead with|by |before |deadline|tomorrow|next (?:week|month))", clean, re.I
+        if not (
+            DELIVERY_BY.search(" " + clean)
+            or re.search(
+                r"\b(?:go ahead with|before |deadline|tomorrow|next (?:week|month))", clean, re.I
+            )
         ):
             return None
         owner = None
@@ -240,7 +305,10 @@ def english_commitment(owner, task, turn, doc):
         owner = turn.get("speaker")
     elif owner not in doc.get("speakers", {}):
         # Avoid assigning promises to e.g. "Government" or "Software".
-        if not re.search(r"\b(?:by |before |tomorrow|next (?:week|month))", clean, re.I):
+        if not (
+            DELIVERY_BY.search(" " + clean)
+            or re.search(r"\b(?:before |tomorrow|next (?:week|month))", clean, re.I)
+        ):
             return None
     return owner, clean
 

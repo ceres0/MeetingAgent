@@ -337,6 +337,8 @@ export const errors = {
   invalid_turns: "JSON 应包含转写正文或非空的 turns 数组。",
   invalid_cue: "字幕块格式有误。请检查时间行与空行。",
   invalid_timing: "字幕开始或结束时间不合法，请核对时序。",
+  invalid_html:
+    "只支持带有会议正文标记的 Scribe HTML。其他网页请复制逐字稿或导出文字版。",
   invalid_json: "请检查 JSON 中的发言、日期、说话人和时间。",
   invalid_turn: "JSON 中有空发言或错误字段。",
   pdf_type: "请选择 PDF 文件。",

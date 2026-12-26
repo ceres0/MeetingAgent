@@ -8,6 +8,7 @@ import re
 
 from meeting_agent.semantic_dates import derive_due_date
 from meeting_agent.studio.commitments import (
+    DELIVERY_BY,
     annotated,
     english_commitment,
     is_placeholder,
@@ -20,7 +21,8 @@ from meeting_agent.studio.dialogue import exchange, scope_mismatch, within_perio
 from meeting_agent.studio.evidence import EvidenceIndex, excerpt_for_question, terms
 from meeting_agent.studio.multipart import with_parts
 from meeting_agent.studio.overview import overview
-from meeting_agent.studio.promises import review_cues
+from meeting_agent.studio.promises import request_cues, review_cues
+from meeting_agent.studio.records import filings, source_record
 
 DECISION = re.compile(
     r"(?:最终|正式|一致|本次|我们|大家|今天|会议|会上|现场|小组|团队|现在|通过表决)决定(?!权|性)"
@@ -226,10 +228,12 @@ def action_for(text, turn, doc):
         flags=re.I,
     )
     title = re.split(
-        r"[,，;；]\s*(?:(?:最晚|最迟|截止|于|预计|争取|在|明天|后天|今天|[本下这]?周|[0-9])|前提是|如果|负责人|替代|取代)|\s+by\s+",
+        r"[,，;；]\s*(?:(?:最晚|最迟|截止|于|预计|争取|在|明天|后天|今天|[本下这]?周|[0-9])|前提是|如果|负责人|替代|取代)",
         title,
         flags=re.I,
     )[0]
+    if english:
+        title = DELIVERY_BY.split(title, maxsplit=1)[0]
     title = title.strip("。 .；;：:!！")
     if raw_owner and not plausible_chinese(raw_owner, title, text, doc):
         return None
@@ -388,6 +392,7 @@ def local_minutes(doc):
     topics = []
     promised = set()
     commitments = Commitments(doc)
+    records = filings(doc["turns"])
     roster = {name.casefold(): name for name in doc.get("speakers", {})}
     withdrawn = withdrawn_entries(doc["turns"])
     for turn in doc["turns"]:
@@ -400,7 +405,7 @@ def local_minutes(doc):
             )
             commitments.finish_turn(turn)
             continue
-        if protocol_noise(turn):
+        if protocol_noise(turn) or records.get(turn["id"], {}).get("state") == "retried":
             commitments.finish_turn(turn)
             continue
         tag = annotated(turn, roster)
@@ -454,6 +459,9 @@ def local_minutes(doc):
                 topics.append(entry)
         commitments.finish_turn(turn)
     groups["actions"] = list(commitments.active.values())
+    for action in groups["actions"]:
+        if record := source_record(action["refs"], records):
+            action["source_record"] = record
     groups["questions"].extend(commitments.unresolved)
     # Avoid presenting an explicitly cancelled commitment as still active.
     summary = []
@@ -477,10 +485,13 @@ def local_minutes(doc):
     if not summary and doc["turns"]:
         first = next((t for t in doc["turns"] if t["id"] not in withdrawn), doc["turns"][0])
         summary = [{"text": excerpt(first["text"]), "refs": [first["id"]]}]
+    review = review_cues(doc["turns"], groups["actions"])
+    requests = request_cues(doc["turns"], groups["actions"], review, set(records) | set(withdrawn))
     return {
         "engine": "local",
         "summary": summary,
-        "review_cues": review_cues(doc["turns"], groups["actions"]),
+        "review_cues": review,
+        **({"request_cues": requests} if requests else {}),
         **groups,
         "scanned_turns": len(doc["turns"]),
         "content_revision": doc["content_revision"],

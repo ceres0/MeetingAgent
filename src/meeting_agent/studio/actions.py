@@ -16,6 +16,7 @@ from meeting_agent.schemas import Chunk, RunRequest, StrictModel
 from meeting_agent.storage import Conflict, NotFound, _hash, _json, _now
 from meeting_agent.studio.commitments import is_placeholder
 from meeting_agent.studio.minutes import UNASSIGNED, has_condition
+from meeting_agent.studio.records import filings, source_record
 from meeting_agent.studio.transcript import Versioned, check_version, read_document
 
 SCHEMA = """
@@ -60,6 +61,7 @@ def _plan(doc, plan, actor, workspace):
     check_version(doc, plan)
     turns = {turn["id"]: turn for turn in doc["turns"]}
     selected, anchors = [], set()
+    records = filings(doc["turns"])
     for item in plan.items:
         if len(set(item.refs)) != len(item.refs) or set(item.refs) - turns.keys():
             raise NotFound()
@@ -78,8 +80,10 @@ def _plan(doc, plan, actor, workspace):
         )
         if item.conditional and not condition:
             condition = primary["quote"]
+        record = source_record(item.refs, records)
         selected.append(
             {
+                **({"source_record": record} if record else {}),
                 **item.model_dump(mode="json"),
                 "phrase": phrase,
                 "condition": condition,

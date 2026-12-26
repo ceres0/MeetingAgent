@@ -20,6 +20,7 @@ KIND = {
     "hk2": r"https://www\.info\.gov\.hk/gia/general/202[3-6]\d\d/\d\d/P\d{13}\.htm",
     "hk": r"https://www\.info\.gov\.hk/gia/general/202[3-6]\d\d/\d\d/P\d{13}\.htm",
     "earlier": r"https://www\.gwytb\.gov\.cn/xwdt/xwfb/xwfbh/202[012]\d\d/t\d{8}_\d+\.htm",
+    "apa": r"https://www\.w3\.org/202[123]/[01]\d/[0-3]\d-apa-minutes\.html",
     "i18n": r"https://www\.w3\.org/202[123]/[01]\d/[0-3]\d-i18n-minutes\.html",
     "fed": r"https://www\.federalreserve\.gov/mediacenter/files/FOMCpresconf20(?:19|2[0-5])\d{4}\.pdf",
     "ir": r"https://static\.cninfo\.com\.cn/finalpage/202[456]-\d\d-\d\d/\d{10}\.[Pp][Dd][Ff]",
@@ -31,7 +32,7 @@ def path_for(source, url):
     if re.fullmatch(KIND[source], url) is None:
         raise ValueError("unexpected archive URL")
     name = url.split("/")[-1]
-    if source == "i18n":
+    if source in {"i18n", "apa"}:
         name = "-".join(url.split("/")[-3:])
     return CACHE / source / name
 
