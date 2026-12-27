@@ -100,10 +100,26 @@ def build():
                     key = phase + "." + arm
                     methods[key] = rec["summary"]
                     rows[key] = rec["rows"]
+                    if name == "timeline" and phase == "after":
+                        timed = load(CORPUS / f"timing-{split}-{arm}.json")
+                        if any(
+                            timed["rows"][k]["flags"] != r["flags"]
+                            or timed["rows"][k]["trace"] != r["trace"]
+                            for k, r in rec["rows"].items()
+                        ):
+                            raise ValueError("timing replay changed the behavior")
+                        verified = summary(timed["rows"])
+                        if verified != timed["summary"]:
+                            raise ValueError("incorrect replay median")
+                        methods[key]["no_generation"] = {
+                            k: verified[k] for k in ("p50_ms", "p95_ms")
+                        }
                     for r in rec["rows"].values():
                         if len(r["trace"]) > int(arm[-1]) or len(r["trace"]) != r["flags"]["steps"]:
                             raise ValueError("wrong budget")
-                    if methods[key] != summary(rows[key]):
+                    if {k: v for k, v in methods[key].items() if k != "no_generation"} != summary(
+                        rows[key]
+                    ):
                         raise ValueError("counts changed")
             pairs = [{"a": a, "b": b, **diff(rows[a], rows[b])} for a, b in COMPARISONS[name]]
             data[name][split] = {"arms": methods, "paired": pairs}
@@ -133,6 +149,9 @@ def verify(report):
                     )
                     assert counts["prefilter"] == n * (62 if split == "pfcc" else 29)
                     assert counts["opened"] <= counts["prefilter"]
+                    if k.startswith("after."):
+                        isolated = block["no_generation"]
+                        assert 0 <= isolated["p50_ms"] <= isolated["p95_ms"]
                 else:
                     assert (
                         counts["questions"] == n
