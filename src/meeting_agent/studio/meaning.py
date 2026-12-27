@@ -11,6 +11,10 @@ REASONS = {
     "condition": "引文带有前提，这项说法可能漏掉了条件。",
     "actor": "该事项在引文中的责任方与这项说法不一致。",
     "revision": "同一事项有不同说法，请核对先后和最新口径。",
+    "causal": "引文同时提到多件事，但没有明确说明它们是因果关系。",
+    "commitment": "原话只表达意向、请求或考虑，改述可能将其写成确定安排。",
+    "scope": "改述扩大了适用范围，或把有限制的说法改成了绝对判断。",
+    "speech_act": "引文描述的是已有说明或结果，改述可能改变了请求与回应的方向。",
     "weak_support": "本地语义模型未找到充分支持，请核对是否补入了原话以外的信息。",
     "contradiction": "本地语义模型提示说法与引文可能矛盾，请核对原话。",
 }
@@ -22,7 +26,7 @@ _FOLD = str.maketrans(
 _WORD = re.compile(r"[a-z]+|\d+|[一-鿿]+")
 _SENT = re.compile(r"(?:[。！？；\n;!?]+|(?<!\d)\.(?:\s+|$))")
 _PROPOSE = re.compile(
-    r"建议|提议(?!人)|考虑|考慮|打算|计划|希望|可能|也许|拟议|尚在讨论|是否|能否|有待|待定|未决定|尚未确定|要不要|预计|預計|或许|\b(?:propose[sd]?|proposal|suggest\w*|might|may|could|consider\w*|tentative|pending|if possible)\b"
+    r"建议|提议(?!人)|考虑|考慮|打算|计划|希望|可能|也许|拟议|疑因|疑似|或因|尚在讨论|是否|能否|有待|待定|未决定|尚未确定|要不要|预计|預計|或许|\b(?:propose[sd]?|proposal|suggest\w*|might|may|could|consider\w*|tentative|pending|if possible)\b"
 )
 _FINAL = re.compile(
     r"决定|决议|确定|确认|拍板|批准|通过|同意|已经|已(?:完成|实施|发布|同意|批准)|正式|最终|最終|已经?执行|\b(?:decided|approved|agreed|adopted|confirmed|resolved|will|completed)\b"
@@ -31,7 +35,7 @@ _COND = re.compile(
     r"如果|假如|倘若|只要|除非|一旦|前提|待.{1,16}后|之後才|之后才|才能|才可以|方可|须先|若(?!干)|\b(?:if|unless|provided that|subject to|conditional on|only after|pending approval)\b"
 )
 _HEDGE = re.compile(
-    r"可能|或许|恐怕|据说|预计|應該|应该|推测|估计|大概|不一定|看起来|看起來|\b(?:likely|probably|possibly|perhaps|might|may)\b"
+    r"可能|或许|疑因|疑似|或因|恐怕|据说|预计|應該|应该|推测|估计|大概|不一定|看起来|看起來|\b(?:likely|probably|possibly|perhaps|might|may)\b"
 )
 _STATUS = re.compile(
     r"负责|结束|结束了|完成|交付|上线|提交|终止|发布|支持|通过|采纳|执行|解散|离开|采用|成立|\b(?:will|finished|complete|delivered|closed|approved)\b"
@@ -125,6 +129,12 @@ def _flipped(a, b):
     for m in _NEG.finditer(a):
         if a[m.end() :].startswith(("是没有", "是不", "能不", "得不", "可能不")):
             continue
+        if (
+            m[0] in {"并非", "並非"}
+            and a[m.end() : m.end() + 2]
+            and "非" + a[m.end() : m.end() + 2] in b
+        ):
+            continue
         # Also handle near-identical short statements, e.g. cannot -> can.
         plain = a[: m.start()] + a[m.end() :]
         if compact(plain) == compact(b) or (
@@ -149,6 +159,74 @@ def _flipped(a, b):
     return False
 
 
+_CAUSE_ADDED = re.compile(
+    r"因为|(?:是|归|主|原)因(?:为|在于)?|由于|由於|归因于|歸因於|源于|源於|导致|導致|造成|致使|因而|从而|因此|因其|以致|\b(?:because|due to|caused by|as a result|therefore)\b"
+)
+_CAUSE_CUE = re.compile(
+    r"因|缘故|緣故|造成|引起|导致|導致|所以|使得|源于|源於|缘于|緣於|才会|才會|为此|為此|致使|\b(?:since|because|led to|hence|thus|result|caus\w*|due to)\b"
+)
+_INTENT = re.compile(
+    r"(?:有意|计划|规划|建议|倾向|擬議|打算|拟于|考虑|考慮|希望|争取|爭取|可能|预期|預期|预计|預計|或许|也许|有望|拟定|想要|待定|待确认|\b(?:propos\w+|intend\w*|planning|plan to|considering|might|could|may)\b)"
+)
+_PLEDGE = re.compile(
+    r"将(?!来|近|要?考虑|会考虑)|会(?!议|员|后|考虑|上|计|长|同|场|被|是|和|有|在|$)(?=[一-鿿]{2})|确定|决定|承诺|安排|确保|必须|务必|已[经完]|需承诺|\b(?:will|confirmed|agreed|must|committed)\b"
+)
+_LIMITED = re.compile(
+    r"部分|少数|大部分|多數|多数|有些|有的|一些|个别|個別|特定|某些|\b(?:some|most|several|subset)\b"
+)
+_ALL = re.compile(
+    r"全部|一律|所有|全体|全體|一概|无一例外|无条件|均已|均为|\b(?:everyone|all|every|each)\b"
+)
+_QUALIFIED = re.compile(
+    r"不(?:能|得|可)(?:随意|任意|随便|隨意|隨便|轻易|輕易|直接|擅自|自行|一概|简单|完全|一律|一味)"
+)
+_ABSOLUTE = re.compile(r"(?:严禁|禁止|不可|不能|不得|绝不|一律不|不允许|不准)")
+_REPORT = re.compile(r"报告|報告|说明|說明|函送|檢送|报送|紀錄|记录|决议|回覆|回应")
+_ASKED = re.compile(r"函请|要求|指示|申请|请求|提请|下令|敦促")
+
+
+def _relation_change(source, claim, left, right):
+    """Only raise a review signal on explicit new relations between shared details."""
+    shared = left & right
+    if len(shared) < 2 or (_overlap(left, right) < 0.25 and len(shared) < 4):
+        return None
+    if _QUALIFIED.search(source) and not _QUALIFIED.search(claim) and _ABSOLUTE.search(claim):
+        return "scope"
+    if (
+        _LIMITED.search(source)
+        and _ALL.search(claim)
+        and not _ALL.search(source)
+        and not _LIMITED.search(claim)
+    ):
+        return "scope"
+    if (
+        _INTENT.search(source)
+        and not _INTENT.search(claim)
+        and _PLEDGE.search(claim)
+        and not _HEDGE.search(claim)
+    ):
+        for piece in re.split("[,、]", source):
+            match = _INTENT.search(piece)
+            if match and (_features(piece[match.end() :]) & shared):
+                return "commitment"
+    if _REPORT.search(source) and not _ASKED.search(source) and _ASKED.search(claim):
+        return "speech_act"
+    return None
+
+
+def _new_cause(part, sentences):
+    """Both sides of an inserted connector must have lexical anchors."""
+    if not (cause := _CAUSE_ADDED.search(part)) or _HEDGE.search(part):
+        return False
+    if any(_CAUSE_CUE.search(s) for s, _, _ in sentences):
+        return False
+    terms = set().union(*(words for _, _, words in sentences))
+    a, b = part[: cause.start()], part[cause.end() :]
+    if not a.strip():
+        b, _, a = b.partition(",")
+    return bool(_features(a) & terms and _features(b) & terms)
+
+
 def _compare(source, claim, *, decision=False):
     # 'approved' can occur verbatim inside 'not approved'. Only trust a complete sentence.
     if compact(source) == compact(claim):
@@ -168,6 +246,8 @@ def _compare(source, claim, *, decision=False):
     left = _features(source)
     right = _features(claim)
     shared = left & right
+    if change := _relation_change(source, claim, left, right):
+        return change
     actors = _actor(source), _actor(claim)
     if all(actors):
         (a, first), (b, second) = actors
@@ -280,6 +360,8 @@ def meaning_issue(claim, sources, *, decision=False):
         tokens = _features(part)
         if not sentences or not tokens:
             continue
+        if _new_cause(part, sentences):
+            return "causal"
         ranked = sorted(
             ((len(tokens & terms), i, s, asking) for i, (s, asking, terms) in enumerate(sentences)),
             reverse=True,
