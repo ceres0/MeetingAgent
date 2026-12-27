@@ -40,6 +40,138 @@ def metric(label, before, after, base=None, lower=False, unit="", maximum=None):
     }
 
 
+def latest_experiments(story):
+    sensitive = load("vote-sensitivity")["all"]
+    main = sensitive["rule"]
+    alt = sensitive["first_if_empty"]
+    story(
+        "1.42",
+        "决策",
+        "只给一条引文时，模型选得更好吗",
+        "两组中文技术纪要 · 192 问",
+        "先用本地规则，方向不清楚才让模型选择。和两种固定策略相比，自动模式分别多答对 42 问和 14 问。",
+        "下方两行使用同一组自动结果。第二种对照为事后分析，保留了本地已有判断。共 96 种构造问法，每种用在两个真实议题。允许给两条时，固定查首尾就能覆盖全部目标。",
+        "vote-sensitivity",
+        "tool-value",
+        [
+            metric("不明确时默认查近", main["reference"], main["automatic"], main["n"]),
+            metric("仅澄清时改为查早", alt["reference"], alt["automatic"], alt["n"]),
+        ],
+        "固定流程",
+        "自动选择",
+    )
+    evidence = load("blind-summary")
+    for k, title, what, take, why in [
+        (
+            "holdout",
+            "新材料多拦住了什么",
+            "独立组 · 68 份材料、136 条生成",
+            "核验多找出 1 条实质错误，也误拦了 2 条正确改述。按相同代价，错误总数反而增加 1 次。",
+            "有 24 条难判和 1 条空答，两种比例变化的配对区间均包含零。类型集中在状态、范围、对象和因果。仅由一名 AI 读者做隐藏顺序初判。",
+        ),
+        (
+            "development",
+            "开发回放能代表上线效果吗",
+            "两轮开发 · 104 份材料、208 条生成",
+            "比较因果、承诺和限定范围，在开发批次减少 15 次漏检，挽回 6 条有依据的改述。",
+            "这两批都用于调优。第一次迁移时，9 条风险全部漏过，正确改述的误拦从 4 增至 6。回看失败再修改的数字不能代替独立验收。",
+        ),
+    ]:
+        before = evidence[k]["rules"]["baseline"]
+        after = evidence[k]["rules"]["release"]
+        story(
+            "1.41",
+            "核对",
+            title,
+            what,
+            take,
+            why,
+            "blind-summary",
+            "blind-study",
+            [
+                metric("风险改述仍被保留", before["miss"], after["miss"], before["R"], True),
+                metric(
+                    "有原文依据却被撤下",
+                    before["false_stop"],
+                    after["false_stop"],
+                    before["A"],
+                    True,
+                ),
+            ],
+            "1.39",
+            "1.41",
+        )
+    p = load("pair-evaluation")["all"]
+    old, new = p["prior_release"], p["concise_release"]
+    story(
+        "1.41",
+        "问答",
+        "多给一句压缩要求，能保住原意吗",
+        "新材料 · 同一模型两版提示",
+        "64 份里，7 份从未达标变为合格，2 份退步。只换核验器，判定逐条不变。压缩作为单次选项。",
+        "正确压缩要求得到原话支持、通过检查且至少缩短 10%。两项分母都是全部请求，风险放行没有按风险条数作分母。正确压缩差的区间包含零，输入分词多了 29%。",
+        "pair-evaluation",
+        "paired-compression",
+        [
+            metric("正确压缩并放行", old["usable"], new["usable"], old["total"]),
+            metric("每批请求中的风险放行", old["leaked"], new["leaked"], old["total"], True),
+            metric("原样照录", old["copy"], new["copy"], old["total"], None),
+        ],
+        "原提示",
+        "压缩提示",
+    )
+    runs = load("tool-value")
+    scope = runs["timeline"]["ppsigs"]["arms"]
+    a, b = scope["after.combined_1"]["counts"], scope["after.ends_1"]["counts"]
+    story(
+        "1.40",
+        "决策",
+        "首尾查证能少翻几场会议",
+        "PPSIGs · 144 次定位",
+        "固定查整个项目和从日期两端查找，命中相同。只展开两端后，少打开了 88 份次文档。",
+        "两者都做全项目预筛。展开字符减少 38.4%，索引遍历从 144 次增至 240 次。操作步数、实际阅读量和延迟需要分别看。",
+        "tool-value",
+        "tool-value",
+        [
+            metric("目标日期与引用正确", a["success"], b["success"], 144),
+            metric("打开会议份次", a["opened"], b["opened"], lower=True, unit=" 次"),
+            metric("索引遍历", a["passes"], b["passes"], lower=True, unit=" 次"),
+        ],
+        "查全项目",
+        "只查首尾",
+    )
+
+    def ticket(arm, metric):
+        return sum(split["arms"][arm]["counts"][metric] for split in runs["tickets"].values())
+
+    story(
+        "1.40",
+        "决策",
+        "工单追查的收益来自哪一步",
+        "已见英文资料 · 638 问、两步预算",
+        "合并第一次检索，给同段线索留出一步，额外完成 98 问。固定流程使用同样工具也能做到。",
+        "第一行对照旧分区工具，第二行对照同样排序和批量能力的固定流程。这里没有调用大模型，不把检索工程的收益计到规划上。",
+        "tool-value",
+        "tool-value",
+        [
+            metric(
+                "与旧版分区相比",
+                ticket("hops.agent_2", "success"),
+                ticket("final-hops.agent_2", "success"),
+                638,
+            ),
+            metric(
+                "与固定合并相比",
+                ticket("final-hops.batched_2", "success"),
+                ticket("final-hops.agent_2", "success"),
+                638,
+            ),
+        ],
+        "对应对照",
+        "新查证流程",
+    )
+
+
 def dataset():
     result = []
 
@@ -62,6 +194,7 @@ def dataset():
             }
         )
 
+    latest_experiments(story)
     q = load("qa-split")["results"]["briefing-test"]["standard"]
     x, y = q["before"], q["after"]
     story(

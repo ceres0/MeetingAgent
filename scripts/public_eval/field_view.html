@@ -86,7 +86,7 @@ footer{color:var(--sub);margin:14px 0}
 "use strict";
 const byId=id=>document.getElementById(id);
 const stories=JSON.parse(byId('cases').textContent);
-let selected=stories.findIndex(x=>x.version==='1.15'), category='全部';
+let selected=0, category='全部';
 const nav=document.querySelector('nav');
 function el(tag,cls,text){
  const node=document.createElement(tag);
