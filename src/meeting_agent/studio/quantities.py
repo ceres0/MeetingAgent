@@ -270,7 +270,59 @@ def _repeated_slots(line, values):
     return {a.start for group in slots.values() if len({x.pair for x in group}) > 1 for a in group}
 
 
+def _series_label(text, start):
+    prefix = _compact(re.split("[,，。；;！？!?\n]", text[:start])[-1]).replace("的", "")
+    match = re.fullmatch(
+        r"(.{1,65}?、.{1,65}?)(?:变动|变化|變動|變化)?(?:分别|分別)(?:为|為|是)?", prefix
+    )
+    return match[1] if match else ""
+
+
+def _ordered_rates(line, values, parsed):
+    """Disambiguate a single, fully named series, never isolated repeated rates."""
+    if not 2 <= len(values) <= 10 or any(a.unit not in {"%", "‰"} for a in values):
+        return None
+    label = _series_label(line, values[0].start)
+    if not label or label.count("、") + 1 != len(values):
+        return None
+
+    def contiguous(text, row):
+        return all(
+            text[x.end : y.start].strip() == "、" for x, y in zip(row[:-1], row[1:], strict=True)
+        )
+
+    if not contiguous(line, values):
+        return None
+    options = []
+    for _, text, observed in parsed:
+        for i in range(len(observed) - len(values) + 1):
+            row = observed[i : i + len(values)]
+            if _series_label(text, row[0].start) == label and contiguous(text, row):
+                header = text[max(0, row[0].start - 25) : row[0].start]
+                rates = bool(
+                    re.search(
+                        r"(?:变动|变化|變動|變化|增速|增幅|同比|环比|環比)(?:分别|分別)(?:为|為|是)?\s*$",
+                        header,
+                    )
+                )
+                options.append((row, rates))
+    if len(options) != 1:
+        return None
+    series, rates = options[0]
+    for a, b in zip(values, series, strict=True):
+        if not _matches(a, b) or (
+            a.direction
+            and a.direction != b.direction
+            and (not rates or abs(a.direction) != 1 or (a.direction < 0) != b.value.startswith("-"))
+        ):
+            return [_issue("binding", a)], ""
+    return [], ""
+
+
 def _audit_sentence(line, values, parsed, observed, all_pairs):
+    series = _ordered_rates(line, values, parsed)
+    if series is not None:
+        return series
     direct = _check_slots(line, values, _skeletons(line, values, parsed), all_pairs)
     if direct is not None:
         return direct

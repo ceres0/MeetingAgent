@@ -19,9 +19,24 @@ _TIME = (
 )
 _PAST = re.compile(r"(?<!提前)(?<!提早)" + _TIME + r"(?:以|之)?前(?!移|置)")
 _EARLY = re.compile(r"(?:提前|提早)(?:了)?" + _TIME)
+_ASSEMBLY = re.compile(r"会议(?:一致)?(?:决定|认为|提议|承诺|认定|同意|要求|达成)")
+_DECISION = re.compile(r"决定|会议|一致|共识|同意|决议|通过|批准|确认|表决|拍板")
+_CHILD = re.compile(
+    r"(?:公司|集团)(?:下属|旗下|全资子公司|控股子公司|子公司)(?:的)?([一-鿿A-Za-z]{2,12})"
+)
+_PARENT = re.compile(r"^(?:(?:本|该|我們|我们)?公司|集团)(?!下属|旗下|控股|子公司|全资)")
+_PURPOSE = re.compile(r"(?:致力于|致力於|力求|力争|争取|企图|企圖|意图|目标是)([^,。]{3,36})")
+_INTENTION = re.compile(
+    r"致力|努力|力求|力争|争取|希望|计划|拟|试图|企图|意图|将|建议|目标|旨在|有望|可能|预计|以期"
+)
+_IMPACT = re.compile(r"对[^,。]{1,18}(?:有所|产生|有一定|带来|造成了?)影响")
+_VALENCE = re.compile(r"(?:正面|负面|不利|有利|积极|消极|重大|严重)(?:的)?影响")
+_RANK = re.compile(
+    r"(未必|不一定|不见得|不能说|不足以说明)(?:是|为)?最([优劣高低好坏差快慢强弱大小])"
+)
 _SIMPLIFY = str.maketrans(
-    "禮拜週兩長認為覺議決會強調稱說師經組總導個項當們時",
-    "礼拜周两长认为觉议决会强调称说师经组总导个项当们时",
+    "禮拜週兩長認為覺議決會強調稱說師經組總導個項當們時優壞見團屬資極勢員負圖響產嚴",
+    "礼拜周两长认为觉议决会强调称说师经组总导个项当们时优坏见团属资极势员负图响产严",
 )
 _DIGITS = {v: str(i) for i, v in enumerate("零一二三四五六七八九十")}
 _DIGITS["两"] = "2"
@@ -51,8 +66,26 @@ def role_issue(source, claim):
         return "addressee"
     if _FIRST_PERSON.search(premise) and _GROUP.search(draft) and not _GROUP.search(premise):
         return "collective"
+    if (
+        _ASSEMBLY.search(draft)
+        and not _DECISION.search(premise)
+        and ("我" in premise or "本席" in premise)
+    ):
+        return "collective"
     if _EARLY.search(draft) and not _EARLY.search(premise):
         elapsed = {_period(m) for m in _PAST.finditer(premise)}
         if any(_period(m) in elapsed for m in _EARLY.finditer(draft)):
             return "time_role"
+    if _PARENT.search(draft) and (child := _CHILD.search(premise)):
+        if child[1][:2] not in draft and not re.search(r"[,。](?:本|该)?公司", premise):
+            return "organization"
+    if _IMPACT.search(premise) and not _VALENCE.search(premise) and _VALENCE.search(draft):
+        return "judgment"
+    if not _INTENTION.search(draft):
+        for task in _PURPOSE.findall(premise):
+            if len(task) >= 5 and task[:5] in draft:
+                return "commitment"
+    for qualifier, degree in _RANK.findall(premise):
+        if re.search(qualifier + r"(?:是|为)?" + degree, draft):
+            return "degree"
     return None

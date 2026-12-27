@@ -13,6 +13,58 @@ _COMPOUND = re.compile(
     r"(?:本|这|下下?|上上?)?(?:周|星期|礼拜)[一二三四五六日天]|今天|明天|后天|昨天|明早|明晚)(?!\d)"
 )
 _INLINE_ID = re.compile(r"(?<![a-z0-9_])t[1-9]\d*(?![a-z0-9_])")
+_DECREASE = re.compile(
+    r"(?:下降|下滑|下跌|减少|減少|降低|降|跌)(?:了)?\s*(?P<amount>\d+(?:\.\d+)?[%‰])(?!点|點)"
+)
+_RATE_LABEL = re.compile(
+    r"(?P<scope>[^,，。；;!?\n]{2,75}?)(?:同比|环比|環比|增速|增幅|增长率|变动|变化|變動|變化)"
+    r"(?:分别|分別)?(?:为|為|是)?\s*$"
+)
+
+
+def _same_metric(heading, label):
+    """Permit an exact metric, or the first item of a parallel named list."""
+    heading = heading.strip().replace("的", "")
+    label = label.strip().replace("的", "")
+    if heading == label:
+        return True
+    if "、" not in heading or "、" in label:
+        return False
+    first, *_, last = heading.split("、")
+    first = first.rsplit("中", 1)[-1]
+    if len(first) < 2 or not label.startswith(first):
+        return False
+    noun = label[len(first) :]
+    return len(noun) >= 2 and len(last) > len(noun) and last.endswith(noun)
+
+
+def _signed_view(line, sources, observed):
+    """Match a negative rate to an explicitly stated drop in the same metric.
+
+    Work on a temporary comparison string. A negative level is not a
+    decrease, and a percentage-point change is not a relative change.
+    """
+    if not any(x.startswith("-") and x.endswith(("%", "‰")) for x in observed):
+        return line
+
+    def alias(match):
+        number = match["amount"]
+        if number in observed or "-" + number not in observed:
+            return match[0]
+        label = re.split("[,，。；;!?\n]", match.string[: match.start()])[-1]
+        if re.search(r"未|并非|並非|不|没|無|无|预计|預計|可能|计划|計畫|目标|目標", label):
+            return match[0]
+        label = re.sub(r"(?:分别|分別|同比|环比|環比)+$", "", label)
+        if len(label) < 2:
+            return match[0]
+        for text in sources:
+            for value in re.finditer(r"(?<![\d.])-" + re.escape(number), text):
+                context = _RATE_LABEL.search(text[max(0, value.start() - 80) : value.start()])
+                if context and _same_metric(context["scope"], label):
+                    return match[0].replace(number, "-" + number)
+        return match[0]
+
+    return _DECREASE.sub(alias, normalized(line))
 
 
 def normalized(text):
@@ -45,6 +97,7 @@ def check_values(items, turns):
             raise AgentError("invalid_citation")
         line = _INLINE_ID.sub("", line)
         values = {key for source in sources for key in numbers(source)}
+        line = _signed_view(line, [normalized(t) for t in sources], values)
         if numbers(line) - values:
             raise AgentError("unverified_number")
         for when in _COMPOUND.findall(normalized(line)):

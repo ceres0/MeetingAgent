@@ -8,6 +8,9 @@ from meeting_agent.studio.relations import changed_list, compare_relation
 
 REVIEW_RELATIONS = frozenset({"causal", "attribution", "speech_act"})
 REASONS = {
+    "organization": "原话涉及下属机构或子公司，请核对是否把它的情况写到了上级机构名下。",
+    "judgment": "原话提及影响，尚不能确认方向或严重程度。",
+    "degree": "引文和改写对程度的限定不同，请核对原意。",
     "addressee": "原话开头是在称呼对方，不能据此将后面的观点归给被称呼的人。",
     "collective": "引文是个别发言，未找到可以代表会议或各方表态的依据。",
     "time_role": "引文描述多久以前发生，改述却把时长写成比计划提前的时间。",
@@ -43,7 +46,7 @@ _FINAL = re.compile(
     r"决定|决议|确定|确认|拍板|批准|通过|同意|已经|已(?:完成|实施|发布|同意|批准)|正式|最终|最終|已经?执行|\b(?:decided|approved|agreed|adopted|confirmed|resolved|will|completed)\b"
 )
 _COND = re.compile(
-    r"如果|假如|倘若|只要|除非|一旦|前提|待[^,。]{1,16}后(?!续)|之後才|之后才|才能|才可以|方可|须先|若(?!干)|\b(?:if|unless|provided that|subject to|conditional on|only after|pending approval)\b"
+    r"如果|假如|倘若|只要|除非|一旦|前提(?!交|出|及|供|醒|报|货|取|升|名|请)|待[^,。]{1,16}后(?!续)|之後才|之后才|才能|才可以|方可|须先|若(?!干)|\b(?:if|unless|provided that|subject to|conditional on|only after|pending approval)\b"
 )
 _HEDGE = re.compile(
     r"(?<!更多)可能|或许|疑因|疑似|或因|恐怕|据说|预计|應該|应该|推测|估计|大概|不一定|看起来|看起來|\b(?:likely|probably|possibly|perhaps|might|may)\b"
@@ -341,6 +344,13 @@ def _compare(source, claim, *, decision=False, direct=False):
     if missing_condition and _DONE.search(claim):
         if len(shared) >= 2 or (_overlap(left, right) >= 1 / 3 and len(right) <= 3):
             return "condition"
+    # Permission to start a review is not its outcome. Require anchors
+    # on both sides of the gate, even if the reformulation is very short.
+    if missing_condition and _FINAL.search(claim) and not _HEDGE.search(claim):
+        for piece in src_parts:
+            ends = re.split(r"才能|才可以|方可", piece, maxsplit=1)
+            if len(ends) == 2 and all(_features(x) & shared for x in ends):
+                return "condition"
     if _overlap(left, right) < 0.38 and len(shared) < 4:
         return None
     # Short paraphrases may replace much of the original vocabulary. Check
