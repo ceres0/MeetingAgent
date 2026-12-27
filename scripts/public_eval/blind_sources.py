@@ -70,7 +70,7 @@ def minutes(name):
 
 
 def grab(client, code, download, expected):
-    if not re.fullmatch(r"\d{7}_\d{5}", code):
+    if not re.fullmatch(r"\d{7,8}_\d{5}", code):
         raise ValueError("invalid bulletin number")
     path = WORK / "meetings" / (code + ".txt")
     if not path.exists() and download:
@@ -142,7 +142,7 @@ def docs():
             family = path.split("/")[0] if repo == "paddle" else repo
             yield family, path, body
     for code, _day, expected in load(MANIFEST)["bulletins"]:
-        if not re.fullmatch(r"\d{7}_\d{5}", code):
+        if not re.fullmatch(r"\d{7,8}_\d{5}", code):
             raise ValueError("bad identifier")
         data = (WORK / "meetings" / (code + ".txt")).read_bytes()
         if sha(data) != expected:
