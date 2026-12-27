@@ -10,6 +10,21 @@ import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { AxeBuilder } from "@axe-core/playwright";
+import { wordingChanges } from "../src/meeting_agent/web/studio/wording.js";
+
+const beforeText = "🌱新仓可能延期，尚未批复。";
+const afterText = "🌱新仓将延期，已经批复。";
+const alignment = wordingChanges(beforeText, afterText);
+const changed = (rows) => rows.filter((x) => x.mark).map((x) => x.text);
+assert.deepEqual(changed(alignment.original), ["可能", "尚未"]);
+assert.deepEqual(changed(alignment.revised), ["将", "已经"]);
+assert.equal(alignment.original.map((x) => x.text).join(""), beforeText);
+assert.equal(alignment.revised.map((x) => x.text).join(""), afterText);
+assert.equal(wordingChanges("试行 AB，１２天。", "试行ab 12天!"), null);
+assert.deepEqual(changed(wordingChanges("实时 +5%", "实时 -5%").revised), [
+  "-",
+]);
+assert.equal(wordingChanges("长".repeat(601), "短"), null);
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const temp = await mkdtemp(join(tmpdir(), "studio-privacy-"));
@@ -306,6 +321,23 @@ try {
     await local.evaluate((node) => node.scrollWidth <= node.clientWidth + 1),
   );
   await page.screenshot({ path: join(out, "rewrite-mobile.png") });
+  await local.locator(".wording-compare summary").click();
+  const sourceWords = local.locator(".wording-original p");
+  await sourceWords.waitFor();
+  assert.equal(
+    await sourceWords.innerText(),
+    "评审结论是不批准上线，继续内部测试。",
+  );
+  assert.match(
+    await sourceWords.locator("mark").first().innerText(),
+    /评审结论/,
+  );
+  assert.equal(
+    await local.locator(".wording-revised p").innerText(),
+    "不批准上线，继续内部测试。",
+  );
+  assert.equal(summary.confirmed, 2);
+  await page.screenshot({ path: join(out, "wording-mobile.png") });
   await button("清除草稿").click();
   assert.equal(await local.innerText(), "");
   await button("下一段").click();

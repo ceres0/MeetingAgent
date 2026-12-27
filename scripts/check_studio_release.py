@@ -56,6 +56,8 @@ def main():
         "mark.svg",
         "main.js",
         "audio.js",
+        "rewriting.js",
+        "wording.js",
         "selection.js",
         "speakers.js",
         "terms.js",
