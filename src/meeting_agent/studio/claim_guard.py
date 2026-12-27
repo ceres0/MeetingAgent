@@ -28,7 +28,12 @@ class ClaimGuard:
 
     def review(self, claim, sources, *, decision=False):
         if reason := meaning_issue(claim, sources, decision=decision):
-            return reason
+            if reason == "causal" and (len(sources) > 1 or len(claim) > 180):
+                # An implicit link may be explained across turns. Keep the
+                # caution visible without treating it as a hard contradiction.
+                self.uncertain += 1
+            else:
+                return reason
         if not self.model or any(clean(claim) == clean(v) for v in sources):
             return None
         key = (claim, tuple(sources))

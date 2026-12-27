@@ -896,7 +896,13 @@ export function claimNotice(result) {
   const notes = result.withheld || [];
   const mode = checks?.failed ? "本地语义模型暂不可用。" : "";
   const skipped = checks?.not_scored;
-  if (!notes.length && !skipped && !checks?.local_model) return null;
+  if (
+    !notes.length &&
+    !skipped &&
+    !checks?.local_model &&
+    !checks?.long_uncertain
+  )
+    return null;
   return div(
     "stack-tight",
     notes.length > 0 &&

@@ -15,13 +15,14 @@ REASONS = {
     "commitment": "原话只表达意向、请求或考虑，改述可能将其写成确定安排。",
     "scope": "改述扩大了适用范围，或把有限制的说法改成了绝对判断。",
     "speech_act": "引文描述的是已有说明或结果，改述可能改变了请求与回应的方向。",
+    "publication": "改述中新增了发布或告知的动作，原话未必承诺对外公布。",
     "weak_support": "本地语义模型未找到充分支持，请核对是否补入了原话以外的信息。",
     "contradiction": "本地语义模型提示说法与引文可能矛盾，请核对原话。",
 }
 # Fold a small set of equivalent forms only for comparison. Never edit the quote.
 _FOLD = str.maketrans(
-    "會應該過議決經還沒辦無贊對發採責擔驗審與須經許適畫確據驗劃則實點開須處顧結論暫夠調試為將東務帶確課規劃項關門雖優補須機資檢測據助國時經認",
-    "会应该过议决经还没办无赞对发采责担验审与须经许适画确据验划则实点开须处顾结论暂够调试为将东务带确课规划项关门虽优补须机资检测据助国时经认",
+    "會應該過議決經還沒辦無贊對發採責擔驗審與須許適畫確據劃則實點開處顧結論暫夠調試為將東務帶課規項關門雖優補機資檢測國時認請諾隨佈兩當內說運準銷轉進續稱給話們於",
+    "会应该过议决经还没办无赞对发采责担验审与须许适画确据划则实点开处顾结论暂够调试为将东务带课规项关门虽优补机资检测国时认请诺随布两当内说运准销转进续称给话们于",
 )
 _WORD = re.compile(r"[a-z]+|\d+|[一-鿿]+")
 _SENT = re.compile(r"(?:[。！？；\n;!?]+|(?<!\d)\.(?:\s+|$))")
@@ -71,7 +72,9 @@ _ACTOR = re.compile(
 
 
 def clean(text):
-    return unicodedata.normalize("NFKC", text).casefold().translate(_FOLD).strip()
+    value = unicodedata.normalize("NFKC", text).casefold().translate(_FOLD).strip()
+    # This self-repair filler precedes a correction, unlike an obligation.
+    return re.sub(r"^(?:应该是说|应该说)[, ]*", "", value)
 
 
 def compact(text):
@@ -163,13 +166,13 @@ _CAUSE_ADDED = re.compile(
     r"因为|(?:是|归|主|原)因(?:为|在于)?|由于|由於|归因于|歸因於|源于|源於|导致|導致|造成|致使|因而|从而|因此|因其|以致|\b(?:because|due to|caused by|as a result|therefore)\b"
 )
 _CAUSE_CUE = re.compile(
-    r"因|缘故|緣故|造成|引起|导致|導致|所以|使得|源于|源於|缘于|緣於|才会|才會|为此|為此|致使|\b(?:since|because|led to|hence|thus|result|caus\w*|due to)\b"
+    r"因此|以至于|以致|从而|所以|因|缘故|緣故|造成|引起|导致|導致|所以|使得|源于|源於|缘于|緣於|才会|才會|为此|為此|致使|\b(?:since|because|led to|hence|thus|result|caus\w*|due to)\b"
 )
 _INTENT = re.compile(
     r"(?:有意|计划|规划|建议|倾向|擬議|打算|拟于|考虑|考慮|希望|争取|爭取|可能|预期|預期|预计|預計|或许|也许|有望|拟定|想要|待定|待确认|\b(?:propos\w+|intend\w*|planning|plan to|considering|might|could|may)\b)"
 )
 _PLEDGE = re.compile(
-    r"将(?!来|近|要?考虑|会考虑)|会(?!议|员|后|考虑|上|计|长|同|场|被|是|和|有|在|$)(?=[一-鿿]{2})|确定|决定|承诺|安排|确保|必须|务必|已[经完]|需承诺|\b(?:will|confirmed|agreed|must|committed)\b"
+    r"将(?!来|近|要?考虑|会考虑)|(?:未来|我们|团队|会后|之后|明年|一定)会(?!考虑)|承诺|确保|必须|务必|需承诺|\b(?:will|confirmed|agreed|must|committed)\b"
 )
 _LIMITED = re.compile(
     r"部分|少数|大部分|多數|多数|有些|有的|一些|个别|個別|特定|某些|\b(?:some|most|several|subset)\b"
@@ -190,6 +193,12 @@ def _relation_change(source, claim, left, right):
     shared = left & right
     if len(shared) < 2 or (_overlap(left, right) < 0.25 and len(shared) < 4):
         return None
+    if re.search(
+        "将.{0,6}(?:公布|公开|发布|通报|通知)|已(?:经)?(?:公布|公开|通报|通知)", claim
+    ) and not re.search(
+        "公布|公开|发布|通报|通知|披露|揭露|公告|刊登|说明|列出|对外|发布会", source
+    ):
+        return "publication"
     if _QUALIFIED.search(source) and not _QUALIFIED.search(claim) and _ABSOLUTE.search(claim):
         return "scope"
     if (
@@ -216,15 +225,25 @@ def _relation_change(source, claim, left, right):
 
 def _new_cause(part, sentences):
     """Both sides of an inserted connector must have lexical anchors."""
-    if not (cause := _CAUSE_ADDED.search(part)) or _HEDGE.search(part):
+    if not (cause := _CAUSE_ADDED.search(part)) or _HEDGE.search(
+        part[max(0, cause.start() - 5) : cause.end()]
+    ):
         return False
-    if any(_CAUSE_CUE.search(s) for s, _, _ in sentences):
+    if any(_CAUSE_CUE.search(s) or _CAUSE_ADDED.search(s) for s, _, _ in sentences):
         return False
     terms = set().union(*(words for _, _, words in sentences))
     a, b = part[: cause.start()], part[cause.end() :]
     if not a.strip():
         b, _, a = b.partition(",")
     return bool(_features(a) & terms and _features(b) & terms)
+
+
+def _same_pending_actions(source, claim):
+    """All pending predicates must survive, not just one nearby negation."""
+    normalized = re.sub(r"还没有|尚未|没有|还没", "未", source)
+    target = re.sub(r"还没有|尚未|没有|还没", "未", claim)
+    predicates = re.findall(r"未(?!来)([一-鿿]{0,2})", normalized)
+    return bool(predicates) and all(len(v) == 2 and "未" + v in target for v in predicates)
 
 
 def _compare(source, claim, *, decision=False):
@@ -273,7 +292,13 @@ def _compare(source, claim, *, decision=False):
         ):
             return "state"
 
-    if _COND.search(source) and not _COND.search(claim) and _DONE.search(claim):
+    preserved = any(
+        compact(if_part) in compact(claim)
+        for if_part in re.findall(r"(?:如果|假如|倘若)(?:是)?([^,。]{3,18}?)(?:的话)?[,。]", source)
+        if re.search(r"[一-鿿]时[, ]", claim)
+    )
+    missing_condition = not preserved and _COND.search(source) and not _COND.search(claim)
+    if missing_condition and _DONE.search(claim):
         if len(shared) >= 2 or (_overlap(left, right) >= 1 / 3 and len(right) <= 3):
             return "condition"
     if _overlap(left, right) < 0.38 and len(shared) < 4:
@@ -281,7 +306,7 @@ def _compare(source, claim, *, decision=False):
     # Short paraphrases may replace much of the original vocabulary. Check
     # the relation rather than requiring a near-literal predicate match.
     if len(shared) >= 3 and _overlap(left, right) >= 0.3:
-        if _COND.search(source) and not _COND.search(claim) and _STATUS.search(claim):
+        if missing_condition and _STATUS.search(claim):
             return "condition"
         if (
             _HEDGE.search(source)
@@ -301,18 +326,13 @@ def _compare(source, claim, *, decision=False):
             result = _compare(primary, claim, decision=decision)
             if result in {"actor", "polarity", "state"}:
                 return result
-    if (
-        _COND.search(source)
-        and not _COND.search(claim)
-        and (
-            compact(claim) in compact(source)
-            or _overlap(left, right) >= 0.6
-            or _FINAL.search(claim)
-        )
+    if missing_condition and (
+        compact(claim) in compact(source) or _overlap(left, right) >= 0.6 or _FINAL.search(claim)
     ):
         return "condition"
     if (
         bool(_UNDONE.search(source)) != bool(_UNDONE.search(claim))
+        and not _same_pending_actions(source, claim)
         and (_DONE.search(claim) or _DONE.search(source))
         and len(shared) >= 2
     ):
@@ -356,12 +376,13 @@ _DESCRIBES_QUESTION = re.compile(
 def meaning_issue(claim, sources, *, decision=False):
     """Compare each assertion with a relevant, declarative premise if available."""
     sentences = [(s, q, _features(s)) for text in sources for s, q in _sentences(text)]
+    review_cause = False
     for part, question in _sentences(claim):
         tokens = _features(part)
         if not sentences or not tokens:
             continue
-        if _new_cause(part, sentences):
-            return "causal"
+        if not question and _new_cause(part, sentences):
+            review_cause = True
         ranked = sorted(
             ((len(tokens & terms), i, s, asking) for i, (s, asking, terms) in enumerate(sentences)),
             reverse=True,
@@ -393,7 +414,7 @@ def meaning_issue(claim, sources, *, decision=False):
             return compared[0]
         if any(x in {"polarity", "state", "actor"} for x in compared[1:]):
             return "revision"
-    return None
+    return "causal" if review_cause else None
 
 
 _REVISION = re.compile(

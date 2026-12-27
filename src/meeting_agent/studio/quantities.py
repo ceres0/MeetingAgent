@@ -11,14 +11,14 @@ from dataclasses import dataclass
 
 _UNITS = """
 % ％ ‰ 个百分点 個百分點 百分点 百分點 基点 基點 成
-元 块钱 美元 港元 歐元 欧元 人民币 人民幣 人 人次 次 家 户 戶 套 份 批 项 項 个 個 名 笔 件 台 座 辆 列 艘 班 单 款 条
+元 块钱 美元 港元 歐元 欧元 人民币 人民幣 人 人次 次 家 户 戶 套 份 批 项 項 个 個 名 笔 件 台 座 辆 列 艘 班 单 款 条 條
 公顷 公頃 平方米 平方公里 平方千米 亩 畝 吨 噸 千克 公斤 毫克 微克 克 斤 公里 千米 米 厘米 毫米 升 毫升
 个月 個月 周 週 天 小时 小時 分钟 分鐘 毫秒 秒 字节
 """.split()
 _SCALE = "万亿 万億 萬億 万 萬 亿 億 千 百".split()
 # Whitelist dimensions after an optional scale. '万' in a name and a plain
 # year are not independent quantities here. Dates are checked in grounding.
-_SCALED = "元 美元 人民币 人民幣 港元 欧元 人 人次 次 家 户 戶 套 份 项 項 个 個 名 笔 件 台 座 辆 单 条 公顷 平方米 平方公里 亩 吨 噸 千克 公斤 公里 千米 米".split()
+_SCALED = "元 美元 人民币 人民幣 港元 欧元 人 人次 次 家 户 戶 套 份 项 項 个 個 名 笔 件 台 座 辆 单 条 條 公顷 平方米 平方公里 亩 吨 噸 千克 公斤 公里 千米 米".split()
 _DIMENSION = "|".join(sorted(_UNITS, key=len, reverse=True))
 _MULTIPLE = (
     "(?:" + "|".join(_SCALE) + ")(?:" + "|".join(sorted(_SCALED, key=len, reverse=True)) + ")"
@@ -69,6 +69,20 @@ _LABEL_NOISE = {
     "and",
 }
 _ALIASES = {
+    "條": "条",
+    "分鍾": "分钟",
+    "分鐘": "分钟",
+    "小時": "小时",
+    "個月": "个月",
+    "週": "周",
+    "戶": "户",
+    "項": "项",
+    "個": "个",
+    "公頃": "公顷",
+    "畝": "亩",
+    "噸": "吨",
+    "歐元": "欧元",
+    "人民幣": "人民币",
     "percent": "%",
     "个百分点": "百分点",
     "個百分點": "百分点",
