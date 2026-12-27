@@ -43,6 +43,7 @@ import { samplePrompt } from "./intake.js";
 import { canGroup, speakerPicker, groupHistory } from "./speakers.js";
 import { listening } from "./timeline.js";
 import { returnSearch, locatedText } from "./archive.js";
+import { returnInquiry } from "./inquiry.js";
 import { returnBrief } from "./brief.js";
 import { earlierReturn } from "./backlog.js";
 import { termPicker, termHistory } from "./terms.js";
@@ -455,6 +456,7 @@ export function transcript() {
         h("p", "turn-text", locatedText(t)),
         returnSearch(doc, t),
         returnBrief(doc, t),
+        returnInquiry(doc, t),
         earlierReturn(doc, t),
         t.edited &&
           h(

@@ -202,7 +202,11 @@ def catalog(store: Store, workspace: str) -> dict:
     return {"meetings": meetings, "projects": projects, "tasks": tasks}
 
 
-def task_rows(db, workspace, project=None):
+def task_rows(db, workspace, project=None, *, meeting_ids=None):
+    ids = tuple(meeting_ids or ())
+    if meeting_ids is not None and not ids:
+        return []
+    bounded = " AND r.meeting_id IN (" + ",".join("?" for _ in ids) + ")" if ids else ""
     tasks = []
     for row in db.execute(
         """
@@ -214,11 +218,15 @@ def task_rows(db, workspace, project=None):
         LEFT JOIN meeting_projects p ON p.workspace_id=r.workspace_id AND p.meeting_id=r.meeting_id
         LEFT JOIN task_progress progress ON progress.workspace_id=t.workspace_id AND progress.task_id=t.task_id
         LEFT JOIN studio_library_flags f ON f.workspace_id=r.workspace_id AND f.meeting_id=r.meeting_id
-        WHERE t.workspace_id=? AND (? IS NULL OR p.project_id=?) ORDER BY t.created_at DESC,t.task_id""",
-        (workspace, project, project),
+        WHERE t.workspace_id=? AND (? IS NULL OR p.project_id=?)"""
+        + bounded
+        + " ORDER BY t.created_at DESC,t.task_id",
+        (workspace, project, project, *ids),
     ):
         task = dict(row)
         task["approved"] = {"title": task["title"]}
+        if meeting_ids is not None:
+            task["approved"]["owner"] = task["owner"]
         task["citations"] = [
             {name: c.get(name) for name in ("char_start", "char_end")}
             for c in json.loads(task["citations"])

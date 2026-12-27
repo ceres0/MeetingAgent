@@ -50,10 +50,14 @@ def events(turns):
     return {k: v for k, v in changes.items() if k not in new}
 
 
-def _approved(db, workspace, project, targets):
+def _approved(db, workspace, project, targets, *, meeting_ids=None):
     # Use immutable approved rows, never a generated task title or a caller's
     # assertion of the previous ID. Only query this one workspace/project.
     by_key = defaultdict(dict)
+    ids = tuple(meeting_ids or ())
+    if meeting_ids is not None and not ids:
+        return by_key
+    bounded = " AND r.meeting_id IN (" + ",".join("?" for _ in ids) + ")" if ids else ""
     for row in db.execute(
         """
         SELECT r.meeting_id,r.result_json,r.selected_json,
@@ -63,8 +67,10 @@ def _approved(db, workspace, project, targets):
         FROM studio_task_receipts r
         JOIN meeting_projects p USING(workspace_id,meeting_id)
         WHERE r.workspace_id=? AND p.project_id=? AND instr(r.selected_json,'"source_record"')>0
-        ORDER BY r.created_at,r.preview_hash""",
-        (workspace, project),
+        """
+        + bounded
+        + " ORDER BY r.created_at,r.preview_hash",
+        (workspace, project, *ids),
     ):
         approved = json.loads(row["selected_json"])
         ids = json.loads(row["result_json"])["task_ids"]

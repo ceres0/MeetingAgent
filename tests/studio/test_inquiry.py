@@ -218,3 +218,55 @@ def test_cannot_write_even_through_misbehaving_new_tool(client, project):
         ).fetchone()[0]
     with pytest.raises(sqlite3.OperationalError, match="readonly"):
         investigate(client.app.state.store, space, Inquiry(project_id=project), strategy=Bad)
+
+
+@pytest.mark.parametrize(
+    ("who", "mark", "verdict"), [("其他人", False, "mention"), ("何一", True, "reported")]
+)
+def test_adjacent_context_never_supplies_unrelated_owner(client, project, who, mark, verdict):
+    tid = assign(client, project)
+    import_meeting(
+        client, project, f"主持：整理产品反馈进度如何？\n{who}：完成了。", "2026-01-20", "状态"
+    )
+    (item,) = ask(client, project, task_id=tid)["findings"]
+    assert item["verdict"] == verdict
+    assert [(t["kind"], t["ref"]) for t in item["evidence"]] == [
+        ("origin", "t1"),
+        ("mention", "t1"),
+        ("reply", "t2"),
+    ]
+    assert item["evidence"][-1]["same_owner_label"] is mark
+
+
+def test_owner_transfer_requires_fresh_human_decision(client, project):
+    tid = assign(client, project)
+    import_meeting(client, project, "何一：整理产品反馈已经完成。", "2026-01-20", "状态")
+    client.patch(
+        PROD + "/tasks/" + tid,
+        json={"base_version": 1, "patch": {"owner": "冯杉"}, "reason": "重新分配"},
+    )
+    (item,) = ask(client, project, task_id=tid)["findings"]
+    assert item["verdict"] == "unassigned" and item["owner"] == "冯杉"
+    assert "reported" not in json.dumps(item)
+
+
+def test_scheduling_clue_is_review_only(client, project):
+    add(client, project, "李宁：我负责下周整理产品反馈。")
+    result = ask(client, project)
+    assert history(result) == ["open_tasks", "scan_commitments"]
+    assert result["clues"] and not result["findings"]
+    assert client.get(PROD + "/tasks").json() == []
+
+
+def test_model_failure_uses_bounded_read_only_fallback(client, project):
+    add(client, project, "陈浩：发票核验需要原件。")
+
+    class No:
+        def choose(self, *args):
+            raise RuntimeError("implementation detail")
+
+    client.app.state.planner = No()
+    result = ask(client, project, planner="model", subject="发票核验", goal="查关联")
+    assert result["planner"]["fallback"] and result["planner"]["calls"] == 1
+    assert "implementation detail" not in json.dumps(result)
+    assert all(t["selected_by"] == "local" for t in result["trace"])

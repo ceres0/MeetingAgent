@@ -36,7 +36,7 @@ class Work:
     ambiguous: bool = False
     changed: bool = False
     later: list = field(default_factory=list)
-    lookup: list = field(default_factory=list)
+    context: dict = field(default_factory=dict)
     scanned: bool = False
     registration: dict = field(default_factory=dict)
     uncertain_date: bool = False
@@ -74,7 +74,28 @@ class Work:
         self.later[:] = rows
         verdict = self.verdict()
         query = FOLLOW[verdict]
-        evidence = ([self.origin] if self.origin else []) + self.lookup[:1] + rows[:2]
+        evidence = [self.origin] if self.origin else []
+        shown = rows[:2]
+        if len(rows) > 2 and verdict == "conflict":
+            alternate = next(
+                (
+                    v
+                    for v in rows[1:]
+                    if v.get("signal") and v.get("signal") != rows[0].get("signal")
+                ),
+                None,
+            )
+            if alternate:
+                shown = [rows[0], alternate]
+        for hit in shown:
+            detail = self.context.get((hit["meeting_id"], hit["ref"]))
+            if detail and detail["kind"] != "reply":
+                evidence.append(detail)
+            evidence.append(hit)
+            if detail and detail["kind"] == "reply":
+                evidence.append(detail)
+                if verdict == "mention":
+                    query = "相邻答复是否在说这项任务？请向当前责任人核实进展。"
         return {
             "task_id": task["task_id"],
             "version": task["version"],
@@ -92,7 +113,7 @@ class Work:
 def open_tasks(room, project, task_id, subject, blocked):
     tasks = [
         t
-        for t in task_rows(room.db, room.workspace, project)
+        for t in task_rows(room.db, room.workspace, project, meeting_ids=room.scope)
         if t["meeting_id"] in room.scope
         and not t["archived"]
         and t["status"] not in {"completed", "cancelled"}
@@ -128,7 +149,7 @@ def open_tasks(room, project, task_id, subject, blocked):
 
 def read_origins(room, project, work):
     by_task = {w.task["task_id"]: w for w in work}
-    approved = _approved(room.db, room.workspace, project, None)
+    approved = _approved(room.db, room.workspace, project, None, meeting_ids=room.scope)
     for number, rows in approved.items():
         ids = rows.keys() & by_task.keys()
         for tid in ids:
@@ -161,7 +182,11 @@ def read_origins(room, project, work):
                 w.origin = room.quote(
                     mid, first, "origin", _bounds(first["text"], t["title"].casefold())
                 )
-                w.changed |= bool(first["edited"] or t["approved"]["title"] != t["title"])
+                w.changed |= bool(
+                    first["edited"]
+                    or t["approved"]["title"] != t["title"]
+                    or t["approved"]["owner"] != t["owner"]
+                )
                 break
     return sum(w.origin is not None for w in work)
 
@@ -189,8 +214,7 @@ def search_records(room, work):
                         or detail[4] != w.registration["due"]
                     ):
                         w.ambiguous = True
-                    if len(w.later) == 1:
-                        w.lookup.append(room.quote(mid, detail[1], "record"))
+                    w.context[mid, turn["id"]] = room.quote(mid, detail[1], "record")
     return sum(bool(w.later) for w in batch)
 
 
@@ -233,11 +257,22 @@ def check_replies(room, work):
             lead = leads[0]
             if lead.get("issue") == "ambiguous":
                 w.ambiguous = True
-            if lead.get("suggested"):
+            catalog = {s["id"]: s for s in doc["turns"]}
+            if lead.get("prompt") and lead["prompt"]["id"] == hit["ref"]:
+                reply = catalog[lead["ref"]]
+                w.context[mid, hit["ref"]] = {
+                    **room.quote(mid, reply, "reply"),
+                    "same_owner_label": bool(
+                        reply["speaker"]
+                        and w.task.get("owner")
+                        and reply["speaker"].casefold() == w.task["owner"].casefold()
+                    ),
+                }
+            elif lead.get("issue") == "ambiguous" and len(lead["refs"]) > 1:
+                w.context[mid, hit["ref"]] = room.quote(mid, catalog[lead["refs"][-2]], "mention")
+            if lead.get("suggested") and not w.changed:
                 state = lead["suggested"]
                 hit["signal"] = "reported" if state == "completed" else state
-                if lead["ref"] != hit["ref"] and "prompt" in lead:
-                    reply = next(s for s in doc["turns"] if s["id"] == lead["ref"])
-                    w.lookup.append(room.quote(mid, reply, "reply"))
+            if (mid, hit["ref"]) in w.context or hit.get("signal"):
                 checked += 1
     return checked

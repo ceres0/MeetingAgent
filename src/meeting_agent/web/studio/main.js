@@ -26,6 +26,7 @@ import { openImport, newProject, settings } from "./intake.js";
 import { meetingPage, meetingTools } from "./meeting.js";
 import { library, projectsPage } from "./workspace.js";
 import { tourPage, tourAction } from "./tour.js";
+import { inquiryPage, fromInquiry } from "./inquiry.js";
 import { briefPage, fromBrief } from "./brief.js";
 import { reviewRoute } from "./backlog.js";
 import { searchBox, fromSearch } from "./archive.js";
@@ -37,6 +38,7 @@ const pages = {
   tour: ["演练首页", "spark", tourPage],
   library: ["会议库", "library", library],
   tasks: ["行动跟进", "checked", taskPage],
+  inquiry: ["跨会调查", "target", inquiryPage],
   brief: ["会前简报", "calendar", briefPage],
   projects: ["项目空间", "folder", projectsPage],
 };
@@ -333,6 +335,7 @@ async function load() {
     connectMedia(doc);
     fromSearch(doc, focus);
     fromBrief(doc, focus);
+    fromInquiry(doc, focus);
     if (!S.gateway.models.includes(S.model))
       S.model = S.gateway.models[0] || "";
     if (doc) {
