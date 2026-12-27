@@ -9,7 +9,13 @@ from collections import Counter
 from scripts.public_eval.blind_sample import norm
 from scripts.public_eval.blind_sources import load
 from scripts.public_eval.blind_wire import replay
-from scripts.public_eval.pair_generate import ARMS, BATCHES, digest_answers, records
+from scripts.public_eval.pair_generate import (
+    ARMS,
+    BATCHES,
+    digest_answers,
+    records,
+    verify_original,
+)
 
 CHECKERS = ("baseline", "release")
 
@@ -142,6 +148,8 @@ def build(batch):
 def verify(batch, report):
     source = load(batch.ledger)
     labels = load(batch.reviews)
+    if batch.name == "council":
+        verify_original(labels["labels"])
     n = source["n"]
     assert len(labels["labels"]) == n and n <= 64
     counts = source["counts"]

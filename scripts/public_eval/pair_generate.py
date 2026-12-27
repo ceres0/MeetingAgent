@@ -7,7 +7,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-from scripts.public_eval import council_sample, pair_sources
+from scripts.public_eval import council_layout, council_sample, pair_sources
 from scripts.public_eval.blind_model import ASK, MODEL, POLICY, QUESTION, checked4, prompt
 from scripts.public_eval.blind_read import decode
 from scripts.public_eval.blind_sources import PUBLIC, WORK, load, sha
@@ -26,7 +26,8 @@ class Batch:
         return PUBLIC / f"{self.name}-reading.json"
 
     def responses(self, model):
-        return WORK / f"{self.name}-{model}.json"
+        prefix = {"initial": "council", "council": "council-traced"}.get(self.name, self.name)
+        return WORK / f"{prefix}-{model}.json"
 
     def decisions(self, checker):
         prefix = "" if self.name == "pair" else self.name + "-"
@@ -37,9 +38,10 @@ class Batch:
         return PUBLIC / f"{self.name}-evaluation.json"
 
 
+INITIAL = Batch("initial", council_sample.LEDGER, council_sample.ROSTER, ("year24", "year25"))
 BATCHES = {
     "pair": Batch("pair", pair_sources.LEDGER, pair_sources.ROSTER, ("committee", "issuers")),
-    "council": Batch("council", council_sample.LEDGER, council_sample.ROSTER, ("year24", "year25")),
+    "council": Batch("council", council_layout.LEDGER, council_layout.ROSTER, ("year24", "year25")),
 }
 ARMS = ("prior", "concise")
 
@@ -54,7 +56,15 @@ def pairs(batch):
         != "915e1f6797ea0686de54a0124972a6a7f222a85b35386e1abf240dd0ed849b80"
     ):
         raise ValueError("use the frozen versions of both instructions")
-    return load(batch.roster)
+    rows = load(batch.roster)
+    if batch.name == "council":
+        layout = load(batch.ledger)
+        for i, (earlier, now) in enumerate(zip(pairs(INITIAL), rows, strict=True), 1):
+            if earlier[1:4] != now[1:4] or earlier[4][0] != now[4][0]:
+                raise ValueError("document, page or generator changed")
+            if (earlier != now) != (i in layout["repaired_positions"]):
+                raise ValueError("only repair a failed source")
+    return rows
 
 
 def generate(batch, name):
@@ -70,9 +80,17 @@ def generate(batch, name):
     dest = batch.responses(name)
     if dest.exists():
         raise ValueError("keep first results")
+    frozen = {}
+    if batch.name == "council":
+        if digest_answers(INITIAL) != load(batch.ledger)["initial_generations"]:
+            raise ValueError("different first generations")
+        frozen = load(INITIAL.responses(name))
     model, tok = checked_model(MODEL) if small else checked4()
     rows = {}
     for i, (key, _, _, _, _, src) in enumerate(selected):
+        if key in frozen:
+            rows[key] = frozen[key]
+            continue
         if "<|im_" in src:
             raise ValueError("unexpected input")
         record = {}
@@ -99,6 +117,13 @@ def generate(batch, name):
 
 def records(batch):
     models = {name: load(batch.responses(name)) for name in ("small", "large")}
+    if batch.name == "council":
+        if digest_answers(INITIAL) != load(batch.ledger)["initial_generations"]:
+            raise ValueError("different first responses")
+        for model, values in models.items():
+            first = load(INITIAL.responses(model))
+            if any(values[k] != first[k] for k in values.keys() & first.keys()):
+                raise ValueError("do not regenerate an initially valid response")
     for i, (key, domain, name, _, _, src) in enumerate(pairs(batch), 1):
         r = models[name][key]
         prompts = list(ARMS)
@@ -134,7 +159,25 @@ def read(batch, lo, hi):
         print(json.dumps([i, src, *text], ensure_ascii=False))
 
 
+def verify_original(labels):
+    first = load(PUBLIC / "council-first-reading.json")
+    layout = load(council_layout.LEDGER)
+    valid = {int(i) for i in first["labels"]}
+    invalid = set(layout["repaired_positions"])
+    if (
+        first["output"] != layout["initial_generations"]
+        or valid.intersection(invalid)
+        or valid.union(invalid) != set(range(1, len(labels) + 1))
+        or len(invalid) != layout["counts"]["repaired"]
+        or len(valid) != layout["counts"]["unchanged"]
+        or any(labels[int(i) - 1] != pair for i, pair in first["labels"].items())
+    ):
+        raise ValueError("initial valid sources, order or judgments changed")
+
+
 def freeze(batch, labels):
+    if batch.name == "council":
+        verify_original(labels)
     for pair, (_, _, _, _, _, row) in zip(labels, records(batch), strict=True):
         if len(pair) != 2 or not set(pair) <= set("ARUX"):
             raise ValueError("expected two labels")
@@ -156,12 +199,12 @@ def freeze(batch, labels):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--batch", choices=BATCHES, default="pair")
+    p.add_argument("--batch", choices=(*BATCHES, "initial"), default="pair")
     p.add_argument("--generate", choices=("small", "large"))
     p.add_argument("--show", nargs=2, type=int)
     p.add_argument("--labels", nargs="+")
     args = p.parse_args()
-    batch = BATCHES[args.batch]
+    batch = INITIAL if args.batch == "initial" else BATCHES[args.batch]
     if args.generate:
         generate(batch, args.generate)
     elif args.show:
