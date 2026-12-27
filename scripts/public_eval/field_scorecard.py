@@ -583,6 +583,52 @@ def dataset():
         "简报内",
         "追加查阅",
     )
+    todo = load("earlier-tasks")
+
+    def carry(stage, k):
+        return sum(todo[stage][g]["backlog"][k] for g in ("i18n", "apa"))
+
+    story(
+        "1.30",
+        "跟进",
+        "最近十二场没有这项工作了",
+        "315 份记录与不更新进度的压力回放",
+        "简报单列范围外的本地未完成任务提醒。需要时另行核对，不能把登记关闭当作交付。旧版的行动跟进页一直可以查任务。",
+        "在最后 12 场之外积压 329 个模拟任务。需 17 页才看全。246 项有后续依据，118 项可进一步人工核对原因，没有写入进度。",
+        "earlier-tasks",
+        "earlier-tasks",
+        [
+            metric(
+                "在会前流程找到的旧任务",
+                carry("baseline", "recent"),
+                carry("final", "covered"),
+                carry("final", "active"),
+            ),
+            metric("可定位的后续记录", 0, carry("final", "linked"), carry("final", "active"), None),
+        ],
+        "近期简报",
+        "另行查阅",
+    )
+    timings = []
+    for g in ("i18n", "apa"):
+        q = todo["queue"][g]["backlog"]
+        r = todo["final"][g]["backlog"]
+        timings.append(
+            metric(g + " 的各页中位数", q["median_ms"], r["median_ms"], None, True, " ms")
+        )
+    story(
+        "1.30",
+        "取舍",
+        "旧任务翻页为什么要重读所有会议",
+        "同一台设备的临时数据库",
+        "核对项目、会议和任务版本后，复用后续记录的位置。每次仍读取当前任务，确认资格不复用。",
+        "前一组 14 页，后一组只有 3 页。中位数包含首个请求。最后回放时首次查阅分别为 161.54、135.04 毫秒。不能当作线上延时。",
+        "earlier-tasks",
+        "earlier-tasks",
+        timings,
+        "每页重查",
+        "复用位置",
+    )
     return result
 
 

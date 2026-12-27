@@ -39,6 +39,8 @@ jobs:
         run: uv run --extra codex python -m scripts.public_eval.archive_report
       - name: Verify expanded briefs and public issue references
         run: uv run --extra codex python -m scripts.public_eval.brief_report
+      - name: Verify read-only task history and approval denominators
+        run: uv run --extra codex python -m scripts.public_eval.backlog_report
       - name: Keep the version comparison in sync with the measured results
         run: uv run --extra codex python -m scripts.public_eval.field_scorecard
       - run: uv run --extra codex ruff check .

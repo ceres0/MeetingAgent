@@ -3,7 +3,7 @@
   "info": {
     "title": "会迹 · Meeting Agent",
     "description": "工作台使用 /v1/studio。会议转写、校正、带依据的归纳、发布核对、人工确认与后续进度。保留原 /v1 和 /v1/product 接口。",
-    "version": "1.29.0"
+    "version": "1.30.0"
   },
   "paths": {
     "/health": {
@@ -4298,6 +4298,63 @@
         }
       }
     },
+    "/v1/studio/task-review": {
+      "post": {
+        "tags": [
+          "Meeting Studio"
+        ],
+        "summary": "Task Review",
+        "operationId": "task_review_v1_studio_task_review_post",
+        "parameters": [
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewQuery"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/studio/brief": {
       "post": {
         "tags": [
@@ -5927,6 +5984,52 @@
         "type": "object",
         "title": "RetrievalFilters",
         "description": "Exact metadata constraints; times use an inclusive recording interval."
+      },
+      "ReviewQuery": {
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Project Id"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "all",
+              "observed",
+              "unmatched",
+              "blocked"
+            ],
+            "title": "Category",
+            "default": "all"
+          },
+          "offset": {
+            "type": "integer",
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Offset",
+            "default": 0
+          },
+          "snapshot": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snapshot"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "project_id"
+        ],
+        "title": "ReviewQuery"
       },
       "ReviewResolutionRequest": {
         "properties": {

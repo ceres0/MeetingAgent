@@ -32,7 +32,7 @@ uv run --frozen meeting-agent studio --offline --data-dir runtime/studio
 
 **试用议题核对。** 导入[体验评审样例](data/examples/studio-topics.md)，问“议题1和议题2分别有什么结论？”。展开第一项复核前提，再对照刚刚获得的答案和来源。
 
-**准备下一次讨论。** 在“会前简报”输入完整议题名，或输入 GitHub 工单号（组织/仓库#编号）。可以从同一项目补查历史记录，查看较早和最近的有日期依据。不会访问外部链接或更改工单。详见[会前查阅范围和多议题回放](docs/studio/brief-history.md)。
+**准备下一次讨论。** 在“会前简报”输入完整议题名，或输入 GitHub 工单号（组织/仓库#编号）。可以从同一项目补查历史记录，查看较早和最近的有日期依据。在简报中也可单独[核对早期任务](docs/studio/earlier-tasks.md)。不会访问外部链接或更改工单。详见[会前查阅范围和多议题回放](docs/studio/brief-history.md)。
 
 **试用两场会。** 新建项目，依次导入[第一场 JSON](data/examples/studio-sample.json)和[第二场 VTT](data/examples/studio-followup.vtt)。先确认第一场的任务，给第二场填写会议日期 2026-12-26，再核对已有任务的进度。最后打开“会前简报”，查看下次需要追问的事项。
 
@@ -80,6 +80,7 @@ uv run --extra codex python -m scripts.public_eval.timed_report
 uv run --extra codex python -m scripts.public_eval.term_report
 uv run --extra codex python -m scripts.public_eval.archive_report
 uv run --extra codex python -m scripts.public_eval.brief_report
+uv run --extra codex python -m scripts.public_eval.backlog_report
 uv run --extra codex python -m scripts.public_eval.field_scorecard
 uv run --extra codex python scripts/run_refactor_offline.py --all --output reports/ci/regression.json
 uv run --extra codex python scripts/evaluate_studio_actions.py --baseline docs/studio/validation/actions-0.6.0.json
