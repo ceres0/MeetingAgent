@@ -933,8 +933,16 @@ export function claimNotice(result) {
           " 条长引文或跨段说法无法充分确认，已保留内容，请结合上下文核对。",
         "alert",
       ),
+    checks?.weak_match > 0 &&
+      hint(
+        "有 " +
+          checks.weak_match +
+          " 条改述的用词与来源有关，但模型未能确认原意。已保留内容，请结合原话核对。",
+        "alert",
+      ),
     checks?.local_model &&
       !skipped &&
+      !checks?.weak_match &&
       sub("已启用本机语义核验，结果仍需结合原话确认。"),
   );
 }

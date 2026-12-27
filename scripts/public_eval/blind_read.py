@@ -8,7 +8,7 @@ from meeting_agent.studio.intelligence import Statement, _validated
 from scripts.public_eval.blind_model import digest_run, inputs
 from scripts.public_eval.blind_sources import PUBLIC, WORK, load, sha
 
-STAGES = ("pilot", "transfer", "sealed")
+STAGES = ("pilot", "transfer", "sealed", "business")
 
 
 def decode(text):

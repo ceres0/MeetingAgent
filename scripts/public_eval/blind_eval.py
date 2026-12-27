@@ -73,6 +73,6 @@ def scores(stage, tag):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("stage", choices=STAGES)
-    p.add_argument("tag", choices=["baseline", "first", "second", "final"])
+    p.add_argument("tag", choices=["baseline", "first", "second", "final", "candidate"])
     args = p.parse_args()
     scores(args.stage, args.tag)

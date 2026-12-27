@@ -3,7 +3,7 @@
 import re
 import unicodedata
 
-from meeting_agent.studio.relations import compare_relation
+from meeting_agent.studio.relations import changed_list, compare_relation
 
 REASONS = {
     "question": "最相关的原话是一句提问，尚不能证明这项结论。",
@@ -17,6 +17,7 @@ REASONS = {
     "commitment": "原话只表达意向、请求或考虑，改述可能将其写成确定安排。",
     "scope": "改述扩大了适用范围，或把有限制的说法改成了绝对判断。",
     "speech_act": "引文描述的是已有说明或结果，改述可能改变了请求与回应的方向。",
+    "list_binding": "相同的几项内容在引文中属于另一组，请核对标题和清单。",
     "binding": "引文中说明的依赖对象与改述不同，请核对具体关系。",
     "attribution": "这是个人判断，改述可能省略了意见的归属。",
     "publication": "改述中新增了发布或告知的动作，原话未必承诺对外公布。",
@@ -77,6 +78,7 @@ _ACTOR = re.compile(
 
 def clean(text):
     value = unicodedata.normalize("NFKC", text).casefold().translate(_FOLD).strip()
+    value = re.sub(r"不得不(?=[一-鿿]{2})", "必须", value)
     # This self-repair filler precedes a correction, unlike an obligation.
     return re.sub(r"^(?:应该是说|应该说)[, ]*", "", value)
 
@@ -391,6 +393,8 @@ def meaning_issue(claim, sources, *, decision=False):
         tokens = _features(part)
         if not sentences or not tokens:
             continue
+        if not question and changed_list(sentences, part):
+            return "list_binding"
         if not question and _new_cause(part, sentences):
             review_cause = True
         ranked = sorted(
@@ -422,6 +426,10 @@ def meaning_issue(claim, sources, *, decision=False):
         compared = [_compare(s, part, decision=decision) for s in options[:6]]
         if compared[0]:
             return compared[0]
+        if "commitment" in compared[1:] and not any(
+            _DONE.search(candidate) or "实现" in candidate for candidate in options
+        ):
+            return "commitment"
         if any(x in {"polarity", "state", "actor"} for x in compared[1:]):
             return "revision"
     return "causal" if review_cause else None

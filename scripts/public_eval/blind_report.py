@@ -97,10 +97,16 @@ def score(stage, tags):
     for tag in tags:
         actual = load(WORK / f"{stage}-results-{tag}.json")
         entries[tag] = {mode: paired(actual, base, mode) for mode in METHODS}
-        if tag in {"baseline", "first", "second", "final"}:
-            for key in ("small", "large", "community", "council"):
+        if tag in {"baseline", "first", "second", "final", "candidate"}:
+            for key in (
+                ("small", "large", "business")
+                if stage == "business"
+                else ("small", "large", "community", "council")
+            ):
 
                 def wanted(row, key=key):
+                    if key == "business":
+                        return row["domain"] == "business"
                     return (
                         row["model"] == key
                         if key in {"small", "large"}
@@ -178,10 +184,16 @@ def check(data, complete=True):
     manifest = load(PUBLIC / "blind-sources.json")
     assert len({row[0] for row in manifest["bulletins"]}) == len(manifest["bulletins"]) == 104
     assert sum(v["n"] for v in inventory["batches"].values()) == 145
-    assert len({v["input"] for v in inventory["batches"].values()}) == len(STAGES)
+    assert len({v["input"] for v in inventory["batches"].values()}) == 3
     for stage, record in data.items():
-        n = inventory["batches"][stage]["n"]
-        assert n <= BATCHES[stage] * 2
+        if stage == "business":
+            ir = load(PUBLIC / "blind-business-files.json")
+            assert len(ir["files"]) == 59 and sum(ir["counts"].values()) == 118
+            n = ir["n"]
+            assert n == ir["counts"]["selected"] == 27
+        else:
+            n = inventory["batches"][stage]["n"]
+            assert n <= BATCHES[stage] * 2
         labels = load(PUBLIC / f"blind-{stage}-review.json")["labels"]
         assert len(labels) == n and all(len(x) == 2 and set(x) <= set("ARUX") for x in labels)
         counts = Counter("".join(labels))
@@ -199,7 +211,10 @@ def check(data, complete=True):
                 assert c["false_stop"] - ref["false_stop"] == c.get("A_new", 0) - c.get(
                     "A_released", 0
                 )
-            for family in [("small", "large"), ("community", "council")]:
+            for family in [
+                ("small", "large"),
+                ("business",) if stage == "business" else ("community", "council"),
+            ]:
                 for k in ("A", "R", "U", "X", "miss", "false_stop"):
                     assert sum(stats[t].get(k, 0) for t in family) == stats["rules"].get(k, 0)
         for entry in record.get("intervals", {}).values():
@@ -210,7 +225,9 @@ def check(data, complete=True):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--write", choices=STAGES)
-    p.add_argument("--tags", nargs="+", choices=["baseline", "first", "second", "final"])
+    p.add_argument(
+        "--tags", nargs="+", choices=["baseline", "first", "second", "final", "candidate"]
+    )
     args = p.parse_args()
     if args.write:
         write(args.write, args.tags or ["baseline", "final"])

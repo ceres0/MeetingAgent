@@ -73,7 +73,11 @@ def inputs(stage):
     if stage == "smoke":
         return [("synthetic", CHECK)]
     p = WORK / (stage + ".json")
-    record = load(PUBLIC / "blind-sample.json")["batches"][stage]
+    record = (
+        load(PUBLIC / "blind-business-files.json")
+        if stage == "business"
+        else load(PUBLIC / "blind-sample.json")["batches"][stage]
+    )
     if sha(p.read_bytes()) != record["input"]:
         raise ValueError("incorrect selection")
     if stage != "pilot":
@@ -132,7 +136,7 @@ def run(stage, name):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=("smoke", "pilot", "transfer", "sealed"))
+    parser.add_argument("stage", choices=("smoke", "pilot", "transfer", "sealed", "business"))
     parser.add_argument("name", choices=("small", "large"))
     args = parser.parse_args()
     run(args.stage, args.name)

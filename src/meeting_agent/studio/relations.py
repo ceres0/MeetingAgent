@@ -52,11 +52,18 @@ def _changed_dependency(source, claim):
 
 def _changed_scope(source, claim):
     for qualifier, noun in _RESTRICT.findall(source):
-        if noun[:2] in claim and not _terms(qualifier) & _terms(claim):
-            # Require that the main operator survived, to avoid treating a
-            # quotation of unrelated material as a rewrite of the restriction.
-            if re.search("仅|只|限于|优先|優先|专供|專供|符合", claim):
-                return True
+        qualifier = re.sub(
+            r"^(?:支持|照顾|帮助|鼓励|服务|考虑|面向|提供给|安排|受理)", "", qualifier
+        )
+        if len(qualifier) < 3:
+            continue
+        # Compare only the part of the claim describing this group. A word
+        # repeated in an unrelated clause must not license the restriction.
+        target = re.search(
+            r"(?:仅|只|限于|只限|优先|专供|符合)([^,。]{0,26}?)" + re.escape(noun[:2]), claim
+        )
+        if target and not _terms(qualifier) & _terms(target[1]):
+            return True
     return False
 
 
@@ -77,3 +84,39 @@ def compare_relation(source, claim):
     if _changed_scope(source, claim):
         return "scope"
     return None
+
+
+_COUNTED = re.compile(
+    r"([二三四五六七八九十2-9])(?:个|項|项|类|種|种|大|方面)(?:核心|主要|不同)?([一-鿿]{2,7}?)(?=包括|分别|分別|如下|有|是|[,:。;]|$)"
+)
+_ITEM_RUN = re.compile(
+    r"([a-z0-9一-鿿]{2,8}(?:、[a-z0-9一-鿿]{2,8}){1,8}(?:[与和及][a-z0-9一-鿿]{2,7})?)"
+)
+
+
+def changed_list(sentences, claim):
+    """Did a statement attach the same enumeration to a different named list?"""
+    if "、" not in claim:
+        return False
+    for start in _COUNTED.finditer(claim):
+        count, head = start.groups()
+        if not any((count, head) in _COUNTED.findall(s) for s, _, _ in sentences):
+            continue
+        if any(head in s and "、" in s for s, _, _ in sentences):
+            continue
+        before = claim[: start.start()].split(",")[-1]
+        after = claim[start.end() :].lstrip(",:").split(",")[0]
+        neighbors = before if "、" in before else after
+        for text, _, _ in sentences:
+            if "、" not in text or head in text:
+                continue
+            if not any(
+                n == count and label not in neighbors for n, label in _COUNTED.findall(text)
+            ):
+                continue
+            for values in _ITEM_RUN.findall(text):
+                values = re.sub(r"^(?:包括|即|有|涉及|分别为|包含)", "", values)
+                terms = {s for s in re.split("[、及与和]", values) if len(s) > 1}
+                if len(terms) >= 3 and sum(t in neighbors for t in terms) >= 3:
+                    return True
+    return False

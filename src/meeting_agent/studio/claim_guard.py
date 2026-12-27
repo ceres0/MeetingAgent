@@ -4,7 +4,7 @@ The model is optional and receives only the original cited texts in local memory
 Rejected statements are never echoed in the warning or included in action exports.
 """
 
-from meeting_agent.studio.meaning import REASONS, clean, corrected_later, meaning_issue
+from meeting_agent.studio.meaning import REASONS, _features, clean, corrected_later, meaning_issue
 
 MAX_INFERENCES = 16
 
@@ -24,18 +24,52 @@ class ClaimGuard:
         self.skipped = 0
         self.failed = False
         self.uncertain = 0
+        self.neutral = 0
         self.cache = {}
+        self.advice = None
 
     def review(self, claim, sources, *, decision=False):
-        if reason := meaning_issue(claim, sources, decision=decision):
-            if reason == "causal" and (len(sources) > 1 or len(claim) > 180):
-                # An implicit link may be explained across turns. Keep the
-                # caution visible without treating it as a hard contradiction.
-                self.uncertain += 1
+        self.advice = None
+        reason = meaning_issue(claim, sources, decision=decision)
+        if reason:
+            if (
+                reason in {"causal", "attribution"}
+                and not decision
+                and (len(sources) > 1 or len(claim) > 180)
+            ):
+                self.advice = reason
             else:
                 return reason
-        if not self.model or any(clean(claim) == clean(v) for v in sources):
-            return None
+        if self.model and not any(clean(claim) == clean(v) for v in sources):
+            scores = self._score(claim, sources)
+            if scores is not None:
+                risk = signal(scores)
+                if risk == "weak_support":
+                    # Neutral does not imply false. Require a second signal
+                    # before hiding short paraphrases of closely related text.
+                    if len(sources) > 1 or len(sources[0]) > 120 or len(claim) > 100:
+                        self.advice = self.advice or "weak_support"
+                    else:
+                        words = _features(clean(claim))
+                        overlap = len(words & _features(clean(sources[0]))) / max(1, len(words))
+                        if not overlap or (scores[1] >= 0.95 and overlap < 0.30) or decision:
+                            return risk
+                        self.advice = self.advice or "weak_support"
+                elif risk:
+                    return risk
+        if self.advice:
+            if (
+                self.advice == "weak_support"
+                and len(sources) == 1
+                and len(sources[0]) <= 120
+                and len(claim) <= 100
+            ):
+                self.neutral += 1
+            else:
+                self.uncertain += 1
+        return None
+
+    def _score(self, claim, sources):
         key = (claim, tuple(sources))
         if key in self.cache:
             return self.cache[key]
@@ -46,18 +80,16 @@ class ClaimGuard:
         try:
             scores = self.model.score(sources, claim)
             if scores is not None:
-                risk = signal(scores)
-                # Neutral on a long or stitched premise is a weak indication
-                # of missing context. Record a caution, not a contradiction.
-                if risk == "weak_support" and (
-                    len(sources) > 1 or len(sources[0]) > 120 or len(claim) > 100
+                if (
+                    len(scores) != 3
+                    or not all(0 <= v <= 1 for v in scores)
+                    or abs(sum(scores) - 1) > 0.0001
                 ):
-                    self.uncertain += 1
-                    risk = None
-                self.cache[key] = risk
-                return self.cache[key]
+                    raise ValueError("invalid probability vector")
+                self.cache[key] = scores
+                return scores
         except Exception:
-            # A provider exception may include a path, model input or tokenizer text.
+            # Never echo a provider exception containing a path or a premise.
             self.failed = True
         self.skipped += 1
         return None
@@ -68,6 +100,7 @@ class ClaimGuard:
             "attempts": self.calls,
             "not_scored": self.skipped,
             "failed": self.failed,
+            **({"weak_match": self.neutral} if self.neutral else {}),
             **({"long_uncertain": self.uncertain} if self.uncertain else {}),
         }
 
@@ -87,6 +120,7 @@ def check_result(tool, result, turns, verifier=None):
         return guard.review(statement, [catalog[r]["text"] for r in cited], decision=decision)
 
     withheld = []
+    advisories = []
     if tool == "verify":
         for line in result["lines"]:
             claim = line["text"] if line["kind"] == "aligned" else line.get("suggestion")
@@ -99,6 +133,15 @@ def check_result(tool, result, turns, verifier=None):
                 line["suggestion"] = ""
                 line["reason"] = ("" if aligned else "已撤下修订建议。") + REASONS[risk]
                 line["semantic_issue"] = risk
+            elif guard.advice:
+                advisories.append(
+                    {
+                        "section": "lines",
+                        "refs": line["refs"],
+                        "issue": guard.advice,
+                        "reason": REASONS[guard.advice],
+                    }
+                )
     else:
         sections = ("items",) if tool == "ask" else ("summary", "decisions", "actions")
         for kind in sections:
@@ -124,10 +167,21 @@ def check_result(tool, result, turns, verifier=None):
                         }
                     )
                 else:
+                    if guard.advice:
+                        advisories.append(
+                            {
+                                "section": kind,
+                                "refs": row["refs"],
+                                "issue": guard.advice,
+                                "reason": REASONS[guard.advice],
+                            }
+                        )
                     keep.append(row)
             result[kind] = keep
         if tool == "ask":
             result.update(total=len(result["items"]), insufficient=not result["items"])
+    if advisories:
+        result["claim_advice"] = advisories
     if withheld:
         result["withheld"] = withheld
     result["claim_checks"] = guard.summary()
