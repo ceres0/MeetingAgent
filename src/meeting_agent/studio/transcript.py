@@ -12,6 +12,7 @@ from pydantic import Field, field_validator
 from meeting_agent.schemas import StrictModel
 from meeting_agent.storage import Conflict, NotFound, _hash, _now
 from meeting_agent.studio.library import source_parts
+from meeting_agent.studio.markers import layout_marker
 from meeting_agent.studio.pdf_text import body_text
 from meeting_agent.studio.sources import label, protocol_prefix
 from meeting_agent.studio.speaker_edits import overlays, speaker_payload
@@ -159,6 +160,15 @@ def document(meeting: dict, parts: list[dict], edits: list[dict], project_id=Non
             and not fields.get(("alias", original))
         ):
             original = None
+        if (
+            original
+            and parts
+            and parts[part].get("format") == "text"
+            and not continuation
+            and not fields.get(("alias", original))
+            and layout_marker(raw)
+        ):
+            original, body = None, raw.strip()
         if (
             part in written
             and layout_field(

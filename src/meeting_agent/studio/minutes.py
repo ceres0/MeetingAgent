@@ -19,6 +19,7 @@ from meeting_agent.studio.commitments import (
 from meeting_agent.studio.constraints import cautious, check_excerpt_numbers
 from meeting_agent.studio.dialogue import exchange, scope_mismatch, within_period
 from meeting_agent.studio.evidence import EvidenceIndex, excerpt_for_question, terms
+from meeting_agent.studio.markers import interpret
 from meeting_agent.studio.multipart import with_parts
 from meeting_agent.studio.outcomes import agenda, highlights, lookup
 from meeting_agent.studio.overview import overview
@@ -394,6 +395,8 @@ def local_minutes(doc):
     agenda_records = agenda(doc["turns"])
     topics = []
     promised = set()
+    written = []
+    marked_ids = set()
     commitments = Commitments(doc)
     records = filings(doc["turns"])
     roster = {name.casefold(): name for name in doc.get("speakers", {})}
@@ -411,7 +414,17 @@ def local_minutes(doc):
         if protocol_noise(turn) or records.get(turn["id"], {}).get("state") == "retried":
             commitments.finish_turn(turn)
             continue
-        tag = annotated(turn, roster)
+        note = interpret(turn, doc)
+        if note:
+            marked_ids.add(turn["id"])
+            if note[0] in {"written_check", "ignore"}:
+                if note[0] == "written_check":
+                    written.append(
+                        {"ref": turn["id"], "kind": note[2], "text": excerpt(note[1], 200)}
+                    )
+                commitments.finish_turn(turn)
+                continue
+        tag = note or annotated(turn, roster)
         if tag:
             kind, text, owner = tag
             if kind == "actions":
@@ -423,6 +436,8 @@ def local_minutes(doc):
                     "condition": text if has_condition(text) else None,
                     **date_fields(text, doc),
                 }
+                if note:
+                    action["from_marker"] = True
                 key = commitments._key(action)
                 existing = commitments.active.get(key)
                 if existing and len(existing["refs"]) < 5:
@@ -490,13 +505,16 @@ def local_minutes(doc):
     if not summary and doc["turns"]:
         first = next((t for t in doc["turns"] if t["id"] not in withdrawn), doc["turns"][0])
         summary = [{"text": excerpt(first["text"]), "refs": [first["id"]]}]
-    review = review_cues(doc["turns"], raw_actions)
-    requests = request_cues(doc["turns"], raw_actions, review, set(records) | set(withdrawn))
+    review = [v for v in review_cues(doc["turns"], raw_actions) if v["ref"] not in marked_ids]
+    requests = request_cues(
+        doc["turns"], raw_actions, review, set(records) | set(withdrawn) | marked_ids
+    )
     return {
         "engine": "local",
         "summary": summary,
         **({"agenda": agenda_records} if agenda_records else {}),
         "review_cues": review,
+        **({"written_checks": written} if written else {}),
         **({"recording_checks": recording_checks} if recording_checks else {}),
         **({"request_cues": requests} if requests else {}),
         **groups,

@@ -8,6 +8,8 @@ import re
 from collections import Counter
 from datetime import date
 
+from meeting_agent.studio.markers import layout_marker
+
 _FIELD = re.compile(
     r"(?:(?:会议|本期|上期|当次)?(?:结论|遗留问题|遗留事项|审议结果|讨论结果|评审结果|议题|议程|地点|时间|参与人|记录人|汇报人|报告人|联络人|联系人|会议链接)|议题\s*[0-9一二三四五六七八九十]+|(?:Agenda|Conclusion|Presenter|Reporter|Outcome|Action items|Topic\s+\d+))",
     re.I,
@@ -114,6 +116,10 @@ def preview_speakers(meeting, parts):
             continue
         while part + 1 < len(parts) and seg.char_start >= parts[part]["end"]:
             part += 1
+        if parts[part].get("format") == "text" and layout_marker(
+            meeting.transcript[seg.char_start : seg.char_end]
+        ):
+            continue
         if part in marked and layout_field(
             meeting.transcript[seg.char_start : seg.char_end], seg.speaker
         ):
