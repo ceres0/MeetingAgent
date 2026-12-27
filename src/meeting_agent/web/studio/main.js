@@ -25,6 +25,7 @@ import {
 import { openImport, newProject, settings } from "./intake.js";
 import { meetingPage, meetingTools } from "./meeting.js";
 import { library, projectsPage } from "./workspace.js";
+import { tourPage, tourAction } from "./tour.js";
 import { briefPage, fromBrief } from "./brief.js";
 import { reviewRoute } from "./backlog.js";
 import { searchBox, fromSearch } from "./archive.js";
@@ -33,6 +34,7 @@ import { assistant, restoreJobs } from "./assistant.js";
 import { connectMedia, disposeMedia, stopReview } from "./timeline.js";
 
 const pages = {
+  tour: ["演练首页", "spark", tourPage],
   library: ["会议库", "library", library],
   tasks: ["行动跟进", "checked", taskPage],
   brief: ["会前简报", "calendar", briefPage],
@@ -89,23 +91,25 @@ function nav() {
     h(
       "nav",
       "nav-list",
-      Object.entries(pages).map(([id, [label, symbol]]) =>
-        btn(
-          [
-            icon(symbol, 18),
-            label,
-            spacer(),
-            id === "tasks" && count > 0 && span("nav-number", count),
-          ],
-          () => navigate(id),
-          "nav-btn " + (selected === id ? "active" : ""),
-          null,
-          {
-            "aria-label": label,
-            "aria-current": selected === id ? "page" : null,
-          },
+      Object.entries(pages)
+        .filter(([id]) => id !== "tour" || S.tour)
+        .map(([id, [label, symbol]]) =>
+          btn(
+            [
+              icon(symbol, 18),
+              label,
+              spacer(),
+              id === "tasks" && count > 0 && span("nav-number", count),
+            ],
+            () => navigate(id),
+            "nav-btn " + (selected === id ? "active" : ""),
+            null,
+            {
+              "aria-label": label,
+              "aria-current": selected === id ? "page" : null,
+            },
+          ),
         ),
-      ),
     ),
     div(
       "sidebar-scroll",
@@ -188,18 +192,26 @@ function topbar() {
     "topbar",
     ib("menu", "打开菜单", toggleSidebar, "mobile-only"),
     S.collapsed && ib("side", "展开侧栏", toggleSidebar, "desktop-only"),
-    div(
-      "crumbs",
-      meeting
-        ? btn(
-            "会议库",
-            () => navigate("library"),
-            "plain breadcrumb",
-            "library",
-          )
-        : span("breadcrumb", icon(pages[S.page][1], 16), breadcrumb),
-      meeting && [icon("right", 13), span("here", "会议详情")],
-    ),
+    S.tour
+      ? btn(
+          [icon("spark", 16), S.page === "tour" ? "离线演练" : "演练首页"],
+          () => navigate("tour"),
+          "tour-link",
+          "",
+          { "aria-label": "返回演练首页" },
+        )
+      : div(
+          "crumbs",
+          meeting
+            ? btn(
+                "会议库",
+                () => navigate("library"),
+                "plain breadcrumb",
+                "library",
+              )
+            : span("breadcrumb", icon(pages[S.page][1], 16), breadcrumb),
+          meeting && [icon("right", 13), span("here", "会议详情")],
+        ),
     spacer(),
     meeting ? meetingTools() : ib("search", "搜索", searchBox),
   );
@@ -255,8 +267,9 @@ async function load() {
   try {
     const state = await api("/library");
     if (ticket !== S.loading) return;
+    const landing = !page || page === "index.html";
     const openFirst =
-      !page || page === "index.html"
+      landing && !state.tour
         ? state.meetings.find((m) => !m.archived)?.meeting_id || "sample"
         : null;
     const target =
@@ -302,9 +315,17 @@ async function load() {
       S.libraryQuery = "";
       S.libraryFilter = "all";
     }
-    Object.assign(S, state, {
+    Object.assign(S, {
+      tour: null,
+      ...state,
       doc,
-      page: target ? "meetings" : Object.hasOwn(pages, page) ? page : "library",
+      page: target
+        ? "meetings"
+        : state.tour && (landing || page === "tour")
+          ? "tour"
+          : Object.hasOwn(pages, page) && page !== "tour"
+            ? page
+            : "library",
       id: target || id || "",
       mobile: false,
     });
@@ -329,6 +350,7 @@ async function load() {
     reviewRoute(doc);
     const pos = same ? $("#main")?.scrollTop : 0;
     render();
+    tourAction(doc);
     if (pos) $("#main").scrollTop = pos;
     if (focus && S.byId?.has(focus)) scrollToTurn(focus);
   } catch (error) {

@@ -106,7 +106,13 @@ def install_studio(app, workspace):
 
     @router.get("/library")
     def library(request: Request, scope: str = Depends(workspace)):
+        info = {}
+        if scope == "local" and (sample := getattr(request.app.state, "tour", None)):
+            from meeting_agent.studio.tour import summary
+
+            info["tour"] = summary(request.app.state.store, sample)
         return {
+            **info,
             **catalog(request.app.state.store, scope),
             "version": __version__,
             "gateway": request.app.state.studio.gateway.info(),

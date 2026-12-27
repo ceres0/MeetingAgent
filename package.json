@@ -3,9 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node scripts/studio_browser.mjs && node scripts/studio_disclosure.mjs && node scripts/check_field_view.mjs",
-    "format:check": "prettier --check 'src/meeting_agent/web/studio/**/*.{js,css,html}' scripts/studio_browser.mjs scripts/studio_disclosure.mjs scripts/check_field_view.mjs",
-    "lint": "eslint src/meeting_agent/web/studio scripts/studio_browser.mjs scripts/studio_disclosure.mjs scripts/check_field_view.mjs"
+    "test": "node scripts/studio_browser.mjs && node scripts/studio_disclosure.mjs && node scripts/check_field_view.mjs && node scripts/check_tour.mjs",
+    "format:check": "prettier --check 'src/meeting_agent/web/studio/**/*.{js,css,html}' scripts/studio_browser.mjs scripts/studio_disclosure.mjs scripts/check_field_view.mjs scripts/check_tour.mjs",
+    "lint": "eslint src/meeting_agent/web/studio scripts/studio_browser.mjs scripts/studio_disclosure.mjs scripts/check_field_view.mjs scripts/check_tour.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.11.1",

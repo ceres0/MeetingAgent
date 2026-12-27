@@ -496,6 +496,24 @@ def studio_restore(backup: Path, destination: Path):
     _studio_snapshot(backup, destination, True)
 
 
+@app.command("studio-tour")
+def studio_tour(port: int = typer.Option(8002, min=1, max=65535)):
+    """运行仅含合成材料的离线演练。关闭进程后清空临时工作区。"""
+    from tempfile import TemporaryDirectory
+
+    import uvicorn
+
+    from meeting_agent.studio.tour import walkthrough
+
+    with TemporaryDirectory(prefix="meeting-studio-tour-") as folder:
+        demo = walkthrough(Path(folder))
+        typer.echo(f"会迹 · 临时演练 http://127.0.0.1:{port}/")
+        typer.echo("合成会议仅保存在本机临时目录，正常停止服务后清除。请勿导入真实资料。")
+        uvicorn.run(
+            demo, host="127.0.0.1", port=port, workers=1, proxy_headers=False, access_log=False,
+        )
+
+
 @app.command()
 def studio(
     port: int = typer.Option(8000, min=1, max=65535),

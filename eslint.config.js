@@ -18,6 +18,7 @@ export default [
       "scripts/studio_browser.mjs",
       "scripts/studio_disclosure.mjs",
       "scripts/check_field_view.mjs",
+      "scripts/check_tour.mjs",
     ],
     languageOptions: { globals: { ...globals.browser, ...globals.node } },
     rules,

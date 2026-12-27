@@ -14,6 +14,8 @@
 
 ## 第一次启动
 
+只想先体验时可运行 `uv run --frozen meeting-agent studio-tour`，查看[独立的临时演练](tour.md)。保留自己的会议请使用下面的日常工作台。
+
 ```bash
 uv run --frozen meeting-agent studio --offline --data-dir runtime/studio
 ```

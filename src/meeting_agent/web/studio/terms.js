@@ -44,7 +44,7 @@ function showText(text, positions, word = null) {
   return h("p", "flow-text", fragments, points.slice(cursor).join(""));
 }
 
-export function termPicker(initial, save) {
+export function termPicker(initial, save, suggested = "") {
   const doc = S.doc;
   const original = version(doc);
   const source = input(initial.length <= 80 ? initial : "", {
@@ -52,7 +52,7 @@ export function termPicker(initial, save) {
     placeholder: "例如  新城",
     autofocus: !initial,
   });
-  const replacement = input("", {
+  const replacement = input(suggested, {
     maxlength: 80,
     placeholder: "例如  星程",
     autofocus: !!initial,

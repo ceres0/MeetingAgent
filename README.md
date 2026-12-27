@@ -2,11 +2,21 @@
 
 **把会议里的决定和承诺，带到下一次会议。** 一套本地优先的中文会议助手。导入转写即可使用，支持校正发言人、带出处的问答、发布前核对、行动审批和跨会议跟进。模型服务按需开启。
 
-[使用指南](docs/studio/guide.md) · [迭代与实测](docs/studio/iterations.md) · [调研依据](docs/studio/research.md) · [接入协议](docs/studio/connectors.md) · [复现实验](docs/studio/field-replay.md) · [版本记录](CHANGELOG.md)
+[四步演练](docs/studio/tour.md) · [使用指南](docs/studio/guide.md) · [迭代与实测](docs/studio/iterations.md) · [调研依据](docs/studio/research.md) · [接入协议](docs/studio/connectors.md) · [复现实验](docs/studio/field-replay.md) · [版本记录](CHANGELOG.md)
 
 ![桌面工作台。可从决定和行动项的时间标记回看原话，右侧提供本场问答。](docs/studio/images/desktop.png)
 
-## 直接运行
+## 先体验，再导入自己的会议
+
+没有现成材料时，在仓库根目录使用 [uv](https://docs.astral.sh/uv/) 启动独立演练。首次会安装依赖。
+
+```bash
+uv run --frozen meeting-agent studio-tour
+```
+
+打开[演练首页](http://127.0.0.1:8002/)。在 15 场合成门店周会中，核对两家店的数字、逐处修订转写、核实跨周承诺和准备下一次评审。[查看演练步骤和界面](docs/studio/tour.md)。临时演练只在本机运行，正常停止服务后清除练习库。请勿导入真实资料。
+
+## 启动日常工作台
 
 在仓库根目录使用 [uv](https://docs.astral.sh/uv/) 和 Python 3.11–3.14。首次安装需要下载依赖。页面由同一服务提供，使用产品无需安装 Node.js。
 
