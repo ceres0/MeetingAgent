@@ -86,12 +86,15 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--model-dir", type=Path)
     p.add_argument("--transfer", action="store_true")
+    p.add_argument("--release", action="store_true")
     p.add_argument(
         "--gate", action="store_true", help="Run both earlier banks and a new 32-ticket slice."
     )
     args = p.parse_args()
     source = json.loads((WORK / "topics.json").read_text())
     choices = {"latest": MostRecent(), "local": None}
+    if args.release:
+        args.gate = True
     if args.model_dir:
         from meeting_agent.studio.local_planner import LocalPlanner
 
@@ -106,11 +109,19 @@ if __name__ == "__main__":
         )
         for transfer, check, prefix in phases:
             for arm, chooser in choices.items():
+                if args.release and arm in {"latest", "model"}:
+                    continue
                 if args.gate and not check and arm in {"latest", "model"}:
                     continue
                 for split in ("dev", "test"):
                     response = run(s, source, split, arm, chooser, transfer, check)
-                    with (WORK / f"{prefix}-{split}-{arm}.json").open("x") as f:
-                        json.dump(response, f)
+                    label = prefix.replace("gate", "release") if args.release else prefix
+                    target = WORK / f"{label}-{split}-{arm}.json"
+                    if target.exists():
+                        if json.loads(target.read_text())["details"] != response["details"]:
+                            raise ValueError("preserve original evaluation")
+                    else:
+                        with target.open("x") as f:
+                            json.dump(response, f)
     finally:
         s.close()

@@ -133,14 +133,14 @@ def direction(goal):
     )
     first = bool(
         re.search(
-            r"最早|首次|第一次|起点|开端|最初|最先|立项|当初|最开始|刚开始|起源|源头|original|first|earliest",
+            r"最早|首次|第一次|起点|开端|最初|最先|立项|当初|最开始|刚开始|起源|源头|首提|一开始|最老|头一次|启动时|缘起|初次|提出来|最前|original|first|earliest",
             terms,
             re.I,
         )
     )
     last = bool(
         re.search(
-            r"最后|最晚|最新|最近|当前|后来|近期|目前|上回|上一次|从新到旧|倒序|latest|most recent|last",
+            r"最后|最晚|最新|最近|当前|后来|近期|目前|上回|上一次|从新到旧|倒序|上次|最新|last|latest|most recent",
             terms,
             re.I,
         )
@@ -209,14 +209,7 @@ class Investigation:
         if self.request.focus == "locate":
             if self.done:
                 return []
-            early = self.direction == "first" or (
-                not self.direction
-                and bool(
-                    re.search(
-                        "首提|一开始|最老|头一次|启动时|缘起|初次|提出来|最前", self.request.goal
-                    )
-                )
-            )
+            early = self.direction == "first"
             return sorted(
                 [
                     Option("locate_first", "按日期正序找首次记录。", 100 if early else 80),
@@ -472,9 +465,16 @@ def investigate(store, workspace, request, planner=None, *, strategy=Investigati
         subject, note = interpret(request)
         recent = recent_count(request.goal)
         if (
-            request.focus == "locate"
-            and recent == 1
-            and re.search(r"最近(?:一|1)次(?!的?(?:会议|周会|例会|评审会))", request.goal)
+            recent == 1
+            and (request.focus == "locate" or subject)
+            and re.search(
+                r"(?:最近(?:一|1)|上(?:一|1)?)次(?!的?(?:会议|周会|例会|评审会|讨论会|项目会))",
+                request.goal,
+            )
+            and not re.search(
+                r"(?:只查|仅查|范围.{0,3})(?:最近|上)(?:一|1)?次(?:的)?[^，。？、]{0,8}会",
+                request.goal,
+            )
         ):
             recent = None
         if recent is not None:
@@ -487,7 +487,13 @@ def investigate(store, workspace, request, planner=None, *, strategy=Investigati
         if request.focus == "locate" and not note:
             if direction(request.goal) == "both":
                 note = "目标同时涉及首尾两次记录。请改为跨会查证，或只选择一个时间方向。"
-            elif request.goal == DEFAULT_GOAL:
+            elif request.goal == DEFAULT_GOAL or (
+                not direction(request.goal)
+                and (not planner or request.planner == "local")
+                and not re.search(
+                    "时间|进展|现状|当前|结果|尾部|末尾|倒着|更新|后续|现在", request.goal
+                )
+            ):
                 note = "请在调查目标中写明要找最早依据还是最近进展。"
         if request.focus == "locate" and not any(m["meeting_date"] for m in meetings):
             note = "此范围还没有注明日期的会议，无法确定先后。"
