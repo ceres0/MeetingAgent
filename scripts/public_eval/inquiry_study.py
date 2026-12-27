@@ -107,6 +107,7 @@ def score_topics(store, arm, split, model, *, strategy=None, limit=3):
             else:
                 short = True
         joint = False
+        found_targets = set()
         weak = False
         invalid = False
         for chain in follow:
@@ -130,6 +131,7 @@ def score_topics(store, arm, split, model, *, strategy=None, limit=3):
                     invalid = True
                 elif second in related.get(target, set()):
                     joint = True
+                    found_targets.add(target)
                 else:
                     weak = True
         flags.update(
@@ -143,6 +145,9 @@ def score_topics(store, arm, split, model, *, strategy=None, limit=3):
         )
         if strategy:
             flags.update(
+                target_count=sum(bool(v) for v in related.values()),
+                targets_displayed=len(found_targets),
+                cards=len(evidence) + sum(1 + len(c["evidence"]) for c in follow),
                 success=int(
                     {mids[0], mids[-1]} <= covered
                     and (joint if possible else not follow)

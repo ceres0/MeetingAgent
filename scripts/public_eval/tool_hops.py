@@ -37,14 +37,39 @@ class Fused(Meter):
             self.trace.append({"tool": "follow_link"})
 
 
+class Preselected(Meter):
+    """Freeze the ranking before opening any of the related meetings."""
+
+    def run(self):
+        self.mentions, self.references = self.room.topic(
+            self.subject, self.room.rows, discover=True
+        )
+        self.trace.append({"tool": "whole_project"})
+        candidates = []
+        for _ in range(self.request.max_steps - 1):
+            target = self.next_link()
+            if not target:
+                break
+            candidates.append(target)
+            self.visited.add(target)
+        self.visited.clear()
+        for target in candidates:
+            if target != self.next_link():
+                raise ValueError("ranking changed after initial choice")
+            self.execute("follow_link")
+            self.trace.append({"tool": "follow_link"})
+
+
 METHODS = {"ordered": Ordered, "ranked": Ranked, "batched": Fused, "agent": Meter}
 
 
-def measure(split, rounds=3):
+def measure(split, rounds=3, release=False):
+    methods = {"batched": Fused, "preselected": Preselected, "agent": Meter} if release else METHODS
+    prefix = "final-hops" if release else "hops"
     store = Store(ARCHIVE / "topics.sqlite")
     table = defaultdict(dict)
     try:
-        runs = [(k, n) for k in METHODS for n in (2, 3)]
+        runs = [(k, n) for k in methods for n in (2, 3)]
         for r in range(rounds):
             # Interleave methods. New read snapshot per question, no answer cache.
             order = runs[r * 3 :] + runs[: r * 3]
@@ -53,7 +78,7 @@ def measure(split, rounds=3):
             for name, n in order:
                 target = table[f"{name}_{n}"]
                 for key, c, dt, trace in score_topics(
-                    store, "measurement", split, None, strategy=METHODS[name], limit=n
+                    store, "measurement", split, None, strategy=methods[name], limit=n
                 ):
                     c["wrong"] = int(bool(c["direct_mismatch"] or c["chain_mismatch"]))
                     if len(trace) > n or c["direct_mismatch"] or c["chain_mismatch"]:
@@ -75,7 +100,7 @@ def measure(split, rounds=3):
         store.close()
     for arm, observations in table.items():
         info = summary(observations)
-        out = CORPUS / f"hops-{split}-{arm}.json"
+        out = CORPUS / f"{prefix}-{split}-{arm}.json"
         with out.open("x") as f:
             json.dump({"summary": info, "rows": observations}, f)
         print(
@@ -90,4 +115,6 @@ def measure(split, rounds=3):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("split", choices=("dev", "test"))
-    measure(p.parse_args().split)
+    p.add_argument("--release", action="store_true")
+    args = p.parse_args()
+    measure(args.split, release=args.release)
