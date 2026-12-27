@@ -139,7 +139,9 @@ class ReadingRoom:
         pending = list(self.candidates(issue.terms if issue else (needle,), subset))
         matches = []
         outgoing = defaultdict(list)
-        for m in endpoints(pending):
+        # With a single requested endpoint, keep looking in chronological
+        # order after stale, edited and substring-only prefilter hits.
+        for m in pending if cap == 1 else endpoints(pending):
             mid = m["meeting_id"]
             if not (doc := self.read(mid)):
                 continue

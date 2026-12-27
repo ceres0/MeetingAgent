@@ -60,6 +60,7 @@ def score_topics(store, arm, split, model):
         q = Inquiry(
             project_id=project,
             subject=topic,
+            planner="model" if model else "local",
             goal="核对最早和最近的来源，追查关联工单在其他场次的独立记录",
             max_steps=3,
         )

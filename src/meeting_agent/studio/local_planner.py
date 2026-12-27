@@ -65,11 +65,27 @@ class LocalPlanner:
             "观察": signals,
             "候选": [[i + 1, v["label"], v["reason"]] for i, v in enumerate(options)],
         }
+        codes = self.choices[: len(options)]
+        if {v["tool"] for v in options} == {"locate_first", "locate_last"}:
+            prompt = "用户希望查看这个主题的哪一次记录？只输出一个字，最早的一次回答早，最近的一次回答近。"
+            data = goal
+            names = {"locate_first": "早", "locate_last": "近"}
+            tokens = [
+                self.tokenizer.encode(names[v["tool"]], add_special_tokens=False) for v in options
+            ]
+            if any(len(v) != 1 for v in tokens):
+                raise ValueError("invalid routing tokens")
+            codes = [v[0] for v in tokens]
         with self.lock:
             text = self.tokenizer.apply_chat_template(
                 [
                     {"role": "system", "content": prompt},
-                    {"role": "user", "content": json.dumps(data, ensure_ascii=False)},
+                    {
+                        "role": "user",
+                        "content": data
+                        if isinstance(data, str)
+                        else json.dumps(data, ensure_ascii=False),
+                    },
                 ],
                 tokenize=False,
                 add_generation_prompt=True,
@@ -79,7 +95,9 @@ class LocalPlanner:
             if len(inputs) > 1200:
                 raise ValueError("decision budget exceeded")
             logits = self.model(mx.array([inputs]))[0, -1]
-            values = logits[mx.array(self.choices[: len(options)])].astype(mx.float32).tolist()
+            values = logits[mx.array(codes)].astype(mx.float32).tolist()
             if not all(math.isfinite(v) for v in values):
                 raise ValueError("bad tool choices")
+            if values.count(max(values)) != 1:
+                raise ValueError("ambiguous model vote")
             return options[values.index(max(values))]["tool"]

@@ -146,7 +146,7 @@ class Investigation:
         self.room = room
         self.request = request
         self.subject = subject
-        self.planner = planner if request.planner != "local" else None
+        self.planner = planner if request.planner == "model" else None
         self.only_blocked = bool(
             re.search(
                 "只(?:查|看|列出)?(?:被)?阻塞|仅(?:查|看)?阻塞|only blocked", request.goal, re.I
@@ -183,7 +183,7 @@ class Investigation:
                 return []
             early = bool(
                 re.search(
-                    r"最早|首次|第一次|起点|开端|最初|最先|立项|来源|当初|最开始|起源|源头|original|first|earliest",
+                    r"最早|首次|第一次|起点|开端|最初|最先|立项|来源|当初|最开始|刚开始|起源|源头|original|first|earliest",
                     self.request.goal,
                     re.I,
                 )
@@ -441,6 +441,12 @@ def investigate(store, workspace, request, planner=None, *, strategy=Investigati
             meetings = [v for v in meetings if v["meeting_id"] in requested]
         subject, note = interpret(request)
         recent = recent_count(request.goal)
+        if (
+            request.focus == "locate"
+            and recent == 1
+            and re.search(r"最近(?:一|1)次(?!的?(?:会议|周会|例会|评审会))", request.goal)
+        ):
+            recent = None
         if recent is not None:
             if recent < 1 or recent > 24:
                 note = "请明确最近 1 至 24 场，或直接勾选会议。"

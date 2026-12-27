@@ -11,7 +11,7 @@ from pathlib import Path
 from meeting_agent.storage import Store
 from meeting_agent.studio.inquiry import Inquiry, investigate
 from scripts.public_eval.inquiry_archive import WORK
-from scripts.public_eval.inquiry_goals import PROMPTS
+from scripts.public_eval.inquiry_goals import PROMPTS, TRANSFER
 from scripts.public_eval.inquiry_study import names
 from scripts.public_eval.sources import digest
 
@@ -21,21 +21,23 @@ class MostRecent:
         return "locate_last"
 
 
-def run(store, data, split, arm, planner):
+def run(store, data, split, arm, planner, transfer=False):
     timings = []
     counts = Counter()
     details = []
+    start_at = 32 if transfer else 0
     sample = sorted(
         (digest(family + "|" + ticket), family, ticket, mids)
         for family, ticket, mids in data["topics"][split]
         if len(mids) > 1
-    )[:32]
+    )[start_at : start_at + 32]
     if len(sample) != 32 or len(PROMPTS) != 8:
         raise ValueError("sample changed")
     for i, (key, family, ticket, mids) in enumerate(sample):
-        for j, goal in enumerate(PROMPTS[i % 8]):
+        for j, goal in enumerate((TRANSFER if transfer else PROMPTS)[i % 8]):
             target = mids[-1] if j else mids[0]
             req = Inquiry(
+                planner="model" if planner else "local",
                 project_id=data["projects"][family],
                 subject=ticket,
                 goal=goal,
@@ -83,6 +85,7 @@ def run(store, data, split, arm, planner):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--model-dir", type=Path)
+    p.add_argument("--transfer", action="store_true")
     args = p.parse_args()
     source = json.loads((WORK / "topics.json").read_text())
     choices = {"latest": MostRecent(), "local": None}
@@ -94,8 +97,9 @@ if __name__ == "__main__":
     try:
         for arm, chooser in choices.items():
             for split in ("dev", "test"):
-                response = run(s, source, split, arm, chooser)
-                with (WORK / f"route-{split}-{arm}.json").open("x") as f:
+                response = run(s, source, split, arm, chooser, args.transfer)
+                prefix = "route3" if args.transfer else "route2"
+                with (WORK / f"{prefix}-{split}-{arm}.json").open("x") as f:
                     json.dump(response, f)
     finally:
         s.close()
