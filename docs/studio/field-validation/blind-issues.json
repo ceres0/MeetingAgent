@@ -1,0 +1,27 @@
+{
+  "reading": "Post hoc descriptive audit. Each observed release error assigned one dominant category by the original AI reader, not a training set. Rows are [one-based document, zero-based masked column].",
+  "sealed": {
+    "miss": {
+      "status_or_modality": [[2,0],[33,1],[35,0],[35,1],[39,1],[40,1]],
+      "scope_or_condition": [[3,0],[24,1],[32,0],[34,1]],
+      "argument_or_object": [[7,1],[14,1]],
+      "cause": [[36,0]]
+    },
+    "false_stop": {
+      "unverified_number": [[5,0],[5,1]],
+      "condition": [[15,1]],
+      "commitment": [[30,0]],
+      "modality": [[33,0]]
+    }
+  },
+  "business": {
+    "miss": {
+      "status_or_modality": [[12,1],[20,0]],
+      "scope_or_condition": [[1,0],[1,1]],
+      "argument_or_object": [[25,0]]
+    },
+    "false_stop": {
+      "causal": [[18,1]]
+    }
+  }
+}

@@ -13,6 +13,30 @@ OUT = PUBLIC / "blind-summary.json"
 GROUPS = {"development": ["pilot", "transfer"], "holdout": ["sealed", "business"]}
 
 
+def check_taxonomy(trials, *, raw=False):
+    errors = load(PUBLIC / "blind-issues.json")
+    for stage in GROUPS["holdout"]:
+        tags = trials[stage]["versions"]
+        assert {"baseline", "first", "candidate", "final"} <= set(tags)
+        result = tags["final"]["rules"]
+        labels = load(PUBLIC / f"blind-{stage}-review.json")["labels"]
+        seen = set()
+        for metric, expected in [("miss", "R"), ("false_stop", "A")]:
+            counts = errors[stage][metric]
+            assert sum(map(len, counts.values())) == result[metric]
+            for category, group in counts.items():
+                for index, side in group:
+                    assert 1 <= index <= len(labels) and side in {0, 1}
+                    assert labels[index - 1][side] == expected
+                    assert (index, side) not in seen
+                    seen.add((index, side))
+                    if raw:
+                        rows = load(WORK / f"{stage}-results-final.json")
+                        row = rows[(index - 1) * 2 + side]
+                        assert (row["index"], row["side"]) == (index, side)
+                        assert row["rules"] == ("pass" if metric == "miss" else category)
+
+
 def compare(groups):
     data = {}
     for stage in groups:
@@ -66,8 +90,9 @@ def compare(groups):
     return result
 
 
-def verify(data):
+def verify(data, *, raw=False):
     trials = load(PUBLIC / "blind-evaluation.json")
+    check_taxonomy(trials, raw=raw)
     for key, groups in GROUPS.items():
         r = data[key]
         assert r["documents"] == (104 if key == "development" else 68)
@@ -106,7 +131,7 @@ if __name__ == "__main__":
     p.add_argument("--write", action="store_true")
     args = p.parse_args()
     data = {key: compare(groups) for key, groups in GROUPS.items()} if args.write else load(OUT)
-    verify(data)
+    verify(data, raw=args.write)
     if args.write:
         OUT.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n")
     print("Checked paired masks, wire replays and sensitivity to metadata.")
