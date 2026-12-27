@@ -2,9 +2,12 @@
 
 import argparse
 import json
+import re
 from collections import Counter, defaultdict
+from contextlib import nullcontext
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
@@ -97,7 +100,15 @@ def main():
         )
         with TestClient(create_app(settings, FakeModel(), offline=True)) as client:
             _, record = save(client, "example", entry)
-            data = evaluate(client, record, reference(opt.python, entry))
+            # Disable just the fragment recognizer to reproduce the intermediate
+            # exact-question experiment. Never change an installed service.
+            rule = (
+                patch("meeting_agent.studio.word_pairs._EXPLICIT", re.compile("(?!)"))
+                if opt.label == "paired"
+                else nullcontext()
+            )
+            with rule:
+                data = evaluate(client, record, reference(opt.python, entry))
     DEST.mkdir(parents=True, exist_ok=True)
     result = DEST / ("qa-" + opt.label + ".json")
     text = json.dumps(data, indent=2, sort_keys=True) + "\n"

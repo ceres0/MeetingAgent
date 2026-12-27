@@ -102,6 +102,50 @@ def check_excerpt_numbers(question, result):
     }
 
 
+_VERIFY_AMOUNT = re.compile(
+    r"(?:是否|能否|是不是|可否|有没有|有沒有|究竟|属实|屬實|准确|準確|核实|核實|确认|確認|"
+    r"对吗|對嗎|真的|还是|還是|[吗嗎]|(?<![什甚怎那这這多])(?:么|麼)(?=[?!。]|$)|到底|何时|哪天|多少|几[日月时点人家个名]|是否正确|"
+    r"\b(?:is|was|are|were|does|did|will|confirm|correct|true|how many|how much|when|which date)\b)",
+    re.I,
+)
+
+
+def _paired_context(question, result, missing, visible):
+    """Distinguish locating an actual reply from verifying a figure in its prompt.
+
+    Never reopen generic excerpts, another question, a task or a pre-existing
+    literal conflict. All unconfirmed terms stay visible and travel with copies.
+    """
+    if (
+        result.get("intent") != "dialogue"
+        or not result.get("items")
+        or not visible
+        or not result["items"][0].get("prompt_ref")
+    ):
+        return False
+    normalized = unicodedata.normalize("NFKC", question)
+    pieces = [
+        s.strip()
+        for s in re.split(r"(?<=[。!?;])|,(?!\d{3}(?:\D|$))|(?=请问|請問)", normalized)
+        if s.strip()
+    ]
+    old = requirements(question, quantities=False)
+    extra = [v for v in missing if v not in old]
+    # Only the clause with the added quantity matters for this exception.
+    # A separate publication title may itself contain the word "whether".
+    if not extra or any(_VERIFY_AMOUNT.search(s) and any(v in s for v in extra) for s in pieces):
+        return False
+    if re.search(
+        r"属实|屬實|核实|核實|确认|確認|准确|準確|是真的吗|对吗|對嗎|对不对|對不對|数字正确|數字正確|哪[一個个]*(?:数字|數字)|\b(?:verify|correct|confirm|true)\b",
+        normalized,
+        re.I,
+    ):
+        return False
+    if len(old) > LIMIT or len(absent(old, [v["text"] for v in visible])) > 1:
+        return False
+    return True
+
+
 def cautious(doc, question, result):
     """Inspect only evidence that the user can open, never hidden retrieval results."""
     if result["intent"] in {"clarify", "different_meeting", "prompt_source"}:
@@ -126,7 +170,11 @@ def cautious(doc, question, result):
         and max(map(len, overlap), default=0) < 0.2 * len(keys)
     )
     joined = []
-    background = False
+    background = bool(
+        not result["insufficient"]
+        and len(missing) > 1
+        and _paired_context(question, result, missing, visible)
+    )
     if result["intent"] == "excerpts" and not result["insufficient"] and len(keys) >= 20:
         if thin and not missing:
             joined = _joint_passage(doc, visible, overlap, 0.28 * len(keys))

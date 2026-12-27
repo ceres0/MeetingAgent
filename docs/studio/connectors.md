@@ -85,6 +85,29 @@ with httpx.Client(base_url="http://127.0.0.1:8738/v1/studio/", headers=headers, 
 
 完整字段见 [OpenAPI](../openapi.json)。自动测试覆盖单事件重放、并发重放、版本冲突、跨工作区拒绝、错误字幕、项目归属和服务重启。
 
+## Word 文件接入
+
+使用 `meeting-agent studio-import 纪要.docx` 先看提取计数，核对后加 `--commit`。时间标题可加 `--word-timed`，含链接且过短的材料默认停止，明确只需短文时可加 `--word-allow-short`。命令行在调用端提取，摘要不会打印原文与文件名。
+
+浏览器和连接器使用 `POST /v1/studio/imports/word`，原始二进制请求头 `Content-Type: application/vnd.openxmlformats-officedocument.wordprocessingml.document`。沿用工作区和同源限制，正文仅随响应返回。将以下结构序列化为字符串放进 `parts[i].content`，把 `format` 设为 `word_text`。先请求预览，展示提取警告、段落与格号，再提交预览哈希和幂等键。没有外链访问，归一化数据也不能携带 URL 获取指令。
+
+```json
+{
+  "blocks": [
+    {"paragraph": 1, "text": "发布评审"},
+    {"table": 1, "row": 1, "cells": ["提问", "答复"]},
+    {"table": 1, "row": 2, "cells": ["何时开放报名？", "周四，先对内部测试组开放。"]}
+  ],
+  "warnings": [],
+  "merged_tables": [],
+  "timed_headings": false
+}
+```
+
+段号、表号和行号从 1 开始。段号按正文顶层段落递增，表内段落放在原格。空格保留单元格索引，全空白行可以跳过。接口校验顺序、范围和数据类型。表头关系和出处由服务按收到的正文推导，无法鉴定外部提交的文字是否和原文件一致。警告 `short_link` 表明正文很短且含链接，交互接入方应提醒用户核对。转换接口返回的 `timed_headings` 默认关闭。按段首时间识别失败返回 `word_headings`，建议保留文字。
+
+文件上限 8 MB，普通 JSON 请求仍限 1 MB，所有输入内容 850 KB，最多 1 万个非空位置。每行最多 64 格。每个服务进程最多两个 DOCX 转换进程，每次限 9 秒，约 384 MiB 驻留内存监测。只读 ZIP 内固定文件，拒绝宏、重复路径、加密或不支持的压缩方式。最多 512 个部件，声明展开量合计限 64 MB。转换入口不会把文件保存到磁盘。子进程没有应用环境变量，定时内存采样仍有窗口，多人部署还应做操作系统级隔离。[验证与已知边界](word.md)。
+
 ## PDF 文件接入
 
 本机命令行可直接给出 PDF 路径。该路径仅供本机命令读取，工作台 API 不接受文件路径。

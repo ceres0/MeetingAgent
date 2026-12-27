@@ -23,7 +23,7 @@ def _terms(values):
     return "(?:" + "|".join(sorted(values, key=len, reverse=True)) + ")"
 
 
-_SUFFIX = rf"(?:{_terms(_OTHERS)}|{_terms(_SCALES)}?{_terms(_DIMENSIONS)}|{_EN}(?![a-z]))"
+_SUFFIX = rf"(?:{_terms(_OTHERS)}|{_terms(_SCALES)}?{_terms(_DIMENSIONS)}|(?:(?:million|billion)[ \t]+)?{_EN}(?![a-z]))"
 _AMOUNT = re.compile(
     rf"(?<![A-Za-z0-9#.+-])(?<!\d,)(?P<sign>[+−-]?)(?P<prefix>{_CURRENCY}{_SPACE})?(?P<num>{_NUMBER})"
     rf"(?:(?P<unit>{_SPACE}{_SUFFIX})|(?![a-zA-Z0-9]))",
@@ -115,8 +115,12 @@ def typed_pattern(value):
     if unit:
         body += _SPACE + re.escape(unit)
     tail = r"(?![a-z0-9])" if not unit or unit.isascii() else ""
-    if unit.endswith(("人", "户", "名", "个")):
-        tail += r"(?!次|民币|百分点|百分點|月)"
+    if unit.endswith(("人", "户")):
+        tail += r"(?!次|民币|民幣)"
+    elif unit.endswith("个"):
+        tail += r"(?!百分点|百分點|月)"
     if not unit:
-        tail += r"(?![.,]\d|[ \t]*[%‰])"
+        tail += r"(?![.,]\d|[ \t]*[%‰万亿千萬億百]|[ \t]*(?:million|billion|thousand|[kmb])\b)"
+    elif unit in {"million", "billion"}:
+        tail += r"(?![ \t]+(?:people|participants?|users?|dollars?|usd|eur|cny|hkd)\b)"
     return re.compile(head + body + tail)

@@ -159,6 +159,8 @@ unset PYTHONPATH
 
 ## 后续复现入口
 
+- [DOCX 主文档、单元格及配套桌面与移动流程](word.md#如何复现)和[日期及量值缺失提示](typed-evidence.md#如何复现)。
+
 - [本机语音与匿名发言人对照](speech.md#如何复现)及[口头承诺](spoken.md)。
 - [年度纪要拆分](collections.md)、[议题定位与遮盖](outcomes.md)、[工作流强制退出](recovery.md)。
 - [同一场录音的三种输入、查询与位置回放](recording-qa.md#如何复现)。下载仓库后可单独运行该页的无数据检查命令。

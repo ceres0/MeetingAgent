@@ -17,10 +17,10 @@ _SKIP = set(
 LIMIT = 12
 
 
-def requirements(question):
+def requirements(question, *, quantities=True):
     q = unicodedata.normalize("NFKC", question)
     quoted = [next(g for g in m.groups() if g is not None).strip() for m in _QUOTED.finditer(q)]
-    extras = fields(q)
+    extras = fields(q) if quantities else []
     tokens = [
         re.sub(r"[ \t]+(?=[%‰])", "", m[0])
         for m in _EXACT.finditer(q)

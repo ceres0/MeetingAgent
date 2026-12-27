@@ -720,6 +720,99 @@ def dataset():
         "原流程",
         "最终回放",
     )
+
+    word = load("word-reading")
+    docs = word["word"]["all"]
+    story(
+        "1.33",
+        "导入",
+        "回复留在表格里，能找到原行吗",
+        "31 份公开的 DOCX，来自 4 个机构",
+        "19 份文件含表格。保存并读回后，段落和单元格都能按原来顺序复原。短链接只显示文字，不自动下载录音。",
+        "基线只取顶层段落。另一条独立路径还读单元格。以去空白的正文和位置作比较，不能证明图片、自动编号或排版一致。",
+        "word-reading",
+        "word",
+        [
+            metric(
+                "正文完整的文档", docs["plain_complete"], docs["restored_complete"], docs["files"]
+            ),
+            metric(
+                "位置和文字相同的非空内容",
+                docs["paragraph_slots"],
+                docs["restored_slots"],
+                docs["paragraph_slots"] + docs["cell_slots"],
+            ),
+            metric("正文字符数", docs["plain_chars"], docs["restored_chars"], unit=" 字"),
+        ],
+        "仅取段落",
+        "保留表格",
+    )
+    start, end = word["queries"]["initial"], word["queries"]["current"]
+    story(
+        "1.33",
+        "问答",
+        "搜到原问题，为什么答不上来",
+        "同一张研讨会问答表的 23 行",
+        "在同一行内分别查找提问和答复。已有文字回应的问题不自动算作未决事项。原话较长时可展开整行。",
+        "原来有 20 次无答复，3 次首条是提问。引文里增加不存在的数字属于构造对照。只有一个真实问答表，无法外推到其他版式。",
+        "word-reading",
+        "word",
+        [
+            metric(
+                "首条命中答案第一段",
+                start["queries"]["original"]["first"],
+                end["queries"]["original"]["first"],
+                23,
+            ),
+            metric(
+                "把已有回应的提问句列为待确认",
+                start["pending_question_entries"],
+                end["pending_question_entries"],
+                lower=True,
+                unit=" 条",
+            ),
+            metric(
+                "引文数字有误仍返回摘录",
+                start["queries"]["unrelated"]["shown"],
+                end["queries"]["unrelated"]["shown"],
+                23,
+                True,
+            ),
+        ],
+        "逐格查找",
+        "按行配对",
+    )
+    base, new = [word["typed"]["replay"][k]["stats"] for k in ("initial", "current")]
+    story(
+        "1.33",
+        "取舍",
+        "数字没复述，是否应该挡住回答",
+        "480 个带量值或日期的真实问题",
+        "直接把多项缺失当作拦截条件，谨慎模式只保留 207 个首条命中。现在先区分查证对象和背景，并保留未确认的提示。",
+        "旧版有 30 项只提示部分数值。覆盖率只反映带完整单位或日期的缺口提示。谨慎模式比旧版少命中 2 题。逐题复盘后重放，不能当作独立盲测。",
+        "word-reading",
+        "typed-evidence",
+        [
+            metric(
+                "完整量值和日期缺失提示",
+                base["amount_absent_warned"] + base["calendar_absent_warned"],
+                new["amount_absent_warned"] + new["calendar_absent_warned"],
+                new["amount_absent"] + new["calendar_absent"],
+            ),
+            metric(
+                "默认首条落入参考答复",
+                base["default_first"],
+                new["default_first"],
+                base["eligible"],
+            ),
+            metric(
+                "谨慎首条落入参考答复", base["strict_first"], new["strict_first"], base["eligible"]
+            ),
+        ],
+        "1.32",
+        "按分句查证",
+    )
+
     return result
 
 

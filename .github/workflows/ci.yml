@@ -45,6 +45,8 @@ jobs:
         run: uv run --extra codex python -m scripts.public_eval.account_report
       - name: Verify independent notes, review load and assignment controls
         run: uv run --extra codex python -m scripts.public_eval.written_report
+      - name: Verify Word import, table evidence and typed value comparisons
+        run: uv run --extra codex python -m scripts.public_eval.word_report
       - name: Keep the version comparison in sync with the measured results
         run: uv run --extra codex python -m scripts.public_eval.field_scorecard
       - run: uv run --extra codex ruff check .
