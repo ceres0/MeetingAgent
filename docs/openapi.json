@@ -3,7 +3,7 @@
   "info": {
     "title": "会迹 · Meeting Agent",
     "description": "工作台使用 /v1/studio。会议转写、校正、带依据的归纳、发布核对、人工确认与后续进度。保留原 /v1 和 /v1/product 接口。",
-    "version": "1.40.0"
+    "version": "1.41.0"
   },
   "paths": {
     "/health": {
@@ -4793,6 +4793,11 @@
             "title": "Question",
             "default": ""
           },
+          "condense": {
+            "type": "boolean",
+            "title": "Condense",
+            "default": false
+          },
           "draft": {
             "type": "string",
             "maxLength": 12000,
@@ -6789,6 +6794,11 @@
             "maxLength": 1500,
             "title": "Question",
             "default": ""
+          },
+          "condense": {
+            "type": "boolean",
+            "title": "Condense",
+            "default": false
           },
           "draft": {
             "type": "string",
