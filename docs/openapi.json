@@ -3,7 +3,7 @@
   "info": {
     "title": "会迹 · Meeting Agent",
     "description": "工作台使用 /v1/studio。会议转写、校正、带依据的归纳、发布核对、人工确认与后续进度。保留原 /v1 和 /v1/product 接口。",
-    "version": "1.37.0"
+    "version": "1.38.0"
   },
   "paths": {
     "/health": {
@@ -4414,6 +4414,63 @@
         }
       }
     },
+    "/v1/studio/investigate": {
+      "post": {
+        "tags": [
+          "Meeting Studio"
+        ],
+        "summary": "Project Inquiry",
+        "operationId": "project_inquiry_v1_studio_investigate_post",
+        "parameters": [
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Inquiry"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/studio/brief": {
       "post": {
         "tags": [
@@ -5411,6 +5468,82 @@
           "idempotency_key"
         ],
         "title": "ImportRequest"
+      },
+      "Inquiry": {
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Project Id"
+          },
+          "goal": {
+            "type": "string",
+            "maxLength": 360,
+            "minLength": 1,
+            "title": "Goal",
+            "default": "核对未完成的承诺，整理下次例会要追问的问题"
+          },
+          "subject": {
+            "type": "string",
+            "maxLength": 160,
+            "title": "Subject",
+            "default": ""
+          },
+          "task_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Task Id"
+          },
+          "meeting_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 24,
+            "title": "Meeting Ids"
+          },
+          "max_steps": {
+            "type": "integer",
+            "maximum": 14.0,
+            "minimum": 1.0,
+            "title": "Max Steps",
+            "default": 10
+          },
+          "planner": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "local",
+              "model"
+            ],
+            "title": "Planner",
+            "default": "auto"
+          },
+          "focus": {
+            "type": "string",
+            "enum": [
+              "investigate",
+              "locate"
+            ],
+            "title": "Focus",
+            "default": "investigate"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "project_id"
+        ],
+        "title": "Inquiry"
       },
       "Intake": {
         "properties": {

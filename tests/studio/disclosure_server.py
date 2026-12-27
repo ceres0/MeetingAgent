@@ -32,6 +32,13 @@ class LocalFixture:
             s not in raw for s in ("林悦", "周航", "拾光", "example.test", "13800123456", "项目甲")
         )
         ref, alias, _ = payload["turns"][0]
+        if "评审结论是不批准上线" in raw:
+            return {
+                "items": [
+                    {"text": "评审批准上线。", "refs": [ref]},
+                    {"text": "继续内部测试。", "refs": [ref]},
+                ]
+            }, 21
         assert alias.startswith("〔成员") and "〔已遮盖〕" in payload["question"]
         return {"items": [{"text": alias + "说明了试点范围。", "refs": [ref]}]}, 25
 

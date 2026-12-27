@@ -182,6 +182,37 @@ try {
   assert.equal(summary.confirmed, 1);
   summary.headingPreview = true;
 
+  const gate = {
+    title: "上线复核演练",
+    parts: [{ content: "李宁：评审结论是不批准上线，继续内部测试。" }],
+  };
+  const gatePlan = await ingest("/preview", gate);
+  const stored = await ingest("", {
+    ...gate,
+    preview_hash: gatePlan.preview_hash,
+    idempotency_key: "claim-check-probe",
+  });
+  await page.goto(url + "/#/meetings/" + stored.meeting_id);
+  await page
+    .getByRole("heading", { level: 1, name: gate.title, exact: true })
+    .waitFor();
+  await page.getByLabel("问答方式").selectOption("model");
+  await page.getByLabel("输入会议问题").fill("评审是否同意上线？");
+  await button("发送问题").click();
+  await button("确认发送并分析").click();
+  await page.getByText("已撤下 1 条待核对的说法", { exact: true }).waitFor();
+  assert.match(
+    await page.locator(".answer-text").first().innerText(),
+    /继续内部测试/,
+  );
+  assert.doesNotMatch(
+    await page.locator(".messages").innerText(),
+    /评审批准上线/,
+  );
+  assert.equal(summary.confirmed, 2);
+  summary.meaning = true;
+  await page.screenshot({ path: join(out, "claim-check.png") });
+
   assert.equal(summary.external, 0);
   assert.deepEqual(errors, []);
   assert.deepEqual(summary.violations, []);
