@@ -1,0 +1,17 @@
+{
+  "counts": {
+    "cue": 32,
+    "files": 87,
+    "included": 64,
+    "large": 32,
+    "no_eligible_sentence": 2,
+    "reserve": 21,
+    "small": 32,
+    "year24": 33,
+    "year25": 31
+  },
+  "input": "3df4679c2813ea341098398ce9e5e192c7a958fb3e75535b203ef3bc6126cbe2",
+  "max_length": 98,
+  "min_length": 43,
+  "n": 64
+}
