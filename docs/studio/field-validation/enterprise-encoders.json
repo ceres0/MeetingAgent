@@ -1,0 +1,215 @@
+{
+  "all": {
+    "folded": {
+      "A": 449,
+      "R": 134,
+      "ap": 0.31265,
+      "n": 583,
+      "new_false": 65,
+      "new_risk": 30,
+      "risk_in_first_ten": 2,
+      "roc_auc": 0.64482
+    },
+    "layer12": {
+      "A": 449,
+      "R": 134,
+      "ap": 0.35927,
+      "n": 583,
+      "new_false": 17,
+      "new_risk": 10,
+      "risk_in_first_ten": 6,
+      "roc_auc": 0.68632
+    },
+    "layer8": {
+      "A": 449,
+      "R": 134,
+      "ap": 0.42012,
+      "n": 583,
+      "new_false": 50,
+      "new_risk": 37,
+      "risk_in_first_ten": 7,
+      "roc_auc": 0.72177
+    },
+    "ocnli": {
+      "A": 449,
+      "R": 134,
+      "ap": 0.31379,
+      "n": 583,
+      "new_false": 68,
+      "new_risk": 31,
+      "risk_in_first_ten": 2,
+      "roc_auc": 0.64691
+    },
+    "vote": {
+      "A": 449,
+      "R": 134,
+      "ap": 0.56208,
+      "n": 583,
+      "new_false": 31,
+      "new_risk": 48,
+      "risk_in_first_ten": 9,
+      "roc_auc": 0.79537
+    },
+    "vote_probe": {
+      "A": 449,
+      "R": 134,
+      "ap": 0.62477,
+      "n": 583,
+      "new_false": 40,
+      "new_risk": 62,
+      "risk_in_first_ten": 9,
+      "roc_auc": 0.82412
+    }
+  },
+  "issuer": {
+    "folded": {
+      "A": 149,
+      "R": 24,
+      "ap": 0.22519,
+      "n": 173,
+      "new_false": 16,
+      "new_risk": 5,
+      "risk_in_first_ten": 5,
+      "roc_auc": 0.59592
+    },
+    "layer12": {
+      "A": 149,
+      "R": 24,
+      "ap": 0.1798,
+      "n": 173,
+      "new_false": 1,
+      "new_risk": 0,
+      "risk_in_first_ten": 0,
+      "roc_auc": 0.61046
+    },
+    "layer8": {
+      "A": 149,
+      "R": 24,
+      "ap": 0.2622,
+      "n": 173,
+      "new_false": 4,
+      "new_risk": 1,
+      "risk_in_first_ten": 3,
+      "roc_auc": 0.69211
+    },
+    "ocnli": {
+      "A": 149,
+      "R": 24,
+      "ap": 0.22519,
+      "n": 173,
+      "new_false": 16,
+      "new_risk": 5,
+      "risk_in_first_ten": 5,
+      "roc_auc": 0.59592
+    },
+    "vote": {
+      "A": 149,
+      "R": 24,
+      "ap": 0.33891,
+      "n": 173,
+      "new_false": 2,
+      "new_risk": 3,
+      "risk_in_first_ten": 5,
+      "roc_auc": 0.70707
+    },
+    "vote_probe": {
+      "A": 149,
+      "R": 24,
+      "ap": 0.42983,
+      "n": 173,
+      "new_false": 2,
+      "new_risk": 2,
+      "risk_in_first_ten": 6,
+      "roc_auc": 0.78691
+    }
+  },
+  "six": {
+    "folded": {
+      "A": 32,
+      "R": 6,
+      "ap": 0.33331,
+      "n": 38,
+      "new_false": 3,
+      "new_risk": 1,
+      "risk_in_first_ten": 1,
+      "roc_auc": 0.57812
+    },
+    "layer12": {
+      "A": 32,
+      "R": 6,
+      "ap": 0.30813,
+      "n": 38,
+      "new_false": 0,
+      "new_risk": 0,
+      "risk_in_first_ten": 4,
+      "roc_auc": 0.70833
+    },
+    "layer8": {
+      "A": 32,
+      "R": 6,
+      "ap": 0.52778,
+      "n": 38,
+      "new_false": 0,
+      "new_risk": 1,
+      "risk_in_first_ten": 3,
+      "roc_auc": 0.75521
+    },
+    "ocnli": {
+      "A": 32,
+      "R": 6,
+      "ap": 0.33331,
+      "n": 38,
+      "new_false": 3,
+      "new_risk": 1,
+      "risk_in_first_ten": 1,
+      "roc_auc": 0.57812
+    },
+    "vote": {
+      "A": 32,
+      "R": 6,
+      "ap": 0.34855,
+      "n": 38,
+      "new_false": 1,
+      "new_risk": 1,
+      "risk_in_first_ten": 2,
+      "roc_auc": 0.69792
+    },
+    "vote_probe": {
+      "A": 32,
+      "R": 6,
+      "ap": 0.54011,
+      "n": 38,
+      "new_false": 1,
+      "new_risk": 0,
+      "risk_in_first_ten": 4,
+      "roc_auc": 0.84896
+    }
+  },
+  "source": "6095acdc47879b8398e211943bbc336ee890bf5f81fdcb26567b676f1940c8de",
+  "timing": {
+    "bert-fold": {
+      "batch": 16,
+      "ms_per_example": 12.44,
+      "n": 799
+    },
+    "bert-raw": {
+      "batch": 16,
+      "ms_per_example": 12.26,
+      "n": 799
+    },
+    "judge-large-issuer": {
+      "fixed": 358,
+      "median_ms": 406.95,
+      "n": 199,
+      "prefix_ms": 1565.93,
+      "total_inputs": 87264
+    },
+    "judge-large-rest": {
+      "fixed": 358,
+      "median_ms": 419.33,
+      "n": 513,
+      "prefix_ms": 1564.61,
+      "total_inputs": 224204
+    }
+  }
+}
