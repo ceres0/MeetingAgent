@@ -28,6 +28,40 @@ _ACCOUNT = re.compile(
 )
 
 
+_HANDLE = re.compile(
+    r"(?<![a-zA-Z0-9_@./%+\-])[@＠]([a-zA-Z0-9_][a-zA-Z0-9_.-]{2,62}[a-zA-Z0-9_])(?![a-zA-Z0-9_-])"
+)
+
+
+def _groups(turns):
+    group = []
+    for t in turns:
+        if group and (
+            t.get("char_start") is None
+            or group[-1].get("char_end") != t.get("char_start")
+            or group[-1].get("part") != t.get("part")
+        ):
+            yield group
+            group = []
+        group.append(t)
+    if group:
+        yield group
+
+
+def _line(group):
+    strings = []
+    offsets = []
+    cursor = 0
+    for i, t in enumerate(group):
+        if i and (group[i - 1].get("quote", "")[-1:].isspace() or t.get("quote", "")[:1].isspace()):
+            strings.append(" ")
+            cursor += 1
+        offsets.append(cursor)
+        strings.append(t["text"])
+        cursor += len(t["text"])
+    return "".join(strings), offsets
+
+
 def _accounts(value):
     for m in _ACCOUNT.finditer(value):
         # Keep sentence-final punctuation attached to the surrounding text.
@@ -118,11 +152,22 @@ class DisclosureMask:
             for name in printed_names(t):
                 if name and name not in self.labels:
                     self._insert(name, _REPLACEMENTS["term"], True)
-        for text in (question, draft, *(t["text"] for t in turns)):
+        known = {v.casefold() for v in self.labels}
+        # Repeated bare identifiers in this plan only. Keep existing speaker
+        # alias mappings authoritative and never add accounts to reverse.
+        names = set()
+        for text in (question, draft, *self.labels, *(_line(g)[0] for g in _groups(turns))):
+            if "@" in text or "＠" in text:
+                for match in _HANDLE.finditer(text):
+                    name = match[1].casefold()
+                    if name not in known and not name.isdecimal():
+                        names.add(name)
             for match in _HOST.finditer(text):
                 domain = match["domain"]
                 if len(domain) <= 253:
                     self._insert(domain, _REPLACEMENTS["link"], True)
+        for name in sorted(names):
+            self._insert(name, _REPLACEMENTS["account"], True)
         for term in terms:
             self._insert(term, _REPLACEMENTS["term"], False)
 
@@ -185,19 +230,7 @@ class DisclosureMask:
         # Long ASR rows can be split for presentation inside an address,
         # name or URL. Match the original contiguous line, preserve IDs, and
         # put a placeholder on both sides of a split protected value.
-        strings = []
-        offsets = []
-        cursor = 0
-        for i, t in enumerate(group):
-            if i and (
-                group[i - 1].get("quote", "")[-1:].isspace() or t.get("quote", "")[:1].isspace()
-            ):
-                strings.append(" ")
-                cursor += 1
-            offsets.append(cursor)
-            strings.append(t["text"])
-            cursor += len(t["text"])
-        full = "".join(strings)
+        full, offsets = _line(group)
         spans = iter(self._spans(full))
         span = next(spans, None)
         for turn, offset in zip(group, offsets, strict=True):
@@ -232,17 +265,7 @@ class DisclosureMask:
             }
 
     def rows(self, turns):
-        group = []
-        for t in turns:
-            if group and (
-                t.get("char_start") is None
-                or group[-1].get("char_end") != t.get("char_start")
-                or group[-1].get("part") != t.get("part")
-            ):
-                yield from self._masked_line(group)
-                group = []
-            group.append(t)
-        if group:
+        for group in _groups(turns):
             yield from self._masked_line(group)
 
     def turn(self, t):

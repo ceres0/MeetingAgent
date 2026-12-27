@@ -1,0 +1,137 @@
+{
+  "source": "533d6b537f07dd476bcf4f4da23083f3430e2b5a",
+  "repeated": {
+    "accounts": {
+      "dev": {
+        "identifiers": 3124,
+        "before": 37,
+        "bare": 31,
+        "visible": 36,
+        "remaining": 30,
+        "affected": 27,
+        "absent_in_original": 0,
+        "chars": 979377
+      },
+      "test": {
+        "identifiers": 3166,
+        "before": 29,
+        "bare": 16,
+        "visible": 29,
+        "remaining": 16,
+        "affected": 16,
+        "absent_in_original": 0,
+        "chars": 784111
+      }
+    },
+    "handlefinal": {
+      "dev": {
+        "identifiers": 3124,
+        "before": 37,
+        "bare": 31,
+        "visible": 0,
+        "remaining": 0,
+        "affected": 0,
+        "absent_in_original": 0,
+        "chars": 979252
+      },
+      "test": {
+        "identifiers": 3166,
+        "before": 29,
+        "bare": 16,
+        "visible": 0,
+        "remaining": 0,
+        "affected": 0,
+        "absent_in_original": 0,
+        "chars": 784034
+      }
+    }
+  },
+  "dev": {
+    "baseline": {
+      "handles": 3348,
+      "files_with_handles": 443,
+      "preview_visible": 3333,
+      "preview_affected": 443,
+      "text_visible": 3333,
+      "text_affected": 443,
+      "markdown_visible": 266,
+      "markdown_affected": 166,
+      "json_visible": 3333,
+      "json_affected": 443,
+      "files": 505,
+      "input": "746f7a79415c627cf9390cb184135482fe1e37d155086cdd454adbc930714a3c"
+    },
+    "accounts": {
+      "handles": 3348,
+      "files_with_handles": 443,
+      "preview_visible": 0,
+      "preview_affected": 0,
+      "text_visible": 0,
+      "text_affected": 0,
+      "markdown_visible": 0,
+      "markdown_affected": 0,
+      "json_visible": 0,
+      "json_affected": 0,
+      "files": 505,
+      "input": "746f7a79415c627cf9390cb184135482fe1e37d155086cdd454adbc930714a3c"
+    },
+    "handlefinal": {
+      "handles": 3348,
+      "files_with_handles": 443,
+      "preview_visible": 0,
+      "preview_affected": 0,
+      "text_visible": 0,
+      "text_affected": 0,
+      "markdown_visible": 0,
+      "markdown_affected": 0,
+      "json_visible": 0,
+      "json_affected": 0,
+      "files": 505,
+      "input": "746f7a79415c627cf9390cb184135482fe1e37d155086cdd454adbc930714a3c"
+    }
+  },
+  "test": {
+    "baseline": {
+      "handles": 3372,
+      "files_with_handles": 364,
+      "preview_visible": 3289,
+      "preview_affected": 364,
+      "text_visible": 3289,
+      "text_affected": 364,
+      "markdown_visible": 218,
+      "markdown_affected": 131,
+      "json_visible": 3289,
+      "json_affected": 364,
+      "files": 365,
+      "input": "2c56c37f6a21199cddaea7cb93c60e178639f9316b72d8552aea1c2d19b91a94"
+    },
+    "accounts": {
+      "handles": 3372,
+      "files_with_handles": 364,
+      "preview_visible": 0,
+      "preview_affected": 0,
+      "text_visible": 0,
+      "text_affected": 0,
+      "markdown_visible": 0,
+      "markdown_affected": 0,
+      "json_visible": 0,
+      "json_affected": 0,
+      "files": 365,
+      "input": "2c56c37f6a21199cddaea7cb93c60e178639f9316b72d8552aea1c2d19b91a94"
+    },
+    "handlefinal": {
+      "handles": 3372,
+      "files_with_handles": 364,
+      "preview_visible": 0,
+      "preview_affected": 0,
+      "text_visible": 0,
+      "text_affected": 0,
+      "markdown_visible": 0,
+      "markdown_affected": 0,
+      "json_visible": 0,
+      "json_affected": 0,
+      "files": 365,
+      "input": "2c56c37f6a21199cddaea7cb93c60e178639f9316b72d8552aea1c2d19b91a94"
+    }
+  }
+}

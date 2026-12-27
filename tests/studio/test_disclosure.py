@@ -247,14 +247,14 @@ def test_masked_export_keeps_source_ids_without_original_names_or_project_terms(
     rows = [
         {
             "speaker": "林可",
-            "text": "江欣负责修订项目甲的进度表。",
-            "topic": "项目甲计划",
+            "text": "江欣负责修订项目甲的进度表。另请 @Lake-Pine 核对。",
+            "topic": "项目甲计划 @ArchiveTeam",
             "timestamp_start": 1,
             "timestamp_end": 15,
         },
         {
             "speaker": "江欣",
-            "text": "联系人 test@example.test，文件在 https://example.test/p。",
+            "text": "联系人 test@example.test，文件在 https://example.test/p。Lake-Pine 已阅。",
             "topic": "项目甲进展",
             "timestamp_start": 16,
             "timestamp_end": 22,
@@ -266,11 +266,11 @@ def test_masked_export_keeps_source_ids_without_original_names_or_project_terms(
     }
     meeting, parts = normalize(Intake.model_validate(packet))
     doc = document({**meeting.model_dump(mode="json"), "source_revision": "b" * 64}, parts, [])
-    doc["memo"] = "项目甲 评审人林可，电话 13800123456。"
+    doc["memo"] = "项目甲 评审人林可，电话 13800123456。另找 @localreview。"
     tasks = [
         {
             "task_id": "t-1",
-            "title": "项目甲回顾",
+            "title": "项目甲回顾 @CalendarDesk",
             "owner": "陆亭",
             "meeting_title": "项目甲 内部记录",
             "status": "open",
@@ -304,6 +304,9 @@ def test_masked_export_keeps_source_ids_without_original_names_or_project_terms(
             "https://",
         )
     )
+    assert not any(
+        v in raw.casefold() for v in ("lake-pine", "archiveteam", "calendardesk", "localreview")
+    )
     assert "〔成员" in raw
     if fmt == "json":
         data = json.loads(raw)
@@ -331,3 +334,67 @@ def test_terms_with_masking_off_fail_closed_without_echoing_user_content(client)
     ]:
         res = client.post(url + endpoint, json={**fields, **more})
         assert res.status_code == 422 and "not-for-export" not in res.text
+
+
+@pytest.mark.parametrize("kind", ["ask", "minutes", "verify"])
+def test_nonparticipant_accounts_never_enter_preview_or_reviewed_model_body(kind):
+    doc = sample()
+    doc["turns"][0]["text"] += " Ask @north-team. <@U7788|Example Alias> will confirm."
+    doc["turns"][1]["text"] += " NORTH-TEAM reviewed the plan."
+    gw = Capture(kind)
+    extra = {}
+    if kind == "ask":
+        extra["question"] = "请 @query.person 核对 north-team 的交付。"
+    if kind == "verify":
+        extra["draft"] = "请 @draft_owner 核对 north-team 的交付。"
+    req = request(kind, **extra)
+    plan = prepare(doc, req, gw, "a")
+    generate(gw, doc, req, plan, lambda _: None)
+    for data in [plan.preview["disclosure"], *gw.requests]:
+        body = json.dumps(data, ensure_ascii=False).casefold()
+        assert "〔账号〕" in body
+        for word in ("north-team", "u7788", "example alias", "query.person", "draft_owner"):
+            assert word not in body
+
+
+def test_handles_cover_only_current_material_and_do_not_overwrite_ordinary_compounds():
+    mask = DisclosureMask([{"text": "@Clio @li @2028 @@build. @item_22 @team/ops"}], "", "", [])
+    assert mask.text("请联系 @Clio，CLIO。") == "请联系 〔账号〕，〔账号〕。"
+    assert mask.text("heliumClio Clio9 li 2028") == "heliumClio Clio9 li 2028"
+    assert mask.text("不再提及 item_22。") == "不再提及 〔账号〕。"
+    assert (
+        mask.text("user@example.test 主页 https://example.test/a/@Clio") == "〔邮箱〕 主页 〔链接〕"
+    )
+    assert DisclosureMask([], "", "", []).text("Clio and item_22") == "Clio and item_22"
+    assert not mask.reverse
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "@prefix.name",
+        "@team/assignee",
+        "＠viewer-01",
+        "@张三",
+        "<@U0058|Some Person>",
+        "@speaker:chat.example.test",
+        "@speaker@social.example.test",
+    ],
+)
+def test_account_surfaces_are_fully_hidden(value):
+    assert DisclosureMask([], "", "", []).text(value) == "〔账号〕"
+
+
+def test_account_broken_internally_is_redacted_on_both_sides_and_in_another_turn():
+    value = "@confidential_user"
+    for cut in range(1, len(value)):
+        turns = [
+            {"id": "t1", "text": value[:cut], "char_start": 0, "char_end": cut},
+            {"id": "t2", "text": value[cut:], "char_start": cut, "char_end": len(value)},
+            {"id": "t3", "text": "Confidential_User", "char_start": 100, "char_end": 117},
+        ]
+        guard = DisclosureMask(turns, "", "", [])
+        assert [t["text"] for t in guard.rows(turns)] == ["〔账号〕"] * 3
+        assert guard.crossing_refs == {"t1", "t2"}
+    user = DisclosureMask([{"speaker": "@example1", "text": "Hi"}], "", "", [])
+    assert not user.reverse
