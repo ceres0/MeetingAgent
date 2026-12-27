@@ -70,6 +70,7 @@ const kinds = {
   terms: "逐处校词",
   undo_terms: "撤销校词",
   word_section: "调整文档问答",
+  cue_review: "复核会后线索",
   bookmark: "标记发言",
   memo: "会后笔记",
   context: "会议信息",
@@ -536,21 +537,28 @@ export function history() {
             ? groupHistory(edit, correct, history)
             : ["terms", "undo_terms"].includes(edit.kind)
               ? termHistory(edit, correct, history)
-              : edit.kind === "word_section"
+              : edit.kind === "cue_review"
                 ? sub(
-                    (edit.value === "on" ? "恢复" : "停用") +
-                      "提问段 " +
-                      edit.target +
-                      " 的答复关联",
+                    "第 " +
+                      edit.target.slice(1) +
+                      " 段 · " +
+                      (edit.value === "later" ? "暂不跟进" : "恢复线索"),
                   )
-                : edit.kind === "context"
+                : edit.kind === "word_section"
                   ? sub(
-                      Object.values(JSON.parse(edit.value))
-                        .filter(Boolean)
-                        .join(" · "),
+                      (edit.value === "on" ? "恢复" : "停用") +
+                        "提问段 " +
+                        edit.target +
+                        " 的答复关联",
                     )
-                  : edit.kind !== "bookmark" &&
-                    sub(edit.value || "恢复原始内容"),
+                  : edit.kind === "context"
+                    ? sub(
+                        Object.values(JSON.parse(edit.value))
+                          .filter(Boolean)
+                          .join(" · "),
+                      )
+                    : edit.kind !== "bookmark" &&
+                      sub(edit.value || "恢复原始内容"),
         ),
       ),
     row(

@@ -15,7 +15,10 @@ _PAIRS = """
 響响 瞭了 絡络 撥拨 裡里 於于 單单 願愿 設设 禮礼 當当 沒没 據据 併并 階阶 維维
 線线 應应 檢检 選选 遞递 遲迟 載载 離离 證证 評评 檔档 該该 試试 號号 閉闭 啟启
 團团 閱阅 筆笔 區区 語语 錢钱 層层 擬拟 運运 優优 兩两 査查 點点 適适 閣阁 護护
-雙双 數数 將将 業业 問问 現现 長长 強强 隻只 員员 記记 員员 針针 間间 驗验 權权 組组 證证 準准 備备 領领 會会 規规 並并 護护 師师 圍围 閱阅 體体 實实 總总 範范 統统 溝沟 學学 養养 廣广 務务 認认 擔担 職职 來来 覺觉 達达 擬拟 廠厂 剛刚 國国 辦办 屬属 堅坚 談谈 臨临 適适 異异 還还  測测 領领 條条 類类 懷怀 驗验 實实 標标 費费 險险 螢萤 視视 彈弹
+雙双 數数 連连 邊边 冊册 畫画 訓训 儘尽 緊紧 導导 視视 極极 佔占 園园 篩筛 義义
+複复 轄辖 讀读 將将 業业 問问 現现 長长 強强 隻只 記记 針针 驗验 權权 準准 領领
+並并 師师 圍围 實实 總总 範范 溝沟 學学 養养 廣广 擔担 職职 覺觉 達达 廠厂 國国
+屬属 堅坚 談谈 臨临 異异 測测 條条 類类 懷怀 標标 費费 險险 螢萤 彈弹
 """.split()
 _SIGNALS = str.maketrans({s[0]: s[1] for s in _PAIRS})
 _POST = re.compile(
@@ -33,11 +36,10 @@ _DELEGATE = re.compile(
 )
 _FUTURE = re.compile(r"将|要|预定|计划|接下来|之后|届时|再|会(?!议|场|员|计|展|前)")
 _DELIVER = re.compile(
-    r"提供|发给|发送|发出|发布|寄给|寄出|寄信|寄送|发函|送出|送交|送到|传给|传送|上传|回传|公开|公布|公告|"
-    r"汇总|整理|汇整|写出|提交|回[复覆]|回应|告知|通知|联络|联系|交流|指派|设置|公布|加强|合并|纳入|统筹|收集|蒐集|接洽|跟着调整|确认|修订|修正|查证|核对|编修|编写|更新|改版|交付|邀集|邀请|安排|召集|召开|设立|筹组|制作|主笔|启用|实作|完成"
+    r"交给|提供|发给|发送|发出|发布|寄给|寄出|寄信|寄送|发函|送出|送交|送到|传给|传送|上传|回传|公开|公布|公告|汇总|整理|汇整|写出|提交|回[复覆]|回应|告知|通知|联络|联系|交流|指派|设置|加强|合并|纳入|统筹|收集|蒐集|接洽|跟着调整|确认|修订|修正|查证|核对|编修|编写|更新|改版|交付|邀集|邀请|安排|召集|召开|设立|筹组|制作|主笔|启用|实作|完成"
 )
 _WEAK = re.compile(
-    r"协调|沟通|协处|参加|盘点|编制|改成|补充|跟进|报告|协助|处理|办理|宣传|参加|讨论|研议|调整|确认|整合|建置|回报|上线|联系|说明|规划|出席|修改|调查|推进|收集|审议|寄|汇报|补在"
+    r"参与|拜会|筹备|确[定认]|补上|发会|改善|宣传|研拟|培训|宣导|检讨|提醒|评核|推进|协调|沟通|协处|参加|盘点|编制|改成|补充|跟进|报告|协助|处理|办理|讨论|研议|调整|确认|整合|建置|回报|上线|联系|说明|规划|出席|修改|调查|收集|审议|寄|汇报|补在"
 )
 _CAUTION = re.compile(
     r"如果|万一|若|条件|能否|是否|不知|是不是|有机会|可能|希望|考虑|也许|再看|打算|原则上|建议|暂定|视需要|看能不能|预计|也可以|应该|尽量|可以请|[?？]"
@@ -50,7 +52,7 @@ _NEXT = re.compile(
     r"会后|事后|后续|会议(?:结束|之后)|开完会|回去|(?:明|后)天|下(?:个)?(?:礼拜|周|次|月)|本(?:周|月)|接下来|之后|届时|月底|工作[日天]"
 )
 _PAST = re.compile(
-    r"当时|那时候|以前|之前的|过去|向来|以往|平常|每[一每]?(?:次|天|月|年|周|个礼拜)|去年|上次|昨[天日]|上个月|刚才|历次|已经|提供了|完成了|当初|办理过|曾经"
+    r"当时|那时候|(?<!日)(?<!号)(?<!底)(?<!月)(?<!点)以前|之前的|过去|向来|以往|平常|每[一每]?(?:次|天|月|年|周|个礼拜)|去年|上次|昨[天日]|上个月|刚才|历次|已经|提供了|完成了|当初|办理过|曾经"
 )
 _DENIED = re.compile(
     r"不再|不必|不需|不会|不须|不要|不用|先不|无法|没办法|取消|撤销|拒绝|作废|暂缓|撤回|停办|不提供|没有必要|未通过|先别|暂时不"
@@ -59,16 +61,16 @@ _ROOM = re.compile(
     r"等一下|待会|简报(?:第|完|后)|[第这]一?页|发言|桌上|今天的(?:议程|流程)|现场|回答一下|补充一下|回到议题|接着请|刚刚|现在请|大家好|请各位看|大家看|先请|看一下|请教|接下来.*?讨论"
 )
 _DIRECT = re.compile(
-    r"(?P<person>我(?!们|方|国)|我们|本部|本会|本局|本署|团队|部门)(?:这边|之后|也|再|接下来|后续|就|还|准备|一定|会后|预计|计划|另外){0,4}(?:来|将|负责|承诺|会(?!议|场|计|员|展)|回去|明天|下(?:个)?(?:周|星期|礼拜))"
+    r"(?P<person>我(?!们|方|国)|我们|本部|本会|本局|本署|团队|部门)(?:这边|之后|也|再|接下来|后续|就|还|准备|一定|会后|预计|计划|另外){0,4}(?:来|要|将|负责|承诺|会(?!议|场|计|员|展)|回去|明天|下(?:个)?(?:周|星期|礼拜))"
 )
 _CONCRETE = re.compile(
-    r"整理|汇整|汇总|制作|主笔|发给|寄给|寄信|寄送|寄出|发送|通知|送交|传给|交付|回传|上网|上传|建置|更新|修正|调整|修订|改版|发函|联络|联系|提供|回覆|回复|逐点回应|发布|公开|公布|召开|办理|提交|安排|邀请|完成|确认|交接|报告|印发|澄清"
+    r"办理|宣导|推广|指派|协处|统筹|整合|整并|提醒|评核|交流|沟通|协调|整理|汇整|汇总|制作|主笔|发给|寄给|寄信|寄送|寄出|发送|通知|送交|传给|交付|回传|上网|上传|建置|更新|修正|调整|修订|改版|发函|联络|联系|提供|回覆|回复|逐点回应|发布|公开|公布|召开|提交|安排|邀请|完成|确认|交接|报告|印发|澄清"
 )
 _RECIPIENT = re.compile(
     r"给|各位|大家|委[员會]|[长务]官|用户|团队|线上|网[路络站上]|平台|专家|厂商|同[仁事]|主办|主责|单位|部门|主管|小组|代表"
 )
 _MATERIAL = re.compile(
-    r"名单|时程|手册|报告|合作|问题|表单|[资材]料|专[区案]|链接|连结|会议|联络|讨论|草稿|简报|逐[字詞]|纪[录要]|档案|文件|过程|流程|事项|意见|内容|成果|规划|申请|时间|资料|版本|设计|服务|讯息|公告|规则|纪录|安排|数据|通知|方案|报名|信息"
+    r"培训|行程|细节|场次|座谈|会议|工作坊|手续|信件|文字|规定|细部|网[页站]|专案|厂商|讲义|技能|窗口|决议|档案|代码|场地|验收|草案|名单|时程|手册|报告|合作|问题|表单|[资材]料|专[区案]|链接|连结|联络|讨论|草稿|简报|逐[字詞]|纪[录要]|文件|过程|流程|事项|意见|内容|成果|规划|申请|时间|资料|版本|设计|服务|讯息|公告|规则|纪录|安排|数据|通知|方案|报名|信息"
 )
 _BROAD = re.compile(
     r"会有(?:一[个些]|机会)|(?:会|要)(?:觉得|担心|认为|希望|考虑|有兴趣|想说|倾向|怀疑|建议)|(?:我|我们)(?:在|是|负责)(?:.{0,14})(?:业务|主管|部长|科长|目前负责)|例如|举例|好比|假设|譬如|比如"
@@ -97,7 +99,7 @@ def _is_meeting_discourse(unit, before, after, context):
     # Teams use the same future tense for agenda logistics and new promises.
     if re.search(
         r"(?:后续|会后).{0,18}(?:的成果|处理结果|进度如何|成果怎么样|成效如何|复盘)|"
-        r"于.{0,14}日提出|都会跟|今天要讨论|今日议程|前于\d|近日已有|曾于|当时|已[在将有]|请[求愿]|要求.{0,4}(?:再)?提供.{0,10}之后|"
+        r"于.{0,14}日提出|以上报告[。！!]*$|都会跟|今天要讨论|今日议程|前于\d|近日已有|曾于|当时|已[在将有]|请[求愿]|要求.{0,4}(?:再)?提供.{0,10}之后|"
         r"(?:提供|提交).{0,18}(?:以后|之后)$|于.{0,6}日提出|欢迎|大家彼此|资料供|交由.{0,10}回应一下",
         unit,
     ):
@@ -149,15 +151,47 @@ def _proof(action):
     )
 
 
+_AFTER_ACTION = re.compile(
+    r"(?:会后|会议结束|下次|后续|之后会|回去|明天|下(?:个)?(?:周|礼拜|星期)).{0,42}"
+    r"(?:提供|通知|完成|发|提交|提出|安排|确认|沟通|交[付流]|回[复覆]|协调|公开|讨论|补[上在发充]|公告|办理|编修|处理|规划|修正|寄|送|配合|召开)"
+)
+_CONTRACT = re.compile(
+    r"我(?:们)?(?:这边|也|后续|就|预计|先|回去|还|会后|再){0,3}(?:会(?!议|计|员|展)|将|要|下周|明天|下个礼拜|回去|来).{0,25}?"
+    r"(?:召开|安排|办理|提供|邀请|讨论|公开|公布|提交|寄[出给送]|联系|联络|配合|发送|提报|交付|通知|整合|整理|确认|确定|建置|汇整|发函|指派|回覆|更新|调整|修订|盘点|整并|宣导|出席|推广|制作|修正|加强)"
+)
+_RESULT = re.compile(
+    r"群组|表单|平台|报告|说明书|页面|意见|简报|网站|设计|服务|资料|流程|框架|方案|文字|工作坊|通讯|连[接结]|对方|课程|训练|时间|联络|网址|条件|规则|培训|通知|场地|单位|字稿|各位|大家|确认|修正|办理|具体|成果"
+)
+
+
+_VAGUE = re.compile(
+    r"(?:这个|这件事|这个部分|这部分)?(?:我们|我|大家|这边)?"
+    r"(?:(?:会后|后续|之后|一起|回去|先|会|再|稍后|事先)){1,5}"
+    r"(?:跟进|处理|确认|提供|回应|回复|联系|联络|安排|讨论|调整|看看)(?:一下|一下子)?[。.！!？?]?"
+)
+
+
 def _step(unit, before, after, context):
     strong = _DELIVER.search(unit)
     act = strong or _WEAK.search(unit)
     if not act or len(unit) < 4:
         return None
+    if _VAGUE.fullmatch(unit) or re.search(
+        r"来作介绍|就会针对.{0,10}办理|现场讨论|我们会在这[边里].{0,18}报告|今天讨论的内容", unit
+    ):
+        return None
     lead = unit[: act.start()]
+    if re.search(r"每(?:一|个|当|次).{0,18}(?:申请|通常|定期|都会)", context + lead):
+        return None
     if _DENIED.search(unit) or _NO.search(lead) or _STALE.search(unit) or _BROAD.search(unit):
         return None
-    if _is_meeting_discourse(unit, before, after, context):
+    if _is_meeting_discourse(unit, before, after, context) and not (
+        _AFTER_ACTION.search(unit)
+        and _CONTRACT.search(unit)
+        and not _STALE.search(unit)
+        and not _ROOM.search(unit)
+        and not _PAST.search(unit)
+    ):
         return None
     direct = _DIRECT.search(unit)
     post = _POST.search(unit)
@@ -176,7 +210,15 @@ def _step(unit, before, after, context):
     dated = bool(time and (marker or re.search(r"前|月底|中旬|下旬|最迟", lead)))
     # Recover arguments carried by a neighboring clause, but never cross a turn.
     include_prev = False
-    if not (direct or post or request or delegate or dated):
+    if not (
+        direct
+        or post
+        or request
+        or delegate
+        or dated
+        or _CONTRACT.search(unit)
+        or _AFTER_ACTION.search(unit)
+    ):
         if (
             len(before) <= 56
             and before
@@ -202,6 +244,12 @@ def _step(unit, before, after, context):
         return None
     if _ROOM.search(action) and not re.search(r"会后|会议结束|十个工作|下周|下个礼拜|明天", action):
         return None
+    if (
+        re.search(r"简报之后|等一下|在场", before)
+        and not later
+        and re.search("流程|发言|简报|讨论|现场", unit)
+    ):
+        return None
     if _ROOM.search(before) and not (later or re.search(r"逐字|原稿|会再|寄送", unit)):
         return None
     if (
@@ -216,7 +264,9 @@ def _step(unit, before, after, context):
     receiver = _RECIPIENT.search(action)
     obj = _MATERIAL.search(action)
     specific = _proof(action)
-    if not (strong or obj or specific or (later and receiver)):
+    delivery = _AFTER_ACTION.search(action)
+    scheduled = _CONTRACT.search(action)
+    if not (strong or obj or specific or (later and receiver) or delivery or scheduled):
         return None
     interest = bool(_CAUTION.search(unit) or _CAUTION.search(before))
     personal = bool(direct and direct["person"] == "我")
@@ -263,6 +313,27 @@ def _step(unit, before, after, context):
         and not re.search(r"当场|现场|马上|请大家看|帮忙看|回覆一下", action)
     ):
         value += 1
+    if delivery and not _PAST.search(unit):
+        value += 2
+    if scheduled and (_RESULT.search(unit) or receiver or later):
+        value += 2
+    if dated and re.search(
+        r"提供|寄|交付|提交|邀约|洽询|安排|办理|送出|送交|完成|公告|工作坊", action
+    ):
+        value += 2
+    if (direct or delegate) and re.search(
+        r"(?:(?:直接|会|来|再)整合|建置|设置|指派|汇整|更新|修订|跟[进踪]|邀集|新增|通知|协调|修正|整并)",
+        action,
+    ):
+        value += 1
+    if (
+        re.search(
+            r"很高兴|接着|请大家|召集人|这一个部分|来进行|当天|说明一下|这个时间|稍后|有机会|预计|希望",
+            action,
+        )
+        and not delivery
+    ):
+        value -= 1
     if value < 8:
         return None
     if interest and not include_prev and before and len(before) < 64 and _CAUTION.search(before):
@@ -369,6 +440,12 @@ def ranked(turns, ignored):
             continue
         if candidate := strongest(t["text"]):
             score, meta = candidate
+            tail = t["text"][meta["end"] : meta["end"] + 42].translate(_SIGNALS)
+            if re.search(
+                r"^(?:[，。； ,：:]*)(?:不过|但|后来|这件事|最终|最后|决定|改成|还是|刚才说的|先|又|现在){0,4}(?:取消|作废|撤回|不再|不用|不需要|暂缓|先别)",
+                tail,
+            ):
+                continue
             if _later_change(turns, i, meta["quote"]):
                 continue
             found.append((-score, i, {"ref": t["id"], **meta}))

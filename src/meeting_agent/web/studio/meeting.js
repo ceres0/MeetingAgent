@@ -41,6 +41,7 @@ import {
 import { earlierReturn } from "./backlog.js";
 import { topicsPanel } from "./outcomes.js";
 import { headingStrip } from "./source-lines.js";
+import { spokenWork } from "./spoken-work.js";
 import { wordBoard, wordCount, hasWord } from "./word.js";
 import { timeline, stopReview, listening } from "./timeline.js";
 import { citations, cloud, jobBanner } from "./assistant.js";
@@ -800,6 +801,14 @@ function minutes() {
     followups(doc),
     !identical && minutesGroup("关键决定", "flag", "violet", m.decisions, true),
     m.actions.length ? actionList(m.actions) : null,
+    local &&
+      spokenWork(doc, {
+        citations,
+        correct,
+        prepareTasks,
+        approvedFor,
+        editTask,
+      }),
     local && writtenReview(doc),
     local && speechReview(doc),
     minutesGroup("风险与阻塞", "alert", "gold", m.risks),
@@ -807,6 +816,9 @@ function minutes() {
     minutesGroup("变更与更正", "history", "sea", m.changes),
     minutesGroup("讨论中的建议", "idea", "sage", m.proposals),
     !m.actions.length &&
+      !m.followup_cues?.length &&
+      !m.followup_extra?.length &&
+      !doc.word_pairs?.length &&
       !m.decisions.length &&
       div(
         "small-card",

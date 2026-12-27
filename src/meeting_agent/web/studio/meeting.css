@@ -1727,3 +1727,75 @@
     padding: 12px;
   }
 }
+
+.lead-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 9px;
+  border: 1px solid var(--stroke);
+  border-radius: 15px;
+  padding: 16px 18px;
+}
+.lead-panel > .row:first-child {
+  color: var(--accent);
+}
+.lead-panel > .muted {
+  font-size: 13px;
+  line-height: 1.7;
+}
+.lead-panel > .tiny {
+  font-size: 12px;
+}
+.followup-cue {
+  min-width: 0;
+  padding-bottom: 4px;
+}
+.followup-cue .flow-text {
+  overflow-wrap: anywhere;
+}
+.followup-cue p {
+  font-size: 14px;
+  white-space: pre-wrap;
+}
+.followup-cue mark {
+  background: #fff1be;
+  color: #504013;
+  padding: 1px 0;
+  border-radius: 2px;
+}
+.cue-buttons {
+  margin-top: 10px;
+  gap: 11px;
+}
+.cue-fold > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  padding: 8px 0;
+  min-height: 40px;
+  font-size: 13px;
+  color: var(--ink);
+  list-style: none;
+}
+.cue-fold > summary::-webkit-details-marker {
+  display: none;
+}
+.cue-fold[open] > summary svg {
+  transform: rotate(180deg);
+}
+@media (max-width: 500px) {
+  .lead-panel {
+    padding: 13px;
+  }
+  .lead-panel > .row:first-child {
+    flex-wrap: wrap;
+  }
+  .cue-buttons {
+    gap: 7px;
+  }
+  .cue-buttons .btn,
+  .cue-buttons .link {
+    min-height: 36px;
+  }
+}

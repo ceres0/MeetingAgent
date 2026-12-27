@@ -247,6 +247,11 @@ export function prepareTasks(items, existing = null) {
       a.from_marker &&
         !markerCheck(a) &&
         sub("账号来自书面分工标注。请核对真实承接人和原话。"),
+      a.source_hint &&
+        hint(
+          "请先确认这是一项会后工作。改写任务标题，填写已同意承接的人，核对期限与前置条件。",
+          "alert",
+        ),
       label("任务标题", title),
       div("form-grid", label("负责人", owner), label("截止日期（可选）", due)),
       mentions(a, owner),

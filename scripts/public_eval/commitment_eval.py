@@ -104,7 +104,7 @@ def run(label, fold, split):
         if split not in ("all", block):
             continue
         d = material(body, fold)
-        hard, soft = predictions(d, expanded=label == "expanded")
+        hard, soft = predictions(d, expanded=label in {"expanded", "restricted-plus"})
         summary[block].append(
             {"actions": len(hard), "review": len(soft), "combined": len(hard) + len(soft)}
         )
@@ -143,7 +143,17 @@ def run(label, fold, split):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "label", choices=["original", "convert", "lead", "bounded", "final", "expanded"]
+        "label",
+        choices=[
+            "original",
+            "convert",
+            "lead",
+            "bounded",
+            "restricted",
+            "restricted-plus",
+            "final",
+            "expanded",
+        ],
     )
     parser.add_argument("--split", choices=["dev", "review", "all"], default="all")
     opt = parser.parse_args()

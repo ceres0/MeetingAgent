@@ -643,6 +643,88 @@ async function headingJourney(real = false) {
   );
 }
 
+async function spokenJourney() {
+  const count = (await get("/v1/product/tasks")).length;
+  const title = "取件试点 · 会后分工";
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await click("导入会议");
+  await dialog()
+    .locator("textarea")
+    .fill(
+      [
+        "林玥：🌿 今天已經發出舊通知，後續我們會再提供更新資料。",
+        "楊晨：如果工程通過，我們會在會後通知客戶。",
+        "林玥：請營運團隊週五下班前提交演練清單。",
+        "周研：上次我們已經整理出來了，不用再寄。",
+      ].join("\n"),
+    );
+  await dialog().getByLabel("会议标题").fill(title);
+  await click("预览导入");
+  await click("确认导入");
+  await page
+    .getByRole("heading", { level: 1, name: title, exact: true })
+    .waitFor();
+  const target = page.locator(".lead-panel");
+  const first = target.locator('[data-turn="t1"]');
+  const second = target.locator('[data-turn="t2"]');
+  await first.waitFor();
+  assert.equal(
+    await first.locator("mark").innerText(),
+    "後續我們會再提供更新資料。",
+  );
+  assert.equal(await target.locator(".followup-cue").count(), 3);
+  await click("暂不跟进", first);
+  await button("恢复线索", first).waitFor();
+  await page.reload();
+  await ready();
+  await target
+    .locator(".cue-fold summary")
+    .filter({ hasText: "暂不跟进的线索" })
+    .click();
+  await click("恢复线索", first);
+  await button("暂不跟进", first).waitFor();
+  await widthCheck("follow-up review full width");
+  await audit("follow-up review and reset");
+  await target.scrollIntoViewIfNeeded();
+  await page.locator("#toast").waitFor({ state: "hidden" });
+  await capture("work-cues");
+  await page.setViewportSize({ width: 360, height: 790 });
+  await widthCheck("follow-up evidence on phone");
+  await click("拟为行动", second);
+  assert.equal(
+    await dialog().getByLabel("负责人 1", { exact: true }).inputValue(),
+    "",
+  );
+  assert(await dialog().getByLabel("需要满足前置条件").isChecked());
+  assert.match(
+    await dialog().getByLabel("行动内容 1").inputValue(),
+    /如果工程通過/,
+  );
+  await dialog().getByLabel("负责人 1", { exact: true }).fill("江岩");
+  await dialog().getByLabel("行动内容 1").fill("确认工程验收后通知客户");
+  await audit("draft a follow-up with conditions");
+  await widthCheck("conditional task review");
+  await click("预览任务", dialog());
+  await text("确认创建 1 个本地任务").waitFor();
+  assert.equal((await get("/v1/product/tasks")).length, count);
+  await click("确认创建", dialog());
+  await waitClosed();
+  await target
+    .locator(".cue-fold summary")
+    .filter({ hasText: "本段已有任务" })
+    .click();
+  await button("查看已有任务", second).waitFor();
+  const tasks = await get("/v1/product/tasks");
+  assert.equal(tasks.length, count + 1);
+  assert.equal(tasks.find((t) => t.owner === "江岩").status, "blocked");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(url + "/#/meetings/sample");
+  await ready();
+  mark(
+    "Chinese follow-up highlights, defer and restore, human assignment, conditional approval and existing task",
+  );
+}
+
 async function termsJourney(mid) {
   const inspect = () => get("/v1/studio/meetings/" + mid);
   const original = await inspect();
@@ -2630,6 +2712,7 @@ try {
     mark("a conflicting filename never overrides a reviewed meeting date");
   }
   if (!live) await writtenJourney();
+  if (!live) await spokenJourney();
   if (!live) await historicalBrief(post);
   if (!live) await timeChoice(post);
   if (!live) await agendaJourney();
