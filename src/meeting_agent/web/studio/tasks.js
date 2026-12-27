@@ -58,6 +58,7 @@ export function approvedFor(item) {
       ) &&
       (task.approved?.title === item.text ||
         task.title === item.text ||
+        (item.review_marker && item.refs.length === 1) ||
         current().actions.filter((a) =>
           a.refs.some((r) => item.refs.includes(r)),
         ).length === 1),
@@ -102,7 +103,58 @@ const recordLabels = {
 function inRecording(item) {
   return item.refs.some((ref) => S.doc.parts[S.byId.get(ref)?.part]?.recording);
 }
+function markerCheck(item) {
+  const notes = S.doc.minutes;
+  return (
+    item.review_marker ||
+    notes.written_checks?.some((t) => item.refs.includes(t.ref)) ||
+    notes.actions.some(
+      (a) =>
+        a.from_marker &&
+        a.owner !== item.owner &&
+        a.refs.some((ref) => item.refs.includes(ref)),
+    )
+  );
+}
+function mentions(item, owner) {
+  if (!markerCheck(item)) return null;
+  const words = new Set();
+  for (const id of item.refs) {
+    const passage = S.byId.get(id).text;
+    for (const match of passage.matchAll(
+      /(?:^|[\s([,:;，：、&/])@([a-zA-Z0-9][a-zA-Z0-9_.-]{0,62}[a-zA-Z0-9]|[a-zA-Z0-9])(?=$|[\s):,;\].!?，。：、/&])/g,
+    )) {
+      if (!placeholderOwner(match[1])) words.add(match[1]);
+    }
+  }
+  return div(
+    "marker-assignment",
+    sub(
+      words.size
+        ? "仅在确认承接后选用原文中的账号，或手动填写负责人。"
+        : "请先核对原话和实际分工，手动填写负责人。",
+    ),
+    div(
+      "row wrap",
+      [...words].slice(0, 8).map((name) =>
+        btn(
+          "@" + name,
+          () => {
+            owner.value = name;
+            owner.focus();
+            owner.dispatchEvent(new Event("input", { bubbles: true }));
+          },
+          "btn sm flow-text",
+          null,
+          { "aria-label": "填写负责人 " + name },
+        ),
+      ),
+    ),
+  );
+}
+
 function suggestedOwner(item) {
+  if (markerCheck(item)) return null;
   if (!inRecording(item)) return item.owner;
   return item.refs.some((ref) => S.byId.get(ref)?.speaker === item.owner)
     ? item.owner
@@ -192,8 +244,12 @@ export function prepareTasks(items, existing = null) {
     const content = group(
       inRecording(a) &&
         sub("来自录音，请复听后确认行动与负责人。未核实的姓名不会预填。"),
+      a.from_marker &&
+        !markerCheck(a) &&
+        sub("账号来自书面分工标注。请核对真实承接人和原话。"),
       label("任务标题", title),
       div("form-grid", label("负责人", owner), label("截止日期（可选）", due)),
+      mentions(a, owner),
       a.due_raw &&
         sub(
           "原话日期为「" +
@@ -411,6 +467,9 @@ export function actionList(items) {
         "action-body",
         btn(task?.title || a.text, open, "plain item-title"),
         !task && inRecording(a) && badge("需复听", "gold"),
+        !task &&
+          (a.from_marker || markerCheck(a)) &&
+          badge("核对承接人", "gold"),
         a.condition && badge("有前提", "gold"),
         prior && badge("上次已有同名任务", "gold"),
         record &&

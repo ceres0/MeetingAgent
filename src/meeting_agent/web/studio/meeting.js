@@ -129,7 +129,15 @@ function minutesGroup(title, symbol, tone, items, numbered = false) {
           numbered
             ? span("num", String(page.offset + i + 1).padStart(2, "0"))
             : span("point-dot " + tone),
-          h("p", "flow-text", item.text, " ", citations(item.refs)),
+          h(
+            "p",
+            "flow-text",
+            item.decision_marker && badge("原文标作决定 · 核对语气", "gold"),
+            item.decision_marker && " ",
+            item.text,
+            " ",
+            citations(item.refs),
+          ),
         ),
       ),
     ),
@@ -435,6 +443,100 @@ function followups(doc) {
     ),
   );
 }
+const writtenReasons = {
+  written_ambiguous: "AI 缩写需核实",
+  written_multiple: "多人或群组",
+  written_owner: "未确认承接人",
+  written_uncertain: "语气或条件不明确",
+};
+
+function writtenReview(doc) {
+  const entries = doc.minutes.written_checks || [];
+  if (!entries.length) return null;
+  const active =
+    S.written?.meeting === doc.meeting_id &&
+    S.written.revision === doc.content_revision
+      ? S.written
+      : (S.written = {
+          meeting: doc.meeting_id,
+          revision: doc.content_revision,
+          opened: false,
+          filter: "",
+        });
+  const tags = new Set(entries.map((v) => v.kind));
+  const chosen = entries.filter(
+    (v) => !active.filter || v.kind === active.filter,
+  );
+  const page = paginate(chosen, "written-" + (active.filter || "all"), 12);
+  const filter = select(
+    [["", "全部线索"], ...[...tags].map((k) => [k, writtenReasons[k]])],
+    active.filter,
+    {
+      "aria-label": "筛选书面分工线索",
+      onchange: (e) => {
+        active.filter = e.target.value;
+        active.opened = true;
+        paint();
+      },
+    },
+  );
+  const show = h(
+    "details",
+    {
+      id: page.key,
+      class: "chapter-index speech-review written-review",
+      open: active.opened,
+    },
+    h(
+      "summary",
+      {},
+      icon("file", 17),
+      h("strong", {}, "书面分工待核对"),
+      badge(entries.length),
+      spacer(),
+      icon("down", 16),
+    ),
+    h(
+      "p",
+      "chapter-note",
+      "提及账号不代表已接受任务。核实事项和负责人后再单独补充，这些线索不参与批量建任务。",
+    ),
+    tags.size > 1 && filter,
+    page.items.map(({ ref, text, kind }) => {
+      const t = S.byId.get(ref);
+      const item = { text, refs: [ref], owner: null, review_marker: true };
+      const saved = approvedFor(item);
+      return div(
+        "speech-cue",
+        div(
+          "row wrap",
+          badge(writtenReasons[kind], "gold"),
+          citations([ref], true),
+          spacer(),
+          btn(
+            saved ? "查看原任务" : "核实分工",
+            () => (saved ? editTask(saved) : prepareTasks([item])),
+            "plain link sm",
+            "checked",
+          ),
+          btn(
+            "回看原文",
+            () => gotoTab("transcript", ref),
+            "plain link sm",
+            "align",
+          ),
+        ),
+        h("p", "flow-text", t.text),
+      );
+    }),
+    page.nav,
+  );
+  show.ontoggle = () => {
+    if (show.isConnected) active.opened = show.open;
+  };
+  return show;
+}
+
 function speechReview(doc) {
   const items = [
     ...(doc.minutes.recording_checks || []),
@@ -694,6 +796,7 @@ function minutes() {
     followups(doc),
     !identical && minutesGroup("关键决定", "flag", "violet", m.decisions, true),
     m.actions.length ? actionList(m.actions) : null,
+    local && writtenReview(doc),
     local && speechReview(doc),
     minutesGroup("风险与阻塞", "alert", "gold", m.risks),
     minutesGroup("待确认问题", "chat", "blue", m.questions),

@@ -217,6 +217,7 @@ function topbar() {
   );
 }
 function render() {
+  if (restoreRail && (S.doc !== restoreRail || S.assistant)) restoreRail = null;
   const meeting = S.page === "meetings";
   const detail = meeting && S.doc;
   app.replaceChildren(
@@ -381,6 +382,34 @@ async function load() {
     }
   }
 }
+// A desktop rail becomes a blocking drawer when the window narrows. Keep
+// active conversations, drafts and evidence open, never cover work with an idle rail.
+let restoreRail = null;
+const narrow = window.matchMedia("(max-width:1089px)");
+narrow.addEventListener("change", ({ matches }) => {
+  if (matches) {
+    restoreRail = null;
+    if (
+      S.doc &&
+      S.assistant &&
+      S.rail === "ask" &&
+      !S.messages.length &&
+      !S.unsent &&
+      !document.activeElement?.closest(".assistant")
+    ) {
+      restoreRail = S.doc;
+      S.assistant = false;
+      paint();
+    }
+  } else {
+    const restore = !!restoreRail && restoreRail === S.doc && !S.assistant;
+    restoreRail = null;
+    if (restore) {
+      S.assistant = true;
+      paint();
+    }
+  }
+});
 window.addEventListener("studio-load", load);
 window.addEventListener("hashchange", load);
 window.addEventListener("pagehide", () => {

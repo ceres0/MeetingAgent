@@ -19,7 +19,7 @@ from meeting_agent.studio.commitments import (
 from meeting_agent.studio.constraints import cautious, check_excerpt_numbers
 from meeting_agent.studio.dialogue import exchange, scope_mismatch, within_period
 from meeting_agent.studio.evidence import EvidenceIndex, excerpt_for_question, terms
-from meeting_agent.studio.markers import interpret
+from meeting_agent.studio.markers import interpret, review_title
 from meeting_agent.studio.multipart import with_parts
 from meeting_agent.studio.outcomes import agenda, highlights, lookup
 from meeting_agent.studio.overview import overview
@@ -420,7 +420,11 @@ def local_minutes(doc):
             if note[0] in {"written_check", "ignore"}:
                 if note[0] == "written_check":
                     written.append(
-                        {"ref": turn["id"], "kind": note[2], "text": excerpt(note[1], 200)}
+                        {
+                            "ref": turn["id"],
+                            "kind": note[2],
+                            "text": excerpt(review_title(note[1]), 200),
+                        }
                     )
                 commitments.finish_turn(turn)
                 continue
@@ -445,7 +449,10 @@ def local_minutes(doc):
                 else:
                     commitments.active.setdefault(key, action)
             else:
-                groups[kind].append({"text": excerpt(text, 500), "refs": [turn["id"]]})
+                entry = {"text": excerpt(text, 500), "refs": [turn["id"]]}
+                if note and kind == "questions":
+                    entry["decision_marker"] = True
+                groups[kind].append(entry)
             commitments.finish_turn(turn)
             continue
         for text in sentences(turn["text"]):

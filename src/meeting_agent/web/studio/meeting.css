@@ -1652,3 +1652,22 @@
     padding: 10px;
   }
 }
+
+.written-review select {
+  max-width: 100%;
+  margin: 9px 0;
+}
+.marker-assignment {
+  padding: 11px 13px;
+  border-radius: 11px;
+  background: #f5f5fc;
+}
+.marker-assignment .row {
+  margin-top: 8px;
+  gap: 7px;
+}
+.marker-assignment .btn {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}

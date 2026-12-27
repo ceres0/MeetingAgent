@@ -122,8 +122,12 @@ def _doc(doc, minutes, tasks, options, navigation):
         lines += ["", "## " + label, ""]
         for item in minutes[key]:
             text = format_text(item["text"])
+            if item.get("decision_marker"):
+                text = "〔原文标作决定，语气待核对〕" + text
             if key == "actions":
                 text = f"{format_text(item['owner'] or '负责人待定')} · {text} · {format_text(item['due_date'] or item['due_raw'] or '期限待定')}"
+                if item.get("from_marker"):
+                    text = "〔书面账号待核实〕" + text
                 if item.get("condition"):
                     text += " · 前提：" + format_text(item["condition"])
             refs = []

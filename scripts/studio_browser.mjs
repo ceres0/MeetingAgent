@@ -390,6 +390,67 @@ async function timeChoice(post) {
   );
 }
 
+async function writtenJourney() {
+  const source = await readFile(
+    join(root, "data/examples/studio-markers.md"),
+    "utf-8",
+  );
+  const prior = (await get("/v1/product/tasks")).length;
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await click("导入会议");
+  await dialog().locator("textarea").fill(source);
+  await dialog().getByLabel("会议标题").fill("门店试点英文记录");
+  await click("预览导入");
+  await click("确认导入");
+  await page
+    .getByRole("heading", { level: 1, name: "门店试点英文记录" })
+    .waitFor();
+  await page.locator(".written-review summary").click();
+  await page
+    .locator(".written-review .speech-cue")
+    .getByText("多人或群组", { exact: true })
+    .waitFor();
+  assert.equal(await page.locator(".written-review .speech-cue").count(), 2);
+  assert.match(await page.locator(".action-list").innerText(), /mira/);
+  await page.getByLabel("筛选书面分工线索").selectOption("written_multiple");
+  assert.equal(await page.locator(".written-review .speech-cue").count(), 1);
+  await page.setViewportSize({ width: 350, height: 800 });
+  await page.locator(".assistant.shown").waitFor({ state: "hidden" });
+  await widthCheck("written marker filter");
+  await click("核实分工");
+  await dialog().getByLabel("负责人 1", { exact: true }).waitFor();
+  const owner = dialog().getByLabel("负责人 1", { exact: true });
+  assert.equal(await owner.inputValue(), "");
+  assert.equal(
+    await dialog().getByLabel("行动内容 1").inputValue(),
+    "compare the two retry logs.",
+  );
+  await audit("review unconfirmed written assignment");
+  await widthCheck("unconfirmed assignment on phone");
+  await capture("marker-choice");
+  await click("填写负责人 jo");
+  assert.equal(await owner.inputValue(), "jo");
+  await dialog().getByLabel("行动内容 1").fill("Compare the two retry logs");
+  await click("预览任务", dialog());
+  await text("确认创建 1 个本地任务").waitFor();
+  assert.equal((await get("/v1/product/tasks")).length, prior);
+  await click("确认创建", dialog());
+  await waitClosed();
+  const created = await get("/v1/product/tasks");
+  assert.equal(created.length, prior + 1);
+  assert(
+    created.some(
+      (t) => t.title === "Compare the two retry logs" && t.owner === "jo",
+    ),
+  );
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(url + "/#/meetings/sample");
+  await ready();
+  mark(
+    "written assignments: no guessed collaborator, explicit owner and one-task approval",
+  );
+}
+
 async function historicalBrief(post) {
   await page.setViewportSize({ width: 1440, height: 900 });
   const resp = await fetch(url + "/v1/product/projects", {
@@ -2132,6 +2193,7 @@ try {
     await click("关闭", dialog());
     mark("a conflicting filename never overrides a reviewed meeting date");
   }
+  if (!live) await writtenJourney();
   if (!live) await historicalBrief(post);
   if (!live) await timeChoice(post);
   if (!live) await agendaJourney();
