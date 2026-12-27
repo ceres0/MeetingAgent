@@ -40,7 +40,7 @@ def names(text):
     return {prompt(key) for key in mentions(text)}
 
 
-def score_topics(store, arm, split, model):
+def score_topics(store, arm, split, model, *, strategy=None, limit=3):
     data = json.loads((WORK / "topics.json").read_text())
     docs = data["documents"]
     groups = {(family, ticket): mids for family, ticket, mids in data["topics"][split]}
@@ -62,7 +62,7 @@ def score_topics(store, arm, split, model):
             subject=topic,
             planner="model" if model else "local",
             goal="核对最早和最近的来源，追查关联工单在其他场次的独立记录",
-            max_steps=3,
+            max_steps=limit,
         )
         flags = Counter(
             questions=1,
@@ -85,7 +85,7 @@ def score_topics(store, arm, split, model):
                 space,
                 q,
                 model,
-                strategy=Fixed if arm in {"fixed", "ordered"} else Investigation,
+                strategy=strategy or (Fixed if arm in {"fixed", "ordered"} else Investigation),
             )
             evidence = result["evidence"]
             follow = result["related"]
@@ -141,6 +141,20 @@ def score_topics(store, arm, split, model):
             no_eligible=int(not possible),
             no_follow=int(not possible and not follow),
         )
+        if strategy:
+            flags.update(
+                success=int(
+                    {mids[0], mids[-1]} <= covered
+                    and (joint if possible else not follow)
+                    and not invalid
+                    and not weak
+                    and not short
+                ),
+                prefilter=result["coverage"]["text_prefilter"],
+                passes=result["coverage"]["filter_passes"],
+                characters=result["decoded"],
+                indexed=result["index_chars"],
+            )
         yield digest(family + "|" + topic), flags, dt, [s["tool"] for s in trace]
 
 

@@ -48,6 +48,7 @@ const parts = {
   mention: "相关发言",
   reply: "相邻答复",
   bridge: "同段提及",
+  label: "行首标签",
   candidate: "承诺线索",
 };
 
@@ -93,6 +94,7 @@ function evidence(hit, packet) {
         div(
           "row wrap",
           badge(name, hit.kind === "origin" ? "violet" : "sea"),
+          hit.kind === "label" && hit.edge && badge("只命中行首标签", "gold"),
           hit.kind === "reply" &&
             badge(
               hit.same_owner_label ? "与负责人同名" : "责任人未核实",
@@ -165,6 +167,12 @@ function trace(result) {
         c.documents_read +
         " 场。每份材料只计一次。",
     ),
+    result.focus === "timeline" &&
+      sub(
+        "在同一份候选索引上查找 " +
+          c.filter_passes +
+          " 次，只返回首尾日期的依据。",
+      ),
     result.planner.calls > 0 &&
       sub(
         "本机模型选择工具 " +
@@ -206,6 +214,13 @@ function answer(result, packet) {
       badge("只读", "sea"),
     ),
     sub(result.message),
+    result.focus === "timeline" &&
+      c.undated > 0 &&
+      sub("另有 " + c.undated + " 场未标日期，未用于判定先后。"),
+    result.focus === "timeline" &&
+      c.timeline_complete &&
+      result.evidence.length === 1 &&
+      sub("只在一个日期找到匹配。相同日期不推断先后。"),
     result.trace.length > 0 && trace(result),
   );
   const list = result.findings.map((item) => {
@@ -319,6 +334,7 @@ export function inquiryPage() {
     [
       ["investigate", "跨会查证"],
       ["locate", "定位一处原话"],
+      ["timeline", "对照首尾记录"],
     ],
     resume?.focus || "investigate",
     { "aria-label": "调查方式" },
@@ -386,13 +402,16 @@ export function inquiryPage() {
     range.textContent = ids.length
       ? "只查勾选的会议，重复点击可取消。"
       : "未勾选时在当前项目内查找。最多指定 24 场。";
-    const locate = focus.value === "locate";
+    const locate = focus.value !== "investigate";
     if (locate || subject.value.trim()) tasks.value = "";
     tasks.disabled = locate || !!subject.value.trim();
     subject.disabled = !!tasks.value;
-    help.textContent = locate
-      ? "请写明想查最早依据还是最近进展，填写主题后只返回一处原话。"
-      : "按需核对任务、查阅原话和后续记录。填写工单号并在目标里写“追查关联”，可继续查其他工单。";
+    help.textContent =
+      focus.value === "timeline"
+        ? "输入主题或完整编号，对照它最早与最近出现的日期。仅查会议，不读任务表。"
+        : locate
+          ? "请写明想查最早依据还是最近进展，填写主题后只返回一处原话。"
+          : "按需核对任务、查阅原话和后续记录。填写工单号并在目标里写“追查关联”，可继续查其他工单。";
   }
   function rebuild(initial = false) {
     const meetings = S.meetings
@@ -437,12 +456,20 @@ export function inquiryPage() {
     focus.value = mode;
     tasks.value = "";
     reset();
-    if (mode === "locate" && !topic) subject.focus();
+    if (mode !== "investigate" && !topic) subject.focus();
     else goal.focus();
   }
   async function submit() {
     if (!boxes.length) return openImport(project.value);
     if (!goal.value.trim()) return goal.focus();
+    if (
+      focus.value === "timeline" &&
+      !subject.value.trim() &&
+      !/[「“《"]|#\d+|ACTION-\d+|github\.com\//i.test(goal.value)
+    ) {
+      toast("请填写要对照的主题或工单号。", true);
+      return subject.focus();
+    }
     if (selected().length > 24) return toast("请指定不超过 24 场会议。", true);
     if (
       tasks.value &&
@@ -486,7 +513,17 @@ export function inquiryPage() {
     subject.value = "";
     rebuild();
   };
-  for (const field of [focus, tasks, planner, budget]) field.onchange = reset;
+  for (const field of [tasks, planner, budget]) field.onchange = reset;
+  focus.onchange = () => {
+    const defaults = {
+      investigate: standard,
+      locate: "找到最早提及的原话",
+      timeline: "对照第一次与最后一次提及的原话",
+    };
+    if (Object.values(defaults).includes(goal.value))
+      goal.value = defaults[focus.value];
+    reset();
+  };
   goal.oninput = subject.oninput = reset;
   rebuild(true);
   if (resume) {
@@ -528,6 +565,13 @@ export function inquiryPage() {
           () => sample("找到最早提及的原话", "locate", subject.value),
           "plain link sm",
           "history",
+        ),
+        btn(
+          "对照首尾",
+          () =>
+            sample("对照第一次与最后一次提及的原话", "timeline", subject.value),
+          "plain link sm",
+          "calendar",
         ),
         btn(
           "追查关联",

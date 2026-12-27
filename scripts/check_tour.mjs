@@ -141,6 +141,21 @@ try {
   await click("开始调查");
   await p.getByText("最早提及", { exact: true }).waitFor();
   assert.equal(await p.locator(".inquiry-hit").count(), 1);
+  await click("对照首尾");
+  await click("开始调查");
+  await p.getByText("最近提及", { exact: true }).waitFor();
+  await p.getByText("最早提及", { exact: true }).waitFor();
+  assert.equal(await p.locator(".inquiry-hit").count(), 2);
+  await p.locator(".inquiry-trace summary").click();
+  await p.getByText("按日期从两端查找原话", { exact: true }).waitFor();
+  await check("timeline first and last source");
+  await p
+    .locator(".inquiry-outcome")
+    .evaluate((v) => v.scrollIntoView({ behavior: "instant", block: "start" }));
+  await shot("timeline");
+  await p.setViewportSize({ width: 360, height: 810 });
+  await check("timeline mobile");
+  await p.setViewportSize({ width: 1440, height: 960 });
   assert.deepEqual((await get()).tasks, initial.tasks);
   await click("演练首页");
   await p.locator(".tour-home h1").waitFor();
