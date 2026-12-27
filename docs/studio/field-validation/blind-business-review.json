@@ -1,0 +1,37 @@
+{
+  "generations": {
+    "small": "8f9d2f64f50e6211a8ee14d33f77afa822b382175f3ef83d1b4c0a87b8bd3bf4",
+    "large": "c6874eb58a9b3efeed55c566b17ce42f178925b45c213542967a21d3c699a3a3"
+  },
+  "stage": "business",
+  "labels": [
+    "RR",
+    "AA",
+    "AA",
+    "AA",
+    "AA",
+    "UA",
+    "RR",
+    "UA",
+    "UU",
+    "AA",
+    "AA",
+    "AR",
+    "AU",
+    "AA",
+    "UA",
+    "AA",
+    "AA",
+    "UA",
+    "AA",
+    "RA",
+    "AA",
+    "AA",
+    "AA",
+    "AA",
+    "RA",
+    "AR",
+    "AU"
+  ],
+  "rubric": "A supported, R material change, U uncertain, X no answer. Single AI reading before revealing model identities and verification results."
+}
