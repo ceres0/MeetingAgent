@@ -30,3 +30,15 @@ uv run --frozen meeting-agent studio-tour
 ### 验收
 
 [浏览器流程](../../scripts/check_tour.mjs)会启动独立进程，用全新的练习项目完成四步并核对状态、页面尺寸、外部请求和进程退出后的目录。另有[设置与数据隔离用例](../../tests/studio/test_studio_tour.py)。这组测试验证展示流程，真实语料上的表现见[迭代对照](field-scorecard.html)。
+
+### 选用本机模型
+
+如果已按[单段压缩](local-rewrite.md)准备好本机权重，演练命令和日常工作台支持相同的三个可选目录。下面的命令不读取日常会议库，也不会调用云端。只装了 Qwen 时可以去掉最后一个参数。
+
+```bash
+model=data/local/studio-real-20261226/models/qwen
+export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
+meeting-agent studio-tour --port 8005 --planner-dir "$model" --rewrite-dir "$model" --nli-dir data/local/inquiry-1227
+```
+
+演练首页点“试试本机压缩”，出现关于指引牌的选中发言。此时还没有调用生成模型。再点“本机压缩这段”，留意原话中的前提和未决定状态。若没有可用草稿，直接保留原话。切换到“跨会调查”，填入 `demo-studio/kiosk#17`，试试“找最早依据”和“在原范围对照首尾”。展开调查过程可以看到实际调用的工具和读取过的会议数。只有确实由本机模型选择的步骤会标注“本机模型”。

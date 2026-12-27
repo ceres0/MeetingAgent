@@ -15,6 +15,7 @@ import {
 import { termPicker } from "./terms.js";
 import { correct } from "./review.js";
 import { editTask } from "./tasks.js";
+import { evidence } from "./assistant.js";
 
 function prepare(data) {
   S.restoreBrief = {
@@ -94,6 +95,19 @@ export function tourPage() {
         div(
           "row wrap",
           primary("打开阶段复盘", () => meeting(), "file"),
+          S.rewrite_limit &&
+            data.rewrite_ref &&
+            btn(
+              "试试本机压缩",
+              () => {
+                S.tourAction = "rewrite";
+                navigate(
+                  "meetings/" + data.latest + "/transcript/" + data.rewrite_ref,
+                );
+              },
+              "btn",
+              "spark",
+            ),
           btn(
             "查看项目",
             () => navigate("projects/" + data.project_id),
@@ -197,6 +211,14 @@ export function tourAction(doc) {
   requestAnimationFrame(() => {
     if (doc !== S.doc) return;
     if (run === "terms") termPicker("新城", correct, "星程");
+    if (
+      run === "rewrite" &&
+      S.rewrite_limit &&
+      S.byId.has(S.tour.rewrite_ref)
+    ) {
+      evidence(S.tour.rewrite_ref);
+      document.querySelector(".quote-rewrite button")?.focus();
+    }
     if (run === "follow")
       document
         .getElementById("review-lead-" + S.tour.check_task)

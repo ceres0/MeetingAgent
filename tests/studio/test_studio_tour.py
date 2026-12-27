@@ -88,3 +88,64 @@ def test_walkthrough_ignores_local_settings_and_a_second_start_uses_different_id
             else:
                 assert not any(v["archived"] for v in library["meetings"])
     assert not (tmp_path / "private").exists() and outputs[0] != outputs[1]
+
+
+def test_walkthrough_exposes_a_local_example_without_running_the_model_on_load(tmp_path):
+    class Model:
+        calls = 0
+
+        def complete(self, text):
+            self.calls += 1
+            assert "指引牌" in text and "取件码" in text
+            return '{"items":[{"text":"如果仍有顾客找不到取件码，门店才考虑增加指引牌，还没有决定。","refs":["t1"]}]}'
+
+    m = Model()
+    with TestClient(walkthrough(tmp_path, rewriter=m)) as c:
+        data = c.get(ROOT + "/library").json()
+        assert not data["gateway"]["available"] and not data["planner_available"]
+        assert data["rewrite_limit"] == 600 and m.calls == 0
+        tour = data["tour"]
+        url = ROOT + "/meetings/" + tour["latest"]
+        d = c.get(url).json()
+        payload = {
+            "source_revision": d["source_revision"],
+            "base_revision": d["revision"],
+            "ref": tour["rewrite_ref"],
+        }
+        assert not m.calls
+        result = c.post(url + "/rewrite", json=payload).json()
+        assert m.calls == 1 and result["state"] == "draft"
+        assert result["items"][0]["refs"] == [tour["rewrite_ref"]]
+        assert c.get(ROOT + "/library").json()["tasks"] == data["tasks"]
+
+
+def test_tour_cli_reuses_verified_planner_only_when_explicit(monkeypatch, tmp_path):
+    from typer.testing import CliRunner
+
+    from meeting_agent.cli import app
+    from meeting_agent.studio import local_planner
+
+    class Loaded:
+        def __init__(self, root):
+            self.model = object()
+            self.tokenizer = object()
+            self.lock = object()
+            assert root == tmp_path
+
+    observed = []
+
+    def serve(demo, **options):
+        assert options["host"] == "127.0.0.1"
+        with TestClient(demo) as c:
+            data = c.get(ROOT + "/library").json()
+            assert not data["gateway"]["available"]
+            if data["rewrite_limit"]:
+                assert demo.state.rewriter.lock is demo.state.planner.lock
+            observed.append(bool(data["rewrite_limit"]))
+
+    monkeypatch.setattr(local_planner, "LocalPlanner", Loaded)
+    monkeypatch.setattr("uvicorn.run", serve)
+    for args in ([], ["--rewrite-dir", str(tmp_path)]):
+        result = CliRunner().invoke(app, ["studio-tour", "--planner-dir", str(tmp_path), *args])
+        assert result.exit_code == 0, result.output
+    assert observed == [False, True]

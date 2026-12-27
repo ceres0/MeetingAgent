@@ -22,6 +22,10 @@ ISSUE = "demo-studio/kiosk#17"
 METRICS = "新城店取件成功率92%，江湾店取件成功率86%。"
 MIXED = "新城店取件成功率86%，江湾店取件成功率92%。"
 PASSED = "复核无障碍通道宽度"
+EXERCISE = (
+    "说到取件台旁边的指引牌，我们今天又和两家门店确认了一遍。"
+    "如果下次走查仍有顾客找不到取件码，门店才会考虑增加指引牌，目前还没有决定。"
+)
 
 
 class TourSettings(Settings):
@@ -115,6 +119,7 @@ def meetings(today):
             ("温岚", "目前的风险是晚高峰仍会有人误扫付款码。"),
             ("罗宁", "最终决定只保留两家试点，不扩大到全部门店。"),
             ("程帆", "我负责补充双机重试记录，下周一交付。"),
+            ("温岚", EXERCISE),
         ],
     )
 
@@ -215,6 +220,7 @@ def seed(store, today):
         "issue": ISSUE,
         "topic": TOPIC,
         "draft": MIXED,
+        "rewrite_ref": next(t["id"] for t in docs[-1]["turns"] if t["text"] == EXERCISE),
         "started": docs[0]["meeting_date"],
         "date": today.isoformat(),
         "weeks": len(docs),
@@ -232,7 +238,7 @@ def summary(store, sample):
     }
 
 
-def walkthrough(directory: Path, today=None):
+def walkthrough(directory: Path, today=None, *, planner=None, rewriter=None, verifier=None):
     from meeting_agent.api import create_app
 
     if not directory.is_dir() or any(directory.iterdir()):
@@ -254,6 +260,8 @@ def walkthrough(directory: Path, today=None):
         sample = seed(store, today or datetime.now(ZoneInfo("Asia/Shanghai")).date())
     finally:
         store.close()
-    app = create_app(config, FakeModel(), offline=True)
+    app = create_app(
+        config, FakeModel(), offline=True, planner=planner, rewriter=rewriter, verifier=verifier
+    )
     app.state.tour = sample
     return app

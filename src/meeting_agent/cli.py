@@ -511,8 +511,46 @@ def studio_restore(backup: Path, destination: Path):
     _studio_snapshot(backup, destination, True)
 
 
+def _studio_models(planner_dir, rewrite_dir, nli_dir):
+    """Load only the explicitly requested, verified offline models."""
+    planner = None
+    if planner_dir:
+        from meeting_agent.studio.local_planner import LocalPlanner
+
+        try:
+            planner = LocalPlanner(planner_dir)
+        except Exception:
+            typer.echo("未能加载本地调查规划器。请核对 MLX 环境与模型目录。", err=True)
+            raise typer.Exit(2) from None
+    rewriter = None
+    if rewrite_dir:
+        from meeting_agent.studio.rewrite import LocalRewrite
+
+        try:
+            shared = planner if planner_dir and planner_dir.resolve() == rewrite_dir.resolve() else None
+            rewriter = LocalRewrite(rewrite_dir, shared=shared)
+        except Exception:
+            typer.echo("未能加载本机单段压缩模型。请核对 MLX 环境与模型目录。", err=True)
+            raise typer.Exit(2) from None
+    verifier = None
+    if nli_dir:
+        from meeting_agent.studio.entailment import LocalEntailment
+
+        try:
+            verifier = LocalEntailment(nli_dir)
+        except Exception:
+            typer.echo("未能加载本地语义核验器。请核对模型指纹、分词器和可选依赖。", err=True)
+            raise typer.Exit(2) from None
+    return {"planner": planner, "rewriter": rewriter, "verifier": verifier}
+
+
 @app.command("studio-tour")
-def studio_tour(port: int = typer.Option(8002, min=1, max=65535)):
+def studio_tour(
+    port: int = typer.Option(8002, min=1, max=65535),
+    planner_dir: Path | None = None,
+    rewrite_dir: Path | None = None,
+    nli_dir: Path | None = None,
+):
     """运行仅含合成材料的离线演练。关闭进程后清空临时工作区。"""
     from tempfile import TemporaryDirectory
 
@@ -520,8 +558,9 @@ def studio_tour(port: int = typer.Option(8002, min=1, max=65535)):
 
     from meeting_agent.studio.tour import walkthrough
 
+    tools = _studio_models(planner_dir, rewrite_dir, nli_dir)
     with TemporaryDirectory(prefix="meeting-studio-tour-") as folder:
-        demo = walkthrough(Path(folder))
+        demo = walkthrough(Path(folder), **tools)
         typer.echo(f"会迹 · 临时演练 http://127.0.0.1:{port}/")
         typer.echo("合成会议仅保存在本机临时目录，正常停止服务后清除。请勿导入真实资料。")
         uvicorn.run(
@@ -583,34 +622,7 @@ def studio(
         except (OSError, ValueError, ImportError, RuntimeError):
             typer.echo("未能加载本地语义模型。请检查可选依赖、权重与分词器指纹。", err=True)
             raise typer.Exit(2) from None
-    planner = None
-    if planner_dir:
-        from meeting_agent.studio.local_planner import LocalPlanner
-
-        try:
-            planner = LocalPlanner(planner_dir)
-        except Exception:
-            typer.echo("未能加载本地调查规划器。请核对 MLX 环境与模型目录。", err=True)
-            raise typer.Exit(2) from None
-    rewriter = None
-    if rewrite_dir:
-        from meeting_agent.studio.rewrite import LocalRewrite
-
-        try:
-            shared = planner if planner_dir and planner_dir.resolve() == rewrite_dir.resolve() else None
-            rewriter = LocalRewrite(rewrite_dir, shared=shared)
-        except Exception:
-            typer.echo("未能加载本机单段压缩模型。请核对 MLX 环境与模型目录。", err=True)
-            raise typer.Exit(2) from None
-    verifier = None
-    if nli_dir:
-        from meeting_agent.studio.entailment import LocalEntailment
-
-        try:
-            verifier = LocalEntailment(nli_dir)
-        except Exception:
-            typer.echo("未能加载本地语义核验器。请核对模型指纹、分词器和可选依赖。", err=True)
-            raise typer.Exit(2) from None
+    tools = _studio_models(planner_dir, rewrite_dir, nli_dir)
     speech = None
     if speech_dir:
         from meeting_agent.studio.speech_import import LocalSpeech
@@ -622,8 +634,8 @@ def studio(
             raise typer.Exit(2) from None
     typer.echo(f"会迹工作台 http://127.0.0.1:{port}/")
     uvicorn.run(
-        create_app(settings, offline=offline, gateway=gateway, semantic=semantic, speech=speech, verifier=verifier, planner=planner,
-                   rewriter=rewriter),
+        create_app(settings, offline=offline, gateway=gateway, semantic=semantic, speech=speech,
+                   **tools),
         host="127.0.0.1",
         port=port,
         workers=1,
