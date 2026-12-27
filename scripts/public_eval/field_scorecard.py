@@ -48,6 +48,96 @@ def metric(label, before, after, base=None, lower=False, unit="", maximum=None):
 
 
 def latest_experiments(story):
+    trial = load("retest-evaluation")
+    before = trial["retest"]["all"]["prior"]
+    final = trial["retest"]["all"]["final"]
+    story(
+        "1.43",
+        "核对",
+        "换一批会议后，还能少漏几条？",
+        "72 份未见文件 · 144 条模型改述",
+        "比上版少漏 1 条、少误拦 2 条。两个新的称呼误读被拦下，另一处表示意见和范围的错误被放过。",
+        "两种差异的配对区间都包含零。企业组 6 条风险都未拦下，4B 的漏检增加 1 条。另有 22 条难判。单一 AI 初读，无法代表整会或线上准确率。",
+        "retest-evaluation",
+        "relation-retest",
+        [
+            metric("风险仍被保留", before["miss"], final["miss"], final["R"], True),
+            metric("正确改述被拦", before["false_stop"], final["false_stop"], final["A"], True),
+            metric(
+                "正确压缩且通过",
+                before["usable"],
+                final["usable"],
+                2 * trial["retest"]["intervals"]["prior"]["clusters"],
+            ),
+        ],
+        "1.42",
+        "1.43",
+    )
+    a = trial["support"]["all"]["prior"]
+    b = trial["support"]["all"]["final"]
+    story(
+        "1.43",
+        "核对",
+        "同一批失败数据，修正后怎样",
+        "已看过的 84 份原文 · 只看回放",
+        "区分称呼和发言，按同一指标核对负变化率、方向与列表顺序。旧组提示中的弱因果和个人归属单独保留，明确的冲突继续拦下。",
+        "这批材料首次测试时总错误从 37 增至 43，之后才用于定位和修复。回放多找出 11 条错误，不能把这个差值当作独立验收成绩。",
+        "retest-evaluation",
+        "relation-retest",
+        [
+            metric("漏检", a["miss"], b["miss"], b["R"], True),
+            metric("误拦", a["false_stop"], b["false_stop"], b["A"], True),
+        ],
+        "1.42 首次",
+        "1.43 回放",
+    )
+    route = load("rewrite-routing")["all"]
+    f, r = route["fallback"], route["adaptive"]
+    story(
+        "1.42",
+        "决策",
+        "小模型答完后，要再问一次吗",
+        "84 个真实输入 · 候选重放",
+        "只在首稿不合格时回退大模型，或者在原词保留度低时也再问一次。后者多调用 23 次，合格稿总量没有增加。",
+        "相对始终跑两份再排序，按需选择省了 35 次。但简单回退已经足够有竞争力。两者风险都有遗漏，工作台没有自动追加调用。",
+        "rewrite-routing",
+        "support-study",
+        [
+            metric("正确压缩", f["goal"], r["goal"], r["total"]),
+            metric("有风险的草稿", f["leaked"], r["leaked"], r["total"], True),
+            metric("生成模型调用量", f["calls"], r["calls"], lower=True, unit=" 次"),
+        ],
+        "固定回退",
+        "按需再问",
+    )
+    data = load("council-evaluation")
+    first, updated = data["year24"], data["all"]
+    story(
+        "1.42",
+        "取舍",
+        "换了版式，谁在制造错误",
+        "64 份联合国中文记录 · 取句失败单列",
+        "单栏版面被当成双栏裁切，同一页上重新取句。31 份材料在切分时已经损坏，不能把这些算作模型误读。",
+        "首次分母保留所有 64 个请求，损坏输入计失败。仅对 31 份修复后的输入重新生成，33 份有效文档沿用原返回。修复前后的差值不能归给模型。",
+        "council-evaluation",
+        "council-proof",
+        [
+            metric(
+                "原提示下的正确短稿",
+                first["prior_release"]["usable"],
+                updated["prior_release"]["usable"],
+                updated["prior_release"]["total"],
+            ),
+            metric(
+                "压缩提示下的正确短稿",
+                first["concise_release"]["usable"],
+                updated["concise_release"]["usable"],
+                updated["concise_release"]["total"],
+            ),
+        ],
+        "首次取句",
+        "修复后",
+    )
     sensitive = load("vote-sensitivity")["all"]
     main = sensitive["rule"]
     alt = sensitive["first_if_empty"]

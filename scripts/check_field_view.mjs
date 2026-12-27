@@ -105,7 +105,12 @@ try {
     });
     await p.setContent(source);
     const count = await p.locator("#choices button").count();
-    assert(count >= 40);
+    assert(count >= 44);
+    assert.match(await p.locator("#focus h2").innerText(), /换一批会议/);
+    assert.deepEqual(
+      await p.locator("#focus .after .ratio").allTextContents(),
+      ["23 / 34", "3 / 88", "66 / 144"],
+    );
     await p
       .locator("#choices button")
       .filter({ hasText: "只给一条引文时" })
@@ -120,6 +125,7 @@ try {
       assert(/^[a-z0-9/-]+\.(json|md)$/.test(href), href);
       await access(resolve(dirname(file), href));
     }
+    await p.locator("#choices button").first().click();
     if (out)
       await p.screenshot({ path: resolve(out, "report-" + width + ".png") });
     for (let i = 0; i < count; i++) {

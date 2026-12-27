@@ -64,6 +64,25 @@ jobs:
           uv run --extra codex python -m scripts.public_eval.inquiry_report
           uv run --extra codex python -m scripts.public_eval.question_assertions
           uv run --extra codex python -m scripts.public_eval.reader_report
+      - name: Verify Chinese paraphrase sources, hidden readings and paired transitions
+        run: |
+          uv run --extra codex python -m scripts.public_eval.source_trace
+          uv run --extra codex python -m scripts.public_eval.blind_report
+          uv run --extra codex python -m scripts.public_eval.blind_summary
+          uv run --extra codex python -m scripts.public_eval.pair_report
+          uv run --extra codex python -m scripts.public_eval.pair_report --batch council
+          uv run --extra codex python -m scripts.public_eval.critic_report
+          uv run --extra codex python -m scripts.public_eval.rewrite_report
+      - name: Verify support thresholds and distinguish routing from fixed fallback
+        run: |
+          uv run --extra codex python -m scripts.public_eval.support_calibrate
+          uv run --extra codex python -m scripts.public_eval.support_report
+          uv run --extra codex python -m scripts.public_eval.rewrite_route
+          uv run --extra codex python -m scripts.public_eval.tool_value_report
+          uv run --extra codex python -m scripts.public_eval.tool_votes
+          uv run --extra codex python -m scripts.public_eval.vote_sensitivity
+          uv run --extra codex python -m scripts.public_eval.retest_controls
+          uv run --extra codex python -m scripts.public_eval.retest_report
       - name: Keep the version comparison in sync with the measured results
         run: uv run --extra codex python -m scripts.public_eval.field_scorecard
       - run: uv run --extra codex ruff check .
