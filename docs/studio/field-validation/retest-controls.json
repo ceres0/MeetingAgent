@@ -1,0 +1,146 @@
+{
+  "final": {
+    "counts": {
+      "natural_dev": {
+        "flagged": 0,
+        "total": 2
+      },
+      "natural_test": {
+        "flagged": 0,
+        "total": 5
+      },
+      "pairs_dev": {
+        "flagged": 554,
+        "original_flags": 0,
+        "total": 572
+      },
+      "pairs_extra": {
+        "flagged": 319,
+        "original_flags": 0,
+        "total": 324
+      },
+      "paraphrases_dev": {
+        "flagged": 5,
+        "total": 48
+      },
+      "selected_dev": {
+        "flagged": 49,
+        "total": 241
+      },
+      "selected_test": {
+        "flagged": 46,
+        "total": 244
+      }
+    },
+    "pairs": "8e9278905aeebc20d26ae26cbd279739c1c096dbb0e8d2dc9de16e0911518019",
+    "questions": {
+      "counts": {
+        "answer_pairs": 837,
+        "answer_quoted": 0,
+        "answer_with_question": 0,
+        "changed": 834,
+        "question_quoted": 0,
+        "questions": 837,
+        "unchanged_punctuation_only": 837
+      },
+      "input": "dece75a54ade60cec62d814c5969dafedff8e5b89c77c0ae26cb3bd74e43f8a8",
+      "records": 317
+    }
+  },
+  "history": {
+    "counts": {
+      "natural_dev": {
+        "flagged": 0,
+        "total": 2
+      },
+      "natural_test": {
+        "flagged": 0,
+        "total": 5
+      },
+      "pairs_dev": {
+        "flagged": 554,
+        "original_flags": 0,
+        "total": 572
+      },
+      "pairs_extra": {
+        "flagged": 319,
+        "original_flags": 0,
+        "total": 324
+      },
+      "paraphrases_dev": {
+        "flagged": 5,
+        "total": 48
+      },
+      "selected_dev": {
+        "flagged": 44,
+        "total": 241
+      },
+      "selected_test": {
+        "flagged": 45,
+        "total": 244
+      }
+    },
+    "pairs": "8e9278905aeebc20d26ae26cbd279739c1c096dbb0e8d2dc9de16e0911518019",
+    "questions": {
+      "counts": {
+        "answer_pairs": 837,
+        "answer_quoted": 0,
+        "answer_with_question": 0,
+        "changed": 836,
+        "question_quoted": 0,
+        "questions": 837,
+        "unchanged_punctuation_only": 837
+      },
+      "input": "dece75a54ade60cec62d814c5969dafedff8e5b89c77c0ae26cb3bd74e43f8a8",
+      "records": 317
+    }
+  },
+  "prior": {
+    "counts": {
+      "natural_dev": {
+        "flagged": 0,
+        "total": 2
+      },
+      "natural_test": {
+        "flagged": 0,
+        "total": 5
+      },
+      "pairs_dev": {
+        "flagged": 554,
+        "original_flags": 0,
+        "total": 572
+      },
+      "pairs_extra": {
+        "flagged": 319,
+        "original_flags": 0,
+        "total": 324
+      },
+      "paraphrases_dev": {
+        "flagged": 5,
+        "total": 48
+      },
+      "selected_dev": {
+        "flagged": 46,
+        "total": 241
+      },
+      "selected_test": {
+        "flagged": 45,
+        "total": 244
+      }
+    },
+    "pairs": "8e9278905aeebc20d26ae26cbd279739c1c096dbb0e8d2dc9de16e0911518019",
+    "questions": {
+      "counts": {
+        "answer_pairs": 837,
+        "answer_quoted": 0,
+        "answer_with_question": 0,
+        "changed": 834,
+        "question_quoted": 0,
+        "questions": 837,
+        "unchanged_punctuation_only": 837
+      },
+      "input": "dece75a54ade60cec62d814c5969dafedff8e5b89c77c0ae26cb3bd74e43f8a8",
+      "records": 317
+    }
+  }
+}
