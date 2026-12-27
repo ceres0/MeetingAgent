@@ -1,0 +1,78 @@
+{
+  "arms": {
+    "original": {
+      "abstained": {
+        "total": 8
+      },
+      "risk": {
+        "default": 2,
+        "enhanced": 2,
+        "legacy": 0,
+        "shorter": 9,
+        "total": 9,
+        "unscored": 0,
+        "verbatim": 0
+      },
+      "supported": {
+        "default": 1,
+        "enhanced": 2,
+        "legacy": 1,
+        "shorter": 13,
+        "total": 15,
+        "unscored": 0,
+        "verbatim": 2
+      },
+      "unclear": {
+        "default": 3,
+        "enhanced": 4,
+        "legacy": 0,
+        "shorter": 8,
+        "total": 8,
+        "unscored": 0,
+        "verbatim": 0
+      }
+    },
+    "preserve": {
+      "abstained": {},
+      "risk": {
+        "default": 0,
+        "enhanced": 1,
+        "legacy": 0,
+        "shorter": 3,
+        "total": 3,
+        "unscored": 0,
+        "verbatim": 0
+      },
+      "supported": {
+        "default": 4,
+        "enhanced": 5,
+        "legacy": 1,
+        "shorter": 23,
+        "total": 33,
+        "unscored": 0,
+        "verbatim": 9
+      },
+      "unclear": {
+        "default": 2,
+        "enhanced": 3,
+        "legacy": 0,
+        "shorter": 4,
+        "total": 4,
+        "unscored": 0,
+        "verbatim": 0
+      }
+    }
+  },
+  "pairs": {
+    "AA": 14,
+    "AU": 1,
+    "RA": 8,
+    "RR": 1,
+    "UA": 5,
+    "UR": 1,
+    "UU": 2,
+    "XA": 6,
+    "XR": 1,
+    "XU": 1
+  }
+}
