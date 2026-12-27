@@ -26,6 +26,7 @@ from meeting_agent.studio.library import SCHEMA as LIBRARY_SCHEMA
 from meeting_agent.studio.library import catalog, ingest
 from meeting_agent.studio.minutes import answer, local_minutes
 from meeting_agent.studio.pdf_import import PdfError, convert_pdf
+from meeting_agent.studio.rewrite import MAX_CHARS, RewriteRequest, rewrite
 from meeting_agent.studio.series_import import SCHEMA as COLLECTION_SCHEMA
 from meeting_agent.studio.series_import import (
     Collection,
@@ -121,6 +122,7 @@ def install_studio(app, workspace):
             "gateway": request.app.state.studio.gateway.info(),
             "speech": request.app.state.speech.info() if request.app.state.speech else None,
             "planner_available": request.app.state.planner is not None,
+            "rewrite_limit": MAX_CHARS if request.app.state.rewriter is not None else None,
             "entailment_available": request.app.state.studio.verifier is not None,
             "semantic_available": request.app.state.semantic is not None,
             "semantic_engine": getattr(request.app.state.semantic, "engine", None),
@@ -293,6 +295,16 @@ def install_studio(app, workspace):
             }
         if chapter:
             result.update(chapter=chapter, total_turns=total)
+        return result
+
+    @router.post("/meetings/{mid}/rewrite")
+    def shorter(mid: str, payload: RewriteRequest, request: Request, scope: str = Depends(workspace)):
+        """Create a transient one-turn draft using an explicitly configured local model."""
+        state = request.app.state
+        doc = load(state.store, scope, mid)
+        result = rewrite(doc, payload, state.rewriter, state.studio.verifier)
+        # Another client might have corrected or removed the source during decoding.
+        check_version(load(state.store, scope, mid), payload)
         return result
 
     @router.post("/meetings/{mid}/tasks/preview")

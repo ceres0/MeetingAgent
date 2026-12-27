@@ -539,6 +539,7 @@ def studio(
     cross_dir: Path | None = None,
     nli_dir: Path | None = None,
     planner_dir: Path | None = None,
+    rewrite_dir: Path | None = None,
     speech_dir: Path | None = None,
 ):
     """启动会迹工作台。默认本地分析，可按次使用 Bohrium 或显式选择 MiMo。"""
@@ -591,6 +592,16 @@ def studio(
         except Exception:
             typer.echo("未能加载本地调查规划器。请核对 MLX 环境与模型目录。", err=True)
             raise typer.Exit(2) from None
+    rewriter = None
+    if rewrite_dir:
+        from meeting_agent.studio.rewrite import LocalRewrite
+
+        try:
+            shared = planner if planner_dir and planner_dir.resolve() == rewrite_dir.resolve() else None
+            rewriter = LocalRewrite(rewrite_dir, shared=shared)
+        except Exception:
+            typer.echo("未能加载本机单段压缩模型。请核对 MLX 环境与模型目录。", err=True)
+            raise typer.Exit(2) from None
     verifier = None
     if nli_dir:
         from meeting_agent.studio.entailment import LocalEntailment
@@ -611,7 +622,8 @@ def studio(
             raise typer.Exit(2) from None
     typer.echo(f"会迹工作台 http://127.0.0.1:{port}/")
     uvicorn.run(
-        create_app(settings, offline=offline, gateway=gateway, semantic=semantic, speech=speech, verifier=verifier, planner=planner),
+        create_app(settings, offline=offline, gateway=gateway, semantic=semantic, speech=speech, verifier=verifier, planner=planner,
+                   rewriter=rewriter),
         host="127.0.0.1",
         port=port,
         workers=1,

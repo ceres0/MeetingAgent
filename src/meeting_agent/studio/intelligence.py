@@ -343,6 +343,15 @@ def _findings(raw, claims, catalog, wire_claims):
     return [{**c, **index[c["id"]]} for c in claims]
 
 
+def answer_items(raw, catalog):
+    """Both local and approved remote generation must cite supplied turns."""
+    if not isinstance(raw, dict) or set(raw) != {"items"}:
+        raise AgentError("invalid_response")
+    items = _validated(raw.get("items"), Statement, catalog, 8)
+    check_values(items, catalog)
+    return items
+
+
 def generate(gateway, doc, payload, plan, progress, verifier=None):
     """Validate each window locally. Never claim partial coverage as a complete answer."""
     by_id = {t["id"]: t for t in plan.turns}
@@ -372,10 +381,7 @@ def generate(gateway, doc, payload, plan, progress, verifier=None):
     if payload.tool == "ask":
         instruction = QUESTION + (CONDENSE if payload.condense else "")
         raw = call(instruction, {"question": plan.wire_question, "turns": plan.windows[0]}, 2200)
-        if set(raw) != {"items"}:
-            raise AgentError("invalid_response")
-        items = _validated(raw.get("items"), Statement, by_id, 8)
-        check_values(items, by_id)
+        items = answer_items(raw, by_id)
         result = {"items": items, "insufficient": not items, "total": len(items)}
         if payload.condense:
             result["condense"] = True
