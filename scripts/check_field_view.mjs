@@ -105,7 +105,15 @@ try {
     });
     await p.setContent(source);
     const count = await p.locator("#choices button").count();
-    assert(count >= 34);
+    assert(count >= 40);
+    await p
+      .locator("#choices button")
+      .filter({ hasText: "只给一条引文时" })
+      .click();
+    assert.deepEqual(await p.locator("#focus .delta").allTextContents(), [
+      "+21.88 个百分点",
+      "+7.29 个百分点",
+    ]);
     for (const href of await p
       .locator(".printout a")
       .evaluateAll((list) => list.map((a) => a.getAttribute("href")))) {

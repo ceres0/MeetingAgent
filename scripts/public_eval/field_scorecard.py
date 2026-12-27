@@ -28,7 +28,14 @@ def metric(label, before, after, base=None, lower=False, unit="", maximum=None):
         return x, f"{x:,}" + unit, ""
 
     left, right = pair(before), pair(after)
-    difference = right[0] - left[0]
+    if isinstance(before, tuple) and isinstance(after, tuple):
+        # Subtract integer numerators before dividing. Subtracting two
+        # binary percentages can move a midpoint below the display cut.
+        a, b = before
+        c, d = after
+        difference = 100 * (c * b - a * d) / (d * b)
+    else:
+        difference = right[0] - left[0]
     return {
         "label": label,
         "before": left,
@@ -50,7 +57,7 @@ def latest_experiments(story):
         "只给一条引文时，模型选得更好吗",
         "两组中文技术纪要 · 192 问",
         "先用本地规则，方向不清楚才让模型选择。和两种固定策略相比，自动模式分别多答对 42 问和 14 问。",
-        "下方两行使用同一组自动结果。第二种对照为事后分析，保留了本地已有判断。共 96 种构造问法，每种用在两个真实议题。允许给两条时，固定查首尾就能覆盖全部目标。",
+        "两项比较使用同一组自动结果。第二种对照为事后分析，保留了本地已有判断。共 96 种构造问法，每种用在两个真实议题。允许给两条时，固定查首尾就能覆盖全部目标。",
         "vote-sensitivity",
         "tool-value",
         [
