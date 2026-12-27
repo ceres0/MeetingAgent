@@ -1,0 +1,215 @@
+"""Local claim checks. Flag evidence gaps; absence of a flag is not entailment."""
+
+import re
+import unicodedata
+
+REASONS = {
+    "polarity": "这项说法与引文的肯定或否定方向可能相反。",
+    "state": "原话中的完成状态与这项说法不一致。",
+    "modality": "原话保留了建议、疑问或不确定性，尚不能据此确认决定。",
+    "condition": "引文带有前提，这项说法可能漏掉了条件。",
+    "actor": "该事项在引文中的责任方与这项说法不一致。",
+    "revision": "同一事项有不同说法，请核对先后和最新口径。",
+    "contradiction": "本地语义模型提示说法与引文可能矛盾，请核对原话。",
+}
+# Fold a small set of equivalent forms only for comparison. Never edit the quote.
+_FOLD = str.maketrans(
+    "會應該過議決經還沒辦無贊對發採責擔驗審與須經許適畫確據驗劃則實點開須處顧結論暫",
+    "会应该过议决经还没办无赞对发采责担验审与须经许适画确据验划则实点开须处顾结论暂",
+)
+_WORD = re.compile(r"[a-z]+|\d+|[一-鿿]+")
+_SENT = re.compile(r"(?:[。！？；\n;!?]+|(?<!\d)\.(?:\s+|$))")
+_PROPOSE = re.compile(
+    r"建议|提议(?!人)|考虑|考慮|打算|计划|希望|可能|也许|拟议|尚在讨论|是否|能否|有待|待定|未决定|尚未确定|要不要|预计|預計|或许|\b(?:propose[sd]?|proposal|suggest\w*|might|may|could|consider\w*|tentative|pending|if possible)\b"
+)
+_FINAL = re.compile(
+    r"决定|决议|确定|确认|拍板|批准|通过|同意|已完成|已实施|正式|最终|最終|已經?执行|\b(?:decided|approved|agreed|adopted|confirmed|resolved|will|completed)\b"
+)
+_COND = re.compile(
+    r"如果|假如|倘若|只要|除非|一旦|前提|待.{1,16}后|之後才|之后才|才能|才可以|方可|须先|若(?!干)|\b(?:if|unless|provided that|subject to|conditional on|only after|pending approval)\b"
+)
+_NEG = re.compile(
+    r"不予|没有|不得|不要|不可|不能|不再|未能|尚未|并非|並非|不(?!仅|只|但|过|管|论|一定|少|同的|同意見)|未(?!来|來)|無|没(?!有)|无(?!论|关)|\b(?:not|never|cannot|no)\b|n't\b"
+)
+_SPECIAL = (
+    ("无法", "能够"),
+    ("没有办法", "有办法"),
+    ("反对", "支持"),
+    ("否决", "通过"),
+    ("拒绝", "同意"),
+    ("驳回", "批准"),
+    ("不能", "可以"),
+    ("禁止", "允许"),
+    ("rejected", "approved"),
+    ("opposed", "supported"),
+    ("denied", "approved"),
+)
+_UNDONE = re.compile(
+    r"尚未|还没有|还没|未曾|没有完成|没有通过|未完成|未通过|未交付|未批准|没完成|没有收到|pending\b|not yet\b"
+)
+_DONE = re.compile(
+    r"已经|已(?:经|完成|提交|交付|上线|发布|批准|通过|收到|解决|确认|发送)|完成了|通过了|\b(?:done|completed|delivered|approved|finished)\b"
+)
+_ACTOR = re.compile(
+    r"(?:由|交给|请|指定|改由)?(〔成员[A-Z]+〕|[一-鿿]{2,8}|[a-z][\w-]{0,25})\s*(?:来)?(?:负责|承担|跟进|牵头|接手|is responsible for|will own|owns)\s*(.{2,})",
+    re.I,
+)
+
+
+def clean(text):
+    return unicodedata.normalize("NFKC", text).casefold().translate(_FOLD).strip()
+
+
+def compact(text):
+    return "".join(_WORD.findall(text))
+
+
+def _features(text):
+    result = set()
+    for word in _WORD.findall(text):
+        if word[0].isascii():
+            if len(word) > 2 and word not in {
+                "and",
+                "are",
+                "that",
+                "the",
+                "for",
+                "this",
+                "not",
+                "with",
+                "will",
+                "was",
+                "has",
+                "have",
+                "had",
+                "been",
+                "should",
+                "were",
+            }:
+                result.add(word)
+        else:
+            result.update(word[i : i + 2] for i in range(len(word) - 1))
+    return result
+
+
+def _overlap(a, b):
+    return len(a & b) / max(1, min(len(a), len(b)))
+
+
+def _actor(value):
+    match = _ACTOR.search(value)
+    if match:
+        return re.split("由|决定|确认|改为|指定|交给|改由", match[1])[-1], _features(match[2])
+    return None
+
+
+def _flipped(a, b):
+    """Match the governed words, not an unrelated 'no' anywhere in the citation."""
+    for negative, positive in _SPECIAL:
+        if negative in a and positive in b and positive not in a and negative not in b:
+            return True
+    for m in _NEG.finditer(a):
+        if a[m.end() :].startswith(("是没有", "是不", "能不", "得不", "可能不")):
+            continue
+        # Also handle near-identical short statements, e.g. cannot -> can.
+        plain = a[: m.start()] + a[m.end() :]
+        if compact(plain) == compact(b):
+            return True
+        tail = re.split("[,。；;:、]", a[m.end() :].strip(), maxsplit=1)[0]
+        if m[0] in {"不能", "不可"}:
+            tail = a[m.start() + 1 :].strip()
+        if m[0].isascii():
+            words = re.findall("[a-z]+", tail)
+            verb = next(
+                (v for v in words if v not in {"been", "be", "yet", "being", "going", "to"}), None
+            )
+            if verb and len(verb) > 2 and re.search(r"\b" + re.escape(verb) + r"\b", b):
+                return True
+        elif len(tail) >= 2 and (
+            tail[: min(4, len(tail))] in b
+            or (len(tail) > 3 and tail[:2] in b and len(_features(tail) & _features(b)) >= 2)
+        ):
+            return True
+    return False
+
+
+def _compare(source, claim, *, decision=False):
+    # 'approved' can occur verbatim inside 'not approved'. Only trust a complete sentence.
+    if compact(source) == compact(claim):
+        if decision and _PROPOSE.search(source) and not _FINAL.search(source):
+            return "modality"
+        return None
+    left = _features(source)
+    right = _features(claim)
+    shared = left & right
+    actors = _actor(source), _actor(claim)
+    if all(actors):
+        (a, first), (b, second) = actors
+        if (
+            a
+            and b
+            and a not in b
+            and b not in a
+            and a not in claim
+            and b not in source
+            and first & second
+            and _overlap(first, second) >= 0.6
+        ):
+            return "actor"
+    if not shared or (_overlap(left, right) < 0.38 and len(shared) < 4):
+        return None
+    if (
+        _COND.search(source)
+        and not _COND.search(claim)
+        and (
+            compact(claim) in compact(source)
+            or _overlap(left, right) >= 0.6
+            or _FINAL.search(claim)
+        )
+    ):
+        return "condition"
+    if (
+        bool(_UNDONE.search(source)) != bool(_UNDONE.search(claim))
+        and (_DONE.search(claim) or _DONE.search(source))
+        and len(shared) >= 2
+    ):
+        return "state"
+    if bool(_NEG.search(source)) != bool(_NEG.search(claim)) or any(
+        x in source or x in claim for x, _ in _SPECIAL
+    ):
+        if _flipped(source, claim) or _flipped(claim, source):
+            return "polarity"
+    if (
+        _PROPOSE.search(source)
+        and not _PROPOSE.search(claim)
+        and (decision or _FINAL.search(claim) or compact(claim) in compact(source))
+    ):
+        return "modality"
+    return None
+
+
+def meaning_issue(claim, sources, *, decision=False):
+    """Inspect each assertion against the most relevant whole sentence(s)."""
+    sentences = [clean(x) for text in sources for x in _SENT.split(text) if x.strip()]
+    for part in _SENT.split(clean(claim)):
+        if not part.strip():
+            continue
+        tokens = _features(part)
+        if not sentences or not tokens:
+            continue
+        ranked = sorted(
+            ((len(tokens & _features(s)), i, s) for i, s in enumerate(sentences)), reverse=True
+        )
+        best = ranked[0][0]
+        if not best:
+            continue
+        compared = []
+        for count, _, s in ranked[:6]:
+            if count < max(1, best * 0.8):
+                break
+            compared.append(_compare(s, part, decision=decision))
+        if compared and compared[0]:
+            return compared[0]
+        if any(x in {"polarity", "state", "actor"} for x in compared[1:]):
+            return "revision"
+    return None
