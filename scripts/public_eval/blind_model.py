@@ -41,7 +41,7 @@ def checked4():
     )
 
 
-def prompt(tok, text, small):
+def prompt(tok, text, small, extra=""):
     payload = {
         "meeting_date": None,
         "timezone": None,
@@ -49,7 +49,7 @@ def prompt(tok, text, small):
         "turns": [["t1", None, text]],
     }
     user = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
-    system = POLICY + QUESTION
+    system = POLICY + QUESTION + extra
     if small:
         return tok.apply_chat_template(
             [{"role": "system", "content": system}, {"role": "user", "content": user}],
