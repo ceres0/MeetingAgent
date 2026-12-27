@@ -1,0 +1,470 @@
+{
+  "all": {
+    "adaptive": {
+      "blocked_supported_first": 5,
+      "calls": 133,
+      "goal": 43,
+      "in": 77962,
+      "invalid": 0,
+      "leaked": 19,
+      "out": 4998,
+      "rescued": 3,
+      "second": 49,
+      "selected_large": 28,
+      "selected_small": 52,
+      "source_only": 4,
+      "total": 84,
+      "unclear": 18
+    },
+    "fallback": {
+      "blocked_supported_first": 5,
+      "calls": 110,
+      "goal": 43,
+      "in": 64506,
+      "invalid": 0,
+      "leaked": 20,
+      "out": 4171,
+      "rescued": 3,
+      "second": 26,
+      "selected_large": 22,
+      "selected_small": 58,
+      "source_only": 4,
+      "total": 84,
+      "unclear": 17
+    },
+    "fixed": {
+      "blocked_supported_first": 5,
+      "calls": 168,
+      "goal": 43,
+      "in": 98416,
+      "invalid": 0,
+      "leaked": 20,
+      "out": 6293,
+      "rescued": 3,
+      "second": 84,
+      "selected_large": 22,
+      "selected_small": 58,
+      "source_only": 4,
+      "total": 84,
+      "unclear": 17
+    },
+    "large": {
+      "blocked_supported_first": 5,
+      "calls": 84,
+      "goal": 39,
+      "in": 49040,
+      "invalid": 0,
+      "leaked": 21,
+      "out": 3083,
+      "rescued": 3,
+      "second": 0,
+      "selected_large": 78,
+      "selected_small": 0,
+      "source_only": 6,
+      "total": 84,
+      "unclear": 18
+    },
+    "ranked": {
+      "blocked_supported_first": 5,
+      "calls": 168,
+      "goal": 43,
+      "in": 98416,
+      "invalid": 0,
+      "leaked": 19,
+      "out": 6293,
+      "rescued": 3,
+      "second": 84,
+      "selected_large": 29,
+      "selected_small": 51,
+      "source_only": 4,
+      "total": 84,
+      "unclear": 18
+    },
+    "small": {
+      "blocked_supported_first": 5,
+      "calls": 84,
+      "goal": 32,
+      "in": 49376,
+      "invalid": 0,
+      "leaked": 13,
+      "out": 3210,
+      "rescued": 0,
+      "second": 0,
+      "selected_large": 0,
+      "selected_small": 58,
+      "source_only": 26,
+      "total": 84,
+      "unclear": 13
+    }
+  },
+  "committee": {
+    "adaptive": {
+      "blocked_supported_first": 3,
+      "calls": 84,
+      "goal": 22,
+      "in": 49211,
+      "invalid": 0,
+      "leaked": 13,
+      "out": 3030,
+      "rescued": 2,
+      "second": 36,
+      "selected_large": 20,
+      "selected_small": 27,
+      "source_only": 1,
+      "total": 48,
+      "unclear": 12
+    },
+    "fallback": {
+      "blocked_supported_first": 3,
+      "calls": 63,
+      "goal": 22,
+      "in": 36908,
+      "invalid": 0,
+      "leaked": 14,
+      "out": 2276,
+      "rescued": 2,
+      "second": 15,
+      "selected_large": 14,
+      "selected_small": 33,
+      "source_only": 1,
+      "total": 48,
+      "unclear": 11
+    },
+    "fixed": {
+      "blocked_supported_first": 3,
+      "calls": 96,
+      "goal": 22,
+      "in": 56274,
+      "invalid": 0,
+      "leaked": 14,
+      "out": 3478,
+      "rescued": 2,
+      "second": 48,
+      "selected_large": 14,
+      "selected_small": 33,
+      "source_only": 1,
+      "total": 48,
+      "unclear": 11
+    },
+    "large": {
+      "blocked_supported_first": 3,
+      "calls": 48,
+      "goal": 20,
+      "in": 28041,
+      "invalid": 0,
+      "leaked": 15,
+      "out": 1704,
+      "rescued": 2,
+      "second": 0,
+      "selected_large": 46,
+      "selected_small": 0,
+      "source_only": 2,
+      "total": 48,
+      "unclear": 11
+    },
+    "ranked": {
+      "blocked_supported_first": 3,
+      "calls": 96,
+      "goal": 22,
+      "in": 56274,
+      "invalid": 0,
+      "leaked": 13,
+      "out": 3478,
+      "rescued": 2,
+      "second": 48,
+      "selected_large": 20,
+      "selected_small": 27,
+      "source_only": 1,
+      "total": 48,
+      "unclear": 12
+    },
+    "small": {
+      "blocked_supported_first": 3,
+      "calls": 48,
+      "goal": 15,
+      "in": 28233,
+      "invalid": 0,
+      "leaked": 9,
+      "out": 1774,
+      "rescued": 0,
+      "second": 0,
+      "selected_large": 0,
+      "selected_small": 33,
+      "source_only": 15,
+      "total": 48,
+      "unclear": 9
+    }
+  },
+  "deploy": false,
+  "issuer": {
+    "adaptive": {
+      "blocked_supported_first": 2,
+      "calls": 49,
+      "goal": 21,
+      "in": 28751,
+      "invalid": 0,
+      "leaked": 6,
+      "out": 1968,
+      "rescued": 1,
+      "second": 13,
+      "selected_large": 8,
+      "selected_small": 25,
+      "source_only": 3,
+      "total": 36,
+      "unclear": 6
+    },
+    "fallback": {
+      "blocked_supported_first": 2,
+      "calls": 47,
+      "goal": 21,
+      "in": 27598,
+      "invalid": 0,
+      "leaked": 6,
+      "out": 1895,
+      "rescued": 1,
+      "second": 11,
+      "selected_large": 8,
+      "selected_small": 25,
+      "source_only": 3,
+      "total": 36,
+      "unclear": 6
+    },
+    "fixed": {
+      "blocked_supported_first": 2,
+      "calls": 72,
+      "goal": 21,
+      "in": 42142,
+      "invalid": 0,
+      "leaked": 6,
+      "out": 2815,
+      "rescued": 1,
+      "second": 36,
+      "selected_large": 8,
+      "selected_small": 25,
+      "source_only": 3,
+      "total": 36,
+      "unclear": 6
+    },
+    "large": {
+      "blocked_supported_first": 2,
+      "calls": 36,
+      "goal": 19,
+      "in": 20999,
+      "invalid": 0,
+      "leaked": 6,
+      "out": 1379,
+      "rescued": 1,
+      "second": 0,
+      "selected_large": 32,
+      "selected_small": 0,
+      "source_only": 4,
+      "total": 36,
+      "unclear": 7
+    },
+    "ranked": {
+      "blocked_supported_first": 2,
+      "calls": 72,
+      "goal": 21,
+      "in": 42142,
+      "invalid": 0,
+      "leaked": 6,
+      "out": 2815,
+      "rescued": 1,
+      "second": 36,
+      "selected_large": 9,
+      "selected_small": 24,
+      "source_only": 3,
+      "total": 36,
+      "unclear": 6
+    },
+    "small": {
+      "blocked_supported_first": 2,
+      "calls": 36,
+      "goal": 17,
+      "in": 21143,
+      "invalid": 0,
+      "leaked": 4,
+      "out": 1436,
+      "rescued": 0,
+      "second": 0,
+      "selected_large": 0,
+      "selected_small": 25,
+      "source_only": 11,
+      "total": 36,
+      "unclear": 4
+    }
+  },
+  "paired": [
+    {
+      "from": "small",
+      "goal": {
+        "difference": 11,
+        "down": 0,
+        "interval_pp": [
+          5.95,
+          20.24
+        ],
+        "n": 84,
+        "up": 11
+      },
+      "leaked": {
+        "difference": 7,
+        "down": 0,
+        "interval_pp": [
+          3.57,
+          14.29
+        ],
+        "n": 84,
+        "up": 7
+      },
+      "second": {
+        "difference": 26,
+        "down": 0,
+        "interval_pp": [
+          21.43,
+          40.48
+        ],
+        "n": 84,
+        "up": 26
+      },
+      "to": "fallback"
+    },
+    {
+      "from": "fixed",
+      "goal": {
+        "difference": 0,
+        "down": 0,
+        "interval_pp": [
+          0.0,
+          0.0
+        ],
+        "n": 84,
+        "up": 0
+      },
+      "leaked": {
+        "difference": 0,
+        "down": 0,
+        "interval_pp": [
+          0.0,
+          0.0
+        ],
+        "n": 84,
+        "up": 0
+      },
+      "second": {
+        "difference": -58,
+        "down": 58,
+        "interval_pp": [
+          -78.57,
+          -59.52
+        ],
+        "n": 84,
+        "up": 0
+      },
+      "to": "fallback"
+    },
+    {
+      "from": "large",
+      "goal": {
+        "difference": 4,
+        "down": 10,
+        "interval_pp": [
+          -5.95,
+          15.48
+        ],
+        "n": 84,
+        "up": 14
+      },
+      "leaked": {
+        "difference": -2,
+        "down": 9,
+        "interval_pp": [
+          -11.9,
+          7.14
+        ],
+        "n": 84,
+        "up": 7
+      },
+      "second": {
+        "difference": 84,
+        "down": 0,
+        "interval_pp": [
+          100.0,
+          100.0
+        ],
+        "n": 84,
+        "up": 84
+      },
+      "to": "ranked"
+    },
+    {
+      "from": "fallback",
+      "goal": {
+        "difference": 0,
+        "down": 1,
+        "interval_pp": [
+          -3.57,
+          3.57
+        ],
+        "n": 84,
+        "up": 1
+      },
+      "leaked": {
+        "difference": -1,
+        "down": 2,
+        "interval_pp": [
+          -5.95,
+          2.38
+        ],
+        "n": 84,
+        "up": 1
+      },
+      "second": {
+        "difference": 23,
+        "down": 0,
+        "interval_pp": [
+          17.86,
+          36.9
+        ],
+        "n": 84,
+        "up": 23
+      },
+      "to": "adaptive"
+    },
+    {
+      "from": "ranked",
+      "goal": {
+        "difference": 0,
+        "down": 0,
+        "interval_pp": [
+          0.0,
+          0.0
+        ],
+        "n": 84,
+        "up": 0
+      },
+      "leaked": {
+        "difference": 0,
+        "down": 0,
+        "interval_pp": [
+          0.0,
+          0.0
+        ],
+        "n": 84,
+        "up": 0
+      },
+      "second": {
+        "difference": -35,
+        "down": 35,
+        "interval_pp": [
+          -52.38,
+          -30.95
+        ],
+        "n": 84,
+        "up": 0
+      },
+      "to": "adaptive"
+    }
+  ],
+  "retention": 0.85
+}
