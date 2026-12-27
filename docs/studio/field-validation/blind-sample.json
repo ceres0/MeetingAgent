@@ -1,0 +1,82 @@
+{
+  "batches": {
+    "pilot": {
+      "cues": 22,
+      "domains": {
+        "chinese-ig": 1,
+        "council": 24,
+        "pfcc": 12,
+        "ppsigs": 11
+      },
+      "input": "514fd7815566033533da7975a3dc4c3e508c35aa79cae0bac8d532041e241c46",
+      "n": 48
+    },
+    "sealed": {
+      "cues": 15,
+      "domains": {
+        "council": 24,
+        "pfcc": 11,
+        "pposdwg": 1,
+        "ppsigs": 5
+      },
+      "input": "0075183bbaea6ab72b385e8dcd48dcbfa70908d0da6fc351bba2a4bb14f453eb",
+      "n": 41
+    },
+    "transfer": {
+      "cues": 22,
+      "domains": {
+        "chinese-ig": 4,
+        "council": 28,
+        "pfcc": 16,
+        "pposdwg": 1,
+        "ppsigs": 6,
+        "working_groups": 1
+      },
+      "input": "7cecdd011e462cc9604b5fcd8ccc52ab84b3a09b998b82232506531232d0a009",
+      "n": 56
+    }
+  },
+  "sources": {
+    "chinese-ig": {
+      "files": 5,
+      "pilot": 1,
+      "transfer": 4
+    },
+    "council": {
+      "files": 104,
+      "not_dialogue": 1,
+      "pilot": 24,
+      "reserve": 27,
+      "sealed": 24,
+      "transfer": 28
+    },
+    "pfcc": {
+      "files": 62,
+      "near_overlap_skips": 3,
+      "no_distinct_text": 3,
+      "no_excerpt": 20,
+      "pilot": 12,
+      "sealed": 11,
+      "transfer": 16
+    },
+    "pposdwg": {
+      "files": 2,
+      "sealed": 1,
+      "transfer": 1
+    },
+    "ppsigs": {
+      "files": 29,
+      "near_overlap_skips": 9,
+      "no_distinct_text": 5,
+      "no_excerpt": 2,
+      "pilot": 11,
+      "sealed": 5,
+      "transfer": 6
+    },
+    "working_groups": {
+      "files": 3,
+      "no_excerpt": 2,
+      "transfer": 1
+    }
+  }
+}
