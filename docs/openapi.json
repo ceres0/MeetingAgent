@@ -3,7 +3,7 @@
   "info": {
     "title": "会迹 · Meeting Agent",
     "description": "工作台使用 /v1/studio。会议转写、校正、带依据的归纳、发布核对、人工确认与后续进度。保留原 /v1 和 /v1/product 接口。",
-    "version": "1.41.0"
+    "version": "1.42.0"
   },
   "paths": {
     "/health": {
@@ -3736,6 +3736,73 @@
         }
       }
     },
+    "/v1/studio/meetings/{mid}/rewrite": {
+      "post": {
+        "tags": [
+          "Meeting Studio"
+        ],
+        "summary": "Shorter",
+        "description": "Create a transient one-turn draft using an explicitly configured local model.",
+        "operationId": "shorter_v1_studio_meetings__mid__rewrite_post",
+        "parameters": [
+          {
+            "name": "mid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Mid"
+            }
+          },
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RewriteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/studio/meetings/{mid}/tasks/preview": {
       "post": {
         "tags": [
@@ -6314,6 +6381,33 @@
           "requirements"
         ],
         "title": "RevisionPreviewInput"
+      },
+      "RewriteRequest": {
+        "properties": {
+          "source_revision": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Source Revision"
+          },
+          "base_revision": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Base Revision"
+          },
+          "ref": {
+            "type": "string",
+            "pattern": "^t[1-9][0-9]{0,5}$",
+            "title": "Ref"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source_revision",
+          "base_revision",
+          "ref"
+        ],
+        "title": "RewriteRequest"
       },
       "RunRequest": {
         "properties": {
