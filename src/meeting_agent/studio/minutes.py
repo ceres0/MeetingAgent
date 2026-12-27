@@ -26,6 +26,7 @@ from meeting_agent.studio.overview import overview
 from meeting_agent.studio.promises import request_cues, review_cues
 from meeting_agent.studio.recording_checks import screen
 from meeting_agent.studio.records import filings, source_record
+from meeting_agent.studio.spoken_work import followup_cues
 from meeting_agent.studio.word_pairs import lookup as word_lookup
 from meeting_agent.studio.word_pairs import visible as word_rows
 
@@ -548,8 +549,17 @@ def local_minutes(doc):
     requests = request_cues(
         doc["turns"], raw_actions, review, set(records) | set(withdrawn) | marked_ids
     )
+    additional = followup_cues(
+        doc["turns"],
+        set(records)
+        | set(withdrawn)
+        | marked_ids
+        | promised
+        | {v["ref"] for v in [*review, *requests, *recording_checks]},
+    )
     return {
         "engine": "local",
+        **({"followup_cues": additional} if additional else {}),
         "summary": summary,
         **({"agenda": agenda_records} if agenda_records else {}),
         "review_cues": review,
