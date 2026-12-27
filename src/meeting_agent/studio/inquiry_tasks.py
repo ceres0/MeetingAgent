@@ -147,6 +147,21 @@ def open_tasks(room, project, task_id, subject, blocked):
     )
 
 
+def registration_tasks(room, project, number):
+    """Resolve only immutable in-scope approvals. A bare ID is not proof of identity."""
+    options = _approved(room.db, room.workspace, project, {number}, meeting_ids=room.scope).get(
+        number, {}
+    )
+    if len(options) != 1:
+        return [], len(options)
+    (tid,) = options
+    # A completed or cancelled item is outside the open-work queue.
+    try:
+        return open_tasks(room, project, tid, "", False)
+    except NotFound:
+        return [], 0
+
+
 def read_origins(room, project, work):
     by_task = {w.task["task_id"]: w for w in work}
     approved = _approved(room.db, room.workspace, project, None, meeting_ids=room.scope)

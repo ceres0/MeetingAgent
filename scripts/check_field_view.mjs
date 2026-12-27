@@ -12,7 +12,80 @@ const browser = await chromium.launch({
   headless: true,
   executablePath: process.env.PW_EXECUTABLE_PATH || undefined,
 });
+async function checkExercise(width) {
+  const ctx = await browser.newContext({
+    viewport: { width, height: 850 },
+    locale: "zh-CN",
+  });
+  const p = await ctx.newPage();
+  const problems = [];
+  p.setDefaultTimeout(6000);
+  p.on("pageerror", (e) => problems.push(e.message));
+  await p.route("**/*", (r) => {
+    problems.push("unexpected network");
+    return r.abort();
+  });
+  await p.setContent(
+    await readFile(resolve("docs/studio/reader-study.html"), "utf8"),
+  );
+  const click = (name) => p.getByRole("button", { name, exact: true }).click();
+  await click("开始阅读");
+  await click("退出并清除");
+  await click("开始阅读");
+  for (let k = 0; k < 16; k++) {
+    await p.getByText("第 " + (k + 1) + " / 16 题", { exact: true }).waitFor();
+    const rows = await p.locator(".record").allTextContents();
+    assert(
+      await p.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth + 1,
+      ),
+    );
+    if (k === 0) {
+      const audit = await new AxeBuilder({ page: p })
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+        .analyze();
+      assert.deepEqual(
+        audit.violations.map((v) => [v.id, v.nodes[0]?.failureSummary]),
+        [],
+      );
+      if (out)
+        await p.screenshot({ path: resolve(out, "reader-" + width + ".png") });
+    }
+    if (width < 500 && k === 0) {
+      await click("跳过");
+      continue;
+    }
+    const values = rows.map((text) =>
+      Number(text.match(/第 (\d+) 天通知已(?:关闭|重开)/)?.[1] || 0),
+    );
+    const latest = Math.max(...values);
+    if (latest) await p.locator(".record").nth(values.indexOf(latest)).click();
+    else await click("未看到通知");
+  }
+  const ready = p.waitForEvent("download");
+  await click("下载本次结果");
+  const download = await ready;
+  const data = JSON.parse(await readFile(await download.path(), "utf8"));
+  assert.equal(data.trials.length, 16);
+  assert.equal(new Set(data.trials.map((v) => v.item)).size, 16);
+  assert.deepEqual(
+    data.totals.map((v) => v.total),
+    [8, 8],
+  );
+  assert.equal(
+    data.trials.filter((v) => v.correct).length,
+    width < 500 ? 15 : 16,
+  );
+  assert(data.trials.every((t) => t.visible_ms >= 0));
+  await click("清除并返回");
+  await p.getByRole("button", { name: "开始阅读" }).waitFor();
+  assert.deepEqual(problems, []);
+  await ctx.close();
+  console.log(width, "anonymous reading and local scoring passed");
+}
 try {
+  await checkExercise(1200);
+  await checkExercise(360);
   for (const [width, theme] of [
     [1280, "light"],
     [340, "light"],

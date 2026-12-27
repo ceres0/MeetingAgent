@@ -270,3 +270,57 @@ def test_model_failure_uses_bounded_read_only_fallback(client, project):
     assert result["planner"]["fallback"] and result["planner"]["calls"] == 1
     assert "implementation detail" not in json.dumps(result)
     assert all(t["selected_by"] == "local" for t in result["trace"])
+
+
+def test_code_lookup_binds_only_unique_approved_task(client, project):
+    url, tid = approve(client, project)
+    path = add(client, project, NOTICE + "\n" + CLOSED)
+    result = ask(client, project, subject="action-72")
+    assert history(result) == ["find_registration", "read_origins", "search_records"]
+    (finding,) = result["findings"]
+    assert finding["task_id"] == tid and finding["verdict"] == "closed"
+    assert [v["kind"] for v in finding["evidence"]] == ["origin", "record", "notice"]
+    assert ask(client, project, goal="帮我查一下 ACTION-72 的状态")["findings"] == [finding]
+    assert ask(client, project, subject="ACTION-7")["state"] == "clarify"
+    assert not ask(client, project, subject="ACTION-720")["findings"]
+    scoped = ask(client, project, subject="ACTION-72", meeting_ids=[path.split("/")[-1]])
+    assert scoped["state"] == "partial" and scoped["evidence"] and not scoped["findings"]
+    assert tid not in json.dumps(scoped)
+    client.patch(url + "/flags", json={"archived": True})
+    assert not ask(client, project, subject="ACTION-72")["findings"]
+
+
+def test_another_project_with_same_code_does_not_merge(client, project):
+    _, tid = approve(client, project)
+    other = client.post(PROD + "/projects", json={"name": "不同项目"}).json()["project_id"]
+    add(client, other, NOTICE + "\n" + CLOSED)
+    (here,) = ask(client, project, subject="ACTION-72")["findings"]
+    assert here["task_id"] == tid and here["verdict"] == "gap"
+    elsewhere = ask(client, other, subject="ACTION-72")
+    assert elsewhere["evidence"] and not elsewhere["findings"] and tid not in json.dumps(elsewhere)
+
+
+def test_same_project_ambiguous_registration_does_not_choose_one(client, project):
+    url, _ = approve(client, project)
+    other = add(
+        client,
+        project,
+        "Action: lin: revise the other guide\ntrackbot: Created ACTION-72 - Revise the other guide [on Lin - due 2026-01-16].",
+        "2026-01-07",
+        "同号审批",
+    )
+    doc = client.get(other).json()
+    plan = {
+        "source_revision": doc["source_revision"],
+        "base_revision": 0,
+        "items": [{"title": "revise the other guide", "owner": "lin", "refs": ["t1"]}],
+    }
+    plan["preview_hash"] = client.post(other + "/tasks/preview", json=plan).json()["preview_hash"]
+    response = client.post(other + "/tasks", json={**plan, "decision": "approve"})
+    assert response.status_code == 200
+    result = ask(client, project, subject="ACTION-72")
+    assert not result["findings"] and "同号" in result["message"] and result["state"] == "partial"
+    assert (
+        len(ask(client, project, subject="ACTION-72", meeting_ids=[url.split("/")[-1]])["findings"])
+        == 1
+    )

@@ -202,7 +202,7 @@ function answer(result, packet) {
             : "调查结果",
       ),
       spacer(),
-      badge(c.meetings + " 场范围", "violet"),
+      badge("范围内 " + c.meetings + " 场", "violet"),
       badge("只读", "sea"),
     ),
     sub(result.message),
@@ -325,7 +325,7 @@ export function inquiryPage() {
   );
   const subject = input(resume?.subject || "", {
     maxlength: 160,
-    placeholder: "如 灰度发布、team/repo#42",
+    placeholder: "例如 灰度发布、ACTION-72、team/repo#42",
     "aria-label": "指定主题",
   });
   const tasks = select([], "", { "aria-label": "聚焦任务" });
@@ -541,7 +541,7 @@ export function inquiryPage() {
           "link",
         ),
       ),
-      label("指定主题或完整工单号（可选）", subject),
+      label("指定主题、登记号或工单号（可选）", subject),
       help,
       settings,
       div(

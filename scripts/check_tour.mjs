@@ -125,6 +125,9 @@ try {
   await p.locator(".inquiry-trace summary").click();
   await p.getByText("核对同段进展与相邻回答", { exact: true }).waitFor();
   await check("decision log");
+  await outcome.evaluate((v) =>
+    v.scrollIntoView({ behavior: "instant", block: "start" }),
+  );
   await shot("inquiry-results");
   await p.locator(".inquiry-hit").first().click();
   await click("返回跨会调查");

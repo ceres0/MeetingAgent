@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>会迹 · 阅读试验</title>
+    <style>
+      :root {
+        font:
+          16px/1.65 system-ui,
+          "PingFang SC",
+          sans-serif;
+        color: #202239;
+        background: #f6f7fb;
+        --purple: #5049ce;
+        --edge: #dfe2ef;
+        --muted: #575e79;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+      }
+      main,
+      header {
+        max-width: 760px;
+        padding: 0 18px;
+        margin: auto;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 36px auto 24px;
+      }
+      header b {
+        letter-spacing: 0.03em;
+      }
+      header small {
+        border-radius: 20px;
+        background: #e0f4ed;
+        color: #126148;
+        padding: 3px 12px;
+      }
+      article {
+        padding: clamp(18px, 4vw, 36px);
+        border: 1px solid var(--edge);
+        background: white;
+        border-radius: 21px;
+        box-shadow: 0 8px 28px #24245806;
+        margin-bottom: 40px;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0 0 16px;
+      }
+      h1 {
+        font-size: clamp(23px, 4.7vw, 30px);
+        line-height: 1.36;
+        letter-spacing: -0.02em;
+      }
+      h2 {
+        font-size: 17px;
+      }
+      p,
+      li,
+      .note,
+      small {
+        color: var(--muted);
+      }
+      .eyebrow {
+        font-weight: 650;
+        color: var(--purple);
+        font-size: 14px;
+        margin: 0 0 9px;
+      }
+      .note {
+        font-size: 14px;
+      }
+      button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 46px;
+        padding: 9px 16px;
+        border: 1px solid var(--edge);
+        border-radius: 11px;
+        background: #fff;
+        color: #292c46;
+        font: inherit;
+        font-weight: 550;
+        cursor: pointer;
+      }
+      button:hover {
+        border-color: var(--purple);
+        background: #f6f4ff;
+      }
+      button:focus-visible {
+        outline: 3px solid #6a63e7;
+        outline-offset: 3px;
+      }
+      .primary,
+      .primary:hover {
+        background: var(--purple);
+        color: #fff;
+        border-color: var(--purple);
+      }
+      .items {
+        display: grid;
+        gap: 10px;
+        margin: 22px 0;
+      }
+      .record {
+        width: 100%;
+        text-align: left;
+        justify-content: flex-start;
+        gap: 16px;
+      }
+      .record strong {
+        font-size: 14px;
+        min-width: 84px;
+        color: var(--purple);
+      }
+      footer {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 16px;
+      }
+      .tip {
+        background: #f3f2fe;
+        padding: 15px 18px;
+        border-radius: 12px;
+        margin: 20px 0;
+        color: #353167;
+      }
+      progress {
+        width: 100%;
+        accent-color: var(--purple);
+        height: 8px;
+        margin: 0 0 20px;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        margin: 24px 0;
+      }
+      .stats section {
+        padding: 17px;
+        background: #f6f7fb;
+        border-radius: 14px;
+      }
+      .big {
+        font-weight: 700;
+        font-size: 26px;
+        color: #28275a;
+      }
+      @media (max-width: 500px) {
+        .stats {
+          grid-template-columns: 1fr;
+        }
+        .record {
+          font-size: 15px;
+          gap: 8px;
+        }
+        .record strong {
+          min-width: 75px;
+        }
+        header {
+          margin-top: 20px;
+        }
+        button {
+          font-size: 15px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header><b>会迹　/　阅读试验</b><small>离线 · 自愿参加</small></header>
+    <main><article id="stage" aria-live="polite"></article></main>
+    <script>
+      "use strict";
+      const facts = __STUDY__;
+      const stage = document.getElementById("stage");
+      const labels = {
+        opened: "登记任务",
+        closed: "通知已关闭",
+        reopened: "通知已重开",
+        summary: "核对登记信息",
+        mention: "讨论中提及",
+      };
+      const el = (tag, text, cls = "") => {
+        const e = document.createElement(tag);
+        e.className = cls;
+        if (text) e.textContent = text;
+        return e;
+      };
+      const button = (title, run, cls = "") => {
+        const b = el("button", title, cls);
+        b.type = "button";
+        b.addEventListener("click", run);
+        return b;
+      };
+      function display(...contents) {
+        stage.replaceChildren(...contents);
+        const head = stage.querySelector("h1");
+        head.tabIndex = -1;
+        head.focus({ preventScroll: true });
+        window.scrollTo(0, 0);
+      }
+      function random(n) {
+        return crypto.getRandomValues(new Uint32Array(1))[0] % n;
+      }
+      function shuffle(items) {
+        for (let n = items.length; n > 1; n--) {
+          const j = random(n);
+          [items[n - 1], items[j]] = [items[j], items[n - 1]];
+        }
+        return items;
+      }
+      let steps = [],
+        scores = [],
+        start = null,
+        elapsed = 0,
+        paused = 0;
+      function pause() {
+        if (start !== null) {
+          elapsed += performance.now() - start;
+          start = null;
+        }
+      }
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          if (start !== null) {
+            pause();
+            paused++;
+          }
+        } else if (
+          steps.length &&
+          scores.length < steps.length &&
+          start === null
+        )
+          start = performance.now();
+      });
+      function welcome() {
+        steps = [];
+        scores = [];
+        pause();
+        display(
+          el("div", "16 道题 · 两种查看方式", "eyebrow"),
+          el("h1", "哪条记录说明登记状态变了？"),
+          el(
+            "p",
+            "每题对应一个任务。请找出登记日之后，最后一条明确写着关闭或重开的通知。点击那条记录，或选择“未看到通知”。",
+          ),
+          el(
+            "div",
+            "例如，第 3 天通知已关闭，第 6 天只在讨论中提及。应选第 3 天。登记关闭的原因仍需另行确认。",
+            "tip",
+          ),
+          el(
+            "p",
+            "题目来自公开技术会议，只保留事件类别和相对天数。两种展示方式交替出现。页面仅在本次试验中记录选项、跳过和可见时间。没有帐号、追踪标识或上传。",
+          ),
+          el(
+            "p",
+            "点开始即自愿参加。可随时退出并清除记录。结束后可以自行下载本次结果，刷新或关闭后不保留。",
+            "note",
+          ),
+          button("开始阅读", begin, "primary"),
+        );
+      }
+      function begin() {
+        const first = random(2);
+        const lanes = [[], []];
+        for (let i = 0; i < facts.length; i++) lanes[(i + first) % 2].push(i);
+        lanes.forEach(shuffle);
+        const order = random(2);
+        steps = Array.from({ length: facts.length }, (_, i) => {
+          const arm = (i + order) % 2;
+          return { arm, index: lanes[arm].pop() };
+        });
+        scores = [];
+        show();
+      }
+      function show() {
+        pause();
+        elapsed = 0;
+        paused = 0;
+        if (scores.length === steps.length) return finish();
+        const { arm, index } = steps[scores.length];
+        const rows = facts[index][arm];
+        const progress = el("progress");
+        progress.value = scores.length;
+        progress.max = steps.length;
+        progress.setAttribute("aria-label", "答题进度");
+        const choices = el("div", "", "items");
+        const round = scores.length;
+        function answer(chosen) {
+          if (round !== scores.length || document.hidden) return;
+          pause();
+          const expected = Math.max(
+            0,
+            ...rows
+              .filter(
+                ([day, s]) => day > 0 && (s === "closed" || s === "reopened"),
+              )
+              .map((x) => x[0]),
+          );
+          const hit =
+            chosen === -1
+              ? expected === 0
+              : chosen >= 0 &&
+                expected > 0 &&
+                rows[chosen][0] === expected &&
+                ["closed", "reopened"].includes(rows[chosen][1]);
+          scores.push({
+            item: index + 1,
+            arm: arm ? "investigation" : "search",
+            position: round + 1,
+            visible_ms: Math.round(elapsed),
+            hidden_count: paused,
+            skipped: chosen === -2,
+            choice: chosen,
+            correct: hit,
+          });
+          show();
+        }
+        rows.forEach(([day, kind], i) => {
+          const b = button("", () => answer(i), "record");
+          b.append(
+            el(
+              "strong",
+              day === 0
+                ? "登记当天"
+                : day < 0
+                  ? "登记前 " + -day + " 天"
+                  : "第 " + day + " 天",
+            ),
+            el("span", labels[kind]),
+          );
+          choices.append(b);
+        });
+        const actions = el("footer");
+        actions.append(
+          button("未看到通知", () => answer(-1)),
+          button("跳过", () => answer(-2)),
+          button("退出并清除", welcome),
+        );
+        display(
+          el(
+            "div",
+            "第 " + (round + 1) + " / " + steps.length + " 题",
+            "eyebrow",
+          ),
+          progress,
+          el("h1", "登记后最后一次关闭或重开是哪条？"),
+          el("p", "仅按明确通知和时间判断。点选后自动进入下一题。", "note"),
+          choices,
+          actions,
+        );
+        if (!document.hidden) start = performance.now();
+      }
+      function summary(arm) {
+        const data = scores.filter((r) => r.arm === arm);
+        const times = data
+          .filter((r) => r.correct)
+          .map((r) => r.visible_ms)
+          .sort((a, b) => a - b);
+        const n = times.length;
+        return {
+          arm,
+          total: data.length,
+          correct: n,
+          skipped: data.filter((v) => v.skipped).length,
+          median_correct_ms: n
+            ? Math.round(
+                (times[Math.floor((n - 1) / 2)] + times[Math.floor(n / 2)]) / 2,
+              )
+            : null,
+        };
+      }
+      function finish() {
+        const totals = ["search", "investigation"].map(summary);
+        const stats = el("div", "", "stats");
+        totals.forEach((v) => {
+          const item = el("section");
+          item.append(
+            el("h2", v.arm === "search" ? "原词搜索" : "按号调查"),
+            el("div", v.correct + " / " + v.total + " 答对", "big"),
+            el("div", "跳过 " + v.skipped + " 道"),
+            el(
+              "div",
+              v.correct
+                ? "答对题的中位用时 " +
+                    (v.median_correct_ms / 1000).toFixed(1) +
+                    " 秒"
+                : "暂无答对题的用时",
+              "note",
+            ),
+          );
+          stats.append(item);
+        });
+        const actions = el("footer");
+        actions.append(
+          button(
+            "下载本次结果",
+            () => {
+              const link = el("a");
+              link.href = URL.createObjectURL(
+                new Blob(
+                  [
+                    JSON.stringify(
+                      { protocol: 1, totals, trials: scores },
+                      null,
+                      2,
+                    ),
+                  ],
+                  { type: "application/json" },
+                ),
+              );
+              link.download = "meeting-reading.json";
+              link.click();
+              setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+            },
+            "primary",
+          ),
+          button("清除并返回", welcome),
+        );
+        display(
+          el("div", "已完成 16 题 · 没有上传结果", "eyebrow"),
+          el("h1", "本次阅读结果"),
+          stats,
+          el(
+            "p",
+            "各方式各 8 题，跳过计入总题数。计时排除切换到后台的时段。这是经过简化的阅读练习，单次差异不能推断真实团队会节省多少时间。",
+          ),
+          actions,
+        );
+      }
+      welcome();
+    </script>
+  </body>
+</html>

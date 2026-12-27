@@ -14,6 +14,7 @@ from meeting_agent.studio.inquiry_tasks import (
     check_replies,
     open_tasks,
     read_origins,
+    registration_tasks,
     search_records,
     search_titles,
 )
@@ -40,6 +41,7 @@ TOKENS = {
 NAMES = {
     "locate_first": "找最早一场的原话",
     "locate_last": "找最近一场的原话",
+    "find_registration": "按登记号找原始审批",
     "open_tasks": "查本地未完成任务",
     "read_origins": "回看任务原始分工",
     "search_records": "按登记编号找状态消息",
@@ -115,6 +117,8 @@ def interpret(request):
             re.I,
         ):
             return "", "请在主题框填入会议里的原词，或用引号标出要核对的议题。"
+    if request.task_id and subject:
+        return subject, "请选择一项任务或填写一个主题，避免查错对象。"
     if request.focus == "locate" and not subject:
         return subject, "请填写要定位的主题或完整工单号。"
     if re.fullmatch(r"#\d+", subject):
@@ -193,6 +197,8 @@ class Investigation:
         self.model_calls = 0
         self.fallback = False
         self.primary_topic = bool(subject and not request.task_id)
+        self.registration = subject.upper() if ACTION.fullmatch(subject) else ""
+        self.ambiguous_code = False
         self.explore_links = bool(
             re.search(
                 r"关联|相关工单|线索|依赖|上下游|linked|related|追查|排查", request.goal, re.I
@@ -217,6 +223,8 @@ class Investigation:
                 ],
                 key=lambda x: -x.value,
             )
+        if self.registration and "find_registration" not in self.done:
+            return [Option("find_registration", "先核对项目内有没有与编号对应的已审批任务。", 100)]
         if self.primary_topic:
             offer("recent_topic", "先找含完整主题的原话。", 100)
             if not issue_key(self.subject) and not ACTION.fullmatch(self.subject):
@@ -234,7 +242,7 @@ class Investigation:
                 options.append(
                     Option("follow_link", "同段出现其他完整工单号，可查其在别场的记录。", 85)
                 )
-        else:
+        elif not self.registration:
             offer("open_tasks", "先确认本项目有哪些未完成的本地任务。", 100)
         if self.tasks:
             offer("read_origins", "核对原始任务、改动和登记编号。", 96)
@@ -334,6 +342,13 @@ class Investigation:
             if self.mentions:
                 self.mentions[0]["edge"] = "earliest" if earliest else "latest"
             return len(self.mentions)
+        if tool == "find_registration":
+            self.tasks, self.total = registration_tasks(room, q.project_id, self.registration)
+            self.ambiguous_code = self.total > 1
+            if self.ambiguous_code:
+                self.total = 0
+            self.primary_topic = not self.tasks
+            return len(self.tasks)
         if tool == "open_tasks":
             self.tasks, self.total = open_tasks(
                 room, q.project_id, q.task_id, self.subject, self.only_blocked
@@ -413,6 +428,15 @@ class Investigation:
         )
         if rest:
             missing.append(f"另有 {rest} 个同段工单号未继续追查。")
+        if self.ambiguous_code:
+            missing.append("存在同号审批，未关联到任务。请在范围设置中选择具体任务。")
+        elif (
+            self.registration
+            and self.primary_topic
+            and self.mentions
+            and self.request.focus != "locate"
+        ):
+            missing.append("没有唯一的未结束审批，仅列出提及此编号的原话。")
         state = "partial" if missing else "ready" if useful else "clarify"
         return {
             "subject": self.subject,

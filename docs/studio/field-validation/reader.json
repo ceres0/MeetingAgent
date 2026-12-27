@@ -1,0 +1,738 @@
+{
+  "exercise": [
+    [
+      [
+        [
+          7,
+          "mention"
+        ],
+        [
+          7,
+          "closed"
+        ],
+        [
+          0,
+          "opened"
+        ]
+      ],
+      [
+        [
+          0,
+          "opened"
+        ],
+        [
+          7,
+          "closed"
+        ]
+      ]
+    ],
+    [
+      [
+        [
+          14,
+          "mention"
+        ],
+        [
+          14,
+          "closed"
+        ],
+        [
+          0,
+          "opened"
+        ]
+      ],
+      [
+        [
+          0,
+          "opened"
+        ],
+        [
+          14,
+          "closed"
+        ]
+      ]
+    ],
+    [
+      [
+        [
+          23,
+          "mention"
+        ],
+        [
+          23,
+          "closed"
+        ],
+        [
+          2,
+          "mention"
+        ],
+        [
+          2,
+          "summary"
+        ],
+        [
+          0,
+          "opened"
+        ]
+      ],
+      [
+        [
+          0,
+          "opened"
+        ],
+        [
+          23,
+          "closed"
+        ]
+      ]
+    ],
+    [
+      [
+        [
+          28,
+          "mention"
+        ],
+        [
+          28,
+          "closed"
+        ],
+        [
+          0,
+          "opened"
+        ]
+      ],
+      [
+        [
+          0,
+          "opened"
+        ],
+        [
+          28,
+          "closed"
+        ]
+      ]
+    ],
+    [
+      [
+        [
+          14,
+          "mention"
+        ],
+        [
+          14,
+          "closed"
+        ],
+        [
+          7,
+          "mention"
+        ],
+        [
+          7,
+          "summary"
+        ],
+        [
+          0,
+          "opened"
+        ]
+      ],
+      [
+        [
+          0,
+          "opened"
+        ],
+        [
+          14,
+          "closed"
+        ]
+      ]
+    ],
+    [
+      [
+        [
+          77,
+          "mention"
+        ],
+        [
+          77,
+          "closed"
+        ],
+        [
+          70,
+          "mention"
+        ],
+        [
+          70,
+          "summary"
+        ],
+        [
+          49,
+          "mention"
+        ],
+        [
+          49,
+          "summary"
+        ],
+        [
+          0,
+          "opened"
+        ]
+      ],
+      [
+        [
+          0,
+          "opened"
+        ],
+        [
+          77,
+          "closed"
+        ]
+      ]
+    ],
+    [
+      [
+        [
+          14,
+          "mention"
+        ],
+        [
+          14,
+          "summary"
+        ],
+        [
+          7,
+          "mention"
+        ],
+        [
+          0,
+          "opened"
+        ]
+      ],
+      [
+        [
+          0,
+          "opened"
+        ],
+        [
+          14,
+          "summary"
+        ]
+      ]
+    ],
+    [
+      [
+        [
+          105,
+          "mention"
+        ],
+        [
+          105,
+          "summary"
+        ],
+        [
+          77,
+          "mention"
+        ],
+        [
+          77,
+          "summary"
+        ],
+        [
+          42,
+          "mention"
+        ],
+        [
+          42,
+          "summary"
+        ],
+        [
+          28,
+          "mention"
+        ],
+        [
+          21,
+          "mention"
+        ],
+        [
+          21,
+          "summary"
+        ],
+        [
+          0,
+          "opened"
+        ]
+      ],
+      [
+        [
+          0,
+          "opened"
+        ],
+        [
+          336,
+          "mention"
+        ],
+        [
+          329,
+          "mention"
+        ]
+      ]
+    ],
+    [
+      [
+        [
+          7,
+          "mention"
+        ],
+        [
+          7,
+          "summary"
+        ],
+        [
+          0,
+          "opened"
+        ]
+      ],
+      [
+        [
+          0,
+          "opened"
+        ],
+        [
+          7,
+          "summary"
+        ]
+      ]
+    ],
+    [
+      [
+        [
+          38,
+          "mention"
+        ],
+        [
+          38,
+          "summary"
+        ],
+        [
+          10,
+          "mention"
+        ],
+        [
+          10,
+          "summary"
+        ],
+        [
+          0,
+          "opened"
+        ]
+      ],
+      [
+        [
+          0,
+          "opened"
+        ],
+        [
+          10,
+          "summary"
+        ]
+      ]
+    ],
+    [
+      [
+        [
+          168,
+          "mention"
+        ],
+        [
+          168,
+          "summary"
+        ],
+        [
+          140,
+          "mention"
+        ],
+        [
+          140,
+          "summary"
+        ],
+        [
+          126,
+          "mention"
+        ],
+        [
+          126,
+          "summary"
+        ],
+        [
+          70,
+          "mention"
+        ],
+        [
+          70,
+          "summary"
+        ],
+        [
+          21,
+          "mention"
+        ],
+        [
+          21,
+          "summary"
+        ],
+        [
+          0,
+          "opened"
+        ]
+      ],
+      [
+        [
+          0,
+          "opened"
+        ],
+        [
+          693,
+          "mention"
+        ],
+        [
+          686,
+          "mention"
+        ]
+      ]
+    ],
+    [
+      [
+        [
+          140,
+          "mention"
+        ],
+        [
+          140,
+          "summary"
+        ],
+        [
+          77,
+          "mention"
+        ],
+        [
+          77,
+          "summary"
+        ],
+        [
+          56,
+          "mention"
+        ],
+        [
+          49,
+          "mention"
+        ],
+        [
+          49,
+          "summary"
+        ],
+        [
+          21,
+          "mention"
+        ],
+        [
+          0,
+          "opened"
+        ]
+      ],
+      [
+        [
+          0,
+          "opened"
+        ],
+        [
+          161,
+          "mention"
+        ],
+        [
+          154,
+          "mention"
+        ]
+      ]
+    ],
+    [
+      [
+        [
+          21,
+          "mention"
+        ],
+        [
+          21,
+          "closed"
+        ],
+        [
+          0,
+          "opened"
+        ]
+      ],
+      [
+        [
+          0,
+          "opened"
+        ],
+        [
+          21,
+          "closed"
+        ]
+      ]
+    ],
+    [
+      [
+        [
+          42,
+          "mention"
+        ],
+        [
+          42,
+          "closed"
+        ],
+        [
+          0,
+          "opened"
+        ],
+        [
+          0,
+          "mention"
+        ]
+      ],
+      [
+        [
+          0,
+          "opened"
+        ],
+        [
+          42,
+          "closed"
+        ]
+      ]
+    ],
+    [
+      [
+        [
+          6,
+          "mention"
+        ],
+        [
+          6,
+          "summary"
+        ],
+        [
+          0,
+          "opened"
+        ],
+        [
+          0,
+          "mention"
+        ]
+      ],
+      [
+        [
+          0,
+          "opened"
+        ],
+        [
+          6,
+          "summary"
+        ]
+      ]
+    ],
+    [
+      [
+        [
+          77,
+          "mention"
+        ],
+        [
+          77,
+          "mention"
+        ],
+        [
+          0,
+          "opened"
+        ]
+      ],
+      [
+        [
+          0,
+          "opened"
+        ],
+        [
+          77,
+          "mention"
+        ]
+      ]
+    ]
+  ],
+  "results": {
+    "apa": {
+      "comparison": {
+        "equal": 30,
+        "less": 19,
+        "more": 1
+      },
+      "id": {
+        "counts": {
+          "cards": 65,
+          "empty": 0,
+          "found": 4,
+          "multi": 0,
+          "negative_clear": 46,
+          "no_notice": 46,
+          "steps": 205,
+          "task": 50,
+          "total": 50,
+          "unsafe": 0,
+          "unsupported": 0,
+          "with_event": 4,
+          "wrong_task": 0
+        },
+        "p50_ms": 7.91,
+        "p95_ms": 9.83,
+        "sample": "9c9e4b18e516e5f325cc4f239c70e256e5a70303c997e4baa9c74b1f23a07892"
+      },
+      "number": {
+        "counts": {
+          "cards": 65,
+          "empty": 0,
+          "found": 4,
+          "multi": 0,
+          "negative_clear": 46,
+          "no_notice": 46,
+          "steps": 205,
+          "task": 50,
+          "total": 50,
+          "unsafe": 0,
+          "unsupported": 0,
+          "with_event": 4,
+          "wrong_task": 0
+        },
+        "p50_ms": 8.11,
+        "p95_ms": 10.21,
+        "sample": "9c9e4b18e516e5f325cc4f239c70e256e5a70303c997e4baa9c74b1f23a07892"
+      },
+      "prior": {
+        "counts": {
+          "cards": 65,
+          "empty": 0,
+          "found": 0,
+          "multi": 1,
+          "negative_clear": 46,
+          "no_notice": 46,
+          "steps": 100,
+          "task": 0,
+          "total": 50,
+          "unsafe": 0,
+          "unsupported": 0,
+          "with_event": 4,
+          "wrong_task": 0
+        },
+        "p50_ms": 5.62,
+        "p95_ms": 6.91,
+        "sample": "9c9e4b18e516e5f325cc4f239c70e256e5a70303c997e4baa9c74b1f23a07892"
+      },
+      "search": {
+        "counts": {
+          "cards": 92,
+          "empty": 0,
+          "found": 4,
+          "more": 0,
+          "multi": 7,
+          "negative_clear": 46,
+          "no_notice": 46,
+          "total": 50,
+          "unsupported": 0,
+          "with_event": 4
+        },
+        "p50_ms": 6.95,
+        "p95_ms": 7.93,
+        "sample": "9c9e4b18e516e5f325cc4f239c70e256e5a70303c997e4baa9c74b1f23a07892"
+      }
+    },
+    "i18n": {
+      "comparison": {
+        "equal": 95,
+        "less": 181,
+        "more": 3
+      },
+      "id": {
+        "counts": {
+          "cards": 703,
+          "empty": 0,
+          "found": 242,
+          "multi": 4,
+          "negative_clear": 37,
+          "no_notice": 37,
+          "steps": 901,
+          "task": 279,
+          "total": 279,
+          "unsafe": 0,
+          "unsupported": 0,
+          "with_event": 242,
+          "wrong_task": 0
+        },
+        "p50_ms": 13.12,
+        "p95_ms": 21.96,
+        "sample": "20ac953d377113d53e44971c94a0c04aa9c287298317addb27f1a61c30a84adb"
+      },
+      "number": {
+        "counts": {
+          "cards": 703,
+          "empty": 0,
+          "found": 242,
+          "multi": 4,
+          "negative_clear": 37,
+          "no_notice": 37,
+          "steps": 901,
+          "task": 279,
+          "total": 279,
+          "unsafe": 0,
+          "unsupported": 0,
+          "with_event": 242,
+          "wrong_task": 0
+        },
+        "p50_ms": 14.26,
+        "p95_ms": 23.28,
+        "sample": "20ac953d377113d53e44971c94a0c04aa9c287298317addb27f1a61c30a84adb"
+      },
+      "prior": {
+        "counts": {
+          "cards": 726,
+          "empty": 0,
+          "found": 0,
+          "multi": 36,
+          "negative_clear": 37,
+          "no_notice": 37,
+          "steps": 558,
+          "task": 0,
+          "total": 279,
+          "unsafe": 0,
+          "unsupported": 0,
+          "with_event": 242,
+          "wrong_task": 0
+        },
+        "p50_ms": 8.13,
+        "p95_ms": 12.53,
+        "sample": "20ac953d377113d53e44971c94a0c04aa9c287298317addb27f1a61c30a84adb"
+      },
+      "search": {
+        "counts": {
+          "cards": 1157,
+          "empty": 0,
+          "found": 91,
+          "more": 0,
+          "multi": 94,
+          "negative_clear": 37,
+          "no_notice": 37,
+          "total": 279,
+          "unsupported": 0,
+          "with_event": 242
+        },
+        "p50_ms": 9.6,
+        "p95_ms": 14.01,
+        "sample": "20ac953d377113d53e44971c94a0c04aa9c287298317addb27f1a61c30a84adb"
+      }
+    }
+  }
+}
