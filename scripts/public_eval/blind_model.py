@@ -9,6 +9,7 @@ import time
 from meeting_agent.studio.intelligence import POLICY, QUESTION
 from scripts.public_eval.blind_sources import PUBLIC, WORK, load, sha
 from scripts.public_eval.claim_local import MODEL
+from scripts.public_eval.pair_prompt import CONDENSE
 
 REV = "50d427756c6b1b2fe0c0a10f67fbda1fc8e82c1b"
 Q4 = {
@@ -73,11 +74,12 @@ def inputs(stage):
     if stage == "smoke":
         return [("synthetic", CHECK)]
     p = WORK / (stage + ".json")
-    record = (
-        load(PUBLIC / "blind-business-files.json")
-        if stage == "business"
-        else load(PUBLIC / "blind-sample.json")["batches"][stage]
-    )
+    if stage == "support":
+        record = load(PUBLIC / "support-sample.json")
+    elif stage == "business":
+        record = load(PUBLIC / "blind-business-files.json")
+    else:
+        record = load(PUBLIC / "blind-sample.json")["batches"][stage]
     if sha(p.read_bytes()) != record["input"]:
         raise ValueError("incorrect selection")
     if stage != "pilot":
@@ -96,6 +98,13 @@ def run(stage, name):
     ):
         raise ValueError("use the pinned generation prompt")
     rows = inputs(stage)
+    extra = CONDENSE if stage == "support" else ""
+    if (
+        extra
+        and sha(extra.encode())
+        != "915e1f6797ea0686de54a0124972a6a7f222a85b35386e1abf240dd0ed849b80"
+    ):
+        raise ValueError("unexpected instruction")
     dest = WORK / f"{stage}-{name}.json"
     if dest.exists() and stage != "smoke":
         raise ValueError("preserve first generations")
@@ -108,7 +117,7 @@ def run(stage, name):
     model, tok = checked_model(MODEL) if small else checked4()
     results = []
     for key, text in rows:
-        question = prompt(tok, text, small)
+        question = prompt(tok, text, small, extra)
         n = len(tok.encode(question, add_special_tokens=False))
         if n > 1200 or "<|im_" in text:
             raise ValueError("unexpected input")
@@ -136,7 +145,9 @@ def run(stage, name):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=("smoke", "pilot", "transfer", "sealed", "business"))
+    parser.add_argument(
+        "stage", choices=("smoke", "pilot", "transfer", "sealed", "business", "support")
+    )
     parser.add_argument("name", choices=("small", "large"))
     args = parser.parse_args()
     run(args.stage, args.name)
