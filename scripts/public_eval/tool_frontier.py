@@ -24,6 +24,7 @@ class Meter(Investigation):
     def result(self):
         result = super().result()
         result["decoded"] = self.room.chars
+        result["routed"] = getattr(self, "routed_complete", False)
         result["index_chars"] = sum(len(v or "") for v in (self.room.index or {}).values())
         return result
 
@@ -42,6 +43,26 @@ class Schedule(Meter):
 
 class Older(Schedule):
     order = ("history", "recent_topic")
+
+
+class Routed(Meter):
+    """Policy-only comparison. Same two partition tools, with index observations."""
+
+    def run(self):
+        # The index is paid for and counted even when no document is opened.
+        possible = {r["meeting_id"] for r in self.room.candidates((self.subject,))}
+        recent = {r["meeting_id"] for r in self.room.rows[:12]}
+        active = [(len(possible & recent), "recent_topic"), (len(possible - recent), "history")]
+        order = [arm for count, arm in sorted(active, reverse=True) if count]
+        if not order:
+            # One actual tool request still accounts for computing the negative.
+            order = ["recent_topic"]
+        for name in order[: self.request.max_steps]:
+            self.execute(name)
+            self.trace.append({"tool": name})
+        if len(order) > self.request.max_steps:
+            self.room.limits.add("steps")
+        self.routed_complete = not self.room.limits
 
 
 class Combined(Meter):
@@ -74,7 +95,11 @@ def trial(store, setup, record, strategy, limit, focus="investigate"):
         day = v["meeting_date"]
         if setup["dates"].get(day) != v["meeting_id"]:
             raise ValueError("project leak")
-        if day in days and subject in v["text"].casefold():
+        if day in days and (
+            subject in v["text"].casefold()
+            or v.get("kind") == "label"
+            and subject in (v.get("speaker") or "").casefold()
+        ):
             matches.add(day)
         else:
             wrong += 1
@@ -83,6 +108,7 @@ def trial(store, setup, record, strategy, limit, focus="investigate"):
         {"history", "recent_topic"} <= set(trace)
         or "whole_project" in trace
         or c.get("timeline_complete")
+        or result["routed"]
     )
     completed = bool(
         not wrong
@@ -101,6 +127,8 @@ def trial(store, setup, record, strategy, limit, focus="investigate"):
             "prefilter": c["text_prefilter"],
             "indexed": result["index_chars"],
             "shown": len(result["evidence"]),
+            "labels": sum(h.get("kind") == "label" for h in result["evidence"]),
+            "passes": c.get("filter_passes", len(trace)),
         },
         trace,
         elapsed,
@@ -136,7 +164,7 @@ def measure(team, version):
     if version == "before":
         methods = {"old": Meter, **methods}
     else:
-        methods.update(adaptive=Meter)
+        methods.update(adaptive=Routed, ends=Meter)
     results = defaultdict(dict)
     store = Store(CORPUS / "public.sqlite")
     try:
@@ -144,7 +172,8 @@ def measure(team, version):
             (k, b)
             for k in methods
             for b in [1, 2, 3]
-            if (k not in {"recent", "older", "combined"} or b != 3) and (k != "combined" or b == 1)
+            if (k not in {"recent", "older", "combined"} or b != 3)
+            and (k not in {"combined", "ends"} or b == 1)
         ]
         randomizer = random.Random(941)
         for iteration in range(3):
@@ -157,7 +186,7 @@ def measure(team, version):
                     q,
                     methods[name],
                     limit,
-                    "timeline" if name == "adaptive" else "investigate",
+                    "timeline" if name == "ends" else "investigate",
                 )
                 key, category, flags, trace, ms = r
                 rows = results[f"{name}_{limit}"]

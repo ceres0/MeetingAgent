@@ -47,6 +47,7 @@ class ReadingRoom:
         self.scope = {r["meeting_id"]: r for r in self.rows}
         self.books = {}
         self.chars = 0
+        self.passes = 0
         self.missing = set()
         self.index = None
         self.limits = set()
@@ -85,7 +86,7 @@ class ReadingRoom:
         placeholders = ",".join("?" for _ in self.scope)
         query = f"""SELECT m.meeting_id,m.transcript,EXISTS(
                  SELECT 1 FROM studio_edits e WHERE e.meeting_id=m.meeting_id
-                 AND e.workspace_id=m.workspace_id AND e.kind IN ('text','terms','undo_terms')
+                 AND e.workspace_id=m.workspace_id AND e.kind IN ('text','terms','undo_terms','alias','speaker','speakers','undo_speakers')
                  ) AS changed FROM meetings m
                  WHERE m.workspace_id=? AND m.meeting_id IN ({placeholders})
                  ORDER BY m.meeting_date DESC, m.created_at DESC,m.meeting_id"""
@@ -99,6 +100,7 @@ class ReadingRoom:
         return self.index
 
     def candidates(self, terms, subset=None):
+        self.passes += 1
         text = self._prefilter()
         words = tuple(dict.fromkeys(w.casefold() for w in terms if w))
         for m in self.rows if subset is None else subset:
@@ -153,6 +155,7 @@ class ReadingRoom:
             ):
                 continue
             first = None
+            heading = None
             for t in doc["turns"]:
                 if pattern:
                     hit = pattern.search(t["text"])
@@ -160,6 +163,11 @@ class ReadingRoom:
                 else:
                     loc = _bounds(t["text"], needle)
                 if loc is None:
+                    # A line such as "分享环节：预览体验" may be a field, not a
+                    # speaker. Return a locator, never the adjacent value or a task.
+                    if not pattern and not heading and _bounds(t.get("speaker") or "", needle):
+                        heading = self.quote(mid, t, "label")
+                        heading["text"] = "仅行首标签匹配，请核对原文。"
                     continue
                 quote = self.quote(mid, t, "mention", loc)
                 if not first:
@@ -178,8 +186,19 @@ class ReadingRoom:
                             outgoing[target].append(bridge)
                 if not discover:
                     break
-            if first:
-                matches.append(first)
+            if first or heading:
+                matches.append(first or heading)
             if len(matches) >= cap:
                 break
         return matches, dict(outgoing)
+
+    def boundaries(self, subject):
+        """Only need two distinct dated meetings, not every intervening mention."""
+        dated = [m for m in self.rows if m["meeting_date"]]
+        latest, _ = self.topic(subject, dated, discover=False, cap=1)
+        if not latest:
+            return []
+        # Keep all original filters on both passes. Reuse decoded documents.
+        remaining = [m for m in reversed(dated) if m["meeting_date"] < latest[0]["meeting_date"]]
+        first, _ = self.topic(subject, remaining, discover=False, cap=1)
+        return latest + first

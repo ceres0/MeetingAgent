@@ -39,6 +39,7 @@ TOKENS = {
     "十": 10,
 }
 NAMES = {
+    "timeline": "按日期从两端查找原话",
     "locate_first": "找最早一场的原话",
     "locate_last": "找最近一场的原话",
     "find_registration": "按登记号找原始审批",
@@ -68,7 +69,7 @@ class Inquiry(StrictModel):
     meeting_ids: list[str] = Field(default_factory=list, max_length=24)
     max_steps: int = Field(default=10, ge=1, le=14, strict=True)
     planner: Literal["auto", "local", "model"] = "auto"
-    focus: Literal["investigate", "locate"] = "investigate"
+    focus: Literal["investigate", "locate", "timeline"] = "investigate"
 
     @field_validator("goal")
     @classmethod
@@ -101,8 +102,8 @@ def interpret(request):
     issue = list(dict.fromkeys(links(goal)))
     topics = SUBJECT.findall(goal)
     action = ACTION.findall(goal)
-    if request.focus == "locate" and request.task_id:
-        return subject, "定位单条原话时请只选主题，不要同时指定任务。"
+    if request.focus in {"locate", "timeline"} and request.task_id:
+        return subject, "定位原话时请只选主题，不要同时指定任务。"
     if not subject:
         targets = list(dict.fromkeys(issue or topics or action))
         if len(targets) > 1:
@@ -119,7 +120,7 @@ def interpret(request):
             return "", "请在主题框填入会议里的原词，或用引号标出要核对的议题。"
     if request.task_id and subject:
         return subject, "请选择一项任务或填写一个主题，避免查错对象。"
-    if request.focus == "locate" and not subject:
+    if request.focus in {"locate", "timeline"} and not subject:
         return subject, "请填写要定位的主题或完整工单号。"
     if re.fullmatch(r"#\d+", subject):
         return subject, "请补全工单所属的组织和仓库。"
@@ -157,6 +158,9 @@ def direction(goal):
 def recent_count(goal):
     match = RECENT.search(goal)
     if not match:
+        return None
+    # "最近两次出现" counts occurrences, not the last two meetings.
+    if re.match(r"\s*(?:提到|提及|出现|聊到|被提起|谈及|讨论到)", goal[match.end() :]):
         return None
     v = match[1] or ("一" if match[0].startswith("上") else "")
     if v.isdecimal():
@@ -212,6 +216,12 @@ class Investigation:
             if tool not in self.done:
                 options.append(Option(tool, why, value))
 
+        if self.request.focus == "timeline":
+            return (
+                []
+                if self.done
+                else [Option("timeline", "只定位首尾两场，不读取任务或跟进其他工单。", 100)]
+            )
         if self.request.focus == "locate":
             if self.done:
                 return []
@@ -333,6 +343,9 @@ class Investigation:
     def execute(self, tool):
         room = self.room
         q = self.request
+        if tool == "timeline":
+            self.mentions = room.boundaries(self.subject)
+            return len(self.mentions)
         if tool in {"locate_first", "locate_last"}:
             earliest = tool == "locate_first"
             subset = [m for m in room.rows if m["meeting_date"]]
@@ -404,7 +417,7 @@ class Investigation:
             ordered.remove(dated[-1])
             ordered.insert(1, dated[-1])
         questions = [f"{t['owner'] or '负责人待定'} · {t['title']}　{t['question']}" for t in tasks]
-        if self.subject and not tasks and self.request.focus != "locate":
+        if self.subject and not tasks and self.request.focus == "investigate":
             if not self.mentions:
                 questions.append("当前范围没有找到直接提及。是否有其他名称，或需要补充会议？")
             elif issue_key(self.subject):
@@ -434,7 +447,7 @@ class Investigation:
             self.registration
             and self.primary_topic
             and self.mentions
-            and self.request.focus != "locate"
+            and self.request.focus == "investigate"
         ):
             missing.append("没有唯一的未结束审批，仅列出提及此编号的原话。")
         state = "partial" if missing else "ready" if useful else "clarify"
@@ -468,6 +481,11 @@ class Investigation:
                 "links_left": rest,
                 "co_mentions": len(self.references),
                 "steps": len(self.trace),
+                "filter_passes": self.room.passes,
+                "timeline_complete": self.request.focus == "timeline"
+                and "timeline" in self.done
+                and not self.room.limits,
+                "undated": sum(not m["meeting_date"] for m in self.room.rows),
                 "max_steps": self.request.max_steps,
                 "limits": sorted(self.room.limits),
             },
@@ -519,7 +537,7 @@ def investigate(store, workspace, request, planner=None, *, strategy=Investigati
                 )
             ):
                 note = "请在调查目标中写明要找最早依据还是最近进展。"
-        if request.focus == "locate" and not any(m["meeting_date"] for m in meetings):
+        if request.focus in {"locate", "timeline"} and not any(m["meeting_date"] for m in meetings):
             note = "此范围还没有注明日期的会议，无法确定先后。"
         if request.planner == "model" and not planner:
             note = "本机未启用模型规划。可选择本地策略。"
