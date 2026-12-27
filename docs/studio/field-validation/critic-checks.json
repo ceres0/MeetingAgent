@@ -1,0 +1,153 @@
+{
+  "council": {
+    "large": {
+      "forward_passes": 12,
+      "groups": {
+        "concise": {
+          "candidates": 52,
+          "lost_usable": 0,
+          "low": 3,
+          "low_R": 2,
+          "low_U": 1,
+          "remaining_A": 32,
+          "remaining_R": 12,
+          "remaining_U": 8
+        },
+        "prior": {
+          "candidates": 51,
+          "lost_usable": 0,
+          "low": 3,
+          "low_R": 1,
+          "low_U": 2,
+          "remaining_A": 26,
+          "remaining_R": 16,
+          "remaining_U": 9
+        }
+      },
+      "nli_p50_ms": 25.55,
+      "p50_ms": 3339.15,
+      "screened": 103,
+      "votes": 6
+    },
+    "small": {
+      "forward_passes": 12,
+      "groups": {
+        "concise": {
+          "candidates": 52,
+          "lost_usable": 0,
+          "low": 3,
+          "low_R": 2,
+          "low_U": 1,
+          "remaining_A": 32,
+          "remaining_R": 12,
+          "remaining_U": 8
+        },
+        "prior": {
+          "candidates": 51,
+          "lost_usable": 0,
+          "low": 3,
+          "low_R": 1,
+          "low_U": 2,
+          "remaining_A": 26,
+          "remaining_R": 16,
+          "remaining_U": 9
+        }
+      },
+      "nli_p50_ms": 25.55,
+      "p50_ms": 6898.99,
+      "screened": 103,
+      "votes": 6
+    }
+  },
+  "pilot": {
+    "large": {
+      "forward_passes": 192,
+      "groups": {
+        "all": {
+          "candidates": 71,
+          "cascade_R": 2,
+          "low": 9,
+          "low_A": 3,
+          "low_R": 3,
+          "low_U": 3,
+          "remaining_A": 46,
+          "remaining_R": 11,
+          "remaining_U": 14,
+          "risk_agree": 3,
+          "support_agree": 90,
+          "uncertain": 3,
+          "voted_A": 1,
+          "voted_R": 2
+        }
+      },
+      "p50_ms": 5197.9,
+      "votes": 96
+    },
+    "small": {
+      "forward_passes": 192,
+      "groups": {
+        "all": {
+          "candidates": 71,
+          "low": 9,
+          "low_A": 3,
+          "low_R": 3,
+          "low_U": 3,
+          "remaining_A": 46,
+          "remaining_R": 11,
+          "remaining_U": 14,
+          "risk_agree": 7,
+          "support_agree": 0,
+          "uncertain": 89,
+          "voted_A": 1,
+          "voted_R": 1
+        }
+      },
+      "p50_ms": 3446.9,
+      "votes": 96
+    }
+  },
+  "transfer": {
+    "large": {
+      "forward_passes": 214,
+      "groups": {
+        "all": {
+          "X": 5,
+          "candidates": 79,
+          "low": 3,
+          "low_A": 2,
+          "low_U": 1,
+          "remaining_A": 59,
+          "remaining_R": 2,
+          "remaining_U": 18,
+          "risk_agree": 1,
+          "support_agree": 105,
+          "uncertain": 1
+        }
+      },
+      "p50_ms": 7956.77,
+      "votes": 107
+    },
+    "small": {
+      "forward_passes": 214,
+      "groups": {
+        "all": {
+          "X": 5,
+          "candidates": 79,
+          "low": 3,
+          "low_A": 2,
+          "low_U": 1,
+          "remaining_A": 59,
+          "remaining_R": 2,
+          "remaining_U": 18,
+          "risk_agree": 9,
+          "support_agree": 2,
+          "uncertain": 96,
+          "voted_A": 2,
+          "voted_U": 1
+        }
+      },
+      "p50_ms": 2551.01,
+      "votes": 107
+    }
+  }
+}

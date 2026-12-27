@@ -61,7 +61,7 @@ def audit(stage, which):
         nli = load(WORK / f"{stage}-int8.json")
         if nli["generations"] != data["input"] or nli["rows"].keys() != votes.keys():
             raise ValueError("unmatched NLI and forced-choice samples")
-        counts = Counter()
+        counts = Counter(risk_agree=0, support_agree=0, uncertain=0, low=0)
         for row in load(WORK / f"{stage}-results-candidate.json"):
             if row["label"] == "X":
                 counts["X"] += 1
@@ -80,7 +80,7 @@ def audit(stage, which):
         result["screened"] = len(sample["scores"])
         result["nli_p50_ms"] = round(statistics.median(t for _, t in sample["scores"].values()), 2)
         for arm in ARMS:
-            counts = Counter()
+            counts = Counter(low=0, lost_usable=0)
             for row in load(BATCH.decisions("release")):
                 x = row[arm]
                 if not x["pass"] or x["copy"]:
