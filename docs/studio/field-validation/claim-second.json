@@ -1,0 +1,13 @@
+{
+  "input":"ac51005bd3a9b5b52ad6949a7410e6be295658f086602fe940cbe6c958847ee0",
+  "paired":"98b327f0e7754c6ac10685f58cdbece3123d331d0384fd2ef49a9bef30815660",
+  "procedure":"One AI reader saw each source and a pair of unlabelled generations in permuted order. Style could reveal the prompt. Labels assigned before opening arm membership or running any guard against this set. Not a human or independent rating.",
+  "labels":{"A":"supported","R":"risk","U":"unclear","X":"abstained"},
+  "paired_labels":[
+    "AU","AU","AU","AX","AA","AA","UU","RU","XA","UA",
+    "AA","AX","AA","AA","XA","AA","UX","AX","UA","RA",
+    "AA","AU","XA","AR","XR","AR","RA","AA","AA","RR",
+    "RA","AA","AR","RA","AA","AA","RA","AA","AA","UU"
+  ],
+  "risks":{"8":"identity vs eligibility","20":"lost uncertainty","24":"lost compulsory qualifier","25":"new condition","26":"attendance vs notification","27":"changed order","30":"wrong actor","31":"lost hedge and target","33":"changed count","34":"invented prerequisite","37":"changed state and agent"}
+}
