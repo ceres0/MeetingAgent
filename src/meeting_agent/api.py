@@ -102,7 +102,7 @@ def _web_bundle(root: Path):
 
 
 def create_app(settings: Settings | None = None, model: ModelPort | None = None, *,
-               gateway: Gateway | None = None, offline: bool = False, semantic=None, speech=None) -> FastAPI:
+               gateway: Gateway | None = None, offline: bool = False, semantic=None, speech=None, verifier=None) -> FastAPI:
     settings = settings or Settings()
 
     @asynccontextmanager
@@ -140,7 +140,7 @@ def create_app(settings: Settings | None = None, model: ModelPort | None = None,
             )
             app.state.semantic = semantic
             app.state.speech = speech
-            app.state.studio = StudioJobs(app.state.store, configured)
+            app.state.studio = StudioJobs(app.state.store, configured, verifier)
             resources.callback(app.state.studio.close)
             yield
 

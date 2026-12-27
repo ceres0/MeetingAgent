@@ -10,12 +10,13 @@ REASONS = {
     "condition": "引文带有前提，这项说法可能漏掉了条件。",
     "actor": "该事项在引文中的责任方与这项说法不一致。",
     "revision": "同一事项有不同说法，请核对先后和最新口径。",
+    "weak_support": "本地语义模型未找到充分支持，请核对是否补入了原话以外的信息。",
     "contradiction": "本地语义模型提示说法与引文可能矛盾，请核对原话。",
 }
 # Fold a small set of equivalent forms only for comparison. Never edit the quote.
 _FOLD = str.maketrans(
-    "會應該過議決經還沒辦無贊對發採責擔驗審與須經許適畫確據驗劃則實點開須處顧結論暫",
-    "会应该过议决经还没办无赞对发采责担验审与须经许适画确据验划则实点开须处顾结论暂",
+    "會應該過議決經還沒辦無贊對發採責擔驗審與須經許適畫確據驗劃則實點開須處顧結論暫夠調試為將東務帶確課規劃項關門雖優補須機資檢測據助國時經認",
+    "会应该过议决经还没办无赞对发采责担验审与须经许适画确据验划则实点开须处顾结论暂够调试为将东务带确课规划项关门虽优补须机资检测据助国时经认",
 )
 _WORD = re.compile(r"[a-z]+|\d+|[一-鿿]+")
 _SENT = re.compile(r"(?:[。！？；\n;!?]+|(?<!\d)\.(?:\s+|$))")
@@ -23,13 +24,13 @@ _PROPOSE = re.compile(
     r"建议|提议(?!人)|考虑|考慮|打算|计划|希望|可能|也许|拟议|尚在讨论|是否|能否|有待|待定|未决定|尚未确定|要不要|预计|預計|或许|\b(?:propose[sd]?|proposal|suggest\w*|might|may|could|consider\w*|tentative|pending|if possible)\b"
 )
 _FINAL = re.compile(
-    r"决定|决议|确定|确认|拍板|批准|通过|同意|已完成|已实施|正式|最终|最終|已經?执行|\b(?:decided|approved|agreed|adopted|confirmed|resolved|will|completed)\b"
+    r"决定|决议|确定|确认|拍板|批准|通过|同意|已经|已(?:完成|实施|发布|同意|批准)|正式|最终|最終|已经?执行|\b(?:decided|approved|agreed|adopted|confirmed|resolved|will|completed)\b"
 )
 _COND = re.compile(
     r"如果|假如|倘若|只要|除非|一旦|前提|待.{1,16}后|之後才|之后才|才能|才可以|方可|须先|若(?!干)|\b(?:if|unless|provided that|subject to|conditional on|only after|pending approval)\b"
 )
 _NEG = re.compile(
-    r"不予|没有|不得|不要|不可|不能|不再|未能|尚未|并非|並非|不(?!仅|只|但|过|管|论|一定|少|同的|同意見)|未(?!来|來)|無|没(?!有)|无(?!论|关)|\b(?:not|never|cannot|no)\b|n't\b"
+    r"不予|没有|不得|不要|不可|不能|不再|未能|尚未|并非|並非|不(?!仅|只|但|过|管|论|一定|少|同的|同意见)|未(?!来|來)|無|没(?!有)|无(?!论|关)|\b(?:not|never|cannot|no)\b|n't\b"
 )
 _SPECIAL = (
     ("无法", "能够"),
@@ -38,6 +39,8 @@ _SPECIAL = (
     ("否决", "通过"),
     ("拒绝", "同意"),
     ("驳回", "批准"),
+    ("不批准", "同意"),
+    ("不同意", "批准"),
     ("不能", "可以"),
     ("禁止", "允许"),
     ("rejected", "approved"),
@@ -51,7 +54,7 @@ _DONE = re.compile(
     r"已经|已(?:经|完成|提交|交付|上线|发布|批准|通过|收到|解决|确认|发送)|完成了|通过了|\b(?:done|completed|delivered|approved|finished)\b"
 )
 _ACTOR = re.compile(
-    r"(?:由|交给|请|指定|改由)?(〔成员[A-Z]+〕|[一-鿿]{2,8}|[a-z][\w-]{0,25})\s*(?:来)?(?:负责|承担|跟进|牵头|接手|is responsible for|will own|owns)\s*(.{2,})",
+    r"(?:由|交给|请|指定|改由)?(〔成员[A-Z]+〕|[一-鿿]{1,8}|[a-z][\w-]{0,25})\s*(?:来)?(?:负责|承担|跟进|牵头|接手|is responsible for|will own|owns)\s*(.{2,})",
     re.I,
 )
 
@@ -108,12 +111,18 @@ def _flipped(a, b):
     for negative, positive in _SPECIAL:
         if negative in a and positive in b and positive not in a and negative not in b:
             return True
+    # Two negative paraphrases need semantic interpretation, not a second
+    # deletion pass ("have not received" and "not yet received").
+    if _NEG.search(b):
+        return False
     for m in _NEG.finditer(a):
         if a[m.end() :].startswith(("是没有", "是不", "能不", "得不", "可能不")):
             continue
         # Also handle near-identical short statements, e.g. cannot -> can.
         plain = a[: m.start()] + a[m.end() :]
-        if compact(plain) == compact(b):
+        if compact(plain) == compact(b) or (
+            m[0].startswith("不") and a[: m.start()] + a[m.start() + 1 :] == b
+        ):
             return True
         tail = re.split("[,。；;:、]", a[m.end() :].strip(), maxsplit=1)[0]
         if m[0] in {"不能", "不可"}:
@@ -139,6 +148,16 @@ def _compare(source, claim, *, decision=False):
         if decision and _PROPOSE.search(source) and not _FINAL.search(source):
             return "modality"
         return None
+    # In a compound sentence other clauses may contain the same modal or a
+    # second negation. Count changes locally at the shared predicate.
+    src_parts = [s.strip() for s in re.split("[,；;]", source) if s.strip()]
+    claim_parts = [s.strip() for s in re.split("[,；;]", claim) if s.strip()]
+    if len(src_parts) == len(claim_parts) > 1:
+        delta = [(a, b) for a, b in zip(src_parts, claim_parts, strict=True) if a != b]
+        if delta and len(delta) < len(src_parts):
+            for a, b in delta:
+                if reason := _compare(a, b, decision=decision):
+                    return reason
     left = _features(source)
     right = _features(claim)
     shared = left & right
@@ -156,8 +175,24 @@ def _compare(source, claim, *, decision=False):
             and _overlap(first, second) >= 0.6
         ):
             return "actor"
-    if not shared or (_overlap(left, right) < 0.38 and len(shared) < 4):
+    if not shared:
         return None
+    if _COND.search(source) and not _COND.search(claim) and _DONE.search(claim):
+        if len(shared) >= 2 or (_overlap(left, right) >= 0.5 and len(right) <= 3):
+            return "condition"
+    if _overlap(left, right) < 0.38 and len(shared) < 4:
+        return None
+    if len(src_parts) > 1 and len(claim_parts) == 1:
+        related = sorted(src_parts, key=lambda s: len(right & _features(s)), reverse=True)
+        primary = related[0]
+        # A negation, condition or promise in a different clause is not a
+        # qualifier on an independent, literal substatement.
+        if compact(primary) == compact(claim) and not _COND.search(source) and not decision:
+            return None
+        if compact(primary) != compact(claim) and len(right & _features(primary)) >= 2:
+            result = _compare(primary, claim, decision=decision)
+            if result in {"actor", "polarity", "state"}:
+                return result
     if (
         _COND.search(source)
         and not _COND.search(claim)
@@ -174,15 +209,20 @@ def _compare(source, claim, *, decision=False):
         and len(shared) >= 2
     ):
         return "state"
-    if bool(_NEG.search(source)) != bool(_NEG.search(claim)) or any(
+    if (bool(_NEG.search(source)) != bool(_NEG.search(claim))) or any(
         x in source or x in claim for x, _ in _SPECIAL
     ):
         if _flipped(source, claim) or _flipped(claim, source):
             return "polarity"
     if (
         _PROPOSE.search(source)
-        and not _PROPOSE.search(claim)
-        and (decision or _FINAL.search(claim) or compact(claim) in compact(source))
+        and len(_PROPOSE.findall(source)) > len(_PROPOSE.findall(claim))
+        and (
+            decision
+            or _FINAL.search(claim)
+            or compact(claim) in compact(source)
+            or (_overlap(left, right) >= 0.8 and re.search("可能|预计|也许|或许", source))
+        )
     ):
         return "modality"
     return None
@@ -212,4 +252,25 @@ def meaning_issue(claim, sources, *, decision=False):
             return compared[0]
         if any(x in {"polarity", "state", "actor"} for x in compared[1:]):
             return "revision"
+    return None
+
+
+_REVISION = re.compile(
+    r"(?:更正|纠正|修正|撤回|改为|取消此前|前面说错|最终决定|以此为准|更改|改成|correction|instead|retract|supersede)",
+    re.I,
+)
+
+
+def corrected_later(claim, turns, after):
+    """Short local look-ahead. Only an explicit correction can add review context."""
+    tokens = _features(clean(claim))
+    if len(tokens) < 2:
+        return None
+    for t in turns[after + 1 : after + 13]:
+        text = clean(t["text"])
+        if not _REVISION.search(text) or len(tokens & _features(text)) < 2:
+            continue
+        issue = meaning_issue(claim, [text])
+        if issue in {"actor", "state", "polarity"}:
+            return t["id"]
     return None

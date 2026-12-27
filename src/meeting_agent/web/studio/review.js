@@ -49,7 +49,7 @@ import { termPicker, termHistory } from "./terms.js";
 import { sourcePage } from "./pages.js";
 import { sourceWord, hasWord } from "./word.js";
 import { sourceLines } from "./source-lines.js";
-import { citations, cloud, evidence } from "./assistant.js";
+import { citations, cloud, evidence, claimNotice } from "./assistant.js";
 import { prepareTasks } from "./tasks.js";
 
 const categories = {
@@ -768,6 +768,7 @@ export function verify() {
           spacer(),
           filters,
         ),
+        ...[claimNotice(review)].filter(Boolean),
         sub("相符只表示找到了相关依据。请结合转写确认语义与是否有遗漏。"),
         ...visible.map((line) => {
           const accepted = review.accepted.has(line.id),
@@ -793,7 +794,10 @@ export function verify() {
                 categories[line.kind],
                 line.kind === "aligned" ? "sea" : "gold",
               ),
-              citations(line.refs, true),
+              citations(
+                line.later_ref ? [...line.refs, line.later_ref] : line.refs,
+                true,
+              ),
               spacer(),
               accepted
                 ? badge("已采纳", "sea")

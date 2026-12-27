@@ -119,6 +119,7 @@ def install_studio(app, workspace):
             "version": __version__,
             "gateway": request.app.state.studio.gateway.info(),
             "speech": request.app.state.speech.info() if request.app.state.speech else None,
+            "entailment_available": request.app.state.studio.verifier is not None,
             "semantic_available": request.app.state.semantic is not None,
             "semantic_engine": getattr(request.app.state.semantic, "engine", None),
         }
@@ -315,7 +316,7 @@ def install_studio(app, workspace):
         doc = load(request.app.state.store, scope, mid)
         check_version(doc, payload)
         try:
-            return check_draft(payload.draft, doc)
+            return check_draft(payload.draft, doc, request.app.state.studio.verifier)
         except ValueError:
             raise AgentError("invalid_draft") from None
 
@@ -324,7 +325,8 @@ def install_studio(app, workspace):
         mid: str, payload: ToolRequest, request: Request, scope: str = Depends(workspace)
     ):
         doc = load(request.app.state.store, scope, mid)
-        return prepare(doc, payload, request.app.state.studio.gateway, scope).preview
+        jobs = request.app.state.studio
+        return prepare(doc, payload, jobs.gateway, scope, jobs.verifier).preview
 
     @router.post("/meetings/{mid}/assist", status_code=202)
     def start(mid: str, payload: ApprovedTool, request: Request, scope: str = Depends(workspace)):

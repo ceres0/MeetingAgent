@@ -891,6 +891,41 @@ function literalMatches(result) {
       ),
   ];
 }
+export function claimNotice(result) {
+  const checks = result.claim_checks;
+  const notes = result.withheld || [];
+  const mode = checks?.failed ? "本地语义模型暂不可用。" : "";
+  const skipped = checks?.not_scored;
+  if (!notes.length && !skipped && !checks?.local_model) return null;
+  return div(
+    "stack-tight",
+    notes.length > 0 &&
+      div(
+        "small-card",
+        h("strong", {}, "已撤下 " + notes.length + " 条待核对的说法"),
+        notes.map((note) =>
+          div(
+            "stack-tight",
+            sub(note.reason),
+            div("row wrap", citations(note.refs, true)),
+          ),
+        ),
+        sub("点击查看原话。撤下的内容不会进入任务或导出稿。"),
+      ),
+    skipped > 0 &&
+      hint(
+        mode +
+          "有 " +
+          skipped +
+          " 条未完成额外的模型核验，仍保留本地规则检查。请核对引用。",
+        "alert",
+      ),
+    checks?.local_model &&
+      !skipped &&
+      sub("已启用本机语义核验，结果仍需结合原话确认。"),
+  );
+}
+
 function chat() {
   const doc = S.doc;
   const content = div("messages");
@@ -1071,6 +1106,7 @@ function chat() {
                   : "原文有多处相关讨论，可以保留首条，换一组引用。",
               ),
             ),
+          claimNotice(result),
           fieldContext(result),
           questionParts(result, prompt),
           literalMatches(result),
@@ -1104,71 +1140,73 @@ function chat() {
             sub("本机语义模型暂不可用，本次使用关键词检索。"),
           result.intent === "different_meeting"
             ? meetingMismatch(result.period, m.question)
-            : result.insufficient
-              ? group(
-                  sub(
-                    (result.word_gap === "no_quote"
-                      ? "找不到这段完整的提问引文。请核对数字和用词，或打开纪要搜索问答正文。"
-                      : result.word_gap === "repeated"
-                        ? "文档有 " +
-                          result.matched_rows +
-                          " 处相同的问题，请按原文位置核对。"
-                        : result.word_gap === "blank"
-                          ? "找到了这条问题，答复为空或待补。"
-                          : null) ||
-                      gapReason(result) ||
-                      (result.clarification_requested
-                        ? "对方可能没有听清，请查看重述请求和上下文。"
-                        : result.mixed_scope
-                          ? "这些问题涉及不同日期的会议，请分别查找。"
-                          : result.intent === "dialogue"
-                            ? "找到了原提问，未定位到可信的接续回答。请查看上下文。"
-                            : "没有定位到足够的依据。试试具体的人名或议题关键词。"),
-                  ),
-                  result.related?.length > 0 &&
-                    h(
-                      "details",
-                      "details",
+            : result.insufficient && result.withheld?.length
+              ? sub("这次没有可直接采用的回答。")
+              : result.insufficient
+                ? group(
+                    sub(
+                      (result.word_gap === "no_quote"
+                        ? "找不到这段完整的提问引文。请核对数字和用词，或打开纪要搜索问答正文。"
+                        : result.word_gap === "repeated"
+                          ? "文档有 " +
+                            result.matched_rows +
+                            " 处相同的问题，请按原文位置核对。"
+                          : result.word_gap === "blank"
+                            ? "找到了这条问题，答复为空或待补。"
+                            : null) ||
+                        gapReason(result) ||
+                        (result.clarification_requested
+                          ? "对方可能没有听清，请查看重述请求和上下文。"
+                          : result.mixed_scope
+                            ? "这些问题涉及不同日期的会议，请分别查找。"
+                            : result.intent === "dialogue"
+                              ? "找到了原提问，未定位到可信的接续回答。请查看上下文。"
+                              : "没有定位到足够的依据。试试具体的人名或议题关键词。"),
+                    ),
+                    result.related?.length > 0 &&
                       h(
-                        "summary",
-                        {},
-                        result.word_gap
-                          ? "查看对应的原文位置"
-                          : "查看弱相关线索（证据不足）",
-                      ),
-                      result.related.map((t) =>
-                        div(
-                          "small-card",
-                          sub(t.text),
-                          row(citations(t.refs, true)),
+                        "details",
+                        "details",
+                        h(
+                          "summary",
+                          {},
+                          result.word_gap
+                            ? "查看对应的原文位置"
+                            : "查看弱相关线索（证据不足）",
+                        ),
+                        result.related.map((t) =>
+                          div(
+                            "small-card",
+                            sub(t.text),
+                            row(citations(t.refs, true)),
+                          ),
                         ),
                       ),
-                    ),
-                )
-              : result.intent === "dialogue"
-                ? dialogueAnswer(result)
-                : result.intent === "clarify"
-                  ? group(
-                      h("strong", {}, "有几项可能相关，你指的是哪一项？"),
-                      result.items.map((item) =>
-                        btn(
-                          [item.text, spacer(), icon("right", 15)],
-                          () => ask(item.text + "什么时候交？"),
-                          "quick-prompt",
+                  )
+                : result.intent === "dialogue"
+                  ? dialogueAnswer(result)
+                  : result.intent === "clarify"
+                    ? group(
+                        h("strong", {}, "有几项可能相关，你指的是哪一项？"),
+                        result.items.map((item) =>
+                          btn(
+                            [item.text, spacer(), icon("right", 15)],
+                            () => ask(item.text + "什么时候交？"),
+                            "quick-prompt",
+                          ),
+                        ),
+                      )
+                    : result.items.map((item) =>
+                        h(
+                          "p",
+                          "answer-text",
+                          fieldLabel(item),
+                          item.field && " ",
+                          item.text,
+                          " ",
+                          citations(item.refs, true),
                         ),
                       ),
-                    )
-                  : result.items.map((item) =>
-                      h(
-                        "p",
-                        "answer-text",
-                        fieldLabel(item),
-                        item.field && " ",
-                        item.text,
-                        " ",
-                        citations(item.refs, true),
-                      ),
-                    ),
           row(
             span(
               "muted tiny",

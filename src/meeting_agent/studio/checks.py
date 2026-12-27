@@ -8,7 +8,9 @@ import re
 from itertools import islice
 
 from meeting_agent.retrieval import tokenize
+from meeting_agent.studio.claim_guard import ClaimGuard
 from meeting_agent.studio.evidence import EvidenceIndex
+from meeting_agent.studio.meaning import REASONS as SEMANTIC_REASONS
 from meeting_agent.studio.minutes import (
     CHANGE,
     DATE,
@@ -270,12 +272,36 @@ def _check(line, doc, index):
     }
 
 
-def check_draft(text, doc):
+def check_draft(text, doc, verifier=None):
     lines = draft_lines(text)
     index = EvidenceIndex(doc["turns"])
+    guard = ClaimGuard(verifier)
+    findings = [_check(line, doc, index) for line in lines]
+    catalog = {t["id"]: t["text"] for t in doc["turns"]}
+    for row in findings:
+        if (
+            row["kind"] not in {"review", "aligned", "changed"}
+            or row.get("quantity_issues")
+            or not row["refs"]
+        ):
+            continue
+        # Published draft differences are prompts, never automatic replacements.
+        if risk := guard.review(row["text"], [catalog[r] for r in row["refs"]]):
+            row["semantic_issue"] = risk
+            row["reason"] = SEMANTIC_REASONS[risk]
+            if row["kind"] != "changed":
+                row["kind"] = {
+                    "condition": "condition",
+                    "modality": "tentative",
+                    "contradiction": "review",
+                    "weak_support": "review",
+                    "revision": "review",
+                }.get(risk, "conflict")
+                row["suggestion"] = ""
     return {
         "engine": "local",
-        "lines": [_check(line, doc, index) for line in lines],
+        "claim_checks": guard.summary(),
+        "lines": findings,
         "scanned_turns": len(doc["turns"]),
         "total_turns": len(doc["turns"]),
     }

@@ -44,7 +44,7 @@ import { headingStrip } from "./source-lines.js";
 import { spokenWork } from "./spoken-work.js";
 import { wordBoard, wordCount, hasWord } from "./word.js";
 import { timeline, stopReview, listening } from "./timeline.js";
-import { citations, cloud, jobBanner } from "./assistant.js";
+import { citations, cloud, jobBanner, claimNotice } from "./assistant.js";
 import {
   editContext,
   correct,
@@ -768,6 +768,10 @@ function minutes() {
           ),
         ),
       ),
+      !local && claimNotice(m),
+      !local &&
+        !m.claim_checks &&
+        sub("这是旧版结果，未进行逐条语义检查。使用前请重新核对。"),
       doc.ai_minutes &&
         div(
           "row wrap",

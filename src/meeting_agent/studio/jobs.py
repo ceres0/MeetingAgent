@@ -51,7 +51,8 @@ def _job(row):
 
 
 class StudioJobs:
-    def __init__(self, store, gateway):
+    def __init__(self, store, gateway, verifier=None):
+        self.verifier = verifier
         self.store, self.gateway = store, gateway
         self.analysis = AnalysisCache()
         with store._connection(write=True) as db:
@@ -67,7 +68,7 @@ class StudioJobs:
         self.analysis.clear()
 
     def start(self, workspace, doc, payload: ApprovedTool):
-        plan = prepare(doc, payload, self.gateway, workspace)
+        plan = prepare(doc, payload, self.gateway, workspace, self.verifier)
         if plan.preview["preview_hash"] != payload.preview_hash:
             raise Conflict("review a new disclosure", "stale_preview")
         mid = doc["meeting_id"]
@@ -135,7 +136,7 @@ class StudioJobs:
 
         error, result = None, None
         try:
-            result = generate(self.gateway, doc, payload, plan, progress)
+            result = generate(self.gateway, doc, payload, plan, progress, self.verifier)
             if payload.tool == "minutes":
                 result["differences"] = compare_actions(local_minutes(doc), result)
             if payload.tool == "ask":
