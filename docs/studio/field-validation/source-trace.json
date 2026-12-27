@@ -1,0 +1,60 @@
+{
+  "business": {
+    "counts": {
+      "enterprise_pages": 27,
+      "exact_ignoring_space": 27,
+      "total": 27
+    },
+    "input": "d980b386f9db4630bd9b889a0f271040173322d0117435b45d22b935c9c48a5c"
+  },
+  "council-traced": {
+    "counts": {
+      "exact_ignoring_space": 64,
+      "total": 64,
+      "un_pages": 64
+    },
+    "input": "5b380da694e105cee34a97a4946075146b97f8af1032e769648268173b15890c"
+  },
+  "pilot": {
+    "counts": {
+      "exact_ignoring_space": 48,
+      "text_lines": 48,
+      "total": 48
+    },
+    "input": "514fd7815566033533da7975a3dc4c3e508c35aa79cae0bac8d532041e241c46"
+  },
+  "rewrite": {
+    "counts": {
+      "enterprise_pages": 32,
+      "exact_ignoring_space": 64,
+      "text_lines": 32,
+      "total": 64
+    },
+    "input": "f008b6e04ff1383e10a8eb93792d4cbcadaa4418663555e6ad20485ada1b5e61"
+  },
+  "sealed": {
+    "counts": {
+      "exact_ignoring_space": 41,
+      "text_lines": 41,
+      "total": 41
+    },
+    "input": "0075183bbaea6ab72b385e8dcd48dcbfa70908d0da6fc351bba2a4bb14f453eb"
+  },
+  "support": {
+    "counts": {
+      "enterprise_pages": 36,
+      "exact_ignoring_space": 84,
+      "text_lines": 48,
+      "total": 84
+    },
+    "input": "dd0069157811f0bbb760dcdf71f8761a0c898f4eaecefb33cbf58abf909277ff"
+  },
+  "transfer": {
+    "counts": {
+      "exact_ignoring_space": 56,
+      "text_lines": 56,
+      "total": 56
+    },
+    "input": "7cecdd011e462cc9604b5fcd8ccc52ab84b3a09b998b82232506531232d0a009"
+  }
+}
