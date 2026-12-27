@@ -1,0 +1,60 @@
+{
+  "batches": {
+    "bridge": {
+      "cues": 20,
+      "domains": {
+        "pdf": 9,
+        "web": 35
+      },
+      "input": "f040fc94c96468286ec8e6355c0145a29421658cc0e38d759472761f60e392df",
+      "n": 44,
+      "years": {
+        "2022": 3,
+        "2023": 2,
+        "2024": 12,
+        "2025": 7,
+        "2026": 20
+      }
+    },
+    "sealed": {
+      "cues": 56,
+      "domains": {
+        "pdf": 21,
+        "web": 103
+      },
+      "input": "9129f1375a915ef1265aa92d0e7fa05d797bcd058c42dfdad1f772c0b617e106",
+      "n": 124,
+      "years": {
+        "2022": 2,
+        "2023": 17,
+        "2024": 31,
+        "2025": 30,
+        "2026": 44
+      }
+    }
+  },
+  "counts": {
+    "pdf": {
+      "date": 8,
+      "identity": 99,
+      "layout_example": 1,
+      "no_new_intact_answer": 25,
+      "previous_issuer": 40,
+      "repeat_issuer": 8,
+      "selected": 30,
+      "total": 212,
+      "unavailable_ValueError": 1
+    },
+    "web": {
+      "no_new_intact_answer": 5,
+      "previous_issuer": 37,
+      "repeat_issuer": 32,
+      "selected": 138,
+      "total": 284,
+      "unavailable_date": 25,
+      "unavailable_identity": 6,
+      "unavailable_no_answer": 41
+    }
+  },
+  "reserve": 0
+}

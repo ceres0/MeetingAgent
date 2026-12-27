@@ -4,6 +4,7 @@ import json
 import re
 from collections import Counter, defaultdict
 from datetime import date
+from html import unescape
 from pathlib import Path
 
 from meeting_agent.studio.pdf_import import PdfError
@@ -203,6 +204,13 @@ def trace(split):
                 raw = path_for("ir", ident).read_bytes()
                 if sha(raw) != h:
                     raise ValueError("source changed")
+            else:
+                raw = unescape((WORK / "pages" / (ident + ".html")).read_text(encoding="utf-8-sig"))
+                if not any(
+                    scrub(text) in scrub(m[0])
+                    for m in re.finditer(r"ans_icon[.]png[^>]*>.*?</div>", raw, re.S)
+                ):
+                    raise ValueError("not contiguous in an original answer element")
             info, choices = (pdf_options if kind == "pdf" else web_options)(ident, h)
             if info[0] != code or info[-1] != day or [where, text] not in choices:
                 raise ValueError("untraceable quote")
