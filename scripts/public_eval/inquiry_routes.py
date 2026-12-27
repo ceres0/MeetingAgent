@@ -11,7 +11,7 @@ from pathlib import Path
 from meeting_agent.storage import Store
 from meeting_agent.studio.inquiry import Inquiry, investigate
 from scripts.public_eval.inquiry_archive import WORK
-from scripts.public_eval.inquiry_goals import PROMPTS, TRANSFER
+from scripts.public_eval.inquiry_goals import CHECK, PROMPTS, TRANSFER
 from scripts.public_eval.inquiry_study import names
 from scripts.public_eval.sources import digest
 
@@ -21,11 +21,11 @@ class MostRecent:
         return "locate_last"
 
 
-def run(store, data, split, arm, planner, transfer=False):
+def run(store, data, split, arm, planner, transfer=False, check=False):
     timings = []
     counts = Counter()
     details = []
-    start_at = 32 if transfer else 0
+    start_at = 64 if check else 32 if transfer else 0
     sample = sorted(
         (digest(family + "|" + ticket), family, ticket, mids)
         for family, ticket, mids in data["topics"][split]
@@ -34,10 +34,10 @@ def run(store, data, split, arm, planner, transfer=False):
     if len(sample) != 32 or len(PROMPTS) != 8:
         raise ValueError("sample changed")
     for i, (key, family, ticket, mids) in enumerate(sample):
-        for j, goal in enumerate((TRANSFER if transfer else PROMPTS)[i % 8]):
+        for j, goal in enumerate((CHECK if check else TRANSFER if transfer else PROMPTS)[i % 8]):
             target = mids[-1] if j else mids[0]
             req = Inquiry(
-                planner="model" if planner else "local",
+                planner="auto" if arm == "hybrid" else "model" if planner else "local",
                 project_id=data["projects"][family],
                 subject=ticket,
                 goal=goal,
@@ -66,7 +66,7 @@ def run(store, data, split, arm, planner, transfer=False):
                 hits=int(hit),
                 earliest=int(not j and hit),
                 latest=int(j and hit),
-                calls=value["planner"]["calls"] if arm == "model" else 0,
+                calls=value["planner"]["calls"] if arm in ("model", "hybrid") else 0,
                 fallback=int(value["planner"]["fallback"]),
                 documents=value["coverage"]["documents_read"],
             )
@@ -86,20 +86,31 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--model-dir", type=Path)
     p.add_argument("--transfer", action="store_true")
+    p.add_argument(
+        "--gate", action="store_true", help="Run both earlier banks and a new 32-ticket slice."
+    )
     args = p.parse_args()
     source = json.loads((WORK / "topics.json").read_text())
     choices = {"latest": MostRecent(), "local": None}
     if args.model_dir:
         from meeting_agent.studio.local_planner import LocalPlanner
 
-        choices = {"model": LocalPlanner(args.model_dir)}
+        planner = LocalPlanner(args.model_dir)
+        choices = {"hybrid": planner, "model": planner} if args.gate else {"model": planner}
     s = Store(WORK / "topics.sqlite")
     try:
-        for arm, chooser in choices.items():
-            for split in ("dev", "test"):
-                response = run(s, source, split, arm, chooser, args.transfer)
-                prefix = "route3" if args.transfer else "route2"
-                with (WORK / f"{prefix}-{split}-{arm}.json").open("x") as f:
-                    json.dump(response, f)
+        phases = (
+            [(False, False, "gate1"), (True, False, "gate2"), (False, True, "gate3")]
+            if args.gate
+            else [(args.transfer, False, "route3" if args.transfer else "route2")]
+        )
+        for transfer, check, prefix in phases:
+            for arm, chooser in choices.items():
+                if args.gate and not check and arm in {"latest", "model"}:
+                    continue
+                for split in ("dev", "test"):
+                    response = run(s, source, split, arm, chooser, transfer, check)
+                    with (WORK / f"{prefix}-{split}-{arm}.json").open("x") as f:
+                        json.dump(response, f)
     finally:
         s.close()

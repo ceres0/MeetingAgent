@@ -124,6 +124,32 @@ def interpret(request):
     return subject, ""
 
 
+def direction(goal):
+    """Return an explicit direction only. Ignore an endpoint the user ruled out."""
+    terms = re.sub(
+        r"(?:不要|别看|不用|忽略|不查|跳过|不必|不是)(?:查看|查找|看|查)?(?:最早|最新|开始|初始|开头|后来|近期|最近|最初)",
+        "",
+        goal,
+    )
+    first = bool(
+        re.search(
+            r"最早|首次|第一次|起点|开端|最初|最先|立项|当初|最开始|刚开始|起源|源头|original|first|earliest",
+            terms,
+            re.I,
+        )
+    )
+    last = bool(
+        re.search(
+            r"最后|最晚|最新|最近|当前|后来|近期|目前|上回|上一次|从新到旧|倒序|latest|most recent|last",
+            terms,
+            re.I,
+        )
+    )
+    if first and last:
+        return "both"
+    return "first" if first else "last" if last else ""
+
+
 def recent_count(goal):
     match = RECENT.search(goal)
     if not match:
@@ -146,7 +172,9 @@ class Investigation:
         self.room = room
         self.request = request
         self.subject = subject
-        self.planner = planner if request.planner == "model" else None
+        self.direction = direction(request.goal)
+        use_auto = request.planner == "auto" and request.focus == "locate" and not self.direction
+        self.planner = planner if request.planner == "model" or use_auto else None
         self.only_blocked = bool(
             re.search(
                 "只(?:查|看|列出)?(?:被)?阻塞|仅(?:查|看)?阻塞|only blocked", request.goal, re.I
@@ -181,11 +209,12 @@ class Investigation:
         if self.request.focus == "locate":
             if self.done:
                 return []
-            early = bool(
-                re.search(
-                    r"最早|首次|第一次|起点|开端|最初|最先|立项|来源|当初|最开始|刚开始|起源|源头|original|first|earliest",
-                    self.request.goal,
-                    re.I,
+            early = self.direction == "first" or (
+                not self.direction
+                and bool(
+                    re.search(
+                        "首提|一开始|最老|头一次|启动时|缘起|初次|提出来|最前", self.request.goal
+                    )
                 )
             )
             return sorted(
@@ -431,6 +460,7 @@ class Investigation:
 def investigate(store, workspace, request, planner=None, *, strategy=Investigation):
     """Use one read transaction. Restrict by user scope *before* generating the menu."""
     with store._connection() as db:
+        db.execute("PRAGMA query_only=ON")
         db.execute("BEGIN")
         project = store._product_project(db, workspace, request.project_id)
         meetings = _meetings(db, workspace, request.project_id)
@@ -454,6 +484,11 @@ def investigate(store, workspace, request, planner=None, *, strategy=Investigati
                 meetings = meetings[:recent]
         if not meetings:
             note = "没有可查阅的会议，请先导入或选择其他会议。"
+        if request.focus == "locate" and not note:
+            if direction(request.goal) == "both":
+                note = "目标同时涉及首尾两次记录。请改为跨会查证，或只选择一个时间方向。"
+            elif request.goal == DEFAULT_GOAL:
+                note = "请在调查目标中写明要找最早依据还是最近进展。"
         if request.focus == "locate" and not any(m["meeting_date"] for m in meetings):
             note = "此范围还没有注明日期的会议，无法确定先后。"
         if request.planner == "model" and not planner:
