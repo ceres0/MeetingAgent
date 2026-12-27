@@ -141,6 +141,12 @@ try {
   await click("开始调查");
   await p.getByText("最早提及", { exact: true }).waitFor();
   assert.equal(await p.locator(".inquiry-hit").count(), 1);
+  const originalGoal = await p.getByLabel("调查目标").inputValue();
+  await click("在原范围对照首尾");
+  await p.getByText("最近提及", { exact: true }).waitFor();
+  assert.equal(await p.getByLabel("调查目标").inputValue(), originalGoal);
+  assert.equal(await p.getByLabel("调查方式").inputValue(), "timeline");
+  assert.equal(await p.locator(".inquiry-hit").count(), 2);
   await click("对照首尾");
   await click("开始调查");
   await p.getByText("最近提及", { exact: true }).waitFor();

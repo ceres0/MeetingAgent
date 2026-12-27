@@ -193,7 +193,7 @@ function trace(result) {
   );
 }
 
-function answer(result, packet) {
+function answer(result, packet, compare) {
   const c = result.coverage;
   const header = div(
     "inquiry-outcome",
@@ -214,6 +214,18 @@ function answer(result, packet) {
       badge("只读", "sea"),
     ),
     sub(result.message),
+    result.focus === "locate" &&
+      result.subject &&
+      c.meetings > 1 &&
+      div(
+        "stack-tight",
+        sub(
+          result.trace.some((step) => step.selected_by === "model")
+            ? "本机模型只选了一个时间方向。也可以直接查看首尾两次记录。"
+            : "想看另一个时间方向？可在原查阅范围内再查一次。",
+        ),
+        btn("在原范围对照首尾", compare, "btn sm", "history"),
+      ),
     result.focus === "timeline" &&
       c.undated > 0 &&
       sub("另有 " + c.undated + " 场未标日期，未用于判定先后。"),
@@ -496,7 +508,14 @@ export function inquiryPage() {
     try {
       const data = await api("/investigate", packet, "POST", controller.signal);
       if (seq !== sequence || !output.isConnected) return;
-      output.replaceChildren(answer(data, packet));
+      output.replaceChildren(
+        answer(data, packet, () => {
+          // Keep the goal verbatim: it may specify a narrower time range.
+          focus.value = "timeline";
+          reset();
+          return submit();
+        }),
+      );
       output.scrollIntoView({ behavior: "smooth", block: "start" });
     } catch (err) {
       if (seq === sequence && output.isConnected && err.name !== "AbortError") {
