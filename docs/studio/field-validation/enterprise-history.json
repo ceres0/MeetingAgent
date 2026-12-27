@@ -1,0 +1,79 @@
+{
+  "digest": "6095acdc47879b8398e211943bbc336ee890bf5f81fdcb26567b676f1940c8de",
+  "documents": 456,
+  "groups": {
+    "all": {
+      "A": 577,
+      "R": 183,
+      "U": 146,
+      "X": 6,
+      "eligible": 712,
+      "false_stop": 21,
+      "miss": 134,
+      "n": 912,
+      "useful": 405
+    },
+    "community": {
+      "A": 98,
+      "R": 13,
+      "U": 22,
+      "X": 5,
+      "eligible": 96,
+      "false_stop": 2,
+      "miss": 8,
+      "n": 138,
+      "useful": 52
+    },
+    "council": {
+      "A": 225,
+      "R": 105,
+      "U": 77,
+      "X": 1,
+      "eligible": 317,
+      "false_stop": 10,
+      "miss": 75,
+      "n": 408,
+      "useful": 160
+    },
+    "issuer": {
+      "A": 174,
+      "R": 35,
+      "U": 29,
+      "eligible": 199,
+      "false_stop": 3,
+      "miss": 24,
+      "n": 238,
+      "useful": 138
+    },
+    "retest": {
+      "A": 88,
+      "R": 34,
+      "U": 22,
+      "eligible": 111,
+      "false_stop": 3,
+      "miss": 23,
+      "n": 144,
+      "useful": 66
+    },
+    "six": {
+      "A": 37,
+      "R": 6,
+      "U": 5,
+      "eligible": 43,
+      "false_stop": 0,
+      "miss": 6,
+      "n": 48,
+      "useful": 30
+    },
+    "un": {
+      "A": 80,
+      "R": 30,
+      "U": 18,
+      "eligible": 100,
+      "false_stop": 6,
+      "miss": 27,
+      "n": 128,
+      "useful": 55
+    }
+  }
+}
