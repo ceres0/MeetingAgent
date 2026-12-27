@@ -71,6 +71,7 @@ def main():
         "pages.js",
         "word.js",
         "word-groups.js",
+        "source-lines.js",
         "base.css",
         "meeting.css",
         "workspace.css",

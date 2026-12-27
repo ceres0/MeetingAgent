@@ -19,6 +19,7 @@ const withPublic = process.argv.includes("--public-journey");
 const withPdf = process.argv.includes("--public-pdf");
 const withWord = process.argv.includes("--public-word");
 const withForum = process.argv.includes("--public-forum");
+const withHeadings = process.argv.includes("--public-headings");
 const withScribe = process.argv.includes("--public-scribe");
 const withAudio = process.argv.includes("--public-audio");
 const withCollection = process.argv.includes("--public-collection");
@@ -30,7 +31,8 @@ if (
     withAudio ||
     withCollection ||
     withWord ||
-    withForum)
+    withForum ||
+    withHeadings)
 )
   throw Error("Public fixture journeys must use the offline server.");
 if (live && !process.env.BOHRIUM_API_KEY)
@@ -538,6 +540,106 @@ async function forumJourney(real = false) {
   mark(
     (real ? "Public" : "Synthetic") +
       " DOCX question suggestions, opt-in review, disable, reload, restore and answer",
+  );
+}
+
+async function headingJourney(real = false) {
+  if (real) usingPublic = true;
+  const title = real ? "公开记录 · 行号回放" : "标题发言 · 工作坊";
+  const script = real
+    ? [
+        "from scripts.public_eval.heading_archive import sources,Counter",
+        "import sys",
+        "target='01b9707305126fb5027984b00d6738aa2f86f763'",
+        "sys.stdout.buffer.write(next(t for _,oid,t in sources(Counter()) if oid==target).encode())",
+      ].join("\n")
+    : "from tests.studio.test_markdown_speakers import RAW;import sys;sys.stdout.buffer.write(RAW.encode())";
+  const result = spawnSync(python, ["-c", script], {
+    cwd: root,
+    env: {
+      PATH: process.env.PATH,
+      HOME: temp,
+      PYTHONPATH: join(root, "src"),
+      PYTHONUTF8: "1",
+    },
+  });
+  assert.equal(result.status, 0);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const before = (await get("/v1/studio/library")).meetings.length;
+  await click("导入会议");
+  if (real) {
+    await click("导入文件");
+    await dialog().locator("input[type=file]").setInputFiles({
+      name: "record.md",
+      mimeType: "text/markdown",
+      buffer: result.stdout,
+    });
+    await dialog().getByRole("button", { name: "移除 record.md" }).waitFor();
+  } else {
+    await dialog().locator("textarea").fill(result.stdout.toString());
+  }
+  await dialog().getByLabel("会议标题").fill(title);
+  await click("预览导入", dialog());
+  await click("按标题预览发言", dialog());
+  await button("改回普通文本", dialog()).waitFor();
+  if (!real) {
+    await click("改回普通文本", dialog());
+    await click("按标题预览发言", dialog());
+    await dialog()
+      .getByText(/6 行可关联/)
+      .waitFor();
+    await audit("speaker heading preview");
+  }
+  await widthCheck("speaker heading preview " + (real ? "public" : "demo"));
+  assert.equal((await get("/v1/studio/library")).meetings.length, before);
+  await click("确认导入", dialog());
+  await page
+    .getByRole("heading", { level: 1, name: title, exact: true })
+    .waitFor();
+  await waitClosed();
+  await page.reload();
+  await ready();
+  const saved = await get(
+    "/v1/studio/meetings/" + page.url().split("/").at(-1),
+  );
+  assert.equal(saved.parts[0].speaker_md.labels, real ? 46 : 4);
+  assert.equal(saved.recent_jobs.length, 0);
+  await click("核对发言来源");
+  await dialog().getByLabel("选择行类型").selectOption("other");
+  assert.equal(await dialog().locator(".md-row").count(), real ? 3 : 1);
+  if (!real)
+    assert.match(await dialog().locator(".md-lines").innerText(), /主持笔记/);
+  await click("回到引用行", dialog());
+  await click("查看标题行", dialog());
+  assert.match(await dialog().locator(".md-selected").innerText(), /### /);
+  await click("回到引用行", dialog());
+  await page.setViewportSize({ width: 360, height: 790 });
+  await widthCheck("source lines " + (real ? "public" : "demo"));
+  if (!real) {
+    await audit("mobile Markdown context");
+    await capture("heading-mobile");
+  }
+  await dialog()
+    .locator(".md-selected")
+    .getByRole("button", { name: "定位到逐字稿" })
+    .click();
+  await waitClosed();
+  await page.locator(".transcript-item.selected").waitFor();
+  await widthCheck("speaker heading transcript " + (real ? "public" : "demo"));
+  if (!real) {
+    await page.getByLabel("按发言人筛选").selectOption("青穗");
+    assert.equal(await page.locator(".transcript-item").count(), 4);
+    await click("打开来源文件 1 的第 6 行");
+    assert.match(
+      await dialog().locator(".md-selected").innerText(),
+      /两套材料/,
+    );
+    await click("返回会议", dialog());
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+  mark(
+    (real ? "Public" : "Synthetic") +
+      " Markdown suggestion, explicit preview, scoped source heading, aside and return to speech",
   );
 }
 
@@ -2278,6 +2380,7 @@ try {
   if (!live) {
     await wordJourney();
     await forumJourney();
+    await headingJourney();
   }
   if (live) {
     // Only the built-in sample can be sent. No actual user database is opened.
@@ -2695,6 +2798,7 @@ try {
   }
   if (withWord) await wordJourney(true);
   if (withForum) await forumJourney(true);
+  if (withHeadings) await headingJourney(true);
   if (withPdf) {
     usingPublic = true;
     await page.setViewportSize({ width: 1440, height: 900 });

@@ -85,6 +85,12 @@ with httpx.Client(base_url="http://127.0.0.1:8738/v1/studio/", headers=headers, 
 
 完整字段见 [OpenAPI](../openapi.json)。自动测试覆盖单事件重放、并发重放、版本冲突、跨工作区拒绝、错误字幕、项目归属和服务重启。
 
+## Markdown 独立发言标题
+
+普通文本预览可能返回 `speaker_hints`，其中 `part` 为从 1 开始的文件顺序。选择结构化分段时将对应 `parts[i].format` 设为 `speaker_md`，`content` 仍是原稿，重新获取预览哈希后确认。标题式转写与普通文本是两种来源身份。命令行 `--markdown-speakers` 适用于本次指定的 TXT 和 MD，多个文件要分别符合该格式。默认不改动普通文本。
+
+返回文档中 `source_line` 对应文件内原文行号。`heading_line` 对应发言标题行，未归属时为空。决议栏目另有 `decision_line`。本机可在 `source_context` 中查看标题、旁注与代码，位置用 Unicode 字符在合并后的全文中从 0 开始计，结束位置不含在内。连接器不应把这份本机上下文直接用于外部消息或模型输入。需要遮盖的请走发送预览或导出路径。参看[示例与边界](heading-sources.md)。
+
 ## Word 文件接入
 
 使用 `meeting-agent studio-import 纪要.docx` 先看提取计数，核对后加 `--commit`。时间标题可加 `--word-timed`，含链接且过短的材料默认停止，明确只需短文时可加 `--word-allow-short`。命令行在调用端提取，摘要不会打印原文与文件名。

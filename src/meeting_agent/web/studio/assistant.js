@@ -42,6 +42,7 @@ import {
 import { settings } from "./intake.js";
 import { sourcePage } from "./pages.js";
 import { sourceWord, hasWord } from "./word.js";
+import { sourceLines } from "./source-lines.js";
 import { listening } from "./timeline.js";
 
 const operation = { minutes: "模型精读", ask: "会议问答", verify: "纪要核对" };
@@ -400,11 +401,15 @@ export function citations(refs, dense = false) {
     const t = S.byId.get(ref);
     if (!t) return null;
     const text =
-      t.start == null && !t.clock && !t.page && !t.word
+      t.start == null && !t.clock && !t.page && !t.word && !t.source_line
         ? ref.slice(1)
         : stamp(t);
     return btn(
-      [!dense && icon(t.word || t.page ? "file" : "sound", 13), text],
+      [
+        !dense &&
+          icon(t.word || t.page || t.source_line ? "file" : "sound", 13),
+        text,
+      ],
       (button) => {
         const parent = button.closest(".exchange");
         const ids = parent
@@ -524,11 +529,13 @@ function evidencePane() {
             btn(
               stamp(v),
               () =>
-                v.word
-                  ? sourceWord(v)
-                  : v.page
-                    ? sourcePage(v)
-                    : evidence(v.id, null, refs),
+                v.source_line
+                  ? sourceLines(v)
+                  : v.word
+                    ? sourceWord(v)
+                    : v.page
+                      ? sourcePage(v)
+                      : evidence(v.id, null, refs),
               "plain link code",
             ),
           ),
@@ -553,6 +560,8 @@ function evidencePane() {
           "btn sm",
           "file",
         ),
+      t.source_line &&
+        btn("核对原文行", () => sourceLines(t), "btn sm", "file"),
       t.page && btn("查看来源页", () => sourcePage(t), "btn sm", "file"),
       btn("查看逐字稿", () => gotoTab("transcript", t.id), "btn sm", "align"),
       btn("复制发言", () => copy(t.text), "btn sm", "copy"),
@@ -764,7 +773,7 @@ function copyAnswer(result) {
       .filter(Boolean)
       .map(
         (t) =>
-          (t.page || t.word || t.start != null || t.clock
+          (t.page || t.word || t.source_line || t.start != null || t.clock
             ? (S.doc.parts.length > 1 ? "文件 " + (t.part + 1) + " · " : "") +
               stamp(t) +
               " · "

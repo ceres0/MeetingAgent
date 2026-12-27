@@ -122,6 +122,15 @@ def document(meeting: dict, parts: list[dict], edits: list[dict], project_id=Non
     undoable.update(reversible)
     context = json.loads(fields.get(("context", "meeting"), "{}"))
     turns, part = [], 0
+    source_context = []
+    outline_at = {}
+    for index, source in enumerate(parts):
+        for pos in source.get("speaker_md", {}).get("positions", ()):
+            outline_at[pos["start"]] = pos
+            if pos["kind"] != "speech":
+                source_context.append(
+                    {**pos, "part": index, "text": meeting["transcript"][pos["start"] : pos["end"]]}
+                )
     word_at = {
         entry["start"]: entry for p in parts if "word" in p for entry in p["word"]["locations"]
     }
@@ -133,7 +142,16 @@ def document(meeting: dict, parts: list[dict], edits: list[dict], project_id=Non
         pages = parts[part].get("pages") if parts else None
         location = {}
         continuation = a > meta.get("char_start", a) and meeting["transcript"][a - 1] not in "\r\n"
-        if entry := word_at.get(meta.get("char_start")):
+        if marker := outline_at.get(meta.get("char_start")):
+            if marker["kind"] != "speech":
+                continue
+            # A colon or time-looking value may be literal speech.
+            location["source_line"] = marker["line"]
+            location["heading_line"] = marker.get("heading")
+            if marker.get("decision_line"):
+                location["decision_line"] = marker["decision_line"]
+            clock, name, body = None, None, raw.strip()
+        elif entry := word_at.get(meta.get("char_start")):
             # Even a cell starting "Action: ..." is a document field, not a new speaker.
             location["word"] = {
                 k: entry[k] for k in ("paragraph", "table", "row", "cell", "heading") if k in entry
@@ -236,6 +254,7 @@ def document(meeting: dict, parts: list[dict], edits: list[dict], project_id=Non
                 t["word"].pop("group", None)
                 t["word"]["disabled"] = True
     return {
+        **({"source_context": source_context} if source_context else {}),
         **({"inactive_word_pairs": disabled} if disabled else {}),
         **({"word_pairs": pairs} if pairs else {}),
         **{

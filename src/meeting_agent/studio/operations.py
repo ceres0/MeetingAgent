@@ -47,6 +47,7 @@ def intake_files(
     pdf_skip_blank=False,
     word_timed=False,
     word_questions=False,
+    markdown_speakers=False,
     word_allow_short=False,
 ) -> Intake:
     if not 1 <= len(paths) <= 12:
@@ -55,6 +56,8 @@ def intake_files(
     size = 0
     for path in paths:
         fmt = FORMATS.get(path.suffix.lower())
+        if fmt == "text" and markdown_speakers:
+            fmt = "speaker_md"
         if not fmt or not path.is_file():
             raise ValueError("file_type")
         with path.open("rb") as f:
@@ -142,6 +145,21 @@ def submit(client, packet: Intake, commit: bool):
             "part_count": len(preview["parts"]),
             "speaker_count": len(preview["speakers"]),
             **({"documents": documents} if documents else {}),
+            **({"speaker_hints": preview["speaker_hints"]} if preview.get("speaker_hints") else {}),
+            **(
+                {
+                    "heading_sources": [
+                        {
+                            "part": i,
+                            **{k: v for k, v in p["speaker_md"].items() if k != "positions"},
+                        }
+                        for i, p in enumerate(preview["parts"], 1)
+                        if "speaker_md" in p
+                    ]
+                }
+                if any("speaker_md" in p for p in preview["parts"])
+                else {}
+            ),
             **(
                 {
                     "word": [

@@ -89,13 +89,15 @@ export const wordPlace = (loc) =>
       " 行" +
       (loc.cell ? " · 第 " + loc.cell + " 格" : "");
 export const stamp = (t) =>
-  t.word
-    ? (t.start != null ? time(t.start) + " · " : "") + wordPlace(t.word)
-    : t.page
-      ? "第 " + pageRange(t) + " 页"
-      : t.start != null
-        ? time(t.start)
-        : t.clock || "第 " + t.id.slice(1) + " 段";
+  t.source_line
+    ? "第 " + t.source_line + " 行"
+    : t.word
+      ? (t.start != null ? time(t.start) + " · " : "") + wordPlace(t.word)
+      : t.page
+        ? "第 " + pageRange(t) + " 页"
+        : t.start != null
+          ? time(t.start)
+          : t.clock || "第 " + t.id.slice(1) + " 段";
 export const date = (s) =>
   s
     ? s
@@ -395,6 +397,8 @@ export const errors = {
   pdf_empty_page: "该页缺少正文。点“核对文字”补录或明确允许跳过空页。",
   invalid_pdf_text: "请检查分页文字内容或重新选取原文件。",
   pdf_busy: "其他 PDF 正在解析，请稍后重试。",
+  invalid_speaker_md:
+    "没有识别到至少两个独立的三级发言标题与正文。请核对“### 姓名：”的写法，或改用普通文本。",
   invalid_text: "文件为空或含有无法读取的内容。",
   source_too_long: "每场最多 50 万字符、1 万段发言，文件合计上限 850 KB。",
   invalid_meeting: "请检查标题、日期、时区或转写范围。",

@@ -40,6 +40,7 @@ import {
 } from "./ui.js";
 import { earlierReturn } from "./backlog.js";
 import { topicsPanel } from "./outcomes.js";
+import { headingStrip } from "./source-lines.js";
 import { wordBoard, wordCount, hasWord } from "./word.js";
 import { timeline, stopReview, listening } from "./timeline.js";
 import { citations, cloud, jobBanner } from "./assistant.js";
@@ -940,7 +941,8 @@ export function meetingPage() {
         ],
       ),
     ),
-    timeline(doc),
+    headingStrip(doc),
+    !doc.parts.every((p) => p.speaker_md) && timeline(doc),
     jobBanner(),
     div(
       "tabs",

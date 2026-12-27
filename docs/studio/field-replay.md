@@ -159,6 +159,7 @@ unset PYTHONPATH
 
 ## 后续复现入口
 
+- [发言标题和旁注对照](heading-sources.md#如何复现)。
 - [旧转写中的姓名式标题保护](heading-privacy.md#如何复现)。
 - [标题与列表问答、移除原回复和旧版预览指纹](forum.md#如何复现)。
 - [DOCX 主文档、单元格及配套桌面与移动流程](word.md#如何复现)和[日期及量值缺失提示](typed-evidence.md#如何复现)。

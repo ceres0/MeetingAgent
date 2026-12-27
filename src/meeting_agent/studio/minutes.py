@@ -407,6 +407,28 @@ def local_minutes(doc):
         ref for pair, _, _ in word_rows(doc) if pair["has_text"] for ref in pair["prompt_refs"]
     }
     for turn in doc["turns"]:
+        if turn.get("decision_line"):
+            # Honor the printed category without declaring a proposal or
+            # conditional resolution an unconditional commitment.
+            marked_ids.add(turn["id"])
+            raw = turn["text"]
+            pending = bool(
+                TENTATIVE.search(raw)
+                or has_condition(raw)
+                or OPEN.search(raw)
+                or re.search(
+                    r"尚需|待核|俟|未定|再議|再议|暫緩|暂缓|建議|尚待|擬議|不予|延期|撤回", raw
+                )
+            )
+            groups["questions" if pending else "decisions"].append(
+                {
+                    "text": excerpt(raw, 500),
+                    "refs": [turn["id"]],
+                    "decision_marker": True,
+                }
+            )
+            commitments.finish_turn(turn)
+            continue
         if turn["id"] in paired_questions:
             # A quoted question in an explicit Q&A record is not a pending request.
             marked_ids.add(turn["id"])

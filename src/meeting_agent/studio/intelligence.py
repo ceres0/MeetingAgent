@@ -13,7 +13,7 @@ from meeting_agent.studio.commitments import is_placeholder, volunteer_status, w
 from meeting_agent.studio.dialogue import scope_mismatch
 from meeting_agent.studio.gateway import AgentError
 from meeting_agent.studio.grounding import check_values
-from meeting_agent.studio.masking import DisclosureMask, MaskingOptions
+from meeting_agent.studio.masking import DisclosureMask, MaskingOptions, for_masking
 from meeting_agent.studio.minutes import (
     DATE,
     KINDS,
@@ -131,7 +131,7 @@ def prepare(doc, payload: ToolRequest, gateway, workspace) -> Plan:
         except ValueError:
             raise AgentError("invalid_draft") from None
     masker = (
-        DisclosureMask(turns, payload.question, payload.draft, payload.private_terms)
+        DisclosureMask(for_masking(doc), payload.question, payload.draft, payload.private_terms)
         if payload.mask_sensitive
         else None
     )

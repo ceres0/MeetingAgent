@@ -4,6 +4,7 @@ import json
 import re
 
 from meeting_agent.storage import Conflict, Store, _hash, _json, _now
+from meeting_agent.studio.markdown_speakers import hint as speaker_hint
 from meeting_agent.studio.sources import ImportRequest, Intake, SourceError, normalize
 from meeting_agent.studio.written import preview_dates, preview_speakers
 
@@ -51,6 +52,10 @@ def _identity(meeting, parts, project_id, origin):
             "parts": [
                 (p["start"], p["end"], p["pages"], p["page_count"], p["edited_pages"])
                 if p.get("pages")
+                else (p["start"], p["end"], p["speaker_md"])
+                if p.get("speaker_md")
+                else (p["start"], p["end"], p["speaker_md"])
+                if p.get("speaker_md")
                 else (p["start"], p["end"], p["word"])
                 if p.get("word")
                 else (p["start"], p["end"], p["recording"])
@@ -124,6 +129,11 @@ def ingest(store: Store, workspace: str, payload: Intake) -> dict:
                 "segment_count": len(meeting.segments),
                 "parts": parts,
                 "speakers": preview_speakers(meeting, parts),
+                "speaker_hints": [
+                    {"part": i, **h}
+                    for i, p in enumerate(payload.parts, 1)
+                    if p.format == "text" and (h := speaker_hint(p.content.removeprefix("\ufeff")))
+                ],
                 "date_hints": [
                     {**hint, "part": i}
                     for i, p in enumerate(payload.parts, 1)

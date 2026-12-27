@@ -40,6 +40,7 @@ import {
 import { collectionImport } from "./collections.js";
 import { editPages, pageBadge } from "./pages.js";
 import { reviewWord, wordBadge } from "./word.js";
+import { headingChoice } from "./source-lines.js";
 import { wordReviewLabel } from "./word-groups.js";
 import {
   audioPanel,
@@ -190,7 +191,7 @@ function datePrompts(plan, restore) {
   );
 }
 
-export function openImport(project = "", preset = null) {
+export function openImport(project = "", preset = null, previewNow = false) {
   const previous = !preset && S.intakeDraft;
   let mode = preset?.mode || "paste",
     files = [...(preset?.files || [])],
@@ -219,6 +220,7 @@ export function openImport(project = "", preset = null) {
     [
       ["auto", "自动识别"],
       ["text", "普通文本"],
+      ["speaker_md", "标题式发言 Markdown"],
       ["srt", "SRT 字幕"],
       ["vtt", "WebVTT 字幕"],
       ["json", "JSON 数据"],
@@ -294,6 +296,7 @@ export function openImport(project = "", preset = null) {
         row(
           icon("file", 16),
           span("ellipsis", f.name),
+          f.format === "speaker_md" && badge("按标题分段", "violet"),
           f.format === "text" &&
             files.length === 1 &&
             btn("按会议拆分", () => split(f), "plain sm link", "calendar"),
@@ -608,6 +611,18 @@ export function openImport(project = "", preset = null) {
     if (JSON.stringify(snapshotNow) !== JSON.stringify(snapshot()))
       return fieldError("输入已变化，请重新预览。");
     const names = Object.keys(preview.speakers);
+    function reformat(i, format) {
+      const next = { ...snapshotNow, files: [...snapshotNow.files] };
+      if (snapshotNow.mode === "file")
+        next.files[i] = { ...next.files[i], format };
+      else next.format = format;
+      S.intakeDraft = next;
+      return openImport(next.project, next, true);
+    }
+    const contextRows = preview.parts.reduce((n, p) => {
+      const m = p.speaker_md;
+      return m ? n + m.labels + m.sections + m.asides + m.code : n;
+    }, 0);
     const short = preview.parts.some((p) =>
       p.word?.warnings.includes("short_link"),
     )
@@ -645,8 +660,8 @@ export function openImport(project = "", preset = null) {
         sub(
           preview.char_count.toLocaleString() +
             " 字 · " +
-            preview.segment_count +
-            (preview.parts.some((p) => p.word)
+            (preview.segment_count - contextRows) +
+            (preview.parts.some((p) => p.word || p.speaker_md)
               ? " 个正文位置 · "
               : " 段转写 · ") +
             preview.timed +
@@ -660,6 +675,11 @@ export function openImport(project = "", preset = null) {
         preview.parts.map((part, i) => [
           pageBadge(part),
           wordBadge(part, parts[i]),
+          headingChoice(
+            part,
+            preview.speaker_hints?.find((h) => h.part === i + 1),
+            (format) => reformat(i, format),
+          ),
           part.recording?.selection &&
             hint(
               "文件 " +
@@ -770,6 +790,7 @@ export function openImport(project = "", preset = null) {
     footer,
   );
   dialog.className = "wide";
+  if (previewNow) return review();
 }
 
 export function settings() {

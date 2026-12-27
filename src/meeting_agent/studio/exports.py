@@ -10,7 +10,7 @@ from pydantic import Field
 
 from meeting_agent.storage import Conflict
 from meeting_agent.studio.chapters import outline
-from meeting_agent.studio.masking import DisclosureMask, MaskingOptions
+from meeting_agent.studio.masking import DisclosureMask, MaskingOptions, for_masking
 from meeting_agent.studio.minutes import local_minutes
 from meeting_agent.studio.transcript import check_version
 
@@ -68,6 +68,8 @@ def _caption(t):
 
 def _page(t, doc):
     source = f"文件 {t['part'] + 1} · " if len(doc["parts"]) > 1 else ""
+    if t.get("source_line"):
+        return f"{source}第 {t['source_line']} 行"
     if loc := t.get("word"):
         if "paragraph" in loc:
             return f"{source}Word 第 {loc['paragraph']} 段"
@@ -116,6 +118,7 @@ def _doc(doc, minutes, tasks, options, navigation):
             if (
                 len(doc["parts"]) > 1
                 and not start.get("page")
+                and not start.get("source_line")
                 and not (start.get("word") and start["start"] is None)
             ):
                 label += f" · 文件 {entry['part'] + 1}"
@@ -273,7 +276,7 @@ def _private_copy(doc, minutes, tasks, options, navigation):
     owners = [t["owner"] for t in tasks if t.get("owner")]
     if minutes:
         owners.extend(a["owner"] for a in minutes["actions"] if a.get("owner"))
-    roster = [*doc["turns"], *({"text": "", "speaker": name} for name in owners)]
+    roster = [*for_masking(doc), *({"text": "", "speaker": name} for name in owners)]
     guard = DisclosureMask(
         roster, doc["title"], doc["memo"] if options.include_memo else "", options.private_terms
     )

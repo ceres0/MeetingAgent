@@ -430,6 +430,7 @@ def studio_import(
     pdf_lines: bool = typer.Option(False, "--pdf-lines", help="保留 PDF 原行"),
     pdf_keep_margins: bool = typer.Option(False, "--pdf-keep-margins", help="保留重复页眉与页码"),
     pdf_skip_blank: bool = typer.Option(False, "--pdf-skip-blank", help="确认跳过无文字页"),
+    markdown_speakers: bool = typer.Option(False, "--markdown-speakers", help="按 Markdown 三级标题给纯文本或 MD 发言分段"),
     word_questions: bool = typer.Option(False, "--word-questions", help="接受 DOCX 标题和编号建议的全部问答分组"),
     word_timed: bool = typer.Option(False, "--word-timed", help="将 DOCX 段首的姓名和时间作为录音位置"),
     word_allow_short: bool = typer.Option(False, "--word-allow-short", help="确认只读取含链接的短文档正文"),
@@ -458,6 +459,7 @@ def studio_import(
             pdf_skip_blank=pdf_skip_blank,
             word_timed=word_timed,
             word_questions=word_questions,
+            markdown_speakers=markdown_speakers,
             word_allow_short=word_allow_short,
         )
         token = os.environ.get("MEETING_STUDIO_TOKEN")

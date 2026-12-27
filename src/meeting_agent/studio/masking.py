@@ -121,6 +121,20 @@ def _fold(char):
     return unicodedata.normalize("NFKC", char).casefold()
 
 
+def for_masking(doc):
+    """Consider original labels and local titles for redaction, never for model evidence."""
+    if not doc.get("source_context"):
+        return doc["turns"]
+    return [
+        *doc["turns"],
+        *(
+            {"text": v["text"], "part": v["part"]}
+            for v in doc["source_context"]
+            if v["kind"] in ("label", "section")
+        ),
+    ]
+
+
 class DisclosureMask:
     """Map label references locally and apply longest literal matches in one pass."""
 
@@ -149,6 +163,10 @@ class DisclosureMask:
                 self.labels[name] = token
                 # If a speaker label itself contains contact data, never
                 # restore it as a generated owner or embed it into a draft.
+                if t.get("source_line") and (len(name) < 2 or name.isdecimal()):
+                    # Keep a display token for this heading. A single letter
+                    # is too ambiguous for global replacement or restoration.
+                    continue
                 if not _CONTACT.search(name) and not _ACCOUNT.search(name):
                     self.reverse[token] = name
                 self._insert(name, token, True)

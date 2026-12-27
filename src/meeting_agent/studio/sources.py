@@ -15,6 +15,7 @@ from typing import Literal, Protocol
 from pydantic import Field, ValidationError, model_validator
 
 from meeting_agent.schemas import ExactText, MeetingInput, StrictModel, TranscriptSegment
+from meeting_agent.studio import markdown_speakers
 from meeting_agent.studio.pdf_text import LayoutError, PageText, reflow
 from meeting_agent.studio.scribe import read_minutes
 from meeting_agent.studio.speech_packet import Transcript
@@ -38,7 +39,9 @@ class SourceError(ValueError):
 
 class SourcePart(StrictModel):
     name: str = Field(default="粘贴文本", min_length=1, max_length=200)
-    format: Literal["text", "srt", "vtt", "json", "pdf_text", "html", "word_text"] = "text"
+    format: Literal["text", "srt", "vtt", "json", "pdf_text", "html", "word_text", "speaker_md"] = (
+        "text"
+    )
     content: ExactText = Field(min_length=1, max_length=850_000)
 
 
@@ -83,6 +86,7 @@ class Parsed:
     pagination: dict | None = None
     recording: dict | None = None
     word: dict | None = None
+    speaker_md: dict | None = None
 
 
 class SourceAdapter(Protocol):
@@ -475,7 +479,16 @@ def word(text: str, part: int) -> Parsed:
         raise SourceError("invalid_word_text", part) from None
 
 
+def markdown(text: str, part: int) -> Parsed:
+    try:
+        segments, metadata, title = markdown_speakers.parse(text)
+        return Parsed(text, segments, title=title, speaker_md=metadata)
+    except markdown_speakers.LayoutError as exc:
+        raise SourceError(str(exc), part) from None
+
+
 ADAPTERS: dict[str, SourceAdapter] = {
+    "speaker_md": markdown,
     "word_text": word,
     "pdf_text": paged,
     "html": scribe,
@@ -541,6 +554,14 @@ def normalize(payload: Intake, *, _old_scheme=False) -> tuple[MeetingInput, list
                 **({"recording": item.recording} if item.recording else {}),
             }
         )
+        if item.speaker_md:
+            ranges[-1]["speaker_md"] = {
+                **item.speaker_md,
+                "positions": [
+                    {**v, "start": v["start"] + pos, "end": v["end"] + pos}
+                    for v in item.speaker_md["positions"]
+                ],
+            }
         if item.word:
             ranges[-1]["word"] = {
                 **item.word,

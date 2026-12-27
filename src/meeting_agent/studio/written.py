@@ -94,7 +94,7 @@ def dates(name, text):
 
 
 def preview_dates(source):
-    if source.format != "text":
+    if source.format not in {"text", "speaker_md"}:
         return None
     return dates(source.name, source.content)
 

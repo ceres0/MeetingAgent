@@ -48,6 +48,7 @@ import { earlierReturn } from "./backlog.js";
 import { termPicker, termHistory } from "./terms.js";
 import { sourcePage } from "./pages.js";
 import { sourceWord, hasWord } from "./word.js";
+import { sourceLines } from "./source-lines.js";
 import { citations, cloud, evidence } from "./assistant.js";
 import { prepareTasks } from "./tasks.js";
 
@@ -415,17 +416,22 @@ export function transcript() {
           btn(
             stamp(t),
             () => {
-              if (t.word) sourceWord(t);
+              if (t.source_line) sourceLines(t);
+              else if (t.word) sourceWord(t);
               else if (t.page) sourcePage(t);
               else S.seek?.(t.id);
             },
             "plain link code",
             null,
-            t.page || t.word
+            t.page || t.word || t.source_line
               ? {
                   "aria-label":
                     "打开来源文件 " + (t.part + 1) + " 的" + stamp(t),
-                  title: t.word ? "回看 Word 原文" : "回看来源页文字",
+                  title: t.source_line
+                    ? "核对标题与原文行"
+                    : t.word
+                      ? "回看 Word 原文"
+                      : "回看来源页文字",
                 }
               : {},
           ),

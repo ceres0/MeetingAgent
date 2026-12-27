@@ -893,6 +893,45 @@ def dataset():
         "保护标题后",
     )
 
+    attributed = load("heading-attribution")
+
+    def heading_totals(stage, key):
+        return sum(row[stage]["stats"].get(key, 0) for row in attributed["assignment"].values())
+
+    story(
+        "1.35",
+        "导入",
+        "说话人的名字写在上一行",
+        "442 份中文记录，按原稿标签核对",
+        "标题和段落分开时，选择按标题读取。回看原文行、发言人标题、旁注与未关联内容。保留文档的字面标签，不推测真实身份。",
+        "最初按冒号圈定的 104,168 行中，4 行其实属于“決議”栏目。保持最初分母。首版另漏 25 行缩进列表。旁注仅在本机原文查看。",
+        "heading-attribution",
+        "heading-sources",
+        [
+            metric(
+                "文字与标题都一致",
+                heading_totals("initial", "bound"),
+                heading_totals("current", "bound"),
+                heading_totals("current", "speech"),
+            ),
+            metric(
+                "其中连续发言的非首行",
+                heading_totals("initial", "later_bound"),
+                heading_totals("current", "later_bound"),
+                heading_totals("current", "later"),
+            ),
+            metric(
+                "旁注被当作发言输入",
+                heading_totals("initial", "note_as_voice"),
+                heading_totals("current", "note_as_voice"),
+                heading_totals("current", "note"),
+                True,
+            ),
+        ],
+        "普通文本",
+        "按标题读取",
+    )
+
     return result
 
 
