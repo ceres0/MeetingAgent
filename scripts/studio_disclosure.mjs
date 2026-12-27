@@ -184,7 +184,12 @@ try {
 
   const gate = {
     title: "上线复核演练",
-    parts: [{ content: "李宁：评审结论是不批准上线，继续内部测试。" }],
+    parts: [
+      {
+        content:
+          "李宁：评审结论是不批准上线，继续内部测试。\n叶秋：采购价格下降。\n陈晨：项目组选择年度订购。",
+      },
+    ],
   };
   const gatePlan = await ingest("/preview", gate);
   const stored = await ingest("", {
@@ -210,6 +215,15 @@ try {
     /评审批准上线/,
   );
   assert.equal(summary.confirmed, 2);
+  const advice = page.locator(".claim-cautions");
+  await advice.locator("summary").click();
+  assert.match(await advice.innerText(), /因果关系/);
+  assert.match(await advice.innerText(), /第 2 条/);
+  assert.equal(await advice.getByRole("button").count(), 2);
+  assert.match(
+    await page.locator(".answer-text").last().innerText(),
+    /项目组选择年度订购/,
+  );
   summary.meaning = true;
   await page.screenshot({ path: join(out, "claim-check.png") });
 

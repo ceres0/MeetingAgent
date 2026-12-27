@@ -37,6 +37,7 @@ class LocalFixture:
                 "items": [
                     {"text": "评审批准上线。", "refs": [ref]},
                     {"text": "继续内部测试。", "refs": [ref]},
+                    {"text": "采购价格下降导致项目组选择年度订购。", "refs": ["t2", "t3"]},
                 ]
             }, 21
         assert alias.startswith("〔成员") and "〔已遮盖〕" in payload["question"]

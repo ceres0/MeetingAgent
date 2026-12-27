@@ -211,6 +211,6 @@ def measure(team, version):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("team", choices=SERIES)
-    p.add_argument("version", choices=["before", "after"])
+    p.add_argument("version", choices=["before", "after", "timing"])
     opts = p.parse_args()
     measure(opts.team, opts.version)
