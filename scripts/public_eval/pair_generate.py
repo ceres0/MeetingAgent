@@ -4,19 +4,48 @@ import argparse
 import json
 import os
 import time
+from dataclasses import dataclass
+from pathlib import Path
 
+from scripts.public_eval import council_sample, pair_sources
 from scripts.public_eval.blind_model import ASK, MODEL, POLICY, QUESTION, checked4, prompt
 from scripts.public_eval.blind_read import decode
 from scripts.public_eval.blind_sources import PUBLIC, WORK, load, sha
 from scripts.public_eval.pair_prompt import CONDENSE
-from scripts.public_eval.pair_sources import LEDGER, ROSTER
 
-REVIEWS = PUBLIC / "pair-reading.json"
+
+@dataclass(frozen=True)
+class Batch:
+    name: str
+    ledger: Path
+    roster: Path
+    groups: tuple[str, str]
+
+    @property
+    def reviews(self):
+        return PUBLIC / f"{self.name}-reading.json"
+
+    def responses(self, model):
+        return WORK / f"{self.name}-{model}.json"
+
+    def decisions(self, checker):
+        prefix = "" if self.name == "pair" else self.name + "-"
+        return WORK / f"{prefix}cross-{checker}.json"
+
+    @property
+    def evaluation(self):
+        return PUBLIC / f"{self.name}-evaluation.json"
+
+
+BATCHES = {
+    "pair": Batch("pair", pair_sources.LEDGER, pair_sources.ROSTER, ("committee", "issuers")),
+    "council": Batch("council", council_sample.LEDGER, council_sample.ROSTER, ("year24", "year25")),
+}
 ARMS = ("prior", "concise")
 
 
-def pairs():
-    if sha(ROSTER.read_bytes()) != load(LEDGER)["input"]:
+def pairs(batch):
+    if sha(batch.roster.read_bytes()) != load(batch.ledger)["input"]:
         raise ValueError("wrong corpus")
     if (
         sha((POLICY + QUESTION + ASK).encode())
@@ -25,10 +54,10 @@ def pairs():
         != "915e1f6797ea0686de54a0124972a6a7f222a85b35386e1abf240dd0ed849b80"
     ):
         raise ValueError("use the frozen versions of both instructions")
-    return load(ROSTER)
+    return load(batch.roster)
 
 
-def generate(name):
+def generate(batch, name):
     if os.getenv("HF_HUB_OFFLINE") != "1" or os.getenv("TRANSFORMERS_OFFLINE") != "1":
         raise ValueError("enable local only")
     from mlx_lm import generate as complete
@@ -37,8 +66,8 @@ def generate(name):
     from meeting_agent.studio.local_planner import checked_model
 
     small = name == "small"
-    selected = [x for x in pairs() if x[2] == name]
-    dest = WORK / f"pair-{name}.json"
+    selected = [x for x in pairs(batch) if x[2] == name]
+    dest = batch.responses(name)
     if dest.exists():
         raise ValueError("keep first results")
     model, tok = checked_model(MODEL) if small else checked4()
@@ -68,9 +97,9 @@ def generate(name):
     dest.write_text(json.dumps(rows, ensure_ascii=False))
 
 
-def records():
-    models = {name: load(WORK / f"pair-{name}.json") for name in ("small", "large")}
-    for i, (key, domain, name, _, _, src) in enumerate(pairs(), 1):
+def records(batch):
+    models = {name: load(batch.responses(name)) for name in ("small", "large")}
+    for i, (key, domain, name, _, _, src) in enumerate(pairs(batch), 1):
         r = models[name][key]
         prompts = list(ARMS)
         if int(sha(("pol-71:" + key).encode()), 16) % 2:
@@ -85,18 +114,18 @@ def records():
         )
 
 
-def digest_answers():
+def digest_answers(batch):
     return sha(
         json.dumps(
-            [[k, *[x[1]["reply"] for x in row]] for _, k, _, _, _, row in records()],
+            [[k, *[x[1]["reply"] for x in row]] for _, k, _, _, _, row in records(batch)],
             ensure_ascii=False,
             separators=(",", ":"),
         ).encode()
     )
 
 
-def read(lo, hi):
-    for i, _, _, _, src, pair in records():
+def read(batch, lo, hi):
+    for i, _, _, _, src, pair in records(batch):
         if not lo <= i <= hi:
             continue
         text = [v if status == "ok" else "∅" for _, _, status, v in pair]
@@ -105,8 +134,8 @@ def read(lo, hi):
         print(json.dumps([i, src, *text], ensure_ascii=False))
 
 
-def freeze(labels):
-    for pair, (_, _, _, _, _, row) in zip(labels, records(), strict=True):
+def freeze(batch, labels):
+    for pair, (_, _, _, _, _, row) in zip(labels, records(batch), strict=True):
         if len(pair) != 2 or not set(pair) <= set("ARUX"):
             raise ValueError("expected two labels")
         for c, (_, _, s, _) in zip(pair, row, strict=True):
@@ -115,25 +144,27 @@ def freeze(labels):
         if row[0][3] == row[1][3] and pair[0] != pair[1]:
             raise ValueError("different labels for identical response")
     info = {
-        "input": load(LEDGER)["input"],
-        "output": digest_answers(),
+        "input": load(batch.ledger)["input"],
+        "output": digest_answers(batch),
         "labels": labels,
         "protocol": "One AI source-based reading, identity and prompt order hidden, before accessing either checker.",
     }
-    if REVIEWS.exists() and load(REVIEWS) != info:
+    if batch.reviews.exists() and load(batch.reviews) != info:
         raise ValueError("preserve labels")
-    REVIEWS.write_text(json.dumps(info, indent=2) + "\n")
+    batch.reviews.write_text(json.dumps(info, indent=2) + "\n")
 
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--batch", choices=BATCHES, default="pair")
     p.add_argument("--generate", choices=("small", "large"))
     p.add_argument("--show", nargs=2, type=int)
     p.add_argument("--labels", nargs="+")
     args = p.parse_args()
+    batch = BATCHES[args.batch]
     if args.generate:
-        generate(args.generate)
+        generate(batch, args.generate)
     elif args.show:
-        read(*args.show)
+        read(batch, *args.show)
     elif args.labels:
-        freeze(args.labels)
+        freeze(batch, args.labels)
