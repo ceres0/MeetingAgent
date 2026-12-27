@@ -66,12 +66,16 @@ def _caption(t):
 
 
 def _page(t, doc):
+    source = f"文件 {t['part'] + 1} · " if len(doc["parts"]) > 1 else ""
+    if loc := t.get("word"):
+        if "paragraph" in loc:
+            return f"{source}Word 第 {loc['paragraph']} 段"
+        return f"{source}表 {loc['table']} · 第 {loc['row']} 行 · 第 {loc['cell']} 格"
     if not t.get("page"):
         return None
     number = str(t["page"])
     if t.get("last_page") != t["page"]:
         number += f"–{t['last_page']}"
-    source = f"文件 {t['part'] + 1} · " if len(doc["parts"]) > 1 else ""
     return f"{source}第 {number} 页"
 
 
@@ -108,7 +112,11 @@ def _doc(doc, minutes, tasks, options, navigation):
                 label += " · " + format_text(entry["title"])
             if when:
                 label += " · " + when
-            if len(doc["parts"]) > 1 and not start.get("page"):
+            if (
+                len(doc["parts"]) > 1
+                and not start.get("page")
+                and not (start.get("word") and start["start"] is None)
+            ):
                 label += f" · 文件 {entry['part'] + 1}"
             lines.append(
                 f"- {label} 〔{entry['first']}–{entry['last']}〕 {format_text(entry['excerpt'])} 〔{entry['ref']}〕"
@@ -399,6 +407,8 @@ def export_document(doc, ai, tasks, options):
                 lines.append(f"【第 {t['part'] + 1} 段】")
             prior = t["part"]
             stamp = timestamp(t["start"]) if t["start"] is not None else t["clock"] or _page(t, doc)
+            if t.get("word") and t["start"] is not None:
+                stamp += " · " + _page(t, doc)
             lines.append((f"[{stamp}] " if stamp else "") + _caption(t))
         content = "\n".join(lines) + "\n"
         extension, mime = "txt", "text/plain"

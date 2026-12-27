@@ -120,6 +120,9 @@ def document(meeting: dict, parts: list[dict], edits: list[dict], project_id=Non
     undoable.update(reversible)
     context = json.loads(fields.get(("context", "meeting"), "{}"))
     turns, part = [], 0
+    word_at = {
+        entry["start"]: entry for p in parts if "word" in p for entry in p["word"]["locations"]
+    }
     written = written_parts(meeting["transcript"], parts)
     for a, b, meta in _ranges(meeting):
         while part + 1 < len(parts) and a >= parts[part]["end"]:
@@ -128,7 +131,16 @@ def document(meeting: dict, parts: list[dict], edits: list[dict], project_id=Non
         pages = parts[part].get("pages") if parts else None
         location = {}
         continuation = a > meta.get("char_start", a) and meeting["transcript"][a - 1] not in "\r\n"
-        if continuation and not pages:
+        if entry := word_at.get(meta.get("char_start")):
+            # Even a cell starting "Action: ..." is a document field, not a new speaker.
+            location["word"] = {
+                k: entry[k] for k in ("paragraph", "table", "row", "cell", "heading") if k in entry
+            }
+            trim = entry.get("trim", 0) if a == entry["start"] else 0
+            clock, name, body = None, None, raw[trim:].strip()
+            if trim and not body:
+                continue
+        elif continuation and not pages:
             # Internal citation windows are not new speaker labels.
             clock, name, body = None, None, raw.strip()
         elif parts and parts[part].get("recording"):

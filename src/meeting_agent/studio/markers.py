@@ -89,7 +89,7 @@ def layout_marker(raw):
 def interpret(turn, doc):
     parts = doc.get("parts", [])
     part = turn.get("part", 0)
-    if not parts or part >= len(parts) or parts[part].get("format") != "text":
+    if not parts or part >= len(parts) or parts[part].get("format") not in {"text", "word_text"}:
         return None
     content = turn["text"]
     if turn.get("speaker"):

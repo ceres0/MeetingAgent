@@ -48,6 +48,8 @@ from meeting_agent.studio.transcript import (
     load_document,
     sample_input,
 )
+from meeting_agent.studio.word_import import MIME as WORD_MIME
+from meeting_agent.studio.word_import import WordError, convert_word
 
 SCHEMA = (
     LIBRARY_SCHEMA
@@ -120,6 +122,27 @@ def install_studio(app, workspace):
             "semantic_available": request.app.state.semantic is not None,
             "semantic_engine": getattr(request.app.state.semantic, "engine", None),
         }
+
+    @router.post(
+        "/imports/word",
+        openapi_extra={
+            "requestBody": {
+                "required": True,
+                "content": {WORD_MIME: {"schema": {"type": "string", "format": "binary"}}},
+            }
+        },
+    )
+    async def word(request: Request, _scope: str = Depends(workspace)):
+        """Read one DOCX body. Return text and positions only, without saving or following links."""
+        if request.headers.get("content-type", "").partition(";")[0].strip().lower() != WORD_MIME:
+            return JSONResponse({"error": "INVALID_SOURCE", "code": "word_type"}, status_code=415)
+        try:
+            return await run_in_threadpool(convert_word, await request.body())
+        except WordError as exc:
+            return JSONResponse(
+                {"error": "INVALID_SOURCE", "code": exc.code},
+                status_code=503 if exc.code == "word_busy" else 422,
+            )
 
     @router.post(
         "/imports/pdf",

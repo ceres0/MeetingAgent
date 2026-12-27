@@ -2945,6 +2945,65 @@
         }
       }
     },
+    "/v1/studio/imports/word": {
+      "post": {
+        "tags": [
+          "Meeting Studio"
+        ],
+        "summary": "Word",
+        "description": "Read one DOCX body. Return text and positions only, without saving or following links.",
+        "operationId": "word_v1_studio_imports_word_post",
+        "parameters": [
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/studio/imports/pdf": {
       "post": {
         "tags": [
@@ -6372,7 +6431,8 @@
               "vtt",
               "json",
               "pdf_text",
-              "html"
+              "html",
+              "word_text"
             ],
             "title": "Format",
             "default": "text"

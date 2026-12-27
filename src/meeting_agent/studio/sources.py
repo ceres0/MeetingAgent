@@ -18,6 +18,7 @@ from meeting_agent.schemas import ExactText, MeetingInput, StrictModel, Transcri
 from meeting_agent.studio.pdf_text import LayoutError, PageText, reflow
 from meeting_agent.studio.scribe import read_minutes
 from meeting_agent.studio.speech_packet import Transcript
+from meeting_agent.studio.word_text import HeadingsError, WordText, layout
 
 MAX_TURNS = 10_000
 MAX_CHARS = 500_000
@@ -37,7 +38,7 @@ class SourceError(ValueError):
 
 class SourcePart(StrictModel):
     name: str = Field(default="粘贴文本", min_length=1, max_length=200)
-    format: Literal["text", "srt", "vtt", "json", "pdf_text", "html"] = "text"
+    format: Literal["text", "srt", "vtt", "json", "pdf_text", "html", "word_text"] = "text"
     content: ExactText = Field(min_length=1, max_length=850_000)
 
 
@@ -81,6 +82,7 @@ class Parsed:
     source_format: str | None = None
     pagination: dict | None = None
     recording: dict | None = None
+    word: dict | None = None
 
 
 class SourceAdapter(Protocol):
@@ -462,7 +464,19 @@ def paged(text: str, part: int) -> Parsed:
         raise SourceError("invalid_pdf_text", part) from None
 
 
+def word(text: str, part: int) -> Parsed:
+    try:
+        packet = WordText.model_validate_json(text)
+        transcript, segments, metadata = layout(packet)
+        return Parsed(transcript, segments, word=metadata)
+    except HeadingsError:
+        raise SourceError("word_headings", part) from None
+    except (ValueError, TypeError, RecursionError):
+        raise SourceError("invalid_word_text", part) from None
+
+
 ADAPTERS: dict[str, SourceAdapter] = {
+    "word_text": word,
     "pdf_text": paged,
     "html": scribe,
     "text": plain,
@@ -527,6 +541,14 @@ def normalize(payload: Intake, *, _old_scheme=False) -> tuple[MeetingInput, list
                 **({"recording": item.recording} if item.recording else {}),
             }
         )
+        if item.word:
+            ranges[-1]["word"] = {
+                **item.word,
+                "locations": [
+                    {**v, "start": pos + v["start"], "end": pos + v["end"]}
+                    for v in item.word["locations"]
+                ],
+            }
         if item.pagination:
             ranges[-1].update(item.pagination)
             ranges[-1]["pages"] = [

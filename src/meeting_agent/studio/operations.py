@@ -15,10 +15,13 @@ from meeting_agent.storage import _hash
 from meeting_agent.studio.pdf_import import LIMIT as PDF_LIMIT
 from meeting_agent.studio.pdf_import import PdfError, convert_pdf
 from meeting_agent.studio.sources import Intake, SourcePart
+from meeting_agent.studio.word_import import LIMIT as WORD_LIMIT
+from meeting_agent.studio.word_import import WordError, convert_word
 
 DATABASES = ("business.db", "checkpoints.db")
 FORMATS = {
     ".pdf": "pdf_text",
+    ".docx": "word_text",
     ".html": "html",
     ".htm": "html",
     ".txt": "text",
@@ -42,6 +45,8 @@ def intake_files(
     pdf_lines=False,
     pdf_keep_margins=False,
     pdf_skip_blank=False,
+    word_timed=False,
+    word_allow_short=False,
 ) -> Intake:
     if not 1 <= len(paths) <= 12:
         raise ValueError("file_count")
@@ -52,7 +57,8 @@ def intake_files(
         if not fmt or not path.is_file():
             raise ValueError("file_type")
         with path.open("rb") as f:
-            data = f.read(PDF_LIMIT + 1 if fmt == "pdf_text" else 850_001 - size)
+            limit = {"pdf_text": PDF_LIMIT, "word_text": WORD_LIMIT}.get(fmt, 850_000 - size)
+            data = f.read(limit + 1)
         if fmt == "pdf_text":
             if len(data) > PDF_LIMIT:
                 raise PdfError("pdf_size")
@@ -69,6 +75,12 @@ def intake_files(
                 ensure_ascii=False,
                 separators=(",", ":"),
             ).encode()
+        if fmt == "word_text":
+            packet = convert_word(data)
+            if "short_link" in packet["warnings"] and not word_allow_short:
+                raise WordError("word_short_link")
+            packet["timed_headings"] = word_timed
+            data = json.dumps(packet, ensure_ascii=False, separators=(",", ":")).encode()
         size += len(data)
         if size > 850_000:
             raise ValueError("size")
@@ -125,6 +137,30 @@ def submit(client, packet: Intake, commit: bool):
             "part_count": len(preview["parts"]),
             "speaker_count": len(preview["speakers"]),
             **({"documents": documents} if documents else {}),
+            **(
+                {
+                    "word": [
+                        {
+                            "part": i,
+                            **{
+                                key: p["word"][key]
+                                for key in (
+                                    "paragraphs",
+                                    "tables",
+                                    "rows",
+                                    "cells",
+                                    "warnings",
+                                    "headings",
+                                )
+                            },
+                        }
+                        for i, p in enumerate(preview["parts"], 1)
+                        if p.get("word")
+                    ]
+                }
+                if any(p.get("word") for p in preview["parts"])
+                else {}
+            ),
         }
     return post(
         "",

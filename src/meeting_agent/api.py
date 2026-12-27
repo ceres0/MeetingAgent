@@ -36,6 +36,8 @@ from meeting_agent.studio.pdf_import import LIMIT as PDF_LIMIT
 from meeting_agent.studio.pdf_import import PATH as PDF_PATH
 from meeting_agent.studio.speech_import import LIMIT as AUDIO_LIMIT
 from meeting_agent.studio.speech_import import PATH as AUDIO_PATH
+from meeting_agent.studio.word_import import LIMIT as WORD_LIMIT
+from meeting_agent.studio.word_import import PATH as WORD_PATH
 from meeting_agent.vector_index import VectorIndexError
 from meeting_agent.workflow import Workflow
 
@@ -52,7 +54,7 @@ class BodyLimitMiddleware:
             return
         limit = self.max_bytes
         if scope["method"] == "POST":
-            limit = {PDF_PATH: PDF_LIMIT, AUDIO_PATH: AUDIO_LIMIT}.get(scope.get("path"), limit)
+            limit = {PDF_PATH: PDF_LIMIT, AUDIO_PATH: AUDIO_LIMIT, WORD_PATH: WORD_LIMIT}.get(scope.get("path"), limit)
         size, messages = 0, []
         while True:
             message = await receive()

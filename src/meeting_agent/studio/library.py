@@ -51,6 +51,8 @@ def _identity(meeting, parts, project_id, origin):
             "parts": [
                 (p["start"], p["end"], p["pages"], p["page_count"], p["edited_pages"])
                 if p.get("pages")
+                else (p["start"], p["end"], p["word"])
+                if p.get("word")
                 else (p["start"], p["end"], p["recording"])
                 if p.get("recording")
                 else (p["start"], p["end"])

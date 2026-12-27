@@ -417,7 +417,7 @@ def studio_transcribe(
 
 @app.command("studio-import")
 def studio_import(
-    files: Annotated[list[Path], typer.Argument(help="按顺序合并的 UTF-8 转写或文字版 PDF")],
+    files: Annotated[list[Path], typer.Argument(help="按顺序合并的 UTF-8 转写、文字版 PDF 或 DOCX")],
     port: int = typer.Option(8000, min=1, max=65535),
     title: str | None = None,
     meeting_date: str | None = None,
@@ -430,6 +430,8 @@ def studio_import(
     pdf_lines: bool = typer.Option(False, "--pdf-lines", help="保留 PDF 原行"),
     pdf_keep_margins: bool = typer.Option(False, "--pdf-keep-margins", help="保留重复页眉与页码"),
     pdf_skip_blank: bool = typer.Option(False, "--pdf-skip-blank", help="确认跳过无文字页"),
+    word_timed: bool = typer.Option(False, "--word-timed", help="将 DOCX 段首的姓名和时间作为录音位置"),
+    word_allow_short: bool = typer.Option(False, "--word-allow-short", help="确认只读取含链接的短文档正文"),
 ):
     """预览或用 --commit 导入到已运行的本机工作台。不会调用模型或创建任务。"""
     import os
@@ -438,6 +440,7 @@ def studio_import(
 
     from meeting_agent.studio.operations import intake_files, submit
     from meeting_agent.studio.pdf_import import PdfError
+    from meeting_agent.studio.word_import import WordError
 
     try:
         packet = intake_files(
@@ -452,6 +455,8 @@ def studio_import(
             pdf_lines=pdf_lines,
             pdf_keep_margins=pdf_keep_margins,
             pdf_skip_blank=pdf_skip_blank,
+            word_timed=word_timed,
+            word_allow_short=word_allow_short,
         )
         token = os.environ.get("MEETING_STUDIO_TOKEN")
         with httpx.Client(
@@ -462,6 +467,10 @@ def studio_import(
             headers={"X-API-Key": token} if token else {},
         ) as client:
             emit(submit(client, packet, commit))
+    except WordError as exc:
+        hint = "文件可能只有录制入口。请另选逐字稿，或用 --word-allow-short 仅导入短文。" if exc.code == "word_short_link" else "请使用 8 MB 以内、无密码且无宏的 DOCX。复杂表格可先另存为纯文本。"
+        emit({"error": exc.code, "hint": hint})
+        raise typer.Exit(2) from None
     except PdfError as exc:
         emit({"error": exc.code, "hint": "请核对文字版 PDF，单个文件最多 120 页、8 MB。空页可在网页补录，确认后可用 --pdf-skip-blank 跳过。"})
         raise typer.Exit(2) from None
