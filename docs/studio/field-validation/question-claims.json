@@ -1,0 +1,15 @@
+{
+  "before": {
+    "counts": {
+      "questions": 837,
+      "changed": 304,
+      "question_quoted": 0,
+      "unchanged_punctuation_only": 569,
+      "answer_pairs": 837,
+      "answer_with_question": 0,
+      "answer_quoted": 0
+    },
+    "records": 317,
+    "input": "dece75a54ade60cec62d814c5969dafedff8e5b89c77c0ae26cb3bd74e43f8a8"
+  }
+}
