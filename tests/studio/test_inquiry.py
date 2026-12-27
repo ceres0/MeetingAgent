@@ -152,7 +152,7 @@ def test_scope_chronology_false_prefix_and_multi_hop(client, project):
     for i in range(4, 17):
         meeting(i, "other " + url + str(120 + i))
     r = ask(client, project, goal="追查关联记录", subject="demo/shop#12", max_steps=3)
-    assert history(r) == ["recent_topic", "history", "follow_link"]
+    assert history(r) == ["project_issue", "follow_link"]
     assert [v["meeting_id"] for v in r["evidence"]] == [bridge, first]
     (related,) = r["related"]
     assert related["subject"] == "demo/shop#17" and url + "17" in related["via"]["text"]

@@ -104,3 +104,21 @@ def test_partial_probe_never_claims_complete_coverage(client, focus, monkeypatch
     data = timeline(client, focus, subject="预算修正")
     assert data["state"] == "partial" and not data["coverage"]["timeline_complete"]
     assert data["coverage"]["limits"] == ["documents"]
+
+
+def test_two_steps_allow_a_cited_link_across_the_recent_boundary(client, focus):
+    original = "https://github.com/example/project/issues/9"
+    neighbor = "https://github.com/example/service/pull/20"
+    import_meeting(client, focus, "议题 " + original + " 与 " + neighbor, "2026-01-01", "早期")
+    for i in range(2, 15):
+        import_meeting(client, focus, f"成员：第{i}轮测试反馈。", f"2026-01-{i:02}", str(i))
+    import_meeting(client, focus, "回顾 " + neighbor, "2026-01-15", "新会议")
+    partial = ask(client, focus, goal="追查关联工单", subject="example/project#9", max_steps=1)
+    assert partial["state"] == "partial" and not partial["related"]
+    done = ask(client, focus, goal="追查关联工单", subject="example/project#9", max_steps=2)
+    assert history(done) == ["project_issue", "follow_link"]
+    assert done["state"] == "ready"
+    (linked,) = done["related"]
+    assert neighbor in linked["via"]["text"] and original in linked["via"]["text"]
+    assert linked["evidence"][0]["meeting_date"] == "2026-01-15"
+    assert done["coverage"]["documents_read"] == 2

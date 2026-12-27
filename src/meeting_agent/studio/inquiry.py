@@ -48,6 +48,7 @@ NAMES = {
     "search_records": "按登记编号找状态消息",
     "search_titles": "按任务名称查后续会议",
     "check_replies": "核对同段进展与相邻回答",
+    "project_issue": "在选定范围查完整工单号",
     "recent_topic": "在近期会议找直接提及",
     "history": "补查较早的会议",
     "follow_link": "追查同段的关联工单",
@@ -236,7 +237,12 @@ class Investigation:
         if self.registration and "find_registration" not in self.done:
             return [Option("find_registration", "先核对项目内有没有与编号对应的已审批任务。", 100)]
         if self.primary_topic:
-            offer("recent_topic", "先找含完整主题的原话。", 100)
+            # A canonical ticket has an exact namespace. One batched read
+            # avoids spending separate tool slots on recent and older rows.
+            if issue_key(self.subject):
+                offer("project_issue", "先找最早和最近的直接提及，保留同段的其他工单号。", 100)
+            else:
+                offer("recent_topic", "先找含完整主题的原话。", 100)
             if not issue_key(self.subject) and not ACTION.fullmatch(self.subject):
                 offer("open_tasks", "核对是否已有对应任务。", 75)
             if "recent_topic" in self.done and len(self.room.rows) > 12:
@@ -375,8 +381,10 @@ class Investigation:
             return search_titles(room, self.tasks)
         if tool == "check_replies":
             return check_replies(room, self.tasks)
-        if tool in {"recent_topic", "history"}:
-            subset = room.rows[:12] if tool == "recent_topic" else room.rows[12:]
+        if tool in {"recent_topic", "history", "project_issue"}:
+            subset = room.rows
+            if tool != "project_issue":
+                subset = room.rows[:12] if tool == "recent_topic" else room.rows[12:]
             rows, edges = room.topic(self.subject, subset, discover=self.explore_links)
             self.mentions += rows
             self.reference_counts.clear()
