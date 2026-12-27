@@ -6,6 +6,7 @@ from typing import Annotated, Literal
 from pydantic import Field, StrictBool, model_validator
 
 from meeting_agent.schemas import StrictModel, TranscriptSegment
+from meeting_agent.studio.word_pairs import columns
 from meeting_agent.studio.word_worker import MAX_BLOCKS, MAX_CELLS, MAX_SLOTS, MAX_TEXT
 
 Number = Annotated[int, Field(strict=True, ge=1, le=MAX_BLOCKS)]
@@ -156,7 +157,9 @@ def layout(packet: WordText):
     if packet.timed_headings and (count < 2 or waiting):
         raise HeadingsError()
     rows = [v for v in packet.blocks if isinstance(v, Row)]
+    qa = columns(rows, set(packet.merged_tables))
     meta = {
+        **({"qa": qa} if qa else {}),
         "locations": positions,
         "paragraphs": len(packet.blocks) - len(rows),
         "tables": len({r.table for r in rows}),

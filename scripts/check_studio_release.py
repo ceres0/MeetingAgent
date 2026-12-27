@@ -69,6 +69,7 @@ def main():
         "outcomes.js",
         "recording.js",
         "pages.js",
+        "word.js",
         "base.css",
         "meeting.css",
         "workspace.css",

@@ -79,12 +79,23 @@ export const time = (s) => {
 };
 export const pageRange = (t) =>
   t.page === t.last_page ? String(t.page) : t.page + "–" + t.last_page;
+export const wordPlace = (loc) =>
+  loc.paragraph
+    ? "Word 第 " + loc.paragraph + " 段"
+    : "表 " +
+      loc.table +
+      " · 第 " +
+      loc.row +
+      " 行" +
+      (loc.cell ? " · 第 " + loc.cell + " 格" : "");
 export const stamp = (t) =>
-  t.page
-    ? "第 " + pageRange(t) + " 页"
-    : t.start != null
-      ? time(t.start)
-      : t.clock || "第 " + t.id.slice(1) + " 段";
+  t.word
+    ? (t.start != null ? time(t.start) + " · " : "") + wordPlace(t.word)
+    : t.page
+      ? "第 " + pageRange(t) + " 页"
+      : t.start != null
+        ? time(t.start)
+        : t.clock || "第 " + t.id.slice(1) + " 段";
 export const date = (s) =>
   s
     ? s
@@ -360,6 +371,20 @@ export const errors = {
   speech_pcm: "音频格式异常，请导出单声道 16 kHz PCM16 WAV 后再试。",
   speech_unavailable: "请检查本机语音模型与 speech 可选依赖。",
   invalid_speech_draft: "转写草稿含空句、重叠或无效时间，请核对 JSON。",
+  word_type: "请选择 .docx 文件。",
+  word_invalid:
+    "无法读取此 Word 文件。请检查文件是否完整，或另存为无密码的 DOCX。",
+  word_macro: "不读取含宏文档。请另存为无宏 DOCX 或纯文本。",
+  word_layout:
+    "文档有复杂或嵌套表格，不能可靠定位。请先简化表格，或另存为纯文本。",
+  word_budget: "文档结构过于复杂。请拆分 Word 文档后再试。",
+  word_size: "请将每份 Word 文档控制在 8 MB 内。",
+  word_timeout: "Word 读取超时，已停止。请拆分文档后重试。",
+  word_no_text: "没有提取到 Word 正文。图片或扫描件请先转为文字。",
+  word_busy: "其他 Word 文档正在读取，请稍后再试。",
+  invalid_word_text: "正文顺序或表格信息不完整，请重新选择 DOCX 文件。",
+  word_headings:
+    "未找到至少两处按时间排列且有正文的姓名和时间。请核对原件，或取消按时间识别。",
   pdf_type: "请选择 PDF 文件。",
   pdf_locked: "文件有密码或加密保护。请使用你有权读取的无密码文字版。",
   pdf_invalid: "无法读取该 PDF。请检查文件是否完整，或改用纯文本。",
@@ -413,20 +438,27 @@ export async function api(
   const headers = S.key ? { "X-API-Key": S.key } : {};
   const endpoint = url.startsWith("/v1/") ? url : "/v1/studio" + url;
   const pdf = url === "/imports/pdf" && body instanceof Blob;
+  const word = url === "/imports/word" && body instanceof Blob;
   const audio = url.startsWith("/imports/audio?") && body instanceof Blob;
   if (body != null)
     headers["Content-Type"] = audio
       ? "application/vnd.meetingstudio.pcm16"
       : pdf
         ? "application/pdf"
-        : "application/json";
+        : word
+          ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+          : "application/json";
   let r;
   try {
     r = await fetch(endpoint, {
       headers,
       method,
       body:
-        audio || pdf ? body : body != null ? JSON.stringify(body) : undefined,
+        audio || pdf || word
+          ? body
+          : body != null
+            ? JSON.stringify(body)
+            : undefined,
       signal,
     });
   } catch (err) {

@@ -17,12 +17,18 @@ import { AxeBuilder } from "@axe-core/playwright";
 const live = process.argv.includes("--live");
 const withPublic = process.argv.includes("--public-journey");
 const withPdf = process.argv.includes("--public-pdf");
+const withWord = process.argv.includes("--public-word");
 const withScribe = process.argv.includes("--public-scribe");
 const withAudio = process.argv.includes("--public-audio");
 const withCollection = process.argv.includes("--public-collection");
 if (
   live &&
-  (withPublic || withPdf || withScribe || withAudio || withCollection)
+  (withPublic ||
+    withPdf ||
+    withScribe ||
+    withAudio ||
+    withCollection ||
+    withWord)
 )
   throw Error("Public fixture journeys must use the offline server.");
 if (live && !process.env.BOHRIUM_API_KEY)
@@ -210,6 +216,175 @@ function silentWave(rate = 8000, frames = 3 * rate) {
   b.write("data", 36);
   b.writeUInt32LE(b.length - 44, 40);
   return b;
+}
+
+function syntheticWord(short = false) {
+  const source = spawnSync(
+    python,
+    [
+      "-c",
+      [
+        "import runpy,sys",
+        "t=runpy.run_path('tests/studio/test_word.py')",
+        "p=t['paragraph']",
+        "values=[('提问','答复'),('开放报名的日期是哪天？','周四启动，仅限测试组。'),('谁来发公告？','待补充')]",
+        "body=p('灰度评审')+p('林悦 0:03')+p('今天讨论开放名单。')+p('许宁 00:00:18 好的。')+t['table'](*values)",
+        short
+          ? "body='<w:p><w:hyperlink><w:r><w:t>只有录音入口</w:t></w:r></w:hyperlink></w:p>'"
+          : "",
+        "sys.stdout.buffer.write(t['make_word'](body))",
+      ].join("\n"),
+    ],
+    {
+      cwd: root,
+      env: {
+        PATH: process.env.PATH,
+        HOME: temp,
+        PYTHONPATH: join(root, "src"),
+        PYTHONUTF8: "1",
+      },
+    },
+  );
+  assert.equal(source.status, 0);
+  return {
+    name: short ? "录制入口.docx" : "灰度评审.docx",
+    mimeType:
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    buffer: source.stdout,
+  };
+}
+
+async function wordJourney(real = false) {
+  if (real) usingPublic = true;
+  const title = real ? "公开表格回放" : "灰度评审 · 表格问答";
+  const count = (await get("/v1/studio/library")).meetings.length;
+  const tasks = (await get("/v1/product/tasks")).length;
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await click("导入会议");
+  await click("导入文件");
+  const field = () => dialog().locator("input[type=file]");
+  if (!real) {
+    await field().setInputFiles(syntheticWord(true));
+    await click("核对正文 · 录制入口.docx");
+    await dialog()
+      .getByText(/正文很短/)
+      .waitFor();
+    await click("返回", dialog());
+    await click("预览导入", dialog());
+    await click("确认导入", dialog());
+    await dialog()
+      .getByText(/请核对含链接的短文档/)
+      .waitFor();
+    assert.equal((await get("/v1/studio/library")).meetings.length, count);
+    await click("返回编辑", dialog());
+    await click("移除 录制入口.docx");
+  }
+  await field().setInputFiles(
+    real
+      ? join(root, "data/local/studio-next-20261226/word/daff-1.docx")
+      : syntheticWord(),
+  );
+  await dialog()
+    .getByRole("button", { name: /核对正文/ })
+    .click();
+  await dialog().getByLabel("选择正文范围").selectOption("1");
+  await page.setViewportSize({ width: 360, height: 790 });
+  await widthCheck((real ? "real" : "mock") + " Word reading");
+  if (real) {
+    await click("下一组", dialog());
+    await dialog().getByText(/11–20/).waitFor();
+  } else {
+    await dialog().getByLabel("查找 Word 正文").fill("测试组");
+    assert.equal(await dialog().locator(".word-block").count(), 1);
+    await dialog()
+      .getByLabel(/按段首的姓名/)
+      .check();
+    await audit("Word import review");
+    await capture("word-mobile");
+  }
+  await click("使用此设置", dialog());
+  await dialog().getByLabel("会议标题").fill(title);
+  await click("预览导入", dialog());
+  await dialog()
+    .getByText(/1 张表/)
+    .waitFor();
+  if (!real)
+    await dialog()
+      .getByText(/已按 2 处姓名/)
+      .waitFor();
+  await widthCheck("Word preview " + (real ? "public" : "demo"));
+  assert.equal((await get("/v1/studio/library")).meetings.length, count);
+  await click("确认导入", dialog());
+  await page
+    .getByRole("heading", { level: 1, name: title, exact: true })
+    .waitFor();
+  await waitClosed();
+  await page.reload();
+  await ready();
+  const recordData = await get(
+    "/v1/studio/meetings/" + page.url().split("/").at(-1),
+  );
+  assert.equal(recordData.word_pairs.length, real ? 23 : 2);
+  assert.equal(recordData.recent_jobs.length, 0);
+  if (!real) assert.equal(recordData.turns[1].start, 3);
+  const board = page.locator(".word-board");
+  if (real) {
+    await click("下一组", board);
+    await board.getByText("第 7 行", { exact: true }).waitFor();
+  } else {
+    await board.getByLabel("筛选表格问答").selectOption("missing");
+    assert.equal(await board.locator(".agenda-item").count(), 1);
+    await board.getByLabel("筛选表格问答").selectOption("all");
+    await board.getByLabel("查找表格问答").fill("测试组");
+    assert.equal(await board.locator(".agenda-item").count(), 1);
+  }
+  await board.locator("summary").first().click();
+  await widthCheck("Word questions " + (real ? "public" : "demo"));
+  if (!real) await audit("Word directory mobile");
+  await click("查看整行原文", board);
+  await dialog().locator(".word-selected").waitFor();
+  if (!real) {
+    assert.match(
+      await dialog().locator(".word-selected").innerText(),
+      /测试组/,
+    );
+    await audit("Word original table row");
+  }
+  await widthCheck("Word original row " + (real ? "public" : "demo"));
+  await click("定位到逐字稿", dialog());
+  await page.locator(".transcript-item.selected").waitFor();
+  await widthCheck("Word transcript " + (real ? "public" : "demo"));
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.reload();
+  await ready();
+  const query = recordData.turns.find(
+    (t) => t.id === recordData.word_pairs[0].prompt_refs[0],
+  ).text;
+  await page.getByLabel("问答方式").selectOption("local");
+  await page.getByLabel("输入会议问题").fill(query);
+  await click("发送问题");
+  await click("展开问答原行");
+  assert.equal(
+    await dialog().locator(".word-label").innerText(),
+    "表 1 · 第 2 行",
+  );
+  await click("下一处", dialog());
+  assert.equal(
+    await dialog().locator(".word-label").innerText(),
+    "表 1 · 第 3 行",
+  );
+  await click("上一处", dialog());
+  await click("返回会议", dialog());
+  await waitClosed();
+  if (!real) {
+    await audit("Word same-row answer");
+    await capture("word-qa");
+  }
+  assert.equal((await get("/v1/product/tasks")).length, tasks);
+  mark(
+    (real ? "Public DOCX" : "Synthetic DOCX") +
+      " body preview, question index, same-row answer, original cell and mobile evidence",
+  );
 }
 
 async function termsJourney(mid) {
@@ -1946,6 +2121,7 @@ try {
   mark(
     "PDF upload, edit, preview, confirm, reload, cross-page quote and page navigation",
   );
+  if (!live) await wordJourney();
   if (live) {
     // Only the built-in sample can be sent. No actual user database is opened.
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -2360,6 +2536,7 @@ try {
       "offline public fixtures: raw import, late chapter, scoped evidence, task and reload",
     );
   }
+  if (withWord) await wordJourney(true);
   if (withPdf) {
     usingPublic = true;
     await page.setViewportSize({ width: 1440, height: 900 });

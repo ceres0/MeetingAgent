@@ -40,6 +40,7 @@ import {
 } from "./ui.js";
 import { earlierReturn } from "./backlog.js";
 import { topicsPanel } from "./outcomes.js";
+import { wordBoard, wordCount, hasWord } from "./word.js";
 import { timeline, stopReview, listening } from "./timeline.js";
 import { citations, cloud, jobBanner } from "./assistant.js";
 import {
@@ -790,6 +791,7 @@ function minutes() {
         btn("补充信息", editContext, "plain sm link", "calendar"),
       ),
     local && topicsPanel(m.agenda, citations),
+    wordBoard(doc, citations),
     chapterIndex(doc),
     differences(doc),
     earlierReturn(doc),
@@ -807,7 +809,7 @@ function minutes() {
       div(
         "small-card",
         h("strong", {}, "没有提取到明确的决定或承诺"),
-        sub("可以在逐字稿中选中一段发言，用加号补充行动。"),
+        sub("可以在逐字稿中选中一段原文，用加号补充行动。"),
         btn("查看逐字稿", () => gotoTab("transcript"), "plain link", "align"),
       ),
     div(
@@ -818,7 +820,9 @@ function minutes() {
         local
           ? "本地提取已检查 " +
               m.scanned_turns +
-              " 段发言。若有遗漏，可从逐字稿补充行动。"
+              (hasWord(doc)
+                ? " 段内容。若有遗漏，可从逐字稿补充行动。"
+                : " 段发言。若有遗漏，可从逐字稿补充行动。")
           : "内容由模型归纳，请逐项核对来源。",
       ),
     ),
@@ -908,7 +912,7 @@ export function meetingPage() {
         span(
           "",
           icon(duration ? "clock" : "align", 15),
-          duration ? duration + " 分钟" : doc.turns.length + " 段发言",
+          duration ? duration + " 分钟" : wordCount(doc),
         ),
         speakers.length > 0 && [
           span("meta-dot"),

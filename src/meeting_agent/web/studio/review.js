@@ -47,6 +47,7 @@ import { returnBrief } from "./brief.js";
 import { earlierReturn } from "./backlog.js";
 import { termPicker, termHistory } from "./terms.js";
 import { sourcePage } from "./pages.js";
+import { sourceWord, hasWord } from "./word.js";
 import { citations, cloud, evidence } from "./assistant.js";
 import { prepareTasks } from "./tasks.js";
 
@@ -341,7 +342,7 @@ export function transcript() {
     const last = Math.max(0, Math.ceil(turns.length / 80) - 1);
     page = Math.min(last, page);
     S.transcriptPage = page;
-    summary.textContent = turns.length + " 段发言";
+    summary.textContent = turns.length + (hasWord(doc) ? " 段内容" : " 段发言");
     pages.replaceChildren();
     if (last > 0)
       pages.append(
@@ -411,16 +412,17 @@ export function transcript() {
           btn(
             stamp(t),
             () => {
-              if (t.page) sourcePage(t);
+              if (t.word) sourceWord(t);
+              else if (t.page) sourcePage(t);
               else S.seek?.(t.id);
             },
             "plain link code",
             null,
-            t.page
+            t.page || t.word
               ? {
                   "aria-label":
                     "打开来源文件 " + (t.part + 1) + " 的" + stamp(t),
-                  title: "回看来源页文字",
+                  title: t.word ? "回看 Word 原文" : "回看来源页文字",
                 }
               : {},
           ),

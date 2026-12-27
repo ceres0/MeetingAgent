@@ -20,6 +20,8 @@ import {
   scrollToTurn,
 } from "./ui.js";
 
+import { sourceWord } from "./word.js";
+
 // The default track visualizes speaking turns, not audio intensity.
 // Recording playback is page-local. Explicit transcription is a separate operation.
 const media = new Map();
@@ -534,6 +536,21 @@ export function timeline(doc) {
   const turns = doc.turns;
   if (!turns.length) return;
   const t = S.byId.get(S.focus) || turns[0];
+  if (doc.parts.every((p) => p.word && !p.word.headings)) {
+    S.seek = seek;
+    return h(
+      "section",
+      { "aria-label": "Word 来源", class: "word-strip" },
+      icon("file", 17),
+      span(
+        "ellipsis",
+        doc.parts.length === 1
+          ? doc.parts[0].name
+          : doc.parts.length + " 份 Word 文档",
+      ),
+      btn("浏览导入原文", () => sourceWord(turns[0]), "plain link sm", "right"),
+    );
+  }
   const { duration, coords } = trackData(turns, t.part);
   const track = drawTrack(turns, coords, duration);
   const clip = media.get(t.part);

@@ -17,6 +17,7 @@ from meeting_agent.studio.pdf_text import body_text
 from meeting_agent.studio.sources import label, protocol_prefix
 from meeting_agent.studio.speaker_edits import overlays, speaker_payload
 from meeting_agent.studio.term_edits import history_item, term_payload, text_overlays
+from meeting_agent.studio.word_pairs import bind
 from meeting_agent.studio.written import layout_field, written_parts
 
 SCHEMA = """
@@ -220,7 +221,9 @@ def document(meeting: dict, parts: list[dict], edits: list[dict], project_id=Non
                 "bookmark": fields.get(("bookmark", turn_id)) == "1",
             }
         )
+    pairs = bind(parts, turns)
     return {
+        **({"word_pairs": pairs} if pairs else {}),
         **{
             k: meeting.get(k)
             for k in (

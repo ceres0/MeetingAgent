@@ -29,6 +29,7 @@ import {
   link,
   key,
   hint,
+  choice,
   date,
   badge,
   fieldError,
@@ -38,6 +39,7 @@ import {
 
 import { collectionImport } from "./collections.js";
 import { editPages, pageBadge } from "./pages.js";
+import { reviewWord, wordBadge } from "./word.js";
 import {
   audioPanel,
   recordingFile,
@@ -225,7 +227,7 @@ export function openImport(project = "", preset = null) {
   );
   const pick = input("", {
     type: "file",
-    accept: ".txt,.md,.srt,.vtt,.json,.pdf,.html,.htm",
+    accept: ".txt,.md,.srt,.vtt,.json,.pdf,.docx,.html,.htm",
     multiple: true,
     hidden: true,
   });
@@ -239,6 +241,7 @@ export function openImport(project = "", preset = null) {
     vtt: "vtt",
     json: "json",
     pdf: "pdf_text",
+    docx: "word_text",
     html: "html",
     htm: "html",
   };
@@ -300,6 +303,22 @@ export function openImport(project = "", preset = null) {
             openImport(state.project, state);
           }),
           draftDownload(f),
+          f.format === "word_text" &&
+            btn(
+              "核对正文",
+              () => {
+                if (reading) return fieldError("请等待文件读取完成。");
+                const state = snapshot();
+                reviewWord(f, (revised) => {
+                  if (revised) state.files[i] = revised;
+                  S.intakeDraft = state;
+                  openImport(state.project, state);
+                });
+              },
+              "plain sm link",
+              "file",
+              { "aria-label": "核对正文 · " + f.name },
+            ),
           f.format === "pdf_text" &&
             btn(
               "核对文字",
@@ -371,23 +390,32 @@ export function openImport(project = "", preset = null) {
       for (const f of filesToRead) {
         if (!active()) return;
         const ext = f.name.toLowerCase().split(".").pop();
+        if (["doc", "docm"].includes(ext))
+          throw Error("请先将旧版或含宏的 Word 文件另存为不含宏的 .docx。");
         if (!Object.hasOwn(fileTypes, ext))
           throw Error(
-            "请选择 PDF、TXT、MD、SRT、VTT、JSON 或 Scribe HTML 文件。",
+            "请选择 DOCX、PDF、TXT、MD、SRT、VTT、JSON 或 Scribe HTML 文件。",
           );
         let content;
-        if (ext === "pdf") {
-          if (f.size > 8000000) throw Error("单个 PDF 请控制在 8 MB 内。");
+        if (ext === "pdf" || ext === "docx") {
+          const word = ext === "docx";
+          if (f.size > 8000000)
+            throw Error(
+              word
+                ? "单个 Word 文档请控制在 8 MB 内。"
+                : "单个 PDF 请控制在 8 MB 内。",
+            );
           readingStatus.hidden = false;
-          readingStatus.textContent = "正在逐页读取 " + f.name + "…";
+          readingStatus.textContent =
+            (word ? "正在读取段落和表格 " : "正在逐页读取 ") + f.name + "…";
           try {
             const data = await api(
-              "/imports/pdf",
+              word ? "/imports/word" : "/imports/pdf",
               f,
               "POST",
               controller.signal,
             );
-            content = JSON.stringify({ pages: data.pages });
+            content = JSON.stringify(word ? data : { pages: data.pages });
           } catch (e) {
             if (e.name === "AbortError") return;
             throw Error(f.name + " · " + e.message);
@@ -425,7 +453,7 @@ export function openImport(project = "", preset = null) {
     [
       icon("upload", 24),
       h("strong", {}, "选择文件或拖到这里"),
-      span("muted", "PDF、TXT、Markdown、SRT、VTT、JSON、Scribe HTML"),
+      span("muted", "DOCX、PDF、TXT、Markdown、SRT、VTT、JSON、Scribe HTML"),
     ],
     () => pick.click(),
     "dropzone",
@@ -530,7 +558,7 @@ export function openImport(project = "", preset = null) {
         readingStatus,
         list,
         sub(
-          "PDF 选取后交由当前工作台提取文字，不上传到模型，不保存文件。单份最多 8 MB、120 页，所有文字合计 850 KB。",
+          "DOCX 和 PDF 由当前工作台提取文字，不上传到模型，不保存原文件。单份最多 8 MB，PDF 最多 120 页。所有文字合计 850 KB。",
         ),
         sub(
           "多个文件按顺序合并到同一场。单份 TXT 或 Markdown 汇编可选“按会议拆分”，预览后分场保存。",
@@ -579,7 +607,16 @@ export function openImport(project = "", preset = null) {
     if (JSON.stringify(snapshotNow) !== JSON.stringify(snapshot()))
       return fieldError("输入已变化，请重新预览。");
     const names = Object.keys(preview.speakers);
+    const short = preview.parts.some((p) =>
+      p.word?.warnings.includes("short_link"),
+    )
+      ? choice("已核对短文档，仅导入可见正文")
+      : null;
     const save = async () => {
+      if (short && !short.node.checked) {
+        short.node.focus();
+        return fieldError("请核对含链接的短文档，确认只保存文档中的文字。");
+      }
       const result = await api("/imports", {
         ...packet,
         preview_hash: preview.preview_hash,
@@ -608,7 +645,9 @@ export function openImport(project = "", preset = null) {
           preview.char_count.toLocaleString() +
             " 字 · " +
             preview.segment_count +
-            " 段转写 · " +
+            (preview.parts.some((p) => p.word)
+              ? " 个正文位置 · "
+              : " 段转写 · ") +
             preview.timed +
             " 个时间标记",
         ),
@@ -619,6 +658,7 @@ export function openImport(project = "", preset = null) {
         }),
         preview.parts.map((part, i) => [
           pageBadge(part),
+          wordBadge(part),
           part.recording?.selection &&
             hint(
               "文件 " +
@@ -659,6 +699,7 @@ export function openImport(project = "", preset = null) {
               "shield",
             ),
         ]),
+        short?.view,
         names.length > 0 &&
           div(
             "row wrap",

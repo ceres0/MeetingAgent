@@ -99,6 +99,8 @@ def _key(text):
 
 
 def _close(a, b):
+    if a.get("word", {}).get("table") or b.get("word", {}).get("table"):
+        return False
     if a.get("part") != b.get("part"):
         return False
     if a.get("start") is not None and b.get("start") is not None:

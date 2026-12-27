@@ -1412,3 +1412,84 @@ select {
 .date-review .row {
   flex-wrap: wrap;
 }
+
+.word-modal .dialog-body {
+  gap: 12px;
+}
+.word-search {
+  display: flex;
+  gap: 8px;
+}
+.word-search input {
+  min-width: 0;
+  flex: 1;
+}
+.word-search select {
+  width: auto;
+  max-width: 42%;
+}
+.word-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.word-pane {
+  max-height: min(42vh, 420px);
+  overflow: auto;
+  background: #fafbff;
+  border: 1px solid var(--stroke);
+  border-radius: 12px;
+  overscroll-behavior: contain;
+}
+.word-block {
+  padding: 16px;
+  line-height: 1.75;
+}
+.word-block + .word-block {
+  border-top: 1px solid var(--stroke);
+}
+.word-label {
+  color: var(--accent);
+  font-size: 13px;
+  margin: 0 0 6px;
+}
+.word-body {
+  margin: 0;
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.word-cells {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 4px;
+  margin: 0;
+}
+.word-cells > * {
+  padding: 6px 8px;
+}
+.word-cells dt {
+  color: var(--muted);
+  font-size: 12px;
+}
+.word-selected {
+  background: var(--tint);
+  border-radius: 6px;
+  box-shadow: inset 3px 0 var(--accent);
+}
+.word-pane:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+@media (max-width: 500px) {
+  .word-block {
+    padding: 10px;
+  }
+  .word-cells > * {
+    padding: 4px;
+  }
+  .word-controls .btn {
+    min-height: 38px;
+  }
+}

@@ -26,6 +26,8 @@ from meeting_agent.studio.overview import overview
 from meeting_agent.studio.promises import request_cues, review_cues
 from meeting_agent.studio.recording_checks import screen
 from meeting_agent.studio.records import filings, source_record
+from meeting_agent.studio.word_pairs import lookup as word_lookup
+from meeting_agent.studio.word_pairs import visible as word_rows
 
 DECISION = re.compile(
     r"(?:最终|正式|一致|本次|我们|大家|今天|会议|会上|现场|小组|团队|现在|通过表决)决定(?!权|性)"
@@ -401,7 +403,15 @@ def local_minutes(doc):
     records = filings(doc["turns"])
     roster = {name.casefold(): name for name in doc.get("speakers", {})}
     withdrawn = withdrawn_entries(doc["turns"])
+    paired_questions = {
+        ref for pair, _, _ in word_rows(doc) if pair["has_text"] for ref in pair["prompt_refs"]
+    }
     for turn in doc["turns"]:
+        if turn["id"] in paired_questions:
+            # A quoted question in an explicit Q&A record is not a pending request.
+            marked_ids.add(turn["id"])
+            commitments.finish_turn(turn)
+            continue
         if turn["id"] in withdrawn:
             groups["changes"].append(
                 {
@@ -631,6 +641,8 @@ def _answer(doc, question, minutes, *, reranker=None, allow_order=False):
             "scanned_turns": 0,
         }
     question = within_period(doc, question)
+    if response := word_lookup(doc, question):
+        return response
     if response := lookup(question, minutes):
         return response
     if response := exchange(doc["turns"], question, allow_order=allow_order):

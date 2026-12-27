@@ -1671,3 +1671,17 @@
   overflow-wrap: anywhere;
   max-width: 100%;
 }
+
+.word-strip {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid var(--stroke);
+  border-radius: 12px;
+  background: #f8f9fd;
+  color: var(--muted);
+  padding: 10px 14px;
+  margin: 18px 0;
+  font-size: 13px;
+}

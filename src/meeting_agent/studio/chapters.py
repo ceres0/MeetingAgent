@@ -127,6 +127,22 @@ def _caption(group, explicit):
     return chosen["text"], chosen["id"]
 
 
+def _intact(file, points):
+    def row(t):
+        w = t.get("word", {})
+        if "table" in w:
+            return w["table"], w["row"]
+        return None
+
+    starts = []
+    point = 0
+    for i, t in enumerate(file):
+        if i == 0 or not row(t) or row(t) != row(file[i - 1]):
+            point = i
+        starts.append(point)
+    return sorted({starts[i] for i in points})
+
+
 def outline(turns):
     """Contiguous coverage. No segment may span two source files."""
     groups = []
@@ -146,6 +162,8 @@ def outline(turns):
             points = [0, *(i for i in explicit if i)]
         else:
             points = [0, *splits(file)]
+        if any("word" in t for t in file):
+            points = _intact(file, points)
         for i, start in enumerate(points):
             end = points[i + 1] if i + 1 < len(points) else len(file)
             groups.append((part, file[start:end]))

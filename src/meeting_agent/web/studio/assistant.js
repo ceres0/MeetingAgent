@@ -41,6 +41,7 @@ import {
 } from "./ui.js";
 import { settings } from "./intake.js";
 import { sourcePage } from "./pages.js";
+import { sourceWord, hasWord } from "./word.js";
 import { listening } from "./timeline.js";
 
 const operation = { minutes: "模型精读", ask: "会议问答", verify: "纪要核对" };
@@ -399,9 +400,11 @@ export function citations(refs, dense = false) {
     const t = S.byId.get(ref);
     if (!t) return null;
     const text =
-      t.start == null && !t.clock && !t.page ? ref.slice(1) : stamp(t);
+      t.start == null && !t.clock && !t.page && !t.word
+        ? ref.slice(1)
+        : stamp(t);
     return btn(
-      [!dense && icon("sound", 13), text],
+      [!dense && icon(t.word || t.page ? "file" : "sound", 13), text],
       (button) => {
         const parent = button.closest(".exchange");
         const ids = parent
@@ -520,7 +523,12 @@ function evidencePane() {
             spacer(),
             btn(
               stamp(v),
-              () => (v.page ? sourcePage(v) : evidence(v.id, null, refs)),
+              () =>
+                v.word
+                  ? sourceWord(v)
+                  : v.page
+                    ? sourcePage(v)
+                    : evidence(v.id, null, refs),
               "plain link code",
             ),
           ),
@@ -538,6 +546,13 @@ function evidencePane() {
     ),
     div(
       "row wrap",
+      t.word &&
+        btn(
+          t.word.table ? "查看整行" : "查看原段落",
+          () => sourceWord(t),
+          "btn sm",
+          "file",
+        ),
       t.page && btn("查看来源页", () => sourcePage(t), "btn sm", "file"),
       btn("查看逐字稿", () => gotoTab("transcript", t.id), "btn sm", "align"),
       btn("复制发言", () => copy(t.text), "btn sm", "copy"),
@@ -683,17 +698,30 @@ function dialogueAnswer(result) {
           span("muted tiny", "原提问"),
           citations(item.prompt_refs || [item.prompt_ref], true),
           spacer(),
-          item.later_change
-            ? badge("后文更正", "gold")
-            : item.turn_order
-              ? badge("按发言顺序定位", "gold")
-              : badge("可能的答复"),
+          item.word_row
+            ? badge("同一行答复", "sea")
+            : item.later_change
+              ? badge("后文更正", "gold")
+              : item.turn_order
+                ? badge("按发言顺序定位", "gold")
+                : badge("可能的答复"),
         ),
         item.turn_order &&
           sub(
             "这位发言人也接续过多位提问者。这里按相邻次序展示，请回看原话确认。",
           ),
         h("p", "answer-text", item.text, " ", citations(item.refs, true)),
+        item.word_row &&
+          div(
+            "row wrap",
+            item.partial_row && sub("只显示了部分答复。"),
+            btn(
+              "展开问答原行",
+              () => sourceWord(S.byId.get(item.refs[0])),
+              "plain link sm",
+              "file",
+            ),
+          ),
       ),
     ),
   );
@@ -734,7 +762,7 @@ function copyAnswer(result) {
       .filter(Boolean)
       .map(
         (t) =>
-          (t.page || t.start != null || t.clock
+          (t.page || t.word || t.start != null || t.clock
             ? (S.doc.parts.length > 1 ? "文件 " + (t.part + 1) + " · " : "") +
               stamp(t) +
               " · "
@@ -1068,7 +1096,16 @@ function chat() {
             : result.insufficient
               ? group(
                   sub(
-                    gapReason(result) ||
+                    (result.word_gap === "no_quote"
+                      ? "提问栏里找不到这段完整引文。请核对数字和用词，或打开纪要搜索问答正文。"
+                      : result.word_gap === "repeated"
+                        ? "原表有 " +
+                          result.matched_rows +
+                          " 行相同的问题，请按表号和行号核对。"
+                        : result.word_gap === "blank"
+                          ? "原表找到了这条问题，答复栏为空或待补。"
+                          : null) ||
+                      gapReason(result) ||
                       (result.clarification_requested
                         ? "对方可能没有听清，请查看重述请求和上下文。"
                         : result.mixed_scope
@@ -1081,7 +1118,13 @@ function chat() {
                     h(
                       "details",
                       "details",
-                      h("summary", {}, "查看弱相关线索（证据不足）"),
+                      h(
+                        "summary",
+                        {},
+                        result.word_gap
+                          ? "查看对应的原表行"
+                          : "查看弱相关线索（证据不足）",
+                      ),
                       result.related.map((t) =>
                         div(
                           "small-card",
@@ -1126,7 +1169,9 @@ function chat() {
                     " / " +
                     result.total_turns +
                     " 段，未覆盖全文"
-                  : "已查阅 " + result.scanned_turns + " 段发言",
+                  : "已查阅 " +
+                    result.scanned_turns +
+                    (hasWord(doc) ? " 段内容" : " 段发言"),
             ),
             result.total > 8 && span("muted tiny", "仅展示前 8 条"),
             spacer(),

@@ -3,6 +3,8 @@
 import re
 import unicodedata
 
+from meeting_agent.studio.typed_terms import fields, typed_pattern
+
 _QUOTED = re.compile(r'“([^”\n]{2,50})”|「([^」\n]{2,50})」|《([^》\n]{2,50})》|"([^"\n]{2,50})"')
 _EXACT = re.compile(
     r"(?<![A-Za-z0-9])(?:#[0-9]{3,12}|[A-Za-z]{1,12}[-_][0-9]{2,12}|"
@@ -18,7 +20,13 @@ LIMIT = 12
 def requirements(question):
     q = unicodedata.normalize("NFKC", question)
     quoted = [next(g for g in m.groups() if g is not None).strip() for m in _QUOTED.finditer(q)]
-    tokens = [re.sub(r"[ \t]+(?=[%‰])", "", m[0]) for m in _EXACT.finditer(q) if m[0] not in _SKIP]
+    extras = fields(q)
+    tokens = [
+        re.sub(r"[ \t]+(?=[%‰])", "", m[0])
+        for m in _EXACT.finditer(q)
+        if m[0] not in _SKIP and not any(a <= m.start() and m.end() <= b for a, b, _ in extras)
+    ]
+    tokens.extend(v for _, _, v in extras)
     return list(dict.fromkeys(value for value in [*quoted, *tokens] if value))
 
 
@@ -32,6 +40,8 @@ def _fold(s):
 
 def _pattern(value):
     term = _fold(value)
+    if pattern := typed_pattern(term):
+        return pattern
     left = r"(?<![a-z0-9])" if term[0].isascii() and term[0].isalnum() else ""
     right = r"(?![a-z0-9])" if term[-1].isascii() and term[-1].isalnum() else ""
     if term[0].isdecimal() or re.match(r"^[+-]\d", term):
