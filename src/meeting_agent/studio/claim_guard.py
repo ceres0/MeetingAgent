@@ -4,7 +4,14 @@ The model is optional and receives only the original cited texts in local memory
 Rejected statements are never echoed in the warning or included in action exports.
 """
 
-from meeting_agent.studio.meaning import REASONS, _features, clean, corrected_later, meaning_issue
+from meeting_agent.studio.meaning import (
+    REASONS,
+    REVIEW_RELATIONS,
+    _features,
+    clean,
+    corrected_later,
+    meaning_issue,
+)
 
 MAX_INFERENCES = 16
 
@@ -28,15 +35,18 @@ class ClaimGuard:
         self.cache = {}
         self.advice = None
 
-    def review(self, claim, sources, *, decision=False):
+    def review(self, claim, sources, *, decision=False, draft_answer=False):
         self.advice = None
         reason = meaning_issue(claim, sources, decision=decision)
         if reason:
-            if (
-                reason in {"causal", "attribution"}
-                and not decision
-                and (len(sources) > 1 or len(claim) > 180)
+            if not decision and (
+                (draft_answer and reason in REVIEW_RELATIONS)
+                or (reason in {"causal", "attribution"} and (len(sources) > 1 or len(claim) > 180))
             ):
+                # A warning on one relation must not hide a separate hard
+                # contradiction, even in the very same sentence.
+                if strong := meaning_issue(claim, sources, direct=True):
+                    return strong
                 self.advice = reason
             else:
                 return reason
@@ -117,7 +127,12 @@ def check_result(tool, result, turns, verifier=None):
             # Add a local review link, never a fabricated model citation.
             row["later_ref"] = later
             return "revision"
-        return guard.review(statement, [catalog[r]["text"] for r in cited], decision=decision)
+        return guard.review(
+            statement,
+            [catalog[r]["text"] for r in cited],
+            decision=decision,
+            draft_answer=tool == "ask",
+        )
 
     withheld = []
     advisories = []
@@ -187,4 +202,4 @@ def check_result(tool, result, turns, verifier=None):
     if withheld:
         result["withheld"] = withheld
     result["claim_checks"] = guard.summary()
-    result["claim_protocol"] = "relations-1"
+    result["claim_protocol"] = "relations-2"

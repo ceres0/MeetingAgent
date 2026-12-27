@@ -67,8 +67,13 @@ def _changed_scope(source, claim):
     return False
 
 
-def compare_relation(source, claim):
-    if _PERSONAL.search(source) and not _ATTRIBUTED.search(claim) and _FACT.search(claim):
+def compare_relation(source, claim, *, direct=False):
+    if (
+        not direct
+        and _PERSONAL.search(source)
+        and not _ATTRIBUTED.search(claim)
+        and _FACT.search(claim)
+    ):
         return "attribution"
     if (
         _INTENDED.search(source)

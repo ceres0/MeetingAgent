@@ -3,9 +3,14 @@
 import re
 import unicodedata
 
+from meeting_agent.studio.assertion_roles import role_issue
 from meeting_agent.studio.relations import changed_list, compare_relation
 
+REVIEW_RELATIONS = frozenset({"causal", "attribution", "speech_act"})
 REASONS = {
+    "addressee": "原话开头是在称呼对方，不能据此将后面的观点归给被称呼的人。",
+    "collective": "引文是个别发言，未找到可以代表会议或各方表态的依据。",
+    "time_role": "引文描述多久以前发生，改述却把时长写成比计划提前的时间。",
     "question": "最相关的原话是一句提问，尚不能证明这项结论。",
     "polarity": "这项说法与引文的肯定或否定方向可能相反。",
     "state": "原话中的完成状态与这项说法不一致。",
@@ -32,7 +37,7 @@ _FOLD = str.maketrans(
 _WORD = re.compile(r"[a-z]+|\d+|[一-鿿]+")
 _SENT = re.compile(r"(?:[。！？；\n;!?]+|(?<!\d)\.(?:\s+|$))")
 _PROPOSE = re.compile(
-    r"建议|提议(?!人)|考虑|考慮|打算|计划|希望|可能|也许|拟议|疑因|疑似|或因|尚在讨论|是否|能否|有待|待定|未决定|尚未确定|要不要|预计|預計|或许|\b(?:propose[sd]?|proposal|suggest\w*|might|may|could|consider\w*|tentative|pending|if possible)\b"
+    r"建议|提议(?!人)|考虑|考慮|打算|计划|希望|(?<!更多)可能|也许|拟议|疑因|疑似|或因|尚在讨论|是否|能否|有待|待定|未决定|尚未确定|要不要|预计|預計|或许|\b(?:propose[sd]?|proposal|suggest\w*|might|may|could|consider\w*|tentative|pending|if possible)\b"
 )
 _FINAL = re.compile(
     r"决定|决议|确定|确认|拍板|批准|通过|同意|已经|已(?:完成|实施|发布|同意|批准)|正式|最终|最終|已经?执行|\b(?:decided|approved|agreed|adopted|confirmed|resolved|will|completed)\b"
@@ -41,7 +46,7 @@ _COND = re.compile(
     r"如果|假如|倘若|只要|除非|一旦|前提|待[^,。]{1,16}后(?!续)|之後才|之后才|才能|才可以|方可|须先|若(?!干)|\b(?:if|unless|provided that|subject to|conditional on|only after|pending approval)\b"
 )
 _HEDGE = re.compile(
-    r"可能|或许|疑因|疑似|或因|恐怕|据说|预计|應該|应该|推测|估计|大概|不一定|看起来|看起來|\b(?:likely|probably|possibly|perhaps|might|may)\b"
+    r"(?<!更多)可能|或许|疑因|疑似|或因|恐怕|据说|预计|應該|应该|推测|估计|大概|不一定|看起来|看起來|\b(?:likely|probably|possibly|perhaps|might|may)\b"
 )
 _STATUS = re.compile(
     r"负责|结束|结束了|完成|交付|上线|提交|终止|发布|支持|通过|采纳|执行|解散|离开|采用|成立|\b(?:will|finished|complete|delivered|closed|approved)\b"
@@ -194,18 +199,20 @@ _REPORT = re.compile(r"报告|報告|说明|說明|函送|檢送|报送|紀錄|�
 _ASKED = re.compile(r"函请(?!查照|参阅|审阅|审议|阅悉)|要求|指示|申请|请求|提请|下令|敦促")
 
 
-def _relation_change(source, claim, left, right):
+def _relation_change(source, claim, left, right, *, direct=False):
     """Only raise a review signal on explicit new relations between shared details."""
     shared = left & right
     if len(shared) < 2 or (_overlap(left, right) < 0.25 and len(shared) < 4):
         return None
+    if issue := role_issue(source, claim):
+        return issue
     if re.search(
         "将.{0,6}(?:公布|公开|发布|通报|通知)|已(?:经)?(?:公布|公开|通报|通知)", claim
     ) and not re.search(
         "公布|公开|发布|通报|通知|披露|揭露|公告|刊登|说明|列出|对外|发布会", source
     ):
         return "publication"
-    if issue := compare_relation(source, claim):
+    if issue := compare_relation(source, claim, direct=direct):
         return issue
     if _QUALIFIED.search(source) and not _QUALIFIED.search(claim) and _ABSOLUTE.search(claim):
         return "scope"
@@ -231,7 +238,7 @@ def _relation_change(source, claim, left, right):
             match = _INTENT.search(piece)
             if match and (_features(piece[match.end() :]) & shared):
                 return "commitment"
-    if _REPORT.search(source) and not _ASKED.search(source) and _ASKED.search(claim):
+    if not direct and _REPORT.search(source) and not _ASKED.search(source) and _ASKED.search(claim):
         return "speech_act"
     return None
 
@@ -259,7 +266,28 @@ def _same_pending_actions(source, claim):
     return bool(predicates) and all(len(v) == 2 and "未" + v in target for v in predicates)
 
 
-def _compare(source, claim, *, decision=False):
+def _weaker_clause_unrelated(parts, claim, shared):
+    """A local assertion may precede an unrelated caveat in a later clause."""
+    if len(parts) < 2 or len(shared) < 3 or _FINAL.search(claim):
+        return False
+    first = parts[0]
+    if _PROPOSE.search(first) or _COND.search(first) or _HEDGE.search(first):
+        return False
+    # The first clause must cover both ends of the statement and almost all
+    # its words. A second clause qualifying the same event still matters.
+    if "," in claim or len(claim) < 7 or _NEG.search(first) or _NEG.search(claim):
+        return False
+    terms = _features(claim)
+    if (
+        claim[:3] not in first
+        or claim[-2:] not in first
+        or len(terms & _features(first)) < 0.75 * len(terms)
+    ):
+        return False
+    return not any(_PROPOSE.search(p) and len(terms & _features(p)) > 1 for p in parts[1:])
+
+
+def _compare(source, claim, *, decision=False, direct=False):
     # 'approved' can occur verbatim inside 'not approved'. Only trust a complete sentence.
     if compact(source) == compact(claim):
         if decision and _PROPOSE.search(source) and not _FINAL.search(source):
@@ -273,12 +301,12 @@ def _compare(source, claim, *, decision=False):
         delta = [(a, b) for a, b in zip(src_parts, claim_parts, strict=True) if a != b]
         if delta and len(delta) < len(src_parts):
             for a, b in delta:
-                if reason := _compare(a, b, decision=decision):
+                if reason := _compare(a, b, decision=decision, direct=direct):
                     return reason
     left = _features(source)
     right = _features(claim)
     shared = left & right
-    if change := _relation_change(source, claim, left, right):
+    if change := _relation_change(source, claim, left, right, direct=direct):
         return change
     actors = _actor(source), _actor(claim)
     if all(actors):
@@ -323,6 +351,7 @@ def _compare(source, claim, *, decision=False):
         if (
             _HEDGE.search(source)
             and not _HEDGE.search(claim)
+            and not ("应该" in source and re.search(r"(?:^|,)应(?!用|对|急|该|收|聘|答|有)", claim))
             and ((_NEG.search(source) and _NEG.search(claim)) or _STATUS.search(claim))
             and not _PROPOSE.search(claim)
         ):
@@ -335,7 +364,7 @@ def _compare(source, claim, *, decision=False):
         if compact(primary) == compact(claim) and not _COND.search(source) and not decision:
             return None
         if compact(primary) != compact(claim) and len(right & _features(primary)) >= 2:
-            result = _compare(primary, claim, decision=decision)
+            result = _compare(primary, claim, decision=decision, direct=direct)
             if result in {"actor", "polarity", "state"}:
                 return result
     if missing_condition and (
@@ -357,6 +386,7 @@ def _compare(source, claim, *, decision=False):
     if (
         _PROPOSE.search(source)
         and len(_PROPOSE.findall(source)) > len(_PROPOSE.findall(claim))
+        and (decision or not _weaker_clause_unrelated(src_parts, claim, shared))
         and (
             decision
             or _FINAL.search(claim)
@@ -385,7 +415,7 @@ _DESCRIBES_QUESTION = re.compile(
 )
 
 
-def meaning_issue(claim, sources, *, decision=False):
+def meaning_issue(claim, sources, *, decision=False, direct=False):
     """Compare each assertion with a relevant, declarative premise if available."""
     sentences = [(s, q, _features(s)) for text in sources for s, q in _sentences(text)]
     review_cause = False
@@ -395,7 +425,7 @@ def meaning_issue(claim, sources, *, decision=False):
             continue
         if not question and changed_list(sentences, part):
             return "list_binding"
-        if not question and _new_cause(part, sentences):
+        if not direct and not question and _new_cause(part, sentences):
             review_cause = True
         ranked = sorted(
             ((len(tokens & terms), i, s, asking) for i, (s, asking, terms) in enumerate(sentences)),
@@ -423,7 +453,7 @@ def meaning_issue(claim, sources, *, decision=False):
             options = declarative
         else:
             options = [s for s, _ in peers]
-        compared = [_compare(s, part, decision=decision) for s in options[:6]]
+        compared = [_compare(s, part, decision=decision, direct=direct) for s in options[:6]]
         if compared[0]:
             return compared[0]
         if "commitment" in compared[1:] and not any(
