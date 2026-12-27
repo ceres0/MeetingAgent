@@ -38,7 +38,8 @@ TOKENS = {
     "十": 10,
 }
 NAMES = {
-    "scope": "确定查阅范围",
+    "locate_first": "找最早一场的原话",
+    "locate_last": "找最近一场的原话",
     "open_tasks": "查本地未完成任务",
     "read_origins": "回看任务原始分工",
     "search_records": "按登记编号找状态消息",
@@ -65,6 +66,7 @@ class Inquiry(StrictModel):
     meeting_ids: list[str] = Field(default_factory=list, max_length=24)
     max_steps: int = Field(default=10, ge=1, le=14, strict=True)
     planner: Literal["auto", "local", "model"] = "auto"
+    focus: Literal["investigate", "locate"] = "investigate"
 
     @field_validator("goal")
     @classmethod
@@ -97,6 +99,8 @@ def interpret(request):
     issue = list(dict.fromkeys(links(goal)))
     topics = SUBJECT.findall(goal)
     action = ACTION.findall(goal)
+    if request.focus == "locate" and request.task_id:
+        return subject, "定位单条原话时请只选主题，不要同时指定任务。"
     if not subject:
         targets = list(dict.fromkeys(issue or topics or action))
         if len(targets) > 1:
@@ -111,6 +115,8 @@ def interpret(request):
             re.I,
         ):
             return "", "请在主题框填入会议里的原词，或用引号标出要核对的议题。"
+    if request.focus == "locate" and not subject:
+        return subject, "请填写要定位的主题或完整工单号。"
     if re.fullmatch(r"#\d+", subject):
         return subject, "请补全工单所属的组织和仓库。"
     if len(subject) > 160 or (subject and len(subject) < 2):
@@ -172,6 +178,23 @@ class Investigation:
             if tool not in self.done:
                 options.append(Option(tool, why, value))
 
+        if self.request.focus == "locate":
+            if self.done:
+                return []
+            early = bool(
+                re.search(
+                    r"最早|首次|第一次|起点|开端|最初|最先|立项|来源|当初|最开始|起源|源头|original|first|earliest",
+                    self.request.goal,
+                    re.I,
+                )
+            )
+            return sorted(
+                [
+                    Option("locate_first", "按日期正序找首次记录。", 100 if early else 80),
+                    Option("locate_last", "按日期倒序找近期进展。", 90),
+                ],
+                key=lambda x: -x.value,
+            )
         if self.primary_topic:
             offer("recent_topic", "先找含完整主题的原话。", 100)
             if not issue_key(self.subject) and not ACTION.fullmatch(self.subject):
@@ -245,7 +268,9 @@ class Investigation:
             }
             try:
                 tool = self.planner.choose(
-                    self.request.goal, signals, [x.visible() for x in options]
+                    self.request.goal,
+                    signals,
+                    [x.visible() for x in sorted(options, key=lambda item: item.tool)],
                 )
                 chosen = next(x for x in options if x.tool == tool)
                 return chosen, "model"
@@ -278,6 +303,15 @@ class Investigation:
     def execute(self, tool):
         room = self.room
         q = self.request
+        if tool in {"locate_first", "locate_last"}:
+            earliest = tool == "locate_first"
+            subset = [m for m in room.rows if m["meeting_date"]]
+            if earliest:
+                subset.reverse()
+            self.mentions, _ = room.topic(self.subject, subset, discover=False, cap=1)
+            if self.mentions:
+                self.mentions[0]["edge"] = "earliest" if earliest else "latest"
+            return len(self.mentions)
         if tool == "open_tasks":
             self.tasks, self.total = open_tasks(
                 room, q.project_id, q.task_id, self.subject, self.only_blocked
@@ -333,7 +367,7 @@ class Investigation:
             ordered.remove(dated[-1])
             ordered.insert(1, dated[-1])
         questions = [f"{t['owner'] or '负责人待定'} · {t['title']}　{t['question']}" for t in tasks]
-        if self.subject and not tasks:
+        if self.subject and not tasks and self.request.focus != "locate":
             if not self.mentions:
                 questions.append("当前范围没有找到直接提及。是否有其他名称，或需要补充会议？")
             elif issue_key(self.subject):
@@ -360,6 +394,7 @@ class Investigation:
         state = "partial" if missing else "ready" if useful else "clarify"
         return {
             "subject": self.subject,
+            "focus": self.request.focus,
             "state": state,
             "message": " ".join(missing)
             or (
@@ -413,6 +448,8 @@ def investigate(store, workspace, request, planner=None, *, strategy=Investigati
                 meetings = meetings[:recent]
         if not meetings:
             note = "没有可查阅的会议，请先导入或选择其他会议。"
+        if request.focus == "locate" and not any(m["meeting_date"] for m in meetings):
+            note = "此范围还没有注明日期的会议，无法确定先后。"
         if request.planner == "model" and not planner:
             note = "本机未启用模型规划。可选择本地策略。"
         room = ReadingRoom(store, db, workspace, meetings)
