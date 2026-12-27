@@ -219,9 +219,7 @@ class Investigation:
         if not self.reference_counts and self.references:
             other = self.other_meetings()
             for target in self.references:
-                self.reference_counts[target] = sum(
-                    1 for _ in self.room.candidates(issue_key(target).terms, other)
-                )
+                self.reference_counts[target] = self.room.estimate(issue_key(target), other)
         return next(
             (
                 k

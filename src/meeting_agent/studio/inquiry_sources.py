@@ -106,6 +106,17 @@ class ReadingRoom:
             if mid in text and (text[mid] is None or any(w in text[mid] for w in words)):
                 yield m
 
+    def estimate(self, issue, subset):
+        # Ranking a prefix occurrence (e.g. #12 in #120) ahead of an
+        # actual independent ticket wastes the last allowed tool call.
+        text = self._prefilter()
+        pattern = issue.pattern()
+        return sum(
+            1
+            for m in self.candidates(issue.terms, subset)
+            if text[m["meeting_id"]] is None or pattern.search(text[m["meeting_id"]])
+        )
+
     def quote(self, mid, t, kind, where=None):
         doc = self.books[mid]
         return {
@@ -156,10 +167,13 @@ class ReadingRoom:
                         if (issue and target == key_of(issue)) or len(outgoing) >= 24:
                             continue
                         # Quote must visibly support both ends of the link.
-                        if target not in links(quote["text"]):
-                            continue
                         if len(outgoing[target]) < 3:
-                            outgoing[target].append({**quote, "kind": "bridge"})
+                            # At most one complete cited turn. A shortened
+                            # excerpt may cut the second identifier in half.
+                            bridge = {**quote, "kind": "bridge"}
+                            if target not in links(quote["text"]):
+                                bridge["text"] = t["text"]
+                            outgoing[target].append(bridge)
                 if not discover:
                     break
             if first:

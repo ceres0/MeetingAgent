@@ -80,7 +80,11 @@ def score_topics(store, arm, split, model):
             trace = []
         else:
             result = investigate(
-                store, space, q, model, strategy=Fixed if arm == "fixed" else Investigation
+                store,
+                space,
+                q,
+                model,
+                strategy=Fixed if arm in {"fixed", "ordered"} else Investigation,
             )
             evidence = result["evidence"]
             follow = result["related"]
@@ -146,7 +150,11 @@ def score_tasks(store, arm, split, model):
         q = Inquiry(project_id=data["pid"], task_id=tid, max_steps=5)
         tick = time.perf_counter()
         result = investigate(
-            store, "local", q, model, strategy=Fixed if arm == "fixed" else Investigation
+            store,
+            "local",
+            q,
+            model,
+            strategy=Fixed if arm in {"fixed", "ordered"} else Investigation,
         )
         elapsed = time.perf_counter() - tick
         (finding,) = result["findings"]
@@ -221,7 +229,11 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("source", choices=("tasks", "topics"))
     p.add_argument("split", choices=("dev", "test"))
-    p.add_argument("arms", nargs="+", choices=("brief", "fixed", "first", "adaptive", "model"))
+    p.add_argument(
+        "arms",
+        nargs="+",
+        choices=("brief", "fixed", "first", "adaptive", "model", "final", "ordered"),
+    )
     p.add_argument("--model-dir", type=Path)
     a = p.parse_args()
     for arm in a.arms:
