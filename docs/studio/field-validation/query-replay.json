@@ -1,0 +1,10 @@
+{
+  "pfcc": {
+    "direction_checks": 480,
+    "timeline_checks": 864
+  },
+  "ppsigs": {
+    "direction_checks": 480,
+    "timeline_checks": 864
+  }
+}

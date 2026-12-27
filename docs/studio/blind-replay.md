@@ -151,3 +151,5 @@ python -m scripts.public_eval.vote_sensitivity --write
 ```
 
 每种检索安排交错运行三遍，单独计时组不要与模型推断同时运行。模型方向选择各题单次记录，题目与参照日期来源独立。时间受硬件、后台任务影响，复核时优先看相同题目、目标覆盖、错误引用、打开份次和实际模型调用数。若只想检查存档，不要使用 `--write`。所有匿名文件在 [field-validation](field-validation/) 中。
+
+若需核对 1.42 结构化导入修订对旧查证结果的影响，在上述查询和方向回放完成后运行 `python -m scripts.public_eval.query_replay`。该脚本只重跑实际定序或按候选分布查找的操作，不重建、猜测或复用模型的选择。

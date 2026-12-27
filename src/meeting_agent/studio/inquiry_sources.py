@@ -4,6 +4,7 @@ The lexical prefilter can over-select old versions. A citation can only be
 constructed from a current, corrected turn in the selected meeting set.
 """
 
+import json
 import re
 from collections import defaultdict
 
@@ -50,6 +51,8 @@ class ReadingRoom:
         self.passes = 0
         self.missing = set()
         self.index = None
+        self.labels = None
+        self.probe_chars = 0
         self.limits = set()
         if len(meetings) > MAX_MEETINGS:
             self.limits.add("scope")
@@ -90,22 +93,54 @@ class ReadingRoom:
                  ) AS changed FROM meetings m
                  WHERE m.workspace_id=? AND m.meeting_id IN ({placeholders})
                  ORDER BY m.meeting_date DESC, m.created_at DESC,m.meeting_id"""
-        size = 0
         for row in self.db.execute(query, (self.workspace, *self.scope)):
-            size += len(row["transcript"])
-            if size > MAX_PROBE:
+            if self.probe_chars + len(row["transcript"]) > MAX_PROBE:
                 self.limits.add("index")
                 break
+            self.probe_chars += len(row["transcript"])
             self.index[row["meeting_id"]] = None if row["changed"] else row["transcript"].casefold()
         return self.index
 
-    def candidates(self, terms, subset=None):
+    def _labels(self):
+        """Separate metadata can name a speaker absent from the plain transcript."""
+        if self.labels is not None:
+            return self.labels
+        self.labels = {}
+        unchanged = [mid for mid, text in self._prefilter().items() if text is not None]
+        if not unchanged:
+            return self.labels
+        marks = ",".join("?" for _ in unchanged)
+        # Plain text and subtitle labels are already present in the transcript.
+        # Older API records without an intake receipt can have separate speakers.
+        query = f"""SELECT mm.meeting_id,mm.segments FROM meeting_metadata mm
+            LEFT JOIN studio_sources s USING(workspace_id,meeting_id)
+            WHERE mm.workspace_id=? AND mm.meeting_id IN ({marks})
+            AND (s.parts IS NULL OR EXISTS (
+                SELECT 1 FROM json_each(s.parts) p WHERE
+                json_extract(p.value,'$.format') NOT IN ('text','srt','vtt')
+            )) ORDER BY mm.meeting_id"""
+        for mid, raw in self.db.execute(query, (self.workspace, *unchanged)):
+            if self.probe_chars + len(raw) > MAX_PROBE:
+                self.limits.add("index")
+                break
+            self.probe_chars += len(raw)
+            self.labels[mid] = {
+                v["speaker"].casefold() for v in json.loads(raw) if v.get("speaker")
+            }
+        return self.labels
+
+    def candidates(self, terms, subset=None, *, include_labels=False):
         self.passes += 1
         text = self._prefilter()
+        names = self._labels() if include_labels else {}
         words = tuple(dict.fromkeys(w.casefold() for w in terms if w))
         for m in self.rows if subset is None else subset:
             mid = m["meeting_id"]
-            if mid in text and (text[mid] is None or any(w in text[mid] for w in words)):
+            if mid in text and (
+                text[mid] is None
+                or any(w in text[mid] for w in words)
+                or any(w in name for name in names.get(mid, ()) for w in words)
+            ):
                 yield m
 
     def estimate(self, issue, subset):
@@ -138,7 +173,9 @@ class ReadingRoom:
         pattern = issue.pattern() if issue else None
         primary = issue_key(exclude)
         exclude_pattern = primary.pattern() if primary else None
-        pending = list(self.candidates(issue.terms if issue else (needle,), subset))
+        pending = list(
+            self.candidates(issue.terms if issue else (needle,), subset, include_labels=not issue)
+        )
         matches = []
         outgoing = defaultdict(list)
         # With a single requested endpoint, keep looking in chronological

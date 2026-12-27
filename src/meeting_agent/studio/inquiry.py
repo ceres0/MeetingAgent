@@ -358,7 +358,7 @@ class Investigation:
             if earliest:
                 subset.reverse()
             self.mentions, _ = room.topic(self.subject, subset, discover=False, cap=1)
-            if self.mentions:
+            if self.mentions and not room.limits:
                 self.mentions[0]["edge"] = "earliest" if earliest else "latest"
             return len(self.mentions)
         if tool == "find_registration":
@@ -420,8 +420,9 @@ class Investigation:
         ordered = sorted(self.mentions, key=lambda v: v["meeting_date"] or "", reverse=True)
         dated = [v for v in ordered if v["meeting_date"]]
         if len(dated) >= 2:
-            dated[0]["edge"] = "latest"
-            dated[-1]["edge"] = "earliest"
+            if not self.room.limits and dated[0]["meeting_date"] != dated[-1]["meeting_date"]:
+                dated[0]["edge"] = "latest"
+                dated[-1]["edge"] = "earliest"
             ordered.remove(dated[-1])
             ordered.insert(1, dated[-1])
         questions = [f"{t['owner'] or '负责人待定'} · {t['title']}　{t['question']}" for t in tasks]
@@ -484,6 +485,8 @@ class Investigation:
                 "meetings": len(self.room.rows),
                 "documents_read": len(self.room.books),
                 "text_prefilter": len(self.room.index or {}),
+                "prefilter_characters": self.room.probe_chars,
+                "speaker_metadata": len(self.room.labels or {}),
                 "tasks": self.total,
                 "links_tried": len(self.visited),
                 "links_left": rest,

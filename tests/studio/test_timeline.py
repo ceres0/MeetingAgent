@@ -122,3 +122,81 @@ def test_two_steps_allow_a_cited_link_across_the_recent_boundary(client, focus):
     assert neighbor in linked["via"]["text"] and original in linked["via"]["text"]
     assert linked["evidence"][0]["meeting_date"] == "2026-01-15"
     assert done["coverage"]["documents_read"] == 2
+
+
+def test_separate_speaker_field_survives_a_topic_prefilter_without_exposing_text(client, focus):
+    import json
+
+    packet = {
+        "project_id": focus,
+        "title": "导入的录音",
+        "meeting_date": "2026-01-10",
+        "parts": [
+            {
+                "format": "json",
+                "content": json.dumps(
+                    {
+                        "turns": [
+                            {"speaker": "编辑甲", "text": "这次只做排班演练。"},
+                            {"speaker": "现场协调组", "text": "这一段不会作为仅命中标签的证据。"},
+                        ]
+                    },
+                    ensure_ascii=False,
+                ),
+            }
+        ],
+    }
+    h = client.post("/v1/studio/imports/preview", json=packet).json()["preview_hash"]
+    saved = client.post(
+        "/v1/studio/imports", json={**packet, "preview_hash": h, "idempotency_key": "speaker-json"}
+    ).json()
+    data = timeline(client, focus, subject="现场协调组")
+    assert len(data["evidence"]) == 1
+    row = data["evidence"][0]
+    assert row["kind"] == "label" and row["ref"] == "t2" and row["speaker"] == "现场协调组"
+    assert row["meeting_id"] == saved["meeting_id"]
+    assert "不会作为" not in json.dumps(data, ensure_ascii=False)
+    assert data["coverage"]["documents_read"] == 1
+    assert not timeline(client, focus, subject="char_start")["evidence"]
+    second = import_meeting(client, focus, "组长：联系现场协调组。", "2026-01-16", "新录音")
+    subject = "现场协调组"
+    combined = timeline(client, focus, subject=subject)
+    assert [r["kind"] for r in combined["evidence"]] == ["mention", "label"]
+    only = timeline(client, focus, subject=subject, meeting_ids=[second.split("/")[-1]])
+    assert len(only["evidence"]) == 1 and only["evidence"][0]["kind"] == "mention"
+
+
+def test_cannot_certify_first_date_when_older_meetings_were_outside_budget(
+    client, focus, monkeypatch
+):
+    from meeting_agent.studio import inquiry_sources
+
+    for day in ("01", "02", "03"):
+        import_meeting(client, focus, "主讲：仓库改造签收。", "2026-02-" + day, day)
+    monkeypatch.setattr(inquiry_sources, "MAX_MEETINGS", 2)
+    for method in ("locate", "timeline", "investigate"):
+        result = ask(client, focus, focus=method, subject="仓库改造", goal="看最早一次记录")
+        assert result["state"] == "partial" and "scope" in result["coverage"]["limits"]
+        assert result["evidence"] and all("edge" not in r for r in result["evidence"])
+
+
+def test_metadata_respects_probe_budget_and_cannot_assert_a_complete_absence(
+    client, focus, monkeypatch
+):
+    from meeting_agent.studio import inquiry_sources
+
+    data = {
+        "title": "转写",
+        "meeting_date": "2026-03-02",
+        "project_id": focus,
+        "parts": [
+            {"format": "json", "content": '{"turns":[{"speaker":"甲组负责人","text":"收到。"}]}'}
+        ],
+    }
+    h = client.post("/v1/studio/imports/preview", json=data).json()["preview_hash"]
+    client.post("/v1/studio/imports", json={**data, "preview_hash": h, "idempotency_key": "budget"})
+    monkeypatch.setattr(inquiry_sources, "MAX_PROBE", 8)
+    result = timeline(client, focus, subject="甲组负责人")
+    assert result["state"] == "partial" and result["coverage"]["limits"] == ["index"]
+    assert not result["coverage"]["timeline_complete"]
+    assert result["coverage"]["prefilter_characters"] <= 8 and not result["evidence"]
