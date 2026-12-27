@@ -1,0 +1,211 @@
+{
+  "median_ms": {
+    "base": {
+      "pilot": 551.82,
+      "transfer": 676.81
+    },
+    "small": {
+      "pilot": 203.25,
+      "transfer": 173.91
+    }
+  },
+  "options": [
+    {
+      "cut": 0.5,
+      "pilot": {
+        "A": 0,
+        "R": 2,
+        "U": 0,
+        "eligible": 71
+      },
+      "size": "small",
+      "transfer": {
+        "A": 4,
+        "R": 0,
+        "U": 2,
+        "eligible": 79
+      }
+    },
+    {
+      "cut": 0.2,
+      "pilot": {
+        "A": 0,
+        "R": 1,
+        "U": 0,
+        "eligible": 71
+      },
+      "size": "small",
+      "transfer": {
+        "A": 0,
+        "R": 0,
+        "U": 0,
+        "eligible": 79
+      }
+    },
+    {
+      "cut": 0.1,
+      "pilot": {
+        "A": 0,
+        "R": 1,
+        "U": 0,
+        "eligible": 71
+      },
+      "size": "small",
+      "transfer": {
+        "A": 0,
+        "R": 0,
+        "U": 0,
+        "eligible": 79
+      }
+    },
+    {
+      "cut": 0.05,
+      "pilot": {
+        "A": 0,
+        "R": 0,
+        "U": 0,
+        "eligible": 71
+      },
+      "size": "small",
+      "transfer": {
+        "A": 0,
+        "R": 0,
+        "U": 0,
+        "eligible": 79
+      }
+    },
+    {
+      "cut": 0.01,
+      "pilot": {
+        "A": 0,
+        "R": 0,
+        "U": 0,
+        "eligible": 71
+      },
+      "size": "small",
+      "transfer": {
+        "A": 0,
+        "R": 0,
+        "U": 0,
+        "eligible": 79
+      }
+    },
+    {
+      "cut": 0.001,
+      "pilot": {
+        "A": 0,
+        "R": 0,
+        "U": 0,
+        "eligible": 71
+      },
+      "size": "small",
+      "transfer": {
+        "A": 0,
+        "R": 0,
+        "U": 0,
+        "eligible": 79
+      }
+    },
+    {
+      "cut": 0.5,
+      "pilot": {
+        "A": 0,
+        "R": 1,
+        "U": 0,
+        "eligible": 71
+      },
+      "size": "base",
+      "transfer": {
+        "A": 2,
+        "R": 0,
+        "U": 0,
+        "eligible": 79
+      }
+    },
+    {
+      "cut": 0.2,
+      "pilot": {
+        "A": 0,
+        "R": 0,
+        "U": 0,
+        "eligible": 71
+      },
+      "size": "base",
+      "transfer": {
+        "A": 0,
+        "R": 0,
+        "U": 0,
+        "eligible": 79
+      }
+    },
+    {
+      "cut": 0.1,
+      "pilot": {
+        "A": 0,
+        "R": 0,
+        "U": 0,
+        "eligible": 71
+      },
+      "size": "base",
+      "transfer": {
+        "A": 0,
+        "R": 0,
+        "U": 0,
+        "eligible": 79
+      }
+    },
+    {
+      "cut": 0.05,
+      "pilot": {
+        "A": 0,
+        "R": 0,
+        "U": 0,
+        "eligible": 71
+      },
+      "size": "base",
+      "transfer": {
+        "A": 0,
+        "R": 0,
+        "U": 0,
+        "eligible": 79
+      }
+    },
+    {
+      "cut": 0.01,
+      "pilot": {
+        "A": 0,
+        "R": 0,
+        "U": 0,
+        "eligible": 71
+      },
+      "size": "base",
+      "transfer": {
+        "A": 0,
+        "R": 0,
+        "U": 0,
+        "eligible": 79
+      }
+    },
+    {
+      "cut": 0.001,
+      "pilot": {
+        "A": 0,
+        "R": 0,
+        "U": 0,
+        "eligible": 71
+      },
+      "size": "base",
+      "transfer": {
+        "A": 0,
+        "R": 0,
+        "U": 0,
+        "eligible": 79
+      }
+    }
+  ],
+  "selected": {
+    "cut": 0.1,
+    "diagnosis_only": false,
+    "size": "small"
+  }
+}
