@@ -113,7 +113,10 @@ export async function cloud(
     watch(job, doc);
   };
   const selector = modelPicker();
-  const masked = choice("替换发言人，遮盖常见联系方式和链接", privacy.mask);
+  const masked = choice(
+    "替换发言人，遮盖常见联系方式、链接和 @账号",
+    privacy.mask,
+  );
   const words = h("textarea", {
     placeholder: "可填项目代号、机构名称等，每行一个",
     maxlength: 2100,

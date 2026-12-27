@@ -262,7 +262,7 @@ def _private_copy(doc, minutes, tasks, options, navigation):
             row.get("id"),
         ]
         crosses = any(ref in guard.crossing_refs for ref in related)
-        links = any(ref in guard.link_refs for ref in related)
+        may_clip = any(ref in guard.link_refs or ref in guard.account_refs for ref in related)
         result = {**row}
         for field in keys:
             if not row.get(field):
@@ -270,7 +270,7 @@ def _private_copy(doc, minutes, tasks, options, navigation):
             value = guard.text(row[field])
             # A shortened sentence can start *inside* a parameter or host,
             # even when the original URL fits in a single source turn.
-            if crosses or links and not any(value in displayed.get(ref, "") for ref in related):
+            if crosses or may_clip and not any(value in displayed.get(ref, "") for ref in related):
                 value = "〔含敏感片段，请在本机核对〕"
             result[field] = value
         return result

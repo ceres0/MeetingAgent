@@ -17,6 +17,23 @@ _CONTACT = re.compile(
     r"|(?P<mobile>(?<!\d)(?:\+?86[ -]?)?1[3-9]\d[ -]?\d{4}[ -]?\d{4}(?!\d))",
     re.IGNORECASE,
 )
+# Explicit account tokens are not proof of who spoke. Hide them without
+# creating a reversible identity. Links and mail addresses take precedence.
+_ACCOUNT = re.compile(
+    r"<[@＠][^<>\s|]+(?:\|[^<>\r\n]*)?>"
+    r"|(?<![a-zA-Z0-9_])[@＠](?:"
+    r"[a-zA-Z0-9_][a-zA-Z0-9_.-]*(?:/[a-zA-Z0-9_][a-zA-Z0-9_.-]*)?"
+    r"(?:[@＠:][a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)+)?"
+    r"|[\u3400-\u9fff]+)"
+)
+
+
+def _accounts(value):
+    for m in _ACCOUNT.finditer(value):
+        # Keep sentence-final punctuation attached to the surrounding text.
+        yield m.start(), m.end() - int(m[0].endswith(".")), _REPLACEMENTS["account"]
+
+
 # Repeated bare hosts are hidden only after a matching address appeared.
 # Do not classify every build identifier, filename or version as a URL.
 _HOST = re.compile(
@@ -28,6 +45,7 @@ _BARE_PATH = re.compile(r"(?::\d{1,5})?(?:[/?#][^\s<>。；，！？]*)?")
 _ALIAS = re.compile(r"〔成员[A-Z]+〕")
 _REPLACEMENTS = {
     "link": "〔链接〕",
+    "account": "〔账号〕",
     "email": "〔邮箱〕",
     "mobile": "〔手机〕",
     "term": "〔已遮盖〕",
@@ -72,6 +90,7 @@ class DisclosureMask:
         self.reverse = {}
         self.crossing_refs = set()
         self.link_refs = set()
+        self.account_refs = set()
         used = set(_ALIAS.findall(question + "\n" + draft))
         for t in turns:
             for v in (t.get("speaker"), t.get("original_speaker"), t["text"]):
@@ -90,7 +109,7 @@ class DisclosureMask:
                 self.labels[name] = token
                 # If a speaker label itself contains contact data, never
                 # restore it as a generated owner or embed it into a draft.
-                if not _CONTACT.search(name):
+                if not _CONTACT.search(name) and not _ACCOUNT.search(name):
                     self.reverse[token] = name
                 self._insert(name, token, True)
         for t in turns:
@@ -142,6 +161,7 @@ class DisclosureMask:
 
     def _spans(self, value):
         found = [(m.start(), m.end(), _REPLACEMENTS[m.lastgroup]) for m in _CONTACT.finditer(value)]
+        found.extend(_accounts(value))
         found.extend(self._word_spans(value))
         spans = []
         for start, end, token in sorted(found, key=lambda it: (it[0], -it[1])):
@@ -187,6 +207,12 @@ class DisclosureMask:
                 start, end, token = span
                 if end > offset and (token == _REPLACEMENTS["link"] or "//" in full[start:end]):
                     self.link_refs.add(turn["id"])
+                if end > offset and (
+                    token == _REPLACEMENTS["account"]
+                    or "@" in full[start:end]
+                    or "＠" in full[start:end]
+                ):
+                    self.account_refs.add(turn["id"])
                 if end > offset and (start < offset or end > limit):
                     # Derived snippets may omit the beginning of a protected
                     # value. Keep the owning refs, never the raw fragments.
