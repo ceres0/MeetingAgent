@@ -1,0 +1,242 @@
+{
+  "all": {
+    "both": {
+      "automatic": 160,
+      "clusters": 48,
+      "delta_pp": -16.67,
+      "gain": 0,
+      "loss": 32,
+      "n": 192,
+      "paired_interval_pp": [
+        -23.96,
+        -10.42
+      ],
+      "reference": 192
+    },
+    "first_if_empty": {
+      "automatic": 160,
+      "clusters": 48,
+      "delta_pp": 7.29,
+      "gain": 20,
+      "loss": 6,
+      "n": 192,
+      "paired_interval_pp": [
+        1.04,
+        14.58
+      ],
+      "reference": 146
+    },
+    "first_if_unsure": {
+      "automatic": 160,
+      "clusters": 48,
+      "delta_pp": 13.54,
+      "gain": 26,
+      "loss": 0,
+      "n": 192,
+      "paired_interval_pp": [
+        7.29,
+        19.79
+      ],
+      "reference": 134
+    },
+    "local": {
+      "automatic": 160,
+      "clusters": 48,
+      "delta_pp": 39.58,
+      "gain": 82,
+      "loss": 6,
+      "n": 192,
+      "paired_interval_pp": [
+        32.29,
+        46.88
+      ],
+      "reference": 84
+    },
+    "model": {
+      "automatic": 160,
+      "clusters": 48,
+      "delta_pp": 6.25,
+      "gain": 14,
+      "loss": 2,
+      "n": 192,
+      "paired_interval_pp": [
+        1.04,
+        11.46
+      ],
+      "reference": 148
+    },
+    "rule": {
+      "automatic": 160,
+      "clusters": 48,
+      "delta_pp": 21.88,
+      "gain": 70,
+      "loss": 28,
+      "n": 192,
+      "paired_interval_pp": [
+        14.58,
+        28.12
+      ],
+      "reference": 118
+    }
+  },
+  "pfcc": {
+    "both": {
+      "automatic": 80,
+      "clusters": 24,
+      "delta_pp": -16.67,
+      "gain": 0,
+      "loss": 16,
+      "n": 96,
+      "paired_interval_pp": [
+        -27.08,
+        -8.33
+      ],
+      "reference": 96
+    },
+    "first_if_empty": {
+      "automatic": 80,
+      "clusters": 24,
+      "delta_pp": 4.17,
+      "gain": 8,
+      "loss": 4,
+      "n": 96,
+      "paired_interval_pp": [
+        -6.25,
+        14.58
+      ],
+      "reference": 76
+    },
+    "first_if_unsure": {
+      "automatic": 80,
+      "clusters": 24,
+      "delta_pp": 14.58,
+      "gain": 14,
+      "loss": 0,
+      "n": 96,
+      "paired_interval_pp": [
+        6.25,
+        25.0
+      ],
+      "reference": 66
+    },
+    "local": {
+      "automatic": 80,
+      "clusters": 24,
+      "delta_pp": 37.5,
+      "gain": 40,
+      "loss": 4,
+      "n": 96,
+      "paired_interval_pp": [
+        27.08,
+        47.92
+      ],
+      "reference": 44
+    },
+    "model": {
+      "automatic": 80,
+      "clusters": 24,
+      "delta_pp": 8.33,
+      "gain": 8,
+      "loss": 0,
+      "n": 96,
+      "paired_interval_pp": [
+        2.08,
+        16.67
+      ],
+      "reference": 72
+    },
+    "rule": {
+      "automatic": 80,
+      "clusters": 24,
+      "delta_pp": 18.75,
+      "gain": 34,
+      "loss": 16,
+      "n": 96,
+      "paired_interval_pp": [
+        8.33,
+        29.17
+      ],
+      "reference": 62
+    }
+  },
+  "ppsigs": {
+    "both": {
+      "automatic": 80,
+      "clusters": 24,
+      "delta_pp": -16.67,
+      "gain": 0,
+      "loss": 16,
+      "n": 96,
+      "paired_interval_pp": [
+        -27.08,
+        -8.33
+      ],
+      "reference": 96
+    },
+    "first_if_empty": {
+      "automatic": 80,
+      "clusters": 24,
+      "delta_pp": 10.42,
+      "gain": 12,
+      "loss": 2,
+      "n": 96,
+      "paired_interval_pp": [
+        0.0,
+        20.83
+      ],
+      "reference": 70
+    },
+    "first_if_unsure": {
+      "automatic": 80,
+      "clusters": 24,
+      "delta_pp": 12.5,
+      "gain": 12,
+      "loss": 0,
+      "n": 96,
+      "paired_interval_pp": [
+        4.17,
+        20.83
+      ],
+      "reference": 68
+    },
+    "local": {
+      "automatic": 80,
+      "clusters": 24,
+      "delta_pp": 41.67,
+      "gain": 42,
+      "loss": 2,
+      "n": 96,
+      "paired_interval_pp": [
+        31.25,
+        52.08
+      ],
+      "reference": 40
+    },
+    "model": {
+      "automatic": 80,
+      "clusters": 24,
+      "delta_pp": 4.17,
+      "gain": 6,
+      "loss": 2,
+      "n": 96,
+      "paired_interval_pp": [
+        -4.17,
+        12.5
+      ],
+      "reference": 76
+    },
+    "rule": {
+      "automatic": 80,
+      "clusters": 24,
+      "delta_pp": 25.0,
+      "gain": 36,
+      "loss": 12,
+      "n": 96,
+      "paired_interval_pp": [
+        14.58,
+        35.42
+      ],
+      "reference": 56
+    }
+  }
+}
