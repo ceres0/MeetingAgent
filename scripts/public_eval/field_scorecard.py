@@ -629,6 +629,36 @@ def dataset():
         "每页重查",
         "复用位置",
     )
+    accounts = load("account-redaction")
+    before, final = accounts["test"]["baseline"], accounts["test"]["handlefinal"]
+    story(
+        "1.31.1",
+        "核对",
+        "正文里的账号没有发言人标签",
+        "365 份复核记录的可选遮盖",
+        "单独识别明确的账号提及。在本次处理材料里，额外查找部分不带 @ 的同名英文词，防止衍生短句从中间截断。",
+        "按文件与标记去重，不代表人数。这里只查已知的显式账号式标记，未实际发给模型。姓名、普通词及其他写法仍要核对。旧副本不会自动更新。",
+        "account-redaction",
+        "account-redaction",
+        [
+            metric(
+                "模型材料的原始账号匹配",
+                before["preview_visible"],
+                final["preview_visible"],
+                before["handles"],
+                True,
+            ),
+            metric(
+                "JSON 副本原始账号匹配",
+                before["json_visible"],
+                final["json_visible"],
+                before["handles"],
+                True,
+            ),
+        ],
+        "原遮盖",
+        "修复后",
+    )
     return result
 
 
