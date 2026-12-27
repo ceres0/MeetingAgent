@@ -8,8 +8,8 @@ from sklearn.feature_extraction import DictVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import roc_auc_score
 
-from meeting_agent.studio.evidence_alignment import features
 from scripts.public_eval.enterprise_contrasts import contrasts
+from scripts.public_eval.enterprise_lexical import features
 from scripts.public_eval.enterprise_nli import DATA
 
 

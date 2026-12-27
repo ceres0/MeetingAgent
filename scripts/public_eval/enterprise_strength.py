@@ -7,7 +7,8 @@ classifier can run in a standard Python installation without an ML runtime.
 import re
 from dataclasses import dataclass
 
-from meeting_agent.studio.evidence_alignment import compatible, mapping, scan
+from meeting_agent.studio.evidence_alignment import mapping, scan
+from scripts.public_eval.enterprise_lexical import compatible
 
 BRANCHES = {
     "intent": "plan",

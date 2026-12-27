@@ -13,6 +13,8 @@ from scripts.public_eval.pair_generate import BATCHES, digest_answers, records
 
 OLD_STAGES = ("pilot", "transfer", "sealed", "business", "support", "retest")
 DOMAINS = {
+    "web": "web",
+    "pdf": "pdf",
     "business": "issuer",
     "issuers": "issuer",
     "issuer": "issuer",

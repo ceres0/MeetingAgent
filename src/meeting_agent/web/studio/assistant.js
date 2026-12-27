@@ -908,6 +908,36 @@ function literalMatches(result) {
       ),
   ];
 }
+function reviewSource(note) {
+  const ref = note.refs?.[0];
+  const turn = S.byId.get(ref);
+  const points = Array.from(turn?.text || "");
+  const [start, end] = note.source_span || [];
+  if (
+    note.refs.length !== 1 ||
+    !Number.isInteger(start) ||
+    !Number.isInteger(end) ||
+    start < 0 ||
+    end <= start ||
+    end > points.length ||
+    end - start > 12
+  )
+    return citations(note.refs, true);
+  // Only show an exact slice of the local citation. No generated wording.
+  const excerpt = points.slice(start, end).join("");
+  const doc = S.doc;
+  const revision = doc.content_revision;
+  return btn(
+    "查看原话中的“" + excerpt + "”",
+    () => {
+      if (S.doc !== doc || S.doc.content_revision !== revision) return;
+      evidence(ref, { ref, start, end });
+    },
+    "btn sm",
+    "right",
+    { title: "定位到" + stamp(turn) + "的限定语", "data-ref": ref },
+  );
+}
 export function claimNotice(result) {
   const checks = result.claim_checks;
   const notes = result.withheld || [];
@@ -939,7 +969,7 @@ export function claimNotice(result) {
           div(
             "stack-tight",
             sub(note.reason),
-            div("row wrap", citations(note.refs, true)),
+            div("row wrap", reviewSource(note)),
           ),
         ),
         sub("点击查看原话。撤下的内容不会进入任务或导出稿。"),

@@ -8,6 +8,10 @@ from meeting_agent.studio.relations import changed_list, compare_relation
 
 REVIEW_RELATIONS = frozenset({"causal", "attribution", "speech_act"})
 REASONS = {
+    "qualifier_plan": "原话谈到计划或目标，改述可能把它写成了现有业务或身份。",
+    "qualifier_forecast": "请核对时间和把握程度，原话中的预期或可能性在改述中可能丢失。",
+    "qualifier_capacity": "原话描述的是能力或潜在效果，改述可能把它写成了实际成果。",
+    "qualifier_bound": "请核对数字附近的限定，估计值、上限或下限不一定是实际值。",
     "organization": "原话涉及下属机构或子公司，请核对是否把它的情况写到了上级机构名下。",
     "judgment": "原话提及影响，尚不能确认方向或严重程度。",
     "degree": "引文和改写对程度的限定不同，请核对原意。",

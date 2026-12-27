@@ -13,8 +13,8 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import roc_auc_score
 from sklearn.model_selection import GroupKFold
 
-from meeting_agent.studio.evidence_alignment import features
 from scripts.public_eval.enterprise_contrasts import contrasts
+from scripts.public_eval.enterprise_lexical import features
 from scripts.public_eval.enterprise_linear import eligible, score
 from scripts.public_eval.enterprise_nli import DATA
 
@@ -44,14 +44,14 @@ def enhance():
                 yield src + pad, claim + pad, target, 0.4
 
 
-def prepare(rows, augmented):
+def prepare(rows, augmented, extract=features):
     data = [(r["source"], r["claim"], int(r["label"] == "R"), 1.0) for r in rows]
     if augmented:
         data.extend(enhance())
     else:
         data.extend((s, t, y, 1.0) for _, s, t, y in contrasts())
     vector = DictVectorizer(sparse=False)
-    x = vector.fit_transform(features(s, t) for s, t, _, _ in data)
+    x = vector.fit_transform(extract(s, t) for s, t, _, _ in data)
     return (
         x,
         np.array([row[2] for row in data]),
