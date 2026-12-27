@@ -12,7 +12,16 @@ from scripts.public_eval.council_archive import MANIFEST
 from scripts.public_eval.field_archive import path_for
 
 OUT = PUBLIC / "source-trace.json"
-GROUPS = ("pilot", "transfer", "sealed", "business", "rewrite", "council-traced", "support")
+GROUPS = (
+    "pilot",
+    "transfer",
+    "sealed",
+    "business",
+    "rewrite",
+    "council-traced",
+    "support",
+    "retest",
+)
 
 
 def rendered(path, page_index):
@@ -34,16 +43,17 @@ def build():
     meetings = {key(norm(body)): body for _, _, body in docs()}
     pairs = load(PUBLIC / "pair-sources.json")["files"]
     external = load(PUBLIC / "support-archive.json")
+    retest = load(PUBLIC / "retest-archive.json")
     companies = load(PUBLIC / "blind-business-files.json")["files"]
     issuers = {
         d: u
-        for x in (companies, pairs["issuers"], external["issuer"])
+        for x in (companies, pairs["issuers"], external["issuer"], retest["issuer"])
         for u, d in x.items()
         if len(d) == 64
     }
     older = {
         d: k
-        for x in (pairs["committee"], external["committee"])
+        for x in (pairs["committee"], external["committee"], retest["committee"])
         for k, d in x.items()
         if len(d) == 64
     }
@@ -101,6 +111,7 @@ def verify(data):
         "rewrite": "pair-sources",
         "council-traced": "council-layout",
         "support": "support-sample",
+        "retest": "retest-sample",
     }.items():
         samples[k] = load(PUBLIC / (f + ".json"))
     assert set(GROUPS) == set(samples) == set(data)

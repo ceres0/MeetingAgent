@@ -1,5 +1,6 @@
 """One intact spoken answer per new record; keep prior issuers, excerpts and duplicates out."""
 
+import argparse
 import json
 import re
 from collections import Counter
@@ -43,12 +44,14 @@ def speech(raw):
             yield i, item[1]
 
 
-def prior():
+def prior(retest):
     history, stamps = inventory()
     records = [
         load(PUBLIC / "blind-business-files.json")["files"],
         load(PUBLIC / "pair-sources.json")["files"]["issuers"],
     ]
+    if retest:
+        records.append(load(MANIFEST)["issuer"])
     packets = [history]
     links = set()
     for files in records:
@@ -66,12 +69,21 @@ def prior():
         for group in ("pilot", "transfer", "sealed", "business", "rewrite", "council-raw")
         for item in load(WORK / (group + ".json"))
     ]
+    if retest:
+        known.extend(
+            norm(v[-1])
+            for stage in ("council-traced", "support")
+            for v in load(WORK / (stage + ".json"))
+        )
     return "\n".join(packets), stamps, links, known
 
 
-def freeze():
-    sources = load(MANIFEST)
-    history, stamps, links, known = prior()
+def freeze(series):
+    retest = series == "retest"
+    start = "2026-07-01" if retest else "2026-09-01"
+    ledger = PUBLIC / (series + "-sample.json")
+    sources = load(PUBLIC / (series + "-archive.json"))
+    history, stamps, links, known = prior(retest)
     old = norm(history) + "\n" + "\n".join(known)
     vectors = [grams(text) for text in known]
     rows = []
@@ -114,7 +126,7 @@ def freeze():
                     stats["identity"] += 1
                     continue
                 day = chosen_date(head)
-                if not day or not "2026-09-01" <= day <= ident.split("/")[-2]:
+                if not day or not start <= day <= ident.split("/")[-2]:
                     stats["unknown_date_or_outside_window"] += 1
                     continue
                 if code[1] in history or code[1] in issuers or company[0][-12:] in history:
@@ -162,13 +174,15 @@ def freeze():
             raise ValueError("unexplained omissions")
     raw = json.dumps(sorted(rows), ensure_ascii=False, separators=(",", ":"))
     data = {"input": key(raw), "n": len(rows), "domains": counters}
-    target = WORK / "support.json"
-    if target.exists() and target.read_text() != raw or LEDGER.exists() and load(LEDGER) != data:
+    target = WORK / (series + ".json")
+    if target.exists() and target.read_text() != raw or ledger.exists() and load(ledger) != data:
         raise ValueError("sample changed")
     target.write_text(raw)
-    LEDGER.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n")
+    ledger.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n")
     print(data)
 
 
 if __name__ == "__main__":
-    freeze()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--series", choices=["support", "retest"], default="support")
+    freeze(parser.parse_args().series)

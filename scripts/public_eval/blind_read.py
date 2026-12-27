@@ -98,7 +98,7 @@ def labeled(stage):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("stage", choices=(*STAGES, "support"))
+    p.add_argument("stage", choices=(*STAGES, "support", "retest"))
     p.add_argument("--start", type=int, default=1)
     p.add_argument("--stop", type=int)
     p.add_argument("--labels", nargs="+")

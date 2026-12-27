@@ -74,8 +74,8 @@ def inputs(stage):
     if stage == "smoke":
         return [("synthetic", CHECK)]
     p = WORK / (stage + ".json")
-    if stage == "support":
-        record = load(PUBLIC / "support-sample.json")
+    if stage in {"support", "retest"}:
+        record = load(PUBLIC / f"{stage}-sample.json")
     elif stage == "business":
         record = load(PUBLIC / "blind-business-files.json")
     else:
@@ -98,7 +98,7 @@ def run(stage, name):
     ):
         raise ValueError("use the pinned generation prompt")
     rows = inputs(stage)
-    extra = CONDENSE if stage == "support" else ""
+    extra = CONDENSE if stage in {"support", "retest"} else ""
     if (
         extra
         and sha(extra.encode())
@@ -146,7 +146,7 @@ def run(stage, name):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "stage", choices=("smoke", "pilot", "transfer", "sealed", "business", "support")
+        "stage", choices=("smoke", "pilot", "transfer", "sealed", "business", "support", "retest")
     )
     parser.add_argument("name", choices=("small", "large"))
     args = parser.parse_args()

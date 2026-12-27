@@ -23,6 +23,15 @@
     },
     "input": "514fd7815566033533da7975a3dc4c3e508c35aa79cae0bac8d532041e241c46"
   },
+  "retest": {
+    "counts": {
+      "enterprise_pages": 24,
+      "exact_ignoring_space": 72,
+      "text_lines": 48,
+      "total": 72
+    },
+    "input": "bf8d31aae24ed526a0a3b1df68fa79af35a7cf6c4553c5382b8db75763504314"
+  },
   "rewrite": {
     "counts": {
       "enterprise_pages": 32,

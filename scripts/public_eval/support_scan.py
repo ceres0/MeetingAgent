@@ -8,7 +8,7 @@ from scripts.public_eval.blind_read import packet
 from scripts.public_eval.blind_sources import WORK
 from scripts.public_eval.support_model import WEIGHTS, SupportModel
 
-STAGES = ("pilot", "transfer", "support")
+STAGES = ("pilot", "transfer", "support", "retest")
 
 
 def run(size, stages):
