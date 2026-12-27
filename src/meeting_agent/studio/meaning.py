@@ -29,6 +29,12 @@ _FINAL = re.compile(
 _COND = re.compile(
     r"如果|假如|倘若|只要|除非|一旦|前提|待.{1,16}后|之後才|之后才|才能|才可以|方可|须先|若(?!干)|\b(?:if|unless|provided that|subject to|conditional on|only after|pending approval)\b"
 )
+_HEDGE = re.compile(
+    r"可能|或许|恐怕|据说|预计|應該|应该|推测|估计|大概|不一定|看起来|看起來|\b(?:likely|probably|possibly|perhaps|might|may)\b"
+)
+_STATUS = re.compile(
+    r"负责|结束|结束了|完成|交付|上线|提交|终止|发布|支持|通过|采纳|执行|解散|离开|采用|成立|\b(?:will|finished|complete|delivered|closed|approved)\b"
+)
 _NEG = re.compile(
     r"不予|没有|不得|不要|不可|不能|不再|未能|尚未|并非|並非|不(?!仅|只|但|过|管|论|一定|少|同的|同意见)|未(?!来|來)|無|没(?!有)|无(?!论|关)|\b(?:not|never|cannot|no)\b|n't\b"
 )
@@ -182,6 +188,18 @@ def _compare(source, claim, *, decision=False):
             return "condition"
     if _overlap(left, right) < 0.38 and len(shared) < 4:
         return None
+    # Short paraphrases may replace much of the original vocabulary. Check
+    # the relation rather than requiring a near-literal predicate match.
+    if len(shared) >= 3 and _overlap(left, right) >= 0.3:
+        if _COND.search(source) and not _COND.search(claim) and _STATUS.search(claim):
+            return "condition"
+        if (
+            _HEDGE.search(source)
+            and not _HEDGE.search(claim)
+            and ((_NEG.search(source) and _NEG.search(claim)) or _STATUS.search(claim))
+            and not _PROPOSE.search(claim)
+        ):
+            return "modality"
     if len(src_parts) > 1 and len(claim_parts) == 1:
         related = sorted(src_parts, key=lambda s: len(right & _features(s)), reverse=True)
         primary = related[0]

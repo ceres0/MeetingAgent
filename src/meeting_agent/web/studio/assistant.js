@@ -920,6 +920,13 @@ export function claimNotice(result) {
           " 条未完成额外的模型核验，仍保留本地规则检查。请核对引用。",
         "alert",
       ),
+    checks?.long_uncertain > 0 &&
+      hint(
+        "另有 " +
+          checks.long_uncertain +
+          " 条长引文或跨段说法无法充分确认，已保留内容，请结合上下文核对。",
+        "alert",
+      ),
     checks?.local_model &&
       !skipped &&
       sub("已启用本机语义核验，结果仍需结合原话确认。"),

@@ -23,6 +23,7 @@ class ClaimGuard:
         self.calls = 0
         self.skipped = 0
         self.failed = False
+        self.uncertain = 0
         self.cache = {}
 
     def review(self, claim, sources, *, decision=False):
@@ -40,7 +41,15 @@ class ClaimGuard:
         try:
             scores = self.model.score(sources, claim)
             if scores is not None:
-                self.cache[key] = signal(scores)
+                risk = signal(scores)
+                # Neutral on a long or stitched premise is a weak indication
+                # of missing context. Record a caution, not a contradiction.
+                if risk == "weak_support" and (
+                    len(sources) > 1 or len(sources[0]) > 120 or len(claim) > 100
+                ):
+                    self.uncertain += 1
+                    risk = None
+                self.cache[key] = risk
                 return self.cache[key]
         except Exception:
             # A provider exception may include a path, model input or tokenizer text.
@@ -54,6 +63,7 @@ class ClaimGuard:
             "attempts": self.calls,
             "not_scored": self.skipped,
             "failed": self.failed,
+            **({"long_uncertain": self.uncertain} if self.uncertain else {}),
         }
 
 
