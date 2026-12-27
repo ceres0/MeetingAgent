@@ -53,6 +53,8 @@ jobs:
         run: uv run --extra codex python -m scripts.public_eval.heading_report
       - name: Verify speaker heading alignment, local context and controls
         run: uv run --extra codex python -m scripts.public_eval.heading_checks
+      - name: Verify frozen follow-up judgments and local model counts
+        run: uv run --extra codex python -m scripts.public_eval.commitment_report
       - name: Keep the version comparison in sync with the measured results
         run: uv run --extra codex python -m scripts.public_eval.field_scorecard
       - run: uv run --extra codex ruff check .

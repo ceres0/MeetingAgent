@@ -34,6 +34,8 @@ uv run --frozen meeting-agent studio --offline --data-dir runtime/studio
 
 **修改重复的错词。** 打开“逐字稿 → 逐处校词”，填入原词和新词，可按来源和同段其他关键词缩小范围。逐处复听、勾选，再核对所有更改。详见[选择、撤销与实测](docs/studio/terms.md)。
 
+**复核会后分工。** 粘贴[四句会后跟进示例](docs/studio/spoken-work.md)。点“核对整段”查看上下文，确认后再拟为行动。没达成承诺的提示可暂缓、恢复，不参与批量创建。
+
 **试用标题式转写。** 将[带发言标题的示例](docs/studio/heading-sources.md)粘贴到导入框，预览时选择“按标题预览发言”。点引用里的行号可查看原标题、上下文与旁注。
 
 **试用 Word 问答。** 在“导入文件”中选择 DOCX，核对段落和表格后保存。明确分列的问题和答复可以直接筛选，从引用展开整行。问题写在标题或编号里时可[先选配对、保存后停用或恢复](docs/studio/forum.md)。只含录制链接的文件不会自动取得录音。参看[Word 入口与边界](docs/studio/word.md)。

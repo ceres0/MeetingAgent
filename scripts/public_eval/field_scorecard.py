@@ -932,6 +932,81 @@ def dataset():
         "按标题读取",
     )
 
+    work = load("spoken-work")
+
+    def positions(name, kind):
+        return sum(row["metrics"][kind] for row in work["comparisons"][name].values())
+
+    story(
+        "1.36",
+        "取舍",
+        "会后需要跟进，还是请人当场发言",
+        "500 行中文发言，单次 AI 初标",
+        "默认优先显示最多四条，补充提示按需展开。两种方式都不会自动填负责人或进入批量创建。",
+        "同样能找到 59 行明确工作，宽松规则误报 18 行，默认 2 行。复核组从 36 行降为 28 行，开发组则增加 8 行。分层抽样不可外推至真实使用率。",
+        "spoken-work",
+        "spoken-work",
+        [
+            metric(
+                "开发组明确工作",
+                work["comparisons"]["lead"]["dev"]["metrics"]["firm"],
+                work["comparisons"]["final"]["dev"]["metrics"]["firm"],
+                48,
+            ),
+            metric(
+                "跨年复核组明确工作",
+                work["comparisons"]["lead"]["review"]["metrics"]["firm"],
+                work["comparisons"]["final"]["review"]["metrics"]["firm"],
+                57,
+            ),
+            metric(
+                "现场、历史等反例被提示",
+                positions("lead", "negative"),
+                positions("final", "negative"),
+                244,
+                True,
+            ),
+        ],
+        "宽松提示",
+        "优先提示",
+    )
+    story(
+        "1.36",
+        "取舍",
+        "多看几条能找回多少",
+        "105 行明确行动与 244 行反例",
+        "愿意多核对时再展开补充线索。已判断的提示可以暂缓和恢复，标题、负责人和条件由人确认。",
+        "额外抽查 80 条默认提示，34 条为明确行动，30 条为请求或未确定安排，16 条仍有干扰。落在同一行不保证选对了交付物。",
+        "spoken-work",
+        "spoken-work",
+        [
+            metric(
+                "明确行动可定位", positions("final", "firm"), positions("expanded", "firm"), 105
+            ),
+            metric(
+                "反例中仍有提示",
+                positions("final", "negative"),
+                positions("expanded", "negative"),
+                244,
+                True,
+            ),
+            metric(
+                "442 份文件中需查看的位置",
+                sum(
+                    v["burden"]["combined"]["total"] for v in work["comparisons"]["final"].values()
+                ),
+                sum(
+                    v["burden"]["combined"]["total"]
+                    for v in work["comparisons"]["expanded"].values()
+                ),
+                lower=None,
+                unit=" 处",
+            ),
+        ],
+        "优先提示",
+        "含补充",
+    )
+
     return result
 
 

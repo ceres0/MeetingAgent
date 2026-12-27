@@ -1,0 +1,1339 @@
+{
+  "comparisons": {
+    "bounded": {
+      "dev": {
+        "burden": {
+          "actions": {
+            "active": 3,
+            "max": 1,
+            "median": 0,
+            "p95": 0,
+            "total": 3
+          },
+          "combined": {
+            "active": 154,
+            "max": 5,
+            "median": 4,
+            "p95": 4,
+            "total": 519
+          },
+          "review": {
+            "active": 154,
+            "max": 4,
+            "median": 4,
+            "p95": 4,
+            "total": 516
+          }
+        },
+        "coverage": {
+          "C_none": 49,
+          "C_review": 6,
+          "D_none": 35,
+          "D_review": 4,
+          "G_none": 20,
+          "G_review": 20,
+          "I_none": 57,
+          "I_review": 4,
+          "N_none": 35,
+          "N_review": 1,
+          "P_none": 4,
+          "P_review": 4,
+          "R_none": 10,
+          "R_review": 1,
+          "owner_prefilled": 0
+        },
+        "metrics": {
+          "firm": 24,
+          "negative": 9,
+          "request": 1,
+          "shown": 40,
+          "unclear": 6
+        },
+        "observed": {
+          "files": 165,
+          "owners": 3
+        },
+        "size": {
+          "C": 55,
+          "D": 39,
+          "G": 40,
+          "I": 61,
+          "N": 36,
+          "P": 8,
+          "R": 11
+        }
+      }
+    },
+    "convert": {
+      "dev": {
+        "burden": {
+          "actions": {
+            "active": 129,
+            "max": 8,
+            "median": 2,
+            "p95": 6,
+            "total": 324
+          },
+          "combined": {
+            "active": 129,
+            "max": 8,
+            "median": 2,
+            "p95": 6,
+            "total": 324
+          },
+          "review": {
+            "active": 0,
+            "max": 0,
+            "median": 0,
+            "p95": 0,
+            "total": 0
+          }
+        },
+        "coverage": {
+          "C_action": 1,
+          "C_none": 54,
+          "D_action": 3,
+          "D_none": 36,
+          "G_none": 40,
+          "I_action": 1,
+          "I_none": 60,
+          "N_none": 36,
+          "P_action": 1,
+          "P_none": 7,
+          "R_none": 11,
+          "owner_prefilled": 6
+        },
+        "metrics": {
+          "firm": 1,
+          "negative": 4,
+          "request": 0,
+          "shown": 6,
+          "unclear": 1
+        },
+        "observed": {
+          "files": 165,
+          "owners": 324
+        },
+        "size": {
+          "C": 55,
+          "D": 39,
+          "G": 40,
+          "I": 61,
+          "N": 36,
+          "P": 8,
+          "R": 11
+        }
+      },
+      "review": {
+        "burden": {
+          "actions": {
+            "active": 169,
+            "max": 8,
+            "median": 1,
+            "p95": 4,
+            "total": 345
+          },
+          "combined": {
+            "active": 169,
+            "max": 8,
+            "median": 1,
+            "p95": 4,
+            "total": 345
+          },
+          "review": {
+            "active": 0,
+            "max": 0,
+            "median": 0,
+            "p95": 0,
+            "total": 0
+          }
+        },
+        "coverage": {
+          "C_action": 1,
+          "C_none": 61,
+          "D_action": 3,
+          "D_none": 30,
+          "G_none": 54,
+          "I_none": 41,
+          "N_action": 2,
+          "N_none": 32,
+          "P_none": 3,
+          "R_action": 1,
+          "R_none": 22,
+          "owner_prefilled": 7
+        },
+        "metrics": {
+          "firm": 0,
+          "negative": 5,
+          "request": 1,
+          "shown": 7,
+          "unclear": 1
+        },
+        "observed": {
+          "files": 277,
+          "owners": 345
+        },
+        "size": {
+          "C": 62,
+          "D": 33,
+          "G": 54,
+          "I": 41,
+          "N": 34,
+          "P": 3,
+          "R": 23
+        }
+      }
+    },
+    "expanded": {
+      "dev": {
+        "burden": {
+          "actions": {
+            "active": 0,
+            "max": 0,
+            "median": 0,
+            "p95": 0,
+            "total": 0
+          },
+          "combined": {
+            "active": 158,
+            "max": 6,
+            "median": 5,
+            "p95": 6,
+            "total": 739
+          },
+          "review": {
+            "active": 158,
+            "max": 6,
+            "median": 5,
+            "p95": 6,
+            "total": 739
+          }
+        },
+        "coverage": {
+          "C_none": 47,
+          "C_review": 8,
+          "D_none": 39,
+          "G_none": 10,
+          "G_review": 30,
+          "I_none": 57,
+          "I_review": 4,
+          "N_none": 36,
+          "P_none": 2,
+          "P_review": 6,
+          "R_none": 8,
+          "R_review": 3,
+          "owner_prefilled": 0
+        },
+        "metrics": {
+          "firm": 36,
+          "negative": 4,
+          "request": 3,
+          "shown": 51,
+          "unclear": 8
+        },
+        "observed": {
+          "files": 165,
+          "owners": 0
+        },
+        "size": {
+          "C": 55,
+          "D": 39,
+          "G": 40,
+          "I": 61,
+          "N": 36,
+          "P": 8,
+          "R": 11
+        }
+      },
+      "review": {
+        "burden": {
+          "actions": {
+            "active": 0,
+            "max": 0,
+            "median": 0,
+            "p95": 0,
+            "total": 0
+          },
+          "combined": {
+            "active": 254,
+            "max": 6,
+            "median": 4,
+            "p95": 6,
+            "total": 1077
+          },
+          "review": {
+            "active": 254,
+            "max": 6,
+            "median": 4,
+            "p95": 6,
+            "total": 1077
+          }
+        },
+        "coverage": {
+          "C_none": 53,
+          "C_review": 9,
+          "D_none": 32,
+          "D_review": 1,
+          "G_none": 21,
+          "G_review": 33,
+          "I_none": 38,
+          "I_review": 3,
+          "N_none": 33,
+          "N_review": 1,
+          "P_review": 3,
+          "R_none": 12,
+          "R_review": 11,
+          "owner_prefilled": 0
+        },
+        "metrics": {
+          "firm": 36,
+          "negative": 5,
+          "request": 11,
+          "shown": 61,
+          "unclear": 9
+        },
+        "observed": {
+          "files": 277,
+          "owners": 0
+        },
+        "size": {
+          "C": 62,
+          "D": 33,
+          "G": 54,
+          "I": 41,
+          "N": 34,
+          "P": 3,
+          "R": 23
+        }
+      }
+    },
+    "final": {
+      "dev": {
+        "burden": {
+          "actions": {
+            "active": 0,
+            "max": 0,
+            "median": 0,
+            "p95": 0,
+            "total": 0
+          },
+          "combined": {
+            "active": 139,
+            "max": 4,
+            "median": 3,
+            "p95": 4,
+            "total": 416
+          },
+          "review": {
+            "active": 139,
+            "max": 4,
+            "median": 3,
+            "p95": 4,
+            "total": 416
+          }
+        },
+        "coverage": {
+          "C_none": 52,
+          "C_review": 3,
+          "D_none": 39,
+          "G_none": 15,
+          "G_review": 25,
+          "I_none": 61,
+          "N_none": 36,
+          "P_none": 2,
+          "P_review": 6,
+          "R_none": 8,
+          "R_review": 3,
+          "owner_prefilled": 0
+        },
+        "metrics": {
+          "firm": 31,
+          "negative": 0,
+          "request": 3,
+          "shown": 37,
+          "unclear": 3
+        },
+        "observed": {
+          "files": 165,
+          "owners": 0
+        },
+        "size": {
+          "C": 55,
+          "D": 39,
+          "G": 40,
+          "I": 61,
+          "N": 36,
+          "P": 8,
+          "R": 11
+        }
+      },
+      "review": {
+        "burden": {
+          "actions": {
+            "active": 0,
+            "max": 0,
+            "median": 0,
+            "p95": 0,
+            "total": 0
+          },
+          "combined": {
+            "active": 223,
+            "max": 4,
+            "median": 2,
+            "p95": 4,
+            "total": 571
+          },
+          "review": {
+            "active": 223,
+            "max": 4,
+            "median": 2,
+            "p95": 4,
+            "total": 571
+          }
+        },
+        "coverage": {
+          "C_none": 57,
+          "C_review": 5,
+          "D_none": 33,
+          "G_none": 29,
+          "G_review": 25,
+          "I_none": 39,
+          "I_review": 2,
+          "N_none": 34,
+          "P_review": 3,
+          "R_none": 16,
+          "R_review": 7,
+          "owner_prefilled": 0
+        },
+        "metrics": {
+          "firm": 28,
+          "negative": 2,
+          "request": 7,
+          "shown": 42,
+          "unclear": 5
+        },
+        "observed": {
+          "files": 277,
+          "owners": 0
+        },
+        "size": {
+          "C": 62,
+          "D": 33,
+          "G": 54,
+          "I": 41,
+          "N": 34,
+          "P": 3,
+          "R": 23
+        }
+      }
+    },
+    "lead": {
+      "dev": {
+        "burden": {
+          "actions": {
+            "active": 3,
+            "max": 1,
+            "median": 0,
+            "p95": 0,
+            "total": 3
+          },
+          "combined": {
+            "active": 162,
+            "max": 7,
+            "median": 6,
+            "p95": 6,
+            "total": 872
+          },
+          "review": {
+            "active": 162,
+            "max": 6,
+            "median": 6,
+            "p95": 6,
+            "total": 869
+          }
+        },
+        "coverage": {
+          "C_none": 51,
+          "C_review": 4,
+          "D_none": 33,
+          "D_review": 6,
+          "G_none": 20,
+          "G_review": 20,
+          "I_none": 58,
+          "I_review": 3,
+          "N_none": 35,
+          "N_review": 1,
+          "P_none": 5,
+          "P_review": 3,
+          "R_none": 10,
+          "R_review": 1,
+          "owner_prefilled": 0
+        },
+        "metrics": {
+          "firm": 23,
+          "negative": 10,
+          "request": 1,
+          "shown": 38,
+          "unclear": 4
+        },
+        "observed": {
+          "files": 165,
+          "owners": 3
+        },
+        "size": {
+          "C": 55,
+          "D": 39,
+          "G": 40,
+          "I": 61,
+          "N": 36,
+          "P": 8,
+          "R": 11
+        }
+      },
+      "review": {
+        "burden": {
+          "actions": {
+            "active": 1,
+            "max": 1,
+            "median": 0,
+            "p95": 0,
+            "total": 1
+          },
+          "combined": {
+            "active": 265,
+            "max": 7,
+            "median": 6,
+            "p95": 6,
+            "total": 1311
+          },
+          "review": {
+            "active": 265,
+            "max": 6,
+            "median": 6,
+            "p95": 6,
+            "total": 1310
+          }
+        },
+        "coverage": {
+          "C_none": 54,
+          "C_review": 8,
+          "D_none": 29,
+          "D_review": 4,
+          "G_none": 21,
+          "G_review": 33,
+          "I_none": 38,
+          "I_review": 3,
+          "N_none": 33,
+          "N_review": 1,
+          "P_review": 3,
+          "R_none": 12,
+          "R_review": 11,
+          "owner_prefilled": 0
+        },
+        "metrics": {
+          "firm": 36,
+          "negative": 8,
+          "request": 11,
+          "shown": 63,
+          "unclear": 8
+        },
+        "observed": {
+          "files": 277,
+          "owners": 1
+        },
+        "size": {
+          "C": 62,
+          "D": 33,
+          "G": 54,
+          "I": 41,
+          "N": 34,
+          "P": 3,
+          "R": 23
+        }
+      }
+    },
+    "original": {
+      "dev": {
+        "burden": {
+          "actions": {
+            "active": 3,
+            "max": 1,
+            "median": 0,
+            "p95": 0,
+            "total": 3
+          },
+          "combined": {
+            "active": 3,
+            "max": 1,
+            "median": 0,
+            "p95": 0,
+            "total": 3
+          },
+          "review": {
+            "active": 0,
+            "max": 0,
+            "median": 0,
+            "p95": 0,
+            "total": 0
+          }
+        },
+        "coverage": {
+          "C_none": 55,
+          "D_none": 39,
+          "G_none": 40,
+          "I_none": 61,
+          "N_none": 36,
+          "P_none": 8,
+          "R_none": 11,
+          "owner_prefilled": 0
+        },
+        "metrics": {
+          "firm": 0,
+          "negative": 0,
+          "request": 0,
+          "shown": 0,
+          "unclear": 0
+        },
+        "observed": {
+          "files": 165,
+          "owners": 3
+        },
+        "size": {
+          "C": 55,
+          "D": 39,
+          "G": 40,
+          "I": 61,
+          "N": 36,
+          "P": 8,
+          "R": 11
+        }
+      },
+      "review": {
+        "burden": {
+          "actions": {
+            "active": 1,
+            "max": 1,
+            "median": 0,
+            "p95": 0,
+            "total": 1
+          },
+          "combined": {
+            "active": 1,
+            "max": 1,
+            "median": 0,
+            "p95": 0,
+            "total": 1
+          },
+          "review": {
+            "active": 0,
+            "max": 0,
+            "median": 0,
+            "p95": 0,
+            "total": 0
+          }
+        },
+        "coverage": {
+          "C_none": 62,
+          "D_none": 33,
+          "G_none": 54,
+          "I_none": 41,
+          "N_none": 34,
+          "P_none": 3,
+          "R_none": 23,
+          "owner_prefilled": 0
+        },
+        "metrics": {
+          "firm": 0,
+          "negative": 0,
+          "request": 0,
+          "shown": 0,
+          "unclear": 0
+        },
+        "observed": {
+          "files": 277,
+          "owners": 1
+        },
+        "size": {
+          "C": 62,
+          "D": 33,
+          "G": 54,
+          "I": 41,
+          "N": 34,
+          "P": 3,
+          "R": 23
+        }
+      }
+    },
+    "restricted": {
+      "dev": {
+        "burden": {
+          "actions": {
+            "active": 0,
+            "max": 0,
+            "median": 0,
+            "p95": 0,
+            "total": 0
+          },
+          "combined": {
+            "active": 118,
+            "max": 4,
+            "median": 2,
+            "p95": 4,
+            "total": 300
+          },
+          "review": {
+            "active": 118,
+            "max": 4,
+            "median": 2,
+            "p95": 4,
+            "total": 300
+          }
+        },
+        "coverage": {
+          "C_none": 52,
+          "C_review": 3,
+          "D_none": 39,
+          "G_none": 19,
+          "G_review": 21,
+          "I_none": 61,
+          "N_none": 36,
+          "P_none": 2,
+          "P_review": 6,
+          "R_none": 10,
+          "R_review": 1,
+          "owner_prefilled": 0
+        },
+        "metrics": {
+          "firm": 27,
+          "negative": 0,
+          "request": 1,
+          "shown": 31,
+          "unclear": 3
+        },
+        "observed": {
+          "files": 165,
+          "owners": 0
+        },
+        "size": {
+          "C": 55,
+          "D": 39,
+          "G": 40,
+          "I": 61,
+          "N": 36,
+          "P": 8,
+          "R": 11
+        }
+      },
+      "review": {
+        "burden": {
+          "actions": {
+            "active": 0,
+            "max": 0,
+            "median": 0,
+            "p95": 0,
+            "total": 0
+          },
+          "combined": {
+            "active": 173,
+            "max": 4,
+            "median": 1,
+            "p95": 4,
+            "total": 334
+          },
+          "review": {
+            "active": 173,
+            "max": 4,
+            "median": 1,
+            "p95": 4,
+            "total": 334
+          }
+        },
+        "coverage": {
+          "C_none": 60,
+          "C_review": 2,
+          "D_none": 32,
+          "D_review": 1,
+          "G_none": 40,
+          "G_review": 14,
+          "I_none": 41,
+          "N_none": 34,
+          "P_none": 2,
+          "P_review": 1,
+          "R_none": 16,
+          "R_review": 7,
+          "owner_prefilled": 0
+        },
+        "metrics": {
+          "firm": 15,
+          "negative": 1,
+          "request": 7,
+          "shown": 25,
+          "unclear": 2
+        },
+        "observed": {
+          "files": 277,
+          "owners": 0
+        },
+        "size": {
+          "C": 62,
+          "D": 33,
+          "G": 54,
+          "I": 41,
+          "N": 34,
+          "P": 3,
+          "R": 23
+        }
+      }
+    },
+    "restricted-plus": {
+      "dev": {
+        "burden": {
+          "actions": {
+            "active": 0,
+            "max": 0,
+            "median": 0,
+            "p95": 0,
+            "total": 0
+          },
+          "combined": {
+            "active": 150,
+            "max": 6,
+            "median": 4,
+            "p95": 6,
+            "total": 624
+          },
+          "review": {
+            "active": 150,
+            "max": 6,
+            "median": 4,
+            "p95": 6,
+            "total": 624
+          }
+        },
+        "coverage": {
+          "C_none": 50,
+          "C_review": 5,
+          "D_none": 39,
+          "G_none": 11,
+          "G_review": 29,
+          "I_none": 59,
+          "I_review": 2,
+          "N_none": 36,
+          "P_none": 2,
+          "P_review": 6,
+          "R_none": 9,
+          "R_review": 2,
+          "owner_prefilled": 0
+        },
+        "metrics": {
+          "firm": 35,
+          "negative": 2,
+          "request": 2,
+          "shown": 44,
+          "unclear": 5
+        },
+        "observed": {
+          "files": 165,
+          "owners": 0
+        },
+        "size": {
+          "C": 55,
+          "D": 39,
+          "G": 40,
+          "I": 61,
+          "N": 36,
+          "P": 8,
+          "R": 11
+        }
+      },
+      "review": {
+        "burden": {
+          "actions": {
+            "active": 0,
+            "max": 0,
+            "median": 0,
+            "p95": 0,
+            "total": 0
+          },
+          "combined": {
+            "active": 240,
+            "max": 6,
+            "median": 3,
+            "p95": 6,
+            "total": 872
+          },
+          "review": {
+            "active": 240,
+            "max": 6,
+            "median": 3,
+            "p95": 6,
+            "total": 872
+          }
+        },
+        "coverage": {
+          "C_none": 58,
+          "C_review": 4,
+          "D_none": 31,
+          "D_review": 2,
+          "G_none": 29,
+          "G_review": 25,
+          "I_none": 39,
+          "I_review": 2,
+          "N_none": 34,
+          "P_review": 3,
+          "R_none": 13,
+          "R_review": 10,
+          "owner_prefilled": 0
+        },
+        "metrics": {
+          "firm": 28,
+          "negative": 4,
+          "request": 10,
+          "shown": 46,
+          "unclear": 4
+        },
+        "observed": {
+          "files": 277,
+          "owners": 0
+        },
+        "size": {
+          "C": 62,
+          "D": 33,
+          "G": 54,
+          "I": 41,
+          "N": 34,
+          "P": 3,
+          "R": 23
+        }
+      }
+    }
+  },
+  "inspections": {
+    "bounded": {
+      "files": 53,
+      "inputs": "18dde7647a4517a85eeb62d97bfd18932956e6b8a17ba43e6ceb2ad73c33af88",
+      "labels": {
+        "C": 11,
+        "D": 3,
+        "G": 19,
+        "I": 17,
+        "N": 2,
+        "P": 4,
+        "R": 4
+      },
+      "scope": 476,
+      "split": "dev"
+    },
+    "final": {
+      "files": 65,
+      "inputs": "e80d50b5fc21408555b763b99910cd4f39ba345bb57a777d475b2cb7a0af65c2",
+      "labels": {
+        "C": 19,
+        "D": 7,
+        "G": 34,
+        "I": 5,
+        "N": 4,
+        "R": 11
+      },
+      "scope": 529,
+      "split": "review"
+    }
+  },
+  "label_hash": "ef4f2bf33e76e5cf9c7cc5a39b77bc2c616c4b1c7619b632105decbb1483e74e",
+  "model": {
+    "binary": {
+      "dev": {
+        "C0": 50,
+        "C1": 5,
+        "D0": 34,
+        "D1": 5,
+        "G0": 32,
+        "G1": 8,
+        "I0": 56,
+        "I1": 5,
+        "N0": 35,
+        "N1": 1,
+        "P0": 6,
+        "P1": 2,
+        "R0": 10,
+        "R1": 1
+      },
+      "input": "fb646875d32b3a62b8be16b6d923cb7b5dd9585151cd98289e0df5fa8b3f6d72",
+      "latency": {
+        "median": 0.8353,
+        "p95": 3.3461,
+        "seconds": 591.66
+      },
+      "review": {
+        "C0": 60,
+        "C1": 2,
+        "D0": 30,
+        "D1": 3,
+        "G0": 47,
+        "G1": 7,
+        "I0": 41,
+        "N0": 34,
+        "P0": 3,
+        "R0": 18,
+        "R1": 5
+      }
+    },
+    "three": {
+      "dev": {
+        "C0": 55,
+        "D0": 39,
+        "G0": 40,
+        "I0": 61,
+        "N0": 36,
+        "P0": 8,
+        "R0": 11
+      },
+      "input": "fb646875d32b3a62b8be16b6d923cb7b5dd9585151cd98289e0df5fa8b3f6d72",
+      "latency": {
+        "median": 1.3286,
+        "p95": 4.7361,
+        "seconds": 974.71
+      },
+      "review": {
+        "C0": 62,
+        "D0": 33,
+        "G0": 54,
+        "I0": 41,
+        "N0": 34,
+        "P0": 3,
+        "R0": 23
+      }
+    }
+  },
+  "ranking": {
+    "later": {
+      "cap": 2,
+      "firm": 20,
+      "median": 2,
+      "negative": 1,
+      "p95": 2,
+      "request": 0,
+      "threshold": -0.25,
+      "total": 498,
+      "unclear": 3
+    },
+    "picked": {
+      "cap": 2,
+      "firm": 17,
+      "median": 2,
+      "negative": 4,
+      "p95": 2,
+      "request": 0,
+      "threshold": -0.25,
+      "total": 317,
+      "unclear": 2
+    }
+  },
+  "sampling": {
+    "dev": {
+      "deadline": 47,
+      "delivery": 859,
+      "duty": 158,
+      "follow": 414,
+      "group": 2090,
+      "ordinary": 47869,
+      "previously_seen": 3,
+      "request": 518,
+      "self": 662
+    },
+    "review": {
+      "deadline": 70,
+      "delivery": 843,
+      "duty": 136,
+      "follow": 419,
+      "group": 2402,
+      "ordinary": 46301,
+      "previously_seen": 1,
+      "request": 704,
+      "self": 710
+    }
+  },
+  "source": "1811451dd372195908cb6adfcd149307f58c4010",
+  "thresholds": [
+    {
+      "cap": 2,
+      "conditional": 1,
+      "firm": 22,
+      "floor": 8,
+      "median": 2,
+      "negative": 0,
+      "request": 1,
+      "total": 279
+    },
+    {
+      "cap": 2,
+      "conditional": 1,
+      "firm": 22,
+      "floor": 9,
+      "median": 2,
+      "negative": 0,
+      "request": 1,
+      "total": 254
+    },
+    {
+      "cap": 2,
+      "conditional": 1,
+      "firm": 20,
+      "floor": 10,
+      "median": 2,
+      "negative": 0,
+      "request": 1,
+      "total": 204
+    },
+    {
+      "cap": 2,
+      "conditional": 1,
+      "firm": 14,
+      "floor": 11,
+      "median": 1,
+      "negative": 0,
+      "request": 1,
+      "total": 167
+    },
+    {
+      "cap": 2,
+      "conditional": 1,
+      "firm": 11,
+      "floor": 12,
+      "median": 0,
+      "negative": 0,
+      "request": 1,
+      "total": 120
+    },
+    {
+      "cap": 2,
+      "conditional": 1,
+      "firm": 7,
+      "floor": 13,
+      "median": 0,
+      "negative": 0,
+      "request": 0,
+      "total": 71
+    },
+    {
+      "cap": 2,
+      "conditional": 1,
+      "firm": 1,
+      "floor": 14,
+      "median": 0,
+      "negative": 0,
+      "request": 0,
+      "total": 34
+    },
+    {
+      "cap": 3,
+      "conditional": 3,
+      "firm": 28,
+      "floor": 8,
+      "median": 3,
+      "negative": 0,
+      "request": 1,
+      "total": 395
+    },
+    {
+      "cap": 3,
+      "conditional": 3,
+      "firm": 27,
+      "floor": 9,
+      "median": 3,
+      "negative": 0,
+      "request": 1,
+      "total": 343
+    },
+    {
+      "cap": 3,
+      "conditional": 3,
+      "firm": 24,
+      "floor": 10,
+      "median": 2,
+      "negative": 0,
+      "request": 1,
+      "total": 265
+    },
+    {
+      "cap": 3,
+      "conditional": 3,
+      "firm": 15,
+      "floor": 11,
+      "median": 1,
+      "negative": 0,
+      "request": 1,
+      "total": 202
+    },
+    {
+      "cap": 3,
+      "conditional": 2,
+      "firm": 11,
+      "floor": 12,
+      "median": 0,
+      "negative": 0,
+      "request": 1,
+      "total": 134
+    },
+    {
+      "cap": 3,
+      "conditional": 2,
+      "firm": 7,
+      "floor": 13,
+      "median": 0,
+      "negative": 0,
+      "request": 0,
+      "total": 74
+    },
+    {
+      "cap": 3,
+      "conditional": 2,
+      "firm": 1,
+      "floor": 14,
+      "median": 0,
+      "negative": 0,
+      "request": 0,
+      "total": 35
+    },
+    {
+      "cap": 4,
+      "conditional": 3,
+      "firm": 32,
+      "floor": 8,
+      "median": 4,
+      "negative": 1,
+      "request": 1,
+      "total": 493
+    },
+    {
+      "cap": 4,
+      "conditional": 3,
+      "firm": 30,
+      "floor": 9,
+      "median": 3,
+      "negative": 0,
+      "request": 1,
+      "total": 408
+    },
+    {
+      "cap": 4,
+      "conditional": 3,
+      "firm": 27,
+      "floor": 10,
+      "median": 2,
+      "negative": 0,
+      "request": 1,
+      "total": 300
+    },
+    {
+      "cap": 4,
+      "conditional": 3,
+      "firm": 17,
+      "floor": 11,
+      "median": 1,
+      "negative": 0,
+      "request": 1,
+      "total": 211
+    },
+    {
+      "cap": 4,
+      "conditional": 2,
+      "firm": 12,
+      "floor": 12,
+      "median": 0,
+      "negative": 0,
+      "request": 1,
+      "total": 137
+    },
+    {
+      "cap": 4,
+      "conditional": 2,
+      "firm": 7,
+      "floor": 13,
+      "median": 0,
+      "negative": 0,
+      "request": 0,
+      "total": 74
+    },
+    {
+      "cap": 4,
+      "conditional": 2,
+      "firm": 1,
+      "floor": 14,
+      "median": 0,
+      "negative": 0,
+      "request": 0,
+      "total": 35
+    },
+    {
+      "cap": 6,
+      "conditional": 5,
+      "firm": 35,
+      "floor": 8,
+      "median": 4,
+      "negative": 2,
+      "request": 2,
+      "total": 624
+    },
+    {
+      "cap": 6,
+      "conditional": 5,
+      "firm": 32,
+      "floor": 9,
+      "median": 3,
+      "negative": 1,
+      "request": 2,
+      "total": 478
+    },
+    {
+      "cap": 6,
+      "conditional": 3,
+      "firm": 28,
+      "floor": 10,
+      "median": 2,
+      "negative": 1,
+      "request": 1,
+      "total": 318
+    },
+    {
+      "cap": 6,
+      "conditional": 3,
+      "firm": 17,
+      "floor": 11,
+      "median": 1,
+      "negative": 0,
+      "request": 1,
+      "total": 211
+    },
+    {
+      "cap": 6,
+      "conditional": 2,
+      "firm": 12,
+      "floor": 12,
+      "median": 0,
+      "negative": 0,
+      "request": 1,
+      "total": 137
+    },
+    {
+      "cap": 6,
+      "conditional": 2,
+      "firm": 7,
+      "floor": 13,
+      "median": 0,
+      "negative": 0,
+      "request": 0,
+      "total": 74
+    },
+    {
+      "cap": 6,
+      "conditional": 2,
+      "firm": 1,
+      "floor": 14,
+      "median": 0,
+      "negative": 0,
+      "request": 0,
+      "total": 35
+    }
+  ]
+}

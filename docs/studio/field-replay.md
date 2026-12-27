@@ -159,6 +159,7 @@ unset PYTHONPATH
 
 ## 后续复现入口
 
+- [中文会后线索、分层取样与本机模型对照](spoken-work.md#如何复现)。
 - [发言标题和旁注对照](heading-sources.md#如何复现)。
 - [旧转写中的姓名式标题保护](heading-privacy.md#如何复现)。
 - [标题与列表问答、移除原回复和旧版预览指纹](forum.md#如何复现)。
