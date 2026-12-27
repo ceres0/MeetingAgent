@@ -1,0 +1,38 @@
+{
+  "council": {
+    "counts": {
+      "draft": 22,
+      "draft_A": 14,
+      "draft_R": 5,
+      "draft_U": 3,
+      "source_only": 10,
+      "source_only_A": 9,
+      "source_only_R": 1,
+      "total": 32
+    },
+    "input": "5b380da694e105cee34a97a4946075146b97f8af1032e769648268173b15890c",
+    "output": "391ead039fe564e053565ae700fdeb62f95f7fc93d876ca9ce9549f564c46545",
+    "reason": {
+      "insufficient_reduction": 8,
+      "meaning": 2
+    }
+  },
+  "pair": {
+    "counts": {
+      "draft": 26,
+      "draft_A": 18,
+      "draft_R": 4,
+      "draft_U": 4,
+      "source_only": 6,
+      "source_only_A": 6,
+      "total": 32
+    },
+    "input": "f008b6e04ff1383e10a8eb93792d4cbcadaa4418663555e6ad20485ada1b5e61",
+    "output": "869d2886fe9fce5168ff378b9c3b0fc8fa261793f160ff993273a434abc88cb5",
+    "reason": {
+      "insufficient_reduction": 4,
+      "meaning": 1,
+      "unverified_relation": 1
+    }
+  }
+}
