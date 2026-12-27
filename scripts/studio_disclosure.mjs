@@ -280,6 +280,43 @@ try {
   summary.meaning = true;
   await page.screenshot({ path: join(out, "claim-check.png") });
 
+  await page.locator(".answer-text .cite").first().click();
+  const rewrite = button("本机压缩这段");
+  const local = page.locator(".rewrite-result");
+  const before = summary.preview;
+  assert.equal(await rewrite.count(), 1);
+  const onWire = page.waitForRequest((r) => r.url().endsWith("/rewrite"));
+  await rewrite.click();
+  const selected = (await onWire).postDataJSON();
+  assert.deepEqual(Object.keys(selected).sort(), [
+    "base_revision",
+    "ref",
+    "source_revision",
+  ]);
+  assert.equal(selected.ref, "t1");
+  await button("复制草稿").waitFor();
+  assert.match(await local.innerText(), /继续内部测试/);
+  await button("复制草稿").click();
+  assert.match(
+    await page.evaluate(() => document.documentElement.dataset.copied),
+    /模型压缩稿.*\n不批准上线，继续内部测试/,
+  );
+  await page.setViewportSize({ width: 360, height: 790 });
+  assert(
+    await local.evaluate((node) => node.scrollWidth <= node.clientWidth + 1),
+  );
+  await page.screenshot({ path: join(out, "rewrite-mobile.png") });
+  await button("清除草稿").click();
+  assert.equal(await local.innerText(), "");
+  await button("下一段").click();
+  await rewrite.click();
+  await local.getByText(/已拦截|未采用|不符/).waitFor();
+  assert.doesNotMatch(await local.innerText(), /90%/);
+  assert.equal(await button("复制草稿").count(), 0);
+  assert.equal(summary.preview, before);
+  assert.equal(summary.confirmed, 2);
+  summary.localRewrite = true;
+
   assert.equal(summary.external, 0);
   assert.deepEqual(errors, []);
   assert.deepEqual(summary.violations, []);

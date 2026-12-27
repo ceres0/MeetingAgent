@@ -465,6 +465,103 @@ function markedEvidence(t) {
     points.slice(end).join(""),
   ];
 }
+function localRewrite(turn) {
+  if (!S.rewrite_limit) return null;
+  if (Array.from(turn.text).length > S.rewrite_limit)
+    return sub("单段压缩最多 " + S.rewrite_limit + " 个字符，当前仅展示原话。");
+  const doc = S.doc;
+  const body = h("div", { class: "rewrite-result", "aria-live": "polite" });
+  const run = btn(
+    "本机压缩这段",
+    async () => {
+      if (!body.isConnected || S.doc !== doc) return;
+      const source = version(doc);
+      body.replaceChildren(sub("正在本机整理并核对…"));
+      try {
+        const result = await api(path("/rewrite", doc), {
+          ...source,
+          ref: turn.id,
+        });
+        if (
+          !body.isConnected ||
+          S.doc !== doc ||
+          doc.revision !== source.base_revision ||
+          result.content_revision !== doc.content_revision ||
+          result.ref !== turn.id
+        ) {
+          body.replaceChildren();
+          return;
+        }
+        const notice = claimNotice(result);
+        const draft = result.items?.[0];
+        if (result.state !== "draft" || !draft) {
+          const explanation = {
+            insufficient_reduction: "没有明显缩短，保留原话。",
+            no_single_answer: "未取得一条完整改述，保留原话。",
+          };
+          body.replaceChildren(
+            notice ||
+              sub(
+                explanation[result.code] ||
+                  errors[result.code] ||
+                  "无法核对改述，保留原话。",
+              ),
+          );
+          return;
+        }
+        body.replaceChildren(
+          div(
+            "stack-tight",
+            div(
+              "row wrap",
+              badge("压缩草稿", "violet"),
+              span(
+                "muted tiny",
+                result.source_size +
+                  " → " +
+                  result.draft_size +
+                  " 字（不计标点空格）",
+              ),
+            ),
+            h("p", "flow-text", draft.text),
+            notice,
+            sub("请核对条件、对象和语气。关闭后不保存。"),
+            div(
+              "row wrap",
+              btn(
+                "复制草稿",
+                () => copyAnswer({ ...result, condense: true }),
+                "btn sm",
+                "copy",
+              ),
+              btn(
+                "清除草稿",
+                () => {
+                  body.replaceChildren();
+                  run.hidden = false;
+                  run.focus();
+                },
+                "plain link sm",
+              ),
+            ),
+          ),
+        );
+        run.hidden = true;
+        body.querySelector("button")?.focus({ preventScroll: true });
+      } catch (err) {
+        if (body.isConnected) body.replaceChildren(hint(err.message, "alert"));
+      }
+    },
+    "btn sm",
+    "spark",
+  );
+  return div(
+    "quote-rewrite",
+    div("row wrap", run, span("muted tiny", "离线 · 只改写本段")),
+    body,
+  );
+}
+
 function evidencePane() {
   const turns = S.doc.turns;
   const i = Math.max(
@@ -551,6 +648,7 @@ function evidencePane() {
           ),
           h("p", "flow-text", v === t ? markedEvidence(v) : v.text),
           v === t && listening(t, true),
+          v === t && localRewrite(t),
           v.edited &&
             h(
               "details",

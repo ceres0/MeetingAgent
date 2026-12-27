@@ -786,6 +786,22 @@
 .quote-turn .row {
   font-size: 13px;
 }
+.quote-rewrite {
+  margin-top: 12px;
+  border-top: 1px solid #ddd9f8;
+  padding-top: 12px;
+}
+.rewrite-result:not(:empty) {
+  margin-top: 8px;
+  padding: 12px;
+  background: var(--paper, #fff);
+  border-radius: 10px;
+  line-height: 1.6;
+}
+.rewrite-result p {
+  margin: 0;
+  font-size: 13px;
+}
 .rail-evidence .split {
   margin-top: 17px;
 }

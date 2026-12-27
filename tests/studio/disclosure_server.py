@@ -12,6 +12,15 @@ from meeting_agent.config import Settings
 from meeting_agent.provider import FakeModel
 
 
+class ParagraphFixture:
+    def complete(self, text):
+        if text == "评审结论是不批准上线，继续内部测试。":
+            return json.dumps({"items": [{"text": "不批准上线，继续内部测试。", "refs": ["t1"]}]})
+        if text == "采购价格下降。":
+            return json.dumps({"items": [{"text": "采购价格上升了90%。", "refs": ["t1"]}]})
+        raise AssertionError("only the selected passage should reach the local rewriter")
+
+
 class LocalFixture:
     provider = "PreviewFixture"
     endpoint = "https://fixture.invalid/v1"
@@ -54,6 +63,7 @@ if __name__ == "__main__":
     async def fixture(app):
         async with previous(app):
             app.state.studio.gateway = LocalFixture()
+            app.state.rewriter = ParagraphFixture()
             yield
 
     app.router.lifespan_context = fixture
