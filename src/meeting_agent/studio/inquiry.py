@@ -1,0 +1,411 @@
+"""Goal-driven, bounded investigation of a project. No write or network tools."""
+
+import re
+from dataclasses import dataclass
+from typing import Literal
+
+from pydantic import Field, field_validator
+
+from meeting_agent.schemas import StrictModel
+from meeting_agent.storage import NotFound
+from meeting_agent.studio.continuity import _meetings
+from meeting_agent.studio.inquiry_sources import ReadingRoom, links
+from meeting_agent.studio.inquiry_tasks import (
+    check_replies,
+    open_tasks,
+    read_origins,
+    search_records,
+    search_titles,
+)
+from meeting_agent.studio.issues import issue_key
+from meeting_agent.studio.minutes import local_minutes
+
+DEFAULT_GOAL = "核对未完成的承诺，整理下次例会要追问的问题"
+RECENT = re.compile(r"(?:最近|近|上|过去)\s*([一二两三四五六七八九十\d]{0,3})\s*(?:次|场|期)")
+SUBJECT = re.compile(r'[「“《"]([^」”》"\n]{1,160})[」”》"]')
+ACTION = re.compile(r"(?<![A-Z0-9_])ACTION-\d{1,12}(?![A-Z0-9_])", re.I)
+TOKENS = {
+    "一": 1,
+    "二": 2,
+    "两": 2,
+    "三": 3,
+    "四": 4,
+    "五": 5,
+    "六": 6,
+    "七": 7,
+    "八": 8,
+    "九": 9,
+    "十": 10,
+}
+NAMES = {
+    "scope": "确定查阅范围",
+    "open_tasks": "查本地未完成任务",
+    "read_origins": "回看任务原始分工",
+    "search_records": "按登记编号找状态消息",
+    "search_titles": "按任务名称查后续会议",
+    "check_replies": "核对同段进展与相邻回答",
+    "recent_topic": "在近期会议找直接提及",
+    "history": "补查较早的会议",
+    "follow_link": "追查同段的关联工单",
+    "scan_commitments": "从近期发言找承诺线索",
+}
+MISSING = {
+    "documents": "达到原文读取上限，部分候选未核对。",
+    "scope": "本次仅检索最近 256 场，请缩小会议范围后重查。",
+    "index": "达到文本检索上限，部分记录未查。",
+    "steps": "本轮步骤已用完，仍有可查线索。",
+}
+
+
+class Inquiry(StrictModel):
+    project_id: str = Field(min_length=1, max_length=128)
+    goal: str = Field(default=DEFAULT_GOAL, min_length=1, max_length=360)
+    subject: str = Field(default="", max_length=160)
+    task_id: str | None = Field(default=None, min_length=1, max_length=128)
+    meeting_ids: list[str] = Field(default_factory=list, max_length=24)
+    max_steps: int = Field(default=10, ge=1, le=14, strict=True)
+    planner: Literal["auto", "local", "model"] = "auto"
+
+    @field_validator("goal")
+    @classmethod
+    def meaningful(cls, v):
+        if not v.strip():
+            raise ValueError("missing investigation goal")
+        return v.strip()
+
+    @field_validator("meeting_ids")
+    @classmethod
+    def valid_ids(cls, values):
+        if any(not 1 <= len(v) <= 128 for v in values) or len(values) != len(set(values)):
+            raise ValueError("invalid meeting selection")
+        return values
+
+
+@dataclass(frozen=True)
+class Option:
+    tool: str
+    why: str
+    value: int
+
+    def visible(self):
+        return {"tool": self.tool, "label": NAMES[self.tool], "reason": self.why}
+
+
+def interpret(request):
+    goal = request.goal
+    subject = request.subject.strip()
+    issue = list(dict.fromkeys(links(goal)))
+    topics = SUBJECT.findall(goal)
+    action = ACTION.findall(goal)
+    if not subject:
+        targets = list(dict.fromkeys(issue or topics or action))
+        if len(targets) > 1:
+            return "", "请一次核对一个议题或工单，或明确填写要查的主题。"
+        if targets:
+            subject = targets[0]
+        elif re.search(r"(?<!\w)#\d+\b", goal):
+            return "", "编号可能属于多个仓库，请写成 组织/仓库#编号。"
+        elif not request.task_id and not re.search(
+            r"任务|待办|承诺|工作|进度|进展|行动|跟进|分工|未完成|阻塞|负责人|追问|例会|会前|todo|action|follow.?up|task",
+            goal,
+            re.I,
+        ):
+            return "", "请在主题框填入会议里的原词，或用引号标出要核对的议题。"
+    if re.fullmatch(r"#\d+", subject):
+        return subject, "请补全工单所属的组织和仓库。"
+    if len(subject) > 160 or (subject and len(subject) < 2):
+        return subject, "请用 2 至 160 个字指定要追查的主题。"
+    return subject, ""
+
+
+def recent_count(goal):
+    match = RECENT.search(goal)
+    if not match:
+        return None
+    v = match[1] or ("一" if match[0].startswith("上") else "")
+    if v.isdecimal():
+        return int(v)
+    if not v:
+        return None
+    if v in TOKENS:
+        return TOKENS[v]
+    if v.count("十") == 1:
+        a, b = v.split("十")
+        return TOKENS.get(a, 1) * 10 + TOKENS.get(b, 0)
+    return 0
+
+
+class Investigation:
+    def __init__(self, room, request, subject, planner):
+        self.room = room
+        self.request = request
+        self.subject = subject
+        self.planner = planner if request.planner != "local" else None
+        self.only_blocked = bool(
+            re.search(
+                "只(?:查|看|列出)?(?:被)?阻塞|仅(?:查|看)?阻塞|only blocked", request.goal, re.I
+            )
+        )
+        self.tasks = []
+        self.total = 0
+        self.mentions = []
+        self.references = {}
+        self.related = []
+        self.clues = []
+        self.done = set()
+        self.visited = set()
+        self.trace = []
+        self.model_calls = 0
+        self.fallback = False
+        self.primary_topic = bool(subject and not request.task_id)
+        self.explore_links = bool(
+            re.search(
+                r"关联|相关工单|线索|依赖|上下游|linked|related|追查|排查", request.goal, re.I
+            )
+        )
+
+    def candidates(self):
+        options = []
+
+        def offer(tool, why, value):
+            if tool not in self.done:
+                options.append(Option(tool, why, value))
+
+        if self.primary_topic:
+            offer("recent_topic", "先找含完整主题的原话。", 100)
+            if not issue_key(self.subject) and not ACTION.fullmatch(self.subject):
+                offer("open_tasks", "核对是否已有对应任务。", 75)
+            if "recent_topic" in self.done and len(self.room.rows) > 12:
+                offer(
+                    "history",
+                    "近期材料不足，回查更早来源。"
+                    if not self.mentions
+                    else "查找更早的依据和前后变化。",
+                    94,
+                )
+            if self.explore_links and self.next_link():
+                # The frontier is populated only by an observation, never by a model argument.
+                options.append(
+                    Option("follow_link", "同段出现其他完整工单号，可查其在别场的记录。", 85)
+                )
+        else:
+            offer("open_tasks", "先确认本项目有哪些未完成的本地任务。", 100)
+        if self.tasks:
+            offer("read_origins", "核对原始任务、改动和登记编号。", 96)
+            if "read_origins" in self.done:
+                registered = any(w.identity for w in self.tasks)
+                if registered:
+                    offer("search_records", "登记号可跨会议定位关闭或重开记录。", 99)
+                if any(not w.identity for w in self.tasks) or (
+                    "search_records" in self.done and any(not w.later for w in self.tasks)
+                ):
+                    offer("search_titles", "缺少可用状态记录，改查任务原名。", 91)
+            if any(t["kind"] == "mention" for w in self.tasks for t in w.later):
+                offer("check_replies", "出现同名发言，还需要区分提问和回答。", 98)
+        elif "open_tasks" in self.done and not self.primary_topic and not self.only_blocked:
+            offer("scan_commitments", "没有已确认的任务，回到最近三场找待确认承诺。", 80)
+        return sorted(options, key=lambda x: -x.value)
+
+    def next_link(self):
+        if len(self.visited) >= 3:
+            return None
+        return next(
+            (
+                k
+                for k in sorted(self.references, key=lambda k: (-len(self.references[k]), k))
+                if k not in self.visited
+            ),
+            None,
+        )
+
+    def choose(self, options):
+        if self.planner and not self.fallback and len(options) > 1 and self.model_calls < 4:
+            self.model_calls += 1
+            signals = {
+                "任务数": len(self.tasks),
+                "登记号数": sum(bool(w.identity) for w in self.tasks),
+                "原话数": len(self.mentions),
+                "可追查编号数": len(self.references) - len(self.visited),
+                "已查工具": [row["tool"] for row in self.trace],
+                "剩余步数": self.request.max_steps - len(self.trace),
+            }
+            try:
+                tool = self.planner.choose(
+                    self.request.goal, signals, [x.visible() for x in options]
+                )
+                chosen = next(x for x in options if x.tool == tool)
+                return chosen, "model"
+            except Exception:
+                # Fail over to the local bounded policy on model failure or invalid choices.
+                self.fallback = True
+        return options[0], "local"
+
+    def run(self):
+        while options := self.candidates():
+            if len(self.trace) >= self.request.max_steps:
+                self.room.limits.add("steps")
+                break
+            selected, by = self.choose(options)
+            before = len(self.room.books)
+            count = self.execute(selected.tool)
+            self.done.add(selected.tool)
+            self.trace.append(
+                {
+                    **selected.visible(),
+                    "selected_by": by,
+                    "alternatives": [x.tool for x in options if x != selected],
+                    "hits": count,
+                    "documents": len(self.room.books) - before,
+                }
+            )
+            if "documents" in self.room.limits:
+                break
+
+    def execute(self, tool):
+        room = self.room
+        q = self.request
+        if tool == "open_tasks":
+            self.tasks, self.total = open_tasks(
+                room, q.project_id, q.task_id, self.subject, self.only_blocked
+            )
+            return len(self.tasks)
+        if tool == "read_origins":
+            return read_origins(room, q.project_id, self.tasks)
+        if tool == "search_records":
+            return search_records(room, self.tasks)
+        if tool == "search_titles":
+            return search_titles(room, self.tasks)
+        if tool == "check_replies":
+            return check_replies(room, self.tasks)
+        if tool in {"recent_topic", "history"}:
+            subset = room.rows[:12] if tool == "recent_topic" else room.rows[12:]
+            rows, edges = room.topic(self.subject, subset, discover=self.explore_links)
+            self.mentions += rows
+            for target, where in edges.items():
+                self.references.setdefault(target, []).extend(where)
+            return len(rows)
+        if tool == "follow_link":
+            target = self.next_link()
+            self.visited.add(target)
+            via = self.references[target]
+            other = [m for m in room.rows if m["meeting_id"] not in {v["meeting_id"] for v in via}]
+            found, _ = room.topic(target, other, discover=False, cap=2)
+            if found:
+                self.related.append({"subject": target, "via": via[0], "evidence": found})
+            return len(found)
+        if tool == "scan_commitments":
+            for m in room.rows[:3]:
+                if doc := room.read(m["meeting_id"]):
+                    indexed = {t["id"]: t for t in doc["turns"]}
+                    for line in local_minutes(doc)["actions"][:3]:
+                        self.clues.append(
+                            room.quote(m["meeting_id"], indexed[line["refs"][0]], "candidate")
+                        )
+                        if len(self.clues) == 5:
+                            return len(self.clues)
+            return len(self.clues)
+        raise ValueError("unavailable read tool")
+
+    def result(self):
+        tasks = [w.finding() for w in self.tasks]
+        # Preserve first and last dated matches even when response size is bounded.
+        ordered = sorted(self.mentions, key=lambda v: v["meeting_date"] or "", reverse=True)
+        dated = [v for v in ordered if v["meeting_date"]]
+        if len(dated) >= 2:
+            dated[0]["edge"] = "latest"
+            dated[-1]["edge"] = "earliest"
+            ordered.remove(dated[-1])
+            ordered.insert(1, dated[-1])
+        questions = [f"{t['owner'] or '负责人待定'} · {t['title']}　{t['question']}" for t in tasks]
+        if self.subject and not tasks:
+            if not self.mentions:
+                questions.append("当前范围没有找到直接提及。是否有其他名称，或需要补充会议？")
+            elif issue_key(self.subject):
+                questions.append(f"「{self.subject}」有提及记录，实际进展和处理结论是什么？")
+            else:
+                questions.append(f"「{self.subject}」最近的说法是否改变了原来的决定？")
+        if self.clues:
+            questions.append("这些发言中的承诺是否仍然有效？请确认负责人和交付时间。")
+        for link in self.related:
+            questions.append(f"「{link['subject']}」与原工单只是共同提及，还是存在需要跟进的依赖？")
+        useful = bool(self.mentions or tasks or self.clues)
+        missing = [MISSING[v] for v in sorted(self.room.limits)]
+        if self.total > len(tasks):
+            missing.append(
+                f"本轮先看 {len(tasks)} 项。还有 {self.total - len(tasks)} 项未查，可指定单项继续。"
+            )
+        rest = len(self.references) - len(self.visited)
+        if rest:
+            missing.append(f"另有 {rest} 个同段工单号未继续追查。")
+        state = "partial" if missing else "ready" if useful else "clarify"
+        return {
+            "subject": self.subject,
+            "state": state,
+            "message": " ".join(missing)
+            or (
+                "已完成本轮查证，请核对原话。"
+                if useful
+                else "缺少可核对的记录，请调整范围或提供具体任务。"
+            ),
+            "trace": self.trace,
+            "findings": tasks,
+            "evidence": ordered[:8],
+            "clues": self.clues,
+            "related": self.related,
+            "questions": questions,
+            "planner": {
+                "calls": self.model_calls,
+                "fallback": self.fallback,
+                "available": self.planner is not None,
+            },
+            "coverage": {
+                "meetings": len(self.room.rows),
+                "documents_read": len(self.room.books),
+                "text_prefilter": len(self.room.index or {}),
+                "tasks": self.total,
+                "links_tried": len(self.visited),
+                "links_left": rest,
+                "steps": len(self.trace),
+                "max_steps": self.request.max_steps,
+                "limits": sorted(self.room.limits),
+            },
+        }
+
+
+def investigate(store, workspace, request, planner=None, *, strategy=Investigation):
+    """Use one read transaction. Restrict by user scope *before* generating the menu."""
+    with store._connection() as db:
+        db.execute("BEGIN")
+        project = store._product_project(db, workspace, request.project_id)
+        meetings = _meetings(db, workspace, request.project_id)
+        requested = set(request.meeting_ids)
+        if requested:
+            if requested - {v["meeting_id"] for v in meetings}:
+                raise NotFound()
+            meetings = [v for v in meetings if v["meeting_id"] in requested]
+        subject, note = interpret(request)
+        recent = recent_count(request.goal)
+        if recent is not None:
+            if recent < 1 or recent > 24:
+                note = "请明确最近 1 至 24 场，或直接勾选会议。"
+            else:
+                meetings = meetings[:recent]
+        if not meetings:
+            note = "没有可查阅的会议，请先导入或选择其他会议。"
+        if request.planner == "model" and not planner:
+            note = "本机未启用模型规划。可选择本地策略。"
+        room = ReadingRoom(store, db, workspace, meetings)
+        agent = strategy(room, request, subject, planner)
+        if not note:
+            agent.run()
+        result = agent.result()
+        if note:
+            result.update(state="clarify", message=note, questions=[])
+        return {
+            **result,
+            "project": project["name"],
+            "project_id": request.project_id,
+            "goal": request.goal,
+            "read_only": True,
+            "scope": "selected" if requested else "recent" if recent else "project",
+        }

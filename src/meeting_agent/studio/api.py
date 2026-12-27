@@ -19,6 +19,7 @@ from meeting_agent.studio.exports import Export, export_document
 from meeting_agent.studio.followups import SCHEMA as FOLLOWUPS_SCHEMA
 from meeting_agent.studio.followups import Followup, apply_followup, followups, task_detail
 from meeting_agent.studio.gateway import AgentError
+from meeting_agent.studio.inquiry import Inquiry, investigate
 from meeting_agent.studio.intelligence import ApprovedTool, ToolRequest, prepare
 from meeting_agent.studio.jobs import SCHEMA as JOB_SCHEMA
 from meeting_agent.studio.library import SCHEMA as LIBRARY_SCHEMA
@@ -119,6 +120,7 @@ def install_studio(app, workspace):
             "version": __version__,
             "gateway": request.app.state.studio.gateway.info(),
             "speech": request.app.state.speech.info() if request.app.state.speech else None,
+            "planner_available": request.app.state.planner is not None,
             "entailment_available": request.app.state.studio.verifier is not None,
             "semantic_available": request.app.state.semantic is not None,
             "semantic_engine": getattr(request.app.state.semantic, "engine", None),
@@ -366,6 +368,10 @@ def install_studio(app, workspace):
             request.state.actor_id,
             request.app.state.studio.analysis,
         )
+
+    @router.post("/investigate")
+    def project_inquiry(payload: Inquiry, request: Request, scope: str = Depends(workspace)):
+        return investigate(request.app.state.store, scope, payload, request.app.state.planner)
 
     @router.post("/brief")
     def briefing(payload: Agenda, request: Request, scope: str = Depends(workspace)):
