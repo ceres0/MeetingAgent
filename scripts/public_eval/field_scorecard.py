@@ -659,6 +659,67 @@ def dataset():
         "原遮盖",
         "修复后",
     )
+    marked = load("written-actions")
+    scs = marked["scs"]["test"]
+    old, end = [scs[k]["events"] for k in ("baseline", "ready")]
+    story(
+        "1.32",
+        "跟进",
+        "提到两个人，能替他们接下任务吗",
+        "365 份书面记录的同源回放",
+        "从行动标记回看原文。名单里有多人或账号可能代表群组时，交给人核实，不预填第一位。",
+        "73 条符合条件的 AI 分工中，22 条为候选，50 条需核对。这里的“找到”不等于已承诺。第一版仍有 2 条多人预填，已据此修复。",
+        "written-actions",
+        "marked-minutes",
+        [
+            metric("原话能从候选或复核区定位", old["ai_found"], end["ai_found"], end["ai_n"]),
+            metric(
+                "多人提及中预填负责人",
+                old["ai_preselected"],
+                end["ai_preselected"],
+                end["ai_multiple"],
+                True,
+            ),
+        ],
+        "原流程",
+        "修复后",
+    )
+    additional = marked["additional"]
+
+    def tagged(stage, key):
+        return sum(
+            v["events"][stage]["counts"].get(t + "_" + key, 0)
+            for v in additional.values()
+            for t in ("ai", "todo", "action")
+        )
+
+    story(
+        "1.32",
+        "取舍",
+        "多找到六条，复核量变多少",
+        "两个新增英文社区的 34 个位置",
+        "841 份资料中，符合原始格式条件的 34 项可定位数从 28 到 34。最终有 18 项仅供人工复核。",
+        "首次独立测试有 17 项只供复核，增加风险检查后同组重放为 18。没有遇到符合严格格式的 AI 分工正例，不据此推断同类归属能力。",
+        "written-actions",
+        "marked-minutes",
+        [
+            metric(
+                "行动与复核合计",
+                tagged("base", "found"),
+                tagged("ready", "found"),
+                tagged("base", "n"),
+            ),
+            metric(
+                "仍需逐项核实",
+                tagged("base", "review"),
+                tagged("ready", "review"),
+                tagged("base", "n"),
+                None,
+            ),
+        ],
+        "原流程",
+        "最终回放",
+    )
     return result
 
 

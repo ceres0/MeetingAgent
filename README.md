@@ -40,6 +40,8 @@ uv run --frozen meeting-agent studio --offline --data-dir runtime/studio
 
 **试用历史汇编。** 选择[周会纪要样例](data/examples/studio-collection.md)后点“按会议拆分”。从日期、行号与原文确认三场会议和一条延期通知。可分别勾选，提交前仍能修改。
 
+**核对书面分工。** 导入[英文列表样例](data/examples/studio-markers.md)，筛选“多人或群组”，手动选择负责人后再确认。查看[误识别和复核量](docs/studio/marked-minutes.md)。
+
 **试用议题核对。** 导入[体验评审样例](data/examples/studio-topics.md)，问“议题1和议题2分别有什么结论？”。展开第一项复核前提，再对照刚刚获得的答案和来源。
 
 **准备下一次讨论。** 在“会前简报”输入完整议题名，或输入 GitHub 工单号（组织/仓库#编号）。可以从同一项目补查历史记录，查看较早和最近的有日期依据。在简报中也可单独[核对早期任务](docs/studio/earlier-tasks.md)。不会访问外部链接或更改工单。详见[会前查阅范围和多议题回放](docs/studio/brief-history.md)。
@@ -94,6 +96,7 @@ uv run --extra codex python -m scripts.public_eval.archive_report
 uv run --extra codex python -m scripts.public_eval.brief_report
 uv run --extra codex python -m scripts.public_eval.backlog_report
 uv run --extra codex python -m scripts.public_eval.account_report
+uv run --extra codex python -m scripts.public_eval.written_report
 uv run --extra codex python -m scripts.public_eval.field_scorecard
 uv run --extra codex python scripts/run_refactor_offline.py --all --output reports/ci/regression.json
 uv run --extra codex python scripts/evaluate_studio_actions.py --baseline docs/studio/validation/actions-0.6.0.json
