@@ -148,6 +148,10 @@ def summarize(team):
         stats["p50_ms"] = round(statistics.median(times), 2)
         stats["p95_ms"] = round(sorted(times)[math.ceil(0.95 * len(times)) - 1], 2)
         result["arms"][arm] = dict(stats)
+    voted = [r for r in rows if r["auto"]["calls"]]
+    result["voted_only"] = {arm: sum(r[arm]["hit"] for r in voted) for arm in ("rule", "auto")}
+    if any(r["auto"]["hit"] != r["rule"]["hit"] for r in rows if not r["auto"]["calls"]):
+        raise ValueError("mismatched non-voting decisions")
     for before in ("local", "rule"):
         for after in ("auto", "model"):
             gains = [v[after]["hit"] - v[before]["hit"] for v in rows]
@@ -186,6 +190,13 @@ def verify(data):
             if arm not in {"auto", "model"}:
                 assert c["calls"] == 0
             assert c["read"] <= c["steps"] * (2 if arm == "both" else 1)
+        for arm in ("rule", "auto"):
+            voted = group["voted_only"][arm]
+            assert voted <= group["arms"]["auto"]["calls"]
+            assert (
+                group["arms"][arm]["hit"] - voted
+                == group["arms"]["auto"]["hit"] - group["voted_only"]["auto"]
+            )
         for pair, delta in group["paired"].items():
             a, b = pair.split("-")
             assert (

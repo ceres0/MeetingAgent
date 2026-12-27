@@ -1,0 +1,290 @@
+{
+  "pfcc": {
+    "arms": {
+      "auto": {
+        "both_correct": 32,
+        "calls": 64,
+        "empty": 0,
+        "fallback": 0,
+        "first": 48,
+        "hit": 80,
+        "incorrect": 16,
+        "last": 32,
+        "p50_ms": 144.05,
+        "p95_ms": 153.18,
+        "read": 96,
+        "steps": 96,
+        "total": 96
+      },
+      "both": {
+        "both_correct": 48,
+        "calls": 0,
+        "empty": 0,
+        "fallback": 0,
+        "first": 48,
+        "hit": 96,
+        "incorrect": 0,
+        "last": 48,
+        "p50_ms": 3.88,
+        "p95_ms": 8.0,
+        "read": 192,
+        "steps": 96,
+        "total": 96
+      },
+      "first": {
+        "both_correct": 0,
+        "calls": 0,
+        "empty": 0,
+        "fallback": 0,
+        "first": 48,
+        "hit": 48,
+        "incorrect": 48,
+        "last": 0,
+        "p50_ms": 3.47,
+        "p95_ms": 6.55,
+        "read": 96,
+        "steps": 96,
+        "total": 96
+      },
+      "last": {
+        "both_correct": 0,
+        "calls": 0,
+        "empty": 0,
+        "fallback": 0,
+        "first": 0,
+        "hit": 48,
+        "incorrect": 48,
+        "last": 48,
+        "p50_ms": 3.48,
+        "p95_ms": 6.59,
+        "read": 96,
+        "steps": 96,
+        "total": 96
+      },
+      "local": {
+        "both_correct": 10,
+        "calls": 0,
+        "empty": 50,
+        "fallback": 0,
+        "first": 14,
+        "hit": 44,
+        "incorrect": 2,
+        "last": 30,
+        "p50_ms": 2.15,
+        "p95_ms": 5.53,
+        "read": 46,
+        "steps": 46,
+        "total": 96
+      },
+      "model": {
+        "both_correct": 24,
+        "calls": 96,
+        "empty": 0,
+        "fallback": 0,
+        "first": 48,
+        "hit": 72,
+        "incorrect": 24,
+        "last": 24,
+        "p50_ms": 145.19,
+        "p95_ms": 154.23,
+        "read": 96,
+        "steps": 96,
+        "total": 96
+      },
+      "rule": {
+        "both_correct": 14,
+        "calls": 0,
+        "empty": 0,
+        "fallback": 0,
+        "first": 14,
+        "hit": 62,
+        "incorrect": 34,
+        "last": 48,
+        "p50_ms": 3.64,
+        "p95_ms": 6.92,
+        "read": 96,
+        "steps": 96,
+        "total": 96
+      }
+    },
+    "input": "33c29fb4db1b31766d76b52f388d6f92a371cbe03e45d599c03e72e93a5ba9dc",
+    "paired": {
+      "local-auto": {
+        "gain": 40,
+        "loss": 4,
+        "phrase_gains": 20,
+        "phrase_losses": 2,
+        "same": 52
+      },
+      "local-model": {
+        "gain": 40,
+        "loss": 12,
+        "phrase_gains": 20,
+        "phrase_losses": 6,
+        "same": 44
+      },
+      "rule-auto": {
+        "gain": 34,
+        "loss": 16,
+        "phrase_gains": 17,
+        "phrase_losses": 8,
+        "same": 46
+      },
+      "rule-model": {
+        "gain": 34,
+        "loss": 24,
+        "phrase_gains": 17,
+        "phrase_losses": 12,
+        "same": 38
+      }
+    },
+    "voted_only": {
+      "auto": 48,
+      "rule": 30
+    }
+  },
+  "ppsigs": {
+    "arms": {
+      "auto": {
+        "both_correct": 32,
+        "calls": 60,
+        "empty": 2,
+        "fallback": 0,
+        "first": 48,
+        "hit": 80,
+        "incorrect": 14,
+        "last": 32,
+        "p50_ms": 141.38,
+        "p95_ms": 154.4,
+        "read": 94,
+        "steps": 94,
+        "total": 96
+      },
+      "both": {
+        "both_correct": 48,
+        "calls": 0,
+        "empty": 0,
+        "fallback": 0,
+        "first": 48,
+        "hit": 96,
+        "incorrect": 0,
+        "last": 48,
+        "p50_ms": 3.34,
+        "p95_ms": 7.29,
+        "read": 192,
+        "steps": 96,
+        "total": 96
+      },
+      "first": {
+        "both_correct": 0,
+        "calls": 0,
+        "empty": 2,
+        "fallback": 0,
+        "first": 48,
+        "hit": 48,
+        "incorrect": 46,
+        "last": 0,
+        "p50_ms": 2.85,
+        "p95_ms": 5.29,
+        "read": 94,
+        "steps": 94,
+        "total": 96
+      },
+      "last": {
+        "both_correct": 0,
+        "calls": 0,
+        "empty": 2,
+        "fallback": 0,
+        "first": 0,
+        "hit": 46,
+        "incorrect": 48,
+        "last": 46,
+        "p50_ms": 2.67,
+        "p95_ms": 6.32,
+        "read": 94,
+        "steps": 94,
+        "total": 96
+      },
+      "local": {
+        "both_correct": 8,
+        "calls": 0,
+        "empty": 48,
+        "fallback": 0,
+        "first": 12,
+        "hit": 40,
+        "incorrect": 8,
+        "last": 28,
+        "p50_ms": 1.95,
+        "p95_ms": 4.85,
+        "read": 48,
+        "steps": 48,
+        "total": 96
+      },
+      "model": {
+        "both_correct": 28,
+        "calls": 94,
+        "empty": 2,
+        "fallback": 0,
+        "first": 48,
+        "hit": 76,
+        "incorrect": 18,
+        "last": 28,
+        "p50_ms": 143.95,
+        "p95_ms": 156.95,
+        "read": 94,
+        "steps": 94,
+        "total": 96
+      },
+      "rule": {
+        "both_correct": 10,
+        "calls": 0,
+        "empty": 2,
+        "fallback": 0,
+        "first": 12,
+        "hit": 56,
+        "incorrect": 38,
+        "last": 44,
+        "p50_ms": 2.62,
+        "p95_ms": 6.33,
+        "read": 94,
+        "steps": 94,
+        "total": 96
+      }
+    },
+    "input": "34038646deedbc2d0a9044066d8ca988d81bf5adbd17ee81ee41ff3e01bb3065",
+    "paired": {
+      "local-auto": {
+        "gain": 42,
+        "loss": 2,
+        "phrase_gains": 21,
+        "phrase_losses": 1,
+        "same": 52
+      },
+      "local-model": {
+        "gain": 44,
+        "loss": 8,
+        "phrase_gains": 22,
+        "phrase_losses": 4,
+        "same": 44
+      },
+      "rule-auto": {
+        "gain": 36,
+        "loss": 12,
+        "phrase_gains": 18,
+        "phrase_losses": 6,
+        "same": 48
+      },
+      "rule-model": {
+        "gain": 38,
+        "loss": 18,
+        "phrase_gains": 19,
+        "phrase_losses": 9,
+        "same": 40
+      }
+    },
+    "voted_only": {
+      "auto": 48,
+      "rule": 24
+    }
+  }
+}
