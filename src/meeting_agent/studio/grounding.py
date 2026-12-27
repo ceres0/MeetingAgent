@@ -18,7 +18,10 @@ _INLINE_ID = re.compile(r"(?<![a-z0-9_])t[1-9]\d*(?![a-z0-9_])")
 def normalized(text):
     raw = unicodedata.normalize("NFKC", text).replace("−", "-")
     raw = re.sub(r"(?<=\d),(?=\d{3}(?:\D|$))", "", raw)
-    return re.sub(r"(?<=\d)[ \t]*(?=[%‰年月日号点时分万亿])", "", raw)
+    raw = re.sub(r"(?<=\d)[ \t]*(?=[%‰年月日号號点时分万亿])", "", raw)
+    # Date only. Never normalize a standalone identifier, infer a year, or
+    # convert a relative date using the machine clock.
+    return re.sub(r"(\d{1,2}月\d{1,2})[號号]", r"\1日", raw)
 
 
 def numbers(text):

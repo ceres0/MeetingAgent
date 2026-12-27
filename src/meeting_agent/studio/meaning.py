@@ -3,6 +3,8 @@
 import re
 import unicodedata
 
+from meeting_agent.studio.relations import compare_relation
+
 REASONS = {
     "question": "最相关的原话是一句提问，尚不能证明这项结论。",
     "polarity": "这项说法与引文的肯定或否定方向可能相反。",
@@ -15,14 +17,16 @@ REASONS = {
     "commitment": "原话只表达意向、请求或考虑，改述可能将其写成确定安排。",
     "scope": "改述扩大了适用范围，或把有限制的说法改成了绝对判断。",
     "speech_act": "引文描述的是已有说明或结果，改述可能改变了请求与回应的方向。",
+    "binding": "引文中说明的依赖对象与改述不同，请核对具体关系。",
+    "attribution": "这是个人判断，改述可能省略了意见的归属。",
     "publication": "改述中新增了发布或告知的动作，原话未必承诺对外公布。",
     "weak_support": "本地语义模型未找到充分支持，请核对是否补入了原话以外的信息。",
     "contradiction": "本地语义模型提示说法与引文可能矛盾，请核对原话。",
 }
 # Fold a small set of equivalent forms only for comparison. Never edit the quote.
 _FOLD = str.maketrans(
-    "會應該過議決經還沒辦無贊對發採責擔驗審與須許適畫確據劃則實點開處顧結論暫夠調試為將東務帶課規項關門雖優補機資檢測國時認請諾隨佈兩當內說運準銷轉進續稱給話們於",
-    "会应该过议决经还没办无赞对发采责担验审与须许适画确据划则实点开处顾结论暂够调试为将东务带课规项关门虽优补机资检测国时认请诺随布两当内说运准销转进续称给话们于",
+    "會應該過議決經還沒辦無贊對發採責擔驗審與須許適畫確據劃則實點開處顧結論暫夠調試為將東務帶課規項關門雖優補機資檢測國時認請諾隨佈兩當內說運準銷轉進續稱給話們於艙覽別號傳產識動級寬響價來座勢裡觀懲階層問著隊員樣後協現評鏈組供聯個題長統種況線總臺堅讓業這標態勞維險選",
+    "会应该过议决经还没办无赞对发采责担验审与须许适画确据划则实点开处顾结论暂够调试为将东务带课规项关门虽优补机资检测国时认请诺随布两当内说运准销转进续称给话们于舱览别号传产识动级宽响价来座势里观惩阶层问着队员样后协现评链组供联个题长统种况线总台坚让业这标态劳维险选",
 )
 _WORD = re.compile(r"[a-z]+|\d+|[一-鿿]+")
 _SENT = re.compile(r"(?:[。！？；\n;!?]+|(?<!\d)\.(?:\s+|$))")
@@ -33,7 +37,7 @@ _FINAL = re.compile(
     r"决定|决议|确定|确认|拍板|批准|通过|同意|已经|已(?:完成|实施|发布|同意|批准)|正式|最终|最終|已经?执行|\b(?:decided|approved|agreed|adopted|confirmed|resolved|will|completed)\b"
 )
 _COND = re.compile(
-    r"如果|假如|倘若|只要|除非|一旦|前提|待.{1,16}后|之後才|之后才|才能|才可以|方可|须先|若(?!干)|\b(?:if|unless|provided that|subject to|conditional on|only after|pending approval)\b"
+    r"如果|假如|倘若|只要|除非|一旦|前提|待[^,。]{1,16}后(?!续)|之後才|之后才|才能|才可以|方可|须先|若(?!干)|\b(?:if|unless|provided that|subject to|conditional on|only after|pending approval)\b"
 )
 _HEDGE = re.compile(
     r"可能|或许|疑因|疑似|或因|恐怕|据说|预计|應該|应该|推测|估计|大概|不一定|看起来|看起來|\b(?:likely|probably|possibly|perhaps|might|may)\b"
@@ -185,7 +189,7 @@ _QUALIFIED = re.compile(
 )
 _ABSOLUTE = re.compile(r"(?:严禁|禁止|不可|不能|不得|绝不|一律不|不允许|不准)")
 _REPORT = re.compile(r"报告|報告|说明|說明|函送|檢送|报送|紀錄|记录|决议|回覆|回应")
-_ASKED = re.compile(r"函请|要求|指示|申请|请求|提请|下令|敦促")
+_ASKED = re.compile(r"函请(?!查照|参阅|审阅|审议|阅悉)|要求|指示|申请|请求|提请|下令|敦促")
 
 
 def _relation_change(source, claim, left, right):
@@ -199,6 +203,8 @@ def _relation_change(source, claim, left, right):
         "公布|公开|发布|通报|通知|披露|揭露|公告|刊登|说明|列出|对外|发布会", source
     ):
         return "publication"
+    if issue := compare_relation(source, claim):
+        return issue
     if _QUALIFIED.search(source) and not _QUALIFIED.search(claim) and _ABSOLUTE.search(claim):
         return "scope"
     if (
@@ -214,7 +220,12 @@ def _relation_change(source, claim, left, right):
         and _PLEDGE.search(claim)
         and not _HEDGE.search(claim)
     ):
-        for piece in re.split("[,、]", source):
+        clauses = re.split("[,、]", source)
+        if any(
+            _PLEDGE.search(s) and not _INTENT.search(s) and (_features(s) & shared) for s in clauses
+        ):
+            return None
+        for piece in clauses:
             match = _INTENT.search(piece)
             if match and (_features(piece[match.end() :]) & shared):
                 return "commitment"
@@ -292,11 +303,10 @@ def _compare(source, claim, *, decision=False):
         ):
             return "state"
 
-    preserved = any(
-        compact(if_part) in compact(claim)
-        for if_part in re.findall(r"(?:如果|假如|倘若)(?:是)?([^,。]{3,18}?)(?:的话)?[,。]", source)
-        if re.search(r"[一-鿿]时[, ]", claim)
-    )
+    # A conditional can move from "如果遇到 X" to "遇到 X 时".
+    # Preserve every premise, including product codes, not just the word 时.
+    premises = re.findall(r"(?:如果|假如|倘若)(?:是)?([^,。]{3,45}?)(?:的话)?[,。]", source)
+    preserved = bool(premises) and all(compact(v) + "时" in compact(claim) for v in premises)
     missing_condition = not preserved and _COND.search(source) and not _COND.search(claim)
     if missing_condition and _DONE.search(claim):
         if len(shared) >= 2 or (_overlap(left, right) >= 1 / 3 and len(right) <= 3):
@@ -315,7 +325,7 @@ def _compare(source, claim, *, decision=False):
             and not _PROPOSE.search(claim)
         ):
             return "modality"
-    if len(src_parts) > 1 and len(claim_parts) == 1:
+    if len(src_parts) > 1 and len(claim_parts) == 1 and not preserved:
         related = sorted(src_parts, key=lambda s: len(right & _features(s)), reverse=True)
         primary = related[0]
         # A negation, condition or promise in a different clause is not a
