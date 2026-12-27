@@ -150,6 +150,7 @@ class Investigation:
         self.total = 0
         self.mentions = []
         self.references = {}
+        self.reference_counts = {}
         self.related = []
         self.clues = []
         self.done = set()
@@ -206,14 +207,29 @@ class Investigation:
             offer("scan_commitments", "没有已确认的任务，回到最近三场找待确认承诺。", 80)
         return sorted(options, key=lambda x: -x.value)
 
+    def other_meetings(self):
+        cited = {h["meeting_id"] for h in self.mentions}
+        return [m for m in self.room.rows if m["meeting_id"] not in cited]
+
     def next_link(self):
         if len(self.visited) >= 3:
             return None
+        # Search the already scoped text prefilter. This estimate is a routing
+        # signal only: a stale match or a substring cannot support an answer.
+        if not self.reference_counts and self.references:
+            other = self.other_meetings()
+            for target in self.references:
+                self.reference_counts[target] = sum(
+                    1 for _ in self.room.candidates(issue_key(target).terms, other)
+                )
         return next(
             (
                 k
-                for k in sorted(self.references, key=lambda k: (-len(self.references[k]), k))
-                if k not in self.visited
+                for k in sorted(
+                    self.references,
+                    key=lambda k: (-self.reference_counts[k], -len(self.references[k]), k),
+                )
+                if k not in self.visited and self.reference_counts[k]
             ),
             None,
         )
@@ -281,6 +297,7 @@ class Investigation:
             subset = room.rows[:12] if tool == "recent_topic" else room.rows[12:]
             rows, edges = room.topic(self.subject, subset, discover=self.explore_links)
             self.mentions += rows
+            self.reference_counts.clear()
             for target, where in edges.items():
                 self.references.setdefault(target, []).extend(where)
             return len(rows)
@@ -288,8 +305,9 @@ class Investigation:
             target = self.next_link()
             self.visited.add(target)
             via = self.references[target]
-            other = [m for m in room.rows if m["meeting_id"] not in {v["meeting_id"] for v in via}]
-            found, _ = room.topic(target, other, discover=False, cap=2)
+            found, _ = room.topic(
+                target, self.other_meetings(), discover=False, cap=2, exclude=self.subject
+            )
             if found:
                 self.related.append({"subject": target, "via": via[0], "evidence": found})
             return len(found)
@@ -334,7 +352,11 @@ class Investigation:
             missing.append(
                 f"本轮先看 {len(tasks)} 项。还有 {self.total - len(tasks)} 项未查，可指定单项继续。"
             )
-        rest = len(self.references) - len(self.visited)
+        rest = sum(
+            1
+            for key in self.references
+            if key not in self.visited and self.reference_counts.get(key, 1) > 0
+        )
         if rest:
             missing.append(f"另有 {rest} 个同段工单号未继续追查。")
         state = "partial" if missing else "ready" if useful else "clarify"
@@ -365,6 +387,7 @@ class Investigation:
                 "tasks": self.total,
                 "links_tried": len(self.visited),
                 "links_left": rest,
+                "co_mentions": len(self.references),
                 "steps": len(self.trace),
                 "max_steps": self.request.max_steps,
                 "limits": sorted(self.room.limits),

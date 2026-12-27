@@ -118,17 +118,26 @@ class ReadingRoom:
             "text": window(t["text"], where)[0] if where else excerpt(t["text"], 320),
         }
 
-    def topic(self, subject, subset, *, discover=True, cap=12):
+    def topic(self, subject, subset, *, discover=True, cap=12, exclude=""):
         """Return matching turns and outward references on the same turn only."""
         issue = issue_key(subject)
         needle = subject.casefold()
         pattern = issue.pattern() if issue else None
+        primary = issue_key(exclude)
+        exclude_pattern = primary.pattern() if primary else None
         pending = list(self.candidates(issue.terms if issue else (needle,), subset))
         matches = []
         outgoing = defaultdict(list)
         for m in endpoints(pending):
             mid = m["meeting_id"]
             if not (doc := self.read(mid)):
+                continue
+            if exclude and any(
+                exclude_pattern.search(v["text"])
+                if exclude_pattern
+                else _bounds(v["text"], exclude.casefold())
+                for v in doc["turns"]
+            ):
                 continue
             first = None
             for t in doc["turns"]:
