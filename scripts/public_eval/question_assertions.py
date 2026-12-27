@@ -83,7 +83,7 @@ def measure():
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--measure", choices=["before", "after"])
+    p.add_argument("--measure", choices=["before", "after", "release"])
     opts = p.parse_args()
     report = json.loads(FILE.read_text()) if FILE.exists() else {}
     if opts.measure:
@@ -98,4 +98,6 @@ if __name__ == "__main__":
         assert a["questions"] == b["questions"] >= b["changed"] > a["changed"]
         assert a["answer_pairs"] == b["answer_pairs"] and not b["answer_quoted"]
         assert not b["question_quoted"]
+        if "release" in report:
+            assert report["release"] == report["after"]
     print(report)

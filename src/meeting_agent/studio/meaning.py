@@ -269,7 +269,7 @@ def _sentences(text):
 
 
 _DESCRIBES_QUESTION = re.compile(
-    r"提问|询问|问到|问及|问的是|问起|想知道|待确认|待核实|有待|尚未确定|有人问|\b(?:asks?|asked|whether|question)\b"
+    r"提问|询问|问到|问及|问的是|问起|想知道|待确认|待核实|有待|尚未确定|有人问|\b(?:asks?|asked|whether|question(?:ed|ing|s)?)\b"
 )
 
 
@@ -291,7 +291,18 @@ def meaning_issue(claim, sources, *, decision=False):
         if decision or not (question or _DESCRIBES_QUESTION.search(part)):
             declarative = [s for s, asking in peers if not asking]
             if not declarative:
-                return "question"
+                # In long, multi-speaker summaries a single shared topic word
+                # can rank a question ahead of a paraphrased answer. Require
+                # high overlap for that path or leave it to other checks.
+                if (
+                    all(asking for _, asking, _ in sentences)
+                    or any(compact(part) and compact(part) in compact(s) for s, _ in peers)
+                    or (best >= 2 and best / len(tokens) >= 0.65)
+                ):
+                    return "question"
+                declarative = [s for count, _, s, asking in ranked if not asking and count >= 2]
+                if not declarative:
+                    continue
             options = declarative
         else:
             options = [s for s, _ in peers]

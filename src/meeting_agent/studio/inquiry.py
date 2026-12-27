@@ -250,7 +250,7 @@ class Investigation:
                 registered = any(w.identity for w in self.tasks)
                 if registered:
                     offer("search_records", "登记号可跨会议定位关闭或重开记录。", 99)
-                if any(not w.identity for w in self.tasks) or (
+                if not registered or (
                     "search_records" in self.done and any(not w.later for w in self.tasks)
                 ):
                     offer("search_titles", "缺少可用状态记录，改查任务原名。", 91)
@@ -394,7 +394,7 @@ class Investigation:
         raise ValueError("unavailable read tool")
 
     def result(self):
-        tasks = [w.finding() for w in self.tasks]
+        tasks = [w.finding(incomplete=bool(self.room.limits)) for w in self.tasks]
         # Preserve first and last dated matches even when response size is bounded.
         ordered = sorted(self.mentions, key=lambda v: v["meeting_date"] or "", reverse=True)
         dated = [v for v in ordered if v["meeting_date"]]

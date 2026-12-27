@@ -53,7 +53,7 @@ def exercise(doc, tool, packet, verifier=None, mask=False, **kwargs):
         ("The proposal was rejected.", "The proposal was approved.", "polarity"),
         ("评审批准上线。", "评审不批准上线。", "polarity"),
         ("我建議下一季成立專案小組。", "決定下一季成立專案小組。", "modality"),
-        ("是否批准上线？", "批准上线。", "modality"),
+        ("是否批准上线？", "批准上线。", "question"),
         ("如果验收通过，就通知客户。", "通知客户。", "condition"),
         ("Only after the review, publish the report.", "Publish the report.", "condition"),
         ("测试已经完成，评审尚未完成。", "评审已经完成。", "state"),
@@ -186,3 +186,52 @@ def test_neutral_signal_never_promotes_an_answer():
         Local(),
     )
     assert result["withheld"][0]["issue"] == "weak_support" and result["insufficient"]
+
+
+@pytest.mark.parametrize(
+    ("source", "claim", "expected"),
+    [
+        ("批准发布？", "批准发布。", "question"),
+        ("我们要现在发布吗？", "我们要现在发布。", "question"),
+        ("Do we release now?", "We release now.", "question"),
+        ("先验收，测试通过后才能上线。", "已经上线。", "condition"),
+        ("第一版暂缓发布。", "第一版发布。", "state"),
+        ("今天批准上线吗？", "今天批准上线吗？", None),
+        ("审批同意了吗？", "有人问审批同意了吗。", None),
+        ("今天批准上线吗？今天批准上线。", "今天批准上线。", None),
+        (
+            "Would we release the final report?",
+            "They asked whether we release the final report.",
+            None,
+        ),
+    ],
+)
+def test_interrogative_is_not_an_assertion(source, claim, expected):
+    assert meaning_issue(claim, [source]) == expected
+
+
+def test_question_assertion_is_removed_while_supported_answer_is_kept():
+    doc = transcript("甲：评审批准发布？\n乙：评审仍在讨论。")
+    a = exercise(
+        doc,
+        "ask",
+        {
+            "items": [
+                {"refs": ["t1"], "text": "评审批准发布。"},
+                {"refs": ["t2"], "text": "评审仍在讨论。"},
+            ]
+        },
+        question="评审结论是什么？",
+    )
+    assert a["items"] == [{"refs": ["t2"], "text": "评审仍在讨论。"}]
+    assert a["withheld"][0]["issue"] == "question"
+
+
+def test_a_long_neutral_premise_requires_context_not_automatic_erasure():
+    class Model:
+        def score(self, quotes, claim):
+            return [0.01, 0.97, 0.02]
+
+    guard = ClaimGuard(Model())
+    assert guard.review("已经提过这件事", ["材料很长" * 50]) is None
+    assert guard.summary()["long_uncertain"] == 1

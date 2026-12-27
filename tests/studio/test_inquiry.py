@@ -324,3 +324,18 @@ def test_same_project_ambiguous_registration_does_not_choose_one(client, project
         len(ask(client, project, subject="ACTION-72", meeting_ids=[url.split("/")[-1]])["findings"])
         == 1
     )
+
+
+def test_registration_cannot_be_skipped_by_choosing_a_title_first(client, project):
+    approve(client, project)
+    assign(client, project)
+    add(client, project, NOTICE + "\n" + CLOSED)
+
+    class PreferLoose:
+        def choose(self, goal, signals, options):
+            return "search_titles"
+
+    client.app.state.planner = PreferLoose()
+    data = ask(client, project, planner="model")
+    assert history(data).index("search_records") < history(data).index("search_titles")
+    assert next(t for t in data["findings"] if t["identity"])["verdict"] == "closed"

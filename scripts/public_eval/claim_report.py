@@ -16,7 +16,8 @@ from meeting_agent.studio.grounding import check_values
 from scripts.public_eval.claim_scores import PUBLIC, WORK, data, read
 
 FIRST = PUBLIC / "claim-study.json"
-REPORT = PUBLIC / "claim-final.json"
+PRIOR = PUBLIC / "claim-final.json"
+REPORT = PUBLIC / "claim-release.json"
 REVIEW = PUBLIC / "claim-review.json"
 
 
@@ -169,6 +170,7 @@ if __name__ == "__main__":
     result = build() if args.write else json.loads(REPORT.read_text())
     verify(result)
     verify(json.loads(FIRST.read_text()))
+    verify(json.loads(PRIOR.read_text()))
     if args.write:
         REPORT.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
     for name, item in result["groups"].items():

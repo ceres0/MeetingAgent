@@ -68,11 +68,13 @@ class Work:
             return self.later[0].get("signal") or "mention"
         return "gap"
 
-    def finding(self):
+    def finding(self, *, incomplete=False):
         task = self.task
         rows = sorted(self.later, key=lambda t: t["meeting_date"] or "", reverse=True)
         self.later[:] = rows
         verdict = self.verdict()
+        if incomplete and verdict in {"gap", "mention"}:
+            verdict = "unverified"
         query = FOLLOW[verdict]
         evidence = [self.origin] if self.origin else []
         shown = rows[:2]

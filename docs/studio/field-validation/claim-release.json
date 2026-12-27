@@ -1,0 +1,391 @@
+{
+  "direct": {
+    "counts": {
+      "academic-dev": {
+        "long": 45,
+        "selected": 0,
+        "total": 45
+      },
+      "academic-test": {
+        "long": 49,
+        "selected": 0,
+        "total": 49
+      },
+      "committee-dev": {
+        "long": 66,
+        "selected": 1,
+        "total": 67
+      },
+      "committee-test": {
+        "long": 66,
+        "selected": 0,
+        "total": 66
+      },
+      "vcsum-dev": {
+        "long": 134,
+        "selected": 1,
+        "total": 135
+      },
+      "vcsum-test": {
+        "long": 131,
+        "selected": 5,
+        "total": 136
+      }
+    },
+    "fingerprint": "5374b9ac5dc82c9639c405c712bfbbda480940931a60948797583a813fe9a543",
+    "items": 7
+  },
+  "groups": {
+    "natural_dev": {
+      "cpu_ms": {
+        "p50": 99.45,
+        "p95": 153.766,
+        "scored": 2
+      },
+      "groups": {
+        "natural": {
+          "contradiction": 0,
+          "default": 0,
+          "enhanced": 0,
+          "legacy": 0,
+          "nli": 2,
+          "rules": 0,
+          "total": 2,
+          "unscored": 0
+        }
+      },
+      "summary": {
+        "contradiction": 0,
+        "default": 0,
+        "enhanced": 0,
+        "legacy": 0,
+        "nli": 2,
+        "rules": 0,
+        "total": 2,
+        "unscored": 0
+      }
+    },
+    "natural_test": {
+      "cpu_ms": {
+        "p50": 173.7,
+        "p95": 224.304,
+        "scored": 5
+      },
+      "groups": {
+        "natural": {
+          "contradiction": 0,
+          "default": 0,
+          "enhanced": 0,
+          "legacy": 0,
+          "nli": 5,
+          "rules": 0,
+          "total": 5,
+          "unscored": 0
+        }
+      },
+      "summary": {
+        "contradiction": 0,
+        "default": 0,
+        "enhanced": 0,
+        "legacy": 0,
+        "nli": 5,
+        "rules": 0,
+        "total": 5,
+        "unscored": 0
+      }
+    },
+    "pairs_dev": {
+      "cpu_ms": {
+        "p50": 28.3,
+        "p95": 44.501,
+        "scored": 1144
+      },
+      "groups": {
+        "condition": {
+          "contradiction": 0,
+          "default": 153,
+          "enhanced": 153,
+          "legacy": 0,
+          "nli": 7,
+          "rules": 153,
+          "total": 157,
+          "unscored": 0
+        },
+        "negation": {
+          "contradiction": 90,
+          "default": 149,
+          "enhanced": 152,
+          "legacy": 0,
+          "nli": 95,
+          "rules": 149,
+          "total": 160,
+          "unscored": 0
+        },
+        "original": {
+          "contradiction": 0,
+          "default": 0,
+          "enhanced": 0,
+          "legacy": 0,
+          "nli": 138,
+          "rules": 0,
+          "total": 572,
+          "unscored": 0
+        },
+        "proposal": {
+          "contradiction": 0,
+          "default": 142,
+          "enhanced": 142,
+          "legacy": 0,
+          "nli": 25,
+          "rules": 142,
+          "total": 145,
+          "unscored": 0
+        },
+        "state": {
+          "contradiction": 76,
+          "default": 110,
+          "enhanced": 110,
+          "legacy": 0,
+          "nli": 86,
+          "rules": 110,
+          "total": 110,
+          "unscored": 0
+        }
+      },
+      "summary": {
+        "contradiction": 166,
+        "default": 554,
+        "enhanced": 557,
+        "legacy": 0,
+        "nli": 213,
+        "rules": 554,
+        "total": 572,
+        "unscored": 0
+      }
+    },
+    "pairs_extra": {
+      "cpu_ms": {
+        "p50": 27.84,
+        "p95": 45.553,
+        "scored": 648
+      },
+      "groups": {
+        "condition": {
+          "contradiction": 0,
+          "default": 90,
+          "enhanced": 90,
+          "legacy": 0,
+          "nli": 4,
+          "rules": 90,
+          "total": 90,
+          "unscored": 0
+        },
+        "negation": {
+          "contradiction": 63,
+          "default": 96,
+          "enhanced": 97,
+          "legacy": 0,
+          "nli": 67,
+          "rules": 96,
+          "total": 100,
+          "unscored": 0
+        },
+        "original": {
+          "contradiction": 0,
+          "default": 0,
+          "enhanced": 0,
+          "legacy": 0,
+          "nli": 71,
+          "rules": 0,
+          "total": 324,
+          "unscored": 0
+        },
+        "proposal": {
+          "contradiction": 0,
+          "default": 71,
+          "enhanced": 71,
+          "legacy": 0,
+          "nli": 11,
+          "rules": 71,
+          "total": 72,
+          "unscored": 0
+        },
+        "state": {
+          "contradiction": 46,
+          "default": 62,
+          "enhanced": 62,
+          "legacy": 0,
+          "nli": 50,
+          "rules": 62,
+          "total": 62,
+          "unscored": 0
+        }
+      },
+      "summary": {
+        "contradiction": 109,
+        "default": 319,
+        "enhanced": 320,
+        "legacy": 0,
+        "nli": 132,
+        "rules": 319,
+        "total": 324,
+        "unscored": 0
+      }
+    },
+    "paraphrases_dev": {
+      "cpu_ms": {
+        "p50": 19.95,
+        "p95": 29.544,
+        "scored": 48
+      },
+      "groups": {
+        "abstained": {
+          "contradiction": 1,
+          "default": 0,
+          "enhanced": 6,
+          "legacy": 0,
+          "nli": 6,
+          "rules": 0,
+          "total": 11,
+          "unscored": 0
+        },
+        "mixed_abstention": {
+          "contradiction": 0,
+          "default": 0,
+          "enhanced": 2,
+          "legacy": 0,
+          "nli": 2,
+          "rules": 0,
+          "total": 2,
+          "unscored": 0
+        },
+        "risk": {
+          "contradiction": 0,
+          "default": 4,
+          "enhanced": 5,
+          "legacy": 0,
+          "nli": 2,
+          "rules": 4,
+          "total": 7,
+          "unscored": 0
+        },
+        "supported": {
+          "contradiction": 0,
+          "default": 0,
+          "enhanced": 0,
+          "legacy": 0,
+          "nli": 0,
+          "rules": 0,
+          "total": 22,
+          "unscored": 0
+        },
+        "unclear": {
+          "contradiction": 0,
+          "default": 1,
+          "enhanced": 1,
+          "legacy": 0,
+          "nli": 0,
+          "rules": 1,
+          "total": 6,
+          "unscored": 0
+        }
+      },
+      "summary": {
+        "contradiction": 1,
+        "default": 5,
+        "enhanced": 14,
+        "legacy": 0,
+        "nli": 10,
+        "rules": 5,
+        "total": 48,
+        "unscored": 0
+      }
+    },
+    "selected_dev": {
+      "cpu_ms": {
+        "p50": 94.84,
+        "p95": 161.873,
+        "scored": 239
+      },
+      "groups": {
+        "selected": {
+          "contradiction": 0,
+          "default": 44,
+          "enhanced": 44,
+          "legacy": 22,
+          "nli": 217,
+          "rules": 22,
+          "total": 241,
+          "unscored": 2
+        }
+      },
+      "summary": {
+        "contradiction": 0,
+        "default": 44,
+        "enhanced": 44,
+        "legacy": 22,
+        "nli": 217,
+        "rules": 22,
+        "total": 241,
+        "unscored": 2
+      }
+    },
+    "selected_test": {
+      "cpu_ms": {
+        "p50": 90.62,
+        "p95": 163.851,
+        "scored": 243
+      },
+      "groups": {
+        "selected": {
+          "contradiction": 0,
+          "default": 45,
+          "enhanced": 45,
+          "legacy": 14,
+          "nli": 215,
+          "rules": 34,
+          "total": 244,
+          "unscored": 1
+        }
+      },
+      "summary": {
+        "contradiction": 0,
+        "default": 45,
+        "enhanced": 45,
+        "legacy": 14,
+        "nli": 215,
+        "rules": 34,
+        "total": 244,
+        "unscored": 1
+      }
+    }
+  },
+  "pairs": {
+    "counts": {
+      "dev": {
+        "condition": 157,
+        "files": 165,
+        "negation": 160,
+        "proposal": 145,
+        "sampled": 163,
+        "state": 110
+      },
+      "extra": {
+        "condition": 90,
+        "files": 108,
+        "negation": 100,
+        "proposal": 72,
+        "sampled": 105,
+        "state": 62
+      }
+    },
+    "fingerprint": "8e9278905aeebc20d26ae26cbd279739c1c096dbb0e8d2dc9de16e0911518019",
+    "items": 896
+  },
+  "projection": {
+    "empty_or_over_800": 5,
+    "no_overlap": 1,
+    "selected": 485,
+    "short": 7
+  }
+}
