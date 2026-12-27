@@ -119,6 +119,8 @@ export async function cloud(
     "替换发言人，遮盖常见联系方式、链接和 @账号",
     privacy.mask,
   );
+  const concise =
+    tool === "ask" && choice("压缩改写本次回答（试用）", plan.condense);
   const words = h("textarea", {
     placeholder: "可填项目代号、机构名称等，每行一个",
     maxlength: 2100,
@@ -159,7 +161,10 @@ export async function cloud(
       )
         throw Error("请填写最多 24 个遮盖词，每行 2 至 80 个字符。");
       changeModel(selector.value);
-      return cloud(tool, extra, {
+      const next = concise
+        ? { ...extra, condense: concise.node.checked }
+        : extra;
+      return cloud(tool, next, {
         mask: masked.node.checked,
         words: words.value,
         origin: renew,
@@ -178,6 +183,7 @@ export async function cloud(
     if (renew.hasAttribute("aria-busy")) ++latestPreview;
   };
   masked.node.addEventListener("change", invalidate);
+  if (concise) concise.node.addEventListener("change", invalidate);
   words.addEventListener("input", invalidate);
   selector.addEventListener("change", invalidate);
   const detail =
@@ -187,6 +193,10 @@ export async function cloud(
         ? "以及本次问题"
         : "";
   disposition.append(
+    plan.condense &&
+      sub(
+        "本次将要求模型保留主体、条件和语气，尽量缩短回答。改写可能有偏差，返回后请对照原话。",
+      ),
     sub(
       "接收方为 " +
         new URL(plan.endpoint).hostname +
@@ -233,7 +243,7 @@ export async function cloud(
       group(h("h3", {}, operation[tool]), sub(doc.title)),
       selector,
     ),
-    group(masked.view, extraBox),
+    group(concise && concise.view, masked.view, extraBox),
     hint(
       "仅确认后才调用模型。独立标题也可能含姓名，单字标签不会在全文替换。请检查下方内容并补充遮盖词。",
     ),
@@ -753,6 +763,11 @@ function numberWarning(result) {
 }
 function copyAnswer(result) {
   const lines = [];
+  if (result.condense) lines.push("模型压缩稿，请核对引文。");
+  for (const note of result.claim_advice || []) {
+    if (note.section === "items")
+      lines.push("第 " + note.position + " 条待核对。" + note.reason);
+  }
   if (numberWarning(result)) lines.push(numberWarning(result));
   if (result.switched) lines.push("已保留首条，其余为按时间分散选择的原文。");
   if (result.items.some((t) => t.turn_order))
@@ -984,6 +999,40 @@ export function claimNotice(result) {
   );
 }
 
+function compareQuote(result, item) {
+  if (
+    !result.claim_checks ||
+    !result.model ||
+    result.content_revision !== S.doc.content_revision ||
+    !item.refs?.length
+  )
+    return null;
+  // Always read the local, revision-bound transcript, never model-supplied text.
+  const turns = item.refs.map((ref) => S.byId.get(ref));
+  if (turns.some((turn) => !turn)) return null;
+  return h(
+    "details",
+    {
+      class: "details answer-source",
+      open:
+        result.condense &&
+        result.items.length === 1 &&
+        turns.length === 1 &&
+        turns[0].text.length <= 320,
+    },
+    h("summary", {}, "对照原话 · " + turns.length + " 段"),
+    turns.map((turn) =>
+      h(
+        "blockquote",
+        {},
+        h("strong", {}, (turn.speaker || "未标注发言人") + " · " + stamp(turn)),
+        h("p", {}, turn.text),
+      ),
+    ),
+    sub("原话仅在本机显示。点击回答后的引用可查看上下文。"),
+  );
+}
+
 function chat() {
   const doc = S.doc;
   const content = div("messages");
@@ -1194,6 +1243,7 @@ function chat() {
             !result.joint_refs?.length &&
             sub("单段原话覆盖的关键词较少，可能遗漏问题的限定条件。"),
           result.mask_sensitive && badge("已遮盖后发送", "sea"),
+          result.condense && badge("模型压缩稿 · 请核对原意", "sea"),
           result.semantic_fallback &&
             sub("本机语义模型暂不可用，本次使用关键词检索。"),
           result.intent === "different_meeting"
@@ -1254,17 +1304,23 @@ function chat() {
                           ),
                         ),
                       )
-                    : result.items.map((item) =>
+                    : result.items.map((item, index) => [
                         h(
                           "p",
                           "answer-text",
+                          result.claim_advice?.some(
+                            (note) =>
+                              note.section === "items" &&
+                              note.position === index + 1,
+                          ) && badge("待核对", "gold"),
                           fieldLabel(item),
                           item.field && " ",
                           item.text,
                           " ",
                           citations(item.refs, true),
                         ),
-                      ),
+                        compareQuote(result, item),
+                      ]),
           row(
             span(
               "muted tiny",

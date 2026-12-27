@@ -142,6 +142,7 @@ def test_mask_is_bound_to_exact_consent_and_rejects_stale_preview(client):
         "allow_cloud": True,
     }
     for mismatch in [
+        {"condense": True},
         {"mask_sensitive": False, "private_terms": []},
         {"private_terms": []},
         {"private_terms": ["试用"]},

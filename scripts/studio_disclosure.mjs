@@ -87,6 +87,8 @@ try {
   await page.goto(url);
   await button("模型精读").click();
   assert(await mask.isChecked());
+  const compact = dialog.getByRole("checkbox", { name: /压缩改写/ });
+  assert.equal(await compact.count(), 0);
   await mask.uncheck();
   assert(!(await button("确认发送并分析").isVisible()));
   await button("更新发送预览").click();
@@ -101,6 +103,9 @@ try {
     .fill("林悦如何介绍拾光项目甲？test@example.test 13800123456");
   await button("发送问题").click();
   assert(await mask.isChecked());
+  assert(!(await compact.isChecked()));
+  await compact.check();
+  assert(!(await button("确认发送并分析").isVisible()));
   await dialog.getByLabel("额外遮盖词").fill("拾光\n项目甲");
   assert(!(await button("确认发送并分析").isVisible()));
   await button("更新发送预览").click();
@@ -114,6 +119,8 @@ try {
   await button("更新发送预览").click();
   await preview.waitFor();
   assert.equal(await preview.innerText(), actual);
+  assert(await compact.isChecked());
+  assert.match(await dialog.innerText(), /尽量缩短回答/);
   assert.equal(summary.confirmed, 0);
   const audit = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
@@ -138,6 +145,19 @@ try {
   await page.locator(".answer-text").first().waitFor();
   assert.match(await page.locator(".answer-text").first().innerText(), /林悦/);
   assert(await page.getByText("已遮盖后发送", { exact: true }).isVisible());
+  await page.getByText("模型压缩稿 · 请核对原意", { exact: true }).waitFor();
+  const original = page.locator(".answer-source");
+  await original.locator("summary").first().click();
+  if (!(await original.locator("blockquote").first().isVisible()))
+    await original.locator("summary").first().click();
+  assert.match(await original.innerText(), /林悦/);
+  assert.doesNotMatch(await original.innerText(), /〔成员[A-Z]/);
+  await page.setViewportSize({ width: 360, height: 790 });
+  assert(
+    await original.evaluate((node) => node.scrollWidth <= node.clientWidth + 1),
+  );
+  await page.setViewportSize({ width: 1360, height: 875 });
+  summary.condense = true;
   assert.equal(summary.confirmed, 1);
 
   // Re-open a legacy text import, including the original heading spellings.
@@ -204,6 +224,7 @@ try {
   await page.getByLabel("问答方式").selectOption("model");
   await page.getByLabel("输入会议问题").fill("评审是否同意上线？");
   await button("发送问题").click();
+  assert(!(await compact.isChecked()));
   await button("确认发送并分析").click();
   await page.getByText("已撤下 1 条待核对的说法", { exact: true }).waitFor();
   assert.match(
@@ -220,10 +241,42 @@ try {
   assert.match(await advice.innerText(), /因果关系/);
   assert.match(await advice.innerText(), /第 2 条/);
   assert.equal(await advice.getByRole("button").count(), 2);
+  assert.equal(await original.count(), 2);
+  await original.last().locator("summary").click();
+  assert.equal(await original.last().locator("blockquote").count(), 2);
+  assert.match(await original.last().innerText(), /采购价格下降/);
+  assert.match(await original.last().innerText(), /项目组选择年度订购/);
+  assert.doesNotMatch(await original.last().innerText(), /评审|导致/);
+  assert.equal(summary.confirmed, 2);
   assert.match(
     await page.locator(".answer-text").last().innerText(),
     /项目组选择年度订购/,
   );
+  assert.equal(
+    await page.locator(".answer-text").first().getByText("待核对").count(),
+    0,
+  );
+  assert.equal(
+    await page.locator(".answer-text").last().getByText("待核对").count(),
+    1,
+  );
+  await page.evaluate(() =>
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: {
+        writeText: async (v) => {
+          document.documentElement.dataset.copied = v;
+        },
+      },
+    }),
+  );
+  await button("复制回答").click();
+  const copied = await page.evaluate(
+    () => document.documentElement.dataset.copied,
+  );
+  assert.match(copied, /第 2 条待核对/);
+  assert.match(copied, /因果关系/);
+  assert.doesNotMatch(copied, /评审批准上线|李宁|叶秋|陈晨/);
   summary.meaning = true;
   await page.screenshot({ path: join(out, "claim-check.png") });
 

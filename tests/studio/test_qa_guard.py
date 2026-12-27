@@ -145,3 +145,52 @@ def test_ai_minutes_cannot_strengthen_tentative_or_revoked_work():
     assert result["actions"] == []
     assert result["questions"][0]["refs"] == ["t4"]
     assert result["changes"][0]["refs"] == ["t1", "t2", "t3"]
+
+
+def test_compression_changes_only_the_selected_instruction_and_consent():
+    from meeting_agent.studio.intelligence import CONDENSE, POLICY, QUESTION
+    from scripts.public_eval.blind_model import ASK
+    from scripts.public_eval.pair_prompt import CONDENSE as FROZEN
+
+    class Recording(Fake):
+        def complete(self, model, system, data, *_):
+            self.system, self.data = system, data
+            return super().complete()
+
+    doc = fixture_doc()
+    gateway = Recording({"items": [{"text": "6月10日交付。", "refs": ["t2"]}]})
+    req, plan = ask(doc, gateway, ASK)
+    assert not req.condense and not plan.preview["condense"]
+    original = generate(gateway, doc, req, plan, lambda _: None)
+    data = gateway.data
+    assert gateway.system == POLICY + QUESTION
+    assert not original.get("condense")
+
+    brief = req.model_copy(update={"condense": True})
+    revised = prepare(doc, brief, gateway, "independent")
+    assert revised.preview["condense"]
+    assert revised.preview["preview_hash"] != plan.preview["preview_hash"]
+    assert revised.preview["disclosure"] == plan.preview["disclosure"]
+    assert revised.preview["max_requests"] == plan.preview["max_requests"] == 1
+    result = generate(gateway, doc, brief, revised, lambda _: None)
+    assert gateway.system == POLICY + QUESTION + FROZEN
+    assert CONDENSE == FROZEN
+    assert gateway.data == data
+    assert result["condense"] and result["items"] == original["items"]
+    assert gateway.calls == 2
+
+    gateway.answer = {"items": [{"text": "6月18日交付。", "refs": ["t2"]}]}
+    with pytest.raises(AgentError, match="unverified"):
+        generate(gateway, doc, brief, revised, lambda _: None)
+
+
+def test_compression_opt_in_requires_a_question_and_strict_boolean():
+    doc = fixture_doc()
+    gateway = Fake()
+    base = {"source_revision": doc["source_revision"], "base_revision": 0, "model": "test"}
+    with pytest.raises(ValidationError):
+        ToolRequest(**base, tool="ask", question="改写", condense="yes")
+    for tool, draft in (("minutes", ""), ("verify", "核对")):
+        req = ToolRequest(**base, tool=tool, draft=draft, condense=True)
+        with pytest.raises(AgentError, match="invalid_tool_input"):
+            prepare(doc, req, gateway, "independent")

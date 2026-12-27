@@ -652,6 +652,24 @@
   color: var(--body);
   overflow-wrap: anywhere;
 }
+.answer-source {
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--stroke);
+  border-radius: 12px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.answer-source blockquote {
+  margin: 8px 0;
+  padding-left: 10px;
+  border-left: 3px solid #d7d3ff;
+  color: var(--body);
+  line-height: 1.7;
+}
+.answer-source blockquote p {
+  white-space: pre-wrap;
+}
 .question-parts {
   border: 1px solid var(--stroke);
   border-radius: 12px;
