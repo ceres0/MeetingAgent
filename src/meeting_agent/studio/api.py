@@ -255,7 +255,7 @@ def install_studio(app, workspace):
     ):
         try:
             result = correct(request.app.state.store, scope, mid, payload, request.state.actor_id)
-            if payload.kind not in {"bookmark", "memo"}:
+            if payload.kind not in {"bookmark", "memo", "cue_review"}:
                 request.app.state.studio.analysis.invalidate(scope, mid)
             return result
         except ValueError:

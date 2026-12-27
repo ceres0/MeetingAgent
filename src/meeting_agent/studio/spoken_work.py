@@ -15,7 +15,7 @@ _PAIRS = """
 響响 瞭了 絡络 撥拨 裡里 於于 單单 願愿 設设 禮礼 當当 沒没 據据 併并 階阶 維维
 線线 應应 檢检 選选 遞递 遲迟 載载 離离 證证 評评 檔档 該该 試试 號号 閉闭 啟启
 團团 閱阅 筆笔 區区 語语 錢钱 層层 擬拟 運运 優优 兩两 査查 點点 適适 閣阁 護护
-雙双 數数
+雙双 數数 將将 業业 問问 現现 長长 強强 隻只 員员 記记 員员 針针 間间 驗验 權权 組组 證证 準准 備备 領领 會会 規规 並并 護护 師师 圍围 閱阅 體体 實实 總总 範范 統统 溝沟 學学 養养 廣广 務务 認认 擔担 職职 來来 覺觉 達达 擬拟 廠厂 剛刚 國国 辦办 屬属 堅坚 談谈 臨临 適适 異异 還还  測测 領领 條条 類类 懷怀 驗验 實实 標标 費费 險险 螢萤 視视 彈弹
 """.split()
 _SIGNALS = str.maketrans({s[0]: s[1] for s in _PAIRS})
 _POST = re.compile(
@@ -34,7 +34,7 @@ _DELEGATE = re.compile(
 _FUTURE = re.compile(r"将|要|预定|计划|接下来|之后|届时|再|会(?!议|场|员|计|展|前)")
 _DELIVER = re.compile(
     r"提供|发给|发送|发出|发布|寄给|寄出|寄信|寄送|发函|送出|送交|送到|传给|传送|上传|回传|公开|公布|公告|"
-    r"汇总|整理|汇整|写出|提交|回[复覆]|回应|告知|通知|联络|联系|交流|指派|设置|修订|修正|查证|核对|编修|编写|更新|改版|交付|邀集|邀请|安排|召集|召开|设立|筹组|制作|主笔|启用|实作|完成"
+    r"汇总|整理|汇整|写出|提交|回[复覆]|回应|告知|通知|联络|联系|交流|指派|设置|公布|加强|合并|纳入|统筹|收集|蒐集|接洽|跟着调整|确认|修订|修正|查证|核对|编修|编写|更新|改版|交付|邀集|邀请|安排|召集|召开|设立|筹组|制作|主笔|启用|实作|完成"
 )
 _WEAK = re.compile(
     r"协调|沟通|协处|参加|盘点|编制|改成|补充|跟进|报告|协助|处理|办理|宣传|参加|讨论|研议|调整|确认|整合|建置|回报|上线|联系|说明|规划|出席|修改|调查|推进|收集|审议|寄|汇报|补在"
@@ -93,6 +93,62 @@ def _units(sentence):
         yield pos, len(sentence)
 
 
+def _is_meeting_discourse(unit, before, after, context):
+    # Teams use the same future tense for agenda logistics and new promises.
+    if re.search(
+        r"(?:后续|会后).{0,18}(?:的成果|处理结果|进度如何|成果怎么样|成效如何|复盘)|"
+        r"于.{0,14}日提出|都会跟|今天要讨论|今日议程|前于\d|近日已有|曾于|当时|已[在将有]|请[求愿]|要求.{0,4}(?:再)?提供.{0,10}之后|"
+        r"(?:提供|提交).{0,18}(?:以后|之后)$|于.{0,6}日提出|欢迎|大家彼此|资料供|交由.{0,10}回应一下",
+        unit,
+    ):
+        return True
+    if re.search(
+        r"(?:每个(?:礼拜|周)|定期|之前有|上回|当时|过去的做法|我们通常|过去是|原则上每|依规定|曾在|已于)",
+        context,
+    ) and not re.search(r"这次|本次|特别|下(?:个)?周|明天|会后我", unit):
+        return True
+    if re.search(
+        r"(?:(?:开会|会议|结束)后|会后|以后|事后|下次|明天|工作天|下(?:个)?(?:周|星期|礼拜)|寄送|寄给|书面|逐字稿|发给|发出|邮件|交付)",
+        unit,
+    ):
+        return False
+    if re.search(
+        r"再来(?:看|听|介绍)|要回去才|各位看|现在|大家看|先给|看我的|接着|接下来的议程|报告事项|"
+        r"(?:现场|当场|画面|问题|脑力|小组)讨论|意見交流|意见交流|(?:今天|本次)的?(?:讨论|议程|会议中)|"
+        r"举.{0,3}例|视窗|萤幕|麦克风|主持|召集人|发言|今天.{0,18}(?:简报|回应|报告)|"
+        r"(?:请|会|由我来).{0,15}(?:补充|报告|讲解|回答|分享|讨论|确认一下|说明|做简报)(?:一下|议题|实[际施].*|进度|事项|几个事项|内容)?[。.！!]*$",
+        unit,
+    ):
+        return True
+    if re.search(
+        r"分享完|结束的时[候間]|接下来进行|(?:等[一会]下|现场|小桌|暖身|分组|发言|今天|简报[完后]|白板)",
+        before + after,
+    ):
+        return not bool(
+            re.search(r"(?:寄|交付|书面|提交|我们将|发布|回复|修正|提供资料|下个月)", unit)
+        )
+    return bool(
+        re.search(
+            r"刚[才刚]|会议流程|这一场|这场会议.{0,12}(?:安排|参加)|目前有|排在|通常|常常|每(?:一|个)",
+            context,
+        )
+        and re.search(r"举行|说明|报告|讨论|邀请|参加|联络|确认|提供", unit)
+    )
+
+
+def _proof(action):
+    return bool(
+        re.search(
+            r"逐字|(?:提|回)复给|回覆给|寄给|交付|邮寄|要.{0,12}名单|整理.{0,12}(?:文件|报告|手册|给|资料)|"
+            r"公开.{0,6}纪[录要]|我会主笔|日(?:前|内)|前.{0,8}(?:完成|提交)|会后.{0,22}(?:交流|联络|发布|补充|提供|寄|处理)|"
+            r"会请.{0,25}讨论|会再(?:跟|和|与).{0,15}(?:讨论|确认|联系)|会(?:再)?(?:发布|安排|提供|提交|指派|调整|送出|更新|建置|修正)|"
+            r"(?:由我|我们来)(?:参[加与]|制作|整合)|后续会|会再跟着|请.{1,18}(?:提供|办理|负责|协调|邀请|配合)|"
+            r"会跟.{0,14}(?:调整|协调|修正|汇整)|会.{0,6}(?:公告|上传|联络|发出)|(?:下周|明天|下个礼拜).{0,16}(?:处理|确认|修改|讨论)",
+            action,
+        )
+    )
+
+
 def _step(unit, before, after, context):
     strong = _DELIVER.search(unit)
     act = strong or _WEAK.search(unit)
@@ -101,6 +157,8 @@ def _step(unit, before, after, context):
     lead = unit[: act.start()]
     if _DENIED.search(unit) or _NO.search(lead) or _STALE.search(unit) or _BROAD.search(unit):
         return None
+    if _is_meeting_discourse(unit, before, after, context):
+        return None
     direct = _DIRECT.search(unit)
     post = _POST.search(unit)
     time = _TIME.search(unit)
@@ -108,7 +166,13 @@ def _step(unit, before, after, context):
         r"(?:需要|再)?请.{1,20}(?:出席|参加|配合|通知)", unit
     )
     delegate = _DELEGATE.search(unit)
-    marker = _FUTURE.search(lead)
+    marker = _FUTURE.search(
+        re.sub(
+            r"(?:委员会|协会|国发会|民会|记者会|公听会|工作会|部门例会|院会|会议|社会|有再)",
+            "",
+            lead,
+        )
+    )
     dated = bool(time and (marker or re.search(r"前|月底|中旬|下旬|最迟", lead)))
     # Recover arguments carried by a neighboring clause, but never cross a turn.
     include_prev = False
@@ -123,20 +187,22 @@ def _step(unit, before, after, context):
             time = time or _TIME.search(before)
             include_prev = bool(direct or post or time and marker)
         if not include_prev and not (
-            marker and (_RECIPIENT.search(unit) or "逐字" in unit) and _MATERIAL.search(unit)
+            marker and (_proof(unit) or _RECIPIENT.search(unit) and _MATERIAL.search(unit))
         ):
             return None
     action = unit if not include_prev else before + "，" + unit
     later = _NEXT.search(action)
     if (_PAST.search(action) or _PAST.search(before) or _PAST.search(context)) and not (
-        later and re.search(r"后续|之后|会后|下周|明天|但是|接下来", action)
+        (later and re.search(r"后续|之后|会后|下周|明天|但是|接下来", action))
+        or re.search(r"我们会(?:回复|回覆|再跟|提供|安排)", unit)
+        and "过去" not in context
     ):
         return None
     if _DENIED.search(before) and not re.search(r"后续|之后|会后|但是|另外|下周", action):
         return None
     if _ROOM.search(action) and not re.search(r"会后|会议结束|十个工作|下周|下个礼拜|明天", action):
         return None
-    if _ROOM.search(before) and not later:
+    if _ROOM.search(before) and not (later or re.search(r"逐字|原稿|会再|寄送", unit)):
         return None
     if (
         re.search(
@@ -149,7 +215,8 @@ def _step(unit, before, after, context):
         return None
     receiver = _RECIPIENT.search(action)
     obj = _MATERIAL.search(action)
-    if not (strong or obj or (later and receiver)):
+    specific = _proof(action)
+    if not (strong or obj or specific or (later and receiver)):
         return None
     interest = bool(_CAUTION.search(unit) or _CAUTION.search(before))
     personal = bool(direct and direct["person"] == "我")
@@ -172,7 +239,31 @@ def _step(unit, before, after, context):
         value -= 1
     if re.search(r"希望|建议|或许|假设|只要|经常|一直都是|视需要|有没有", unit):
         value -= 1
-    if value < 7:
+    if specific:
+        value += 3
+    if direct and re.search(r"(?:我会在|我会替|我再|我下|由我|我明天)", action):
+        value += 1
+    if re.search(r"时间|会议|提案", action) and not (
+        post or specific or marker or request or delegate
+    ):
+        value -= 3
+    if (
+        "由于" in unit
+        or re.search("已经|有收到|被选为|一律|拒绝|目前", context)
+        and not (post or _DIRECT.search(unit) and specific)
+    ):
+        value -= 2
+    if re.search(r"只要|目前的|提供.{0,8}的部分|后续关注|逐字稿.{0,5}有|可以.{0,10}参与", action):
+        value -= 1
+    if post and direct and specific:
+        value += 1
+    if (
+        request
+        and re.search(r"名单|手册|文件|联系|资料|给|时间|日期|报告|协助|盘点|确认|书面", action)
+        and not re.search(r"当场|现场|马上|请大家看|帮忙看|回覆一下", action)
+    ):
+        value += 1
+    if value < 8:
         return None
     if interest and not include_prev and before and len(before) < 64 and _CAUTION.search(before):
         include_prev = True
@@ -213,7 +304,7 @@ def strongest(text):
             unit = sent[0][lft:rgt].strip()
             before = sent[0][prev:lft].strip(",， ")
             after = sent[0][rgt:nxt].strip(",， ")
-            rank = _step(unit, before, after, sent[0][max(0, lft - 38) : lft])
+            rank = _step(unit, before, after, sent[0][max(0, lft - 62) : lft])
             if not rank:
                 continue
             score, kind, use_prev, use_next = rank
@@ -241,16 +332,31 @@ def _later_change(turns, idx, description):
         body = t["text"].translate(_SIGNALS)
         if not _RETRACT.search(body):
             continue
-        if (same or not t.get("speaker")) and re.search(
-            r"(?:刚才|这个|那件|上面|我说的|上一个|不再|算了|先别)", body
+        if same and re.search(
+            r"(?:刚才|那件|这个任务|这项|上面|我说的|上一个).{0,18}(?:算了|不再|取消|撤回|不用|不要|先别)",
+            body,
         ):
             return True
-        if any(m[0] in body for m in _MATERIAL.finditer(description.translate(_SIGNALS))):
+        targets = {term[0] for term in _MATERIAL.finditer(description.translate(_SIGNALS))} - {
+            "过程",
+            "问题",
+            "时间",
+            "事项",
+            "讨论",
+            "内容",
+            "安排",
+            "关于",
+        }
+        if any(
+            target in body[max(0, m.start() - 12) : m.end() + 18]
+            for m in _RETRACT.finditer(body)
+            for target in targets
+        ):
             return True
     return False
 
 
-def followup_cues(turns, ignored):
+def ranked(turns, ignored):
     found = []
     for i, t in enumerate(turns):
         if (
@@ -266,4 +372,61 @@ def followup_cues(turns, ignored):
             if _later_change(turns, i, meta["quote"]):
                 continue
             found.append((-score, i, {"ref": t["id"], **meta}))
-    return [v for _, _, v in sorted(found)[:4]]
+    return [(-value, v) for value, _, v in sorted(found)]
+
+
+def followup_cues(turns, ignored):
+    # At most four primary excerpts. Lower-ranked clues require an explicit
+    # expansion and never feed task proposals, due dates or signed approvals.
+    best = ranked(turns, ignored)[:6]
+    selected = [v for score, v in best[:4] if score >= 10]
+    return selected, [v for _, v in best[len(selected) :]]
+
+
+def historical_or_live(match):
+    """Catch temporal prefixes and completed speech before treating dates as deadlines."""
+    if not match:
+        return False
+    span = match[0].translate(_SIGNALS).lstrip("，。；：,;: ")
+    name = match["name"].translate(_SIGNALS)
+    if span.startswith("由于") or name in {
+        "这个是",
+        "就是",
+        "这边是",
+        "因为",
+        "时间",
+        "于时间",
+        "今天是",
+        "所以",
+        "另外",
+        "目前",
+        "然后",
+        "当时",
+    }:
+        return True
+    if re.search(
+        r"(?:今天|现在|刚刚|目前)(?:早上|上午|下午|中午|晚上)?[^，,。]{0,6}"
+        r"(?:(?:看到|听到|提到|收到)的|整理出[来來]|整理了|已(?:于|经)?(?:提供|完成)|完成了|处理完|寄出(?:去)?了|提交了)",
+        span,
+    ):
+        return True
+    return bool(
+        re.search(
+            r"(?:会议(?:上|中)?|现场|当场|讨论时)(?:就|先|要|来|会|应该){0,3}(?:完成|处理)(?:这个|这件|该项|这个部分)(?:事|任务|内容)?"
+            r"|(?:我来|由我来|现在来)(?:代为)?(?:主持|说明|介绍|报告|回应|接过|转交话筒|接手主持)",
+            span,
+        )
+    )
+
+
+def ambiguous_label(owner, turn):
+    if not owner or not turn.get("heading_line") or owner != turn.get("original_speaker"):
+        return False
+    return bool(
+        len(owner) < 2
+        or owner.isdecimal()
+        or re.search(
+            r"[@＠/、]|^(?:主席|代表|同学|同學|演讲人|来宾|与会者|參與者|民眾|讲者|主讲人|某人|委員|老师|老師|提問者|工作人員|大家|本组|本組|团队|團隊|我們)(?:[0-9一二三四五六七八九十]*)$",
+            owner,
+        )
+    )

@@ -26,7 +26,7 @@ from meeting_agent.studio.overview import overview
 from meeting_agent.studio.promises import request_cues, review_cues
 from meeting_agent.studio.recording_checks import screen
 from meeting_agent.studio.records import filings, source_record
-from meeting_agent.studio.spoken_work import followup_cues
+from meeting_agent.studio.spoken_work import ambiguous_label, followup_cues, historical_or_live
 from meeting_agent.studio.word_pairs import lookup as word_lookup
 from meeting_agent.studio.word_pairs import visible as word_rows
 
@@ -181,6 +181,8 @@ def action_for(text, turn, doc):
     requirement = _REQUIREMENT.match(text)
     english = ENGLISH_ACTION.search(text)
     personal = direct or PASSIVE.search(text) or ACTION.search(text) or english
+    if personal and not explicit and not english and historical_or_live(personal):
+        return None
     raw_owner = None
     if explicit:
         title = re.split(r"[,，]\s*(?:负责人|截止|owner|due)", explicit[1], flags=re.I)[0]
@@ -225,7 +227,7 @@ def action_for(text, turn, doc):
         return None
     if owner in {"我", "I"}:
         owner = turn.get("speaker")
-    if owner in UNASSIGNED or is_placeholder(owner):
+    if owner in UNASSIGNED or is_placeholder(owner) or ambiguous_label(owner, turn):
         owner = None
     title = re.sub(
         rf"^(?:最晚|在|于)?(?:{DATE.pattern})(?:之前|前|上午|下午|晚上)?[，, ]*",
@@ -549,7 +551,7 @@ def local_minutes(doc):
     requests = request_cues(
         doc["turns"], raw_actions, review, set(records) | set(withdrawn) | marked_ids
     )
-    additional = followup_cues(
+    additional, extra = followup_cues(
         doc["turns"],
         set(records)
         | set(withdrawn)
@@ -560,6 +562,7 @@ def local_minutes(doc):
     return {
         "engine": "local",
         **({"followup_cues": additional} if additional else {}),
+        **({"followup_extra": extra} if extra else {}),
         "summary": summary,
         **({"agenda": agenda_records} if agenda_records else {}),
         "review_cues": review,

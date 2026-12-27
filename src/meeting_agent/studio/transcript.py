@@ -75,6 +75,7 @@ class Correction(Versioned):
         "terms",
         "undo_terms",
         "word_section",
+        "cue_review",
         "memo",
         "bookmark",
         "context",
@@ -113,6 +114,10 @@ def _ranges(meeting):
         cursor = end
     for a, b in _breaks(text, cursor, len(text)):
         yield a, b, {}
+
+
+def _cue_stamp(turn):
+    return _hash([turn["part"], turn["id"], turn["text"], turn["speaker"]])
 
 
 def document(meeting: dict, parts: list[dict], edits: list[dict], project_id=None, provider=None):
@@ -254,6 +259,12 @@ def document(meeting: dict, parts: list[dict], edits: list[dict], project_id=Non
                 t["word"].pop("group", None)
                 t["word"]["disabled"] = True
     return {
+        "deferred_cues": [
+            t["id"]
+            for t in turns
+            if fields.get(("cue_review", t["id"]))
+            and fields["cue_review", t["id"]] == _cue_stamp(t)
+        ],
         **({"source_context": source_context} if source_context else {}),
         **({"inactive_word_pairs": disabled} if disabled else {}),
         **({"word_pairs": pairs} if pairs else {}),
@@ -353,6 +364,26 @@ def correct(store, workspace, meeting_id, edit: Correction, actor):
             value = speaker_payload(doc, edit)
         elif edit.kind in {"terms", "undo_terms"}:
             value = term_payload(doc, edit)
+        elif edit.kind == "cue_review":
+            from meeting_agent.studio.minutes import local_minutes
+
+            if value not in {"later", "restore"} or (edit.target in doc["deferred_cues"]) != (
+                value == "restore"
+            ):
+                raise ValueError("review state changed")
+            if value == "later":
+                minutes = local_minutes(doc)
+                eligible = {
+                    item["ref"]
+                    for key in ("followup_cues", "followup_extra")
+                    for item in minutes.get(key, ())
+                }
+                if edit.target not in eligible:
+                    raise ValueError("not a follow-up clue")
+                current = next(t for t in doc["turns"] if t["id"] == edit.target)
+                value = _cue_stamp(current)
+            else:
+                value = ""
         elif edit.kind == "word_section":
             key = "inactive_word_pairs" if value == "on" else "word_pairs"
             if value not in {"on", "off"} or not any(

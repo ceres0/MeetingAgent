@@ -225,6 +225,8 @@ def text_overlays(edits):
 
 
 def history_item(item, undoable):
+    if item["kind"] == "cue_review":
+        return {**item, "value": "later" if item["value"] else "restore"}
     if item["kind"] == "terms":
         # The internal replay snapshots need not duplicate text in the browser.
         visible = json.loads(item["value"])

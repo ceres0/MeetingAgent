@@ -48,7 +48,7 @@ def material(text, fold=None):
     return d
 
 
-def predictions(doc):
+def predictions(doc, *, expanded=False):
     summary = local_minutes(doc)
     by_id = {t["id"]: t for t in doc["turns"]}
     actions = {}
@@ -71,6 +71,13 @@ def predictions(doc):
                     raise ValueError("bad highlight")
             if t["source_line"] not in actions:
                 review[t["source_line"]] = entry.get("kind", kind)
+    if expanded:
+        for t in summary.get("followup_extra", []):
+            row = by_id[t["ref"]]
+            if row["text"][t["start"] : t["end"]] != t["quote"]:
+                raise ValueError("changed source highlight")
+            if row["source_line"] not in actions:
+                review[row["source_line"]] = t["kind"]
     return actions, review
 
 
@@ -97,7 +104,7 @@ def run(label, fold, split):
         if split not in ("all", block):
             continue
         d = material(body, fold)
-        hard, soft = predictions(d)
+        hard, soft = predictions(d, expanded=label == "expanded")
         summary[block].append(
             {"actions": len(hard), "review": len(soft), "combined": len(hard) + len(soft)}
         )
@@ -135,7 +142,9 @@ def run(label, fold, split):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("label", choices=["original", "convert", "lead", "bounded", "final"])
+    parser.add_argument(
+        "label", choices=["original", "convert", "lead", "bounded", "final", "expanded"]
+    )
     parser.add_argument("--split", choices=["dev", "review", "all"], default="all")
     opt = parser.parse_args()
     fold = None
