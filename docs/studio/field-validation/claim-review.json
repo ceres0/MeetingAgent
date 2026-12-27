@@ -1,0 +1,12 @@
+{
+  "version":1,
+  "pairs":"8e9278905aeebc20d26ae26cbd279739c1c096dbb0e8d2dc9de16e0911518019",
+  "direct":"5374b9ac5dc82c9639c405c712bfbbda480940931a60948797583a813fe9a543",
+  "paraphrases":"635dafbdc4013834778e81c47f3b5b666922824dad2d210fd7f99d0ef89a9a97",
+  "order":"1-based, claim_local output, sorted by opaque key. Single AI reading before evaluating guards. No independent human labels.",
+  "risk":{"4":"possible_to_fact","6":"different_position","11":"hedge_removed","19":"added_effect","25":"scope_and_owner","28":"condition_removed","29":"additional_actor"},
+  "unclear":[3,21,23,39,42,45],
+  "abstained":[5,17,20,24,30,31,32,36,38,44,46],
+  "mixed_abstention":[26,43],
+  "supported":[1,2,7,8,9,10,12,13,14,15,16,18,22,27,33,34,35,37,40,41,47,48]
+}
