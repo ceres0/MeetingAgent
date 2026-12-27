@@ -7,9 +7,10 @@ from collections import Counter
 from meeting_agent.studio.gateway import AgentError
 from meeting_agent.studio.intelligence import ToolRequest, generate, prepare
 from scripts.public_eval.blind_eval import Replay
-from scripts.public_eval.blind_model import ASK
+from scripts.public_eval.blind_model import ASK, POLICY, QUESTION
 from scripts.public_eval.blind_read import STAGES, decode, labeled
 from scripts.public_eval.blind_sources import WORK, load
+from scripts.public_eval.pair_prompt import CONDENSE
 
 
 class Recorded:
@@ -18,10 +19,13 @@ class Recorded:
     endpoint = "local"
     models = ["recorded"]
 
-    def __init__(self, source, raw):
+    def __init__(self, source, raw, compact):
         self.source, self.raw = source, raw
+        self.expected = POLICY + QUESTION + (CONDENSE if compact else "")
 
     def complete(self, model, system, payload, tokens):
+        if self.expected != system:
+            raise ValueError("changed instruction at the product boundary")
         if payload["turns"] != [["t1", None, self.source]] or payload["question"] != ASK:
             raise ValueError("different input or extra turn")
         try:
@@ -33,8 +37,8 @@ class Recorded:
         return blob, None
 
 
-def replay(src, raw, net=None):
-    service = Recorded(src, raw)
+def replay(src, raw, net=None, *, compact=False):
+    service = Recorded(src, raw, compact)
     doc = {
         "meeting_id": "probe",
         "title": "meeting",
@@ -52,6 +56,7 @@ def replay(src, raw, net=None):
         base_revision=0,
         source_revision=doc["source_revision"],
         mask_sensitive=False,
+        **({"condense": True} if compact else {}),
     )
     plan = prepare(doc, p, service, "probe", net)
     try:

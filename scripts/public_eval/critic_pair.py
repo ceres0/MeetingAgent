@@ -1,4 +1,4 @@
-"""A balanced forced-choice audit. The mock examples below have no test vocabulary or labels."""
+"""A balanced forced-choice audit. Examples are synthetic and fixed before new inference."""
 
 import argparse
 import json
@@ -77,6 +77,27 @@ def development(stage):
     ]
 
 
+def low_support(stage):
+    from scripts.public_eval.blind_sources import load
+    from scripts.public_eval.pair_generate import BATCHES, digest_answers, records
+
+    batch = BATCHES[stage]
+    digest = digest_answers(batch)
+    sample = load(WORK / (stage + "-screen.json"))
+    if digest != sample["output"]:
+        raise ValueError("different generated texts")
+    selected = set(sample["flagged"])
+    data = [
+        (key + arm, src, claim)
+        for _, key, _, _, src, pair in records(batch)
+        for arm, _, status, claim in pair
+        if key + arm in selected and status == "ok"
+    ]
+    if len(data) != len(selected):
+        raise ValueError("screening list mismatch")
+    return digest, data
+
+
 def run(name, stages):
     if os.getenv("HF_HUB_OFFLINE") != "1" or os.getenv("TRANSFORMERS_OFFLINE") != "1":
         raise ValueError("local only")
@@ -91,7 +112,7 @@ def run(name, stages):
         dest = WORK / f"{stage}-elect-{name}.json"
         if dest.exists():
             raise ValueError("retain first votes")
-        sources, data = development(stage)
+        sources, data = low_support(stage) if stage == "council" else development(stage)
         decisions = {}
         for key, src, text in data:
             start = time.perf_counter()
@@ -114,6 +135,6 @@ def run(name, stages):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("model", choices=["small", "large"])
-    p.add_argument("stages", nargs="+", choices=["pilot", "transfer"])
+    p.add_argument("stages", nargs="+", choices=["pilot", "transfer", "council"])
     a = p.parse_args()
     run(a.model, a.stages)

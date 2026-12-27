@@ -24,7 +24,11 @@ def outcomes(batch, checker):
     ):
         trial = {"key": k, "sample": i, "source": source, "model": model}
         for label, (arm, packet, status, claim) in zip(labels, pair, strict=True):
-            actual, _ = replay(raw, packet["reply"])
+            # The legacy server never generated with the new prompt. Its
+            # crossover is deliberately a response-only replay.
+            actual, _ = replay(
+                raw, packet["reply"], compact=checker == "release" and arm == "concise"
+            )
             if status != "ok" and label != "X":
                 raise ValueError("answer missing")
             valid = label != "X"
