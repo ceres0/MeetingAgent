@@ -25,6 +25,7 @@ from scripts.public_eval.series import records
 from scripts.public_eval.sources import _IRC, chat_record, digest, sha
 
 SPACE = "chat-eval"
+STAR = re.compile(r"^\d\d:\d\d:\d\d \* ([^\s]+)\s+(.+)$")
 
 
 def batch(split):
@@ -56,7 +57,7 @@ def reference(title, rows):
     return last, None
 
 
-def replay(store, series, counts, signature):
+def replay(store, series, counts, signature, strict):
     pid = store.create_project(SPACE, "Public text")["project_id"]
     active = {}
     for record in sorted(series, key=lambda r: (r.date, r.key)):
@@ -69,7 +70,9 @@ def replay(store, series, counts, signature):
         mid = ingest(store, SPACE, inbound)["meeting_id"]
         doc = load_document(store, SPACE, mid)
         mapping = projection(record, doc)
-        raw = [_IRC.match(line) for _, line in record.turns]
+        raw = [
+            _IRC.match(line) or (STAR.match(line) if strict else None) for _, line in record.turns
+        ]
         day = date.fromisoformat(record.date)
         counts.update(meetings=1)
         signature.append([record.uid, record.text_hash])
@@ -105,6 +108,9 @@ def replay(store, series, counts, signature):
                 continue
             counts["declarations"] += 1
             owner, title = spec.groups()
+            if strict and (record.owners.get(i) or "").casefold() != owner.casefold():
+                counts["no_named_speaker"] += 1
+                continue
             ref = next((v for v, pos in mapping.items() if pos == i), None)
             if not ref:
                 counts["no_anchor"] += 1
@@ -130,7 +136,7 @@ def replay(store, series, counts, signature):
             counts.update(approved=1)
 
 
-def study(split):
+def study(split, strict=False):
     groups = defaultdict(list)
     for d in batch(split):
         groups[d.key.split(".")[0], d.date[:4]].append(d)
@@ -142,7 +148,7 @@ def study(split):
             with store._connection() as db:
                 db.executescript(SCHEMA)
             for _, group in sorted(groups.items()):
-                replay(store, group, counts, key)
+                replay(store, group, counts, key, strict)
             with store._connection() as db:
                 if db.execute("SELECT COUNT(*) FROM task_progress WHERE version>1").fetchone()[0]:
                     raise ValueError("unexpected progress")
@@ -155,9 +161,11 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("split", choices=["previous", "extra"])
     p.add_argument("arm", choices=["initial", "revised"])
+    p.add_argument("--strict", action="store_true")
     opts = p.parse_args()
-    path = WORK / f"chat-{opts.split}-{opts.arm}.json"
-    result = study(opts.split)
+    label = "strict" if opts.strict else "chat"
+    path = WORK / f"{label}-{opts.split}-{opts.arm}.json"
+    result = study(opts.split, opts.strict)
     print(result, flush=True)
     if path.exists() and json.loads(path.read_text()) != result:
         raise ValueError("earlier run differs")
