@@ -135,7 +135,7 @@ def run(label, fold, split):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("label", choices=["original", "convert", "lead", "final"])
+    parser.add_argument("label", choices=["original", "convert", "lead", "bounded", "final"])
     parser.add_argument("--split", choices=["dev", "review", "all"], default="all")
     opt = parser.parse_args()
     fold = None
