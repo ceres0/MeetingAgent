@@ -39,6 +39,7 @@ class Export(MaskingOptions):
     include_evidence: bool = False
     include_chapters: bool = False
     include_agenda: bool = False
+    include_word_pairs: bool = False
     include_memo: bool = False
     redact_contacts: bool = False
     part: int | None = Field(default=None, ge=0, le=9999)
@@ -175,6 +176,22 @@ def _doc(doc, minutes, tasks, options, navigation):
                         if ref not in seen:
                             seen.add(ref)
                             cited.append(loc[ref])
+    if options.include_word_pairs and doc.get("word_pairs"):
+        lines += ["", "## 文档问答", "", "按原表或已选段落整理。答复可能附有条件，不能视为已落实。"]
+        for index, pair in enumerate(doc["word_pairs"], 1):
+            prompt = loc[pair["prompt_refs"][0]]
+            label = "已选段落" if pair.get("section") else "原表同一行"
+            lines.extend(["", f"### 问答 {index} · {label} · {_page(prompt, doc)}", ""])
+            for key, title in (("prompt_refs", "提问"), ("refs", "答复")):
+                if not pair[key]:
+                    lines.append(f"- {title} · 未见文字")
+                    continue
+                for j, ref in enumerate(pair[key]):
+                    t = loc[ref]
+                    # Only the presentation text is safe in a masked document.
+                    # The immutable quote may still include private content.
+                    name = title if not j else title + "续"
+                    lines.append(f"- {name} · {format_text(t['text'])} 〔{ref} · {_page(t, doc)}〕")
     if tasks:
         lines += ["", "## 已确认任务与当前进度", ""]
         for t in tasks:

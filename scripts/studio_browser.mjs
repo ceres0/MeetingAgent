@@ -18,6 +18,7 @@ const live = process.argv.includes("--live");
 const withPublic = process.argv.includes("--public-journey");
 const withPdf = process.argv.includes("--public-pdf");
 const withWord = process.argv.includes("--public-word");
+const withForum = process.argv.includes("--public-forum");
 const withScribe = process.argv.includes("--public-scribe");
 const withAudio = process.argv.includes("--public-audio");
 const withCollection = process.argv.includes("--public-collection");
@@ -28,7 +29,8 @@ if (
     withScribe ||
     withAudio ||
     withCollection ||
-    withWord)
+    withWord ||
+    withForum)
 )
   throw Error("Public fixture journeys must use the offline server.");
 if (live && !process.env.BOHRIUM_API_KEY)
@@ -384,6 +386,158 @@ async function wordJourney(real = false) {
   mark(
     (real ? "Public DOCX" : "Synthetic DOCX") +
       " body preview, question index, same-row answer, original cell and mobile evidence",
+  );
+}
+
+async function forumJourney(real = false) {
+  if (real) usingPublic = true;
+  let file = join(root, "data/local/studio-next-20261226/forum/forum-0.docx");
+  if (!real) {
+    const report = spawnSync(
+      python,
+      [
+        "-c",
+        "import sys;from tests.studio.test_word_sections import themed;sys.stdout.buffer.write(themed())",
+      ],
+      {
+        cwd: root,
+        env: {
+          PATH: process.env.PATH,
+          HOME: temp,
+          PYTHONPATH: join(root, "src"),
+          PYTHONUTF8: "1",
+        },
+      },
+    );
+    assert.equal(report.status, 0);
+    file = {
+      name: "发布问答.docx",
+      mimeType:
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      buffer: report.stdout,
+    };
+  }
+  const label = real ? "公开研讨会 · 标题问答" : "文档提问 · 体验回顾";
+  const tasks = (await get("/v1/product/tasks")).length;
+  const count = (await get("/v1/studio/library")).meetings.length;
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await click("导入会议");
+  await click("导入文件");
+  await dialog().locator("input[type=file]").setInputFiles(file);
+  await dialog().getByLabel("会议标题").fill(label);
+  await dialog()
+    .getByRole("button", { name: /核对 \d+ 组问答/ })
+    .click();
+  const list = dialog().locator(".word-groups");
+  assert.equal(await list.getByRole("checkbox", { checked: true }).count(), 0);
+  await click("查看完整正文", dialog());
+  await dialog().getByLabel("查找 Word 正文").waitFor();
+  await click("返回问答建议", dialog());
+  await page.setViewportSize({ width: 360, height: 790 });
+  await list.locator("summary").first().click();
+  if (!real) {
+    await list.getByText(/周四开放第一轮/).waitFor();
+    await dialog().getByLabel("查找建议问答").fill("测试人员");
+    assert(await button("全选", dialog()).isDisabled());
+    assert.equal(await list.getByRole("checkbox").count(), 1);
+    await list.getByRole("checkbox").first().check();
+    await dialog().getByLabel("查找建议问答").fill("");
+  }
+  await click("全选", dialog());
+  assert(
+    await dialog()
+      .getByLabel(/按段首的姓名/)
+      .isDisabled(),
+  );
+  for (const name of ["前几组", "后几组"]) {
+    const visible = await button(name, dialog()).evaluate((node) => {
+      const r = node.getBoundingClientRect();
+      return [r.top + 3, r.bottom - 3].every((y) =>
+        node.contains(document.elementFromPoint(r.x + r.width / 2, y)),
+      );
+    });
+    assert(visible, "pager hidden by sticky action bar");
+  }
+  await click("后几组", dialog());
+  await list.getByRole("checkbox").last().uncheck();
+  await click("前几组", dialog());
+  await widthCheck("Word heading controls " + (real ? "public" : "demo"));
+  await list.locator("summary").first().click();
+  if (!real) {
+    await audit("DOCX question selection");
+    await capture("word-selection");
+  }
+  await click("使用此设置", dialog());
+  await click("预览导入", dialog());
+  await dialog()
+    .getByText(/按所选位置关联/)
+    .waitFor();
+  assert.equal((await get("/v1/studio/library")).meetings.length, count);
+  await click("确认导入", dialog());
+  await page
+    .getByRole("heading", { level: 1, name: label, exact: true })
+    .waitFor();
+  const id = page.url().split("/").at(-1);
+  const read = () => get("/v1/studio/meetings/" + id);
+  const origin = await read();
+  assert.equal(origin.word_pairs.length, real ? 12 : 5);
+  const board = page.locator(".word-board");
+  await board.locator("summary").first().click();
+  await widthCheck("Word heading review " + (real ? "public" : "demo"));
+  if (!real) await audit("DOCX group review");
+  await click("停用配对", board);
+  await click("确认停用配对", dialog());
+  await waitClosed();
+  assert.equal((await read()).inactive_word_pairs.length, 1);
+  await page.reload();
+  await ready();
+  await board.getByLabel("筛选文档问答").selectOption("inactive");
+  await board.locator("summary").first().click();
+  await click("恢复配对", board);
+  await click("确认恢复配对", dialog());
+  await waitClosed();
+  const after = await read();
+  assert.equal(after.revision, 2);
+  assert.equal(after.word_pairs.length, origin.word_pairs.length);
+  assert(!after.inactive_word_pairs);
+  assert.equal(await board.getByText("已停用", { exact: true }).count(), 0);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.reload();
+  await ready();
+  const first = after.word_pairs[0].prompt_refs[0];
+  await page.getByLabel("问答方式").selectOption("local");
+  await page
+    .getByLabel("输入会议问题")
+    .fill(after.turns.find((t) => t.id === first).text);
+  await click("发送问题");
+  await click("从答复原段查看");
+  await dialog().locator(".word-label").waitFor();
+  await click("返回会议", dialog());
+  if (!real) {
+    await click("导出");
+    assert(!(await dialog().getByLabel("附文档问答").isChecked()));
+    await dialog().getByLabel("附文档问答").check();
+    await dialog()
+      .locator("pre")
+      .getByText(/## 文档问答/)
+      .waitFor();
+    await dialog().getByLabel("另存为遮盖副本").check();
+    await dialog().getByLabel("导出遮盖词").fill("泊岸内部稿");
+    await dialog()
+      .locator("pre")
+      .getByText(/〔已遮盖〕/)
+      .waitFor();
+    assert(
+      !/泊岸内部稿|sample-actor/.test(
+        await dialog().locator("pre").innerText(),
+      ),
+    );
+    await click("取消", dialog());
+  }
+  assert.equal((await get("/v1/product/tasks")).length, tasks);
+  mark(
+    (real ? "Public" : "Synthetic") +
+      " DOCX question suggestions, opt-in review, disable, reload, restore and answer",
   );
 }
 
@@ -2121,7 +2275,10 @@ try {
   mark(
     "PDF upload, edit, preview, confirm, reload, cross-page quote and page navigation",
   );
-  if (!live) await wordJourney();
+  if (!live) {
+    await wordJourney();
+    await forumJourney();
+  }
   if (live) {
     // Only the built-in sample can be sent. No actual user database is opened.
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -2537,6 +2694,7 @@ try {
     );
   }
   if (withWord) await wordJourney(true);
+  if (withForum) await forumJourney(true);
   if (withPdf) {
     usingPublic = true;
     await page.setViewportSize({ width: 1440, height: 900 });

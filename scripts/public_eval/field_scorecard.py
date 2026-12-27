@@ -813,6 +813,45 @@ def dataset():
         "按分句查证",
     )
 
+    section = load("forum-results")
+
+    def count(stage, key, names=("youth", "sessions", "consultation")):
+        return sum(section[stage][k][key] for k in names)
+
+    story(
+        "1.34",
+        "问答",
+        "问句在标题里，回答到哪里结束",
+        "三份论坛与咨询材料，另有一份书面问答",
+        "可预览每段问题与后续原文，自选要保留的关联。会议里能停用、恢复，导出前另选是否附问答。",
+        "假定使用者接受全部建议。标题版先找到了 53 组，仍漏了列表中的 45 组。增加编号样式后回放。另一个机构的逐字稿没有建议，无法据此推断跨机构命中率。",
+        "forum-results",
+        "forum",
+        [
+            metric(
+                "论坛和咨询会的答复首段",
+                count("initial", "first"),
+                count("current", "first"),
+                count("current", "questions"),
+            ),
+            metric(
+                "书面汇总的答复首段",
+                section["initial"]["written"]["first"],
+                section["current"]["written"]["first"],
+                45,
+            ),
+            metric(
+                "收起回复后借用其他内容",
+                count("initial", "removed_shown", ("youth", "sessions", "consultation", "written")),
+                count("current", "removed_shown", ("youth", "sessions", "consultation", "written")),
+                98,
+                True,
+            ),
+        ],
+        "1.33",
+        "选择建议后",
+    )
+
     return result
 
 

@@ -74,6 +74,7 @@ class Correction(Versioned):
         "undo_speakers",
         "terms",
         "undo_terms",
+        "word_section",
         "memo",
         "bookmark",
         "context",
@@ -222,7 +223,20 @@ def document(meeting: dict, parts: list[dict], edits: list[dict], project_id=Non
             }
         )
     pairs = bind(parts, turns)
+    disabled = [
+        p
+        for p in pairs
+        if p.get("section") and fields.get(("word_section", p["prompt_refs"][0])) == "off"
+    ]
+    if disabled:
+        excluded = {ref for p in disabled for ref in p["prompt_refs"] + p["refs"]}
+        pairs = [p for p in pairs if p["prompt_refs"][0] not in excluded]
+        for t in turns:
+            if t["id"] in excluded:
+                t["word"].pop("group", None)
+                t["word"]["disabled"] = True
     return {
+        **({"inactive_word_pairs": disabled} if disabled else {}),
         **({"word_pairs": pairs} if pairs else {}),
         **{
             k: meeting.get(k)
@@ -256,6 +270,7 @@ def document(meeting: dict, parts: list[dict], edits: list[dict], project_id=Non
                     "undo_speakers",
                     "terms",
                     "undo_terms",
+                    "word_section",
                     "context",
                 }
             ),
@@ -319,6 +334,12 @@ def correct(store, workspace, meeting_id, edit: Correction, actor):
             value = speaker_payload(doc, edit)
         elif edit.kind in {"terms", "undo_terms"}:
             value = term_payload(doc, edit)
+        elif edit.kind == "word_section":
+            key = "inactive_word_pairs" if value == "on" else "word_pairs"
+            if value not in {"on", "off"} or not any(
+                p.get("section") and p["prompt_refs"][0] == edit.target for p in doc.get(key, ())
+            ):
+                raise ValueError("unknown or unchanged Word selection")
         elif edit.kind == "alias":
             if edit.target not in {t["original_speaker"] for t in doc["turns"]}:
                 raise NotFound()

@@ -295,12 +295,42 @@ class Body:
                     sum(bool(v) for v in values),
                 )
 
+    def role(self, block):
+        ns = self.ns
+        props = block.find(ns + "pPr")
+        if props is None:
+            return None
+
+        def val(tag):
+            child = props.find(tag)
+            return child.get(ns + "val", "") if child is not None else ""
+
+        style = val(ns + "pStyle")
+        level = val(ns + "outlineLvl")
+        if re.fullmatch(
+            r"(?i)(?:Heading|标题|標題)[ _-]*[1-9]|Title|Subtitle", style
+        ) or re.fullmatch("[0-8]", level):
+            return "heading"
+        if re.fullmatch(r"[1-9]\d*", val(f"{ns}numPr/{ns}numId")) or re.fullmatch(
+            "(?i)ListParagraph", style
+        ):
+            return "list"
+        return None
+
     def parse(self, body):
         for block in self.items(body, {"p", "tbl"}):
             if block.tag == self.ns + "p":
                 self.paragraphs += 1
                 if value := self.paragraph(block):
-                    self.append({"paragraph": self.paragraphs, "text": value}, 1)
+                    role = self.role(block)
+                    self.append(
+                        {
+                            "paragraph": self.paragraphs,
+                            "text": value,
+                            **({"role": role} if role else {}),
+                        },
+                        1,
+                    )
             else:
                 self.table(block)
             if self.paragraphs + self.tables > MAX_BLOCKS:

@@ -1,4 +1,4 @@
-"""Pinned reference reader for the 31 verified evaluation files. Never processes uploads."""
+"""Pinned reference reader for verified evaluation files. Never processes uploads."""
 
 import io
 import json
@@ -28,7 +28,14 @@ def read(blob):
                 blocks.append({"table": tables, "row": number, "cells": values})
         else:
             raise RuntimeError("unexpected top-level type")
-    return {"blocks": blocks, "plain": [p.text for p in doc.paragraphs]}
+    # Keep the main reference unchanged. Separately inspect body-level content
+    # controls that iter_inner_content omits, using the reference library.
+    controls = doc._element.body.xpath("./w:sdt/w:sdtContent/w:p")
+    return {
+        "blocks": blocks,
+        "plain": [p.text for p in doc.paragraphs],
+        "controls": [Paragraph(p, doc).text for p in controls],
+    }
 
 
 def main():

@@ -4,6 +4,8 @@
 
 [Teams 的下载说明](https://support.microsoft.com/en-us/teams/meetings/start-stop-and-download-live-transcripts-in-microsoft-teams-meetings)列出 DOCX 与 VTT 两种转写格式。只接收字幕会让拿到 Word 的同事先处理文件。这个版本直接接收 Word 正文，支持显示带时间的转写标题。没有直接入会，也没有拿真实 Teams 导出验证所有版本。
 
+1.34 支持[按标题或列表编号选择问答](forum.md)。原表配对照常使用，附录可以在 Markdown 导出时主动勾选。
+
 ## 一分钟试用
 
 1. 选“导入会议 → 导入文件”，选无密码、无宏的 DOCX。点“核对正文”，在段落和各张表间切换，查找与本次决定有关的原话。遇到短链接文档，先确认是否有真正的逐字稿。工作台不会下载录音。

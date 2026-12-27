@@ -430,6 +430,7 @@ def studio_import(
     pdf_lines: bool = typer.Option(False, "--pdf-lines", help="保留 PDF 原行"),
     pdf_keep_margins: bool = typer.Option(False, "--pdf-keep-margins", help="保留重复页眉与页码"),
     pdf_skip_blank: bool = typer.Option(False, "--pdf-skip-blank", help="确认跳过无文字页"),
+    word_questions: bool = typer.Option(False, "--word-questions", help="接受 DOCX 标题和编号建议的全部问答分组"),
     word_timed: bool = typer.Option(False, "--word-timed", help="将 DOCX 段首的姓名和时间作为录音位置"),
     word_allow_short: bool = typer.Option(False, "--word-allow-short", help="确认只读取含链接的短文档正文"),
 ):
@@ -456,6 +457,7 @@ def studio_import(
             pdf_keep_margins=pdf_keep_margins,
             pdf_skip_blank=pdf_skip_blank,
             word_timed=word_timed,
+            word_questions=word_questions,
             word_allow_short=word_allow_short,
         )
         token = os.environ.get("MEETING_STUDIO_TOKEN")
@@ -469,6 +471,8 @@ def studio_import(
             emit(submit(client, packet, commit))
     except WordError as exc:
         hint = "文件可能只有录制入口。请另选逐字稿，或用 --word-allow-short 仅导入短文。" if exc.code == "word_short_link" else "请使用 8 MB 以内、无密码且无宏的 DOCX。复杂表格可先另存为纯文本。"
+        if exc.code == "word_modes":
+            hint = "段首录音时间和标题问答不能同时启用。请核对文档类型。"
         emit({"error": exc.code, "hint": hint})
         raise typer.Exit(2) from None
     except PdfError as exc:

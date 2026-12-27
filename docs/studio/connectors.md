@@ -108,6 +108,14 @@ with httpx.Client(base_url="http://127.0.0.1:8738/v1/studio/", headers=headers, 
 
 文件上限 8 MB，普通 JSON 请求仍限 1 MB，所有输入内容 850 KB，最多 1 万个非空位置。每行最多 64 格。每个服务进程最多两个 DOCX 转换进程，每次限 9 秒，约 384 MiB 驻留内存监测。只读 ZIP 内固定文件，拒绝宏、重复路径、加密或不支持的压缩方式。最多 512 个部件，声明展开量合计限 64 MB。转换入口不会把文件保存到磁盘。子进程没有应用环境变量，定时内存采样仍有窗口，多人部署还应做操作系统级隔离。[验证与已知边界](word.md)。
 
+## Word 段落问答的确认和修订
+
+1.34 起，转换结果中的段落可带 `role`，取值为 `heading` 或 `list`，仅表示样式。若返回 `candidates`，每个元素中的 `prompt` 指问题段号，`first` 和 `last` 是答复首尾段号。默认不采用。核对后在 `word_text` 正文包的 `selected` 里传入有序且不重复的问题段号。服务会按正文样式重新计算范围，拒绝不属于候选的编号、越界数据和同时启用的 `timed_headings`。来源真实与否由提交方负责。
+
+命令行预览给出 `candidates` 和 `grouped` 计数。确认整份资料适合时可用 `--word-questions` 采用全部建议，要逐项控制时请用网页或 API。单独提交 `--commit` 才会保存。
+
+保存后向 `POST /v1/studio/meetings/{mid}/corrections` 提交已有版本字段、幂等键、`kind=word_section`、`target` 为该组第一个提问引用 ID、`value=off` 或 `on`。仅适用于经选择的段落分组，不能用来改变表头映射。响应和其他校正一样给出修订号，过期请求需重新读取。文档中 `word_pairs` 为有效分组，`inactive_word_pairs` 保存停用的段落配对。Markdown 导出传入 `include_word_pairs=true` 才会附上有效组。详见[段落问答](forum.md)。
+
 ## PDF 文件接入
 
 本机命令行可直接给出 PDF 路径。该路径仅供本机命令读取，工作台 API 不接受文件路径。

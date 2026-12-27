@@ -4,6 +4,8 @@ import re
 import unicodedata
 from collections import defaultdict
 
+from meeting_agent.studio.word_sections import bind_sections
+
 _QUESTION = {"问题", "提问", "问题描述", "问", "问题内容", "question", "questions", "query"}
 _ANSWER = {
     "回答",
@@ -59,8 +61,13 @@ def bind(parts, turns):
     schemas = {
         (i, c["table"]): c for i, p in enumerate(parts) for c in p.get("word", {}).get("qa", [])
     }
+    sections = bind_sections(parts, turns)
+    if sections:
+        by_id = {t["id"]: t for t in turns}
+        for pair in sections:
+            pair["has_text"] = not _EMPTY.fullmatch(join_turns([by_id[i] for i in pair["refs"]]))
     if not schemas:
-        return []
+        return sections
     rows = defaultdict(lambda: defaultdict(list))
     exclude = set()
     for t in turns:
@@ -91,6 +98,8 @@ def bind(parts, turns):
                 "has_text": not _EMPTY.fullmatch(join_turns(answers)),
             }
         )
+    if sections:
+        return sorted(pairs + sections, key=lambda v: int(v["prompt_refs"][0][1:]))
     return pairs
 
 
@@ -173,7 +182,9 @@ def lookup(doc, question):
         "refs": [t["id"] for t in chosen],
         "prompt_ref": pair["prompt_refs"][0],
         "prompt_refs": pair["prompt_refs"][:5],
-        "word_row": True,
+        **({"word_section": True} if pair.get("section") else {"word_row": True}),
         "partial_row": len(replies) > len(chosen),
     }
+    if pair.get("section"):
+        result["retrieval"] = "word_section"
     return {**result, "total": 1, "items": [item], "insufficient": False}

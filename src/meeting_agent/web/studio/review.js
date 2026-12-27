@@ -68,6 +68,7 @@ const kinds = {
   undo_speakers: "撤销多段标注",
   terms: "逐处校词",
   undo_terms: "撤销校词",
+  word_section: "调整文档问答",
   bookmark: "标记发言",
   memo: "会后笔记",
   context: "会议信息",
@@ -115,6 +116,8 @@ export async function correct(kind, target, value, request = uid()) {
   if (kind === "memo") S.notes.delete(doc.meeting_id);
   if (changed)
     S.questions.set(doc.meeting_id + ":" + fresh.content_revision, S.messages);
+  delete doc.word_pairs;
+  delete doc.inactive_word_pairs;
   Object.assign(doc, fresh);
   if (kind === "context") {
     const item = S.meetings.find((m) => m.meeting_id === doc.meeting_id);
@@ -527,13 +530,21 @@ export function history() {
             ? groupHistory(edit, correct, history)
             : ["terms", "undo_terms"].includes(edit.kind)
               ? termHistory(edit, correct, history)
-              : edit.kind === "context"
+              : edit.kind === "word_section"
                 ? sub(
-                    Object.values(JSON.parse(edit.value))
-                      .filter(Boolean)
-                      .join(" · "),
+                    (edit.value === "on" ? "恢复" : "停用") +
+                      "提问段 " +
+                      edit.target +
+                      " 的答复关联",
                   )
-                : edit.kind !== "bookmark" && sub(edit.value || "恢复原始内容"),
+                : edit.kind === "context"
+                  ? sub(
+                      Object.values(JSON.parse(edit.value))
+                        .filter(Boolean)
+                        .join(" · "),
+                    )
+                  : edit.kind !== "bookmark" &&
+                    sub(edit.value || "恢复原始内容"),
         ),
       ),
     row(
@@ -895,6 +906,7 @@ export function exportPanel() {
   const evidence = choice("附引用发言"),
     chapters = choice("附分段导航"),
     agenda = choice("附各议题记录"),
+    wordPairs = choice("附文档问答"),
     memo = choice("附会后笔记"),
     mask = choice("遮盖常见邮箱与中国大陆手机号", true),
     privateCopy = choice("另存为遮盖副本"),
@@ -916,6 +928,7 @@ export function exportPanel() {
     evidence.view,
     !!doc.chapters?.length && chapters.view,
     S.mode === "local" && !!doc.minutes.agenda?.length && agenda.view,
+    !!doc.word_pairs?.length && wordPairs.view,
     doc.memo && memo.view,
   );
   const instructions = sub("");
@@ -983,6 +996,7 @@ export function exportPanel() {
       job_id: S.mode === "ai" ? doc.ai_minutes?.job_id : null,
       include_evidence: evidence.node.checked,
       include_chapters: type.value === "markdown" && chapters.node.checked,
+      include_word_pairs: type.value === "markdown" && wordPairs.node.checked,
       include_agenda:
         type.value === "markdown" && S.mode === "local" && agenda.node.checked,
       include_memo: memo.node.checked,
@@ -1019,6 +1033,7 @@ export function exportPanel() {
     evidence.node,
     chapters.node,
     agenda.node,
+    wordPairs.node,
     memo.node,
     mask.node,
     privateCopy.node,

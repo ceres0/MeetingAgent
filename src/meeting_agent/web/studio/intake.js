@@ -40,6 +40,7 @@ import {
 import { collectionImport } from "./collections.js";
 import { editPages, pageBadge } from "./pages.js";
 import { reviewWord, wordBadge } from "./word.js";
+import { wordReviewLabel } from "./word-groups.js";
 import {
   audioPanel,
   recordingFile,
@@ -305,7 +306,7 @@ export function openImport(project = "", preset = null) {
           draftDownload(f),
           f.format === "word_text" &&
             btn(
-              "核对正文",
+              wordReviewLabel(f),
               () => {
                 if (reading) return fieldError("请等待文件读取完成。");
                 const state = snapshot();
@@ -317,7 +318,7 @@ export function openImport(project = "", preset = null) {
               },
               "plain sm link",
               "file",
-              { "aria-label": "核对正文 · " + f.name },
+              { "aria-label": wordReviewLabel(f) + " · " + f.name },
             ),
           f.format === "pdf_text" &&
             btn(
@@ -658,7 +659,7 @@ export function openImport(project = "", preset = null) {
         }),
         preview.parts.map((part, i) => [
           pageBadge(part),
-          wordBadge(part),
+          wordBadge(part, parts[i]),
           part.recording?.selection &&
             hint(
               "文件 " +

@@ -70,6 +70,7 @@ def main():
         "recording.js",
         "pages.js",
         "word.js",
+        "word-groups.js",
         "base.css",
         "meeting.css",
         "workspace.css",

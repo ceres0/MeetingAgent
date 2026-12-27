@@ -9,6 +9,7 @@ import psutil
 
 from meeting_agent.studio import word_worker
 from meeting_agent.studio.bounded_worker import run_worker
+from meeting_agent.studio.word_sections import suggestions
 from meeting_agent.studio.word_text import WordText
 
 MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
@@ -55,9 +56,11 @@ def convert_word(data):
         if result.get("error") in _CODES:
             raise WordError(result["error"])
         packet = WordText.model_validate(result)
-        if packet.timed_headings:
+        if packet.timed_headings or packet.candidates or packet.selected:
             raise WordError("word_invalid")
-        payload = packet.model_dump()
+        payload = packet.model_dump(exclude_none=True, exclude={"selected", "candidates"})
+        if proposals := suggestions(packet.blocks):
+            payload["candidates"] = proposals
         if (
             len(json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode())
             > word_worker.MAX_PACKET

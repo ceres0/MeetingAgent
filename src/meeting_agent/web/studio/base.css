@@ -1493,3 +1493,26 @@ select {
     min-height: 38px;
   }
 }
+
+.word-groups {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 9px;
+}
+.word-groups .word-pane {
+  max-height: clamp(145px, calc(90dvh - 480px), 350px);
+}
+.word-groups .word-block .choice {
+  font-weight: 550;
+  color: var(--body);
+  min-height: 32px;
+}
+.word-groups .word-body {
+  font-size: 14px;
+}
+.word-groups .details > summary {
+  padding: 5px 0;
+}
+.word-modal .details[open] > .stack {
+  margin-top: 10px;
+}

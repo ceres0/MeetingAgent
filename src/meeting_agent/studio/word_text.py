@@ -7,6 +7,7 @@ from pydantic import Field, StrictBool, model_validator
 
 from meeting_agent.schemas import StrictModel, TranscriptSegment
 from meeting_agent.studio.word_pairs import columns
+from meeting_agent.studio.word_sections import MAX_PAIRS, suggestions
 from meeting_agent.studio.word_worker import MAX_BLOCKS, MAX_CELLS, MAX_SLOTS, MAX_TEXT
 
 Number = Annotated[int, Field(strict=True, ge=1, le=MAX_BLOCKS)]
@@ -25,6 +26,7 @@ WarningCode = Literal[
 
 class Paragraph(StrictModel):
     paragraph: Number
+    role: Literal["heading", "list"] | None = None
     text: str = Field(min_length=1, max_length=MAX_TEXT)
 
 
@@ -34,11 +36,19 @@ class Row(StrictModel):
     cells: list[str] = Field(min_length=1, max_length=MAX_CELLS)
 
 
+class Candidate(StrictModel):
+    prompt: Number
+    first: Number
+    last: Number
+
+
 class WordText(StrictModel):
     blocks: list[Paragraph | Row] = Field(min_length=1, max_length=MAX_SLOTS)
     merged_tables: list[Number] = Field(default_factory=list, max_length=MAX_BLOCKS)
     warnings: list[WarningCode] = Field(default_factory=list, max_length=10)
     timed_headings: StrictBool = False
+    candidates: list[Candidate] = Field(default_factory=list, max_length=MAX_PAIRS)
+    selected: list[Number] = Field(default_factory=list, max_length=MAX_PAIRS)
 
     @model_validator(mode="after")
     def order(self):
@@ -69,6 +79,16 @@ class WordText(StrictModel):
                 if v:
                     size += len(v) + 1
                     slots += 1
+        if self.candidates or self.selected:
+            expected = suggestions(self.blocks)
+            if self.candidates and [s.model_dump() for s in self.candidates] != expected:
+                raise ValueError("unexpected section suggestions")
+            if self.selected and (
+                self.timed_headings
+                or sorted(set(self.selected)) != self.selected
+                or not set(self.selected) <= {s["prompt"] for s in expected}
+            ):
+                raise ValueError("invalid heading selection")
         if not has_text or size > MAX_TEXT + 1 or slots > MAX_SLOTS:
             raise ValueError("missing or excessive text")
         return self
@@ -158,8 +178,13 @@ def layout(packet: WordText):
         raise HeadingsError()
     rows = [v for v in packet.blocks if isinstance(v, Row)]
     qa = columns(rows, set(packet.merged_tables))
+    selected = set(packet.selected)
+    sections = (
+        [e for e in suggestions(packet.blocks) if e["prompt"] in selected] if selected else []
+    )
     meta = {
         **({"qa": qa} if qa else {}),
+        **({"sections": sections} if sections else {}),
         "locations": positions,
         "paragraphs": len(packet.blocks) - len(rows),
         "tables": len({r.table for r in rows}),

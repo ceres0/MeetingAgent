@@ -38,6 +38,8 @@ export function wordCount(doc) {
     .filter(Boolean)
     .join(" · ");
 }
+import { reviewGroups, changeGroup } from "./word-groups.js";
+
 const omissions = {
   numbering: "自动列表编号",
   visuals: "图片、图表或文本框",
@@ -62,7 +64,7 @@ function notes(meta) {
   ];
 }
 
-export function wordBadge(part) {
+export function wordBadge(part, file) {
   const w = part.word;
   if (!w) return null;
   return div(
@@ -82,6 +84,18 @@ export function wordBadge(part) {
           w.headings +
           " 处姓名和时间分段。请核对下方姓名及转写，表格单独保留。",
       ),
+    w.sections?.length
+      ? sub(
+          "按所选位置关联 " +
+            w.sections.length +
+            " 组提问和回复。可在纪要中停用或恢复。",
+        )
+      : file &&
+          !w.headings &&
+          JSON.parse(file.content).candidates?.length > 0 &&
+          sub(
+            "发现可能的问答，目前只保留原文。可返回编辑并点文件旁的核对按钮选择。",
+          ),
     notes(w),
   );
 }
@@ -126,6 +140,11 @@ export function reviewWord(file, done) {
   const scope = select(choices, "all", { "aria-label": "选择正文范围" });
   const timed = choice("按段首的姓名和录音时间识别发言", data.timed_headings);
   const reader = div("page-reader");
+  const reading = group(
+    div("word-search", search, tables.size > 0 && scope),
+    reader,
+  );
+  const groups = reviewGroups(data, timed, reading);
   const render = (index) => {
     const term = search.value.trim().toLowerCase();
     const rows = data.blocks.filter(
@@ -177,7 +196,11 @@ export function reviewWord(file, done) {
   const apply = async () => {
     const revised = {
       ...file,
-      content: JSON.stringify({ ...data, timed_headings: timed.node.checked }),
+      content: JSON.stringify({
+        ...data,
+        timed_headings: timed.node.checked,
+        ...(groups ? { selected: groups.values() } : {}),
+      }),
     };
     if (timed.node.checked) {
       const response = await api("/imports/preview", { parts: [revised] });
@@ -187,6 +210,12 @@ export function reviewWord(file, done) {
     }
     done(revised);
   };
+  const formats = group(
+    timed.view,
+    sub(
+      "仅适用于转写稿。至少两处顺序时间，如“林悦 0:03”或“林悦 00:01:28”。日期和时钟请保留为文字。",
+    ),
+  );
   modal(
     "核对 Word 正文",
     div(
@@ -194,18 +223,27 @@ export function reviewWord(file, done) {
       badge(data.blocks.length + " 处", "violet"),
       span("flow-text", file.name),
     ),
-    sub(
-      "按正文和表格顺序显示，跳过空白。段号含空段，表格另计。原文件、批注、页眉及页脚均不保存。",
-    ),
-    notes(data),
-    div("word-search", search, tables.size > 0 && scope),
-    reader,
-    group(
-      timed.view,
+    !groups &&
       sub(
-        "仅适用于转写稿。至少两处顺序时间，如“林悦 0:03”或“林悦 00:01:28”。日期和时钟请保留为文字。",
+        "按正文和表格顺序显示，跳过空白。段号含空段，表格另计。原文件、批注、页眉及页脚均不保存。",
       ),
-    ),
+    groups && data.warnings.includes("short_link")
+      ? notes(data)
+      : !groups && notes(data),
+    groups?.view,
+    reading,
+    groups
+      ? h(
+          "details",
+          "details",
+          h("summary", {}, "其他导入方式与文件说明"),
+          sub(
+            "选用时间标题前，请先取消问答配对。段号含空段，表格另计。原文件、批注、页眉及页脚不保存。",
+          ),
+          !data.warnings.includes("short_link") && notes(data),
+          formats,
+        )
+      : formats,
     buttons(
       btn("返回", () => done()),
       primary("使用此设置", apply, "check"),
@@ -348,8 +386,12 @@ function rowText(refs) {
     .trim();
 }
 
-export function wordBoard(doc, citations) {
-  if (!doc.word_pairs?.length) return null;
+export function wordBoard(doc, citations, correct) {
+  const active = doc.word_pairs || [];
+  const off = doc.inactive_word_pairs || [];
+  if (!active.length && !off.length) return null;
+  const name =
+    off.length || active.some((p) => p.section) ? "文档问答" : "表格问答";
   const scope = doc.meeting_id + ":" + doc.content_revision;
   if (S.wordView?.scope !== scope)
     S.wordView = {
@@ -360,26 +402,29 @@ export function wordBoard(doc, citations) {
       expanded: new Set(),
     };
   const view = S.wordView;
-  const items = doc.word_pairs.map((p) => ({
-    ...p,
-    question: rowText(p.prompt_refs),
-    answer: rowText(p.refs),
-    first: S.byId.get(p.prompt_refs[0]),
-  }));
+  const items = [...active, ...off.map((p) => ({ ...p, disabled: true }))].map(
+    (p) => ({
+      ...p,
+      question: rowText(p.prompt_refs),
+      answer: rowText(p.refs),
+      first: S.byId.get(p.prompt_refs[0]),
+    }),
+  );
   const text = input(view.query, {
     type: "search",
-    "aria-label": "查找表格问答",
+    "aria-label": "查找" + name,
     placeholder: "在提问和答复中查找",
     maxlength: 160,
   });
   const filter = select(
     [
       ["all", "全部 " + items.length + " 条"],
+      ...(off.length ? [["inactive", "已停用 " + off.length + " 条"]] : []),
       ["answered", "有答复文字"],
       ["missing", "待补答复"],
     ],
     view.filter,
-    { "aria-label": "筛选表格问答" },
+    { "aria-label": "筛选" + name },
   );
   const pane = div("agenda-list");
   const nav = div("word-controls");
@@ -393,7 +438,12 @@ export function wordBoard(doc, citations) {
       h(
         "summary",
         "agenda-title",
-        badge("第 " + first.word.row + " 行", "violet"),
+        badge(
+          item.section
+            ? "第 " + first.word.paragraph + " 段"
+            : "第 " + first.word.row + " 行",
+          "violet",
+        ),
         span(
           "flow-text",
           item.question.length <= 92
@@ -402,7 +452,11 @@ export function wordBoard(doc, citations) {
         ),
         div(
           "row",
-          item.has_text ? badge("有答复", "sea") : badge("待补", "gold"),
+          item.disabled
+            ? badge("已停用")
+            : item.has_text
+              ? badge("有答复", "sea")
+              : badge("待补", "gold"),
         ),
         icon("down", 15),
       ),
@@ -419,20 +473,34 @@ export function wordBoard(doc, citations) {
           "row wrap",
           span(
             "muted",
-            source +
-              "表 " +
-              first.word.table +
-              " · 第 " +
-              first.word.row +
-              " 行",
+            item.section
+              ? source +
+                  "已选段落 · 第 " +
+                  first.word.paragraph +
+                  "–" +
+                  S.byId.get(item.refs.at(-1)).word.paragraph +
+                  " 段"
+              : source +
+                  "表 " +
+                  first.word.table +
+                  " · 第 " +
+                  first.word.row +
+                  " 行",
           ),
           btn(
-            "查看整行原文",
+            item.section ? "查看答复原段" : "查看整行原文",
             () => sourceWord(S.byId.get(item.refs[0]) || first),
             "plain link sm",
             "file",
           ),
         ),
+        item.section
+          ? btn(
+              item.disabled ? "恢复配对" : "停用配对",
+              () => changeGroup(item, correct),
+              "btn sm",
+            )
+          : "",
         h("h4", {}, "原提问"),
         h(
           "p",
@@ -441,7 +509,15 @@ export function wordBoard(doc, citations) {
           " ",
           citations(item.prompt_refs.slice(0, 3), true),
         ),
-        h("h4", {}, "同一行答复"),
+        h(
+          "h4",
+          {},
+          item.section
+            ? item.disabled
+              ? "原先关联的段落"
+              : "按段落配对的答复"
+            : "同一行答复",
+        ),
         h(
           "p",
           "word-body",
@@ -450,7 +526,7 @@ export function wordBoard(doc, citations) {
           citations(item.refs.slice(0, 5), true),
         ),
         [...item.refs, ...item.prompt_refs].some((id) => S.byId.get(id).edited)
-          ? sub("本行含人工校正，可查看整行原文。")
+          ? sub("本组含人工校正，可查看导入时的原文。")
           : "",
       );
     };
@@ -468,7 +544,9 @@ export function wordBoard(doc, citations) {
     const found = items.filter(
       (v) =>
         (filter.value === "all" ||
-          (filter.value === "answered") === v.has_text) &&
+          (filter.value === "inactive"
+            ? v.disabled
+            : !v.disabled && (filter.value === "answered") === v.has_text)) &&
         (!term ||
           v.question.toLowerCase().includes(term) ||
           v.answer.toLowerCase().includes(term)),
@@ -500,9 +578,22 @@ export function wordBoard(doc, citations) {
   update(view.start);
   return h(
     "section",
-    { "aria-label": "表格问答", class: "agenda-board word-board" },
-    titleRow("表格问答", badge(items.length + " 条", "violet"), "chat"),
-    sub("按原表中的问题和答复列配对。答复可能附带条件，仍需核对后续安排。"),
+    { "aria-label": name, class: "agenda-board word-board" },
+    titleRow(
+      name,
+      badge(
+        active.length +
+          " 条" +
+          (off.length ? " · " + off.length + " 条停用" : ""),
+        "violet",
+      ),
+      "chat",
+    ),
+    sub(
+      name === "文档问答"
+        ? "标题和编号来自原文。停用后不再使用该配对，可随时恢复。答复不代表问题已解决。"
+        : "按原表中的问题和答复列配对。答复可能附带条件，仍需核对后续安排。",
+    ),
     div("agenda-tools", text, filter),
     pane,
     nav,

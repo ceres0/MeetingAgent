@@ -130,6 +130,8 @@ def _caption(group, explicit):
 def _intact(file, points):
     def row(t):
         w = t.get("word", {})
+        if "group" in w:
+            return "section", w["group"]
         if "table" in w:
             return w["table"], w["row"]
         return None

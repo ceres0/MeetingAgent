@@ -46,6 +46,7 @@ def intake_files(
     pdf_keep_margins=False,
     pdf_skip_blank=False,
     word_timed=False,
+    word_questions=False,
     word_allow_short=False,
 ) -> Intake:
     if not 1 <= len(paths) <= 12:
@@ -79,6 +80,10 @@ def intake_files(
             packet = convert_word(data)
             if "short_link" in packet["warnings"] and not word_allow_short:
                 raise WordError("word_short_link")
+            if word_questions and word_timed:
+                raise WordError("word_modes")
+            if word_questions:
+                packet["selected"] = [s["prompt"] for s in packet.get("candidates", ())]
             packet["timed_headings"] = word_timed
             data = json.dumps(packet, ensure_ascii=False, separators=(",", ":")).encode()
         size += len(data)
@@ -142,6 +147,10 @@ def submit(client, packet: Intake, commit: bool):
                     "word": [
                         {
                             "part": i,
+                            "candidates": len(
+                                json.loads(packet.parts[i - 1].content).get("candidates", [])
+                            ),
+                            "grouped": len(p["word"].get("sections", [])),
                             **{
                                 key: p["word"][key]
                                 for key in (

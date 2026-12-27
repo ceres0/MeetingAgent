@@ -45,6 +45,7 @@ import { timeline, stopReview, listening } from "./timeline.js";
 import { citations, cloud, jobBanner } from "./assistant.js";
 import {
   editContext,
+  correct,
   notes,
   verify,
   transcript,
@@ -791,7 +792,7 @@ function minutes() {
         btn("补充信息", editContext, "plain sm link", "calendar"),
       ),
     local && topicsPanel(m.agenda, citations),
-    wordBoard(doc, citations),
+    wordBoard(doc, citations, correct),
     chapterIndex(doc),
     differences(doc),
     earlierReturn(doc),

@@ -99,7 +99,11 @@ def _key(text):
 
 
 def _close(a, b):
-    if a.get("word", {}).get("table") or b.get("word", {}).get("table"):
+    # A disabled grouping must not be silently reinstated by adjacency.
+    if any(
+        "table" in w or "group" in w or w.get("disabled")
+        for w in (a.get("word", {}), b.get("word", {}))
+    ):
         return False
     if a.get("part") != b.get("part"):
         return False

@@ -698,25 +698,27 @@ function dialogueAnswer(result) {
           span("muted tiny", "原提问"),
           citations(item.prompt_refs || [item.prompt_ref], true),
           spacer(),
-          item.word_row
-            ? badge("同一行答复", "sea")
-            : item.later_change
-              ? badge("后文更正", "gold")
-              : item.turn_order
-                ? badge("按发言顺序定位", "gold")
-                : badge("可能的答复"),
+          item.word_section
+            ? badge("按已选段落", "violet")
+            : item.word_row
+              ? badge("同一行答复", "sea")
+              : item.later_change
+                ? badge("后文更正", "gold")
+                : item.turn_order
+                  ? badge("按发言顺序定位", "gold")
+                  : badge("可能的答复"),
         ),
         item.turn_order &&
           sub(
             "这位发言人也接续过多位提问者。这里按相邻次序展示，请回看原话确认。",
           ),
         h("p", "answer-text", item.text, " ", citations(item.refs, true)),
-        item.word_row &&
+        (item.word_row || item.word_section) &&
           div(
             "row wrap",
             item.partial_row && sub("只显示了部分答复。"),
             btn(
-              "展开问答原行",
+              item.word_section ? "从答复原段查看" : "展开问答原行",
               () => sourceWord(S.byId.get(item.refs[0])),
               "plain link sm",
               "file",
@@ -1097,13 +1099,13 @@ function chat() {
               ? group(
                   sub(
                     (result.word_gap === "no_quote"
-                      ? "提问栏里找不到这段完整引文。请核对数字和用词，或打开纪要搜索问答正文。"
+                      ? "找不到这段完整的提问引文。请核对数字和用词，或打开纪要搜索问答正文。"
                       : result.word_gap === "repeated"
-                        ? "原表有 " +
+                        ? "文档有 " +
                           result.matched_rows +
-                          " 行相同的问题，请按表号和行号核对。"
+                          " 处相同的问题，请按原文位置核对。"
                         : result.word_gap === "blank"
-                          ? "原表找到了这条问题，答复栏为空或待补。"
+                          ? "找到了这条问题，答复为空或待补。"
                           : null) ||
                       gapReason(result) ||
                       (result.clarification_requested
@@ -1122,7 +1124,7 @@ function chat() {
                         "summary",
                         {},
                         result.word_gap
-                          ? "查看对应的原表行"
+                          ? "查看对应的原文位置"
                           : "查看弱相关线索（证据不足）",
                       ),
                       result.related.map((t) =>

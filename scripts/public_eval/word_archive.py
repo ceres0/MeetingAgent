@@ -57,18 +57,18 @@ def checked(entry, data):
     return data
 
 
-def cached(entry):
-    path = BASE / (entry["id"] + ".docx")
+def cached(entry, *, base=BASE):
+    path = base / (entry["id"] + ".docx")
     if path.is_symlink() or path.stat().st_size != entry["bytes"]:
         raise ValueError("incorrect local file " + entry["id"])
     return checked(entry, path.read_bytes())
 
 
-def reference(executable, entry):
+def reference(executable, entry, *, base=BASE):
     # Only fixed, hash-checked public corpus bytes reach the independent reader.
     raw = subprocess.run(
         [str(executable), "-I", "-B", str(Path(__file__).with_name("word_reference.py"))],
-        input=cached(entry),
+        input=cached(entry, base=base),
         capture_output=True,
         check=True,
         timeout=12,
