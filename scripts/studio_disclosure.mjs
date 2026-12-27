@@ -139,6 +139,49 @@ try {
   assert.match(await page.locator(".answer-text").first().innerText(), /林悦/);
   assert(await page.getByText("已遮盖后发送", { exact: true }).isVisible());
   assert.equal(summary.confirmed, 1);
+
+  // Re-open a legacy text import, including the original heading spellings.
+  const packet = {
+    title: "标题示例",
+    parts: [
+      {
+        name: "legacy.md",
+        format: "text",
+        content:
+          "# 发布会议\n### 临风甲：\n临风甲负责流程复查。\n### Sail Unit:\nSail Unit will review it.\n### 我：\n我想问明细。",
+      },
+    ],
+  };
+  const ingest = async (path, body) => {
+    const res = await fetch(url + "/v1/studio/imports" + path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    assert(res.ok);
+    return res.json();
+  };
+  const plan = await ingest("/preview", packet);
+  const receipt = await ingest("", {
+    ...packet,
+    preview_hash: plan.preview_hash,
+    idempotency_key: "heading-disclosure",
+  });
+  await page.goto(url + "/#/meetings/" + receipt.meeting_id);
+  await page
+    .getByRole("heading", { level: 1, name: packet.title, exact: true })
+    .waitFor();
+  await button("模型精读").click();
+  assert(await mask.isChecked());
+  await dialog.locator("summary").click();
+  const safe = await preview.innerText();
+  assert.doesNotMatch(safe, /临风甲|sail unit|### 我/i);
+  assert.match(safe, /我想问明细/);
+  assert.match(safe, /〔已遮盖〕/);
+  await button("取消").click();
+  assert.equal(summary.confirmed, 1);
+  summary.headingPreview = true;
+
   assert.equal(summary.external, 0);
   assert.deepEqual(errors, []);
   assert.deepEqual(summary.violations, []);

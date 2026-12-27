@@ -1,0 +1,199 @@
+{
+  "cases": {
+    "dev": {
+      "final": {
+        "inputs": "7253ad338bb8faad53d7151217546d5f10ee3224adcff32841be1d7ad57bba19",
+        "selection": {
+          "candidates": 455,
+          "dev": 165,
+          "other": 3,
+          "review": 277,
+          "weak": 10
+        },
+        "source": "1811451dd372195908cb6adfcd149307f58c4010",
+        "stats": {
+          "body_edited": 3315,
+          "body_lines": 53593,
+          "distinct": 3733,
+          "files": 165,
+          "header_labels_visible": 0,
+          "headers": 52298,
+          "json_files": 0,
+          "json_visible": 0,
+          "long_names": 3732,
+          "markdown_files": 0,
+          "markdown_visible": 0,
+          "preview_files": 0,
+          "preview_visible": 0,
+          "short_headers": 5,
+          "text_files": 0,
+          "text_visible": 0
+        }
+      },
+      "initial": {
+        "inputs": "7253ad338bb8faad53d7151217546d5f10ee3224adcff32841be1d7ad57bba19",
+        "selection": {
+          "candidates": 455,
+          "dev": 165,
+          "other": 3,
+          "review": 277,
+          "weak": 10
+        },
+        "source": "1811451dd372195908cb6adfcd149307f58c4010",
+        "stats": {
+          "body_edited": 813,
+          "body_lines": 53593,
+          "distinct": 3733,
+          "files": 165,
+          "header_labels_visible": 52298,
+          "headers": 52298,
+          "json_files": 165,
+          "json_visible": 3732,
+          "long_names": 3732,
+          "markdown_files": 104,
+          "markdown_visible": 286,
+          "preview_files": 165,
+          "preview_visible": 3732,
+          "short_headers": 5,
+          "text_files": 165,
+          "text_visible": 3732
+        }
+      },
+      "literal": {
+        "inputs": "7253ad338bb8faad53d7151217546d5f10ee3224adcff32841be1d7ad57bba19",
+        "selection": {
+          "candidates": 455,
+          "dev": 165,
+          "other": 3,
+          "review": 277,
+          "weak": 10
+        },
+        "source": "1811451dd372195908cb6adfcd149307f58c4010",
+        "stats": {
+          "body_edited": 3316,
+          "body_lines": 53593,
+          "distinct": 3733,
+          "files": 165,
+          "header_labels_visible": 0,
+          "headers": 52298,
+          "json_files": 0,
+          "json_visible": 0,
+          "long_names": 3732,
+          "markdown_files": 0,
+          "markdown_visible": 0,
+          "preview_files": 0,
+          "preview_visible": 0,
+          "short_headers": 5,
+          "text_files": 0,
+          "text_visible": 0
+        }
+      }
+    },
+    "review": {
+      "final": {
+        "inputs": "8d8bd4231f32e2127a14a3c55a0c7c9bdd1301b1c3d645d45650cab5525b5235",
+        "selection": {
+          "candidates": 455,
+          "dev": 165,
+          "other": 3,
+          "review": 277,
+          "weak": 10
+        },
+        "source": "1811451dd372195908cb6adfcd149307f58c4010",
+        "stats": {
+          "body_edited": 2196,
+          "body_lines": 52881,
+          "distinct": 4309,
+          "files": 277,
+          "header_labels_visible": 0,
+          "headers": 42764,
+          "json_files": 0,
+          "json_visible": 0,
+          "long_names": 4265,
+          "markdown_files": 0,
+          "markdown_visible": 0,
+          "preview_files": 0,
+          "preview_visible": 0,
+          "short_headers": 278,
+          "text_files": 0,
+          "text_visible": 0
+        }
+      },
+      "initial": {
+        "inputs": "8d8bd4231f32e2127a14a3c55a0c7c9bdd1301b1c3d645d45650cab5525b5235",
+        "selection": {
+          "candidates": 455,
+          "dev": 165,
+          "other": 3,
+          "review": 277,
+          "weak": 10
+        },
+        "source": "1811451dd372195908cb6adfcd149307f58c4010",
+        "stats": {
+          "body_edited": 382,
+          "body_lines": 52881,
+          "distinct": 4309,
+          "files": 277,
+          "header_labels_visible": 42764,
+          "headers": 42764,
+          "json_files": 277,
+          "json_visible": 4265,
+          "long_names": 4265,
+          "markdown_files": 108,
+          "markdown_visible": 319,
+          "preview_files": 277,
+          "preview_visible": 4265,
+          "short_headers": 278,
+          "text_files": 277,
+          "text_visible": 4265
+        }
+      },
+      "literal": {
+        "inputs": "8d8bd4231f32e2127a14a3c55a0c7c9bdd1301b1c3d645d45650cab5525b5235",
+        "selection": {
+          "candidates": 455,
+          "dev": 165,
+          "other": 3,
+          "review": 277,
+          "weak": 10
+        },
+        "source": "1811451dd372195908cb6adfcd149307f58c4010",
+        "stats": {
+          "body_edited": 2385,
+          "body_lines": 52881,
+          "distinct": 4309,
+          "files": 277,
+          "header_labels_visible": 0,
+          "headers": 42764,
+          "json_files": 0,
+          "json_visible": 0,
+          "long_names": 4265,
+          "markdown_files": 0,
+          "markdown_visible": 0,
+          "preview_files": 0,
+          "preview_visible": 0,
+          "short_headers": 278,
+          "text_files": 0,
+          "text_visible": 0
+        }
+      }
+    }
+  },
+  "corpus": "1811451dd372195908cb6adfcd149307f58c4010",
+  "preflight": {
+    "final": {
+      "files": 442,
+      "marked": 95062,
+      "marked_visible": 0,
+      "unmarked": 3,
+      "unmarked_visible": 0
+    },
+    "initial": {
+      "files": 442,
+      "marked": 95062,
+      "marked_visible": 95062,
+      "unmarked": 3,
+      "unmarked_visible": 3
+    }
+  }
+}

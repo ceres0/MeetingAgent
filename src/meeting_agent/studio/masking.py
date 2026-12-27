@@ -9,6 +9,12 @@ from pydantic import Field, StrictBool, model_validator
 from meeting_agent.studio.commitments import is_placeholder
 from meeting_agent.studio.gateway import AgentError
 from meeting_agent.studio.records import printed_names
+from meeting_agent.studio.speaker_headings import (
+    extra_titles,
+    label_ranges,
+    printed_heading,
+    repeat_label,
+)
 from meeting_agent.studio.transcript import Versioned
 
 _CONTACT = re.compile(
@@ -152,6 +158,17 @@ class DisclosureMask:
             for name in printed_names(t):
                 if name and name not in self.labels:
                     self._insert(name, _REPLACEMENTS["term"], True)
+        for t in turns:
+            for text in (t.get("quote"), t["text"]):
+                name = printed_heading(text)
+                if name and name not in self.labels and repeat_label(name):
+                    self._insert(name, _REPLACEMENTS["term"], True)
+        for name in extra_titles(turns):
+            if name not in self.labels:
+                self._insert(name, _REPLACEMENTS["term"], True)
+        for line in (question + "\n" + draft).splitlines():
+            if (name := printed_heading(line)) and name not in self.labels and repeat_label(name):
+                self._insert(name, _REPLACEMENTS["term"], True)
         known = {v.casefold() for v in self.labels}
         # Repeated bare identifiers in this plan only. Keep existing speaker
         # alias mappings authoritative and never add accounts to reverse.
@@ -207,6 +224,7 @@ class DisclosureMask:
     def _spans(self, value):
         found = [(m.start(), m.end(), _REPLACEMENTS[m.lastgroup]) for m in _CONTACT.finditer(value)]
         found.extend(_accounts(value))
+        found.extend((start, end, _REPLACEMENTS["term"]) for start, end in label_ranges(value))
         found.extend(self._word_spans(value))
         spans = []
         for start, end, token in sorted(found, key=lambda it: (it[0], -it[1])):

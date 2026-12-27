@@ -71,7 +71,7 @@ uv run --frozen meeting-agent studio --offline --data-dir runtime/studio
 
 ## 能力与边界
 
-**旧版导出提醒。** 1.31.0 及以前的遮盖预览和副本可能保留正文中的 @账号。升级后请为此类资料重新生成副本并通读。查看[处理范围和已知限制](docs/studio/account-redaction.md)。
+**旧版导出提醒。** 1.34.0 及以前可能保留 [Markdown 独立标题里的姓名](docs/studio/heading-privacy.md)。1.31.0 及以前的遮盖预览和副本可能保留正文中的 @账号。升级后请为此类资料重新生成副本并通读。查看[处理范围和已知限制](docs/studio/account-redaction.md)。
 
 | 场景 | 会迹如何处理 |
 | --- | --- |

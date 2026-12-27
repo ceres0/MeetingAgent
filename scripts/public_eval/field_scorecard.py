@@ -852,6 +852,47 @@ def dataset():
         "选择建议后",
     )
 
+    mask = load("heading-mask")
+
+    def labels(stage, key):
+        return sum(r[stage]["stats"][key] for r in mask["cases"].values())
+
+    story(
+        "1.34.1",
+        "取舍",
+        "姓名独占一行，遮盖副本还会显示吗",
+        "442 份公开中文会议记录，沿用旧导入方式",
+        "标题在旧转写里只是正文。现在遮盖独立的姓名式标题，单字不延伸到全文。既有副本需重新生成并核对。",
+        "同一文件中相同的标签只计算一次，包含角色和称呼。全局替换会多动 190 行正文。没有完整匹配不等于没有姓名、片段或其他可识别信息。",
+        "heading-mask",
+        "heading-privacy",
+        [
+            metric(
+                "预览中仍出现完整标签",
+                labels("initial", "preview_visible"),
+                labels("final", "preview_visible"),
+                labels("initial", "long_names"),
+                True,
+            ),
+            metric(
+                "Markdown 中仍出现完整标签",
+                labels("initial", "markdown_visible"),
+                labels("final", "markdown_visible"),
+                labels("initial", "long_names"),
+                True,
+            ),
+            metric(
+                "标题位置仍能读出原标签",
+                labels("initial", "header_labels_visible"),
+                labels("final", "header_labels_visible"),
+                labels("initial", "headers"),
+                True,
+            ),
+        ],
+        "1.34.0",
+        "保护标题后",
+    )
+
     return result
 
 

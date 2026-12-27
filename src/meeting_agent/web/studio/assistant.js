@@ -234,7 +234,7 @@ export async function cloud(
     ),
     group(masked.view, extraBox),
     hint(
-      "仅确认后才调用模型。自动遮盖可能遗漏人名、地址或业务信息，请先检查下方内容。",
+      "仅确认后才调用模型。独立标题也可能含姓名，单字标签不会在全文替换。请检查下方内容并补充遮盖词。",
     ),
     stale,
     disposition,
