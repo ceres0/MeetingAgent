@@ -293,6 +293,7 @@ def check_draft(text, doc, verifier=None):
                 row["kind"] = {
                     "condition": "condition",
                     "modality": "tentative",
+                    "question": "tentative",
                     "contradiction": "review",
                     "weak_support": "review",
                     "revision": "review",

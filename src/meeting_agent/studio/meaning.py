@@ -4,6 +4,7 @@ import re
 import unicodedata
 
 REASONS = {
+    "question": "最相关的原话是一句提问，尚不能证明这项结论。",
     "polarity": "这项说法与引文的肯定或否定方向可能相反。",
     "state": "原话中的完成状态与这项说法不一致。",
     "modality": "原话保留了建议、疑问或不确定性，尚不能据此确认决定。",
@@ -183,8 +184,17 @@ def _compare(source, claim, *, decision=False):
             return "actor"
     if not shared:
         return None
+    if not re.search(r"暂缓|暂停|推迟|延期|搁置|延后|defer|postpone", claim):
+        pause = re.search(r"暂缓|暂停|推迟|延期|搁置|延后|defer(?:red)? |postpone(?:d)? ", source)
+        if (
+            pause
+            and compact(source[pause.end() :])
+            and compact(source[pause.end() :]) in compact(claim)
+        ):
+            return "state"
+
     if _COND.search(source) and not _COND.search(claim) and _DONE.search(claim):
-        if len(shared) >= 2 or (_overlap(left, right) >= 0.5 and len(right) <= 3):
+        if len(shared) >= 2 or (_overlap(left, right) >= 1 / 3 and len(right) <= 3):
             return "condition"
     if _overlap(left, right) < 0.38 and len(shared) < 4:
         return None
@@ -246,27 +256,47 @@ def _compare(source, claim, *, decision=False):
     return None
 
 
+def _sentences(text):
+    """Keep the original question boundary even when punctuation normalizes."""
+    pos = 0
+    text = clean(text)
+    for m in _SENT.finditer(text):
+        if piece := text[pos : m.start()].strip():
+            yield piece, "?" in m[0]
+        pos = m.end()
+    if piece := text[pos:].strip():
+        yield piece, False
+
+
+_DESCRIBES_QUESTION = re.compile(
+    r"提问|询问|问到|问及|问的是|问起|想知道|待确认|待核实|有待|尚未确定|有人问|\b(?:asks?|asked|whether|question)\b"
+)
+
+
 def meaning_issue(claim, sources, *, decision=False):
-    """Inspect each assertion against the most relevant whole sentence(s)."""
-    sentences = [clean(x) for text in sources for x in _SENT.split(text) if x.strip()]
-    for part in _SENT.split(clean(claim)):
-        if not part.strip():
-            continue
+    """Compare each assertion with a relevant, declarative premise if available."""
+    sentences = [(s, q, _features(s)) for text in sources for s, q in _sentences(text)]
+    for part, question in _sentences(claim):
         tokens = _features(part)
         if not sentences or not tokens:
             continue
         ranked = sorted(
-            ((len(tokens & _features(s)), i, s) for i, s in enumerate(sentences)), reverse=True
+            ((len(tokens & terms), i, s, asking) for i, (s, asking, terms) in enumerate(sentences)),
+            reverse=True,
         )
         best = ranked[0][0]
         if not best:
             continue
-        compared = []
-        for count, _, s in ranked[:6]:
-            if count < max(1, best * 0.8):
-                break
-            compared.append(_compare(s, part, decision=decision))
-        if compared and compared[0]:
+        peers = [(s, asking) for count, _, s, asking in ranked if count >= max(1, best * 0.8)]
+        if decision or not (question or _DESCRIBES_QUESTION.search(part)):
+            declarative = [s for s, asking in peers if not asking]
+            if not declarative:
+                return "question"
+            options = declarative
+        else:
+            options = [s for s, _ in peers]
+        compared = [_compare(s, part, decision=decision) for s in options[:6]]
+        if compared[0]:
             return compared[0]
         if any(x in {"polarity", "state", "actor"} for x in compared[1:]):
             return "revision"
