@@ -122,7 +122,7 @@ def check_result(tool, result, turns, verifier=None):
     withheld = []
     advisories = []
     if tool == "verify":
-        for line in result["lines"]:
+        for position, line in enumerate(result["lines"], 1):
             claim = line["text"] if line["kind"] == "aligned" else line.get("suggestion")
             if not claim:
                 continue
@@ -137,6 +137,7 @@ def check_result(tool, result, turns, verifier=None):
                 advisories.append(
                     {
                         "section": "lines",
+                        "position": position,
                         "refs": line["refs"],
                         "issue": guard.advice,
                         "reason": REASONS[guard.advice],
@@ -171,6 +172,7 @@ def check_result(tool, result, turns, verifier=None):
                         advisories.append(
                             {
                                 "section": kind,
+                                "position": len(keep) + 1,
                                 "refs": row["refs"],
                                 "issue": guard.advice,
                                 "reason": REASONS[guard.advice],
@@ -185,3 +187,4 @@ def check_result(tool, result, turns, verifier=None):
     if withheld:
         result["withheld"] = withheld
     result["claim_checks"] = guard.summary()
+    result["claim_protocol"] = "relations-1"

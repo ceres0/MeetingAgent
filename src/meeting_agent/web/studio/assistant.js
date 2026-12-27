@@ -894,10 +894,19 @@ function literalMatches(result) {
 export function claimNotice(result) {
   const checks = result.claim_checks;
   const notes = result.withheld || [];
+  const retained = result.claim_advice || [];
+  const sections = {
+    items: "回答",
+    lines: "稿件",
+    summary: "摘要",
+    actions: "行动",
+    decisions: "决定",
+  };
   const mode = checks?.failed ? "本地语义模型暂不可用。" : "";
   const skipped = checks?.not_scored;
   if (
     !notes.length &&
+    !retained.length &&
     !skipped &&
     !checks?.local_model &&
     !checks?.long_uncertain
@@ -926,14 +935,42 @@ export function claimNotice(result) {
           " 条未完成额外的模型核验，仍保留本地规则检查。请核对引用。",
         "alert",
       ),
-    checks?.long_uncertain > 0 &&
+    retained.length > 0 &&
+      h(
+        "details",
+        "details claim-cautions",
+        h(
+          "summary",
+          {},
+          "保留了 " + retained.length + " 条待核对的说法，查看依据",
+        ),
+        retained.map((note) =>
+          div(
+            "stack-tight",
+            h(
+              "strong",
+              {},
+              (sections[note.section] || "内容") +
+                " · 第 " +
+                note.position +
+                " 条",
+            ),
+            sub(note.reason),
+            div("row wrap", citations(note.refs, true)),
+          ),
+        ),
+        sub("保留表示没有足够证据判定错误，请核对后再使用。"),
+      ),
+    !retained.length &&
+      checks?.long_uncertain > 0 &&
       hint(
         "另有 " +
           checks.long_uncertain +
           " 条长引文或跨段说法无法充分确认，已保留内容，请结合上下文核对。",
         "alert",
       ),
-    checks?.weak_match > 0 &&
+    !retained.length &&
+      checks?.weak_match > 0 &&
       hint(
         "有 " +
           checks.weak_match +

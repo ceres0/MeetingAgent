@@ -278,7 +278,8 @@ def check_draft(text, doc, verifier=None):
     guard = ClaimGuard(verifier)
     findings = [_check(line, doc, index) for line in lines]
     catalog = {t["id"]: t["text"] for t in doc["turns"]}
-    for row in findings:
+    advisories = []
+    for position, row in enumerate(findings, 1):
         if (
             row["kind"] not in {"review", "aligned", "changed"}
             or row.get("quantity_issues")
@@ -298,14 +299,26 @@ def check_draft(text, doc, verifier=None):
                     "causal": "review",
                     "scope": "review",
                     "speech_act": "review",
+                    "attribution": "review",
                     "question": "tentative",
                     "contradiction": "review",
                     "weak_support": "review",
                     "revision": "review",
                 }.get(risk, "conflict")
                 row["suggestion"] = ""
+        elif guard.advice:
+            advisories.append(
+                {
+                    "section": "lines",
+                    "position": position,
+                    "issue": guard.advice,
+                    "reason": SEMANTIC_REASONS[guard.advice],
+                    "refs": row["refs"],
+                }
+            )
     return {
         "engine": "local",
+        **({"claim_advice": advisories} if advisories else {}),
         "claim_checks": guard.summary(),
         "lines": findings,
         "scanned_turns": len(doc["turns"]),

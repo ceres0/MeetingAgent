@@ -770,8 +770,8 @@ function minutes() {
       ),
       !local && claimNotice(m),
       !local &&
-        !m.claim_checks &&
-        sub("这是旧版结果，未进行逐条语义检查。使用前请重新核对。"),
+        !m.claim_protocol &&
+        sub("这是旧版结果，未使用最新的语义检查。使用前请重新核对。"),
       doc.ai_minutes &&
         div(
           "row wrap",

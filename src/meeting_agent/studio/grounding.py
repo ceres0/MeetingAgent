@@ -19,6 +19,7 @@ def normalized(text):
     raw = unicodedata.normalize("NFKC", text).replace("−", "-")
     raw = re.sub(r"(?<=\d),(?=\d{3}(?:\D|$))", "", raw)
     raw = re.sub(r"(?<=\d)[ \t]*(?=[%‰年月日号號点时分万亿])", "", raw)
+    raw = re.sub(r"(?<=[年月])[ \t]+(?=\d{1,2}[月日号號])", "", raw)
     # Date only. Never normalize a standalone identifier, infer a year, or
     # convert a relative date using the machine clock.
     return re.sub(r"(\d{1,2}月\d{1,2})[號号]", r"\1日", raw)

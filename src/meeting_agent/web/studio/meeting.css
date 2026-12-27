@@ -1799,3 +1799,19 @@
     min-height: 36px;
   }
 }
+
+.claim-cautions {
+  padding: 12px 14px;
+  border: 1px solid #ebd9bb;
+  background: #fffbf4;
+  border-radius: 12px;
+}
+.claim-cautions summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: #805120;
+}
+.claim-cautions > div {
+  padding: 10px 0;
+  border-top: 1px solid #f3e8d6;
+}
