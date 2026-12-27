@@ -1,0 +1,25 @@
+{
+  "domains": {
+    "committee": {
+      "accepted": 48,
+      "candidates": 84,
+      "cue": 24,
+      "not_intact": 2,
+      "reserve": 9,
+      "unavailable": 25
+    },
+    "issuer": {
+      "accepted": 36,
+      "candidates": 152,
+      "cue": 21,
+      "duplicate_file": 4,
+      "identity": 58,
+      "issuer_overlap": 18,
+      "not_intact": 27,
+      "unknown_date_or_outside_window": 8,
+      "unreadable": 1
+    }
+  },
+  "input": "dd0069157811f0bbb760dcdf71f8761a0c898f4eaecefb33cbf58abf909277ff",
+  "n": 84
+}
