@@ -18,6 +18,10 @@ class ParagraphFixture:
             return json.dumps({"items": [{"text": "不批准上线，继续内部测试。", "refs": ["t1"]}]})
         if text == "采购价格下降。":
             return json.dumps({"items": [{"text": "采购价格上升了90%。", "refs": ["t1"]}]})
+        if text == "🧱工厂规划业务包括总装、维修与巡检。":
+            return json.dumps(
+                {"items": [{"text": "工厂业务包括总装、维修与巡检。", "refs": ["t1"]}]}
+            )
         raise AssertionError("only the selected passage should reach the local rewriter")
 
 

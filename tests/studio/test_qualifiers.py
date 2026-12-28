@@ -98,3 +98,26 @@ def test_local_compression_uses_the_same_boundary_and_remaps_the_citation(client
     assert engine.calls == [source]
     assert claim not in json.dumps(reply, ensure_ascii=False)
     assert client.get(url).json() == doc
+
+
+@pytest.mark.parametrize(
+    ("source", "claim", "expected"),
+    [
+        ("公司拟于5月9日披露的年度报告中列明清单。", "清单见年度报告。", None),
+        ("公司拟于5月9日披露的年度报告中列明清单。", "清单见5月9日披露的年度报告。", "plan"),
+        ("收购有增长预期的优质资产。", "收购优质资产。", None),
+        ("维修时间可达6个月。", "维修时间达6个月。", "bound"),
+        ("维修时间可达6个月。", "维修时间最长6个月。", None),
+        ("合同金额大概是五万多元。", "合同金额五万多元。", None),
+        ("合同金额大概是五万多元。", "合同金额五万元。", "forecast"),
+        ("近几年对包装的要求越来越高。", "近三年包装要求提高。", "period"),
+        ("过去几年在改造场地，过去三年均有降雨。", "过去三年均有降雨。", None),
+        ("便携设备Q7（暂定名）支持快充。", "便携设备Q7支持快充。", "name"),
+        ("便携设备Q7（暂定名）支持快充。", "暂用名Q7的设备支持快充。", None),
+        ("便携设备Q7（暂定名）支持快充，Q70已下市。", "Q70已经下市。", None),
+        ("便携设备Q7（暂定名）支持快充。", "该便携设备支持快充。", None),
+    ],
+)
+def test_scope_before_withdrawal(source, claim, expected):
+    issue, _ = review_change(source, claim)
+    assert issue == ("qualifier_" + expected if expected else None)

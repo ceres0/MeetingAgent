@@ -217,12 +217,17 @@ try {
   assert.equal(summary.confirmed, 1);
   summary.headingPreview = true;
 
+  // A supplementary Unicode character before the qualifier distinguishes
+  // server code point offsets from JavaScript UTF-16 offsets.
+  const planned = "🧱工厂规划业务包括总装、维修与巡检。";
+  const rejected = "工厂业务包括总装、维修与巡检。";
   const gate = {
     title: "上线复核演练",
     parts: [
       {
         content:
-          "李宁：评审结论是不批准上线，继续内部测试。\n叶秋：采购价格下降。\n陈晨：项目组选择年度订购。",
+          "李宁：评审结论是不批准上线，继续内部测试。\n叶秋：采购价格下降。\n陈晨：项目组选择年度订购。\n苏桐：" +
+          planned,
       },
     ],
   };
@@ -348,6 +353,39 @@ try {
   assert.equal(summary.preview, before);
   assert.equal(summary.confirmed, 2);
   summary.localRewrite = true;
+
+  await button("下一段").click();
+  await button("下一段").click();
+  const quote = page.locator(".quote-turn.selected > p.flow-text");
+  assert.equal(await quote.innerText(), planned);
+  const checked = page.waitForResponse((r) => r.url().endsWith("/rewrite"));
+  await rewrite.click();
+  const reply = await (await checked).json();
+  assert.equal(reply.state, "source_only");
+  assert.equal(reply.withheld[0].issue, "qualifier_plan");
+  assert.deepEqual(reply.withheld[0].refs, ["t4"]);
+  assert.deepEqual(reply.withheld[0].source_span, [3, 5]);
+  assert(!JSON.stringify(reply).includes(rejected));
+  const locate = button("查看原话中的“规划”");
+  await locate.waitFor();
+  assert.equal(await locate.getAttribute("data-ref"), "t4");
+  assert.equal(await button("复制草稿").count(), 0);
+  assert(!(await page.locator("body").textContent()).includes(rejected));
+  await locate.click();
+  await quote.locator("mark").waitFor();
+  assert.equal(await quote.innerText(), planned);
+  assert.deepEqual(await quote.locator("mark").allTextContents(), ["规划"]);
+  await page.screenshot({ path: join(out, "qualifier-mobile.png") });
+  await button("复制发言").click();
+  assert.equal(
+    await page.evaluate(() => document.documentElement.dataset.copied),
+    planned,
+  );
+  await button("上一段").click();
+  assert.equal(await quote.locator("mark").count(), 0);
+  assert.equal(summary.preview, before);
+  assert.equal(summary.confirmed, 2);
+  summary.qualifierReview = true;
 
   assert.equal(summary.external, 0);
   assert.deepEqual(errors, []);
