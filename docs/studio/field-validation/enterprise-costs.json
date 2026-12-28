@@ -1,0 +1,323 @@
+{
+  "archive": {
+    "cpu": {
+      "added": {
+        "all": [
+          18,
+          1,
+          10
+        ],
+        "issuer": [
+          7,
+          0,
+          2
+        ],
+        "retest": [
+          7,
+          0,
+          3
+        ],
+        "six": [
+          6,
+          0,
+          0
+        ]
+      },
+      "probes": 0,
+      "token_positions": 0
+    },
+    "focus-large": {
+      "added": {
+        "all": [
+          33,
+          11,
+          16
+        ],
+        "issuer": [
+          4,
+          2,
+          0
+        ],
+        "retest": [
+          5,
+          3,
+          4
+        ],
+        "six": [
+          0,
+          2,
+          0
+        ]
+      },
+      "elapsed_ms": 618372.46,
+      "increment_over_cpu": {
+        "all": [
+          32,
+          11,
+          16
+        ],
+        "issuer": [
+          4,
+          2,
+          0
+        ],
+        "retest": [
+          5,
+          3,
+          4
+        ],
+        "six": [
+          0,
+          2,
+          0
+        ]
+      },
+      "probes": 712,
+      "raw_tokens": 294016,
+      "token_positions": 88116
+    },
+    "focus-small": {
+      "added": {
+        "all": [
+          101,
+          280,
+          73
+        ],
+        "issuer": [
+          20,
+          106,
+          17
+        ],
+        "retest": [
+          17,
+          41,
+          8
+        ],
+        "six": [
+          5,
+          23,
+          2
+        ]
+      },
+      "elapsed_ms": 203995.9,
+      "increment_over_cpu": {
+        "all": [
+          87,
+          279,
+          67
+        ],
+        "issuer": [
+          14,
+          106,
+          15
+        ],
+        "retest": [
+          12,
+          41,
+          7
+        ],
+        "six": [
+          0,
+          23,
+          2
+        ]
+      },
+      "probes": 712,
+      "raw_tokens": 296864,
+      "token_positions": 90674
+    },
+    "judge-large": {
+      "added": {
+        "all": [
+          48,
+          31,
+          28
+        ],
+        "issuer": [
+          3,
+          2,
+          0
+        ],
+        "retest": [
+          8,
+          8,
+          5
+        ],
+        "six": [
+          1,
+          1,
+          0
+        ]
+      },
+      "elapsed_ms": 315560.34,
+      "increment_over_cpu": {
+        "all": [
+          45,
+          31,
+          26
+        ],
+        "issuer": [
+          2,
+          2,
+          0
+        ],
+        "retest": [
+          7,
+          8,
+          4
+        ],
+        "six": [
+          0,
+          1,
+          0
+        ]
+      },
+      "probes": 712,
+      "raw_tokens": 311468,
+      "token_positions": 57288
+    },
+    "judge-small": {
+      "added": {
+        "all": [
+          51,
+          88,
+          33
+        ],
+        "issuer": [
+          4,
+          16,
+          3
+        ],
+        "retest": [
+          8,
+          14,
+          4
+        ],
+        "six": [
+          1,
+          4,
+          1
+        ]
+      },
+      "elapsed_ms": 154634.53,
+      "increment_over_cpu": {
+        "all": [
+          43,
+          88,
+          31
+        ],
+        "issuer": [
+          3,
+          16,
+          3
+        ],
+        "retest": [
+          6,
+          14,
+          4
+        ],
+        "six": [
+          0,
+          4,
+          1
+        ]
+      },
+      "probes": 712,
+      "raw_tokens": 314316,
+      "token_positions": 59778
+    }
+  },
+  "bridge": {
+    "cpu": {
+      "added": {
+        "all": [
+          8,
+          0,
+          1
+        ]
+      },
+      "probes": 0,
+      "token_positions": 0
+    },
+    "focus-large": {
+      "added": {
+        "all": [
+          1,
+          2,
+          0
+        ]
+      },
+      "elapsed_ms": 56776.18,
+      "increment_over_cpu": {
+        "all": [
+          1,
+          2,
+          0
+        ]
+      },
+      "probes": 67,
+      "raw_tokens": 26707,
+      "token_positions": 7567
+    },
+    "focus-small": {
+      "added": {
+        "all": [
+          10,
+          25,
+          9
+        ]
+      },
+      "elapsed_ms": 16195.65,
+      "increment_over_cpu": {
+        "all": [
+          3,
+          25,
+          8
+        ]
+      },
+      "probes": 67,
+      "raw_tokens": 26975,
+      "token_positions": 7835
+    },
+    "judge-large": {
+      "added": {
+        "all": [
+          1,
+          2,
+          0
+        ]
+      },
+      "elapsed_ms": 33475.2,
+      "increment_over_cpu": {
+        "all": [
+          1,
+          2,
+          0
+        ]
+      },
+      "probes": 67,
+      "raw_tokens": 29186,
+      "token_positions": 5558
+    },
+    "judge-small": {
+      "added": {
+        "all": [
+          2,
+          5,
+          2
+        ]
+      },
+      "elapsed_ms": 12776.25,
+      "increment_over_cpu": {
+        "all": [
+          0,
+          5,
+          1
+        ]
+      },
+      "probes": 67,
+      "raw_tokens": 29454,
+      "token_positions": 5826
+    }
+  }
+}

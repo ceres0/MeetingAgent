@@ -25,23 +25,27 @@ def report(rows, votes):
     }
 
 
-def scores(stage, models):
+def scores(stage, models, *, include_states=True):
     votes = {}
     states = {}
     totals = {}
     for name in models:
         data = np.load(DATA / f"{stage}-{name}.npz", allow_pickle=False)
+        # NPZ does not memoize array reads. Decompress each array once and
+        # skip the activation matrix for scalar-only comparisons.
+        vectors = data["states"] if include_states and "states" in data else None
+        results = data["scores"] if "scores" in data else data["votes"]
         for i, k in enumerate(data["ids"]):
             if k in votes:
                 raise ValueError("duplicate score")
             if "scores" in data:
                 # Compare non-entailment vs entailment at equal evidence.
-                a = np.clip(float(data["scores"][i, 0]), 1e-7, 1.0 - 1e-7)
+                a = np.clip(float(results[i, 0]), 1e-7, 1.0 - 1e-7)
                 votes[k] = np.log((1.0 - a) / a)
             else:
-                votes[k] = float(data["votes"][i])
-            if "states" in data:
-                states[k] = data["states"][i]
+                votes[k] = float(results[i])
+            if vectors is not None:
+                states[k] = vectors[i]
         if "ms" in data:
             totals[name] = {
                 "probes": len(data["ids"]),
@@ -59,6 +63,7 @@ def scores(stage, models):
                 "total_ms": round(float(sum(data["times"])), 2),
                 "batch_size": int(data["batch"]),
             }
+        data.close()
     return votes, states, totals
 
 
