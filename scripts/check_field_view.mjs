@@ -83,7 +83,93 @@ async function checkExercise(width) {
   await ctx.close();
   console.log(width, "anonymous reading and local scoring passed");
 }
+async function checkBlindKit(width) {
+  const ctx = await browser.newContext({
+    viewport: { width, height: 840 },
+    locale: "zh-CN",
+    colorScheme: width < 500 ? "dark" : "light",
+  });
+  const p = await ctx.newPage();
+  p.setDefaultTimeout(8000);
+  const errors = [];
+  p.on("pageerror", (e) => errors.push(e.name));
+  await p.route("**/*", (r) => {
+    errors.push("network");
+    return r.abort();
+  });
+  await p.setContent(
+    await readFile(resolve("docs/studio/reading-kit.html"), "utf8"),
+  );
+  const sample = {
+    id: "a".repeat(64),
+    pairs: [
+      ["原话<em>内容</em>", "简写一", "简写二"],
+      ["第二组", "相同", "相同"],
+      ["第三组", null, "末尾"],
+    ],
+  };
+  const feed = (key, obj) =>
+    p
+      .locator("#" + key)
+      .setInputFiles({
+        name: "in.json",
+        mimeType: "application/json",
+        buffer: Buffer.from(JSON.stringify(obj)),
+      });
+  await feed("open", sample);
+  await p.getByText("原话<em>内容</em>", { exact: true }).waitFor();
+  assert.equal(await p.locator("#original em").count(), 0);
+  const audit = await new AxeBuilder({ page: p })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze();
+  assert.deepEqual(
+    audit.violations.map((v) => [v.id, v.nodes[0]?.failureSummary]),
+    [],
+  );
+  assert(
+    await p.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth + 1,
+    ),
+  );
+  const vote = (name) => p.getByRole("radio", { name, exact: true });
+  await vote("有依据").first().check();
+  await vote("主体或对象").last().check();
+  if (out)
+    await p.screenshot({
+      path: resolve(out, "reading-kit-" + width + ".png"),
+      fullPage: true,
+    });
+  const download = async (key) => {
+    const file = p.waitForEvent("download");
+    await p.locator("#" + key).click();
+    return JSON.parse(await readFile(await (await file).path(), "utf8"));
+  };
+  const part = await download("save");
+  assert.deepEqual(part, {
+    id: sample.id,
+    labels: ["A", "T", "", "", "X", ""],
+  });
+  await p.locator("#close").click();
+  assert.equal(await p.locator("#original").textContent(), "");
+  await feed("open", sample);
+  await feed("resume", { id: "b".repeat(64), labels: part.labels });
+  await p.getByText(/无法读取/).waitFor();
+  await feed("resume", part);
+  await p.getByText("第二组", { exact: true }).waitFor();
+  await vote("范围或数字").check();
+  await p.locator("#missing").click();
+  await vote("难判").check();
+  assert.deepEqual(await download("finish"), {
+    id: sample.id,
+    labels: ["A", "T", "S", "S", "X", "U"],
+  });
+  assert.deepEqual(errors, []);
+  await ctx.close();
+  console.log(width, "blind evidence review passed");
+}
 try {
+  await checkBlindKit(1280);
+  await checkBlindKit(360);
   await checkExercise(1200);
   await checkExercise(360);
   for (const [width, theme] of [

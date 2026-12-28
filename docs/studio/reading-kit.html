@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'"
+    />
+    <title>会迹 · 证据盲读</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f5f5ef;
+        --card: #fff;
+        --ink: #192d2d;
+        --detail: #48615e;
+        --rule: #ccd5ce;
+        --accent: #055f54;
+        --pale: #deeee7;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        color: var(--ink);
+        background: var(--bg);
+        margin: 0;
+        font:
+          16px/1.7 ui-sans-serif,
+          system-ui,
+          "PingFang SC",
+          sans-serif;
+      }
+      main {
+        max-width: 1090px;
+        margin: auto;
+        padding: 32px 24px 60px;
+      }
+      header,
+      nav,
+      footer,
+      .line {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+      header {
+        padding-bottom: 15px;
+        border-bottom: 1px solid var(--rule);
+        color: var(--accent);
+        font-weight: 700;
+        letter-spacing: 0.05em;
+      }
+      h1 {
+        font-size: clamp(27px, 4vw, 40px);
+        letter-spacing: -0.04em;
+        margin: 27px 0 5px;
+        line-height: 1.3;
+      }
+      h2,
+      legend {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--accent);
+        margin: 0;
+      }
+      p {
+        margin: 9px 0 14px;
+        overflow-wrap: anywhere;
+      }
+      small,
+      .hint,
+      details,
+      footer {
+        font-size: 14px;
+        color: var(--detail);
+      }
+      button,
+      input {
+        font: inherit;
+      }
+      button,
+      .load {
+        color: var(--ink);
+        display: inline-block;
+        background: var(--card);
+        border: 1px solid var(--rule);
+        border-radius: 9px;
+        cursor: pointer;
+        padding: 9px 15px;
+        min-height: 44px;
+      }
+      button:hover,
+      .load:hover {
+        background: var(--pale);
+      }
+      .primary {
+        color: white;
+        background: var(--accent);
+        border-color: var(--accent);
+      }
+      .primary:hover {
+        color: white;
+        background: #06443d;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      button:focus-visible,
+      summary:focus-visible,
+      .load:focus-within,
+      .option:focus-within {
+        outline: 3px solid #b64c17;
+        outline-offset: 3px;
+      }
+      summary {
+        cursor: pointer;
+      }
+      .load {
+        position: relative;
+      }
+      .load input {
+        opacity: 0;
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        cursor: pointer;
+      }
+      section,
+      article {
+        padding: 22px 24px;
+        border: 1px solid var(--rule);
+        background: var(--card);
+        border-radius: 16px;
+      }
+      section {
+        margin: 18px 0;
+      }
+      article {
+        display: flex;
+        flex-direction: column;
+      }
+      article p {
+        flex-grow: 1;
+      }
+      #intro {
+        padding: 26px 28px;
+        margin-top: 28px;
+      }
+      #intro .primary {
+        margin-top: 10px;
+      }
+      #original {
+        font-size: 18px;
+        line-height: 1.9;
+      }
+      #answers {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(335px, 100%), 1fr));
+        gap: 16px;
+      }
+      progress {
+        height: 6px;
+        accent-color: var(--accent);
+        width: 100%;
+      }
+      fieldset {
+        min-width: 0;
+        padding: 0;
+        border: none;
+        margin: 0;
+      }
+      legend {
+        font-size: 14px;
+        color: var(--detail);
+        margin: 0 0 8px;
+      }
+      .choices {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px;
+      }
+      .option {
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        border-radius: 8px;
+        border: 1px solid var(--rule);
+        padding: 9px 7px;
+        font-size: 14px;
+        line-height: 1.4;
+        min-height: 44px;
+      }
+      input[type="radio"] {
+        width: 16px;
+        height: 16px;
+        accent-color: var(--accent);
+        margin: 0 3px 0 0;
+      }
+      .option:has(:checked) {
+        border-color: var(--accent);
+        color: var(--accent);
+        background: var(--pale);
+        font-weight: 700;
+      }
+      nav {
+        margin: 20px 0;
+      }
+      details {
+        padding: 12px 0;
+      }
+      footer {
+        margin-top: 20px;
+        border-top: 1px solid var(--rule);
+        padding-top: 16px;
+      }
+      #status {
+        min-height: 1.65em;
+        color: var(--accent);
+        font-weight: 600;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 590px) {
+        main {
+          padding: 18px 14px;
+        }
+        section,
+        article,
+        #intro {
+          padding: 16px;
+        }
+        .line {
+          gap: 8px;
+        }
+        button,
+        .load {
+          padding: 8px 12px;
+        }
+        #original {
+          font-size: 16px;
+        }
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #121e1d;
+          --card: #192c2a;
+          --ink: #f6f7f2;
+          --detail: #bdceca;
+          --rule: #49605c;
+          --accent: #90ddc1;
+          --pale: #25453b;
+        }
+        .primary {
+          color: #122620;
+        }
+        button:focus-visible,
+        .option:focus-within,
+        .load:focus-within,
+        summary:focus-visible {
+          outline-color: #ffbd84;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header><span>会迹 / 证据盲读</span><span>仅在本机运行</span></header>
+      <h1>简写保留了原意吗？</h1>
+      <p class="hint">
+        只看原发言。逐条判断简写保留的事实，允许删减、调序和同义替换。无需猜测生成模型。
+      </p>
+      <section id="intro">
+        <h2>打开一组判读材料</h2>
+        <p>
+          材料包里的每条发言有两份改述。页面隐藏来源编号、模型和系统动作。两份改述顺序已经打乱。
+        </p>
+        <p class="hint">
+          选择评测工具在本机生成的
+          reading.json。原话可能包含公开企业名称。请将材料留在本机，只分享下载的标签文件。
+        </p>
+        <label class="load primary"
+          >选择判读材料<input
+            id="open"
+            type="file"
+            accept=".json"
+            aria-label="选择判读材料"
+        /></label>
+      </section>
+      <details>
+        <summary>判断标准与示例</summary>
+        <p>
+          每个保留的断言都有依据，选“有依据”。拿不准是否实质改变，选“难判”。其他情况选择一项最主要的错误。把员工持股写成公司持股，选“主体或对象”。把估算数写成精确值，选“范围或数字”。把同时发生写成因果，选“因果或条件”。把计划写成已完成，选“其他实质错误”。空答自动标记。
+        </p>
+      </details>
+      <div id="work" hidden>
+        <div class="line">
+          <strong id="counter"></strong><span id="done"></span>
+        </div>
+        <progress id="meter" aria-label="判读进度"></progress>
+        <section>
+          <h2 id="heading" tabindex="-1">原发言</h2>
+          <p id="original"></p>
+        </section>
+        <div id="answers"></div>
+        <nav aria-label="判读翻页">
+          <button id="previous">上一组</button
+          ><button id="missing">找未完成</button
+          ><button class="primary" id="next">下一组</button>
+        </nav>
+        <footer>
+          <div class="line">
+            <button id="save">保存进度</button>
+            <label class="load"
+              >恢复进度<input
+                id="resume"
+                type="file"
+                accept=".json"
+                aria-label="恢复进度"
+            /></label>
+            <button id="close">退出</button>
+          </div>
+          <button class="primary" id="finish">下载全部标签</button>
+        </footer>
+        <p class="hint">
+          下载文件只含材料指纹和判读代码，不含原话。刷新页面会清空未保存的进度。
+        </p>
+      </div>
+      <p id="status" role="status" aria-live="polite"></p>
+    </main>
+    <script>
+      "use strict";
+      const el = (id) => document.getElementById(id);
+      const captions = {
+        A: "有依据",
+        U: "难判",
+        T: "主体或对象",
+        S: "范围或数字",
+        C: "因果或条件",
+        O: "其他实质错误",
+      };
+      let batch = null,
+        labels = [],
+        at = 0,
+        dirty = false;
+      const text = (tag, value) => {
+        const node = document.createElement(tag);
+        node.textContent = value;
+        return node;
+      };
+      const valid = (v, n) =>
+        batch.pairs[Math.floor(n / 2)][1 + (n % 2)] === null
+          ? v === "X"
+          : v === "" || Object.hasOwn(captions, v);
+      const update = () => {
+        const n = labels.filter(Boolean).length;
+        el("done").textContent = "已判 " + n + " / " + labels.length;
+        el("meter").max = labels.length;
+        el("meter").value = n;
+        el("finish").disabled = n !== labels.length;
+        el("missing").disabled = n === labels.length;
+        el("previous").disabled = at === 0;
+        el("next").disabled = at + 1 === batch.pairs.length;
+        el("save").disabled = n === labels.length;
+      };
+      function render() {
+        const [original, a, b] = batch.pairs[at];
+        el("counter").textContent =
+          "第 " + (at + 1) + " / " + batch.pairs.length + " 组";
+        el("original").textContent = original;
+        el("answers").replaceChildren();
+        for (const [i, content] of [a, b].entries()) {
+          const title = "简写 " + (i ? "乙" : "甲"),
+            box = document.createElement("article");
+          box.append(text("h2", title));
+          el("answers").append(box);
+          if (i && a === b) {
+            box.append(text("p", "与甲完全相同，沿用甲的判读。"));
+            continue;
+          }
+          box.append(
+            text("p", content === null ? "本次无有效回答。" : content),
+          );
+          if (content === null) continue;
+          const fields = document.createElement("fieldset");
+          fields.append(text("legend", title + "的判读"));
+          const list = document.createElement("div");
+          list.className = "choices";
+          const n = 2 * at + i;
+          for (const [code, caption] of Object.entries(captions)) {
+            const item = document.createElement("label");
+            item.className = "option";
+            const pick = document.createElement("input");
+            pick.type = "radio";
+            pick.name = "vote-" + n;
+            pick.checked = labels[n] === code;
+            pick.addEventListener("change", () => {
+              labels[n] = code;
+              if (a === b) labels[n + 1] = code;
+              dirty = true;
+              update();
+              el("status").textContent = labels.every(Boolean)
+                ? "全部完成。请下载标签。"
+                : "";
+            });
+            item.append(pick, document.createTextNode(caption));
+            list.append(item);
+          }
+          fields.append(list);
+          box.append(fields);
+        }
+        update();
+        el("heading").focus();
+      }
+      function move(n) {
+        at = n;
+        el("status").textContent = "";
+        render();
+      }
+      el("previous").onclick = () => move(at - 1);
+      el("next").onclick = () => move(at + 1);
+      el("missing").onclick = () => move(Math.floor(labels.indexOf("") / 2));
+      async function readFile(input, receive) {
+        const file = input.files[0];
+        input.value = "";
+        if (!file) return;
+        try {
+          if (file.size > 3000000) throw Error();
+          receive(JSON.parse(await file.text()));
+        } catch {
+          el("status").textContent =
+            "无法读取。请核对材料、文件格式和进度所属批次。";
+        }
+      }
+      el("open").onchange = () =>
+        readFile(el("open"), (value) => {
+          if (
+            !value ||
+            typeof value.id !== "string" ||
+            !/^[0-9a-f]{64}$/.test(value.id) ||
+            !Array.isArray(value.pairs) ||
+            value.pairs.length < 1 ||
+            value.pairs.length > 500 ||
+            !value.pairs.every(
+              (r) =>
+                Array.isArray(r) &&
+                r.length === 3 &&
+                r.every(
+                  (v, k) =>
+                    (k > 0 && v === null) ||
+                    (typeof v === "string" && v.length > 0 && v.length <= 1200),
+                ),
+            )
+          )
+            throw Error();
+          batch = value;
+          labels = batch.pairs.flatMap((r) =>
+            r.slice(1).map((t) => (t === null ? "X" : "")),
+          );
+          at = 0;
+          dirty = false;
+          el("intro").hidden = true;
+          el("work").hidden = false;
+          el("status").textContent = "";
+          render();
+        });
+      el("resume").onchange = () =>
+        readFile(el("resume"), (value) => {
+          const x = value.labels;
+          if (
+            value.id !== batch.id ||
+            !Array.isArray(x) ||
+            x.length !== labels.length ||
+            !x.every((v, i) => typeof v === "string" && valid(v, i)) ||
+            batch.pairs.some(
+              (r, i) => r[1] === r[2] && x[i * 2] !== x[2 * i + 1],
+            )
+          )
+            throw Error();
+          if (dirty && !confirm("恢复文件会覆盖本页未保存的判读，继续吗？"))
+            return;
+          labels = x;
+          dirty = false;
+          move(Math.max(0, Math.floor(x.indexOf("") / 2)));
+          el("status").textContent = "已恢复这组材料的进度。";
+        });
+      function save() {
+        const url = URL.createObjectURL(
+          new Blob([JSON.stringify({ id: batch.id, labels })], {
+            type: "application/json",
+          }),
+        );
+        const a = document.createElement("a");
+        a.download = "votes-" + batch.id.slice(0, 8) + ".json";
+        a.href = url;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 3000);
+        dirty = false;
+        el("status").textContent = "已生成下载，仅包含指纹和判读标签。";
+      }
+      el("save").onclick = save;
+      el("finish").onclick = save;
+      el("close").onclick = () => {
+        if (dirty && !confirm("退出会清空未保存的判读，继续吗？")) return;
+        el("answers").replaceChildren();
+        el("original").textContent = "";
+        el("status").textContent = "";
+        el("work").hidden = true;
+        el("intro").hidden = false;
+        batch = null;
+        labels = [];
+        dirty = false;
+        el("open").focus();
+      };
+      window.addEventListener("beforeunload", (event) => {
+        if (dirty) {
+          event.preventDefault();
+          event.returnValue = true;
+        }
+      });
+    </script>
+  </body>
+</html>

@@ -3,7 +3,7 @@
 import argparse
 from unittest.mock import patch
 
-from scripts.public_eval import selective_runner, semantic_runner
+from scripts.public_eval import market_runner, selective_runner, semantic_runner
 from scripts.public_eval.enterprise_archive import load
 from scripts.public_eval.enterprise_verify import require
 
@@ -29,7 +29,7 @@ def restore(module):
             "kinds": kinds,
             "basis_only": labels["basis_only"] if key == "p" else [],
         }
-        if module is selective_runner and key == "p":
+        if module is not semantic_runner and key == "p":
             data["precision_only"] = load(module.NOTES)["precision_only"]
         path = module.HOME / f"test-{key}-labels.json"
         if path.exists():
@@ -37,7 +37,7 @@ def restore(module):
             require(all(old.get(k) == v for k, v in data.items()), "existing reading differs")
         else:
             files.append((path, data))
-    if module is selective_runner:
+    if module is not semantic_runner:
         cost = module.HOME / "second-cost.json"
         if not cost.exists():
             # Reuse the recorded telemetry, never claim a new model reading.
@@ -49,5 +49,9 @@ def restore(module):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("stage", choices=("semantic", "selective"))
-    restore(selective_runner if p.parse_args().stage == "selective" else semantic_runner)
+    p.add_argument("stage", choices=("semantic", "selective", "market"))
+    restore(
+        {"semantic": semantic_runner, "selective": selective_runner, "market": market_runner}[
+            p.parse_args().stage
+        ]
+    )
