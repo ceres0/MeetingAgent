@@ -7,6 +7,7 @@ import time
 from collections import Counter
 
 from meeting_agent import __version__
+from meeting_agent.studio.measure_links import measure_issue
 from meeting_agent.studio.qualifiers import review_change
 from scripts.public_eval.blind_report import interval
 from scripts.public_eval.blind_sources import PUBLIC, load, sha
@@ -145,7 +146,10 @@ def replay(stage):
             raise ValueError("responses must be identical")
         if previous["before"] == "pass" and now["status"] == "ok" and not previous["copy"]:
             start = time.perf_counter_ns()
-            issue = review_change(now["source"], now["claim"])[0]
+            issue = (
+                measure_issue(now["source"], now["claim"])[0]
+                or review_change(now["source"], now["claim"])[0]
+            )
             timing.append((time.perf_counter_ns() - start) / 1e6)
             if __version__ == "1.44.0" and now["before"] != (issue or "pass"):
                 raise ValueError("alignment score and server disagree")

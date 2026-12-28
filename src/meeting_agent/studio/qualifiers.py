@@ -34,6 +34,36 @@ UNITS = {
     "dependency": r"须|需|若|一旦|如|遇到|必须|才|时|前提|之后|等待|待",
 }
 RELATED = {k: re.compile(v) for k, v in UNITS.items()}
+DATE = re.compile(r"(?:\d{2,4}年)?(?:\d{1,2}月)?\d{1,2}[日号]|(?:\d{2,4}年)?\d{1,2}月")
+APPROX = re.compile(r"[零一二三四五六七八九十百千万亿0-9]+(?:多|余|左右|上下)")
+PERIOD = re.compile(r"(近|最近|过去|未来|连续)([一二三四五六七八九十两0-9]+)(个月|周|年|天)")
+WORKING_NAME = re.compile(r"([A-Za-z0-9][A-Za-z0-9_-]{1,15})[（(](暂定名|暂定名称|暂用名|暂定型号)")
+
+
+def retained_scope(text, cue, tag, other, links):
+    """Reject borrowed alignment from a noun after an omitted modifier."""
+    suffix = text[tag.end : tag.right]
+    if cue in {"预计", "预期", "拟于", "计划", "将于"}:
+        when = DATE.match(suffix)
+        if when and "的" in suffix[when.end() : when.end() + 7]:
+            # The paraphrase might keep the report but omit both the
+            # publication and its date. A retained date remains in scope.
+            tail = suffix[when.end() :].split("的", 1)[0]
+            if (
+                not set(QUANT.findall(when[0])[-2:]) & set(QUANT.findall(other))
+                and tail
+                and tail not in other
+            ):
+                return False
+    if cue in {"预期", "计划", "布局", "方案"} and suffix.startswith("的"):
+        # Modifier-noun construction. Insist on retaining the governed
+        # material before the nominalized cue, not just the noun after 的.
+        return all(i in links for i in range(max(tag.left, tag.start - 2), tag.start))
+    if cue in {"大概", "约", "大约"}:
+        fuzzy = APPROX.search(suffix[:14])
+        if fuzzy and fuzzy[0] in other:
+            return False
+    return True
 
 
 @dataclass(frozen=True)
@@ -80,7 +110,7 @@ def frame(t, b, n, other, edges):
     return same, modes
 
 
-def changes(source, claim):
+def changes(source, claim, *, scoped=False):
     if len(source) > 600 or len(claim) > 800 or not source or not claim:
         return
     a, src = scan(source)
@@ -96,6 +126,8 @@ def changes(source, claim):
             continue
         kind = GROUPS[t.kind]
         cue = a[t.start : t.end]
+        if scoped and not retained_scope(a, cue, t, b, ab):
+            continue
         if a[t.start : min(t.end + 2, t.right)] in b and t.right - t.end >= 2:
             continue
         x, i = retained(t, ab, False)
@@ -114,6 +146,10 @@ def changes(source, claim):
         alternative = bool(modes & EXPECTED and kind in EXPECTED)
         direct = bool(modes & {"done", "current", "certain", "absolute"})
         indirect = bool(modes & {"voice", "dependency"})
+        if scoped and kind == "bound":
+            # A discourse condition does not preserve a missing bound.
+            # Its marker can also be part of a noun such as 时间.
+            indirect = False
         attach = max(y, x if kind == "bound" else 0.35 * x)
         connected = bool(i is not None and j is not None and 0 < j - i <= 4)
         if not attach:
@@ -160,7 +196,21 @@ def margin(values):
 
 
 def review_change(source, claim):
-    items = list(changes(source, claim))
+    if len(source) > 600 or len(claim) > 800 or source == claim:
+        return None, None
+    # Check direct specificity changes before estimating subtler edits.
+    for match in PERIOD.finditer(claim):
+        if match[0] in source:
+            continue
+        vague = match[1] + "几" + match[3]
+        if source.count(vague) == 1 and len(PERIOD.findall(source)) == 0:
+            p = source.index(vague)
+            return "qualifier_period", [p, p + len(vague)]
+    for m in WORKING_NAME.finditer(source):
+        identifier = r"(?<![A-Za-z0-9_-])" + re.escape(m[1]) + r"(?![A-Za-z0-9_-])"
+        if re.search(identifier, claim) and not re.search(r"暂|拟|待定|以.+为准", claim):
+            return "qualifier_name", list(m.span(2))
+    items = list(changes(source, claim, scoped=True))
     if not items or margin(pooled(items)) < THRESHOLD:
         return None, None
     # The most independently informative change is a pointer for review,

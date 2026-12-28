@@ -216,4 +216,4 @@ def check_result(tool, result, turns, verifier=None):
     if withheld:
         result["withheld"] = withheld
     result["claim_checks"] = guard.summary()
-    result["claim_protocol"] = "qualifiers-2"
+    result["claim_protocol"] = "qualifiers-3"

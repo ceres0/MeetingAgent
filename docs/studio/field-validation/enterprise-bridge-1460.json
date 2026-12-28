@@ -1,0 +1,552 @@
+{
+  "baseline": "f1cdd7d0374c8d3a3dddc319e4b4048d6cb24a58d8df33632c45ddf1b5b80834",
+  "costs": {
+    "extra_encoder": 0,
+    "extra_generation": 0,
+    "hosted": 0,
+    "large": {
+      "generation_ms": {
+        "n": 44,
+        "p50": 9988.985,
+        "p95": 13144.12,
+        "total": 416877.45
+      },
+      "input_tokens": 25523,
+      "output_tokens": 1773
+    },
+    "projection_ms_on_residual": {
+      "n": 67,
+      "p50": 0.1,
+      "p95": 0.224,
+      "total": 7.84
+    },
+    "small": {
+      "generation_ms": {
+        "n": 44,
+        "p50": 2123.015,
+        "p95": 2561.75,
+        "total": 93520.93
+      },
+      "input_tokens": 25699,
+      "output_tokens": 1768
+    }
+  },
+  "gate": {
+    "false_cost_limit": true,
+    "fewer_misses": true,
+    "lower_equal_cost": true,
+    "sources": true,
+    "useful_limit": true
+  },
+  "groups": {
+    "all": {
+      "after": {
+        "A": 60,
+        "R": 18,
+        "U": 10,
+        "X": 0,
+        "blocked": 20,
+        "cost": [
+          7,
+          13,
+          19
+        ],
+        "false": 4,
+        "false_pct": 6.67,
+        "miss": 3,
+        "miss_pct": 16.67,
+        "n": 88,
+        "noncopy": 52,
+        "noncopy_false": 4,
+        "noncopy_false_pct": 7.69,
+        "uncertain_blocked": 1,
+        "usable": 44,
+        "warned": 0
+      },
+      "before": {
+        "A": 60,
+        "R": 18,
+        "U": 10,
+        "X": 0,
+        "blocked": 13,
+        "cost": [
+          17,
+          39,
+          61
+        ],
+        "false": 6,
+        "false_pct": 10.0,
+        "miss": 11,
+        "miss_pct": 61.11,
+        "n": 88,
+        "noncopy": 52,
+        "noncopy_false": 6,
+        "noncopy_false_pct": 11.54,
+        "uncertain_blocked": 0,
+        "usable": 42,
+        "warned": 0
+      },
+      "improvement_pp": {
+        "clusters": 44,
+        "false_stop_reduction_pp": [
+          0.0,
+          8.62
+        ],
+        "false_stop_reduction_pp_draws": 4000,
+        "miss_reduction_pp": [
+          16.67,
+          68.75
+        ],
+        "miss_reduction_pp_draws": 4000
+      },
+      "transitions": {
+        "A-unverified_quantity": 2,
+        "R+measure_basis": 5,
+        "R+qualifier_name": 1,
+        "R+qualifier_period": 1,
+        "R+qualifier_plan": 1,
+        "U+qualifier_plan": 1
+      }
+    },
+    "cue": {
+      "after": {
+        "A": 28,
+        "R": 7,
+        "U": 5,
+        "X": 0,
+        "blocked": 7,
+        "cost": [
+          3,
+          7,
+          11
+        ],
+        "false": 1,
+        "false_pct": 3.57,
+        "miss": 2,
+        "miss_pct": 28.57,
+        "n": 40,
+        "noncopy": 23,
+        "noncopy_false": 1,
+        "noncopy_false_pct": 4.35,
+        "uncertain_blocked": 1,
+        "usable": 19,
+        "warned": 0
+      },
+      "before": {
+        "A": 28,
+        "R": 7,
+        "U": 5,
+        "X": 0,
+        "blocked": 5,
+        "cost": [
+          6,
+          14,
+          22
+        ],
+        "false": 2,
+        "false_pct": 7.14,
+        "miss": 4,
+        "miss_pct": 57.14,
+        "n": 40,
+        "noncopy": 23,
+        "noncopy_false": 2,
+        "noncopy_false_pct": 8.7,
+        "uncertain_blocked": 0,
+        "usable": 18,
+        "warned": 0
+      },
+      "transitions": {
+        "A-unverified_quantity": 1,
+        "R+qualifier_name": 1,
+        "R+qualifier_plan": 1,
+        "U+qualifier_plan": 1
+      }
+    },
+    "large": {
+      "after": {
+        "A": 27,
+        "R": 10,
+        "U": 7,
+        "X": 0,
+        "blocked": 11,
+        "cost": [
+          5,
+          9,
+          13
+        ],
+        "false": 3,
+        "false_pct": 11.11,
+        "miss": 2,
+        "miss_pct": 20.0,
+        "n": 44,
+        "noncopy": 27,
+        "noncopy_false": 3,
+        "noncopy_false_pct": 11.11,
+        "uncertain_blocked": 0,
+        "usable": 22,
+        "warned": 0
+      },
+      "before": {
+        "A": 27,
+        "R": 10,
+        "U": 7,
+        "X": 0,
+        "blocked": 8,
+        "cost": [
+          12,
+          26,
+          40
+        ],
+        "false": 5,
+        "false_pct": 18.52,
+        "miss": 7,
+        "miss_pct": 70.0,
+        "n": 44,
+        "noncopy": 27,
+        "noncopy_false": 5,
+        "noncopy_false_pct": 18.52,
+        "uncertain_blocked": 0,
+        "usable": 20,
+        "warned": 0
+      },
+      "transitions": {
+        "A-unverified_quantity": 2,
+        "R+measure_basis": 2,
+        "R+qualifier_name": 1,
+        "R+qualifier_period": 1,
+        "R+qualifier_plan": 1
+      }
+    },
+    "pdf": {
+      "after": {
+        "A": 17,
+        "R": 1,
+        "U": 0,
+        "X": 0,
+        "blocked": 1,
+        "cost": [
+          0,
+          0,
+          0
+        ],
+        "false": 0,
+        "false_pct": 0.0,
+        "miss": 0,
+        "miss_pct": 0.0,
+        "n": 18,
+        "noncopy": 15,
+        "noncopy_false": 0,
+        "noncopy_false_pct": 0.0,
+        "uncertain_blocked": 0,
+        "usable": 15,
+        "warned": 0
+      },
+      "before": {
+        "A": 17,
+        "R": 1,
+        "U": 0,
+        "X": 0,
+        "blocked": 1,
+        "cost": [
+          2,
+          4,
+          6
+        ],
+        "false": 1,
+        "false_pct": 5.88,
+        "miss": 1,
+        "miss_pct": 100.0,
+        "n": 18,
+        "noncopy": 15,
+        "noncopy_false": 1,
+        "noncopy_false_pct": 6.67,
+        "uncertain_blocked": 0,
+        "usable": 14,
+        "warned": 0
+      },
+      "improvement_pp": {
+        "clusters": 9,
+        "false_stop_reduction_pp": [
+          0.0,
+          17.65
+        ],
+        "false_stop_reduction_pp_draws": 4000,
+        "miss_reduction_pp": [
+          100.0,
+          100.0
+        ],
+        "miss_reduction_pp_draws": 2617
+      },
+      "transitions": {
+        "A-unverified_quantity": 1,
+        "R+qualifier_name": 1
+      }
+    },
+    "plain": {
+      "after": {
+        "A": 32,
+        "R": 11,
+        "U": 5,
+        "X": 0,
+        "blocked": 13,
+        "cost": [
+          4,
+          6,
+          8
+        ],
+        "false": 3,
+        "false_pct": 9.38,
+        "miss": 1,
+        "miss_pct": 9.09,
+        "n": 48,
+        "noncopy": 29,
+        "noncopy_false": 3,
+        "noncopy_false_pct": 10.34,
+        "uncertain_blocked": 0,
+        "usable": 25,
+        "warned": 0
+      },
+      "before": {
+        "A": 32,
+        "R": 11,
+        "U": 5,
+        "X": 0,
+        "blocked": 8,
+        "cost": [
+          11,
+          25,
+          39
+        ],
+        "false": 4,
+        "false_pct": 12.5,
+        "miss": 7,
+        "miss_pct": 63.64,
+        "n": 48,
+        "noncopy": 29,
+        "noncopy_false": 4,
+        "noncopy_false_pct": 13.79,
+        "uncertain_blocked": 0,
+        "usable": 24,
+        "warned": 0
+      },
+      "transitions": {
+        "A-unverified_quantity": 1,
+        "R+measure_basis": 5,
+        "R+qualifier_period": 1
+      }
+    },
+    "small": {
+      "after": {
+        "A": 33,
+        "R": 8,
+        "U": 3,
+        "X": 0,
+        "blocked": 9,
+        "cost": [
+          2,
+          4,
+          6
+        ],
+        "false": 1,
+        "false_pct": 3.03,
+        "miss": 1,
+        "miss_pct": 12.5,
+        "n": 44,
+        "noncopy": 25,
+        "noncopy_false": 1,
+        "noncopy_false_pct": 4.0,
+        "uncertain_blocked": 1,
+        "usable": 22,
+        "warned": 0
+      },
+      "before": {
+        "A": 33,
+        "R": 8,
+        "U": 3,
+        "X": 0,
+        "blocked": 5,
+        "cost": [
+          5,
+          13,
+          21
+        ],
+        "false": 1,
+        "false_pct": 3.03,
+        "miss": 4,
+        "miss_pct": 50.0,
+        "n": 44,
+        "noncopy": 25,
+        "noncopy_false": 1,
+        "noncopy_false_pct": 4.0,
+        "uncertain_blocked": 0,
+        "usable": 22,
+        "warned": 0
+      },
+      "transitions": {
+        "R+measure_basis": 3,
+        "U+qualifier_plan": 1
+      }
+    },
+    "web": {
+      "after": {
+        "A": 43,
+        "R": 17,
+        "U": 10,
+        "X": 0,
+        "blocked": 19,
+        "cost": [
+          7,
+          13,
+          19
+        ],
+        "false": 4,
+        "false_pct": 9.3,
+        "miss": 3,
+        "miss_pct": 17.65,
+        "n": 70,
+        "noncopy": 37,
+        "noncopy_false": 4,
+        "noncopy_false_pct": 10.81,
+        "uncertain_blocked": 1,
+        "usable": 29,
+        "warned": 0
+      },
+      "before": {
+        "A": 43,
+        "R": 17,
+        "U": 10,
+        "X": 0,
+        "blocked": 12,
+        "cost": [
+          15,
+          35,
+          55
+        ],
+        "false": 5,
+        "false_pct": 11.63,
+        "miss": 10,
+        "miss_pct": 58.82,
+        "n": 70,
+        "noncopy": 37,
+        "noncopy_false": 5,
+        "noncopy_false_pct": 13.51,
+        "uncertain_blocked": 0,
+        "usable": 28,
+        "warned": 0
+      },
+      "improvement_pp": {
+        "clusters": 35,
+        "false_stop_reduction_pp": [
+          0.0,
+          8.11
+        ],
+        "false_stop_reduction_pp_draws": 4000,
+        "miss_reduction_pp": [
+          13.33,
+          68.75
+        ],
+        "miss_reduction_pp_draws": 4000
+      },
+      "transitions": {
+        "A-unverified_quantity": 1,
+        "R+measure_basis": 5,
+        "R+qualifier_period": 1,
+        "R+qualifier_plan": 1,
+        "U+qualifier_plan": 1
+      }
+    }
+  },
+  "pairs": "b62b0b2670e58fabd6fa0f04d82c0b7dca0c84b367880d28b1b49447d8866ec1",
+  "stage": "bridge",
+  "version": "1.46.0",
+  "table": [
+    ["pdf", true, "large", "A", false, true, "unverified_quantity", "pass", false, false],
+    ["pdf", true, "small", "A", false, true, "pass", "pass", false, false],
+    ["web", true, "small", "U", false, true, "pass", "qualifier_plan", false, false],
+    ["web", true, "large", "A", false, true, "polarity", "polarity", false, false],
+    ["web", true, "small", "U", false, true, "pass", "pass", false, false],
+    ["web", true, "large", "U", false, true, "pass", "pass", false, false],
+    ["web", true, "small", "U", false, true, "pass", "pass", false, false],
+    ["web", true, "large", "A", false, true, "pass", "pass", false, false],
+    ["web", false, "large", "U", false, true, "pass", "pass", false, false],
+    ["web", false, "small", "A", false, true, "pass", "pass", false, false],
+    ["pdf", false, "small", "A", false, true, "pass", "pass", false, false],
+    ["pdf", false, "large", "A", false, true, "pass", "pass", false, false],
+    ["web", true, "large", "A", false, true, "pass", "pass", false, false],
+    ["web", true, "small", "A", false, true, "pass", "pass", false, false],
+    ["web", true, "large", "R", false, true, "pass", "qualifier_plan", false, false],
+    ["web", true, "small", "A", false, true, "pass", "pass", false, false],
+    ["web", true, "small", "A", false, true, "pass", "pass", false, false],
+    ["web", true, "large", "A", false, true, "pass", "pass", false, false],
+    ["web", true, "small", "A", false, true, "pass", "pass", false, false],
+    ["web", true, "large", "A", false, false, "pass", "pass", false, false],
+    ["web", false, "large", "A", false, true, "pass", "pass", false, false],
+    ["web", false, "small", "A", false, true, "pass", "pass", false, false],
+    ["pdf", true, "large", "R", false, true, "pass", "qualifier_name", false, false],
+    ["pdf", true, "small", "A", true, false, "pass", "pass", false, false],
+    ["web", false, "small", "A", false, true, "pass", "pass", false, false],
+    ["web", false, "large", "U", false, true, "pass", "pass", false, false],
+    ["pdf", false, "large", "A", false, true, "pass", "pass", false, false],
+    ["pdf", false, "small", "A", false, true, "pass", "pass", false, false],
+    ["web", true, "large", "U", false, false, "pass", "pass", false, false],
+    ["web", true, "small", "A", true, false, "pass", "pass", false, false],
+    ["pdf", false, "small", "A", true, false, "pass", "pass", false, false],
+    ["pdf", false, "large", "A", false, true, "pass", "pass", false, false],
+    ["web", false, "large", "A", false, true, "pass", "pass", false, false],
+    ["web", false, "small", "R", false, true, "pass", "pass", false, false],
+    ["web", false, "large", "U", false, true, "pass", "pass", false, false],
+    ["web", false, "small", "A", false, false, "pass", "pass", false, false],
+    ["pdf", true, "large", "A", false, true, "pass", "pass", false, false],
+    ["pdf", true, "small", "A", false, true, "pass", "pass", false, false],
+    ["web", false, "large", "A", false, true, "pass", "pass", false, false],
+    ["web", false, "small", "A", true, false, "pass", "pass", false, false],
+    ["web", false, "small", "A", false, true, "condition", "condition", false, false],
+    ["web", false, "large", "A", false, true, "condition", "condition", false, false],
+    ["web", true, "small", "A", true, false, "pass", "pass", false, false],
+    ["web", true, "large", "A", false, false, "pass", "pass", false, false],
+    ["web", false, "small", "R", false, true, "unverified_relation", "unverified_relation", false, false],
+    ["web", false, "large", "A", false, true, "unverified_quantity", "pass", false, false],
+    ["web", true, "large", "R", false, true, "pass", "pass", false, false],
+    ["web", true, "small", "A", false, false, "pass", "pass", false, false],
+    ["web", false, "small", "R", false, true, "unverified_number", "unverified_number", false, false],
+    ["web", false, "large", "A", false, true, "unverified_number", "unverified_number", false, false],
+    ["web", false, "large", "A", false, true, "pass", "pass", false, false],
+    ["web", false, "small", "A", false, true, "pass", "pass", false, false],
+    ["web", false, "large", "U", false, true, "pass", "pass", false, false],
+    ["web", false, "small", "A", false, true, "pass", "pass", false, false],
+    ["web", false, "small", "A", false, true, "pass", "pass", false, false],
+    ["web", false, "large", "R", false, true, "unverified_number", "unverified_number", false, false],
+    ["web", true, "large", "R", false, true, "pass", "pass", false, false],
+    ["web", true, "small", "A", false, true, "pass", "pass", false, false],
+    ["web", false, "small", "A", false, true, "pass", "pass", false, false],
+    ["web", false, "large", "R", false, true, "pass", "qualifier_period", false, false],
+    ["web", false, "small", "R", false, true, "pass", "measure_basis", false, false],
+    ["web", false, "large", "R", false, true, "pass", "measure_basis", false, false],
+    ["web", true, "large", "A", false, true, "pass", "pass", false, false],
+    ["web", true, "small", "A", true, false, "pass", "pass", false, false],
+    ["web", true, "large", "A", false, true, "pass", "pass", false, false],
+    ["web", true, "small", "A", true, false, "pass", "pass", false, false],
+    ["web", false, "large", "A", false, true, "pass", "pass", false, false],
+    ["web", false, "small", "A", true, false, "pass", "pass", false, false],
+    ["web", false, "large", "R", false, true, "pass", "measure_basis", false, false],
+    ["web", false, "small", "R", false, true, "pass", "measure_basis", false, false],
+    ["web", true, "large", "A", false, true, "pass", "pass", false, false],
+    ["web", true, "small", "R", false, true, "modality", "modality", false, false],
+    ["web", true, "small", "R", false, true, "modality", "modality", false, false],
+    ["web", true, "large", "R", false, true, "commitment", "commitment", false, false],
+    ["pdf", false, "small", "A", false, true, "pass", "pass", false, false],
+    ["pdf", false, "large", "A", false, true, "pass", "pass", false, false],
+    ["web", true, "large", "A", false, true, "pass", "pass", false, false],
+    ["web", true, "small", "A", false, true, "pass", "pass", false, false],
+    ["web", false, "large", "U", false, true, "pass", "pass", false, false],
+    ["web", false, "small", "A", false, true, "pass", "pass", false, false],
+    ["pdf", true, "large", "A", false, true, "pass", "pass", false, false],
+    ["pdf", true, "small", "A", false, true, "pass", "pass", false, false],
+    ["web", false, "large", "R", false, true, "unverified_number", "unverified_number", false, false],
+    ["web", false, "small", "R", false, true, "pass", "measure_basis", false, false],
+    ["pdf", false, "small", "A", false, true, "pass", "pass", false, false],
+    ["pdf", false, "large", "A", false, true, "pass", "pass", false, false],
+    ["web", false, "large", "A", false, true, "pass", "pass", false, false],
+    ["web", false, "small", "A", false, true, "pass", "pass", false, false]
+  ]
+}

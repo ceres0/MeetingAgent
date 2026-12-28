@@ -1,0 +1,294 @@
+{
+  "baseline": "6095acdc47879b8398e211943bbc336ee890bf5f81fdcb26567b676f1940c8de",
+  "costs": {
+    "extra_encoder": 0,
+    "extra_generation": 0,
+    "hosted": 0,
+    "projection_ms_on_residual": {
+      "n": 712,
+      "p50": 0.09,
+      "p95": 0.231,
+      "total": 76.78
+    }
+  },
+  "groups": {
+    "all": {
+      "after": {
+        "A": 577,
+        "R": 183,
+        "U": 146,
+        "X": 6,
+        "blocked": 122,
+        "cost": [
+          138,
+          370,
+          602
+        ],
+        "false": 22,
+        "false_pct": 3.81,
+        "miss": 116,
+        "miss_pct": 63.39,
+        "n": 912,
+        "noncopy": 470,
+        "noncopy_false": 22,
+        "noncopy_false_pct": 4.68,
+        "uncertain_blocked": 27,
+        "usable": 404,
+        "warned": 11
+      },
+      "before": {
+        "A": 577,
+        "R": 183,
+        "U": 146,
+        "X": 6,
+        "blocked": 93,
+        "cost": [
+          155,
+          423,
+          691
+        ],
+        "false": 21,
+        "false_pct": 3.64,
+        "miss": 134,
+        "miss_pct": 73.22,
+        "n": 912,
+        "noncopy": 470,
+        "noncopy_false": 21,
+        "noncopy_false_pct": 4.47,
+        "uncertain_blocked": 17,
+        "usable": 405,
+        "warned": 14
+      },
+      "improvement_pp": {
+        "clusters": 456,
+        "false_stop_reduction_pp": [
+          -0.54,
+          0.0
+        ],
+        "false_stop_reduction_pp_draws": 4000,
+        "miss_reduction_pp": [
+          5.08,
+          15.1
+        ],
+        "miss_reduction_pp_draws": 4000
+      },
+      "transitions": {
+        "A+qualifier_capacity": 1,
+        "R+qualifier_bound": 2,
+        "R+qualifier_capacity": 1,
+        "R+qualifier_forecast": 8,
+        "R+qualifier_plan": 7,
+        "U+qualifier_capacity": 3,
+        "U+qualifier_forecast": 6,
+        "U+qualifier_plan": 1
+      }
+    },
+    "issuer": {
+      "after": {
+        "A": 174,
+        "R": 35,
+        "U": 29,
+        "X": 0,
+        "blocked": 26,
+        "cost": [
+          20,
+          54,
+          88
+        ],
+        "false": 3,
+        "false_pct": 1.72,
+        "miss": 17,
+        "miss_pct": 48.57,
+        "n": 238,
+        "noncopy": 152,
+        "noncopy_false": 3,
+        "noncopy_false_pct": 1.97,
+        "uncertain_blocked": 5,
+        "usable": 138,
+        "warned": 3
+      },
+      "before": {
+        "A": 174,
+        "R": 35,
+        "U": 29,
+        "X": 0,
+        "blocked": 17,
+        "cost": [
+          27,
+          75,
+          123
+        ],
+        "false": 3,
+        "false_pct": 1.72,
+        "miss": 24,
+        "miss_pct": 68.57,
+        "n": 238,
+        "noncopy": 152,
+        "noncopy_false": 3,
+        "noncopy_false_pct": 1.97,
+        "uncertain_blocked": 3,
+        "usable": 138,
+        "warned": 3
+      },
+      "improvement_pp": {
+        "clusters": 119,
+        "false_stop_reduction_pp": [
+          0.0,
+          0.0
+        ],
+        "false_stop_reduction_pp_draws": 4000,
+        "miss_reduction_pp": [
+          6.06,
+          36.67
+        ],
+        "miss_reduction_pp_draws": 4000
+      },
+      "transitions": {
+        "R+qualifier_bound": 1,
+        "R+qualifier_capacity": 1,
+        "R+qualifier_forecast": 1,
+        "R+qualifier_plan": 4,
+        "U+qualifier_capacity": 1,
+        "U+qualifier_plan": 1
+      }
+    },
+    "retest": {
+      "after": {
+        "A": 88,
+        "R": 34,
+        "U": 22,
+        "X": 0,
+        "blocked": 27,
+        "cost": [
+          19,
+          51,
+          83
+        ],
+        "false": 3,
+        "false_pct": 3.41,
+        "miss": 16,
+        "miss_pct": 47.06,
+        "n": 144,
+        "noncopy": 72,
+        "noncopy_false": 3,
+        "noncopy_false_pct": 4.17,
+        "uncertain_blocked": 6,
+        "usable": 66,
+        "warned": 2
+      },
+      "before": {
+        "A": 88,
+        "R": 34,
+        "U": 22,
+        "X": 0,
+        "blocked": 17,
+        "cost": [
+          26,
+          72,
+          118
+        ],
+        "false": 3,
+        "false_pct": 3.41,
+        "miss": 23,
+        "miss_pct": 67.65,
+        "n": 144,
+        "noncopy": 72,
+        "noncopy_false": 3,
+        "noncopy_false_pct": 4.17,
+        "uncertain_blocked": 3,
+        "usable": 66,
+        "warned": 2
+      },
+      "improvement_pp": {
+        "clusters": 72,
+        "false_stop_reduction_pp": [
+          0.0,
+          0.0
+        ],
+        "false_stop_reduction_pp_draws": 4000,
+        "miss_reduction_pp": [
+          6.67,
+          38.46
+        ],
+        "miss_reduction_pp_draws": 4000
+      },
+      "transitions": {
+        "R+qualifier_bound": 1,
+        "R+qualifier_capacity": 1,
+        "R+qualifier_forecast": 2,
+        "R+qualifier_plan": 3,
+        "U+qualifier_forecast": 3
+      }
+    },
+    "six": {
+      "after": {
+        "A": 37,
+        "R": 6,
+        "U": 5,
+        "X": 0,
+        "blocked": 6,
+        "cost": [
+          0,
+          0,
+          0
+        ],
+        "false": 0,
+        "false_pct": 0.0,
+        "miss": 0,
+        "miss_pct": 0.0,
+        "n": 48,
+        "noncopy": 32,
+        "noncopy_false": 0,
+        "noncopy_false_pct": 0.0,
+        "uncertain_blocked": 0,
+        "usable": 30,
+        "warned": 1
+      },
+      "before": {
+        "A": 37,
+        "R": 6,
+        "U": 5,
+        "X": 0,
+        "blocked": 0,
+        "cost": [
+          6,
+          18,
+          30
+        ],
+        "false": 0,
+        "false_pct": 0.0,
+        "miss": 6,
+        "miss_pct": 100.0,
+        "n": 48,
+        "noncopy": 32,
+        "noncopy_false": 0,
+        "noncopy_false_pct": 0.0,
+        "uncertain_blocked": 0,
+        "usable": 30,
+        "warned": 1
+      },
+      "improvement_pp": {
+        "clusters": 24,
+        "false_stop_reduction_pp": [
+          0.0,
+          0.0
+        ],
+        "false_stop_reduction_pp_draws": 4000,
+        "miss_reduction_pp": [
+          100.0,
+          100.0
+        ],
+        "miss_reduction_pp_draws": 3980
+      },
+      "transitions": {
+        "R+qualifier_bound": 1,
+        "R+qualifier_capacity": 1,
+        "R+qualifier_forecast": 1,
+        "R+qualifier_plan": 3
+      }
+    }
+  },
+  "pairs": "5ab4cdaccf0a0807d2354822db6aa78ea9d07d9a675f9dc5b541fd4bf6328072",
+  "stage": "archive",
+  "version": "1.46.0"
+}
