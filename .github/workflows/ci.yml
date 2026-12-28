@@ -84,7 +84,9 @@ jobs:
           uv run --extra codex python -m scripts.public_eval.retest_controls
           uv run --extra codex python -m scripts.public_eval.retest_report
       - name: Recount enterprise decisions, document intervals and deployment gates
-        run: uv run --extra codex python -m scripts.public_eval.enterprise_verify
+        run: |
+          uv run --extra codex python -m scripts.public_eval.enterprise_verify
+          uv run --extra codex python -m scripts.public_eval.enterprise_effects
       - name: Keep the version comparison in sync with the measured results
         run: uv run --extra codex python -m scripts.public_eval.field_scorecard
       - run: uv run --extra codex ruff check .
