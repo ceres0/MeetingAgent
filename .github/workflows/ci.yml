@@ -88,6 +88,8 @@ jobs:
           uv run --extra codex python -m scripts.public_eval.enterprise_verify
           uv run --extra codex python -m scripts.public_eval.enterprise_effects
           uv run --extra codex python -m scripts.public_eval.enterprise_modes
+      - name: Verify automatic review decisions, prior evidence and the false-stop budget
+        run: uv run --extra codex python -m scripts.public_eval.route_report
       - name: Keep the version comparison in sync with the measured results
         run: uv run --extra codex python -m scripts.public_eval.field_scorecard
       - run: uv run --extra codex ruff check .
