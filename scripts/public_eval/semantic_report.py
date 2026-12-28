@@ -228,7 +228,19 @@ def decode(table, sample, grade, kinds):
         require(r["before"] != 1 or r["auto"] == 1, "hard veto relaxed")
         require(r["auto"] != 1 or r["strict"] == 1, "strict mode drift")
         require((r["before"] == 1) == (r["auto"] == 1) or r["reason"], "unexplained veto")
-        require(r["local_old"] == r["local_new"], "unrelated rewrite drift")
+        # Local rewrite shares the single-source guard and additionally
+        # requires a valid, sufficiently short draft. It cannot re-admit
+        # an earlier rejection or lose a draft without an added veto.
+        if r["model"] == "small":
+            require(
+                isinstance(r["local_old"], bool) and isinstance(r["local_new"], bool),
+                "missing local replay",
+            )
+            require(
+                r["local_new"] == (r["local_old"] and r["auto"] != 1), "unexpected local draft loss"
+            )
+        else:
+            require(r["local_old"] is None and r["local_new"] is None, "unexpected local model")
         for name in MODES:
             require(r[name] in (0, 1, 2) and (y != "X" or r[name] == 1), "invalid action")
             r[name + "_notice"] = r[name] == 2
@@ -279,6 +291,19 @@ def by_type(rows):
     }
 
 
+def agreement(group):
+    left = Counter(r["label"] for r in group)
+    right = Counter(r["other"] for r in group)
+    n = len(group)
+    same = sum(r["label"] == r["other"] for r in group)
+    expected = sum(left[t] * right[t] for t in left)
+    return {
+        "total": n,
+        "same": same,
+        "kappa": round((same * n - expected) / (n * n - expected), 4) if n * n > expected else None,
+    }
+
+
 def analyze(rows):
     main = [r for r in rows if r["panel"] != "past"]
     block = {}
@@ -292,7 +317,7 @@ def analyze(rows):
             arms.append(control)
         estimates = {c: interval(group, group, "auto", c) for c in arms}
         second = [r | {"label": r["other"]} for r in group]
-        agreed = [r for r in group if r["label"] == r["other"]]
+        agreed = [r for r in group if r["label"] == r["other"] and r["label"] in ("A", "R")]
         block[tag] = {
             "scores": results,
             "gate": gate(a, b),
@@ -304,6 +329,7 @@ def analyze(rows):
                 and b["cost"][0] <= results[control]["cost"][0]
             ),
             "errors": by_type(group),
+            "reliability": agreement(group),
             "agreement": dict(Counter(r["label"] + r["other"] for r in group)),
             "second": scores(second),
             "consensus": scores(agreed),
