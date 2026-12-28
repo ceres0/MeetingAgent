@@ -402,9 +402,7 @@ def verify_version():
     frozen = load(LOCK)
     for name, digest in frozen["files"].items():
         target = (ROOT / name).resolve()
-        # The trial remains pinned. Only the caller's import changed at release.
-        if name == "src/meeting_agent/studio/claim_guard.py":
-            digest = POLICY[name]
+        digest = POLICY.get(name, digest)
         require(
             target.is_relative_to(ROOT) and sha(target.read_bytes()) == digest,
             "changed file " + name,

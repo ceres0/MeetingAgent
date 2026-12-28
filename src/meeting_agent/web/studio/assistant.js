@@ -127,7 +127,8 @@ export async function cloud(
   const concise =
     tool === "ask" && choice("压缩改写本次回答（试用）", plan.condense);
   const strict =
-    tool === "ask" && strictEvidenceOption(tool, plan.strict_evidence);
+    tool === "ask" &&
+    strictEvidenceOption(tool, plan.strict_evidence, plan.balanced_evidence);
   const words = h("textarea", {
     placeholder: "可填项目代号、机构名称等，每行一个",
     maxlength: 2100,
@@ -173,6 +174,7 @@ export async function cloud(
             ...extra,
             condense: concise.node.checked,
             strict_evidence: strict.node.checked,
+            balanced_evidence: strict.balanced.checked,
           }
         : extra;
       return cloud(tool, next, {
@@ -195,7 +197,10 @@ export async function cloud(
   };
   masked.node.addEventListener("change", invalidate);
   if (concise) concise.node.addEventListener("change", invalidate);
-  if (strict) strict.node.addEventListener("change", invalidate);
+  if (strict) {
+    strict.node.addEventListener("change", invalidate);
+    strict.balanced.addEventListener("change", invalidate);
+  }
   words.addEventListener("input", invalidate);
   selector.addEventListener("change", invalidate);
   const detail =
@@ -1297,6 +1302,7 @@ function chat() {
             sub("单段原话覆盖的关键词较少，可能遗漏问题的限定条件。"),
           result.mask_sensitive && badge("已遮盖后发送", "sea"),
           result.strict_evidence && badge("本次严格复核", "violet"),
+          result.balanced_evidence && badge("本次平衡复核（试验）", "violet"),
           result.condense && badge("模型压缩稿 · 请核对原意", "sea"),
           result.semantic_fallback &&
             sub("本机语义模型暂不可用，本次使用关键词检索。"),

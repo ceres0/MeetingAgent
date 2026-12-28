@@ -12,7 +12,7 @@ from scripts.public_eval import semantic_report as first
 from scripts.public_eval.blind_report import interval
 from scripts.public_eval.enterprise_archive import PUBLIC, canonical, load, sha
 from scripts.public_eval.enterprise_replay import numbers, quantiles
-from scripts.public_eval.enterprise_verify import require
+from scripts.public_eval.enterprise_verify import POLICY, require
 from scripts.public_eval.route_history import fixed
 from scripts.public_eval.route_replay import observed
 from scripts.public_eval.selective_runner import (
@@ -329,15 +329,7 @@ def verify():
     for name, h in spec["files"].items():
         file = (ROOT / name).resolve()
         require(file.is_relative_to(ROOT), "invalid path")
-        payload = file.read_bytes()
-        if name == "src/meeting_agent/studio/release_policy.py":
-            # Only the explicitly selected import may differ.
-            for current in [
-                b"market_review import choose as choose",
-                b"market_review import advise as choose",
-            ]:
-                payload = payload.replace(current, b"selective_review import choose as choose")
-        require(sha(payload) == h, "changed " + name)
+        require(sha(file.read_bytes()) == POLICY.get(name, h), "changed " + name)
     require(
         spec["cuts"] == [policy.SUPPORTED_CUT, policy.WEAK_CUT, policy.FLAT_CUT]
         and spec["signals"] == sorted(policy.MATCH),

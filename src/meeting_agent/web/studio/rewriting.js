@@ -16,25 +16,36 @@ import {
 } from "./ui.js";
 import { wordingChanges } from "./wording.js";
 
-export function strictEvidenceOption(tool, active = false) {
+export function strictEvidenceOption(tool, active = false, balanced = false) {
   const { node, view } = choice("本次严格复核", active);
+  const extra = choice("本次平衡复核（试验）", balanced && !active);
   const help = sub("");
   help.id = tool + "-evidence-help";
   help.setAttribute("aria-live", "polite");
   node.setAttribute("aria-describedby", help.id);
-  const explain = () => {
+  extra.node.setAttribute("aria-describedby", help.id);
+  const explain = (event) => {
+    if (event?.target === node && node.checked) extra.node.checked = false;
+    if (event?.target === extra.node && extra.node.checked)
+      node.checked = false;
     help.textContent = node.checked
       ? "本次扩大撤下范围，可能误拦正确内容。不额外调用模型。"
-      : "默认按原话自动撤下或提醒，仍可能漏检。不额外调用模型。";
+      : extra.node.checked
+        ? "平衡复核对单段改写加一道本机评分，可能误拦或漏检。不额外调用生成模型。"
+        : "默认按原话自动撤下或提醒，仍可能漏检。不额外调用模型。";
   };
   explain();
   node.addEventListener("change", explain);
+  extra.node.addEventListener("change", explain);
   return {
     node,
-    view: div("stack-tight", view, help),
+    balanced: extra.node,
+    view: div("stack-tight", div("row wrap", extra.view, view), help),
     reset() {
       node.checked = false;
       node.disabled = false;
+      extra.node.checked = false;
+      extra.node.disabled = false;
       explain();
     },
   };
@@ -98,12 +109,14 @@ export function localRewrite(turn, claimNotice, copyAnswer) {
       if (!body.isConnected || S.doc !== doc) return;
       const source = version(doc);
       strict.node.disabled = true;
+      strict.balanced.disabled = true;
       body.replaceChildren(sub("正在本机整理并核对…"));
       try {
         const result = await api(path("/rewrite", doc), {
           ...source,
           ref: turn.id,
           ...(strict.node.checked ? { strict_evidence: true } : {}),
+          ...(strict.balanced.checked ? { balanced_evidence: true } : {}),
         });
         if (
           !body.isConnected ||
@@ -117,7 +130,9 @@ export function localRewrite(turn, claimNotice, copyAnswer) {
         }
         const notice = claimNotice(result);
         const draft = result.items?.[0];
-        const mode = result.strict_evidence && badge("本次严格复核", "violet");
+        const mode = result.balanced_evidence
+          ? badge("本次平衡复核（试验）", "violet")
+          : result.strict_evidence && badge("本次严格复核", "violet");
         controls.hidden = true;
         if (result.state !== "draft" || !draft) {
           const explanation = {

@@ -1,3 +1,5 @@
-"""Trial of evidence-conditioned review. Preserve the historical 1.51 vetoes."""
+"""Release default after the three gates. New findings are advisory outside strict mode."""
 
-from meeting_agent.studio.market_review import choose as choose
+from meeting_agent.studio.market_review import advise as choose
+
+__all__ = ["choose"]

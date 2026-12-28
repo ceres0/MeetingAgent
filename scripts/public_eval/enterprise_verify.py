@@ -44,9 +44,13 @@ DIGEST = re.compile("[a-f0-9]{64}")
 # against the shipped policy, not the 1.46 implementation at 79791fe.
 # The intermediate opt-in implementation is separately pinned at 8e600fc.
 POLICY = {
-    "src/meeting_agent/studio/claim_guard.py": "ff83f44f3a2c2b5f5a09e8aae87bf9f2f7b5eecf2b415ca5f71cbdb8700547cb",
-    "src/meeting_agent/studio/intelligence.py": "f5c6de3c3189d63eaf9cbf3338643ba34e9906d962de238a0d1cadd330cede8b",
+    "src/meeting_agent/studio/claim_guard.py": "112c22c2d4c1735c3da0521551748bfa578704bfe3596b8a1d44bc6557e8bc3b",
+    "src/meeting_agent/studio/intelligence.py": "880b96dd71590dcf11ae79928417961da074a022024afb3e246e9818edc20146",
     "src/meeting_agent/studio/meaning.py": "880ccaea5474a38b41024b11dd3a20b2b16f9a823acca95237ff99b2f234d092",
+    "src/meeting_agent/studio/rewrite.py": "4edd7f37b791ef44733bd339b71ce710fbc291dc389955a6eaf628272a703d39",
+    "src/meeting_agent/studio/release_policy.py": "0e738d8fefcd9b51c3067a0844cafda899ab93bd4b826a745d494a419e4866a7",
+    "scripts/public_eval/semantic_report.py": "8193781d2ec42208cb077613ef0a34d3958224edabd99b25a9ed7a9d4c4f627b",
+    "scripts/public_eval/selective_report.py": "cd618bc6122d5198cbd37d3bb04922f03531d42283ce4069b36b9bd41d417fd0",
 }
 
 

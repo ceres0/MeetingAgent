@@ -5,7 +5,7 @@ import re
 import unicodedata
 from threading import Lock
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from meeting_agent.storage import _json
 from meeting_agent.studio.claim_guard import check_result
@@ -21,6 +21,13 @@ MAX_CHARS = 600
 class RewriteRequest(Versioned):
     ref: str = Field(pattern=r"^t[1-9][0-9]{0,5}$")
     strict_evidence: bool = Field(default=False, strict=True)
+    balanced_evidence: bool = Field(default=False, strict=True)
+
+    @model_validator(mode="after")
+    def only_one_review_mode(self):
+        if self.strict_evidence and self.balanced_evidence:
+            raise ValueError("select one evidence mode")
+        return self
 
 
 def messages(text):
@@ -98,6 +105,7 @@ def rewrite(doc, payload, engine, verifier=None):
         "content_revision": doc["content_revision"],
         "read_only": True,
         "strict_evidence": payload.strict_evidence,
+        "balanced_evidence": payload.balanced_evidence,
         "source_size": normalized_size(text),
         "engine": "local_qwen",
         "scanned_turns": 1,
@@ -115,7 +123,14 @@ def rewrite(doc, payload, engine, verifier=None):
     line = values[0]
     line["refs"] = [payload.ref]
     result = {"items": [line]}
-    check_result("ask", result, doc["turns"], verifier, strict_evidence=payload.strict_evidence)
+    check_result(
+        "ask",
+        result,
+        doc["turns"],
+        verifier,
+        strict_evidence=payload.strict_evidence,
+        balanced_evidence=payload.balanced_evidence,
+    )
     if not result["items"]:
         return {**base, **result, "state": "source_only", "code": "meaning"}
     size = normalized_size(line["text"])

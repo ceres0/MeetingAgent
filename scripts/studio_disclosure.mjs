@@ -133,7 +133,26 @@ try {
   assert.match(actual, /〔已遮盖〕/);
   assert(!(await strict.isChecked()));
   await dialog.getByText(/自动撤下或提醒，仍可能漏检/).waitFor();
+  const balanced = dialog.getByRole("checkbox", {
+    name: "本次平衡复核（试验）",
+  });
+  assert(!(await balanced.isChecked()));
+  await balanced.check();
+  await dialog.getByText(/加一道本机评分/).waitFor();
+  assert(!(await button("确认发送并分析").isVisible()));
+  const updated = page.waitForResponse((r) =>
+    r.url().endsWith("/assist/preview"),
+  );
+  await button("更新发送预览").click();
+  const balanceReply = await updated;
+  assert.equal(balanceReply.request().postDataJSON().balanced_evidence, true);
+  assert.equal((await balanceReply.json()).balanced_evidence, true);
+  await preview.waitFor();
+  assert.equal(await preview.innerText(), actual);
+  assert(await balanced.isChecked());
+  assert(!(await strict.isChecked()));
   await strict.check();
+  assert(!(await balanced.isChecked()));
   assert(!(await button("确认发送并分析").isVisible()));
   assert(!(await preview.isVisible()));
   await dialog.getByText(/可能误拦正确内容/).waitFor();
@@ -143,6 +162,7 @@ try {
   await button("更新发送预览").click();
   const wire = await refreshed;
   assert.equal(wire.request().postDataJSON().strict_evidence, true);
+  assert.equal(wire.request().postDataJSON().balanced_evidence, false);
   assert.equal((await wire.json()).strict_evidence, true);
   await preview.waitFor();
   assert.equal(await preview.innerText(), actual);
@@ -413,7 +433,13 @@ try {
     assert(!(await enforce.isChecked()));
     await panel.getByText(/自动撤下或提醒，仍可能漏检/).waitFor();
     if (forced) {
+      const alternate = panel.getByRole("checkbox", {
+        name: "本次平衡复核（试验）",
+      });
+      assert(!(await alternate.isChecked()));
+      await alternate.check();
       await enforce.check();
+      assert(!(await alternate.isChecked()));
       await panel.getByText(/可能误拦正确内容/).waitFor();
     }
     assert.equal(await local.innerText(), "");

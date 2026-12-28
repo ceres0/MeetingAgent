@@ -4,6 +4,8 @@ The model is optional and receives only the original cited texts in local memory
 Rejected statements are never echoed in the warning or included in action exports.
 """
 
+from dataclasses import replace
+
 from meeting_agent.studio.claim_context import LABELS
 from meeting_agent.studio.meaning import (
     REASONS,
@@ -14,6 +16,7 @@ from meeting_agent.studio.meaning import (
     meaning_issue,
 )
 from meeting_agent.studio.release_policy import choose
+from meeting_agent.studio.selective_review import choose as single_threshold
 from meeting_agent.studio.semantic_policy import LABELS as SEMANTIC_LABELS
 from meeting_agent.studio.semantic_policy import Choice
 
@@ -41,7 +44,16 @@ class ClaimGuard:
         self.advice = None
         self.choice = Choice()
 
-    def review(self, claim, sources, *, decision=False, draft_answer=False, strict_evidence=False):
+    def review(
+        self,
+        claim,
+        sources,
+        *,
+        decision=False,
+        draft_answer=False,
+        strict_evidence=False,
+        balanced_evidence=False,
+    ):
         self.advice = None
         self.choice = Choice()
         reason = meaning_issue(claim, sources, decision=decision)
@@ -58,7 +70,12 @@ class ClaimGuard:
             else:
                 return reason
         if draft_answer and not decision and len(sources) == 1:
-            self.choice = choose(sources[0], claim, strict=strict_evidence)
+            if balanced_evidence and not strict_evidence:
+                # Preserve the exact single-threshold control at the wire boundary.
+                pick = single_threshold(sources[0], claim, exhaustive=True, fixed=True)
+                self.choice = replace(pick, mode="balanced")
+            else:
+                self.choice = choose(sources[0], claim, strict=strict_evidence)
             if self.choice.action == "withhold":
                 return self.choice.issue
             if self.choice.action == "remind":
@@ -142,7 +159,9 @@ class ClaimGuard:
         }
 
 
-def check_result(tool, result, turns, verifier=None, *, strict_evidence=False):
+def check_result(
+    tool, result, turns, verifier=None, *, strict_evidence=False, balanced_evidence=False
+):
     catalog = {v["id"]: v for v in turns}
     positions = {v["id"]: i for i, v in enumerate(turns)}
     guard = ClaimGuard(verifier)
@@ -160,6 +179,7 @@ def check_result(tool, result, turns, verifier=None, *, strict_evidence=False):
             decision=decision,
             draft_answer=tool == "ask",
             strict_evidence=strict_evidence,
+            balanced_evidence=balanced_evidence,
         )
 
     withheld = []
@@ -228,9 +248,10 @@ def check_result(tool, result, turns, verifier=None, *, strict_evidence=False):
         if tool == "ask":
             result.update(total=len(result["items"]), insufficient=not result["items"])
             result["strict_evidence"] = strict_evidence
+            result["balanced_evidence"] = balanced_evidence
     if advisories:
         result["claim_advice"] = advisories
     if withheld:
         result["withheld"] = withheld
     result["claim_checks"] = guard.summary()
-    result["claim_protocol"] = "routing-4"
+    result["claim_protocol"] = "routing-5"

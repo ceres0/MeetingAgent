@@ -7,7 +7,7 @@ from meeting_agent.studio import claim_guard
 from meeting_agent.studio import market_review as engine
 from scripts.public_eval import selective_report as study
 from scripts.public_eval.enterprise_archive import PUBLIC, canonical, load, sha
-from scripts.public_eval.enterprise_verify import require
+from scripts.public_eval.enterprise_verify import POLICY, require
 from scripts.public_eval.market_runner import GRADE, HOME, LOCK, NOTES, SAMPLE, TYPES
 from scripts.public_eval.route_replay import observed
 from scripts.public_eval.semantic_runner import ROOT, save
@@ -71,12 +71,7 @@ def verify():
     for name, h in spec["files"].items():
         path = (ROOT / name).resolve()
         require(path.is_relative_to(ROOT), "invalid path")
-        data = path.read_bytes()
-        if name == "src/meeting_agent/studio/release_policy.py":
-            data = data.replace(
-                b"market_review import advise as choose", b"market_review import choose as choose"
-            )
-        require(sha(data) == h, "changed " + name)
+        require(sha(path.read_bytes()) == POLICY.get(name, h), "changed " + name)
     require(
         spec["members"] == len(engine.COEFFICIENTS) and spec["cut"] == engine.THRESHOLD,
         "different ensemble",

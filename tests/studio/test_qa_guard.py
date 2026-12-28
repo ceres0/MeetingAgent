@@ -212,3 +212,30 @@ def test_scope_mode_binds_preview_without_sending_more_information():
     invalid = strict.model_copy(update={"tool": "minutes", "question": ""})
     with pytest.raises(AgentError, match="invalid_tool_input"):
         prepare(doc, invalid, gateway, "independent")
+
+
+def test_balanced_is_per_request_mutually_exclusive_and_local():
+    from meeting_agent.studio.rewrite import RewriteRequest
+
+    doc = fixture_doc()
+    gateway = Fake()
+    req, plan = ask(doc, gateway, "要做什么")
+    selected = ToolRequest(**(req.model_dump() | {"balanced_evidence": True}))
+    balanced = prepare(doc, selected, gateway, "independent")
+    assert balanced.preview["balanced_evidence"] is True
+    assert balanced.preview["preview_hash"] != plan.preview["preview_hash"]
+    assert balanced.preview["disclosure"] == plan.preview["disclosure"]
+    assert balanced.preview["max_requests"] == plan.preview["max_requests"]
+    for invalid in [
+        {"balanced_evidence": "true"},
+        {"balanced_evidence": True, "strict_evidence": True},
+    ]:
+        with pytest.raises(ValidationError):
+            ToolRequest(**(req.model_dump() | invalid))
+        with pytest.raises(ValidationError):
+            RewriteRequest(
+                ref="t1", base_revision=0, source_revision=doc["source_revision"], **invalid
+            )
+    wrong = selected.model_copy(update={"tool": "minutes", "question": ""})
+    with pytest.raises(AgentError, match="invalid_tool_input"):
+        prepare(doc, wrong, gateway, "independent")
