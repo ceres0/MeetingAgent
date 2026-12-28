@@ -108,5 +108,5 @@ def run(name):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--save", choices=["initial", "expanded", "policy"])
+    p.add_argument("--save", choices=["initial", "expanded", "policy", "calibration"])
     run(p.parse_args().save)

@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from difflib import SequenceMatcher
 
 from meeting_agent.studio.measure_links import MODIFIERS, measure_issue, text_view, unique_index
-from meeting_agent.studio.qualifiers import review_change
+from meeting_agent.studio.qualifiers import changes, review_change
 
 CLAUSE = re.compile(r"[,。;!?:\n]")
 BASIS = re.compile(r"净(?:利|亏)|净资产|所有者权益|股东权益")
@@ -30,6 +30,14 @@ LIMIT = re.compile(
 VALUE = r"(?:\d+(?:\.\d+)?(?:[-~至—]\d+(?:\.\d+)?)?|[零一二三四五六七八九十百两]+)"
 UNIT = r"(?:个?百分点|%|‰|[万亿千百]?(?:小时|分钟|个月|人次|万元|千瓦时|元|度|倍|台|件|吨|天|个|条|次|年|套|人|公里|月|家)|万|亿)"
 AMOUNT = re.compile(r"(?<![.\d])" + VALUE + UNIT)
+BOUND = re.compile(
+    r"(?P<cue>至少|至多|不超过|超过|最多|不高于|不低于|不少于|上限为|最低为|(?<![最临接])近)"
+    r"(?P<verb>接收|接待|采购|增加|减少|安排|提供|生产|交付|完成|达到|巡检|回访)?"
+    r"(?P<number>\d+(?:\.\d+)?" + UNIT + r")(?!点)"
+)
+EQUIVALENT = re.compile(
+    r"超|多于|少于|不足|约|至少|至多|近|余|逾|左右|以上|以下|上下|不低于|低于|高于|突破|以内|接近|大于|小于|不及|最少|大致|达不到|起步|封顶"
+)
 POTENTIAL = re.compile(
     r"(?<![性功产储智节适职不未无否])(?P<modal>可以|可|能够|能)(?P<verb>达到|达|增长|提高|提升|增加|减少|下降|降低|缩短|延长|节约|节省|容纳|生产|实现|超过)"
     r"(?:约|至)?(?P<quantity>" + VALUE + UNIT + ")"
@@ -98,6 +106,35 @@ def projected_amount(src, dst):
         ):
             continue
         yield Finding("capability", "qualifier_bound", m["modal"] + m["verb"], "quantity")
+
+
+def observed_limits(src, dst):
+    """Check the operator on a specific figure, not any bound in the whole answer."""
+    for m in BOUND.finditer(src):
+        number = m["number"]
+        if m["cue"] == "近" and number.endswith(("年", "月", "周", "天", "小时", "分钟")):
+            continue
+        pattern = re.compile(r"(?<![.\d])" + re.escape(number) + r"(?![点\d])")
+        candidates = list(pattern.finditer(dst))
+        if len(candidates) != 1 or len(pattern.findall(src)) != 1:
+            continue
+        match = candidates[0]
+        # In a sequence such as 'at least X and Y', a bound for X may
+        # not be borrowed as the bound of a later independent figure.
+        prior = CLAUSE.split(dst[: match.start()])[-1][-20:]
+        if m["verb"] and m["verb"] not in prior:
+            continue
+        after = CLAUSE.split(dst[match.end() :], maxsplit=1)[0][:9]
+        previous = list(AMOUNT.finditer(prior))
+        if previous:
+            prior = prior[previous[-1].end() :]
+            if not prior or prior.startswith(("、", "与", "和", "至", "或", "-")):
+                continue
+        if re.match(r"余|多|至|[-~]|的?(?:上限|下限|估计)", after):
+            continue
+        if any(rule.search(x) for x in (prior, after) for rule in (LIMIT, SOFT, EQUIVALENT)):
+            continue
+        yield Finding("bounded_value", "qualifier_bound", m["cue"], "quantity")
 
 
 def target_of(src, dst, m):
@@ -180,6 +217,32 @@ def event_status(src, dst, trigger):
                 yield Finding("projection", "qualifier_forecast", m[0], "event")
 
 
+def corroborate(source, claim, trigger):
+    """Require support from a single aligned edit.
+
+    Pooling evidence in the inexpensive detector can borrow cues from
+    different clauses. Require the features to co-occur on one alignment.
+    """
+    if trigger not in ("qualifier_plan", "qualifier_forecast"):
+        return
+    if (
+        SOFT.search(claim)
+        or FUTURE.search(claim)
+        or re.search(
+            r"旨在|为了|力求|着力|促进|不断努力|或有|可能|认为|估计|大概|大约|倾向于", claim
+        )
+    ):
+        return
+    for item in changes(source, claim, scoped=True):
+        w = item.feature
+        if w["unqualified"] < 0.75:
+            continue
+        if "operator.probable" in w and (w["introduced"] or (w["join"] and w["both"] > 0.75)):
+            yield Finding("projection", "qualifier_forecast", item.cue, "event")
+        if "operator.goal" in w and item.cue not in ("目标", "以期") and w["unqualified"] > 0.8:
+            yield Finding("aspiration", "qualifier_plan", item.cue, "event")
+
+
 def assess(source, claim):
     """Preserve the original warning independently of the new decision."""
     if not source or not claim or len(source) > 600 or len(claim) > 800 or source == claim:
@@ -202,15 +265,17 @@ def probes(source, pair, alert, tried):
     if BASIS.search(dst) and MODIFIERS["parent"].search(src) and re.search(r"\d", dst):
         tried.append("metric")
         yield from numeric_basis(src, dst)
-    if POTENTIAL.search(src) and AMOUNT.search(dst):
+    if (POTENTIAL.search(src) or BOUND.search(src)) and AMOUNT.search(dst):
         tried.append("quantity")
         yield from projected_amount(src, dst)
+        yield from observed_limits(src, dst)
     if issue in {"qualifier_period", "qualifier_name"}:
         tried.append("specificity")
         yield Finding("specificity", issue, source[slice(*span)] if span else "", "specificity")
-    if MODAL.search(src):
+    if MODAL.search(src) or issue in ("qualifier_plan", "qualifier_forecast"):
         tried.append("event")
         yield from event_status(src, dst, issue)
+        yield from corroborate(source, dst, issue)
 
 
 def investigate(source, claim):

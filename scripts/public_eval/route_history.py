@@ -58,7 +58,7 @@ def base(rows):
 def main():
     rows = load(DATA)
     report = review(rows)
-    if report != load(PUBLIC / "route-policy.json") or report["weights"] != RELIABILITY:
+    if report != load(PUBLIC / "route-calibration.json") or report["weights"] != RELIABILITY:
         raise ValueError("refit mismatch")
     auto = []
     full = []
@@ -104,7 +104,7 @@ def main():
             [(k, v["miss"], v["false"], v["usable"]) for k, v in a["methods"].items()],
             a["grid"][str(MARGIN)],
         )
-    path = PUBLIC / "route-history.json"
+    path = PUBLIC / "route-final-history.json"
     if path.exists() and load(path) != result:
         raise ValueError("changed replay")
     path.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")

@@ -12,11 +12,13 @@ from meeting_agent.studio.route_checks import assess, probes
 # Reproduced by scripts.public_eval.route_experiment. Not probabilities of
 # correctness for a particular user or claim.
 RELIABILITY = {
+    "aspiration": 0.666667,
+    "bounded_value": 0.6,
     "capability": 0.714286,
     "limited_time": 0.6,
     "owner": 0.846154,
     "planned_event": 0.818182,
-    "projection": 0.6,
+    "projection": 0.666667,
     "specificity": 0.6,
     "subset": 0.444444,
 }
@@ -24,7 +26,7 @@ CUTOFF = 0.5
 
 DETAIL = {
     "metric": "原话与改写中，同一指标和数值都能唯一对应，但归属限定缺失。",
-    "quantity": "两处数值与单位一致，改写没有保留表示可能达到的说法。",
+    "quantity": "两处数值与单位一致，改写可能漏掉了界限或适用条件。",
     "event": "同一事项还在，附近没有找到含义相近的限定。",
     "specificity": "保留了原话所指的对象，但表达比原话更确定。",
     "context": "仅凭这处差异还不能确认原意发生了变化。",
