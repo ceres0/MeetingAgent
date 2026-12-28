@@ -11,7 +11,7 @@ from difflib import SequenceMatcher
 from meeting_agent.studio.route_checks import CLAUSE, SOFT, Finding
 
 VALUE = re.compile(
-    r"(?<![.\d])\d+(?:\.\d+)?(?:个百分点|[%‰]|[万亿]?(?:吨|元|度|个|件|套|辆|台|户|笔|人|千瓦)|个月|天|小时|倍|亿|万)"
+    r"(?<![.\d])\d+(?:\.\d+)?(?:个百分点|[%‰]|[万亿]?(?:吨|元|度|个|件|套|辆|台|户|笔|人|家|千瓦)|个月|天|小时|倍|亿|万)"
 )
 CUTOFF = re.compile(
     r"(?:截止到?|截至)(?P<time>目前|现在|当日|今日|当时|本月末|(?:\d{4}年)?\d{1,2}月(?:[末底]|\d{1,2}[日号])?)"

@@ -1,0 +1,175 @@
+{
+  "documents": {
+    "absolute": {
+      "R": 1
+    },
+    "actor": {
+      "R": 3
+    },
+    "aspiration": {
+      "R": 3
+    },
+    "bounded_value": {
+      "R": 2
+    },
+    "capability": {
+      "R": 4
+    },
+    "completed": {
+      "R": 1,
+      "U": 2
+    },
+    "directional": {
+      "R": 1
+    },
+    "inequality": {
+      "R": 1
+    },
+    "interval": {
+      "R": 2
+    },
+    "limited_time": {
+      "R": 2
+    },
+    "opinion": {
+      "R": 1
+    },
+    "owner": {
+      "R": 10
+    },
+    "owner_shift": {
+      "R": 2
+    },
+    "planned_event": {
+      "R": 7
+    },
+    "possibility": {
+      "R": 1
+    },
+    "projected_amount": {
+      "R": 3
+    },
+    "projection": {
+      "A": 3,
+      "R": 2,
+      "U": 1
+    },
+    "ranking": {
+      "R": 1
+    },
+    "reference": {
+      "R": 1
+    },
+    "specificity": {
+      "R": 2
+    },
+    "state": {
+      "R": 3
+    },
+    "subset": {
+      "A": 4,
+      "R": 4,
+      "U": 1
+    }
+  },
+  "groups": {
+    "archive": {
+      "fit": [
+        9,
+        0,
+        0
+      ],
+      "transfer": [
+        8,
+        0,
+        0
+      ]
+    },
+    "bridge": {
+      "fit": [
+        8,
+        0,
+        0
+      ],
+      "transfer": [
+        6,
+        0,
+        0
+      ]
+    },
+    "first": {
+      "fit": [
+        12,
+        0,
+        0
+      ],
+      "transfer": [
+        1,
+        6,
+        1
+      ]
+    },
+    "long": {
+      "fit": [
+        12,
+        0,
+        0
+      ],
+      "transfer": [
+        12,
+        0,
+        0
+      ]
+    },
+    "sealed": {
+      "fit": [
+        13,
+        0,
+        0
+      ],
+      "transfer": [
+        14,
+        2,
+        1
+      ]
+    },
+    "second": {
+      "fit": [
+        7,
+        0,
+        0
+      ],
+      "transfer": [
+        2,
+        0,
+        0
+      ]
+    }
+  },
+  "second": "7714d2c034feefedbbfcea099542895ce017a8d9719bb41c092a8e1ddf533f04",
+  "threshold": 0.5,
+  "weights": {
+    "absolute": 0.5,
+    "actor": 0.666667,
+    "aspiration": 0.666667,
+    "bounded_value": 0.6,
+    "capability": 0.714286,
+    "completed": 0.333333,
+    "directional": 0.5,
+    "inequality": 0.5,
+    "interval": 0.6,
+    "limited_time": 0.6,
+    "opinion": 0.5,
+    "owner": 0.846154,
+    "owner_shift": 0.6,
+    "planned_event": 0.8,
+    "possibility": 0.5,
+    "projected_amount": 0.666667,
+    "projection": 0.333333,
+    "ranking": 0.5,
+    "reference": 0.5,
+    "specificity": 0.6,
+    "state": 0.666667,
+    "subset": 0.416667
+  }
+}

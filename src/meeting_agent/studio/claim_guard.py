@@ -5,6 +5,7 @@ Rejected statements are never echoed in the warning or included in action export
 """
 
 from meeting_agent.studio.automatic_review import Choice, choose
+from meeting_agent.studio.claim_context import LABELS
 from meeting_agent.studio.meaning import (
     REASONS,
     REVIEW_RELATIONS,
@@ -14,6 +15,7 @@ from meeting_agent.studio.meaning import (
     meaning_issue,
 )
 
+REASONS = REASONS | LABELS
 MAX_INFERENCES = 16
 
 
@@ -229,4 +231,4 @@ def check_result(tool, result, turns, verifier=None, *, strict_evidence=False):
     if withheld:
         result["withheld"] = withheld
     result["claim_checks"] = guard.summary()
-    result["claim_protocol"] = "routing-2"
+    result["claim_protocol"] = "routing-3"
