@@ -99,6 +99,7 @@ jobs:
           uv run --extra codex python -m scripts.public_eval.market_report
           uv run --extra codex python -m scripts.public_eval.market_release
           uv run --extra codex python -m scripts.public_eval.delivery_report
+          uv run --extra codex python -m scripts.public_eval.balanced_intervals
       - name: Keep the version comparison in sync with the measured results
         run: uv run --extra codex python -m scripts.public_eval.field_scorecard
       - run: uv run --extra codex ruff check .

@@ -109,13 +109,11 @@ async function checkBlindKit(width) {
     ],
   };
   const feed = (key, obj) =>
-    p
-      .locator("#" + key)
-      .setInputFiles({
-        name: "in.json",
-        mimeType: "application/json",
-        buffer: Buffer.from(JSON.stringify(obj)),
-      });
+    p.locator("#" + key).setInputFiles({
+      name: "in.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(obj)),
+    });
   await feed("open", sample);
   await p.getByText("原话<em>内容</em>", { exact: true }).waitFor();
   assert.equal(await p.locator("#original em").count(), 0);
@@ -191,7 +189,37 @@ try {
     });
     await p.setContent(source);
     const count = await p.locator("#choices button").count();
-    assert(count >= 53);
+    assert(count >= 60);
+    assert.match(await p.locator("#focus h2").innerText(), /平衡复核会多拦/);
+    assert.deepEqual(
+      await p.locator("#focus .after .ratio").allTextContents(),
+      ["58 / 78", "8 / 222", "165 / 338"],
+    );
+    await p.locator("#choices button").filter({ hasText: "换到沪市" }).click();
+    assert.match(await p.locator("#focus h2").innerText(), /换到沪市/);
+    const current = JSON.parse(
+      await readFile(
+        resolve(dirname(file), "field-validation/market-evaluation.json"),
+        "utf8",
+      ),
+    ).panels.main.scores.auto;
+    assert.deepEqual(
+      await p.locator("#focus .after .ratio").allTextContents(),
+      [
+        current.miss + " / " + current.R,
+        current.false + " / " + current.A,
+        current.usable + " / " + current.n,
+      ],
+    );
+    await p
+      .locator("#choices button")
+      .filter({ hasText: "自主分流是否稳定" })
+      .click();
+    assert.match(await p.locator("#focus h2").innerText(), /稳定优于/);
+    await p
+      .locator("#choices button")
+      .filter({ hasText: "默认自动复核" })
+      .click();
     assert.match(await p.locator("#focus h2").innerText(), /默认自动复核/);
     const routed = JSON.parse(
       await readFile(

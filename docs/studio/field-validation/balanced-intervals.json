@@ -1,0 +1,30 @@
+{
+  "market": {
+    "clusters": 89,
+    "false_stop_reduction_pp": [
+      -3.04,
+      0.0
+    ],
+    "false_stop_reduction_pp_draws": 4000,
+    "issuers_saved": 6,
+    "miss_reduction_pp": [
+      2.56,
+      13.64
+    ],
+    "miss_reduction_pp_draws": 4000
+  },
+  "selective": {
+    "clusters": 32,
+    "false_stop_reduction_pp": [
+      -2.86,
+      0.0
+    ],
+    "false_stop_reduction_pp_draws": 4000,
+    "issuers_saved": 3,
+    "miss_reduction_pp": [
+      0.0,
+      20.69
+    ],
+    "miss_reduction_pp_draws": 4000
+  }
+}

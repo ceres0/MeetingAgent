@@ -47,6 +47,121 @@ def metric(label, before, after, base=None, lower=False, unit="", maximum=None):
     }
 
 
+def relation_experiments(story):
+    def compare(a, b):
+        return [
+            metric("风险仍被保留", a["miss"], b["miss"], b["R"], True),
+            metric("正确改述被拦", a["false"], b["false"], b["A"], True),
+            metric("正确短稿", a["usable"], b["usable"], b["n"]),
+        ]
+
+    delivered = load("delivery-comparison")["summary"]["market"]
+    default, balanced = delivered["daily"], delivered["balanced"]
+    story(
+        "1.56",
+        "核对",
+        "平衡复核会多拦哪些改写？",
+        "沪市 89 家企业 · 338 份首答",
+        f"每次手选，对单引文多做一次固定门槛评分。相对默认少漏 {default['miss'] - balanced['miss']} 条风险，多拦 {balanced['false'] - default['false']} 条正确改述，误拦增加 1.35 个百分点。",
+        "保留旧默认。平衡采用事前登记的单档固定对照。以 AI 主读为准，反序复读分歧较大。8 条主体错位仍漏 7 条，11 条因果与条件错误仍漏 10 条。",
+        "delivery-comparison",
+        "market-study",
+        compare(default, balanced),
+        "日常默认",
+        "平衡复核",
+    )
+    for version, dataset_, label, description in [
+        ("1.55", "market", "换到沪市，去掉约数后还少漏吗？", "沪市"),
+        ("1.54", "selective", "按疑点强弱分档能否超过单一门槛？", "独立复验"),
+        ("1.52", "semantic", "旧题少漏八条能否迁移到叙述性发言？", "甲乙两组"),
+    ]:
+        report = load(dataset_ + "-evaluation")
+        block = report["panels"]["main"]
+        scores = block["scores"]
+        a, b = scores["before"], scores["auto"]
+        n = block["intervals"]["before"]["clusters"]
+        header = f"{description} · {n} 家企业 · {b['n']} 份首答"
+        status = "通过样本门槛" if report["activate"] else "未切换默认撤下"
+        note = f"实测新增误拦 {b['false'] - a['false']} 条，2 个百分点预算允许新增 {b['A'] * 2 // 100} 条。{status}。"
+        if dataset_ == "market":
+            p = block["without_approx"]
+            note += f"排除只改动约数的风险后，漏检 {p['before']['miss']} → {p['auto']['miss']} 条。"
+        elif dataset_ == "selective":
+            note += "两条改善均来自约数，单一门槛少漏更多。"
+        else:
+            note += "主体与对象错位的五条全部漏过。"
+        why = f"按企业成簇抽样。另有 {b['U']} 条难判。主读为 AI，反序复读与主读的一致性较低。可见提醒仍按放行计算。"
+        story(
+            version,
+            "核对",
+            label,
+            header,
+            note,
+            why,
+            dataset_ + "-evaluation",
+            dataset_ + "-study",
+            compare(a, b),
+            "1.51 默认",
+            version + " 候选",
+        )
+        if dataset_ == "market":
+            other = scores["flat"]
+            low, high = block["intervals"]["flat"]["miss_reduction_pp"]
+            story(
+                version,
+                "核对",
+                "自主分流是否稳定优于固定流程？",
+                header,
+                f"同阈值全扫描结果与自动分流逐条相同。相对之前的固定单档，漏检率改善的配对区间为 {low} 至 {high} 个百分点。",
+                "没有证明稳定优胜。缩短检查耗时与减少内容错误分开比较。",
+                dataset_ + "-evaluation",
+                "market-study",
+                compare(other, b),
+                "1.54 单档",
+                "自主分流",
+            )
+            tools = block["counts"]
+            totals = [
+                sum(
+                    v.get(key, 0)
+                    for key in ("owners", "causes", "figures", "modality", "roles", "project")
+                )
+                for v in (tools["full"], tools["tools"])
+            ]
+            scans = tools["full"].get("model", 0)
+            gated = tools["tools"].get("model", 0)
+            story(
+                version,
+                "核对",
+                "相同决策下，能省多少本机计算？",
+                header,
+                f"按证据需要选择检查，额外生成请求均为零。学习器调用从 {scans} 次降到 {gated} 次。",
+                "局部校验与轻量线性评分是本地计算，不等于远程 API。早停以外另可选装本机蕴含模型。",
+                dataset_ + "-evaluation",
+                "market-study",
+                [
+                    metric("专项核验次数", totals[0], totals[1], lower=True),
+                    metric("本机评分次数", scans, gated, lower=True),
+                ],
+                "固定全扫描",
+                "自主分流",
+            )
+            anon = block["cuts"]["narrative"]
+            story(
+                version,
+                "核对",
+                "只看不含阿拉伯数字的发言呢？",
+                header,
+                f"按原发言划分。本层共 {anon['auto']['n']} 份回答，含 {anon['auto']['R']} 条明确风险。",
+                "无阿拉伯数字仍可能涉及序数、数量和时间。每个模型只有一次生成。",
+                dataset_ + "-evaluation",
+                "market-study",
+                compare(anon["before"], anon["auto"]),
+                "1.51 默认",
+                version + " 候选",
+            )
+
+
 def routing_experiments(story):
     report = load("confirm-evaluation")
     data = report["summary"]
@@ -456,6 +571,7 @@ def dataset():
             }
         )
 
+    relation_experiments(story)
     latest_experiments(story)
     q = load("qa-split")["results"]["briefing-test"]["standard"]
     x, y = q["before"], q["after"]
