@@ -62,7 +62,8 @@ def score(table, failed, labels, sample):
         summary = stats.analyze(rows, labels["basis_only"])
     require(len(failed) == len(rows) and set(failed) <= set("01"), "invalid old candidate")
     extra = [
-        dict(r, old="pass" if bit == "1" else "stop") for bit, r in zip(failed, rows, strict=True)
+        dict(r, old="pass" if bit == "1" else "stop", old_notice=False)
+        for bit, r in zip(failed, rows, strict=True)
     ]
     summary["main"]["failed"] = stats.compact(extra, "old")
     return summary

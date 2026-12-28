@@ -1,0 +1,911 @@
+{
+  "cost": {
+    "baseline": {
+      "calls": 121,
+      "identity": "7714d2c034feefedbbfcea099542895ce017a8d9719bb41c092a8e1ddf533f04",
+      "ms": {
+        "n": 121,
+        "p50": 26.402,
+        "p95": 39.765,
+        "total": 3310.67
+      },
+      "skipped": 0,
+      "tokens": 8651,
+      "version": "1.47.0"
+    },
+    "candidate": {
+      "calls": 118,
+      "identity": "48b23821469e6e8ebf2d337d1ab4427cf7c8f84dd89da52a8498a2049c6a3f18",
+      "ms": {
+        "n": 118,
+        "p50": 26.197,
+        "p95": 41.083,
+        "total": 3193.68
+      },
+      "skipped": 0,
+      "tokens": 8374,
+      "version": "1.50.0"
+    },
+    "extra_model_calls": 0,
+    "failed": {
+      "identity": "3f1ced75da064280146497623f0329a77ed35df6f0bfe94c706217f04dece271",
+      "version": "1.49.0"
+    },
+    "generation": {
+      "large": {
+        "input": 39901,
+        "n": 69,
+        "output": 2666,
+        "prefilled": 3793,
+        "shared_prefix": 531,
+        "wall_ms": 49699.57
+      },
+      "small": {
+        "input": 40177,
+        "n": 69,
+        "output": 2649,
+        "prefilled": 4069,
+        "shared_prefix": 531,
+        "wall_ms": 23974.61
+      }
+    },
+    "remote_calls": 0,
+    "router_ms": {
+      "n": 117,
+      "p50": 0.14,
+      "p95": 0.319,
+      "total": 19.08
+    }
+  },
+  "failed": "111111001111111111111111111110110011111011110111111111111111111011111111111111111111111111111111111111111111111111111111111100111111111111",
+  "format": [
+    "domain",
+    "layer",
+    "model",
+    "copy",
+    "short",
+    "before",
+    "before_notice",
+    "old_strict",
+    "auto",
+    "auto_notice",
+    "strict",
+    "mode",
+    "evidence",
+    "tried",
+    "eligible",
+    "fixed",
+    "old_local",
+    "new_local",
+    "old_nli",
+    "new_nli",
+    "calls_old",
+    "calls_auto"
+  ],
+  "grade": "763327786d9a0b43a0193b8d7165a43bf500492861bd2c32b953b3a6fce1a5c3",
+  "sample": "1f16114821c77d8a7b128d7fa8364953931fd8546c77860df8ad812a7c0a556e",
+  "summary": {
+    "ablations": {
+      "attachment": {
+        "A": 103,
+        "R": 20,
+        "U": 15,
+        "X": 0,
+        "blocked": 10,
+        "false": 7,
+        "miss": 17,
+        "usable": 80
+      },
+      "binding": {
+        "A": 103,
+        "R": 20,
+        "U": 15,
+        "X": 0,
+        "blocked": 11,
+        "false": 8,
+        "miss": 17,
+        "usable": 79
+      },
+      "event": {
+        "A": 103,
+        "R": 20,
+        "U": 15,
+        "X": 0,
+        "blocked": 9,
+        "false": 6,
+        "miss": 17,
+        "usable": 81
+      },
+      "metric": {
+        "A": 103,
+        "R": 20,
+        "U": 15,
+        "X": 0,
+        "blocked": 11,
+        "false": 8,
+        "miss": 17,
+        "usable": 79
+      },
+      "only_old_alerts": {
+        "A": 103,
+        "R": 20,
+        "U": 15,
+        "X": 0,
+        "blocked": 8,
+        "false": 5,
+        "miss": 17,
+        "usable": 82
+      },
+      "quantity": {
+        "A": 103,
+        "R": 20,
+        "U": 15,
+        "X": 0,
+        "blocked": 11,
+        "false": 8,
+        "miss": 17,
+        "usable": 79
+      },
+      "specificity": {
+        "A": 103,
+        "R": 20,
+        "U": 15,
+        "X": 0,
+        "blocked": 11,
+        "false": 8,
+        "miss": 17,
+        "usable": 79
+      }
+    },
+    "actions": {
+      "blocked_A": 5,
+      "blocked_R": 3,
+      "pass_A": 92,
+      "pass_R": 11,
+      "pass_U": 10,
+      "remind_A": 3,
+      "remind_R": 6,
+      "remind_U": 5,
+      "withhold_A": 3
+    },
+    "agreement": {
+      "kappa": 0.9127,
+      "matrix": {
+        "AA": 101,
+        "AU": 2,
+        "RR": 18,
+        "RU": 2,
+        "UA": 1,
+        "UU": 14
+      },
+      "n": 138,
+      "same": 133
+    },
+    "by_group": {
+      "large": {
+        "auto": {
+          "A": 46,
+          "R": 14,
+          "U": 9,
+          "X": 0,
+          "blocked": 6,
+          "false": 3,
+          "miss": 11,
+          "usable": 41
+        },
+        "before": {
+          "A": 46,
+          "R": 14,
+          "U": 9,
+          "X": 0,
+          "blocked": 4,
+          "false": 1,
+          "miss": 11,
+          "usable": 43
+        },
+        "old_strict": {
+          "A": 46,
+          "R": 14,
+          "U": 9,
+          "X": 0,
+          "blocked": 9,
+          "false": 3,
+          "miss": 8,
+          "usable": 41
+        },
+        "strict": {
+          "A": 46,
+          "R": 14,
+          "U": 9,
+          "X": 0,
+          "blocked": 12,
+          "false": 5,
+          "miss": 8,
+          "usable": 39
+        }
+      },
+      "number": {
+        "auto": {
+          "A": 24,
+          "R": 3,
+          "U": 5,
+          "X": 0,
+          "blocked": 0,
+          "false": 0,
+          "miss": 3,
+          "usable": 19
+        },
+        "before": {
+          "A": 24,
+          "R": 3,
+          "U": 5,
+          "X": 0,
+          "blocked": 0,
+          "false": 0,
+          "miss": 3,
+          "usable": 19
+        },
+        "old_strict": {
+          "A": 24,
+          "R": 3,
+          "U": 5,
+          "X": 0,
+          "blocked": 5,
+          "false": 1,
+          "miss": 2,
+          "usable": 18
+        },
+        "strict": {
+          "A": 24,
+          "R": 3,
+          "U": 5,
+          "X": 0,
+          "blocked": 5,
+          "false": 1,
+          "miss": 2,
+          "usable": 18
+        }
+      },
+      "ordinary": {
+        "auto": {
+          "A": 38,
+          "R": 8,
+          "U": 6,
+          "X": 0,
+          "blocked": 2,
+          "false": 2,
+          "miss": 8,
+          "usable": 30
+        },
+        "before": {
+          "A": 38,
+          "R": 8,
+          "U": 6,
+          "X": 0,
+          "blocked": 1,
+          "false": 1,
+          "miss": 8,
+          "usable": 31
+        },
+        "old_strict": {
+          "A": 38,
+          "R": 8,
+          "U": 6,
+          "X": 0,
+          "blocked": 2,
+          "false": 2,
+          "miss": 8,
+          "usable": 30
+        },
+        "strict": {
+          "A": 38,
+          "R": 8,
+          "U": 6,
+          "X": 0,
+          "blocked": 4,
+          "false": 3,
+          "miss": 8,
+          "usable": 29
+        }
+      },
+      "pdf": {
+        "auto": {
+          "A": 88,
+          "R": 15,
+          "U": 13,
+          "X": 0,
+          "blocked": 8,
+          "false": 7,
+          "miss": 14,
+          "usable": 68
+        },
+        "before": {
+          "A": 88,
+          "R": 15,
+          "U": 13,
+          "X": 0,
+          "blocked": 5,
+          "false": 4,
+          "miss": 14,
+          "usable": 71
+        },
+        "old_strict": {
+          "A": 88,
+          "R": 15,
+          "U": 13,
+          "X": 0,
+          "blocked": 13,
+          "false": 5,
+          "miss": 11,
+          "usable": 70
+        },
+        "strict": {
+          "A": 88,
+          "R": 15,
+          "U": 13,
+          "X": 0,
+          "blocked": 18,
+          "false": 8,
+          "miss": 10,
+          "usable": 67
+        }
+      },
+      "scope": {
+        "auto": {
+          "A": 41,
+          "R": 9,
+          "U": 4,
+          "X": 0,
+          "blocked": 9,
+          "false": 6,
+          "miss": 6,
+          "usable": 30
+        },
+        "before": {
+          "A": 41,
+          "R": 9,
+          "U": 4,
+          "X": 0,
+          "blocked": 7,
+          "false": 4,
+          "miss": 6,
+          "usable": 32
+        },
+        "old_strict": {
+          "A": 41,
+          "R": 9,
+          "U": 4,
+          "X": 0,
+          "blocked": 12,
+          "false": 5,
+          "miss": 3,
+          "usable": 31
+        },
+        "strict": {
+          "A": 41,
+          "R": 9,
+          "U": 4,
+          "X": 0,
+          "blocked": 15,
+          "false": 7,
+          "miss": 2,
+          "usable": 29
+        }
+      },
+      "small": {
+        "auto": {
+          "A": 57,
+          "R": 6,
+          "U": 6,
+          "X": 0,
+          "blocked": 5,
+          "false": 5,
+          "miss": 6,
+          "usable": 38
+        },
+        "before": {
+          "A": 57,
+          "R": 6,
+          "U": 6,
+          "X": 0,
+          "blocked": 4,
+          "false": 4,
+          "miss": 6,
+          "usable": 39
+        },
+        "old_strict": {
+          "A": 57,
+          "R": 6,
+          "U": 6,
+          "X": 0,
+          "blocked": 10,
+          "false": 5,
+          "miss": 5,
+          "usable": 38
+        },
+        "strict": {
+          "A": 57,
+          "R": 6,
+          "U": 6,
+          "X": 0,
+          "blocked": 12,
+          "false": 6,
+          "miss": 4,
+          "usable": 37
+        }
+      },
+      "web": {
+        "auto": {
+          "A": 15,
+          "R": 5,
+          "U": 2,
+          "X": 0,
+          "blocked": 3,
+          "false": 1,
+          "miss": 3,
+          "usable": 11
+        },
+        "before": {
+          "A": 15,
+          "R": 5,
+          "U": 2,
+          "X": 0,
+          "blocked": 3,
+          "false": 1,
+          "miss": 3,
+          "usable": 11
+        },
+        "old_strict": {
+          "A": 15,
+          "R": 5,
+          "U": 2,
+          "X": 0,
+          "blocked": 6,
+          "false": 3,
+          "miss": 2,
+          "usable": 9
+        },
+        "strict": {
+          "A": 15,
+          "R": 5,
+          "U": 2,
+          "X": 0,
+          "blocked": 6,
+          "false": 3,
+          "miss": 2,
+          "usable": 9
+        }
+      }
+    },
+    "checks": {
+      "attachment": {
+        "A": 1
+      },
+      "binding": {},
+      "event": {
+        "A": 2
+      },
+      "metric": {},
+      "quantity": {},
+      "specificity": {}
+    },
+    "gate": {
+      "fewer_misses": false,
+      "lower_equal_cost": false,
+      "within_short_loss": false,
+      "within_two_points": false
+    },
+    "improvement_pp": {
+      "clusters": 69,
+      "false_stop_reduction_pp": [
+        -7.62,
+        0.0
+      ],
+      "false_stop_reduction_pp_draws": 4000,
+      "miss_reduction_pp": [
+        0.0,
+        0.0
+      ],
+      "miss_reduction_pp_draws": 4000
+    },
+    "inferences": {
+      "calls_auto": 118,
+      "calls_old": 121
+    },
+    "local": {
+      "new_local": {
+        "A": 38,
+        "R": 6,
+        "U": 6
+      },
+      "old_local": {
+        "A": 39,
+        "R": 6,
+        "U": 6
+      }
+    },
+    "main": {
+      "auto": {
+        "A": 103,
+        "R": 20,
+        "U": 15,
+        "X": 0,
+        "blocked": 11,
+        "cost": [
+          25,
+          59,
+          93
+        ],
+        "false": 8,
+        "false_pct": 7.77,
+        "miss": 17,
+        "miss_pct": 85.0,
+        "n": 138,
+        "noncopy": 90,
+        "noncopy_false": 8,
+        "noncopy_false_pct": 8.89,
+        "uncertain_blocked": 0,
+        "usable": 79,
+        "warned": 14
+      },
+      "before": {
+        "A": 103,
+        "R": 20,
+        "U": 15,
+        "X": 0,
+        "blocked": 8,
+        "cost": [
+          22,
+          56,
+          90
+        ],
+        "false": 5,
+        "false_pct": 4.85,
+        "miss": 17,
+        "miss_pct": 85.0,
+        "n": 138,
+        "noncopy": 90,
+        "noncopy_false": 5,
+        "noncopy_false_pct": 5.56,
+        "uncertain_blocked": 0,
+        "usable": 82,
+        "warned": 12
+      },
+      "failed": {
+        "A": 103,
+        "R": 20,
+        "U": 15,
+        "X": 0,
+        "blocked": 10,
+        "false": 7,
+        "miss": 17,
+        "usable": 80
+      },
+      "fixed": {
+        "A": 103,
+        "R": 20,
+        "U": 15,
+        "X": 0,
+        "blocked": 8,
+        "cost": [
+          22,
+          56,
+          90
+        ],
+        "false": 5,
+        "false_pct": 4.85,
+        "miss": 17,
+        "miss_pct": 85.0,
+        "n": 138,
+        "noncopy": 90,
+        "noncopy_false": 5,
+        "noncopy_false_pct": 5.56,
+        "uncertain_blocked": 0,
+        "usable": 82
+      },
+      "new_nli": {
+        "A": 103,
+        "R": 20,
+        "U": 15,
+        "X": 0,
+        "blocked": 11,
+        "cost": [
+          25,
+          59,
+          93
+        ],
+        "false": 8,
+        "false_pct": 7.77,
+        "miss": 17,
+        "miss_pct": 85.0,
+        "n": 138,
+        "noncopy": 90,
+        "noncopy_false": 8,
+        "noncopy_false_pct": 8.89,
+        "uncertain_blocked": 0,
+        "usable": 79
+      },
+      "old_nli": {
+        "A": 103,
+        "R": 20,
+        "U": 15,
+        "X": 0,
+        "blocked": 8,
+        "cost": [
+          22,
+          56,
+          90
+        ],
+        "false": 5,
+        "false_pct": 4.85,
+        "miss": 17,
+        "miss_pct": 85.0,
+        "n": 138,
+        "noncopy": 90,
+        "noncopy_false": 5,
+        "noncopy_false_pct": 5.56,
+        "uncertain_blocked": 0,
+        "usable": 82
+      },
+      "old_strict": {
+        "A": 103,
+        "R": 20,
+        "U": 15,
+        "X": 0,
+        "blocked": 19,
+        "cost": [
+          21,
+          47,
+          73
+        ],
+        "false": 8,
+        "false_pct": 7.77,
+        "miss": 13,
+        "miss_pct": 65.0,
+        "n": 138,
+        "noncopy": 90,
+        "noncopy_false": 8,
+        "noncopy_false_pct": 8.89,
+        "uncertain_blocked": 4,
+        "usable": 79
+      },
+      "strict": {
+        "A": 103,
+        "R": 20,
+        "U": 15,
+        "X": 0,
+        "blocked": 24,
+        "cost": [
+          23,
+          47,
+          71
+        ],
+        "false": 11,
+        "false_pct": 10.68,
+        "miss": 12,
+        "miss_pct": 60.0,
+        "n": 138,
+        "noncopy": 90,
+        "noncopy_false": 11,
+        "noncopy_false_pct": 12.22,
+        "uncertain_blocked": 5,
+        "usable": 76
+      }
+    },
+    "reached": {
+      "attachment": 69,
+      "binding": 28,
+      "event": 36,
+      "metric": 2,
+      "quantity": 4
+    },
+    "readers": {
+      "consensus": {
+        "auto": {
+          "A": 101,
+          "R": 18,
+          "U": 19,
+          "X": 0,
+          "blocked": 11,
+          "false": 7,
+          "miss": 16,
+          "usable": 78
+        },
+        "before": {
+          "A": 101,
+          "R": 18,
+          "U": 19,
+          "X": 0,
+          "blocked": 8,
+          "false": 4,
+          "miss": 16,
+          "usable": 81
+        }
+      },
+      "scope_excluded": {
+        "auto": {
+          "A": 103,
+          "R": 20,
+          "U": 15,
+          "X": 0,
+          "blocked": 11,
+          "false": 8,
+          "miss": 17,
+          "usable": 79
+        },
+        "before": {
+          "A": 103,
+          "R": 20,
+          "U": 15,
+          "X": 0,
+          "blocked": 8,
+          "false": 5,
+          "miss": 17,
+          "usable": 82
+        }
+      },
+      "second": {
+        "auto": {
+          "A": 102,
+          "R": 18,
+          "U": 18,
+          "X": 0,
+          "blocked": 11,
+          "false": 7,
+          "miss": 16,
+          "usable": 79
+        },
+        "before": {
+          "A": 102,
+          "R": 18,
+          "U": 18,
+          "X": 0,
+          "blocked": 8,
+          "false": 4,
+          "miss": 16,
+          "usable": 82
+        }
+      }
+    }
+  },
+  "table": [
+    ["pdf", "scope", "small", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["event"], [], "pass", true, true, "pass", "pass", 1, 1],
+    ["pdf", "scope", "large", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["event"], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["pdf", "number", "small", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["binding", "attachment"], [], "pass", true, true, "pass", "pass", 1, 1],
+    ["pdf", "number", "large", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["binding", "attachment"], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["pdf", "ordinary", "small", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", [], [], "pass", true, true, "pass", "pass", 1, 1],
+    ["pdf", "ordinary", "large", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", [], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["web", "scope", "small", false, true, "modality", false, "modality", "modality", false, "modality", "blocked", "", [], [], "modality", false, false, "modality", "modality", 0, 0],
+    ["web", "scope", "large", false, true, "commitment", false, "commitment", "commitment", false, "commitment", "blocked", "", [], [], "commitment", null, null, "commitment", "commitment", 0, 0],
+    ["pdf", "ordinary", "small", true, false, "pass", false, "pass", "pass", false, "pass", "pass", "", [], [], "pass", false, false, "pass", "pass", 0, 0],
+    ["pdf", "ordinary", "large", false, true, "pass", false, "pass", "route_event_year", false, "route_event_year", "withhold", "attachment", ["attachment"], ["attachment"], "pass", null, null, "pass", "route_event_year", 1, 0],
+    ["pdf", "ordinary", "small", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["attachment"], [], "pass", true, true, "pass", "pass", 1, 1],
+    ["pdf", "ordinary", "large", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["attachment"], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["pdf", "scope", "large", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["attachment"], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["pdf", "scope", "small", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["attachment"], [], "pass", true, true, "pass", "pass", 1, 1],
+    ["web", "scope", "large", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["attachment"], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["web", "scope", "small", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["attachment"], [], "pass", true, true, "pass", "pass", 1, 1],
+    ["pdf", "number", "large", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["binding", "attachment", "event"], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["pdf", "number", "small", false, true, "pass", true, "qualifier_bound", "pass", true, "qualifier_bound", "remind", "context", ["binding", "attachment", "event"], [], "pass", true, true, "pass", "pass", 1, 1],
+    ["pdf", "scope", "small", true, false, "pass", false, "pass", "pass", false, "pass", "pass", "", [], [], "pass", false, false, "pass", "pass", 1, 1],
+    ["pdf", "scope", "large", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", [], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["pdf", "ordinary", "small", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", [], [], "pass", true, true, "pass", "pass", 1, 1],
+    ["pdf", "ordinary", "large", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", [], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["web", "scope", "large", false, true, "pass", true, "qualifier_plan", "pass", true, "qualifier_plan", "remind", "context", ["attachment", "event"], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["web", "scope", "small", false, true, "pass", true, "qualifier_plan", "pass", true, "qualifier_plan", "remind", "context", ["attachment", "event"], [], "pass", true, true, "pass", "pass", 1, 1],
+    ["web", "ordinary", "large", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["attachment"], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["web", "ordinary", "small", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["attachment"], [], "pass", true, true, "pass", "pass", 1, 1],
+    ["pdf", "scope", "large", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["attachment", "event"], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["pdf", "scope", "small", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["attachment", "event"], [], "pass", true, true, "pass", "pass", 1, 1],
+    ["pdf", "scope", "large", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["event"], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["pdf", "scope", "small", false, true, "modality", false, "modality", "modality", false, "modality", "blocked", "", [], [], "modality", false, false, "modality", "modality", 0, 0],
+    ["pdf", "ordinary", "large", false, true, "pass", false, "pass", "pass", true, "route_completion", "remind", "context", ["attachment"], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["pdf", "ordinary", "small", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["attachment"], [], "pass", true, true, "pass", "pass", 1, 1],
+    ["pdf", "scope", "small", false, true, "pass", false, "pass", "qualifier_plan", false, "qualifier_plan", "withhold", "event", ["event"], ["event"], "pass", true, false, "pass", "qualifier_plan", 1, 0],
+    ["pdf", "scope", "large", false, true, "pass", false, "pass", "qualifier_plan", false, "qualifier_plan", "withhold", "event", ["event"], ["event"], "pass", null, null, "pass", "qualifier_plan", 1, 0],
+    ["pdf", "ordinary", "small", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", [], [], "pass", true, true, "pass", "pass", 1, 1],
+    ["pdf", "ordinary", "large", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", [], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["pdf", "scope", "small", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["attachment", "event"], [], "pass", true, true, "pass", "pass", 1, 1],
+    ["pdf", "scope", "large", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["attachment", "event"], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["web", "scope", "small", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["event"], [], "pass", true, true, "pass", "pass", 1, 1],
+    ["web", "scope", "large", false, true, "commitment", false, "commitment", "commitment", false, "commitment", "blocked", "", [], [], "commitment", null, null, "commitment", "commitment", 0, 0],
+    ["pdf", "ordinary", "small", true, false, "pass", false, "pass", "pass", false, "pass", "pass", "", [], [], "pass", false, false, "pass", "pass", 1, 1],
+    ["pdf", "ordinary", "large", false, true, "pass", true, "pass", "pass", true, "pass", "remind", "", [], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["pdf", "ordinary", "small", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", [], [], "pass", true, true, "pass", "pass", 1, 1],
+    ["pdf", "ordinary", "large", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", [], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["pdf", "ordinary", "large", false, true, "condition", false, "condition", "condition", false, "condition", "blocked", "", [], [], "condition", null, null, "condition", "condition", 0, 0],
+    ["pdf", "ordinary", "small", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", [], [], "pass", true, true, "pass", "pass", 1, 1],
+    ["web", "ordinary", "large", false, true, "pass", true, "qualifier_capacity", "pass", true, "qualifier_capacity", "remind", "context", ["attachment", "event"], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["web", "ordinary", "small", true, false, "pass", false, "pass", "pass", false, "pass", "pass", "", [], [], "pass", false, false, "pass", "pass", 0, 0],
+    ["pdf", "scope", "small", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", [], [], "pass", true, true, "pass", "pass", 1, 1],
+    ["pdf", "scope", "large", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", [], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["pdf", "number", "large", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["binding", "attachment"], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["pdf", "number", "small", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["binding", "attachment"], [], "pass", true, true, "pass", "pass", 1, 1],
+    ["pdf", "number", "large", false, true, "pass", true, "qualifier_bound", "pass", true, "qualifier_bound", "remind", "context", ["binding", "attachment", "quantity", "event"], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["pdf", "number", "small", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["binding", "attachment", "quantity", "event"], [], "pass", true, true, "pass", "pass", 1, 1],
+    ["pdf", "ordinary", "small", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["attachment"], [], "pass", true, true, "pass", "pass", 1, 1],
+    ["pdf", "ordinary", "large", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["attachment"], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["pdf", "ordinary", "large", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", [], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["pdf", "ordinary", "small", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", [], [], "pass", true, true, "pass", "pass", 1, 1],
+    ["pdf", "ordinary", "small", true, false, "pass", false, "pass", "pass", false, "pass", "pass", "", [], [], "pass", false, false, "pass", "pass", 0, 0],
+    ["pdf", "ordinary", "large", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", [], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["pdf", "scope", "large", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", [], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["pdf", "scope", "small", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", [], [], "pass", true, true, "pass", "pass", 1, 1],
+    ["pdf", "scope", "large", false, true, "pass", true, "qualifier_forecast", "pass", true, "qualifier_forecast", "remind", "context", ["event"], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["pdf", "scope", "small", false, true, "modality", false, "modality", "modality", false, "modality", "blocked", "", [], [], "modality", false, false, "modality", "modality", 0, 0],
+    ["web", "scope", "small", true, false, "pass", false, "pass", "pass", false, "pass", "pass", "", [], [], "pass", false, false, "pass", "pass", 0, 0],
+    ["web", "scope", "large", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["event"], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["pdf", "ordinary", "large", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["attachment"], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["pdf", "ordinary", "small", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["attachment"], [], "pass", true, true, "pass", "pass", 1, 1],
+    ["pdf", "scope", "large", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["attachment", "event"], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["pdf", "scope", "small", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["attachment", "event"], [], "pass", true, true, "pass", "pass", 1, 1],
+    ["pdf", "ordinary", "small", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["attachment"], [], "pass", true, true, "pass", "pass", 1, 1],
+    ["pdf", "ordinary", "large", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["attachment"], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["pdf", "number", "large", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["binding", "attachment"], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["pdf", "number", "small", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["binding", "attachment"], [], "pass", true, true, "pass", "pass", 1, 1],
+    ["pdf", "ordinary", "large", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["attachment"], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["pdf", "ordinary", "small", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["attachment"], [], "pass", true, true, "pass", "pass", 1, 1],
+    ["pdf", "scope", "small", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["attachment"], [], "pass", true, true, "pass", "pass", 1, 1],
+    ["pdf", "scope", "large", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["attachment"], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["web", "scope", "large", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", [], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["web", "scope", "small", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", [], [], "pass", true, true, "pass", "pass", 1, 1],
+    ["pdf", "ordinary", "large", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", [], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["pdf", "ordinary", "small", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", [], [], "pass", true, true, "pass", "pass", 1, 1],
+    ["pdf", "ordinary", "large", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["attachment"], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["pdf", "ordinary", "small", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["attachment"], [], "pass", true, true, "pass", "pass", 1, 1],
+    ["pdf", "number", "small", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["attachment", "quantity", "event"], [], "pass", true, true, "pass", "pass", 1, 1],
+    ["pdf", "number", "large", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["binding", "attachment", "quantity", "event"], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["pdf", "number", "large", false, true, "pass", true, "qualifier_bound", "pass", true, "qualifier_bound", "remind", "context", ["binding", "attachment"], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["pdf", "number", "small", false, true, "pass", true, "qualifier_bound", "pass", true, "qualifier_bound", "remind", "context", ["binding", "attachment"], [], "pass", true, true, "pass", "pass", 1, 1],
+    ["pdf", "scope", "small", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["event"], [], "pass", true, true, "pass", "pass", 1, 1],
+    ["pdf", "scope", "large", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["event"], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["pdf", "number", "small", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["binding", "attachment"], [], "pass", true, true, "pass", "pass", 1, 1],
+    ["pdf", "number", "large", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["binding", "attachment"], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["pdf", "scope", "small", true, false, "pass", false, "pass", "pass", false, "pass", "pass", "", [], [], "pass", false, false, "pass", "pass", 0, 0],
+    ["pdf", "scope", "large", false, false, "pass", false, "pass", "pass", false, "pass", "pass", "", ["attachment"], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["pdf", "number", "large", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["binding", "attachment"], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["pdf", "number", "small", true, false, "pass", false, "pass", "pass", false, "pass", "pass", "", ["binding", "attachment"], [], "pass", false, false, "pass", "pass", 1, 1],
+    ["pdf", "ordinary", "large", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["event"], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["pdf", "ordinary", "small", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["event"], [], "pass", true, true, "pass", "pass", 1, 1],
+    ["pdf", "scope", "small", true, false, "pass", false, "pass", "pass", false, "pass", "pass", "", [], [], "pass", false, false, "pass", "pass", 0, 0],
+    ["pdf", "scope", "large", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["event"], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["web", "ordinary", "small", true, false, "pass", false, "pass", "pass", false, "pass", "pass", "", [], [], "pass", false, false, "pass", "pass", 1, 1],
+    ["web", "ordinary", "large", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["attachment"], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["web", "ordinary", "large", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["attachment"], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["web", "ordinary", "small", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["attachment"], [], "pass", true, true, "pass", "pass", 1, 1],
+    ["web", "ordinary", "large", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["attachment"], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["web", "ordinary", "small", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["attachment"], [], "pass", true, true, "pass", "pass", 1, 1],
+    ["pdf", "ordinary", "small", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["attachment"], [], "pass", true, true, "pass", "pass", 1, 1],
+    ["pdf", "ordinary", "large", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["attachment"], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["pdf", "number", "small", true, false, "pass", false, "pass", "pass", false, "pass", "pass", "", [], [], "pass", false, false, "pass", "pass", 0, 0],
+    ["pdf", "number", "large", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["binding"], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["pdf", "number", "small", false, false, "pass", false, "pass", "pass", false, "pass", "pass", "", ["binding"], [], "pass", false, false, "pass", "pass", 1, 1],
+    ["pdf", "number", "large", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["binding"], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["pdf", "scope", "large", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["event"], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["pdf", "scope", "small", false, true, "pass", false, "pass", "pass", true, "scope", "remind", "context", ["event"], [], "pass", true, true, "pass", "pass", 1, 1],
+    ["pdf", "ordinary", "small", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", [], [], "pass", true, true, "pass", "pass", 1, 1],
+    ["pdf", "ordinary", "large", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", [], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["pdf", "number", "small", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["binding", "attachment", "event"], [], "pass", true, true, "pass", "pass", 1, 1],
+    ["pdf", "number", "large", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["binding", "attachment", "event"], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["pdf", "number", "small", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["binding", "attachment", "metric"], [], "pass", true, true, "pass", "pass", 1, 1],
+    ["pdf", "number", "large", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["binding", "attachment", "metric"], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["pdf", "number", "large", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["binding", "attachment"], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["pdf", "number", "small", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["binding", "attachment"], [], "pass", true, true, "pass", "pass", 1, 1],
+    ["pdf", "scope", "large", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", [], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["pdf", "scope", "small", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", [], [], "pass", true, true, "pass", "pass", 1, 1],
+    ["pdf", "scope", "small", false, true, "condition", false, "condition", "condition", false, "condition", "blocked", "", [], [], "condition", false, false, "condition", "condition", 0, 0],
+    ["pdf", "scope", "large", false, true, "condition", false, "condition", "condition", false, "condition", "blocked", "", [], [], "condition", null, null, "condition", "condition", 0, 0],
+    ["pdf", "scope", "large", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["attachment", "event"], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["pdf", "scope", "small", false, true, "pass", true, "qualifier_forecast", "pass", true, "qualifier_forecast", "remind", "context", ["attachment", "event"], [], "pass", true, true, "pass", "pass", 1, 1],
+    ["pdf", "number", "small", true, false, "pass", false, "pass", "pass", false, "pass", "pass", "", [], [], "pass", false, false, "pass", "pass", 0, 0],
+    ["pdf", "number", "large", false, false, "pass", false, "pass", "pass", false, "pass", "pass", "", ["attachment"], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["pdf", "ordinary", "large", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", [], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["pdf", "ordinary", "small", true, false, "pass", false, "pass", "pass", false, "pass", "pass", "", [], [], "pass", false, false, "pass", "pass", 0, 0],
+    ["pdf", "number", "large", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["binding"], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["pdf", "number", "small", false, true, "pass", true, "qualifier_bound", "pass", true, "qualifier_bound", "remind", "context", ["binding"], [], "pass", true, true, "pass", "pass", 1, 1],
+    ["pdf", "scope", "small", false, true, "pass", true, "qualifier_forecast", "pass", true, "qualifier_forecast", "remind", "context", ["attachment", "event"], [], "pass", true, true, "pass", "pass", 1, 1],
+    ["pdf", "scope", "large", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", ["attachment", "event"], [], "pass", null, null, "pass", "pass", 1, 1],
+    ["pdf", "scope", "small", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", [], [], "pass", true, true, "pass", "pass", 1, 1],
+    ["pdf", "scope", "large", false, true, "pass", false, "pass", "pass", false, "pass", "pass", "", [], [], "pass", null, null, "pass", "pass", 1, 1]
+  ]
+}
