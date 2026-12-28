@@ -1,6 +1,7 @@
 """Validate the independently selected pressure cohort and recount all three historical controls."""
 
 import argparse
+from collections import Counter
 from unittest.mock import patch
 
 from scripts.public_eval import confirm_pdf
@@ -39,8 +40,9 @@ def roster():
         sum(counts.values()) == 2 * len(raw) and counts["total"] == len(raw), "exclusion imbalance"
     )
     require(
-        counts.get("unavailable_RemoteProtocolError", 0) <= sum(len(v) != 64 for v in raw.values()),
-        "unavailable",
+        Counter("unavailable_" + v for v in raw.values() if len(v) != 64)
+        == {k: v for k, v in counts.items() if k.startswith("unavailable_")},
+        "acquisition losses",
     )
     return sample
 
@@ -63,6 +65,7 @@ def run(capture):
     ]
     comparison = stats.compact(previous, "old")
     print("1.50 fixed comparison", comparison)
+    require(all(summary["gate"].values()), "do not ship a default that failed the registered gate")
     return summary, comparison
 
 
