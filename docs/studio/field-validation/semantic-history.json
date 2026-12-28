@@ -1,0 +1,840 @@
+{
+  "all": {
+    "additional": {
+      "candidate": {
+        "semantic_cause.A": 1,
+        "semantic_cause.R": 6,
+        "semantic_cause.U": 2,
+        "semantic_scope.A": 2,
+        "semantic_scope.R": 10,
+        "semantic_subject.A": 2,
+        "semantic_subject.U": 1
+      },
+      "safety": {
+        "semantic_cause.A": 1,
+        "semantic_cause.R": 6,
+        "semantic_cause.U": 2,
+        "semantic_scope.A": 2,
+        "semantic_scope.R": 10,
+        "semantic_subject.A": 2,
+        "semantic_subject.U": 1
+      }
+    },
+    "scores": {
+      "before": {
+        "A": 1497,
+        "R": 368,
+        "U": 273,
+        "X": 8,
+        "blocked": 262,
+        "cost": [
+          290,
+          722,
+          1154
+        ],
+        "false": 74,
+        "false_pct": 4.94,
+        "miss": 216,
+        "miss_pct": 58.7,
+        "n": 2146,
+        "noncopy": 1296,
+        "noncopy_false": 74,
+        "noncopy_false_pct": 5.71,
+        "uncertain_blocked": 28,
+        "usable": 1112,
+        "warned": 112
+      },
+      "candidate": {
+        "A": 1497,
+        "R": 368,
+        "U": 273,
+        "X": 8,
+        "blocked": 286,
+        "cost": [
+          279,
+          679,
+          1079
+        ],
+        "false": 79,
+        "false_pct": 5.28,
+        "miss": 200,
+        "miss_pct": 54.35,
+        "n": 2146,
+        "noncopy": 1296,
+        "noncopy_false": 79,
+        "noncopy_false_pct": 6.1,
+        "uncertain_blocked": 31,
+        "usable": 1109,
+        "warned": 124
+      },
+      "safety": {
+        "A": 1497,
+        "R": 368,
+        "U": 273,
+        "X": 8,
+        "blocked": 286,
+        "cost": [
+          279,
+          679,
+          1079
+        ],
+        "false": 79,
+        "false_pct": 5.28,
+        "miss": 200,
+        "miss_pct": 54.35,
+        "n": 2146,
+        "noncopy": 1296,
+        "noncopy_false": 79,
+        "noncopy_false_pct": 6.1,
+        "uncertain_blocked": 31,
+        "usable": 1109,
+        "warned": 124
+      }
+    }
+  },
+  "archive": {
+    "additional": {
+      "candidate": {
+        "semantic_cause.R": 3,
+        "semantic_scope.A": 2,
+        "semantic_subject.A": 2
+      },
+      "safety": {
+        "semantic_cause.R": 3,
+        "semantic_scope.A": 2,
+        "semantic_subject.A": 2
+      }
+    },
+    "scores": {
+      "before": {
+        "A": 577,
+        "R": 183,
+        "U": 146,
+        "X": 6,
+        "blocked": 102,
+        "cost": [
+          146,
+          396,
+          646
+        ],
+        "false": 21,
+        "false_pct": 3.64,
+        "miss": 125,
+        "miss_pct": 68.31,
+        "n": 912,
+        "noncopy": 470,
+        "noncopy_false": 21,
+        "noncopy_false_pct": 4.47,
+        "uncertain_blocked": 17,
+        "usable": 405,
+        "warned": 32
+      },
+      "candidate": {
+        "A": 577,
+        "R": 183,
+        "U": 146,
+        "X": 6,
+        "blocked": 109,
+        "cost": [
+          147,
+          391,
+          635
+        ],
+        "false": 25,
+        "false_pct": 4.33,
+        "miss": 122,
+        "miss_pct": 66.67,
+        "n": 912,
+        "noncopy": 470,
+        "noncopy_false": 25,
+        "noncopy_false_pct": 5.32,
+        "uncertain_blocked": 17,
+        "usable": 403,
+        "warned": 44
+      },
+      "safety": {
+        "A": 577,
+        "R": 183,
+        "U": 146,
+        "X": 6,
+        "blocked": 109,
+        "cost": [
+          147,
+          391,
+          635
+        ],
+        "false": 25,
+        "false_pct": 4.33,
+        "miss": 122,
+        "miss_pct": 66.67,
+        "n": 912,
+        "noncopy": 470,
+        "noncopy_false": 25,
+        "noncopy_false_pct": 5.32,
+        "uncertain_blocked": 17,
+        "usable": 403,
+        "warned": 44
+      }
+    }
+  },
+  "bridge": {
+    "additional": {
+      "candidate": {},
+      "safety": {}
+    },
+    "scores": {
+      "before": {
+        "A": 60,
+        "R": 18,
+        "U": 10,
+        "X": 0,
+        "blocked": 19,
+        "cost": [
+          7,
+          13,
+          19
+        ],
+        "false": 4,
+        "false_pct": 6.67,
+        "miss": 3,
+        "miss_pct": 16.67,
+        "n": 88,
+        "noncopy": 52,
+        "noncopy_false": 4,
+        "noncopy_false_pct": 7.69,
+        "uncertain_blocked": 0,
+        "usable": 44,
+        "warned": 1
+      },
+      "candidate": {
+        "A": 60,
+        "R": 18,
+        "U": 10,
+        "X": 0,
+        "blocked": 19,
+        "cost": [
+          7,
+          13,
+          19
+        ],
+        "false": 4,
+        "false_pct": 6.67,
+        "miss": 3,
+        "miss_pct": 16.67,
+        "n": 88,
+        "noncopy": 52,
+        "noncopy_false": 4,
+        "noncopy_false_pct": 7.69,
+        "uncertain_blocked": 0,
+        "usable": 44,
+        "warned": 1
+      },
+      "safety": {
+        "A": 60,
+        "R": 18,
+        "U": 10,
+        "X": 0,
+        "blocked": 19,
+        "cost": [
+          7,
+          13,
+          19
+        ],
+        "false": 4,
+        "false_pct": 6.67,
+        "miss": 3,
+        "miss_pct": 16.67,
+        "n": 88,
+        "noncopy": 52,
+        "noncopy_false": 4,
+        "noncopy_false_pct": 7.69,
+        "uncertain_blocked": 0,
+        "usable": 44,
+        "warned": 1
+      }
+    }
+  },
+  "confirm": {
+    "additional": {
+      "candidate": {
+        "semantic_scope.R": 8
+      },
+      "safety": {
+        "semantic_scope.R": 8
+      }
+    },
+    "scores": {
+      "before": {
+        "A": 79,
+        "R": 33,
+        "U": 14,
+        "X": 0,
+        "blocked": 21,
+        "cost": [
+          26,
+          66,
+          106
+        ],
+        "false": 6,
+        "false_pct": 7.59,
+        "miss": 20,
+        "miss_pct": 60.61,
+        "n": 126,
+        "noncopy": 70,
+        "noncopy_false": 6,
+        "noncopy_false_pct": 8.57,
+        "uncertain_blocked": 2,
+        "usable": 53,
+        "warned": 8
+      },
+      "candidate": {
+        "A": 79,
+        "R": 33,
+        "U": 14,
+        "X": 0,
+        "blocked": 29,
+        "cost": [
+          18,
+          42,
+          66
+        ],
+        "false": 6,
+        "false_pct": 7.59,
+        "miss": 12,
+        "miss_pct": 36.36,
+        "n": 126,
+        "noncopy": 70,
+        "noncopy_false": 6,
+        "noncopy_false_pct": 8.57,
+        "uncertain_blocked": 2,
+        "usable": 53,
+        "warned": 7
+      },
+      "safety": {
+        "A": 79,
+        "R": 33,
+        "U": 14,
+        "X": 0,
+        "blocked": 29,
+        "cost": [
+          18,
+          42,
+          66
+        ],
+        "false": 6,
+        "false_pct": 7.59,
+        "miss": 12,
+        "miss_pct": 36.36,
+        "n": 126,
+        "noncopy": 70,
+        "noncopy_false": 6,
+        "noncopy_false_pct": 8.57,
+        "uncertain_blocked": 2,
+        "usable": 53,
+        "warned": 7
+      }
+    }
+  },
+  "enterprise": {
+    "additional": {
+      "candidate": {
+        "semantic_cause.A": 1,
+        "semantic_cause.R": 3,
+        "semantic_cause.U": 2,
+        "semantic_scope.R": 10,
+        "semantic_subject.U": 1
+      },
+      "safety": {
+        "semantic_cause.A": 1,
+        "semantic_cause.R": 3,
+        "semantic_cause.U": 2,
+        "semantic_scope.R": 10,
+        "semantic_subject.U": 1
+      }
+    },
+    "scores": {
+      "before": {
+        "A": 1094,
+        "R": 220,
+        "U": 156,
+        "X": 2,
+        "blocked": 184,
+        "cost": [
+          164,
+          380,
+          596
+        ],
+        "false": 56,
+        "false_pct": 5.12,
+        "miss": 108,
+        "miss_pct": 49.09,
+        "n": 1472,
+        "noncopy": 978,
+        "noncopy_false": 56,
+        "noncopy_false_pct": 5.73,
+        "uncertain_blocked": 14,
+        "usable": 845,
+        "warned": 85
+      },
+      "candidate": {
+        "A": 1094,
+        "R": 220,
+        "U": 156,
+        "X": 2,
+        "blocked": 201,
+        "cost": [
+          152,
+          342,
+          532
+        ],
+        "false": 57,
+        "false_pct": 5.21,
+        "miss": 95,
+        "miss_pct": 43.18,
+        "n": 1472,
+        "noncopy": 978,
+        "noncopy_false": 57,
+        "noncopy_false_pct": 5.83,
+        "uncertain_blocked": 17,
+        "usable": 844,
+        "warned": 92
+      },
+      "safety": {
+        "A": 1094,
+        "R": 220,
+        "U": 156,
+        "X": 2,
+        "blocked": 201,
+        "cost": [
+          152,
+          342,
+          532
+        ],
+        "false": 57,
+        "false_pct": 5.21,
+        "miss": 95,
+        "miss_pct": 43.18,
+        "n": 1472,
+        "noncopy": 978,
+        "noncopy_false": 57,
+        "noncopy_false_pct": 5.83,
+        "uncertain_blocked": 17,
+        "usable": 844,
+        "warned": 92
+      }
+    }
+  },
+  "long": {
+    "additional": {
+      "candidate": {},
+      "safety": {}
+    },
+    "scores": {
+      "before": {
+        "A": 160,
+        "R": 43,
+        "U": 23,
+        "X": 0,
+        "blocked": 35,
+        "cost": [
+          34,
+          78,
+          122
+        ],
+        "false": 12,
+        "false_pct": 7.5,
+        "miss": 22,
+        "miss_pct": 51.16,
+        "n": 226,
+        "noncopy": 145,
+        "noncopy_false": 12,
+        "noncopy_false_pct": 8.28,
+        "uncertain_blocked": 2,
+        "usable": 126,
+        "warned": 15
+      },
+      "candidate": {
+        "A": 160,
+        "R": 43,
+        "U": 23,
+        "X": 0,
+        "blocked": 35,
+        "cost": [
+          34,
+          78,
+          122
+        ],
+        "false": 12,
+        "false_pct": 7.5,
+        "miss": 22,
+        "miss_pct": 51.16,
+        "n": 226,
+        "noncopy": 145,
+        "noncopy_false": 12,
+        "noncopy_false_pct": 8.28,
+        "uncertain_blocked": 2,
+        "usable": 126,
+        "warned": 18
+      },
+      "safety": {
+        "A": 160,
+        "R": 43,
+        "U": 23,
+        "X": 0,
+        "blocked": 35,
+        "cost": [
+          34,
+          78,
+          122
+        ],
+        "false": 12,
+        "false_pct": 7.5,
+        "miss": 22,
+        "miss_pct": 51.16,
+        "n": 226,
+        "noncopy": 145,
+        "noncopy_false": 12,
+        "noncopy_false_pct": 8.28,
+        "uncertain_blocked": 2,
+        "usable": 126,
+        "warned": 18
+      }
+    }
+  },
+  "other": {
+    "additional": {
+      "candidate": {
+        "semantic_cause.R": 3,
+        "semantic_scope.A": 2,
+        "semantic_subject.A": 2
+      },
+      "safety": {
+        "semantic_cause.R": 3,
+        "semantic_scope.A": 2,
+        "semantic_subject.A": 2
+      }
+    },
+    "scores": {
+      "before": {
+        "A": 403,
+        "R": 148,
+        "U": 117,
+        "X": 6,
+        "blocked": 78,
+        "cost": [
+          126,
+          342,
+          558
+        ],
+        "false": 18,
+        "false_pct": 4.47,
+        "miss": 108,
+        "miss_pct": 72.97,
+        "n": 674,
+        "noncopy": 318,
+        "noncopy_false": 18,
+        "noncopy_false_pct": 5.66,
+        "uncertain_blocked": 14,
+        "usable": 267,
+        "warned": 27
+      },
+      "candidate": {
+        "A": 403,
+        "R": 148,
+        "U": 117,
+        "X": 6,
+        "blocked": 85,
+        "cost": [
+          127,
+          337,
+          547
+        ],
+        "false": 22,
+        "false_pct": 5.46,
+        "miss": 105,
+        "miss_pct": 70.95,
+        "n": 674,
+        "noncopy": 318,
+        "noncopy_false": 22,
+        "noncopy_false_pct": 6.92,
+        "uncertain_blocked": 14,
+        "usable": 265,
+        "warned": 32
+      },
+      "safety": {
+        "A": 403,
+        "R": 148,
+        "U": 117,
+        "X": 6,
+        "blocked": 85,
+        "cost": [
+          127,
+          337,
+          547
+        ],
+        "false": 22,
+        "false_pct": 5.46,
+        "miss": 105,
+        "miss_pct": 70.95,
+        "n": 674,
+        "noncopy": 318,
+        "noncopy_false": 22,
+        "noncopy_false_pct": 6.92,
+        "uncertain_blocked": 14,
+        "usable": 265,
+        "warned": 32
+      }
+    }
+  },
+  "route": {
+    "additional": {
+      "candidate": {
+        "semantic_scope.R": 1
+      },
+      "safety": {
+        "semantic_scope.R": 1
+      }
+    },
+    "scores": {
+      "before": {
+        "A": 333,
+        "R": 39,
+        "U": 34,
+        "X": 2,
+        "blocked": 41,
+        "cost": [
+          39,
+          83,
+          127
+        ],
+        "false": 17,
+        "false_pct": 5.11,
+        "miss": 22,
+        "miss_pct": 56.41,
+        "n": 408,
+        "noncopy": 312,
+        "noncopy_false": 17,
+        "noncopy_false_pct": 5.45,
+        "uncertain_blocked": 5,
+        "usable": 269,
+        "warned": 24
+      },
+      "candidate": {
+        "A": 333,
+        "R": 39,
+        "U": 34,
+        "X": 2,
+        "blocked": 42,
+        "cost": [
+          38,
+          80,
+          122
+        ],
+        "false": 17,
+        "false_pct": 5.11,
+        "miss": 21,
+        "miss_pct": 53.85,
+        "n": 408,
+        "noncopy": 312,
+        "noncopy_false": 17,
+        "noncopy_false_pct": 5.45,
+        "uncertain_blocked": 5,
+        "usable": 269,
+        "warned": 25
+      },
+      "safety": {
+        "A": 333,
+        "R": 39,
+        "U": 34,
+        "X": 2,
+        "blocked": 42,
+        "cost": [
+          38,
+          80,
+          122
+        ],
+        "false": 17,
+        "false_pct": 5.11,
+        "miss": 21,
+        "miss_pct": 53.85,
+        "n": 408,
+        "noncopy": 312,
+        "noncopy_false": 17,
+        "noncopy_false_pct": 5.45,
+        "uncertain_blocked": 5,
+        "usable": 269,
+        "warned": 25
+      }
+    }
+  },
+  "sealed": {
+    "additional": {
+      "candidate": {
+        "semantic_cause.A": 1,
+        "semantic_cause.R": 2,
+        "semantic_cause.U": 2,
+        "semantic_scope.R": 1,
+        "semantic_subject.U": 1
+      },
+      "safety": {
+        "semantic_cause.A": 1,
+        "semantic_cause.R": 2,
+        "semantic_cause.U": 2,
+        "semantic_scope.R": 1,
+        "semantic_subject.U": 1
+      }
+    },
+    "scores": {
+      "before": {
+        "A": 185,
+        "R": 32,
+        "U": 31,
+        "X": 0,
+        "blocked": 29,
+        "cost": [
+          23,
+          51,
+          79
+        ],
+        "false": 9,
+        "false_pct": 4.86,
+        "miss": 14,
+        "miss_pct": 43.75,
+        "n": 248,
+        "noncopy": 157,
+        "noncopy_false": 9,
+        "noncopy_false_pct": 5.73,
+        "uncertain_blocked": 2,
+        "usable": 133,
+        "warned": 20
+      },
+      "candidate": {
+        "A": 185,
+        "R": 32,
+        "U": 31,
+        "X": 0,
+        "blocked": 36,
+        "cost": [
+          21,
+          43,
+          65
+        ],
+        "false": 10,
+        "false_pct": 5.41,
+        "miss": 11,
+        "miss_pct": 34.38,
+        "n": 248,
+        "noncopy": 157,
+        "noncopy_false": 10,
+        "noncopy_false_pct": 6.37,
+        "uncertain_blocked": 5,
+        "usable": 132,
+        "warned": 17
+      },
+      "safety": {
+        "A": 185,
+        "R": 32,
+        "U": 31,
+        "X": 0,
+        "blocked": 36,
+        "cost": [
+          21,
+          43,
+          65
+        ],
+        "false": 10,
+        "false_pct": 5.41,
+        "miss": 11,
+        "miss_pct": 34.38,
+        "n": 248,
+        "noncopy": 157,
+        "noncopy_false": 10,
+        "noncopy_false_pct": 6.37,
+        "uncertain_blocked": 5,
+        "usable": 132,
+        "warned": 17
+      }
+    }
+  },
+  "transfer": {
+    "additional": {
+      "candidate": {
+        "semantic_cause.R": 1
+      },
+      "safety": {
+        "semantic_cause.R": 1
+      }
+    },
+    "scores": {
+      "before": {
+        "A": 103,
+        "R": 20,
+        "U": 15,
+        "X": 0,
+        "blocked": 15,
+        "cost": [
+          15,
+          35,
+          55
+        ],
+        "false": 5,
+        "false_pct": 4.85,
+        "miss": 10,
+        "miss_pct": 50.0,
+        "n": 138,
+        "noncopy": 90,
+        "noncopy_false": 5,
+        "noncopy_false_pct": 5.56,
+        "uncertain_blocked": 0,
+        "usable": 82,
+        "warned": 12
+      },
+      "candidate": {
+        "A": 103,
+        "R": 20,
+        "U": 15,
+        "X": 0,
+        "blocked": 16,
+        "cost": [
+          14,
+          32,
+          50
+        ],
+        "false": 5,
+        "false_pct": 4.85,
+        "miss": 9,
+        "miss_pct": 45.0,
+        "n": 138,
+        "noncopy": 90,
+        "noncopy_false": 5,
+        "noncopy_false_pct": 5.56,
+        "uncertain_blocked": 0,
+        "usable": 82,
+        "warned": 12
+      },
+      "safety": {
+        "A": 103,
+        "R": 20,
+        "U": 15,
+        "X": 0,
+        "blocked": 16,
+        "cost": [
+          14,
+          32,
+          50
+        ],
+        "false": 5,
+        "false_pct": 4.85,
+        "miss": 9,
+        "miss_pct": 45.0,
+        "n": 138,
+        "noncopy": 90,
+        "noncopy_false": 5,
+        "noncopy_false_pct": 5.56,
+        "uncertain_blocked": 0,
+        "usable": 82,
+        "warned": 12
+      }
+    }
+  }
+}
