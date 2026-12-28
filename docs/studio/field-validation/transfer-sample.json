@@ -1,0 +1,47 @@
+{
+  "archive": {
+    "pdf": "f9059d4f9c14cb590fbbad636173576b46a75e5ede00af0cdd35db52e9c29cfa",
+    "web": "2fdf2781565c62dadc20de6c7d1a39f9c475a63962a8731e8d5a094049790a6d"
+  },
+  "counts": {
+    "pdf": {
+      "date": 4,
+      "identity": 24,
+      "no_new_intact_answer": 75,
+      "previous_issuer": 108,
+      "repeat_issuer": 15,
+      "selected": 58,
+      "total": 288,
+      "unavailable_RemoteProtocolError": 4
+    },
+    "web": {
+      "previous_issuer": 25,
+      "repeat_issuer": 1,
+      "selected": 11,
+      "total": 61,
+      "unavailable_date": 10,
+      "unavailable_identity": 5,
+      "unavailable_no_answer": 9
+    }
+  },
+  "input": "cd930f2d948ba8b3ea9939a42e94a935d9093ec65de9aa20aa3662fd40dcbf53",
+  "n": 69,
+  "reserve": 0,
+  "sources": {
+    "pdf": 58,
+    "web": 11
+  },
+  "strata": {
+    "number": 16,
+    "ordinary": 26,
+    "scope": 27
+  },
+  "years": {
+    "2020": 1,
+    "2021": 41,
+    "2022": 2,
+    "2024": 9,
+    "2025": 15,
+    "2026": 1
+  }
+}
