@@ -18,7 +18,7 @@ OWNER = re.compile(r"归母|归属|母公司|股东|所有者")
 # Markers of a surviving qualification, including conditional and purpose clauses.
 SOFT = re.compile(
     r"考虑|尝试|或许|争取|打算|计划|规划|(?<![虚模])拟(?!合)|目标|预计|预期|谋划|希望|或将|可望|有望|展望|预测|建议|筹划|承诺|设想|探索|"
-    r"力争|有意|可能|如果|一旦|若|须|需|审议|决议|有助于|决定|讨论|方案|倡议|提议|意向|准备|力求|旨在|争做|期望|有待|以期|打算|或可|"
+    r"力争|有意|可能|如果|一旦|若|须|需(?!求)|审议|决议|有助于|决定|讨论|方案|倡议|提议|意向|准备|力求|旨在|争做|期望|有待|以期|或可|"
     r"暂定|取决于|视情况|预案|致力于|以便|尚待|致力|预估|尚未|未能|并未|不排除"
 )
 FUTURE = re.compile(r"将|未来|下一步|计划中|会于|明年|来年|后续")
@@ -36,14 +36,11 @@ MODAL = re.compile(
     r"(?P<attempt>考虑(?!到)|尝试|拟于|拟将|(?<![模虚起草比摹])拟(?!回复|答复|议|稿|定|写|合|态|人)|"
     r"计划(?=新|增|明|投|开|建|提|达|于|完|推|进|启|扩|降|减|实|组|发|引|在|于|采购|拓)|规划(?=业务|范围|项目|建设)|是成为)"
     r"|(?P<prediction>预计|预期|或将|有望|可能|将会|未来)"
-    r"|(?P<scope>阶段性|暂时性|短期性)"
+    r"|(?P<scope>阶段性|暂时性|短期性|部分|少数|个别|特定)"
     r"|(?P<ability>可有效|可以|能够|有助于|可(?:以)?(?=提|增|节|改|降|优|缩|扩))"
 )
 COMPLETE = re.compile(
     r"已经|已(?:经|达|提|实|增|降|完|进|将|为|在|开|建|获)|实现了|完成了|提升了|优化了|减少了|提高了|降低了|增加了|改善了|缩短了"
-)
-EVENT = re.compile(
-    r"规划|计划|拟|预|考虑|尝试|有望|可能|未来|成为|阶段性|暂时性|短期性|可|能够|有助"
 )
 
 
@@ -97,19 +94,30 @@ def target_of(src, dst, m):
     tail = CLAUSE.split(src[m.end() :], maxsplit=1)[0][:24]
     if not tail or tail.startswith(("的", "书", "性", "内")):
         return None
-    best = SequenceMatcher(None, tail, dst, autojunk=False).find_longest_match()
+    matches = SequenceMatcher(None, tail, dst, autojunk=False).get_matching_blocks()
+    best = max(matches, key=lambda block: block.size)
     token = tail[best.a : best.a + best.size]
-    if best.size < 4 or best.a > 6 or src.count(token) != 1 or dst.count(token) != 1:
+    if best.size < 4 or src.count(token) != 1 or dst.count(token) != 1:
         return None
+    if best.a > 6:
+        # If a list was reordered, require a second alignment in this
+        # very clause near the original operator, not just a shared topic.
+        linked = any(
+            x.a <= 6
+            and x.size >= 2
+            and 0 < best.b - x.b <= 14
+            and not CLAUSE.search(dst[x.b : best.b])
+            for x in matches
+        )
+        if not linked:
+            return None
     if not re.search("[一-鿿]{2}", re.sub(r"\d+[年月日号]", "", token)):
         return None
     if CLAUSE.search(token):
         return None
-    return (
-        CLAUSE.split(dst[: best.b])[-1][-18:]
-        + token
-        + CLAUSE.split(dst[best.b + best.size :], maxsplit=1)[0][:8]
-    )
+    before = CLAUSE.split(dst[: best.b])[-1][-18:]
+    after = CLAUSE.split(dst[best.b + best.size :], maxsplit=1)[0][:9]
+    return before + token + after
 
 
 def event_status(src, dst, trigger):
@@ -117,11 +125,15 @@ def event_status(src, dst, trigger):
         if m[0] in dst and m[0] != "拟":
             continue
         part = target_of(src, dst, m)
-        if not part or SOFT.search(part):
+        if not part:
             continue
         if m.lastgroup == "scope":
-            if not re.search(r"暂|阶段|一度|短期|当时|曾经|部分", part):
+            if not re.search(
+                r"暂|阶段|一度|短期|当时|曾经|部分|一些|主要|少数|个别|特定|有些|相关|若干", part
+            ):
                 yield Finding("limited_event", "scope", m[0], "event")
+        elif SOFT.search(part):
+            continue
         elif m.lastgroup == "attempt":
             if (
                 FUTURE.search(part)
@@ -130,12 +142,16 @@ def event_status(src, dst, trigger):
             ):
                 continue
             if m[0] in ("计划", "规划") and re.search(
-                r"激励|持股|发展|规划|行动|五年|工作", src[max(0, m.start() - 5) : m.start()]
+                r"(?:激励|持股|发展|规划|行动|五年|工作)$", src[max(0, m.start() - 5) : m.start()]
             ):
                 continue
             yield Finding("planned_event", "qualifier_plan", m[0], "event")
         elif m.lastgroup == "ability" and COMPLETE.search(part) and not LIMIT.search(part):
-            yield Finding("completed_effect", "qualifier_capacity", m[0], "event")
+            # Require the very same predicate to have gained perfective
+            # aspect, not the mere presence of 已 in a different event.
+            predicate = src[m.end() : m.end() + 2]
+            if predicate + "了" in part or "已" + predicate in part:
+                yield Finding("actualized", "qualifier_capacity", m[0], "event")
         elif m.lastgroup == "prediction" and not FUTURE.search(part) and not LIMIT.search(part):
             if trigger == "qualifier_forecast" or COMPLETE.search(part) or AMOUNT.search(part):
                 yield Finding("projection", "qualifier_forecast", m[0], "event")
@@ -164,7 +180,7 @@ def investigate(source, claim):
         found.append(
             Finding("specificity", issue, source[slice(*span)] if span else "", "specificity")
         )
-    if EVENT.search(src):
+    if MODAL.search(src):
         tried.append("event")
         found.extend(event_status(src, dst, issue))
     return found, (issue, span), tried
