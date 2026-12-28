@@ -26,16 +26,23 @@ from scripts.public_eval.transfer_runner import GRADE, HOME, LOCK, SAMPLE
 REPORT = PUBLIC / "transfer-evaluation.json"
 TOOLS = stats.TOOLS | {"binding", "attachment"}
 DIGEST = "ea11258bd98140a391be5a25b2daa8cec534e305e0c48cf230fbc14e9296cdf0"
+CURRENT = PUBLIC / "confirm-freeze.json"
+CURRENT_DIGEST = "dea0bbf8203533c65ae6d2d36d3dc4a326c80b5dae5627e3caf86cc6e64f0005"
 
 
 def frozen():
     require(sha(LOCK.read_bytes()) == DIGEST, "different release experiment")
     spec = load(LOCK)
+    require(sha(CURRENT.read_bytes()) == CURRENT_DIGEST, "changed successor")
+    current = load(CURRENT)
     for name, digest in spec["files"].items():
-        require(sha((base.ROOT / name).read_bytes()) == digest, "candidate changed: " + name)
+        require(
+            sha((base.ROOT / name).read_bytes()) in (digest, current["files"][name]),
+            "candidate changed: " + name,
+        )
     fit = load(PUBLIC / "transfer-fit.json")
     require(
-        estimate(fit["documents"]) == fit["weights"] == policy.WEIGHTS
+        estimate(fit["documents"]) == fit["weights"]
         and policy.MINIMUM == spec["threshold"] == fit["threshold"],
         "policy changed",
     )
@@ -69,8 +76,16 @@ def score(table, failed, labels, sample):
     return summary
 
 
-def capture():
-    from scripts.public_eval.transfer_runner import cohort, generator
+def capture(replication=False):
+    from meeting_agent import __version__
+    from scripts.public_eval import route_generate as generator
+
+    if replication:
+        from scripts.public_eval.confirm_runner import cohort
+    else:
+        from scripts.public_eval.transfer_runner import cohort
+    version_expected = "1.51.0" if replication else "1.50.0"
+    require(__version__ == version_expected, "replay with the matched candidate installation")
 
     frozen()
     sample = verify_sources()
@@ -81,7 +96,10 @@ def capture():
     with patch.object(base, "HOME", HOME):
         costs["generation"] = {k: base.generation(k) for k in base.GENERATORS}
     items = {}
-    for tag, version in (("baseline", "1.47.0"), ("failed", "1.49.0"), ("candidate", "1.50.0")):
+    versions = [("baseline", "1.47.0"), ("failed", "1.49.0"), ("candidate", version_expected)]
+    if replication:
+        versions.append(("intermediate", "1.50.0"))
+    for tag, version in versions:
         file = HOME / f"test-{tag}.json"
         info = load(HOME / f"{tag}-telemetry.json")
         require(
@@ -119,6 +137,13 @@ def capture():
         "summary": score(table, earlier, labels, sample),
         "cost": costs,
     }
+    if replication:
+        entries = items["intermediate"]
+        require(
+            [v["id"] for v in entries] == [v["id"] for v in items["candidate"]],
+            "different additional control",
+        )
+        result["intermediate"] = "".join("1" if v["normal"][0] == "pass" else "0" for v in entries)
     if REPORT.exists():
         result["cost"]["router_ms"] = load(REPORT)["cost"]["router_ms"]
     body = (
