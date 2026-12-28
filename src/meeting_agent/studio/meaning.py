@@ -8,6 +8,9 @@ from meeting_agent.studio.relations import changed_list, compare_relation
 
 REVIEW_RELATIONS = frozenset({"causal", "attribution", "speech_act"})
 REASONS = {
+    "measure_basis": "数字相同，但对应的统计口径可能有变。请核对报表归属、扣除项或现金流类别。",
+    "measure_metric": "数字在原话中属于另一项指标。请核对指标名称。",
+    "measure_comparison": "相同数值的对比期间或增减方向不一致。请核对同比、环比及升降方向。",
     "qualifier_plan": "原话谈到计划或目标，改述可能把它写成了现有业务或身份。",
     "qualifier_forecast": "请核对时间和把握程度，原话中的预期或可能性在改述中可能丢失。",
     "qualifier_capacity": "原话描述的是能力或潜在效果，改述可能把它写成了实际成果。",

@@ -12,6 +12,7 @@ from meeting_agent.studio.meaning import (
     corrected_later,
     meaning_issue,
 )
+from meeting_agent.studio.measure_links import measure_issue
 from meeting_agent.studio.qualifiers import review_change
 
 MAX_INFERENCES = 16
@@ -54,9 +55,10 @@ class ClaimGuard:
             else:
                 return reason
         if draft_answer and not decision and len(sources) == 1:
-            issue, self.focus = review_change(sources[0], claim)
-            if issue:
-                return issue
+            for check in (measure_issue, review_change):
+                issue, self.focus = check(sources[0], claim)
+                if issue:
+                    return issue
         if self.model and not any(clean(claim) == clean(v) for v in sources):
             scores = self._score(claim, sources)
             if scores is not None:
@@ -189,7 +191,7 @@ def check_result(tool, result, turns, verifier=None):
                             "reason": REASONS[risk],
                             **(
                                 {"source_span": guard.focus}
-                                if risk.startswith("qualifier_") and guard.focus
+                                if risk.startswith(("qualifier_", "measure_")) and guard.focus
                                 else {}
                             ),
                         }
@@ -214,4 +216,4 @@ def check_result(tool, result, turns, verifier=None):
     if withheld:
         result["withheld"] = withheld
     result["claim_checks"] = guard.summary()
-    result["claim_protocol"] = "qualifiers-1"
+    result["claim_protocol"] = "qualifiers-2"
