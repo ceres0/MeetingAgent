@@ -18,10 +18,10 @@ class ParagraphFixture:
             return json.dumps({"items": [{"text": "不批准上线，继续内部测试。", "refs": ["t1"]}]})
         if text == "采购价格下降。":
             return json.dumps({"items": [{"text": "采购价格上升了90%。", "refs": ["t1"]}]})
-        if text == "🧱工厂规划业务包括总装、维修与巡检，详细安排将在下周交流。":
-            return json.dumps(
-                {"items": [{"text": "工厂业务包括总装、维修与巡检。", "refs": ["t1"]}]}
-            )
+        if text == "公司本月计提存货跌价准备约2亿元，完整说明请参阅后续材料。":
+            return json.dumps({"items": [{"text": "公司计提存货跌价准备2亿元。", "refs": ["t1"]}]})
+        if text == "🧱公司去年归母净利润为8亿元，完整说明请参阅正式报告。":
+            return json.dumps({"items": [{"text": "公司去年净利润8亿元。", "refs": ["t1"]}]})
         raise AssertionError("only the selected passage should reach the local rewriter")
 
 
@@ -45,6 +45,13 @@ class LocalFixture:
             s not in raw for s in ("林悦", "周航", "拾光", "example.test", "13800123456", "项目甲")
         )
         ref, alias, _ = payload["turns"][0]
+        if "财务摘要" in (payload.get("question") or ""):
+            return {
+                "items": [
+                    {"text": "公司去年净利润8亿元。", "refs": ["t5"]},
+                    {"text": "公司计提存货跌价准备2亿元。", "refs": ["t4"]},
+                ]
+            }, 20
         if "评审结论是不批准上线" in raw:
             return {
                 "items": [

@@ -126,7 +126,8 @@ export async function cloud(
   );
   const concise =
     tool === "ask" && choice("压缩改写本次回答（试用）", plan.condense);
-  const strict = tool === "ask" && strictEvidenceOption(plan.strict_evidence);
+  const strict =
+    tool === "ask" && strictEvidenceOption(tool, plan.strict_evidence);
   const words = h("textarea", {
     placeholder: "可填项目代号、机构名称等，每行一个",
     maxlength: 2100,
@@ -950,14 +951,23 @@ function reviewSource(note) {
     },
     "btn sm",
     "right",
-    { title: "定位到" + stamp(turn) + "的限定语", "data-ref": ref },
+    { title: "定位到" + stamp(turn) + "的相关原话", "data-ref": ref },
   );
+}
+function reviewExplanation(note) {
+  const evidence = note.route?.detail;
+  return [
+    sub(note.reason),
+    evidence && evidence !== note.reason && sub(evidence),
+    div("row wrap", reviewSource(note)),
+  ];
 }
 export function claimNotice(result) {
   const checks = result.claim_checks;
   const notes = result.withheld || [];
   const retained = result.claim_advice || [];
   const singleDraft = result.state === "draft" && retained.length === 1;
+  const automatic = (rows) => rows.every((note) => note.route?.mode === "auto");
   const sections = {
     items: "回答",
     lines: "稿件",
@@ -980,15 +990,16 @@ export function claimNotice(result) {
     notes.length > 0 &&
       div(
         "small-card",
-        h("strong", {}, "已撤下 " + notes.length + " 条待核对的说法"),
-        notes.map((note) =>
-          div(
-            "stack-tight",
-            sub(note.reason),
-            div("row wrap", reviewSource(note)),
-          ),
+        h(
+          "strong",
+          {},
+          automatic(notes)
+            ? "自动复核 · 已撤下 " + notes.length + " 条"
+            : "已撤下 " + notes.length + " 条待核对的说法",
         ),
-        sub("点击查看原话。撤下的内容不会进入任务或导出稿。"),
+        notes.map((note) => div("stack-tight", reviewExplanation(note))),
+        result.state !== "source_only" &&
+          sub("撤下的内容不会进入任务或导出稿。"),
       ),
     skipped > 0 &&
       hint(
@@ -1005,15 +1016,19 @@ export function claimNotice(result) {
           class: "details claim-cautions",
           open: retained.some(
             (note) =>
-              note.source_span || /^(qualifier|measure)_/.test(note.issue),
+              note.route ||
+              note.source_span ||
+              /^(qualifier|measure|route)_/.test(note.issue),
           ),
         },
         h(
           "summary",
           {},
-          singleDraft
-            ? "核对保留的改写"
-            : "保留了 " + retained.length + " 条待核对的说法，查看依据",
+          automatic(retained)
+            ? "自动复核 · 保留并提醒"
+            : singleDraft
+              ? "核对保留的改写"
+              : "保留了 " + retained.length + " 条待核对的说法，查看依据",
         ),
         retained.map((note) =>
           div(
@@ -1027,13 +1042,12 @@ export function claimNotice(result) {
                   note.position +
                   " 条",
               ),
-            sub(note.reason),
-            div("row wrap", reviewSource(note)),
+            reviewExplanation(note),
           ),
         ),
         sub(
           singleDraft
-            ? "复制时将附带这条提醒。"
+            ? "复制附带提醒，关闭后不保存。"
             : "保留表示没有足够证据判定错误，请核对后再使用。",
         ),
       ),

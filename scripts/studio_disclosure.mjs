@@ -132,6 +132,7 @@ try {
   assert.match(actual, /〔成员/);
   assert.match(actual, /〔已遮盖〕/);
   assert(!(await strict.isChecked()));
+  await dialog.getByText(/自动撤下或提醒，仍可能漏检/).waitFor();
   await strict.check();
   assert(!(await button("确认发送并分析").isVisible()));
   assert(!(await preview.isVisible()));
@@ -240,17 +241,22 @@ try {
   assert.equal(summary.confirmed, 1);
   summary.headingPreview = true;
 
-  // A supplementary Unicode character before the qualifier distinguishes
-  // server code point offsets from JavaScript UTF-16 offsets.
-  const planned = "🧱工厂规划业务包括总装、维修与巡检，详细安排将在下周交流。";
-  const rejected = "工厂业务包括总装、维修与巡检。";
+  const estimate = "公司本月计提存货跌价准备约2亿元，完整说明请参阅后续材料。";
+  const tentative = "公司计提存货跌价准备2亿元。";
+  // A supplementary character distinguishes code point and UTF-16 offsets.
+  const earnings = "🧱公司去年归母净利润为8亿元，完整说明请参阅正式报告。";
+  const rejected = "公司去年净利润8亿元。";
   const gate = {
     title: "上线复核演练",
     parts: [
       {
-        content:
-          "李宁：评审结论是不批准上线，继续内部测试。\n叶秋：采购价格下降。\n陈晨：项目组选择年度订购。\n苏桐：" +
-          planned,
+        content: [
+          "李宁：评审结论是不批准上线，继续内部测试。",
+          "叶秋：采购价格下降。",
+          "陈晨：项目组选择年度订购。",
+          "苏桐：" + estimate,
+          "徐文：" + earnings,
+        ].join("\n"),
       },
     ],
   };
@@ -383,95 +389,160 @@ try {
   await button("下一段").click();
   await button("下一段").click();
   const quote = page.locator(".quote-turn.selected > p.flow-text");
-  assert.equal(await quote.innerText(), planned);
-  const enforce = page.locator(".quote-rewrite").getByRole("checkbox", {
-    name: "本次严格复核",
-  });
-  const locate = button("查看原话中的“规划”");
-  assert(!(await enforce.isChecked()));
+  const panel = page.locator(".quote-rewrite");
+  const enforce = panel.getByRole("checkbox", { name: "本次严格复核" });
   let calls = 0;
   page.on("request", (r) => {
     if (r.url().endsWith("/rewrite")) calls++;
   });
-  const warned = page.waitForResponse((r) => r.url().endsWith("/rewrite"));
-  await rewrite.click();
-  const first = await (await warned).json();
-  assert.equal(first.state, "draft");
-  assert.equal(first.strict_evidence, false);
-  assert.equal(first.claim_advice[0].issue, "qualifier_plan");
-  assert.deepEqual(first.claim_advice[0].source_span, [3, 5]);
-  await locate.waitFor();
-  assert.equal(calls, 1);
-  assert(!(await enforce.isVisible()));
-  assert((await local.innerText()).includes(rejected));
-  assert((await local.innerText()).includes(first.claim_advice[0].reason));
-  assert.match(await local.innerText(), /复制时将附带这条提醒/);
-  assert(
-    await local.evaluate((node) => node.scrollWidth <= node.clientWidth + 1),
-  );
-  await page.locator("#toast").waitFor({ state: "hidden" });
-  await page.screenshot({ path: join(out, "qualifier-warning-mobile.png") });
-  await button("复制草稿").click();
-  const warnedCopy = await page.evaluate(
-    () => document.documentElement.dataset.copied,
-  );
-  assert(warnedCopy.includes("第 1 条待核对"));
-  assert(warnedCopy.includes(first.claim_advice[0].reason));
-  assert(warnedCopy.includes(rejected));
-  await locate.click();
-  await quote.locator("mark").waitFor();
-  assert.equal(await quote.innerText(), planned);
-  assert.deepEqual(await quote.locator("mark").allTextContents(), ["规划"]);
-  // Do not let the first highlight satisfy the strict-mode assertion.
+  const checkRoute = async ({
+    source,
+    text,
+    ref,
+    cue,
+    check,
+    mode,
+    action,
+    capture,
+  }) => {
+    const forced = mode === "strict";
+    const blocked = action === "withhold";
+    const prior = calls;
+    assert.equal(await quote.innerText(), source);
+    assert.equal(await quote.locator("mark").count(), 0);
+    assert(!(await enforce.isChecked()));
+    await panel.getByText(/自动撤下或提醒，仍可能漏检/).waitFor();
+    if (forced) {
+      await enforce.check();
+      await panel.getByText(/可能误拦正确内容/).waitFor();
+    }
+    assert.equal(await local.innerText(), "");
+    assert.equal(calls, prior);
+    const checked = page.waitForResponse((r) => r.url().endsWith("/rewrite"));
+    await rewrite.click();
+    const reply = await (await checked).json();
+    assert.equal(calls, prior + 1);
+    assert.equal(reply.strict_evidence, forced);
+    assert.equal(reply.state, blocked ? "source_only" : "draft");
+    const [note] = blocked ? reply.withheld : reply.claim_advice;
+    assert.equal(note.route.mode, mode);
+    assert.equal(note.route.action, action);
+    assert.equal(note.route.check, check);
+    assert.deepEqual(note.refs, [ref]);
+    const offset = Array.from(source).indexOf(cue[0]);
+    assert.deepEqual(note.source_span, [
+      offset,
+      offset + Array.from(cue).length,
+    ]);
+    const locate = button("查看原话中的“" + cue + "”");
+    await locate.waitFor();
+    assert.equal(await locate.getAttribute("data-ref"), ref);
+    assert(!(await enforce.isVisible()));
+    const visible = await local.innerText();
+    assert(visible.includes(note.reason));
+    assert(note.route.detail && visible.includes(note.route.detail));
+    assert(visible.includes(forced ? "本次严格复核" : "自动复核"));
+    if (blocked) {
+      assert(!JSON.stringify(reply).includes(text));
+      assert(!(await page.locator("body").textContent()).includes(text));
+      assert.equal(await button("复制草稿").count(), 0);
+    } else {
+      assert(visible.includes(text));
+      assert.match(visible, /复制附带提醒/);
+    }
+    assert(
+      await local.evaluate((node) => node.scrollWidth <= node.clientWidth + 1),
+    );
+    await page.locator("#toast").waitFor({ state: "hidden" });
+    await page.screenshot({ path: join(out, capture + "-mobile.png") });
+    if (!blocked) {
+      await button("复制草稿").click();
+      const clipboard = await page.evaluate(
+        () => document.documentElement.dataset.copied,
+      );
+      assert(clipboard.includes("第 1 条待核对"));
+      assert(clipboard.includes(note.reason));
+      assert(clipboard.includes(text));
+    }
+    await locate.click();
+    await quote.locator("mark").waitFor();
+    assert(!(await enforce.isChecked()));
+    assert.equal(await quote.innerText(), source);
+    assert.deepEqual(await quote.locator("mark").allTextContents(), [cue]);
+    assert.equal(calls, prior + 1);
+  };
+  const weak = {
+    source: estimate,
+    text: tentative,
+    ref: "t4",
+    cue: "约",
+    check: "context",
+  };
+  await checkRoute({
+    ...weak,
+    mode: "auto",
+    action: "remind",
+    capture: "qualifier-warning",
+  });
+  // Clear all highlighting before checking the same passage in strict mode.
   await button("上一段").click();
   await button("下一段").click();
-  assert.equal(await quote.locator("mark").count(), 0);
-  assert(!(await enforce.isChecked()));
-  await enforce.check();
-  await page
-    .locator(".quote-rewrite")
-    .getByText(/可能误拦正确内容/)
-    .waitFor();
-  assert.equal(await local.innerText(), "");
-  assert.equal(calls, 1);
-  const checked = page.waitForResponse((r) => r.url().endsWith("/rewrite"));
-  await rewrite.click();
-  const reply = await (await checked).json();
-  assert.equal(calls, 2);
-  assert.equal(reply.strict_evidence, true);
-  assert.equal(reply.state, "source_only");
-  assert.equal(reply.withheld[0].issue, "qualifier_plan");
-  assert.deepEqual(reply.withheld[0].refs, ["t4"]);
-  assert.deepEqual(reply.withheld[0].source_span, [3, 5]);
-  assert(!JSON.stringify(reply).includes(rejected));
-  await locate.waitFor();
-  assert(!(await enforce.isVisible()));
-  assert.match(await local.innerText(), /本次严格复核/);
-  assert.equal(await locate.getAttribute("data-ref"), "t4");
-  assert.equal(await button("复制草稿").count(), 0);
-  assert(!(await page.locator("body").textContent()).includes(rejected));
-  assert(
-    await local.evaluate((node) => node.scrollWidth <= node.clientWidth + 1),
-  );
-  await page.locator("#toast").waitFor({ state: "hidden" });
-  await page.screenshot({ path: join(out, "qualifier-strict-mobile.png") });
-  await locate.click();
-  await quote.locator("mark").waitFor();
-  assert(!(await enforce.isChecked()));
-  assert.equal(await quote.innerText(), planned);
-  assert.deepEqual(await quote.locator("mark").allTextContents(), ["规划"]);
+  await checkRoute({
+    ...weak,
+    mode: "strict",
+    action: "withhold",
+    capture: "qualifier-strict",
+  });
+  await button("下一段").click();
+  await checkRoute({
+    source: earnings,
+    text: rejected,
+    ref: "t5",
+    cue: "归母",
+    check: "metric",
+    mode: "auto",
+    action: "withhold",
+    capture: "qualifier-auto",
+  });
   await page.screenshot({ path: join(out, "qualifier-mobile.png") });
   await button("复制发言").click();
   assert.equal(
     await page.evaluate(() => document.documentElement.dataset.copied),
-    planned,
+    earnings,
   );
   await button("上一段").click();
   assert.equal(await quote.locator("mark").count(), 0);
   assert.equal(summary.preview, before);
   assert.equal(summary.confirmed, 2);
+  assert.equal(calls, 3);
   summary.qualifierReview = true;
   summary.strictEvidence = true;
+
+  // A withheld answer before a retained one must never shift the warning's numbering.
+  await button("返回问答").click();
+  await page.setViewportSize({ width: 1360, height: 875 });
+  await page.getByLabel("问答方式").selectOption("model");
+  await page
+    .getByLabel("输入会议问题")
+    .fill("请整理财务摘要，说明计提和利润。");
+  await button("发送问题").click();
+  assert(!(await strict.isChecked()));
+  await button("确认发送并分析").click();
+  const exchange = page.locator(".messages .exchange").last();
+  await exchange.getByRole("button", { name: "查看原话中的“归母”" }).waitFor();
+  await exchange.getByRole("button", { name: "查看原话中的“约”" }).waitFor();
+  assert.equal(await exchange.locator(".answer-text").count(), 1);
+  assert((await exchange.innerText()).includes(tentative));
+  assert(!(await exchange.textContent()).includes(rejected));
+  await exchange.getByRole("button", { name: "复制回答" }).click();
+  const answer = await page.evaluate(
+    () => document.documentElement.dataset.copied,
+  );
+  assert(answer.includes("第 1 条待核对") && answer.includes(tentative));
+  assert(!answer.includes(rejected));
+  assert.equal(summary.confirmed, 3);
+  assert.equal(calls, 3);
+  summary.automaticEvidence = true;
 
   assert.equal(summary.external, 0);
   assert.deepEqual(errors, []);

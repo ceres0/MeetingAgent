@@ -16,22 +16,26 @@ import {
 } from "./ui.js";
 import { wordingChanges } from "./wording.js";
 
-export function strictEvidenceOption(active = false) {
+export function strictEvidenceOption(tool, active = false) {
   const { node, view } = choice("本次严格复核", active);
-  const help = sub(
-    "限定语或数字口径存疑时撤下改写，可能误拦正确内容。不会额外调用模型。",
-  );
-  help.hidden = !active;
-  node.addEventListener("change", () => {
-    help.hidden = !node.checked;
-  });
+  const help = sub("");
+  help.id = tool + "-evidence-help";
+  help.setAttribute("aria-live", "polite");
+  node.setAttribute("aria-describedby", help.id);
+  const explain = () => {
+    help.textContent = node.checked
+      ? "本次扩大撤下范围，可能误拦正确内容。不额外调用模型。"
+      : "默认按原话自动撤下或提醒，仍可能漏检。不额外调用模型。";
+  };
+  explain();
+  node.addEventListener("change", explain);
   return {
     node,
     view: div("stack-tight", view, help),
     reset() {
       node.checked = false;
       node.disabled = false;
-      help.hidden = true;
+      explain();
     },
   };
 }
@@ -82,7 +86,7 @@ export function localRewrite(turn, claimNotice, copyAnswer) {
     return sub("单段压缩最多 " + S.rewrite_limit + " 个字符，当前仅展示原话。");
   const doc = S.doc;
   const body = h("div", { class: "rewrite-result", "aria-live": "polite" });
-  const strict = strictEvidenceOption();
+  const strict = strictEvidenceOption("rewrite");
   const reset = () => {
     body.replaceChildren();
     controls.hidden = false;
@@ -155,7 +159,8 @@ export function localRewrite(turn, claimNotice, copyAnswer) {
             h("p", "flow-text", draft.text),
             notice,
             changes(turn.text, draft.text),
-            sub("请核对条件、对象和语气。关闭后不保存。"),
+            result.claim_advice?.length !== 1 &&
+              sub("请核对条件、对象和语气。关闭后不保存。"),
             div(
               "row wrap",
               btn(
