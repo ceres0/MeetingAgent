@@ -1,0 +1,33 @@
+{
+  "archive": {
+    "pdf": "340269a3fd6783c888a2a286ff9c8c7e9b0574c6a0cf55a974de55fadc8ecc15"
+  },
+  "counts": {
+    "pdf": {
+      "date": 2,
+      "identity": 44,
+      "no_new_intact_answer": 50,
+      "previous_issuer": 115,
+      "repeat_issuer": 8,
+      "selected": 63,
+      "total": 288,
+      "unavailable_HTTPStatusError": 1,
+      "unavailable_RemoteProtocolError": 3,
+      "unavailable_ValueError": 2
+    }
+  },
+  "input": "fada7341e29d98e12815c2aae9d4157306af0e28a5a5763393ea8cf54abb99c7",
+  "n": 63,
+  "sources": {
+    "pdf": 63
+  },
+  "strata": {
+    "number": 37,
+    "ordinary": 6,
+    "scope": 20
+  },
+  "years": {
+    "2025": 34,
+    "2026": 29
+  }
+}
