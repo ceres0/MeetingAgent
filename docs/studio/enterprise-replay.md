@@ -2,17 +2,18 @@
 
 ## 先复算公开结果
 
-在含 1.46 结果的发布分支执行。项目依赖就绪后不需要下载会议、训练模型或 API 密钥。前两条会对照冻结文件、成对结果表和判读记录，并重新计算区间、消融和敏感性分析。CI 可以复算计数，不能证明每条判读正确或验证发布者本机保留的原文。
+在 1.47 发布分支执行。项目依赖就绪后不需要下载会议、训练模型或 API 密钥。前三条会对照冻结文件、成对结果表和判读记录，并重新计算区间、消融和敏感性分析。CI 可以复算计数，不能证明每条判读正确或验证发布者本机保留的原文。
 
 ```bash
 uv sync --frozen --extra codex
 uv run --frozen --extra codex python -m scripts.public_eval.enterprise_verify
 uv run --frozen --extra codex python -m scripts.public_eval.enterprise_effects
+uv run --frozen --extra codex python -m scripts.public_eval.enterprise_modes
 uv run --frozen --extra codex python -m scripts.public_eval.field_scorecard
 uv run --frozen --extra codex pytest -q tests/studio/test_qualifiers.py tests/studio/test_measure_links.py tests/studio/test_enterprise_verify.py tests/studio/test_enterprise_effects.py
 ```
 
-读取表格时每两行是一家公司。列依次是来源、抽样线索、生成器、判读、照录、缩短一成、1.43 选择、新版选择、旧版可见提醒、新版可见提醒。只有 `pass` 算展示。失败原因可能是解析失败、硬检查、已有的语义检查或新增核验。未产生有效回答单列为 X。敏感性表中的 `basis_only` 使用从 1 开始的回答行号，决策串中 1 表示放行。聚合脚本不展示原文。1.44、1.45 的结果用于保留历史，当前实现不能伪装成当时的版本。
+读取表格时每两行是一家公司。列依次是来源、抽样线索、生成器、判读、照录、缩短一成、1.43 选择、新版选择、旧版可见提醒、新版可见提醒。只有 `pass` 算展示。失败原因可能是解析失败、硬检查、已有的语义检查或新增核验。未产生有效回答单列为 X。敏感性表中的 `basis_only` 使用从 1 开始的回答行号，决策串中 1 表示放行。聚合脚本不展示原文。1.47 的 default、default_notice、notified 依次表示可见、附有提醒、命中新信号。1.44、1.45 的结果用于保留历史，当前实现不能伪装成当时的版本。
 
 ## 从公开来源重建
 
@@ -22,7 +23,9 @@ uv run --frozen --extra codex pytest -q tests/studio/test_qualifiers.py tests/st
 
 ```bash
 set -e
-mkdir -p data/local/enterprise-v1/base
+mkdir -p data/local/enterprise-v1/base data/local/enterprise-v1/strict
+git archive 79791feb45ade3eea11186e08479b237d6a2f6c0 src | tar -x -C data/local/enterprise-v1/strict
+candidate="$PWD/data/local/enterprise-v1/strict/src"
 git archive c5a4f2fde1b3ee71c3e0809cb15df5d4b8c46dfc src | tar -x -C data/local/enterprise-v1/base
 old="$PWD/data/local/enterprise-v1/base/src"
 py="$PWD/.venv/bin/python"
@@ -49,15 +52,17 @@ for stage in bridge sealed long; do
   done
   "$py" -m scripts.public_eval.enterprise_generate "$stage" --show 1 4
   PYTHONPATH="$old" "$py" -m scripts.public_eval.enterprise_generate "$stage" --baseline
-  "$py" -m scripts.public_eval.enterprise_replay "$stage"
-  for path in "$old" src; do
+  PYTHONPATH="$candidate" "$py" -m scripts.public_eval.enterprise_replay "$stage"
+  for path in "$old" "$candidate" src; do
     PYTHONPATH="$path" "$modelpy" -m scripts.public_eval.enterprise_drafts "$stage" --model data/local/inquiry-1227
   done
+  PYTHONPATH=src "$py" -m scripts.public_eval.enterprise_modes --capture "$stage"
 done
-"$py" -m scripts.public_eval.enterprise_replay archive
+PYTHONPATH="$candidate" "$py" -m scripts.public_eval.enterprise_replay archive
+PYTHONPATH=src "$py" -m scripts.public_eval.enterprise_modes --capture archive
 ```
 
-原始留出实验先使用 `--show` 隐藏身份，再通过 `--labels` 锁定左、右两项判读。上面重放只读取预先发布的判读，不会重新判读。若要验证消融，可将两份报告中的标签与归属争议行号写入本机实验目录的 `{stage}-audit.json`，键为 `primary`、`second`、`basis_only`，分别对应主判读的 `labels` 和附表的两个同名字段。使用 `python -m scripts.public_eval.enterprise_effects --capture sealed` 和 `--capture long` 重新走服务接口，脚本会拒绝覆盖不一致的结果。
+原始留出实验先使用 `--show` 隐藏身份，再通过 `--labels` 锁定左、右两项判读。上面重放只读取预先发布的判读，不会重新判读。若要验证消融，可将两份报告中的标签与归属争议行号写入本机实验目录的 `{stage}-audit.json`，键为 `primary`、`second`、`basis_only`，分别对应主判读的 `labels` 和附表的两个同名字段。使用 `PYTHONPATH="$candidate" "$py" -m scripts.public_eval.enterprise_effects --capture sealed` 和 `--capture long` 重新走服务接口，脚本会拒绝覆盖不一致的结果。
 
 ## 重做训练与失败路线
 

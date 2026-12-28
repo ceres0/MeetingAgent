@@ -3,6 +3,7 @@ import {
   api,
   badge,
   btn,
+  choice,
   div,
   errors,
   h,
@@ -14,6 +15,26 @@ import {
   version,
 } from "./ui.js";
 import { wordingChanges } from "./wording.js";
+
+export function strictEvidenceOption(active = false) {
+  const { node, view } = choice("本次严格复核", active);
+  const help = sub(
+    "限定语或数字口径存疑时撤下改写，可能误拦正确内容。不会额外调用模型。",
+  );
+  help.hidden = !active;
+  node.addEventListener("change", () => {
+    help.hidden = !node.checked;
+  });
+  return {
+    node,
+    view: div("stack-tight", view, help),
+    reset() {
+      node.checked = false;
+      node.disabled = false;
+      help.hidden = true;
+    },
+  };
+}
 
 function changes(source, draft) {
   if (
@@ -61,16 +82,24 @@ export function localRewrite(turn, claimNotice, copyAnswer) {
     return sub("单段压缩最多 " + S.rewrite_limit + " 个字符，当前仅展示原话。");
   const doc = S.doc;
   const body = h("div", { class: "rewrite-result", "aria-live": "polite" });
+  const strict = strictEvidenceOption();
+  const reset = () => {
+    body.replaceChildren();
+    controls.hidden = false;
+    run.focus();
+  };
   const run = btn(
     "本机压缩这段",
     async () => {
       if (!body.isConnected || S.doc !== doc) return;
       const source = version(doc);
+      strict.node.disabled = true;
       body.replaceChildren(sub("正在本机整理并核对…"));
       try {
         const result = await api(path("/rewrite", doc), {
           ...source,
           ref: turn.id,
+          ...(strict.node.checked ? { strict_evidence: true } : {}),
         });
         if (
           !body.isConnected ||
@@ -84,19 +113,27 @@ export function localRewrite(turn, claimNotice, copyAnswer) {
         }
         const notice = claimNotice(result);
         const draft = result.items?.[0];
+        const mode = result.strict_evidence && badge("本次严格复核", "violet");
+        controls.hidden = true;
         if (result.state !== "draft" || !draft) {
           const explanation = {
             insufficient_reduction: "没有明显缩短，保留原话。",
             no_single_answer: "未取得一条完整改述，保留原话。",
           };
           body.replaceChildren(
-            notice ||
-              sub(
-                explanation[result.code] ||
-                  errors[result.code] ||
-                  "无法核对改述，保留原话。",
-              ),
+            div(
+              "stack-tight",
+              mode && div("row", mode),
+              notice ||
+                sub(
+                  explanation[result.code] ||
+                    errors[result.code] ||
+                    "无法核对改述，保留原话。",
+                ),
+              div("row", btn("重新选择", reset, "plain sm link")),
+            ),
           );
+          body.querySelector("button")?.focus({ preventScroll: true });
           return;
         }
         body.replaceChildren(
@@ -105,6 +142,8 @@ export function localRewrite(turn, claimNotice, copyAnswer) {
             div(
               "row wrap",
               badge("压缩草稿", "violet"),
+              mode,
+              result.claim_advice?.length > 0 && badge("待核对", "gold"),
               span(
                 "muted tiny",
                 result.source_size +
@@ -125,32 +164,27 @@ export function localRewrite(turn, claimNotice, copyAnswer) {
                 "btn sm",
                 "copy",
               ),
-              btn(
-                "清除草稿",
-                () => {
-                  body.replaceChildren();
-                  run.hidden = false;
-                  run.focus();
-                },
-                "plain link sm",
-              ),
+              btn("清除草稿", reset, "plain link sm"),
             ),
           ),
         );
-        run.hidden = true;
         body.querySelector("button")?.focus({ preventScroll: true });
       } catch (err) {
+        controls.hidden = false;
         if (body.isConnected) body.replaceChildren(hint(err.message, "alert"));
+      } finally {
+        strict.reset();
       }
     },
     "btn sm",
     "spark",
   );
-  return div(
-    "quote-rewrite",
+  const controls = div(
+    "stack-tight",
+    strict.view,
     div("row wrap", run, span("muted tiny", "离线 · 只改写本段")),
-    body,
   );
+  return div("quote-rewrite", controls, body);
 }
 
 export function compareQuote(result, item) {

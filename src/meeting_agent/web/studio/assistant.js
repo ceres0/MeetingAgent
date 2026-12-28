@@ -1,4 +1,8 @@
-import { localRewrite, compareQuote } from "./rewriting.js";
+import {
+  localRewrite,
+  compareQuote,
+  strictEvidenceOption,
+} from "./rewriting.js";
 import { fieldContext, fieldLabel, gapReason } from "./outcomes.js";
 import {
   S,
@@ -122,6 +126,7 @@ export async function cloud(
   );
   const concise =
     tool === "ask" && choice("压缩改写本次回答（试用）", plan.condense);
+  const strict = tool === "ask" && strictEvidenceOption(plan.strict_evidence);
   const words = h("textarea", {
     placeholder: "可填项目代号、机构名称等，每行一个",
     maxlength: 2100,
@@ -163,7 +168,11 @@ export async function cloud(
         throw Error("请填写最多 24 个遮盖词，每行 2 至 80 个字符。");
       changeModel(selector.value);
       const next = concise
-        ? { ...extra, condense: concise.node.checked }
+        ? {
+            ...extra,
+            condense: concise.node.checked,
+            strict_evidence: strict.node.checked,
+          }
         : extra;
       return cloud(tool, next, {
         mask: masked.node.checked,
@@ -185,6 +194,7 @@ export async function cloud(
   };
   masked.node.addEventListener("change", invalidate);
   if (concise) concise.node.addEventListener("change", invalidate);
+  if (strict) strict.node.addEventListener("change", invalidate);
   words.addEventListener("input", invalidate);
   selector.addEventListener("change", invalidate);
   const detail =
@@ -244,7 +254,12 @@ export async function cloud(
       group(h("h3", {}, operation[tool]), sub(doc.title)),
       selector,
     ),
-    group(concise && concise.view, masked.view, extraBox),
+    group(
+      concise && concise.view,
+      strict && strict.view,
+      masked.view,
+      extraBox,
+    ),
     hint(
       "仅确认后才调用模型。独立标题也可能含姓名，单字标签不会在全文替换。请检查下方内容并补充遮盖词。",
     ),
@@ -942,6 +957,7 @@ export function claimNotice(result) {
   const checks = result.claim_checks;
   const notes = result.withheld || [];
   const retained = result.claim_advice || [];
+  const singleDraft = result.state === "draft" && retained.length === 1;
   const sections = {
     items: "回答",
     lines: "稿件",
@@ -985,28 +1001,41 @@ export function claimNotice(result) {
     retained.length > 0 &&
       h(
         "details",
-        "details claim-cautions",
+        {
+          class: "details claim-cautions",
+          open: retained.some(
+            (note) =>
+              note.source_span || /^(qualifier|measure)_/.test(note.issue),
+          ),
+        },
         h(
           "summary",
           {},
-          "保留了 " + retained.length + " 条待核对的说法，查看依据",
+          singleDraft
+            ? "核对保留的改写"
+            : "保留了 " + retained.length + " 条待核对的说法，查看依据",
         ),
         retained.map((note) =>
           div(
             "stack-tight",
-            h(
-              "strong",
-              {},
-              (sections[note.section] || "内容") +
-                " · 第 " +
-                note.position +
-                " 条",
-            ),
+            !singleDraft &&
+              h(
+                "strong",
+                {},
+                (sections[note.section] || "内容") +
+                  " · 第 " +
+                  note.position +
+                  " 条",
+              ),
             sub(note.reason),
-            div("row wrap", citations(note.refs, true)),
+            div("row wrap", reviewSource(note)),
           ),
         ),
-        sub("保留表示没有足够证据判定错误，请核对后再使用。"),
+        sub(
+          singleDraft
+            ? "复制时将附带这条提醒。"
+            : "保留表示没有足够证据判定错误，请核对后再使用。",
+        ),
       ),
     !retained.length &&
       checks?.long_uncertain > 0 &&
@@ -1241,6 +1270,7 @@ function chat() {
             !result.joint_refs?.length &&
             sub("单段原话覆盖的关键词较少，可能遗漏问题的限定条件。"),
           result.mask_sensitive && badge("已遮盖后发送", "sea"),
+          result.strict_evidence && badge("本次严格复核", "violet"),
           result.condense && badge("模型压缩稿 · 请核对原意", "sea"),
           result.semantic_fallback &&
             sub("本机语义模型暂不可用，本次使用关键词检索。"),

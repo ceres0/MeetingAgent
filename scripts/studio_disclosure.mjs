@@ -103,7 +103,9 @@ try {
   await button("模型精读").click();
   assert(await mask.isChecked());
   const compact = dialog.getByRole("checkbox", { name: /压缩改写/ });
+  const strict = dialog.getByRole("checkbox", { name: "本次严格复核" });
   assert.equal(await compact.count(), 0);
+  assert.equal(await strict.count(), 0);
   await mask.uncheck();
   assert(!(await button("确认发送并分析").isVisible()));
   await button("更新发送预览").click();
@@ -129,12 +131,27 @@ try {
   assert.doesNotMatch(actual, /林悦|周航|拾光|项目甲|example.test|13800123456/);
   assert.match(actual, /〔成员/);
   assert.match(actual, /〔已遮盖〕/);
+  assert(!(await strict.isChecked()));
+  await strict.check();
+  assert(!(await button("确认发送并分析").isVisible()));
+  assert(!(await preview.isVisible()));
+  await dialog.getByText(/可能误拦正确内容/).waitFor();
+  const refreshed = page.waitForResponse((r) =>
+    r.url().endsWith("/assist/preview"),
+  );
+  await button("更新发送预览").click();
+  const wire = await refreshed;
+  assert.equal(wire.request().postDataJSON().strict_evidence, true);
+  assert.equal((await wire.json()).strict_evidence, true);
+  await preview.waitFor();
+  assert.equal(await preview.innerText(), actual);
   await dialog.getByLabel("选择模型").selectOption("alternate");
   assert(!(await button("确认发送并分析").isVisible()));
   await button("更新发送预览").click();
   await preview.waitFor();
   assert.equal(await preview.innerText(), actual);
   assert(await compact.isChecked());
+  assert(await strict.isChecked());
   assert.match(await dialog.innerText(), /尽量缩短回答/);
   assert.equal(summary.confirmed, 0);
   const audit = await new AxeBuilder({ page })
@@ -155,12 +172,18 @@ try {
   assert(
     await dialog.evaluate((node) => node.scrollWidth <= node.clientWidth + 1),
   );
+  const sent = page.waitForRequest((r) => r.url().endsWith("/assist"));
   await button("确认发送并分析").click();
+  assert.equal((await sent).postDataJSON().strict_evidence, true);
   await page.setViewportSize({ width: 1360, height: 875 });
   await page.locator(".answer-text").first().waitFor();
   assert.match(await page.locator(".answer-text").first().innerText(), /林悦/);
   assert(await page.getByText("已遮盖后发送", { exact: true }).isVisible());
   await page.getByText("模型压缩稿 · 请核对原意", { exact: true }).waitFor();
+  await page
+    .locator(".messages")
+    .getByText("本次严格复核", { exact: true })
+    .waitFor();
   const original = page.locator(".answer-source");
   await original.locator("summary").first().click();
   if (!(await original.locator("blockquote").first().isVisible()))
@@ -219,7 +242,7 @@ try {
 
   // A supplementary Unicode character before the qualifier distinguishes
   // server code point offsets from JavaScript UTF-16 offsets.
-  const planned = "🧱工厂规划业务包括总装、维修与巡检。";
+  const planned = "🧱工厂规划业务包括总装、维修与巡检，详细安排将在下周交流。";
   const rejected = "工厂业务包括总装、维修与巡检。";
   const gate = {
     title: "上线复核演练",
@@ -245,6 +268,7 @@ try {
   await page.getByLabel("输入会议问题").fill("评审是否同意上线？");
   await button("发送问题").click();
   assert(!(await compact.isChecked()));
+  assert(!(await strict.isChecked()));
   await button("确认发送并分析").click();
   await page.getByText("已撤下 1 条待核对的说法", { exact: true }).waitFor();
   assert.match(
@@ -350,6 +374,8 @@ try {
   await local.getByText(/已拦截|未采用|不符/).waitFor();
   assert.doesNotMatch(await local.innerText(), /90%/);
   assert.equal(await button("复制草稿").count(), 0);
+  await button("重新选择").click();
+  assert.equal(await local.innerText(), "");
   assert.equal(summary.preview, before);
   assert.equal(summary.confirmed, 2);
   summary.localRewrite = true;
@@ -358,21 +384,80 @@ try {
   await button("下一段").click();
   const quote = page.locator(".quote-turn.selected > p.flow-text");
   assert.equal(await quote.innerText(), planned);
+  const enforce = page.locator(".quote-rewrite").getByRole("checkbox", {
+    name: "本次严格复核",
+  });
+  const locate = button("查看原话中的“规划”");
+  assert(!(await enforce.isChecked()));
+  let calls = 0;
+  page.on("request", (r) => {
+    if (r.url().endsWith("/rewrite")) calls++;
+  });
+  const warned = page.waitForResponse((r) => r.url().endsWith("/rewrite"));
+  await rewrite.click();
+  const first = await (await warned).json();
+  assert.equal(first.state, "draft");
+  assert.equal(first.strict_evidence, false);
+  assert.equal(first.claim_advice[0].issue, "qualifier_plan");
+  assert.deepEqual(first.claim_advice[0].source_span, [3, 5]);
+  await locate.waitFor();
+  assert.equal(calls, 1);
+  assert(!(await enforce.isVisible()));
+  assert((await local.innerText()).includes(rejected));
+  assert((await local.innerText()).includes(first.claim_advice[0].reason));
+  assert.match(await local.innerText(), /复制时将附带这条提醒/);
+  assert(
+    await local.evaluate((node) => node.scrollWidth <= node.clientWidth + 1),
+  );
+  await page.locator("#toast").waitFor({ state: "hidden" });
+  await page.screenshot({ path: join(out, "qualifier-warning-mobile.png") });
+  await button("复制草稿").click();
+  const warnedCopy = await page.evaluate(
+    () => document.documentElement.dataset.copied,
+  );
+  assert(warnedCopy.includes("第 1 条待核对"));
+  assert(warnedCopy.includes(first.claim_advice[0].reason));
+  assert(warnedCopy.includes(rejected));
+  await locate.click();
+  await quote.locator("mark").waitFor();
+  assert.equal(await quote.innerText(), planned);
+  assert.deepEqual(await quote.locator("mark").allTextContents(), ["规划"]);
+  // Do not let the first highlight satisfy the strict-mode assertion.
+  await button("上一段").click();
+  await button("下一段").click();
+  assert.equal(await quote.locator("mark").count(), 0);
+  assert(!(await enforce.isChecked()));
+  await enforce.check();
+  await page
+    .locator(".quote-rewrite")
+    .getByText(/可能误拦正确内容/)
+    .waitFor();
+  assert.equal(await local.innerText(), "");
+  assert.equal(calls, 1);
   const checked = page.waitForResponse((r) => r.url().endsWith("/rewrite"));
   await rewrite.click();
   const reply = await (await checked).json();
+  assert.equal(calls, 2);
+  assert.equal(reply.strict_evidence, true);
   assert.equal(reply.state, "source_only");
   assert.equal(reply.withheld[0].issue, "qualifier_plan");
   assert.deepEqual(reply.withheld[0].refs, ["t4"]);
   assert.deepEqual(reply.withheld[0].source_span, [3, 5]);
   assert(!JSON.stringify(reply).includes(rejected));
-  const locate = button("查看原话中的“规划”");
   await locate.waitFor();
+  assert(!(await enforce.isVisible()));
+  assert.match(await local.innerText(), /本次严格复核/);
   assert.equal(await locate.getAttribute("data-ref"), "t4");
   assert.equal(await button("复制草稿").count(), 0);
   assert(!(await page.locator("body").textContent()).includes(rejected));
+  assert(
+    await local.evaluate((node) => node.scrollWidth <= node.clientWidth + 1),
+  );
+  await page.locator("#toast").waitFor({ state: "hidden" });
+  await page.screenshot({ path: join(out, "qualifier-strict-mobile.png") });
   await locate.click();
   await quote.locator("mark").waitFor();
+  assert(!(await enforce.isChecked()));
   assert.equal(await quote.innerText(), planned);
   assert.deepEqual(await quote.locator("mark").allTextContents(), ["规划"]);
   await page.screenshot({ path: join(out, "qualifier-mobile.png") });
@@ -386,6 +471,7 @@ try {
   assert.equal(summary.preview, before);
   assert.equal(summary.confirmed, 2);
   summary.qualifierReview = true;
+  summary.strictEvidence = true;
 
   assert.equal(summary.external, 0);
   assert.deepEqual(errors, []);
