@@ -58,7 +58,9 @@ def test_early_exit_and_single_citation_scope():
 
     guard = ClaimGuard(Optional())
     source, claim = PLAN
-    assert guard.review(claim, [source], draft_answer=True) == "qualifier_plan"
+    assert (
+        guard.review(claim, [source], draft_answer=True, strict_evidence=True) == "qualifier_plan"
+    )
     assert guard.calls == 0
     assert guard.focus == [2, 4]
     assert guard.review(claim, [source, claim], draft_answer=True) is None
@@ -77,7 +79,7 @@ def test_do_not_leak_rejected_rewrites_or_misplace_subsequent_evidence():
     result = {
         "items": [{"refs": ["t1"], "text": claim}, {"refs": ["t2"], "text": "采购即将开始。"}]
     }
-    check_result("ask", result, turns)
+    check_result("ask", result, turns, strict_evidence=True)
     assert result["total"] == 1 and not result["insufficient"]
     assert result["withheld"][0]["source_span"] == [3, 5]
     assert result["items"][0]["refs"] == ["t2"]
@@ -91,13 +93,35 @@ def test_local_compression_uses_the_same_boundary_and_remaps_the_citation(client
     doc = client.get(url).json()
     engine = client.app.state.rewriter = Stub(draft(claim))
     req = {"ref": "t2", "source_revision": doc["source_revision"], "base_revision": 0}
-    reply = client.post(url + "/rewrite", json=req).json()
+    reply = client.post(url + "/rewrite", json={**req, "strict_evidence": True}).json()
     assert reply["state"] == "source_only" and reply["code"] == "meaning"
     assert reply["withheld"][0]["refs"] == ["t2"]
     assert reply["withheld"][0]["source_span"] == [2, 4]
     assert engine.calls == [source]
     assert claim not in json.dumps(reply, ensure_ascii=False)
     assert client.get(url).json() == doc
+
+
+def test_default_advice_is_visible_but_does_not_mask_earlier_checks():
+    source, claim = PLAN
+    turns = [{"id": "t1", "text": source}]
+    result = {"items": [{"text": claim, "refs": ["t1"]}]}
+    check_result("ask", result, turns)
+    assert result["items"][0]["text"] == claim
+    assert result["strict_evidence"] is False
+    assert result["claim_advice"][0]["issue"] == "qualifier_plan"
+    assert result["claim_advice"][0]["source_span"] == [2, 4]
+    assert not result.get("withheld")
+
+    class Contradicts:
+        def score(self, sources, claim):
+            return (0.0, 0.0, 1.0)
+
+    forced = {"items": [{"text": claim, "refs": ["t1"]}]}
+    check_result("ask", forced, turns, Contradicts())
+    assert forced["withheld"][0]["issue"] == "contradiction"
+    assert "source_span" not in forced["withheld"][0]
+    assert not forced.get("claim_advice")
 
 
 @pytest.mark.parametrize(

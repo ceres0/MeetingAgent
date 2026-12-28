@@ -194,3 +194,21 @@ def test_compression_opt_in_requires_a_question_and_strict_boolean():
         req = ToolRequest(**base, tool=tool, draft=draft, condense=True)
         with pytest.raises(AgentError, match="invalid_tool_input"):
             prepare(doc, req, gateway, "independent")
+
+
+def test_scope_mode_binds_preview_without_sending_more_information():
+    doc = fixture_doc()
+    gateway = Fake()
+    req, plan = ask(doc, gateway, "要做什么")
+    assert plan.preview["strict_evidence"] is False
+    strict = req.model_copy(update={"strict_evidence": True})
+    other = prepare(doc, strict, gateway, "independent")
+    assert other.preview["strict_evidence"] is True
+    assert other.preview["disclosure"] == plan.preview["disclosure"]
+    assert other.preview["preview_hash"] != plan.preview["preview_hash"]
+    assert other.preview["max_requests"] == plan.preview["max_requests"]
+    with pytest.raises(ValidationError):
+        ToolRequest(**{**req.model_dump(), "strict_evidence": "false"})
+    invalid = strict.model_copy(update={"tool": "minutes", "question": ""})
+    with pytest.raises(AgentError, match="invalid_tool_input"):
+        prepare(doc, invalid, gateway, "independent")

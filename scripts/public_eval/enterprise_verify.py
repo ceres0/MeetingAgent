@@ -40,6 +40,13 @@ PINS = {
     "freeze": "090cd1f8a96b44d6fae8d1947bd77c79eef0bee3c9583eb9d7213f0dfa20d891",
 }
 DIGEST = re.compile("[a-f0-9]{64}")
+# The first two entries below are the only edits to the candidate in
+# 1.47. They wire a per-request policy into the unchanged decision functions.
+# The candidate tree remains available at 79791feb45ade3eea11186e08479b237d6a2f6c0.
+POLICY = {
+    "src/meeting_agent/studio/claim_guard.py": "5de00e161a6f5a3893ace84da25bcf32f3fe4b74e231560ef6816ced39d27cb1",
+    "src/meeting_agent/studio/intelligence.py": "d0018bfb280b0abaffaa5749361df7c0a059dd4ec580b5902e4dfe7b720f6a12",
+}
 
 
 def require(ok, message):
@@ -123,7 +130,11 @@ def check_freeze(record, batches):
             ),
             "unexpected freeze path",
         )
-        require(sha(path.read_bytes()) == digest, f"candidate file changed {name}")
+        require(
+            digest == read("freeze")["files"].get(name)
+            and sha(path.read_bytes()) == POLICY.get(name, digest),
+            f"candidate file changed {name}",
+        )
 
 
 def expand(table, review, sample):

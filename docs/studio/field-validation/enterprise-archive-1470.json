@@ -1,0 +1,139 @@
+{
+  "all": {
+    "after": {
+      "blocked": 122,
+      "cost": [
+        138,
+        370,
+        602
+      ],
+      "false": 22,
+      "miss": 116,
+      "uncertain_blocked": 27,
+      "usable": 404,
+      "warned": 11
+    },
+    "before": {
+      "blocked": 93,
+      "cost": [
+        155,
+        423,
+        691
+      ],
+      "false": 21,
+      "miss": 134,
+      "uncertain_blocked": 17,
+      "usable": 405,
+      "warned": 14
+    },
+    "default": {
+      "blocked": 93,
+      "cost": [
+        155,
+        423,
+        691
+      ],
+      "false": 21,
+      "miss": 134,
+      "uncertain_blocked": 17,
+      "usable": 405,
+      "warned": 40
+    },
+    "extra_review": {
+      "A": 1,
+      "R": 18,
+      "U": 10
+    }
+  },
+  "retest": {
+    "after": {
+      "blocked": 27,
+      "cost": [
+        19,
+        51,
+        83
+      ],
+      "false": 3,
+      "miss": 16,
+      "uncertain_blocked": 6,
+      "usable": 66,
+      "warned": 2
+    },
+    "before": {
+      "blocked": 17,
+      "cost": [
+        26,
+        72,
+        118
+      ],
+      "false": 3,
+      "miss": 23,
+      "uncertain_blocked": 3,
+      "usable": 66,
+      "warned": 2
+    },
+    "default": {
+      "blocked": 17,
+      "cost": [
+        26,
+        72,
+        118
+      ],
+      "false": 3,
+      "miss": 23,
+      "uncertain_blocked": 3,
+      "usable": 66,
+      "warned": 12
+    },
+    "extra_review": {
+      "R": 7,
+      "U": 3
+    }
+  },
+  "six": {
+    "after": {
+      "blocked": 6,
+      "cost": [
+        0,
+        0,
+        0
+      ],
+      "false": 0,
+      "miss": 0,
+      "uncertain_blocked": 0,
+      "usable": 30,
+      "warned": 1
+    },
+    "before": {
+      "blocked": 0,
+      "cost": [
+        6,
+        18,
+        30
+      ],
+      "false": 0,
+      "miss": 6,
+      "uncertain_blocked": 0,
+      "usable": 30,
+      "warned": 1
+    },
+    "default": {
+      "blocked": 0,
+      "cost": [
+        6,
+        18,
+        30
+      ],
+      "false": 0,
+      "miss": 6,
+      "uncertain_blocked": 0,
+      "usable": 30,
+      "warned": 7
+    },
+    "extra_review": {
+      "R": 6
+    }
+  },
+  "strict_matches": 912,
+  "version": "1.47.0"
+}

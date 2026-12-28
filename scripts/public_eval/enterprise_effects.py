@@ -11,7 +11,7 @@ from contextlib import ExitStack
 from unittest.mock import patch
 
 from meeting_agent.studio import claim_guard, grounding, qualifiers
-from scripts.public_eval.enterprise_archive import WORK
+from scripts.public_eval.enterprise_archive import WORK, canonical, sha
 from scripts.public_eval.enterprise_replay import fresh, numbers
 from scripts.public_eval.enterprise_verify import (
     PUBLIC,
@@ -144,6 +144,16 @@ def run(stage, capture):
             dest.write_text(json.dumps(record, indent=2, sort_keys=True) + "\n")
         require(load(dest) == record, "changed experiment")
     record = load(dest)
+    receipt = read(stage + "-audit")
+    expected = {
+        "primary": reader["labels"],
+        "second": record["second"],
+        "basis_only": record["basis_only"],
+    }
+    require(
+        receipt["digest"] == sha(canonical(expected)) and receipt["answers"] == len(rows),
+        "unsealed reader decisions",
+    )
     results = sensitivity(rows, record)
     require(record["sensitivity"] == results, "changed statistics")
     print(stage, results["equal"], results["n"], results["kappa"])

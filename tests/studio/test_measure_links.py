@@ -48,7 +48,7 @@ def test_withhold_only_the_unbound_figure():
             {"refs": ["t2"], "text": "订单增长8%。"},
         ]
     }
-    check_result("ask", response, doc)
+    check_result("ask", response, doc, strict_evidence=True)
     assert response["total"] == 1 and response["items"][0]["refs"] == ["t2"]
     assert response["withheld"][0]["source_span"] == [0, 2]
 

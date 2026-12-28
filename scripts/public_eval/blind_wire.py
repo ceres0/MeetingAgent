@@ -37,7 +37,7 @@ class Recorded:
         return blob, None
 
 
-def replay(src, raw, net=None, *, compact=False):
+def replay(src, raw, net=None, *, compact=False, strict=False, observe=None):
     service = Recorded(src, raw, compact)
     doc = {
         "meeting_id": "probe",
@@ -57,12 +57,15 @@ def replay(src, raw, net=None, *, compact=False):
         source_revision=doc["source_revision"],
         mask_sensitive=False,
         **({"condense": True} if compact else {}),
+        **({"strict_evidence": True} if strict else {}),
     )
     plan = prepare(doc, p, service, "probe", net)
     try:
         value = generate(service, doc, p, plan, lambda _: None, net)
     except AgentError as exc:
         return str(exc), False
+    if observe:
+        observe(value)
     if value.get("withheld"):
         return value["withheld"][0]["issue"], False
     if not value["items"]:

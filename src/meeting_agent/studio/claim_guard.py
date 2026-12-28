@@ -38,7 +38,7 @@ class ClaimGuard:
         self.advice = None
         self.focus = None
 
-    def review(self, claim, sources, *, decision=False, draft_answer=False):
+    def review(self, claim, sources, *, decision=False, draft_answer=False, strict_evidence=False):
         self.advice = None
         self.focus = None
         reason = meaning_issue(claim, sources, decision=decision)
@@ -58,7 +58,12 @@ class ClaimGuard:
             for check in (measure_issue, review_change):
                 issue, self.focus = check(sources[0], claim)
                 if issue:
-                    return issue
+                    if strict_evidence:
+                        return issue
+                    # The independent transfer did not justify automatic
+                    # withdrawal. Earlier hard checks and NLI still apply.
+                    self.advice = issue
+                    break
         if self.model and not any(clean(claim) == clean(v) for v in sources):
             scores = self._score(claim, sources)
             if scores is not None:
@@ -124,7 +129,7 @@ class ClaimGuard:
         }
 
 
-def check_result(tool, result, turns, verifier=None):
+def check_result(tool, result, turns, verifier=None, *, strict_evidence=False):
     catalog = {v["id"]: v for v in turns}
     positions = {v["id"]: i for i, v in enumerate(turns)}
     guard = ClaimGuard(verifier)
@@ -141,6 +146,7 @@ def check_result(tool, result, turns, verifier=None):
             [catalog[r]["text"] for r in cited],
             decision=decision,
             draft_answer=tool == "ask",
+            strict_evidence=strict_evidence,
         )
 
     withheld = []
@@ -205,15 +211,17 @@ def check_result(tool, result, turns, verifier=None):
                                 "refs": row["refs"],
                                 "issue": guard.advice,
                                 "reason": REASONS[guard.advice],
+                                **({"source_span": guard.focus} if guard.focus else {}),
                             }
                         )
                     keep.append(row)
             result[kind] = keep
         if tool == "ask":
             result.update(total=len(result["items"]), insufficient=not result["items"])
+            result["strict_evidence"] = strict_evidence
     if advisories:
         result["claim_advice"] = advisories
     if withheld:
         result["withheld"] = withheld
     result["claim_checks"] = guard.summary()
-    result["claim_protocol"] = "qualifiers-3"
+    result["claim_protocol"] = "qualifiers-4"

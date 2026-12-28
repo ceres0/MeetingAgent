@@ -20,6 +20,7 @@ MAX_CHARS = 600
 
 class RewriteRequest(Versioned):
     ref: str = Field(pattern=r"^t[1-9][0-9]{0,5}$")
+    strict_evidence: bool = Field(default=False, strict=True)
 
 
 def messages(text):
@@ -96,6 +97,7 @@ def rewrite(doc, payload, engine, verifier=None):
         "ref": payload.ref,
         "content_revision": doc["content_revision"],
         "read_only": True,
+        "strict_evidence": payload.strict_evidence,
         "source_size": normalized_size(text),
         "engine": "local_qwen",
         "scanned_turns": 1,
@@ -113,7 +115,7 @@ def rewrite(doc, payload, engine, verifier=None):
     line = values[0]
     line["refs"] = [payload.ref]
     result = {"items": [line]}
-    check_result("ask", result, doc["turns"], verifier)
+    check_result("ask", result, doc["turns"], verifier, strict_evidence=payload.strict_evidence)
     if not result["items"]:
         return {**base, **result, "state": "source_only", "code": "meaning"}
     size = normalized_size(line["text"])
