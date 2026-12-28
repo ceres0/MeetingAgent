@@ -924,27 +924,39 @@ function literalMatches(result) {
       ),
   ];
 }
+const semanticLocation = new Map([
+  ["semantic_subject", "主体"],
+  ["semantic_scope", "范围"],
+  ["semantic_cause", "因果关系"],
+]);
 function reviewSource(note) {
-  const ref = note.refs?.[0];
+  const refs = Array.isArray(note.refs) ? note.refs : [];
+  const range = note.source_span;
+  if (refs.length !== 1 || !Array.isArray(range) || range.length !== 2)
+    return citations(refs, true);
+  const [ref] = refs;
   const turn = S.byId.get(ref);
   const points = Array.from(turn?.text || "");
-  const [start, end] = note.source_span || [];
+  const [start, end] = range;
   if (
-    note.refs.length !== 1 ||
     !Number.isInteger(start) ||
     !Number.isInteger(end) ||
     start < 0 ||
     end <= start ||
-    end > points.length ||
-    end - start > 12
+    end > points.length
   )
-    return citations(note.refs, true);
-  // Only show an exact slice of the local citation. No generated wording.
-  const excerpt = points.slice(start, end).join("");
+    return citations(refs, true);
+  // Keep long evidence off the button without truncating its actual highlight.
+  const relation = semanticLocation.get(note.issue);
+  const label = relation
+    ? "核对原话中的" + relation
+    : end - start > 12
+      ? "查看相关原话"
+      : "查看原话中的“" + points.slice(start, end).join("") + "”";
   const doc = S.doc;
   const revision = doc.content_revision;
   return btn(
-    "查看原话中的“" + excerpt + "”",
+    label,
     () => {
       if (S.doc !== doc || S.doc.content_revision !== revision) return;
       evidence(ref, { ref, start, end });
@@ -1018,7 +1030,7 @@ export function claimNotice(result) {
             (note) =>
               note.route ||
               note.source_span ||
-              /^(qualifier|measure|route)_/.test(note.issue),
+              /^(qualifier|measure|route|semantic)_/.test(note.issue),
           ),
         },
         h(

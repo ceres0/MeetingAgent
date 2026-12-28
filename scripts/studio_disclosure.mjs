@@ -544,6 +544,132 @@ try {
   assert.equal(calls, 3);
   summary.automaticEvidence = true;
 
+  // Restore a synthetic completed job. These examples exercise the response
+  // contract and Unicode offsets in the UI, independently of model selection.
+  const cases = [
+    {
+      issue: "semantic_cause",
+      label: "因果关系",
+      prefix: "🧱复盘发现，",
+      quote: "原料价格上涨导致二期项目延期",
+      reason: "请核对事件的因果方向。",
+      detail: "原话和改写中的原因与结果交换了位置。",
+    },
+    {
+      issue: "semantic_subject",
+      label: "主体",
+      prefix: "按分工，",
+      quote: "设备组负责与供应商确认到货时间",
+      reason: "请核对任务的负责方。",
+      detail: "原话中执行任务的团队与改写不同。",
+    },
+    {
+      issue: "semantic_scope",
+      label: "范围",
+      prefix: "本月起，",
+      quote: "仅对华东地区的试点门店开放延期申请",
+      reason: "请核对试点的适用范围。",
+      detail: "改写没有保留地区限制。",
+    },
+  ];
+  const sources = cases.map(({ prefix, quote }) => prefix + quote + "。");
+  const semanticMeeting = {
+    title: "证据关系复核演练",
+    parts: [
+      {
+        content: sources
+          .map((s, i) => ["小林", "小陈", "小徐"][i] + "：" + s)
+          .join("\n"),
+      },
+    ],
+  };
+  const { meeting_id } = await ingest("", {
+    ...semanticMeeting,
+    preview_hash: (await ingest("/preview", semanticMeeting)).preview_hash,
+    idempotency_key: "semantic-evidence-probe",
+  });
+  const endpoint = url + "/v1/studio/meetings/" + meeting_id;
+  const doc = await (await fetch(endpoint)).json();
+  const [cause, subject, scope] = cases.map(
+    ({ issue, prefix, quote, reason, detail }, i) => ({
+      section: "items",
+      issue,
+      reason,
+      refs: ["t" + (i + 1)],
+      source_span: [
+        Array.from(prefix).length,
+        Array.from(prefix + quote).length,
+      ],
+      route: {
+        check: "semantic",
+        mode: "auto",
+        action: i === 2 ? "remind" : "withhold",
+        detail,
+      },
+    }),
+  );
+  const result = {
+    question: "项目进度和试点安排如何？",
+    model: "demo",
+    content_revision: doc.content_revision,
+    total_turns: 3,
+    scanned_turns: 3,
+    total: 1,
+    items: [{ text: "试点门店可以申请延期。", refs: scope.refs }],
+    // The server normally omits rejected wording. Inject unexpected text
+    // fields here to catch a client that renders or copies the entire note.
+    withheld: [
+      { ...cause, text: "项目延期造成原料涨价。" },
+      { ...subject, text: "采购组确认到货时间。" },
+    ],
+    claim_advice: [{ ...scope, position: 1 }],
+  };
+  const job = { job_id: "semantic", status: "completed", tool: "ask", result };
+  await page.route(
+    endpoint,
+    (r) => r.fulfill({ json: { ...doc, recent_jobs: [job] } }),
+    { times: 1 },
+  );
+  await page.goto(url + "/#/meetings/" + meeting_id);
+  const restored = page.locator("#ans-semantic");
+  await restored.waitFor();
+  await page.setViewportSize({ width: 360, height: 790 });
+  const noRejectedWording = (text) => {
+    for (const note of result.withheld) assert(!text.includes(note.text));
+  };
+  noRejectedWording(await page.locator("body").innerHTML());
+  assert(
+    await restored.evaluate((node) => node.scrollWidth <= node.clientWidth + 1),
+  );
+  for (const [index, entry] of cases.entries()) {
+    assert((await restored.innerText()).includes(entry.detail));
+    const locate = restored.getByRole("button", {
+      name: "核对原话中的" + entry.label,
+    });
+    assert.equal(await locate.getAttribute("data-ref"), "t" + (index + 1));
+    await locate.click();
+    await quote.locator("mark").waitFor();
+    assert.equal(await quote.innerText(), sources[index]);
+    assert.deepEqual(await quote.locator("mark").allTextContents(), [
+      entry.quote,
+    ]);
+    noRejectedWording(await page.locator("body").innerHTML());
+    if (index === 0) {
+      await page.locator("#toast").waitFor({ state: "hidden" });
+      await page.screenshot({ path: join(out, "semantic-cause-mobile.png") });
+    }
+    await button("返回问答").click();
+  }
+  await restored.getByRole("button", { name: "复制回答" }).click();
+  const clip = await page.evaluate(
+    () => document.documentElement.dataset.copied,
+  );
+  assert(clip.includes(scope.reason) && clip.includes(result.items[0].text));
+  noRejectedWording(clip);
+  assert.equal(summary.confirmed, 3);
+  assert.equal(calls, 3);
+  summary.semanticSpanFixture = true;
+
   assert.equal(summary.external, 0);
   assert.deepEqual(errors, []);
   assert.deepEqual(summary.violations, []);
