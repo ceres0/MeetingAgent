@@ -1,0 +1,45 @@
+{
+  "batches": {
+    "long": {
+      "cues": 91,
+      "domains": {
+        "pdf": 42,
+        "web": 71
+      },
+      "input": "66d21665a38435f5bc9ae791ccbcf6029a43b9e41732ec6957236028d2bf4821",
+      "measured": 42,
+      "multiple": 27,
+      "n": 113,
+      "years": {
+        "2021": 6,
+        "2022": 15,
+        "2023": 6,
+        "2024": 9,
+        "2025": 11,
+        "2026": 66
+      }
+    }
+  },
+  "counts": {
+    "pdf": {
+      "date": 7,
+      "identity": 33,
+      "no_new_intact_answer": 86,
+      "previous_issuer": 57,
+      "repeat_issuer": 20,
+      "selected": 42,
+      "total": 245
+    },
+    "web": {
+      "no_new_intact_answer": 33,
+      "previous_issuer": 16,
+      "repeat_issuer": 50,
+      "selected": 71,
+      "total": 240,
+      "unavailable_date": 17,
+      "unavailable_identity": 14,
+      "unavailable_no_answer": 39
+    }
+  },
+  "reserve": 0
+}
