@@ -20,6 +20,7 @@ from scripts.public_eval.route_inputs import HOME, SAMPLE_FILE
 
 REPORT = PUBLIC / "route-evaluation.json"
 FREEZE = "d160b66f8d7461090f0192225dc6232796c586dc9fda3cac114f97d5b9698ee4"
+SAMPLE = "9d8ce4284d4a0d4d20b39db5dbd3c27c03c77de3f46417855fb5b180759e84d0"
 
 
 def frozen():
@@ -51,6 +52,7 @@ def frozen():
 
 def sources():
     sample = load(SAMPLE_FILE)
+    require(sha(canonical(sample)) == SAMPLE, "test roster changed after selection")
     for kind, pins, ids in [
         ("pdf", route_pdf.PINS, route_pdf.urls()),
         ("web", route_web.PINS, route_web.source_ids()),
@@ -73,6 +75,36 @@ def sources():
     )
     require(sum(sample["years"].values()) == sample["n"], "calendar total")
     return sample
+
+
+def history():
+    """Cross-check stored routing results against the prior version's outputs."""
+    old = load(PUBLIC / "route-history.json")
+    new = load(PUBLIC / "route-final-history.json")
+    for stage, g in new.items():
+        a, b = g["methods"]["before"], g["methods"]["auto"]
+        require(a == old[stage]["methods"]["before"], "different earlier baseline")
+        require(a["R"] == b["R"] and a["A"] == b["A"] and a["n"] == b["n"], "changed population")
+        require(b["miss"] <= a["miss"] and b["false"] >= a["false"], "relaxed hard check")
+        if stage in {"archive", "bridge", "sealed", "long"}:
+            base = load(PUBLIC / f"enterprise-{stage}-1470.json")["all"]["default"]
+            require(all(a[k] == v for k, v in base.items()), "1.47 default mismatch")
+            require(
+                100 * (g["grid"][str(MARGIN)][1] - a["false"]) <= 2 * a["A"], "fixed control budget"
+            )
+    for version, data in (("policy", old), ("calibration", new)):
+        policy = load(PUBLIC / f"route-{version}.json")
+        for key, block in policy["groups"].items():
+            x, y = data[key]["methods"]["before"], data[key]["methods"]["auto"]
+            require(
+                block["trials"]["fitted"][str(CUTOFF)]
+                == [
+                    x["miss"] - y["miss"],
+                    y["false"] - x["false"],
+                    y["uncertain_blocked"] - x["uncertain_blocked"],
+                ],
+                "mismatch between classifier and product",
+            )
 
 
 def compact(old, new, ms):
@@ -212,6 +244,7 @@ def capture():
 
 def verify():
     frozen()
+    history()
     sample = sources()
     readings = load(GRADE)
     result = load(REPORT)

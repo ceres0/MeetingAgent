@@ -200,3 +200,10 @@ def test_unpinned_locations_and_corrupted_files(path):
         checked(b"%PDF-1.7")
     with pytest.raises(ValueError):
         checked(b"%PDF-1.7\n%%EOF", "0" * 64)
+
+
+def test_history_cannot_mix_manual_with_default_decisions():
+    from scripts.public_eval.route_report import history, sources
+
+    assert sources()["n"] == 204
+    history()
