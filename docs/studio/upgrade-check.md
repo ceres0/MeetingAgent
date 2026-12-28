@@ -1,0 +1,61 @@
+# 从旧版主线升级到会迹
+
+这项检查回答一个具体问题。旧版已经保存的会议、提案、审批和任务，能否由候选版本继续处理，并在重启后保持一致？检查使用合成会议和独立的 SQLite 双库，全程不需要模型密钥。
+
+## 何时合入 main
+
+建议在同一个待合并提交上确认以下条件。主线或候选代码变化后，重新生成对应快照并复验。
+
+1. 核对最新的 `origin/main`、待合并提交和实际文件差异。若两边有独立提交，先在隔离分支生成合并候选。不要把本地 `main` 上尚未发布的改动带入发布。
+2. 在候选上通过 CI 的 `offline` 和 `studio-browser`，再运行下方升级检查。报告须为 `passed`，且 `legacy_tests` 阶段通过。保留两个提交号和报告，便于核查对应版本。
+3. 确认已有启动脚本明确选择模型，实际使用的代理和浏览器通过访问测试。检查旧提案审批、任务数量、重启去重和旧快照恢复。未解决的差异应先查明原因。
+
+满足以上条件后可以审查合入。部署另需核对真实环境的备份与恢复方案，仓库合并本身不会迁移运行库。
+
+## 在两个源码快照上复验
+
+在仓库根目录使用已有的 Python 3.11–3.14 环境，需装有两个版本用到的依赖和 pytest。以下命令只使用本地 Git 对象，假设 `HEAD` 是要验证的合并候选，且 `origin/main` 已核对为目标主线。工作区未提交的修改不会进入快照。
+
+```bash
+set -euo pipefail
+base=$(git rev-parse --verify 'origin/main^{commit}')
+candidate=$(git rev-parse --verify 'HEAD^{commit}')
+git merge-base --is-ancestor "$base" "$candidate"
+printf 'main %s\ncandidate %s\n' "$base" "$candidate"
+work=$(mktemp -d)
+mkdir "$work/main" "$work/candidate"
+git archive "$base" src/meeting_agent docs/openapi.json tests/test_api.py tests/test_workflow.py |
+  tar -xf - -C "$work/main"
+git archive "$candidate" src/meeting_agent docs/openapi.json |
+  tar -xf - -C "$work/candidate"
+.venv/bin/python -I -B scripts/public_eval/check_legacy_upgrade.py \
+  --main "$work/main" --candidate "$work/candidate" \
+  --check-legacy-tests --output "$work/upgrade.json"
+printf 'Report %s/upgrade.json\n' "$work"
+```
+
+只使用可信源码。脚本只读两个输入目录，把 Python 包、网页资源、OpenAPI 文档和指定测试复制到临时目录后运行。子进程使用独立的工作目录、主目录和环境，禁用 Python 网络连接与监听。测试完成后自动清理合成数据库。上面的两个导出目录和报告保留在 `$work` 中。报告记录输入文件摘要和依赖版本，摘要覆盖复制的文件，不能代替提交号。
+
+## 如何读报告
+
+| 阶段 | 验收内容 |
+| --- | --- |
+| `seed` | 旧版建立待审批、审批已写入但图未恢复、已完成、草稿失败、任务已提交但检查点未保存、已拒绝六种状态。此时已有两项任务。 |
+| `inspect` | 候选首次打开双库，核对会议原文、提案内容与哈希、事件流及游标、已有任务 ID。相同请求返回同一运行，重复使用请求键更改问题返回 409。 |
+| `recover` | 再次打开并恢复。待审批时重试不能创建任务，错误哈希和反向决定返回 409。只重新生成失败的一次草稿。完成必要审批后得到五项任务，拒绝项不执行。 |
+| `reopen` | 从升级后的备份重开并重放决定，仍为五项任务，ID 保持不变，不调用模型。 |
+| `rollback` | 另取升级前的双库快照交给旧代码，检查原有两项任务和原审批状态，再独立完成同样的恢复。 |
+| `legacy_tests` | 用候选代码执行旧版 API 和工作流测试。须指定 `--check-legacy-tests`。 |
+
+脚本还会比对两版 OpenAPI 的原有操作、字段和必填项，并检查运行时生成的路径与模型定义是否匹配各自文档。进程内 ASGI 客户端会验证 `serve --fake` 和候选的 `studio --offline`。向量索引仅验证不存在的会议返回 404。测试没有连接真实模型、向量服务或代理，也没有演练多进程线上迁移。
+
+## 上线前的兼容性检查
+
+- 0.1.0 的通用模型配置默认使用 `fake`，1.51.0 的通用配置默认使用 `mimo`。未指定模型的旧 `serve` 或 `run` 命令可能因缺少密钥失败，已有密钥时可能产生外部调用。离线旧接口明确使用 `serve --fake` 或 `run … --fake`。完全离线的工作台使用 `studio --offline`。参见[运行手册](../runbook.md)。
+- `make serve` 已切换为启动工作台。无令牌时要使用本机 Host，浏览器写入请求的 Origin 要与服务一致。检查反向代理转发的协议和 Host。报告中的 `nonlocal_host_status` 和 `cross_origin_invalid_body_status` 分别记录非本机 Host 与跨来源无效请求的响应，不能代替实际代理联调。
+
+## 回退时保持两库一致
+
+升级前停止 API、CLI 和后台任务写入，在同一个停写窗口通过 SQLite Backup API 备份 `business.db` 和 `checkpoints.db`，检查完整性，并留下运行状态、提案哈希、审批和任务 ID 清单。先在隔离目录验证恢复。
+
+需要回退时再次停写，保留升级后的双库及审计记录。用旧版程序打开独立恢复的**升级前快照**，核对清单，并对账快照后的任务、审批和外部交付，再恢复写入。旧版程序不能直接接管已包含新版运行的数据库。撤销 Git 提交不会撤销已经执行的任务。详见[迁移、恢复与回滚](../refactor/MIGRATION_ROLLBACK.md)。
