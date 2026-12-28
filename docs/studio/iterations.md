@@ -1,5 +1,16 @@
 # 会迹产品迭代与验收记录
 
+### 1.44 至 1.47 · 企业回答如何保留原意
+
+| 阶段 | 决策 | 结果 |
+| --- | --- | --- |
+| [1.44](https://github.com/ceres0/MeetingAgent/commit/56cb4b9) | 比较整句推断、微调编码器、二次生成式判定和局部对齐。用小分类器检查仍被陈述的事项。 | 旧企业组补到 6/6，新 44 家只多补 1 条，却多误拦 2 条。[迁移失败](field-validation/enterprise-bridge-1440.json) |
+| [1.45](https://github.com/ceres0/MeetingAgent/commit/77a390e) | 绑定数字、对象、口径和比较方向。有限兼容两个有明确根据的数字简写。 | 同一迁移组漏检 10 → 5，误拦 8 → 6。此时已参与开发。 |
+| [1.46](https://github.com/ceres0/MeetingAgent/commit/79791fe) | 处理省略整个修饰语、约数和暂用名称。冻结候选与两批输入。 | 迁移组漏检 5 → 3，误拦 6 → 4。主盲测 124 家相对 1.43 少漏 9 条，多误拦 7 条，未达默认发布门槛。 |
+| [1.47](https://github.com/ceres0/MeetingAgent/commit/1efed5f) | 默认展示新增风险说明。单次严格复核才撤下，保留原有硬检查。 | 主盲测默认漏检仍为 27/32，误拦 10/185 → 9/185，严格模式逐条复现冻结候选。 |
+
+[方法与代价](enterprise-development.md) · [两组验收和分歧](enterprise-study.md) · [离线复核](enterprise-replay.md)
+
 **1.40 至 1.43 的结论。** 在最后 72 份未参与调优的输入上，和 1.39 相比少漏 1 条、少误拦 1 条，不能证明稳定普适改善。对同一议题只给一个时间点时，自动选择相对两种固定策略多答对 42 或 14 问。允许展示两端时，固定流程已经覆盖所有日期。见[独立验收](relation-retest.md)、[工具价值](tool-value.md)和[完整复跑说明](blind-replay.md)。
 
 ### 从失败到下一次冻结
