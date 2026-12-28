@@ -68,6 +68,10 @@ def main():
         }
     }
     rows = batches["failed"]
+    routed = json.loads((EARLY / "test-candidate.json").read_text())
+    alerts = {r["id"] for r in routed if r["normal"][2]}
+    requested = np.array([r["id"] in alerts for r in rows])
+    out["selective"] = {"requests": int(requested.sum())}
     out["entailment"] = metrics(rows, 1 - reps["failed"][0][:, 0], (0.5, 0.9, 0.99))
     for j in (0, 1):
         train = reps["prior"][1][idx, j, :]
@@ -79,9 +83,22 @@ def main():
         out[f"probe_{j}"] = metrics(
             rows, fit.decision_function(normalize(test - center)), (-1, -0.5, 0, 0.5)
         )
+        if j == 0 and requested.any():
+            selected = [r for r, pick in zip(rows, requested, strict=True) if pick]
+            _, vectors, ms = representations("requested", selected)
+            values = fit.decision_function(normalize(vectors[:, j, :] - center))
+            out["selective"].update(
+                ms=round(float(sum(ms)), 1),
+                at_05=dict(
+                    Counter(r["label"] for r, v in zip(selected, values, strict=True) if v >= 0.5)
+                ),
+            )
     path = ROOT / "docs/studio/field-validation/transfer-neural.json"
-    if not path.exists():
-        path.write_text(json.dumps(out, sort_keys=True, indent=2) + "\n")
+    if path.exists():
+        existing = json.loads(path.read_text())
+        if any(existing[k] != out[k] for k in existing if k != "selective"):
+            raise ValueError("changed earlier run")
+    path.write_text(json.dumps(out, sort_keys=True, indent=2) + "\n")
     print(out)
 
 

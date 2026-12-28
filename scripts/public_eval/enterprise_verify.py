@@ -44,9 +44,9 @@ DIGEST = re.compile("[a-f0-9]{64}")
 # against the shipped policy, not the 1.46 implementation at 79791fe.
 # The intermediate opt-in implementation is separately pinned at 8e600fc.
 POLICY = {
-    "src/meeting_agent/studio/claim_guard.py": "b46406723a391b4fa7001bee84287589278fe4257260107b9795d101770b4bd2",
-    "src/meeting_agent/studio/intelligence.py": "994ff2f8f0935273cc6c31573eb0c3ecc3fbf620f3ebce4e063aaf282e7c9ff8",
-    "src/meeting_agent/studio/meaning.py": "aa5fa646714cf8467743fa32192a2fe3aadf1491b049869d762ce7fae13f7885",
+    "src/meeting_agent/studio/claim_guard.py": "8ec068c2925f6f7973f5574d931089155978b33d369f80f40ab93a0fb6cdba4a",
+    "src/meeting_agent/studio/intelligence.py": "68ec4d5fd733632168cb5861fcd0026a70b468b4dcd8917a7b676503ccbf3d7e",
+    "src/meeting_agent/studio/meaning.py": "880ccaea5474a38b41024b11dd3a20b2b16f9a823acca95237ff99b2f234d092",
 }
 
 

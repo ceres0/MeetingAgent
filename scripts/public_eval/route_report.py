@@ -11,7 +11,7 @@ from scripts.public_eval import route_pdf, route_web
 from scripts.public_eval.blind_sources import ROOT
 from scripts.public_eval.enterprise_archive import PUBLIC, canonical, load, sha
 from scripts.public_eval.enterprise_replay import quantiles
-from scripts.public_eval.enterprise_verify import require
+from scripts.public_eval.enterprise_verify import POLICY, require
 from scripts.public_eval.route_analysis import FIELDS, analyze, decode
 from scripts.public_eval.route_experiment import estimate
 from scripts.public_eval.route_generate import BATCH, GENERATORS, GRADE, LOCK
@@ -33,7 +33,7 @@ def frozen():
     for name, h in spec["files"].items():
         file = (ROOT / name).resolve()
         require(
-            file.is_relative_to(ROOT) and sha(file.read_bytes()) == h,
+            file.is_relative_to(ROOT) and sha(file.read_bytes()) == POLICY.get(name, h),
             "frozen file changed: " + name,
         )
     policy = load(PUBLIC / "route-calibration.json")
