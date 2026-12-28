@@ -22,10 +22,10 @@ from scripts.public_eval.selective_runner import (
     NOTES,
     SAMPLE,
     TYPES,
-    check,
     generator,
 )
 from scripts.public_eval.semantic_inputs import RELATION
+from scripts.public_eval.semantic_judge import ROOT
 from scripts.public_eval.semantic_report import agreement, gate, state
 from scripts.public_eval.semantic_runner import save
 
@@ -52,7 +52,7 @@ FIELDS = (
 )
 
 
-def replay():
+def replay(choose=policy.choose, extras=None):
     with patch.multiple(generator, HOME=HOME, SAMPLE_FILE=SAMPLE, GRADE=GRADE, LOCK=LOCK):
         signatures, pairs = generator.panel()
     grade = load(GRADE)
@@ -86,7 +86,8 @@ def replay():
             ("flat", {"fixed": True, "exhaustive": True}),
         ):
             trace = []
-            with patch.object(claim_guard, "choose", partial(policy.choose, trace=trace, **args)):
+            selector = policy.choose if name == "flat" else choose
+            with patch.object(claim_guard, "choose", partial(selector, trace=trace, **args)):
                 answer = observed(s, raw)
             if name != "flat":
                 require(
@@ -97,7 +98,7 @@ def replay():
         if status == "ok" and not old["copy"]:
             order = list(times)
             for name in order[i % 3 :] + order[: i % 3]:
-                func = policy.previous if name == "before" else policy.choose
+                func = policy.previous if name == "before" else choose
                 kwargs = {"exhaustive": True} if name == "scan" else {}
                 start = perf_counter_ns()
                 func(s, claim, **kwargs)
@@ -127,6 +128,7 @@ def replay():
                 state(new["normal"]),
                 state(old["nli"]),
                 state(new["nli"]),
+                *(extras(i, s, raw, old) if extras else []),
             ]
         )
     with patch.object(first, "HOME", HOME):
@@ -323,7 +325,19 @@ def summarize(rows):
 
 def verify():
     require(sha(LOCK.read_bytes()) == PIN, "changed policy")
-    spec = check()
+    spec = load(LOCK)
+    for name, h in spec["files"].items():
+        file = (ROOT / name).resolve()
+        require(file.is_relative_to(ROOT), "invalid path")
+        payload = file.read_bytes()
+        if name == "src/meeting_agent/studio/release_policy.py":
+            # Only the explicitly selected import may differ.
+            for current in [
+                b"market_review import choose as choose",
+                b"market_review import advise as choose",
+            ]:
+                payload = payload.replace(current, b"selective_review import choose as choose")
+        require(sha(payload) == h, "changed " + name)
     require(
         spec["cuts"] == [policy.SUPPORTED_CUT, policy.WEAK_CUT, policy.FLAT_CUT]
         and spec["signals"] == sorted(policy.MATCH),

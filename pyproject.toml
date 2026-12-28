@@ -1,6 +1,6 @@
 [project]
 name = "decisionops-agent"
-version = "1.54.0"
+version = "1.55.0"
 description = "Local-first meeting assistant with cited minutes, draft verification and reviewed follow-up"
 readme = "README.md"
 requires-python = ">=3.11,<3.15"
