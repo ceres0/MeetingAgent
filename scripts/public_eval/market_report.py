@@ -106,6 +106,17 @@ def recount():
         require(sum(r[k] for r in rows) == table["meta"]["nli"][mode]["calls"], "changed costs")
     result = study.summarize(rows)
     main = result["panels"]["main"]
+    basis = set(load(GRADE)["basis_only"])
+    require(
+        all(1 <= i <= len(rows) and rows[i - 1]["kind"] == "S" for i in basis),
+        "invalid accounting sensitivity",
+    )
+    main["without_basis"] = study.stats(
+        [r | {"label": "U"} if i in basis else r for i, r in enumerate(rows, 1)]
+    )
+    main["without_both"] = study.stats(
+        [r | {"label": "U"} if i in basis or r["approx"] else r for i, r in enumerate(rows, 1)]
+    )
     robust = main["without_approx"]["before"]["miss"] > main["without_approx"]["auto"]["miss"]
     main["gate"]["beyond_estimates"] = robust
     result["activate"] &= robust
