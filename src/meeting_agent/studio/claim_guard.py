@@ -4,7 +4,7 @@ The model is optional and receives only the original cited texts in local memory
 Rejected statements are never echoed in the warning or included in action exports.
 """
 
-from meeting_agent.studio.evidence_router import Choice, choose
+from meeting_agent.studio.automatic_review import Choice, choose
 from meeting_agent.studio.meaning import (
     REASONS,
     REVIEW_RELATIONS,
@@ -229,4 +229,4 @@ def check_result(tool, result, turns, verifier=None, *, strict_evidence=False):
     if withheld:
         result["withheld"] = withheld
     result["claim_checks"] = guard.summary()
-    result["claim_protocol"] = "routing-1"
+    result["claim_protocol"] = "routing-2"

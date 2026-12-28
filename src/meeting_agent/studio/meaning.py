@@ -8,6 +8,14 @@ from meeting_agent.studio.relations import changed_list, compare_relation
 
 REVIEW_RELATIONS = frozenset({"causal", "attribution", "speech_act"})
 REASONS = {
+    "route_direction": "请核对数字前的上下限或比较方向。",
+    "route_cutoff": "请核对统计截止日期和报告期间。",
+    "route_event_year": "请区分事件年份和业绩所属期间。",
+    "route_party": "请核对动作发起方和涉及的另一方。",
+    "route_object": "请分开核对并列项目所处的阶段。",
+    "route_ratio": "请核对百分比所指的基数。",
+    "route_intensity": "请核对影响的程度，避免写成绝对判断。",
+    "route_completion": "请区分正在推进与已经完成。",
     "route_temporary": "原话把情况限定在某个阶段，改写可能扩大了持续时间。",
     "qualifier_period": "原话只给了大致时段，改述中的具体时长还需要依据。",
     "qualifier_name": "原话中的名称或型号尚未确定，改述可能省略了暂定说明。",

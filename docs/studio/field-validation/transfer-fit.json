@@ -1,0 +1,144 @@
+{
+  "documents": {
+    "absolute": {
+      "R": 1
+    },
+    "actor": {
+      "R": 3
+    },
+    "aspiration": {
+      "R": 3
+    },
+    "bounded_value": {
+      "R": 2
+    },
+    "capability": {
+      "R": 4
+    },
+    "completed": {
+      "R": 1,
+      "U": 1
+    },
+    "directional": {
+      "R": 1
+    },
+    "inequality": {
+      "R": 1
+    },
+    "interval": {
+      "R": 2
+    },
+    "limited_time": {
+      "R": 2
+    },
+    "owner": {
+      "R": 10
+    },
+    "planned_event": {
+      "R": 8
+    },
+    "projected_amount": {
+      "R": 3
+    },
+    "projection": {
+      "A": 3,
+      "R": 2,
+      "U": 1
+    },
+    "reference": {
+      "R": 1
+    },
+    "specificity": {
+      "R": 2
+    },
+    "subset": {
+      "A": 4,
+      "R": 3,
+      "U": 1
+    }
+  },
+  "groups": {
+    "archive": {
+      "fit": [
+        9,
+        0,
+        0
+      ],
+      "transfer": [
+        8,
+        0,
+        0
+      ]
+    },
+    "bridge": {
+      "fit": [
+        8,
+        0,
+        0
+      ],
+      "transfer": [
+        6,
+        0,
+        0
+      ]
+    },
+    "first": {
+      "fit": [
+        12,
+        0,
+        0
+      ],
+      "transfer": [
+        1,
+        3,
+        1
+      ]
+    },
+    "long": {
+      "fit": [
+        11,
+        0,
+        0
+      ],
+      "transfer": [
+        11,
+        0,
+        0
+      ]
+    },
+    "sealed": {
+      "fit": [
+        14,
+        0,
+        0
+      ],
+      "transfer": [
+        14,
+        0,
+        0
+      ]
+    }
+  },
+  "history": "c654ee9f295ca7572f2f14c8e94cf26b376270e55485760101ea99dbc7b109bc",
+  "prior": "ef79ce08813064a0925d6791c75b56901c02b30e2782f65a2c2b1b6d443e7d7a",
+  "threshold": 0.5,
+  "weights": {
+    "absolute": 0.5,
+    "actor": 0.666667,
+    "aspiration": 0.666667,
+    "bounded_value": 0.6,
+    "capability": 0.714286,
+    "completed": 0.4,
+    "directional": 0.5,
+    "inequality": 0.5,
+    "interval": 0.6,
+    "limited_time": 0.6,
+    "owner": 0.846154,
+    "planned_event": 0.818182,
+    "projected_amount": 0.666667,
+    "projection": 0.333333,
+    "reference": 0.5,
+    "specificity": 0.6,
+    "subset": 0.363636
+  }
+}
