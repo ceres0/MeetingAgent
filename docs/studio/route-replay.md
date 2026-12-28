@@ -9,13 +9,15 @@
 ```bash
 uv sync --frozen --extra codex
 uv run --frozen --extra codex python -m scripts.public_eval.route_report
+uv run --frozen --extra codex python -m scripts.public_eval.transfer_report
+uv run --frozen --extra codex python -m scripts.public_eval.confirm_report
 uv run --frozen --extra codex python -m scripts.public_eval.field_scorecard
 uv run --frozen --extra codex pytest -q tests/studio/test_route_protocol.py tests/studio/test_evidence_router.py
 ```
 
 `format` 给出 `table` 的列名。相邻两行对应同一公司，左右顺序不固定。只有 `pass` 算放行。未撤下的警示保留在漏检分子里。`tried` 是按实际顺序执行的附加核对，`eligible` 是为消融分析离线跑完所有核对后得到的可撤下证据类型，不把额外研究工作计作产品成本。`old_local` 与 `new_local` 是单段入口能否展示压缩稿，只在 1.7B 模型行有值。`*_nli` 是实开本机蕴含模型的对照。内部打分、原文、姓名、逐条草稿和推断向量不在公开表中。
 
-## 需要完整重放时
+## 复现第一轮 1.49 时
 
 使用独立的发布副本，保留各轮快照。旧材料、首答缓存及模型指纹的准备见 [1.47 的重放](enterprise-replay.md)，包括较早的 456 个输入和另外 281 家企业。该过程需要下载公开材料以及可选的本地模型，按各自使用条件准备。仅做聚合复算无需执行。不要在新数据上反复改阈值再报告盲测。
 
@@ -25,6 +27,11 @@ py="$PWD/.venv/bin/python"
 mkdir -p data/local/route-v1/base
 git archive 8e600fc6fa1db3777532ef87299c9c9166faf320 src | tar -x -C data/local/route-v1/base
 old="$PWD/data/local/route-v1/base/src"
+mkdir -p data/local/route-v1/v149 data/local/route-v1/v150
+git archive c524f1e src | tar -x -C data/local/route-v1/v149
+git archive 477d90e src | tar -x -C data/local/route-v1/v150
+v149="$PWD/data/local/route-v1/v149/src"
+v150="$PWD/data/local/route-v1/v150/src"
 PYTHONPATH="$old" "$py" -m scripts.public_eval.route_development
 PYTHONPATH=src "$py" -m scripts.public_eval.route_experiment --save calibration
 PYTHONPATH=src "$py" -m scripts.public_eval.route_history
@@ -54,10 +61,38 @@ for size in small large; do
   PYTHONPATH=src "$modelpy" -m scripts.public_eval.route_generate --generate "$size"
 done
 PYTHONPATH="$old" "$modelpy" -m scripts.public_eval.route_replay --model data/local/inquiry-1227
-PYTHONPATH=src "$modelpy" -m scripts.public_eval.route_replay --model data/local/inquiry-1227
-PYTHONPATH=src "$py" -m scripts.public_eval.route_report --capture
+PYTHONPATH="$v149" "$modelpy" -m scripts.public_eval.route_replay --model data/local/inquiry-1227
+PYTHONPATH="$v149" "$py" -m scripts.public_eval.route_report --capture
 ```
 
 原始实验在生成与计分之间还有一次判读封存。用 `--display p` 和 `--display q` 各给一个隔离读者，第二份与第一份的左右顺序相反。依据[同一判据](field-validation/enterprise-reading-guide.md)，两人各自写入本机目录下的 `test-p-labels.json`、`test-q-labels.json`，字段为 `labels` 和 `basis_only`。通过 `--lock` 验证同文同标和有效回答后保存指纹，之后才跑上述两个版本。已有公开标签时按原标签复算。若机器或浮点数值差异导致首答变化，不应继续套用旧判读。
 
 批量耗时和本机额外核验的时延受硬件负载影响，核验优先看同一输出内容下的选择、模型调用数和处理 token 数。脚本会阻止用重新生成的耗时覆盖旧实验记录。复算本机计时请在独立副本保留各自报告。
+
+## 后续两轮
+
+按顺序重建，两个批次都需要之前的原话、主体和原始输出用于隔离。第二轮的 `transfer` 与追加复验的 `confirm` 各有清单、双判摘要和选择表。四个版本使用 1.47、1.49、1.50 的源码快照与 1.51 发布副本。每次只运行本批实际比较的版本。为保证首答不可替换，模型输出与已存判读所绑定的摘要不同时应停止。每个 cohort 的位置都从 1 开始，两列按相反次序递交，只在复算时对齐。
+
+```bash
+"$py" -m scripts.public_eval.transfer_inputs --web fetch
+for batch in transfer confirm; do
+  "$py" -m scripts.public_eval.${batch}_pdf --fetch
+  uv run --no-project --python 3.13 --with httpx --with pypdfium2==5.15.2 python -m scripts.public_eval.${batch}_pdf --reference
+  "$py" -m scripts.public_eval.${batch}_pdf --check
+  "$py" -m scripts.public_eval.${batch}_inputs
+  for size in small large; do
+    PYTHONPATH=src "$modelpy" -m scripts.public_eval.${batch}_runner --generate "$size"
+  done
+  for path in "$old" "$v149" "$v150"; do
+    PYTHONPATH="$path" "$modelpy" -m scripts.public_eval.${batch}_runner --replay data/local/inquiry-1227
+  done
+  if [ "$batch" = confirm ]; then
+    PYTHONPATH=src "$modelpy" -m scripts.public_eval.confirm_runner --replay data/local/inquiry-1227
+    PYTHONPATH=src "$py" -m scripts.public_eval.confirm_report --capture
+  else
+    PYTHONPATH="$v150" "$py" -m scripts.public_eval.transfer_report --capture
+  fi
+done
+```
+
+在独立的标注副本中用 `--display p`、`--display q` 与 `--lock` 按原方法判读。复算公开结果时无需重标。1.50 的估计和确认代码见 [transfer_fit.py](../../scripts/public_eval/transfer_fit.py)，1.51 见 [confirm_fit.py](../../scripts/public_eval/confirm_fit.py)。估计与线上选择都使用原发言分组，真实部署选择另从 API 验证，未用模型打分取代主读。关于中文推断模型的[附加研究](../../scripts/public_eval/transfer_probe.py)需要沿用此前的 [OCNLI 实验环境](enterprise-replay.md)，不参与默认策略，也不是复算前置条件。

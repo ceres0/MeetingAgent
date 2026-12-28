@@ -105,7 +105,26 @@ try {
     });
     await p.setContent(source);
     const count = await p.locator("#choices button").count();
-    assert(count >= 48);
+    assert(count >= 53);
+    assert.match(await p.locator("#focus h2").innerText(), /默认自动复核/);
+    const routed = JSON.parse(
+      await readFile(
+        resolve(dirname(file), "field-validation/confirm-evaluation.json"),
+        "utf8",
+      ),
+    ).summary.main.auto;
+    assert.deepEqual(
+      await p.locator("#focus .after .ratio").allTextContents(),
+      [
+        routed.miss + " / " + routed.R,
+        routed.false + " / " + routed.A,
+        routed.usable + " / " + routed.n,
+      ],
+    );
+    await p
+      .locator("#choices button")
+      .filter({ hasText: "没参与调优的企业" })
+      .click();
     assert.match(await p.locator("#focus h2").innerText(), /没参与调优的企业/);
     const report = JSON.parse(
       await readFile(

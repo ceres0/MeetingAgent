@@ -47,6 +47,92 @@ def metric(label, before, after, base=None, lower=False, unit="", maximum=None):
     }
 
 
+def routing_experiments(story):
+    report = load("confirm-evaluation")
+    data = report["summary"]
+    modes = data["main"]
+    a, b = modes["before"], modes["auto"]
+    low, high = data["improvement_pp"]["miss_reduction_pp"]
+    head = f"{b['n'] // 2} 家新企业 · {b['n']} 份回答"
+
+    def contrast(first, last):
+        return [
+            metric("风险仍被保留", first["miss"], last["miss"], last["R"], True),
+            metric("正确改述被拦", first["false"], last["false"], last["A"], True),
+            metric("正确短稿", first["usable"], last["usable"], last["n"]),
+        ]
+
+    story(
+        "1.51",
+        "核对",
+        "默认自动复核能在误拦预算内少漏多少？",
+        head,
+        f"与 1.47 默认相比，漏检 {a['miss']} → {b['miss']} 条，误拦 {a['false']} → {b['false']} 条。按事前规定的 2 个百分点，本组最多可新增 {2 * b['A'] // 100} 条误拦。每次回答没有追加模型请求。",
+        f"同一企业两份回答一起重采样，漏检率降幅 95% 区间为 {low} 至 {high} 个百分点。另有 {b['U']} 条难判。可见提醒算漏检。公开答复由 AI 判读。",
+        "confirm-evaluation",
+        "route-study",
+        contrast(a, b),
+        "1.47 默认",
+        "自动复核",
+    )
+    story(
+        "1.51",
+        "核对",
+        "如果每条都选严格复核呢？",
+        head,
+        "两种模式检查相同原话。严格模式也会撤下证据较弱的疑点，自动策略根据每类证据的历史可靠性决定动作。",
+        "图中按同一版本对照。需要更严格的结果时可以手动勾选，代价是可能失去更多正确短稿。",
+        "confirm-evaluation",
+        "route-study",
+        contrast(modes["strict"], b),
+        "全面严格",
+        "自动复核",
+    )
+    story(
+        "1.51",
+        "核对",
+        "提高旧版分数门槛能替代证据核对吗？",
+        head,
+        "固定策略保留旧版直接数值、日期和暂用名检查，学习分类器统一用开发集选出的门槛。自动策略还检查具体动作和数量的对应关系。",
+        "固定策略是离线对照。两种策略能识别的风险不同，不能把所有差异都归因于动作选择。",
+        "confirm-evaluation",
+        "route-study",
+        contrast(modes["fixed"], b),
+        "固定分数",
+        "自动复核",
+    )
+
+    for version, source, label, reason in [
+        (
+            "1.49",
+            "route-evaluation",
+            "第一批为何没少漏一条？",
+            "204 家中两版都漏掉 34/39 条，自动复核多拦 5 条正确回答。旧严格模式也没拦住这些风险。",
+        ),
+        (
+            "1.50",
+            "transfer-evaluation",
+            "加上主体与时间核验后表现如何？",
+            "69 家中两版仍漏 17/20 条。新增 3 次误拦，相当于 2.91 个百分点，超过了预算。",
+        ),
+    ]:
+        trial = load(source)["summary"]["main"]
+        x, y = trial["before"], trial["auto"]
+        story(
+            version,
+            "核对",
+            label,
+            f"{y['n'] // 2} 家企业 · {y['n']} 条首次回答",
+            reason,
+            "这次失败的回答随后用于开发。可见提醒仍算放行，未混入下一批盲测。",
+            source,
+            "route-study",
+            contrast(x, y),
+            "1.47 默认",
+            version,
+        )
+
+
 def enterprise_experiments(story):
     for sample, title, note in [
         (
@@ -125,6 +211,7 @@ def enterprise_experiments(story):
 
 
 def latest_experiments(story):
+    routing_experiments(story)
     enterprise_experiments(story)
     trial = load("retest-evaluation")
     before = trial["retest"]["all"]["prior"]
