@@ -131,3 +131,22 @@ def test_freeze_must_use_the_original_classifier_and_both_prespecified_sets():
     record["inputs"]["long"] = record["inputs"]["sealed"]
     with pytest.raises(ValueError, match="input changed"):
         audit.check_freeze(record, batches)
+
+
+@pytest.mark.parametrize("invalid", ["visible", "counts", "version", "cost", "generator"])
+def test_draft_uses_same_small_replies_and_real_attempts(transfer, invalid):
+    report, review, _ = transfer
+    row = audit.read("draft-bridge-1460")
+    mode = row["modes"]["optional"]
+    if invalid == "visible":
+        mode["visible"] += "0"
+    if invalid == "counts":
+        mode["tally"]["draft_A"] += 1
+    if invalid == "version":
+        row["version"] = "1.43.0"
+    if invalid == "cost":
+        mode["attempts"] -= 1
+    if invalid == "generator":
+        row["generation"] = review["generations"]["large"]
+    with pytest.raises(ValueError):
+        audit.verify_draft(row, "1.46.0", "bridge", review, report["table"])

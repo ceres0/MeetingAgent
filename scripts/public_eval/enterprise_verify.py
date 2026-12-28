@@ -256,6 +256,41 @@ def outcome(stage, version):
     return report
 
 
+def verify_draft(record, version, stage, review, table):
+    require(record["version"] == version and record["stage"] == stage, "draft version")
+    require(
+        record["generation"] == review["generations"]["small"]
+        and record["input"] == review["input"],
+        "draft identity",
+    )
+    small = [item[3] for item in table if item[2] == "small"]
+    require(set(record["modes"]) == {"plain", "optional"}, "draft modes")
+    for name, data in record["modes"].items():
+        visible = data["visible"]
+        require(len(visible) == len(small) and set(visible) <= set("10"), "draft decisions")
+        total = Counter(small)
+        shown = Counter(k for flag, k in zip(visible, small, strict=True) if flag == "1")
+        count = data["tally"]
+        for k in "RAUX":
+            require(
+                count.get(k, 0) == total[k] and count.get("draft_" + k, 0) == shown[k],
+                "draft denominator",
+            )
+        hidden = sum(n for key, n in count.items() if key.startswith("source_only_"))
+        require(
+            shown["X"] == 0 and count["shown"] == sum(shown.values()) == len(small) - hidden,
+            "draft coverage",
+        )
+        n = data["attempts"] - data["skipped"]
+        require(0 <= n <= data["attempts"] <= len(small), "inference attempts")
+        if name == "plain" or n == 0:
+            require(n == 0 and not data["ms"] and not data["tokens"], "unexpected model use")
+        else:
+            require(
+                n == data["ms"]["n"] and n <= data["tokens"] <= 384 * n, "inference denominator"
+            )
+
+
 def verify(*, development=False):
     samples, history = sources(), read("history")
     for name, field in [("alignment", "source"), ("encoders", "source"), ("fit", "input")]:
@@ -286,6 +321,9 @@ def verify(*, development=False):
                 scores["usable"],
                 all(report["gate"].values()),
             )
+        for v in ("1.43.0", FINAL):
+            draft = read("draft-" + stage + "-" + v.replace(".", ""))
+            verify_draft(draft, v, stage, review, report["table"])
 
 
 if __name__ == "__main__":
