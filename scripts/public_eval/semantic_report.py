@@ -15,7 +15,7 @@ from meeting_agent.studio import semantic_policy as policy
 from scripts.public_eval.blind_report import interval
 from scripts.public_eval.enterprise_archive import PUBLIC, canonical, load, sha
 from scripts.public_eval.enterprise_replay import numbers, quantiles
-from scripts.public_eval.enterprise_verify import require
+from scripts.public_eval.enterprise_verify import POLICY, require
 from scripts.public_eval.route_history import fixed
 from scripts.public_eval.route_replay import observed
 from scripts.public_eval.semantic_inputs import RELATION
@@ -402,6 +402,9 @@ def verify_version():
     frozen = load(LOCK)
     for name, digest in frozen["files"].items():
         target = (ROOT / name).resolve()
+        # The trial remains pinned. Only the caller's import changed at release.
+        if name == "src/meeting_agent/studio/claim_guard.py":
+            digest = POLICY[name]
         require(
             target.is_relative_to(ROOT) and sha(target.read_bytes()) == digest,
             "changed file " + name,

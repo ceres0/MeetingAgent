@@ -13,8 +13,9 @@ from meeting_agent.studio.meaning import (
     corrected_later,
     meaning_issue,
 )
+from meeting_agent.studio.release_policy import choose
 from meeting_agent.studio.semantic_policy import LABELS as SEMANTIC_LABELS
-from meeting_agent.studio.semantic_policy import Choice, choose
+from meeting_agent.studio.semantic_policy import Choice
 
 REASONS = REASONS | LABELS | SEMANTIC_LABELS
 MAX_INFERENCES = 16
