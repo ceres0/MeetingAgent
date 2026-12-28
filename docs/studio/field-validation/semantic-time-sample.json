@@ -1,0 +1,41 @@
+{
+  "archive": {
+    "pdf": "b83fd63f73b3355d8cdfc70598d0463833bfd85f50dc937cc6fcf0a55a14fd79"
+  },
+  "batches": {
+    "past": {
+      "input": "dbd36117d0f6911f8d62f31a07abaa6cd342ce0e962b1e190a81018f4404442b",
+      "links": 16,
+      "n": 35,
+      "sources": {
+        "pdf": 35
+      },
+      "strata": {
+        "dated": 7,
+        "measured": 3,
+        "narrative": 25
+      },
+      "years": {
+        "2015": 8,
+        "2016": 4,
+        "2017": 2,
+        "2018": 11,
+        "2019": 10
+      }
+    }
+  },
+  "counts": {
+    "pdf": {
+      "date": 4,
+      "identity": 18,
+      "no_new_intact_answer": 43,
+      "previous": 92,
+      "repeat": 32,
+      "selected": 35,
+      "total": 225,
+      "unavailable_RemoteProtocolError": 1
+    }
+  },
+  "previous_issuers": 710,
+  "reserve": 0
+}
