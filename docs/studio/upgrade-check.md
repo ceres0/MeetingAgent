@@ -12,6 +12,12 @@
 
 满足以上条件后可以审查合入。部署另需核对真实环境的备份与恢复方案，仓库合并本身不会迁移运行库。
 
+## 已验收的 1.56.0 代码
+
+[0a0824a](https://github.com/ceres0/MeetingAgent/commit/0a0824a937df8846286f1e8f457776db0dfaabb1) 相对 [9f767c4](https://github.com/ceres0/MeetingAgent/commit/9f767c457331b5f32952ef05a1dc576c5a856d0c) 的双库升级、恢复、重开和旧快照回退通过。旧版 25 项测试通过，原 12 个 API 操作和现有字段保留，当前 80 个操作。待审批、已批准、已完成、生成失败、缺失任务和拒绝六类状态均有合成回归。恢复时任务从 2 条增加到 5 条，重启后仍为 5 条。两个 [CI 作业](https://github.com/ceres0/MeetingAgent/actions/runs/52356394277) 均通过。
+
+这套证据支持发起合并审查。正式使用前需明确通用命令的模型选项。若通过代理提供服务，还要核实实际 Host 和 Origin 处理。没有在本轮修改主线。
+
 ## 在两个源码快照上复验
 
 在仓库根目录使用已有的 Python 3.11–3.14 环境，需装有两个版本用到的依赖和 pytest。以下命令只使用本地 Git 对象，假设 `HEAD` 是要验证的合并候选，且 `origin/main` 已核对为目标主线。工作区未提交的修改不会进入快照。
@@ -51,7 +57,7 @@ printf 'Report %s/upgrade.json\n' "$work"
 
 ## 上线前的兼容性检查
 
-- 0.1.0 的通用模型配置默认使用 `fake`，1.51.0 的通用配置默认使用 `mimo`。未指定模型的旧 `serve` 或 `run` 命令可能因缺少密钥失败，已有密钥时可能产生外部调用。离线旧接口明确使用 `serve --fake` 或 `run … --fake`。完全离线的工作台使用 `studio --offline`。参见[运行手册](../runbook.md)。
+- 0.1.0 的通用模型配置默认使用 `fake`，1.51.0 与 1.56.0 的通用配置默认使用 `mimo`。未指定模型的旧 `serve` 或 `run` 命令可能因缺少密钥失败，已有密钥时可能产生外部调用。离线旧接口明确使用 `serve --fake` 或 `run … --fake`。完全离线的工作台使用 `studio --offline`。参见[运行手册](../runbook.md)。
 - `make serve` 已切换为启动工作台。无令牌时要使用本机 Host，浏览器写入请求的 Origin 要与服务一致。检查反向代理转发的协议和 Host。报告中的 `nonlocal_host_status` 和 `cross_origin_invalid_body_status` 分别记录非本机 Host 与跨来源无效请求的响应，不能代替实际代理联调。
 
 ## 回退时保持两库一致
