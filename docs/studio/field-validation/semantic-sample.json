@@ -1,0 +1,78 @@
+{
+  "archive": {
+    "pdf": "308aaedb66eb7cddbe158cbda73831e31d290f203e756f4cabe3c20eb742b20d",
+    "web": "7a1d8ed3168876523b5b0a3d90a3d56ba755bd74c1dfd5d4d2751ffc4d1ffca5"
+  },
+  "batches": {
+    "alpha": {
+      "input": "9bf4295010d834f9b312b048fd816163fd6a924e35ce64aa7a7e7b9a8cd12793",
+      "links": 22,
+      "n": 47,
+      "sources": {
+        "pdf": 43,
+        "web": 4
+      },
+      "strata": {
+        "dated": 5,
+        "measured": 6,
+        "narrative": 36
+      },
+      "years": {
+        "2020": 1,
+        "2021": 7,
+        "2022": 10,
+        "2023": 7,
+        "2024": 6,
+        "2025": 11,
+        "2026": 5
+      }
+    },
+    "beta": {
+      "input": "29cfbb150b576c30463b54e984914e1d016cba9521f20fb5b6665ce056777e2d",
+      "links": 22,
+      "n": 46,
+      "sources": {
+        "pdf": 43,
+        "web": 3
+      },
+      "strata": {
+        "dated": 4,
+        "measured": 7,
+        "narrative": 35
+      },
+      "years": {
+        "2020": 1,
+        "2021": 9,
+        "2022": 9,
+        "2023": 6,
+        "2024": 6,
+        "2025": 7,
+        "2026": 8
+      }
+    }
+  },
+  "counts": {
+    "pdf": {
+      "date": 6,
+      "identity": 87,
+      "no_new_intact_answer": 62,
+      "previous": 155,
+      "repeat": 23,
+      "selected": 86,
+      "total": 420,
+      "unavailable_RemoteProtocolError": 1
+    },
+    "web": {
+      "no_new_intact_answer": 1,
+      "previous": 23,
+      "repeat": 1,
+      "selected": 7,
+      "total": 70,
+      "unavailable_date": 7,
+      "unavailable_identity": 20,
+      "unavailable_no_answer": 11
+    }
+  },
+  "previous_issuers": 617,
+  "reserve": 0
+}
