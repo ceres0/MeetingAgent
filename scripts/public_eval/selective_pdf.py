@@ -8,7 +8,7 @@ from scripts.public_eval import confirm_pdf, semantic_early
 from scripts.public_eval.blind_sources import PUBLIC, ROOT, load, sha
 
 URLS = PUBLIC / "selective-pdf.json"
-PINS = PUBLIC / "semantic-pdf-archive.json"
+PINS = PUBLIC / "selective-pdf-archive.json"
 HOME = ROOT / "data/local/selective-v1"
 CACHE = HOME / "pdf"
 REFERENCE = HOME / "reference"
