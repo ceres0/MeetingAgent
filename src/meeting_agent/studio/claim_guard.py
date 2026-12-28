@@ -79,7 +79,10 @@ class ClaimGuard:
             if self.choice.action == "withhold":
                 return self.choice.issue
             if self.choice.action == "remind":
-                self.advice = self.choice.issue
+                # Preserve an established warning code on an overlapping
+                # relation. A new advisory must not replace the first one.
+                if not self.advice or self.choice.check != "semantic":
+                    self.advice = self.choice.issue
         if self.model and not any(clean(claim) == clean(v) for v in sources):
             scores = self._score(claim, sources)
             if scores is not None:
