@@ -1,0 +1,77 @@
+{
+  "batches": {
+    "alpha": {
+      "input": "9bf4295010d834f9b312b048fd816163fd6a924e35ce64aa7a7e7b9a8cd12793",
+      "links": 22,
+      "n": 47,
+      "sources": {
+        "pdf": 43,
+        "web": 4
+      },
+      "strata": {
+        "dated": 5,
+        "measured": 6,
+        "narrative": 36
+      },
+      "years": {
+        "2020": 1,
+        "2021": 7,
+        "2022": 10,
+        "2023": 7,
+        "2024": 6,
+        "2025": 11,
+        "2026": 5
+      }
+    },
+    "beta": {
+      "input": "29cfbb150b576c30463b54e984914e1d016cba9521f20fb5b6665ce056777e2d",
+      "links": 22,
+      "n": 46,
+      "sources": {
+        "pdf": 43,
+        "web": 3
+      },
+      "strata": {
+        "dated": 4,
+        "measured": 7,
+        "narrative": 35
+      },
+      "years": {
+        "2020": 1,
+        "2021": 9,
+        "2022": 9,
+        "2023": 6,
+        "2024": 6,
+        "2025": 7,
+        "2026": 8
+      }
+    },
+    "past": {
+      "input": "dbd36117d0f6911f8d62f31a07abaa6cd342ce0e962b1e190a81018f4404442b",
+      "links": 16,
+      "n": 35,
+      "sources": {
+        "pdf": 35
+      },
+      "strata": {
+        "dated": 7,
+        "measured": 3,
+        "narrative": 25
+      },
+      "years": {
+        "2015": 8,
+        "2016": 4,
+        "2017": 2,
+        "2018": 11,
+        "2019": 10
+      }
+    }
+  },
+  "input": "6231299935e80b7627ec00408d63f99b52d069af2d410cec0a7c94d14dba18a2",
+  "n": 128,
+  "panels": [
+    "alpha",
+    "beta",
+    "past"
+  ]
+}

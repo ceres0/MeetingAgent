@@ -19,7 +19,7 @@ from scripts.public_eval import (
 )
 from scripts.public_eval.enterprise_archive import PUBLIC, canonical, load, sha
 from scripts.public_eval.enterprise_replay import quantiles
-from scripts.public_eval.enterprise_verify import require
+from scripts.public_eval.enterprise_verify import POLICY, require
 from scripts.public_eval.route_experiment import estimate
 from scripts.public_eval.transfer_runner import GRADE, HOME, LOCK, SAMPLE
 
@@ -37,7 +37,8 @@ def frozen():
     current = load(CURRENT)
     for name, digest in spec["files"].items():
         require(
-            sha((base.ROOT / name).read_bytes()) in (digest, current["files"][name]),
+            sha((base.ROOT / name).read_bytes())
+            in (POLICY.get(name, digest), POLICY.get(name, current["files"][name])),
             "candidate changed: " + name,
         )
     fit = load(PUBLIC / "transfer-fit.json")

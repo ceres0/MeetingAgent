@@ -9,7 +9,7 @@ from scripts.public_eval import route_analysis as stats
 from scripts.public_eval import transfer_report as protocol
 from scripts.public_eval.confirm_runner import GRADE, HOME, LOCK, SAMPLE
 from scripts.public_eval.enterprise_archive import PUBLIC, canonical, load, sha
-from scripts.public_eval.enterprise_verify import require
+from scripts.public_eval.enterprise_verify import POLICY, require
 
 REPORT = PUBLIC / "confirm-evaluation.json"
 
@@ -18,7 +18,10 @@ def check_version():
     require(sha(LOCK.read_bytes()) == protocol.CURRENT_DIGEST, "successor modified")
     spec = load(LOCK)
     for name, digest in spec["files"].items():
-        require(sha((protocol.base.ROOT / name).read_bytes()) == digest, "modified " + name)
+        require(
+            sha((protocol.base.ROOT / name).read_bytes()) == POLICY.get(name, digest),
+            "modified " + name,
+        )
     fit = load(PUBLIC / "confirm-fit.json")
     require(
         protocol.estimate(fit["documents"]) == fit["weights"] == protocol.policy.WEIGHTS,

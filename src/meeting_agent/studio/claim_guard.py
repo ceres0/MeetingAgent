@@ -4,7 +4,6 @@ The model is optional and receives only the original cited texts in local memory
 Rejected statements are never echoed in the warning or included in action exports.
 """
 
-from meeting_agent.studio.automatic_review import Choice, choose
 from meeting_agent.studio.claim_context import LABELS
 from meeting_agent.studio.meaning import (
     REASONS,
@@ -14,8 +13,10 @@ from meeting_agent.studio.meaning import (
     corrected_later,
     meaning_issue,
 )
+from meeting_agent.studio.semantic_policy import LABELS as SEMANTIC_LABELS
+from meeting_agent.studio.semantic_policy import Choice, choose
 
-REASONS = REASONS | LABELS
+REASONS = REASONS | LABELS | SEMANTIC_LABELS
 MAX_INFERENCES = 16
 
 
@@ -231,4 +232,4 @@ def check_result(tool, result, turns, verifier=None, *, strict_evidence=False):
     if withheld:
         result["withheld"] = withheld
     result["claim_checks"] = guard.summary()
-    result["claim_protocol"] = "routing-3"
+    result["claim_protocol"] = "routing-4"

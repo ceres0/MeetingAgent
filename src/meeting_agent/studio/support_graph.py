@@ -32,7 +32,6 @@ OPERATORS = {
 }
 KINDS = {s: k for k, v in OPERATORS.items() for s in v.split()}
 MARKS = re.compile("|".join(sorted(KINDS, key=lambda w: (-len(w), w))))
-SCALE = 0.125
 
 
 @dataclass(frozen=True)
@@ -207,3 +206,14 @@ def features(source, claim):
     add("new_id", bool(set(re.findall("[a-z]{2,}", b.text)) - set(re.findall("[a-z]{2,}", a.text))))
     add("length", math.log1p(n) / 6)
     return {k: round(min(v, 1.0), 6) for k, v in result.items()}
+
+
+def observation(s, t, edges):
+    d = features(s, t)
+    if edges:
+        d["candidate"] = 1.0
+    for edge, _ in edges:
+        d["edge." + edge.channel] = 1.0
+        d["aspect." + edge.kind] = 1.0
+        d["mass"] = max(d.get("mass", 0), min(1.0, edge.evidence / 12))
+    return d

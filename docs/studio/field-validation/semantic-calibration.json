@@ -1,0 +1,81 @@
+{
+  "batches": {
+    "all": {
+      "all_A": 13,
+      "all_R": 16,
+      "all_U": 4,
+      "eligible_A": 922,
+      "eligible_R": 108,
+      "eligible_U": 142,
+      "final_A": 1,
+      "final_R": 13,
+      "final_U": 3,
+      "holdout_A": 3,
+      "holdout_R": 13,
+      "holdout_U": 4
+    },
+    "archive": {
+      "all_A": 6,
+      "all_U": 1,
+      "eligible_A": 149,
+      "eligible_R": 17,
+      "eligible_U": 26,
+      "holdout_U": 1
+    },
+    "bridge": {
+      "eligible_A": 48,
+      "eligible_R": 3,
+      "eligible_U": 10
+    },
+    "confirm": {
+      "all_A": 1,
+      "all_R": 9,
+      "eligible_A": 64,
+      "eligible_R": 20,
+      "eligible_U": 12,
+      "final_R": 8,
+      "holdout_R": 8
+    },
+    "long": {
+      "all_A": 2,
+      "all_R": 1,
+      "eligible_A": 133,
+      "eligible_R": 22,
+      "eligible_U": 21,
+      "holdout_A": 2
+    },
+    "route": {
+      "all_A": 1,
+      "all_R": 1,
+      "eligible_A": 295,
+      "eligible_R": 22,
+      "eligible_U": 29,
+      "final_R": 1,
+      "holdout_R": 1
+    },
+    "sealed": {
+      "all_A": 2,
+      "all_R": 3,
+      "all_U": 3,
+      "eligible_A": 148,
+      "eligible_R": 14,
+      "eligible_U": 29,
+      "final_A": 1,
+      "final_R": 3,
+      "final_U": 3,
+      "holdout_A": 1,
+      "holdout_R": 3,
+      "holdout_U": 3
+    },
+    "transfer": {
+      "all_A": 1,
+      "all_R": 2,
+      "eligible_A": 85,
+      "eligible_R": 10,
+      "eligible_U": 15,
+      "final_R": 1,
+      "holdout_R": 1
+    }
+  },
+  "input": "b80d032d60115502150aa62555c574c5824005a76d062dec3bb806f49cf04ca0"
+}
