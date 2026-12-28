@@ -47,7 +47,85 @@ def metric(label, before, after, base=None, lower=False, unit="", maximum=None):
     }
 
 
+def enterprise_experiments(story):
+    for sample, title, note in [
+        (
+            "sealed",
+            "换到没参与调优的企业，能拦住多少风险？",
+            "主盲测。每家一段答复，两个模型分别生成一次，未在新材料上选择门槛。",
+        ),
+        (
+            "long",
+            "长答复里的数字和限定语还能保住吗？",
+            "单独抽取较长且带经营数量或限定语的答复，不能与主盲测合并计算。",
+        ),
+    ]:
+        source = "enterprise-" + sample + "-1460"
+        report = load(source)["groups"]["all"]
+        a, b = report["before"], report["after"]
+        ci = report["improvement_pp"]
+        lo, hi = ci["miss_reduction_pp"]
+        usual = load("enterprise-" + sample + "-1470")["all"]["default"]
+        story(
+            "1.47",
+            "核对",
+            title,
+            f"{ci['clusters']} 家企业 · {a['n']} 份首次回答",
+            note
+            + f"下图对照严格模式。它少漏 {a['miss'] - b['miss']} 条，漏检率降幅按公司重采样的 95% 区间为 {lo} 至 {hi} 个百分点。",
+            f"默认提醒仍漏检 {usual['miss']}/{b['R']}，误拦 {usual['false']}/{b['A']}。另有 {b['U']} 条难判、{b['X']} 条无有效回答。AI 隐去模型身份判读，公开答复不代表内部会议。",
+            source,
+            "enterprise-study",
+            [
+                metric("风险仍被保留", a["miss"], b["miss"], b["R"], True),
+                metric("正确改述被拦", a["false"], b["false"], b["A"], True),
+                metric("正确压缩且通过", a["usable"], b["usable"], b["n"]),
+            ],
+            "1.43",
+            "严格复核",
+        )
+
+    for key, source, version, title, summary, limit in [
+        (
+            "all",
+            "enterprise-bridge-1440",
+            "1.44",
+            "旧错句全补到，为什么没有直接上线？",
+            "迁移到 44 家新企业，只多补到 1 条风险，又误拦 2 条正确改写，等代价错误反而增加。",
+            "限定语可能随整个修饰分句一起省略。1.45 开始单独关联指标与报表口径，1.46 再核对修饰范围。",
+        ),
+        (
+            "retest",
+            "enterprise-archive-1460",
+            "1.46",
+            "旧企业组的六条风险找回了吗？",
+            "旧的 72 份材料上补到 7 条风险，包括企业组全部 6 条。该组正确短稿仍有 30 条。",
+            "六条来自五份发言，已经用于错误分析。这里的变化只用于回归，不能估计下一场的表现。",
+        ),
+    ]:
+        report = load(source)["groups"][key]
+        a, b = report["before"], report["after"]
+        story(
+            version,
+            "核对",
+            title,
+            f"{a['n']} 份回答 · 开发复盘",
+            summary,
+            limit,
+            source,
+            "enterprise-development",
+            [
+                metric("风险仍被保留", a["miss"], b["miss"], b["R"], True),
+                metric("正确改述被拦", a["false"], b["false"], b["A"], True),
+                metric("正确压缩且通过", a["usable"], b["usable"], b["n"]),
+            ],
+            "1.43",
+            version,
+        )
+
+
 def latest_experiments(story):
+    enterprise_experiments(story)
     trial = load("retest-evaluation")
     before = trial["retest"]["all"]["prior"]
     final = trial["retest"]["all"]["final"]

@@ -105,7 +105,27 @@ try {
     });
     await p.setContent(source);
     const count = await p.locator("#choices button").count();
-    assert(count >= 44);
+    assert(count >= 48);
+    assert.match(await p.locator("#focus h2").innerText(), /没参与调优的企业/);
+    const report = JSON.parse(
+      await readFile(
+        resolve(dirname(file), "field-validation/enterprise-sealed-1460.json"),
+        "utf8",
+      ),
+    );
+    const result = report.groups.all.after;
+    assert.deepEqual(
+      await p.locator("#focus .after .ratio").allTextContents(),
+      [
+        result.miss + " / " + result.R,
+        result.false + " / " + result.A,
+        result.usable + " / " + result.n,
+      ],
+    );
+    await p
+      .locator("#choices button")
+      .filter({ hasText: "换一批会议" })
+      .click();
     assert.match(await p.locator("#focus h2").innerText(), /换一批会议/);
     assert.deepEqual(
       await p.locator("#focus .after .ratio").allTextContents(),
