@@ -1,0 +1,15 @@
+{
+  "precision_only": [
+    49,
+    95
+  ],
+  "second_cost": {
+    "hash": "624870aaeab43e679dd23c62d174237da850ee1801ffbeeb3603147e03c861fe",
+    "ms": 228316.37,
+    "n": 89,
+    "out": 1982,
+    "prompt": 40788,
+    "saved": 30800,
+    "unparsed": 0
+  }
+}
