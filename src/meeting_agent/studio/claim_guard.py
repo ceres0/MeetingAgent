@@ -4,6 +4,7 @@ The model is optional and receives only the original cited texts in local memory
 Rejected statements are never echoed in the warning or included in action exports.
 """
 
+from meeting_agent.studio.evidence_router import Choice, choose
 from meeting_agent.studio.meaning import (
     REASONS,
     REVIEW_RELATIONS,
@@ -12,8 +13,6 @@ from meeting_agent.studio.meaning import (
     corrected_later,
     meaning_issue,
 )
-from meeting_agent.studio.measure_links import measure_issue
-from meeting_agent.studio.qualifiers import review_change
 
 MAX_INFERENCES = 16
 
@@ -36,11 +35,11 @@ class ClaimGuard:
         self.neutral = 0
         self.cache = {}
         self.advice = None
-        self.focus = None
+        self.choice = Choice()
 
     def review(self, claim, sources, *, decision=False, draft_answer=False, strict_evidence=False):
         self.advice = None
-        self.focus = None
+        self.choice = Choice()
         reason = meaning_issue(claim, sources, decision=decision)
         if reason:
             if not decision and (
@@ -55,15 +54,11 @@ class ClaimGuard:
             else:
                 return reason
         if draft_answer and not decision and len(sources) == 1:
-            for check in (measure_issue, review_change):
-                issue, self.focus = check(sources[0], claim)
-                if issue:
-                    if strict_evidence:
-                        return issue
-                    # The independent transfer did not justify automatic
-                    # withdrawal. Earlier hard checks and NLI still apply.
-                    self.advice = issue
-                    break
+            self.choice = choose(sources[0], claim, strict=strict_evidence)
+            if self.choice.action == "withhold":
+                return self.choice.issue
+            if self.choice.action == "remind":
+                self.advice = self.choice.issue
         if self.model and not any(clean(claim) == clean(v) for v in sources):
             scores = self._score(claim, sources)
             if scores is not None:
@@ -92,6 +87,20 @@ class ClaimGuard:
             else:
                 self.uncertain += 1
         return None
+
+    @property
+    def focus(self):
+        return self.choice.span
+
+    def route_fields(self, issue):
+        # A later correction or a separate hard NLI conflict must not inherit
+        # a stale pointer or an unrelated explanation.
+        if issue != self.choice.issue or not issue:
+            return {}
+        fields = self.choice.public()
+        if self.focus:
+            fields["source_span"] = self.focus
+        return fields
 
     def _score(self, claim, sources):
         key = (claim, tuple(sources))
@@ -195,11 +204,7 @@ def check_result(tool, result, turns, verifier=None, *, strict_evidence=False):
                             "refs": row["refs"]
                             + ([row["later_ref"]] if "later_ref" in row else []),
                             "reason": REASONS[risk],
-                            **(
-                                {"source_span": guard.focus}
-                                if risk.startswith(("qualifier_", "measure_")) and guard.focus
-                                else {}
-                            ),
+                            **guard.route_fields(risk),
                         }
                     )
                 else:
@@ -211,7 +216,7 @@ def check_result(tool, result, turns, verifier=None, *, strict_evidence=False):
                                 "refs": row["refs"],
                                 "issue": guard.advice,
                                 "reason": REASONS[guard.advice],
-                                **({"source_span": guard.focus} if guard.focus else {}),
+                                **guard.route_fields(guard.advice),
                             }
                         )
                     keep.append(row)
@@ -224,4 +229,4 @@ def check_result(tool, result, turns, verifier=None, *, strict_evidence=False):
     if withheld:
         result["withheld"] = withheld
     result["claim_checks"] = guard.summary()
-    result["claim_protocol"] = "qualifiers-4"
+    result["claim_protocol"] = "routing-1"

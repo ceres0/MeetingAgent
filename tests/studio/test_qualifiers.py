@@ -103,14 +103,15 @@ def test_local_compression_uses_the_same_boundary_and_remaps_the_citation(client
 
 
 def test_default_advice_is_visible_but_does_not_mask_earlier_checks():
-    source, claim = PLAN
+    source, claim = "公司本月计提存货跌价准备约2亿元。", "公司计提存货跌价准备2亿元。"
     turns = [{"id": "t1", "text": source}]
     result = {"items": [{"text": claim, "refs": ["t1"]}]}
     check_result("ask", result, turns)
     assert result["items"][0]["text"] == claim
     assert result["strict_evidence"] is False
-    assert result["claim_advice"][0]["issue"] == "qualifier_plan"
-    assert result["claim_advice"][0]["source_span"] == [2, 4]
+    assert result["claim_advice"][0]["issue"] == "qualifier_bound"
+    assert result["claim_advice"][0]["source_span"] == [12, 13]
+    assert result["claim_advice"][0]["route"]["action"] == "remind"
     assert not result.get("withheld")
 
     class Contradicts:

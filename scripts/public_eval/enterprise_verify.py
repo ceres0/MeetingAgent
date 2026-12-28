@@ -40,12 +40,13 @@ PINS = {
     "freeze": "090cd1f8a96b44d6fae8d1947bd77c79eef0bee3c9583eb9d7213f0dfa20d891",
 }
 DIGEST = re.compile("[a-f0-9]{64}")
-# The first two entries below are the only edits to the candidate in
-# 1.47. They wire a per-request policy into the unchanged decision functions.
-# The candidate tree remains available at 79791feb45ade3eea11186e08479b237d6a2f6c0.
+# Keep the historical ledger immutable. Compare changed product files
+# against the shipped policy, not the 1.46 implementation at 79791fe.
+# The intermediate opt-in implementation is separately pinned at 8e600fc.
 POLICY = {
-    "src/meeting_agent/studio/claim_guard.py": "5de00e161a6f5a3893ace84da25bcf32f3fe4b74e231560ef6816ced39d27cb1",
-    "src/meeting_agent/studio/intelligence.py": "d0018bfb280b0abaffaa5749361df7c0a059dd4ec580b5902e4dfe7b720f6a12",
+    "src/meeting_agent/studio/claim_guard.py": "b46406723a391b4fa7001bee84287589278fe4257260107b9795d101770b4bd2",
+    "src/meeting_agent/studio/intelligence.py": "994ff2f8f0935273cc6c31573eb0c3ecc3fbf620f3ebce4e063aaf282e7c9ff8",
+    "src/meeting_agent/studio/meaning.py": "aa5fa646714cf8467743fa32192a2fe3aadf1491b049869d762ce7fae13f7885",
 }
 
 

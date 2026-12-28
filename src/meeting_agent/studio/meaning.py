@@ -8,6 +8,7 @@ from meeting_agent.studio.relations import changed_list, compare_relation
 
 REVIEW_RELATIONS = frozenset({"causal", "attribution", "speech_act"})
 REASONS = {
+    "route_temporary": "原话把情况限定在某个阶段，改写可能扩大了持续时间。",
     "qualifier_period": "原话只给了大致时段，改述中的具体时长还需要依据。",
     "qualifier_name": "原话中的名称或型号尚未确定，改述可能省略了暂定说明。",
     "measure_basis": "数字相同，但对应的统计口径可能有变。请核对报表归属、扣除项或现金流类别。",
