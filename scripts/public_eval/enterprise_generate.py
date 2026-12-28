@@ -18,16 +18,16 @@ from scripts.public_eval.blind_read import decode
 from scripts.public_eval.blind_sources import PUBLIC, load, sha
 from scripts.public_eval.enterprise_archive import WORK, canonical
 from scripts.public_eval.enterprise_history import entry
-from scripts.public_eval.enterprise_inputs import SAMPLE
+from scripts.public_eval.enterprise_inputs import LONG_SAMPLE, SAMPLE
 from scripts.public_eval.pair_prompt import CONDENSE
 
-STUDIES = ("bridge", "sealed")
+STUDIES = ("bridge", "sealed", "long")
 GENERATORS = ("small", "large")
 
 
 def input_rows(stage):
     path = WORK / f"{stage}.json"
-    ledger = load(SAMPLE)["batches"][stage]
+    ledger = load(LONG_SAMPLE if stage == "long" else SAMPLE)["batches"][stage]
     if sha(path.read_bytes()) != ledger["input"]:
         raise ValueError("new corpus requires new labels")
     return load(path)
@@ -47,7 +47,9 @@ def generate(stage, size):
         != "915e1f6797ea0686de54a0124972a6a7f222a85b35386e1abf240dd0ed849b80"
     ):
         raise ValueError("use the released prompts")
-    if stage == "sealed" and not receipt("bridge").is_file():
+    if stage != "bridge" and not (
+        receipt("bridge").is_file() and (PUBLIC / "enterprise-freeze.json").is_file()
+    ):
         raise ValueError("finish the first assessment before testing")
     rows = input_rows(stage)
     dest = WORK / f"{stage}-{size}.json"
@@ -134,7 +136,7 @@ def lock(stage, labels):
     report = {
         "labels": labels,
         "generations": hashes,
-        "input": load(SAMPLE)["batches"][stage]["input"],
+        "input": load(LONG_SAMPLE if stage == "long" else SAMPLE)["batches"][stage]["input"],
         "protocol": "Single AI reading of source plus two shuffled answers, before system scoring. U is uncertain and X is no answer.",
     }
     if receipt(stage).exists() and load(receipt(stage)) != report:
@@ -148,7 +150,8 @@ def export(stage):
     hashes, samples = panel(stage)
     if (
         hashes != review["generations"]
-        or review["input"] != load(SAMPLE)["batches"][stage]["input"]
+        or review["input"]
+        != load(LONG_SAMPLE if stage == "long" else SAMPLE)["batches"][stage]["input"]
     ):
         raise ValueError("source or output changed")
     data = []

@@ -1,18 +1,21 @@
 """An independent, non-rendering check of the public corporate PDFs, never crossing a page."""
 
+import argparse
 import json
 from importlib.metadata import version
 
-from scripts.public_eval.enterprise_archive import MANIFEST, WORK, load, sha
+from scripts.public_eval.enterprise_archive import LONG_MANIFEST, MANIFEST, WORK, load, sha
 from scripts.public_eval.field_archive import path_for
 
 
-def main():
+def main(long=False):
     import pypdfium2 as pdf
 
     if version("pypdfium2") != "5.15.2":
         raise ValueError("use pypdfium2==5.15.2")
-    inputs = load(MANIFEST)["pdf"] if MANIFEST.exists() else load(WORK / "pdf-files.json")
+    source = LONG_MANIFEST if long else MANIFEST
+    filename = "long-pdf-files.json" if long else "pdf-files.json"
+    inputs = load(source)["pdf"] if source.exists() else load(WORK / filename)
     root = WORK / "reference"
     root.mkdir(exist_ok=True, mode=0o700)
     for i, (url, stamp) in enumerate(inputs.items()):
@@ -44,4 +47,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--long", action="store_true")
+    main(p.parse_args().long)

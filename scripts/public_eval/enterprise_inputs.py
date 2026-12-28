@@ -1,5 +1,6 @@
 """Preselect one continuous, page-verified Chinese response per issuer before inference."""
 
+import argparse
 import json
 import re
 from collections import Counter, defaultdict
@@ -12,11 +13,21 @@ from scripts.public_eval.blind_business import CODE, FIRM, chosen_date, pages_fo
 from scripts.public_eval.blind_sample import HAN, SKIP, key, norm
 from scripts.public_eval.blind_sources import PUBLIC, load, sha
 from scripts.public_eval.council_sample import grams
-from scripts.public_eval.enterprise_archive import MANIFEST, WORK, canonical, web_content
+from scripts.public_eval.enterprise_archive import (
+    LONG_MANIFEST,
+    MANIFEST,
+    WORK,
+    canonical,
+    web_content,
+)
 from scripts.public_eval.field_archive import path_for
 from scripts.public_eval.support_sample import prior
 
 SAMPLE = PUBLIC / "enterprise-sample.json"
+LONG_SAMPLE = PUBLIC / "enterprise-long-sample.json"
+MEASURED = re.compile(
+    r"\d+(?:[.,]\d+)*(?:余|多|左右)?(?:[%％‰]|个?百分点|[百千万亿]*[元吨人家件台笔户套项个座辆股]|[万亿]美?元|倍|公斤|[万亿]件|平方米|公里)"
+)
 STRATA = ("web", "pdf")
 CUE = re.compile(
     r"计划|预计|有望|有可能|如果|目标|规划|拟[于在将]?|可能|或将|未来|暂未|尚未|争取|有待|视.{1,10}而定|仍在|(?:具备|拥有).{1,32}能力|可以|可[达实提降供增]、?|力争|潜力|处于|预计|最高|最低|至多|至少|上限|主要|部分|大约|约\d|达到.{1,10}以上|左右"
@@ -112,12 +123,33 @@ def known():
     return "\n".join(files), stamps, links, old
 
 
-def collect():
-    raw = load(MANIFEST)
+def separate(earlier, seen):
+    first = load(MANIFEST)
+    used, names = set(), set()
+    for stage in ("bridge", "sealed"):
+        path = WORK / f"{stage}.json"
+        if sha(path.read_bytes()) != load(SAMPLE)["batches"][stage]["input"]:
+            raise ValueError("unverified earlier pool")
+        for _, kind, h, _, _, code, _, text in load(path):
+            ident = next(k for k, v in first[kind].items() if v == h)
+            if kind == "pdf":
+                name = FIRM.search(scrub(load(WORK / "reference" / (h + ".json"))[0])[:1450])[0][
+                    -12:
+                ]
+            else:
+                name = web_content((WORK / "pages" / (ident + ".html")).read_bytes())["name"]
+            earlier.append(norm(text))
+            used.add(code)
+            seen.add(h)
+            names.add(name)
+    return used, names
+
+
+def collect(long=False):
+    raw = load(LONG_MANIFEST if long else MANIFEST)
     history, seen, links, earlier = known()
+    used, names = separate(earlier, seen) if long else (set(), set())
     corpus = norm(history) + "\n" + "\n".join(earlier)
-    used = set()
-    names = set()
     neighbors = [grams(x) for x in set(earlier)]
     pool = []
     counts = {}
@@ -147,11 +179,19 @@ def collect():
             if code in used or name in names:
                 stats["repeat_issuer"] += 1
                 continue
+            if long:
+                options = [
+                    (n, t)
+                    for n, t in options
+                    if len(t) >= 70 and (MEASURED.search(t) or CUE.search(t))
+                ]
             cue = stats["selected"] % 2 == 0
             for where, text in sorted(
                 options,
                 key=lambda r, secret=stamp, want=cue: (
-                    bool(CUE.search(r[1])) != want,
+                    (not bool((CUE if want else MEASURED).search(r[1])))
+                    if long
+                    else bool(CUE.search(r[1])) != want,
                     key(secret + r[1]),
                 ),
             ):
@@ -191,7 +231,7 @@ def divide(pool):
     return split, overflow
 
 
-def trace(split):
+def trace(split, manifest=MANIFEST):
     seen = set()
     for rows in split.values():
         for _, kind, h, where, _, code, day, text in rows:
@@ -199,7 +239,7 @@ def trace(split):
             if code in seen:
                 raise ValueError("repeated issuer")
             seen.add(code)
-            ident = next(k for k, v in load(MANIFEST)[kind].items() if h == v)
+            ident = next(k for k, v in load(manifest)[kind].items() if h == v)
             if kind == "pdf":
                 raw = path_for("ir", ident).read_bytes()
                 if sha(raw) != h:
@@ -216,10 +256,17 @@ def trace(split):
                 raise ValueError("untraceable quote")
 
 
-def freeze():
-    pool, counts = collect()
-    split, overflow = divide(pool)
-    trace(split)
+def freeze(long=False):
+    pool, counts = collect(long)
+    if long:
+        sample = LONG_SAMPLE
+        split = {"long": sorted(pool, key=lambda r: key("enterprise-long-01" + r[0]))[:160]}
+        overflow = len(pool) - len(split["long"])
+        trace(split, LONG_MANIFEST)
+    else:
+        sample = SAMPLE
+        split, overflow = divide(pool)
+        trace(split)
     result = {"counts": counts, "reserve": overflow, "batches": {}}
     for stage, rows in split.items():
         blob = canonical(rows)
@@ -231,15 +278,22 @@ def freeze():
             "cues": sum(r[4] for r in rows),
         }
         result["batches"][stage] = stats
+        if long:
+            stats.update(
+                measured=sum(bool(MEASURED.search(r[-1])) for r in rows),
+                multiple=sum(len(MEASURED.findall(r[-1])) > 1 for r in rows),
+            )
         f = WORK / f"{stage}.json"
         if f.exists() and blob != f.read_bytes():
             raise ValueError("changed source")
         f.write_bytes(blob)
-    if SAMPLE.exists() and load(SAMPLE) != result:
+    if sample.exists() and load(sample) != result:
         raise ValueError("preserve frozen inputs")
-    SAMPLE.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
+    sample.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
     print(result["batches"])
 
 
 if __name__ == "__main__":
-    freeze()
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--long", action="store_true")
+    freeze(p.parse_args().long)

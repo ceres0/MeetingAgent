@@ -17,6 +17,7 @@ WORK = ROOT / "data/local/enterprise-v1"
 ORIGIN = "https://irm.cninfo.com.cn/interview/interview/activityInfo?activityId="
 SOURCES = ("web", "pdf")
 MANIFEST = PUBLIC / "enterprise-archive.json"
+LONG_MANIFEST = PUBLIC / "enterprise-long-archive.json"
 SAMPLES = {"1418709165036597248", "1437389171721510912"}
 
 
@@ -108,13 +109,22 @@ def canonical(row):
     return json.dumps(row, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
 
 
-def ordered(kind):
-    keys = load(PUBLIC / f"enterprise-{kind}.json")
+def ordered(kind, prefix=""):
+    if prefix not in ("", "long-"):
+        raise ValueError("unknown batch")
+    keys = load(PUBLIC / f"enterprise-{prefix}{kind}.json")
     pattern = (
         r"\d{15,22}"
         if kind == "web"
         else r"https://static\.cninfo\.com\.cn/finalpage/202[45]-\d\d-\d\d/\d{10}\.[pP][dD][fF]"
     )
+    if prefix:
+        if set(keys) & set(ordered(kind)):
+            raise ValueError("overlap with first sample")
+        if kind == "pdf":
+            pattern = (
+                r"https://static\.cninfo\.com\.cn/finalpage/2026-0[1-6]-\d\d/\d{10}\.[pP][dD][fF]"
+            )
     if (
         not 1 <= len(keys) <= 420
         or set(keys) & SAMPLES
@@ -146,15 +156,16 @@ def read_page(c, ident, expected):
     return digest
 
 
-def acquire(kind, initial):
-    rec = WORK / f"{kind}-files.json"
-    if initial and MANIFEST.exists():
+def acquire(kind, initial, *, prefix=""):
+    manifest = LONG_MANIFEST if prefix else MANIFEST
+    rec = WORK / f"{prefix}{kind}-files.json"
+    if initial and manifest.exists():
         raise ValueError("already frozen")
-    previous = load(MANIFEST)[kind] if not initial else {}
+    previous = load(manifest)[kind] if not initial else {}
     (WORK / "pages").mkdir(exist_ok=True, mode=0o700, parents=True)
     rows = load(rec) if rec.exists() and initial else {}
     with client() as c:
-        for i, item in enumerate(ordered(kind), 1):
+        for i, item in enumerate(ordered(kind, prefix), 1):
             if item in rows:
                 continue
             stamp = previous.get(item)
@@ -185,21 +196,24 @@ def acquire(kind, initial):
     print(kind, len(rows), sum(len(v) == 64 for v in rows.values()))
 
 
-def freeze():
-    data = {k: load(WORK / f"{k}-files.json") for k in SOURCES}
-    if any(set(ordered(k)) != data[k].keys() for k in SOURCES):
+def freeze(prefix=""):
+    manifest = LONG_MANIFEST if prefix else MANIFEST
+    data = {k: load(WORK / f"{prefix}{k}-files.json") for k in SOURCES}
+    if any(set(ordered(k, prefix)) != data[k].keys() for k in SOURCES):
         raise ValueError("incomplete downloads")
-    if MANIFEST.exists() and data != load(MANIFEST):
+    if manifest.exists() and data != load(manifest):
         raise ValueError("preserve initial inputs")
-    MANIFEST.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n")
+    manifest.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n")
 
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--fetch", choices=SOURCES)
     p.add_argument("--first", action="store_true")
+    p.add_argument("--long", action="store_true")
     opt = p.parse_args()
+    tag = "long-" if opt.long else ""
     if opt.fetch:
-        acquire(opt.fetch, opt.first)
+        acquire(opt.fetch, opt.first, prefix=tag)
     else:
-        freeze()
+        freeze(tag)
