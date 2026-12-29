@@ -1,0 +1,47 @@
+{
+  "actions": "fb53613dd2df73cf0b3990a8e6e80b4fbddd602b2890dfe001d2269fa69b02b8",
+  "counts": {
+    "adaptive": {
+      "alignments": 435,
+      "contrasts": 435,
+      "requests": 370,
+      "scores": 66
+    },
+    "new_strict": {
+      "alignments": 271,
+      "contrasts": 271,
+      "requests": 370,
+      "scores": 25
+    },
+    "precise": {
+      "alignments": 435,
+      "contrasts": 435,
+      "requests": 370,
+      "scores": 66
+    },
+    "prudent": {
+      "alignments": 435,
+      "contrasts": 435,
+      "requests": 370,
+      "scores": 66
+    },
+    "recover_only": {
+      "alignments": 435,
+      "contrasts": 435,
+      "requests": 370,
+      "scores": 66
+    },
+    "uniform": {
+      "alignments": 435,
+      "contrasts": 435,
+      "requests": 370,
+      "scores": 66
+    },
+    "uniform_high": {
+      "alignments": 435,
+      "contrasts": 435,
+      "requests": 370,
+      "scores": 66
+    }
+  }
+}

@@ -1,0 +1,611 @@
+{
+  "assignment": "bd67bb9141f3782accf66e4eb2152f35048a15038b3bdb4445fd5794d7f5b71d",
+  "cases": {
+    "adaptive": {
+      "names": {
+        "all": {
+          "changes": 4,
+          "decisions": 1,
+          "false": 21,
+          "labels": {
+            "A": 88,
+            "R": 98
+          },
+          "miss": 51,
+          "n": 186,
+          "prior_false": 21,
+          "prior_miss": 52,
+          "transitions": {
+            "A.00": 58,
+            "A.02": 1,
+            "A.11": 21,
+            "A.20": 1,
+            "A.22": 7,
+            "R.00": 43,
+            "R.11": 46,
+            "R.20": 1,
+            "R.21": 1,
+            "R.22": 7
+          }
+        },
+        "mentions": {
+          "changes": 4,
+          "decisions": 1,
+          "false": 18,
+          "labels": {
+            "A": 59,
+            "R": 54
+          },
+          "miss": 22,
+          "n": 113,
+          "prior_false": 18,
+          "prior_miss": 23,
+          "transitions": {
+            "A.00": 36,
+            "A.02": 1,
+            "A.11": 18,
+            "A.20": 1,
+            "A.22": 3,
+            "R.00": 17,
+            "R.11": 31,
+            "R.20": 1,
+            "R.21": 1,
+            "R.22": 4
+          }
+        }
+      },
+      "rotated": {
+        "all": {
+          "changes": 0,
+          "decisions": 0,
+          "false": 21,
+          "labels": {
+            "A": 88,
+            "R": 98
+          },
+          "miss": 52,
+          "n": 186,
+          "prior_false": 21,
+          "prior_miss": 52,
+          "transitions": {
+            "A.00": 59,
+            "A.11": 21,
+            "A.22": 8,
+            "R.00": 43,
+            "R.11": 46,
+            "R.22": 9
+          }
+        },
+        "mentions": {
+          "changes": 0,
+          "decisions": 0,
+          "false": 18,
+          "labels": {
+            "A": 59,
+            "R": 54
+          },
+          "miss": 23,
+          "n": 113,
+          "prior_false": 18,
+          "prior_miss": 23,
+          "transitions": {
+            "A.00": 37,
+            "A.11": 18,
+            "A.22": 4,
+            "R.00": 17,
+            "R.11": 31,
+            "R.22": 6
+          }
+        }
+      }
+    },
+    "precise": {
+      "names": {
+        "all": {
+          "changes": 5,
+          "decisions": 2,
+          "false": 20,
+          "labels": {
+            "A": 88,
+            "R": 98
+          },
+          "miss": 51,
+          "n": 186,
+          "prior_false": 20,
+          "prior_miss": 53,
+          "transitions": {
+            "A.00": 62,
+            "A.02": 1,
+            "A.11": 20,
+            "A.20": 1,
+            "A.22": 4,
+            "R.00": 44,
+            "R.11": 45,
+            "R.20": 1,
+            "R.21": 2,
+            "R.22": 6
+          }
+        },
+        "mentions": {
+          "changes": 5,
+          "decisions": 2,
+          "false": 18,
+          "labels": {
+            "A": 59,
+            "R": 54
+          },
+          "miss": 22,
+          "n": 113,
+          "prior_false": 18,
+          "prior_miss": 24,
+          "transitions": {
+            "A.00": 37,
+            "A.02": 1,
+            "A.11": 18,
+            "A.20": 1,
+            "A.22": 2,
+            "R.00": 17,
+            "R.11": 30,
+            "R.20": 1,
+            "R.21": 2,
+            "R.22": 4
+          }
+        }
+      },
+      "rotated": {
+        "all": {
+          "changes": 0,
+          "decisions": 0,
+          "false": 20,
+          "labels": {
+            "A": 88,
+            "R": 98
+          },
+          "miss": 53,
+          "n": 186,
+          "prior_false": 20,
+          "prior_miss": 53,
+          "transitions": {
+            "A.00": 63,
+            "A.11": 20,
+            "A.22": 5,
+            "R.00": 44,
+            "R.11": 45,
+            "R.22": 9
+          }
+        },
+        "mentions": {
+          "changes": 0,
+          "decisions": 0,
+          "false": 18,
+          "labels": {
+            "A": 59,
+            "R": 54
+          },
+          "miss": 24,
+          "n": 113,
+          "prior_false": 18,
+          "prior_miss": 24,
+          "transitions": {
+            "A.00": 38,
+            "A.11": 18,
+            "A.22": 3,
+            "R.00": 17,
+            "R.11": 30,
+            "R.22": 7
+          }
+        }
+      }
+    },
+    "previous": {
+      "names": {
+        "all": {
+          "changes": 6,
+          "decisions": 3,
+          "false": 19,
+          "labels": {
+            "A": 88,
+            "R": 98
+          },
+          "miss": 56,
+          "n": 186,
+          "prior_false": 19,
+          "prior_miss": 57,
+          "transitions": {
+            "A.00": 63,
+            "A.02": 1,
+            "A.11": 19,
+            "A.20": 1,
+            "A.22": 4,
+            "R.00": 47,
+            "R.11": 40,
+            "R.12": 1,
+            "R.20": 1,
+            "R.21": 2,
+            "R.22": 7
+          }
+        },
+        "mentions": {
+          "changes": 6,
+          "decisions": 3,
+          "false": 17,
+          "labels": {
+            "A": 59,
+            "R": 54
+          },
+          "miss": 26,
+          "n": 113,
+          "prior_false": 17,
+          "prior_miss": 27,
+          "transitions": {
+            "A.00": 38,
+            "A.02": 1,
+            "A.11": 17,
+            "A.20": 1,
+            "A.22": 2,
+            "R.00": 19,
+            "R.11": 26,
+            "R.12": 1,
+            "R.20": 1,
+            "R.21": 2,
+            "R.22": 5
+          }
+        }
+      },
+      "rotated": {
+        "all": {
+          "changes": 0,
+          "decisions": 0,
+          "false": 19,
+          "labels": {
+            "A": 88,
+            "R": 98
+          },
+          "miss": 57,
+          "n": 186,
+          "prior_false": 19,
+          "prior_miss": 57,
+          "transitions": {
+            "A.00": 64,
+            "A.11": 19,
+            "A.22": 5,
+            "R.00": 47,
+            "R.11": 41,
+            "R.22": 10
+          }
+        },
+        "mentions": {
+          "changes": 0,
+          "decisions": 0,
+          "false": 17,
+          "labels": {
+            "A": 59,
+            "R": 54
+          },
+          "miss": 27,
+          "n": 113,
+          "prior_false": 17,
+          "prior_miss": 27,
+          "transitions": {
+            "A.00": 39,
+            "A.11": 17,
+            "A.22": 3,
+            "R.00": 19,
+            "R.11": 27,
+            "R.22": 8
+          }
+        }
+      }
+    },
+    "prudent": {
+      "names": {
+        "all": {
+          "changes": 4,
+          "decisions": 1,
+          "false": 20,
+          "labels": {
+            "A": 88,
+            "R": 98
+          },
+          "miss": 51,
+          "n": 186,
+          "prior_false": 20,
+          "prior_miss": 52,
+          "transitions": {
+            "A.00": 61,
+            "A.02": 1,
+            "A.11": 20,
+            "A.20": 1,
+            "A.22": 5,
+            "R.00": 44,
+            "R.11": 46,
+            "R.20": 1,
+            "R.21": 1,
+            "R.22": 6
+          }
+        },
+        "mentions": {
+          "changes": 4,
+          "decisions": 1,
+          "false": 18,
+          "labels": {
+            "A": 59,
+            "R": 54
+          },
+          "miss": 22,
+          "n": 113,
+          "prior_false": 18,
+          "prior_miss": 23,
+          "transitions": {
+            "A.00": 37,
+            "A.02": 1,
+            "A.11": 18,
+            "A.20": 1,
+            "A.22": 2,
+            "R.00": 17,
+            "R.11": 31,
+            "R.20": 1,
+            "R.21": 1,
+            "R.22": 4
+          }
+        }
+      },
+      "rotated": {
+        "all": {
+          "changes": 0,
+          "decisions": 0,
+          "false": 20,
+          "labels": {
+            "A": 88,
+            "R": 98
+          },
+          "miss": 52,
+          "n": 186,
+          "prior_false": 20,
+          "prior_miss": 52,
+          "transitions": {
+            "A.00": 62,
+            "A.11": 20,
+            "A.22": 6,
+            "R.00": 44,
+            "R.11": 46,
+            "R.22": 8
+          }
+        },
+        "mentions": {
+          "changes": 0,
+          "decisions": 0,
+          "false": 18,
+          "labels": {
+            "A": 59,
+            "R": 54
+          },
+          "miss": 23,
+          "n": 113,
+          "prior_false": 18,
+          "prior_miss": 23,
+          "transitions": {
+            "A.00": 38,
+            "A.11": 18,
+            "A.22": 3,
+            "R.00": 17,
+            "R.11": 31,
+            "R.22": 6
+          }
+        }
+      }
+    },
+    "uniform": {
+      "names": {
+        "all": {
+          "changes": 5,
+          "decisions": 2,
+          "false": 19,
+          "labels": {
+            "A": 88,
+            "R": 98
+          },
+          "miss": 52,
+          "n": 186,
+          "prior_false": 19,
+          "prior_miss": 52,
+          "transitions": {
+            "A.00": 61,
+            "A.02": 1,
+            "A.11": 19,
+            "A.20": 1,
+            "A.22": 6,
+            "R.00": 44,
+            "R.11": 45,
+            "R.12": 1,
+            "R.20": 1,
+            "R.21": 1,
+            "R.22": 6
+          }
+        },
+        "mentions": {
+          "changes": 5,
+          "decisions": 2,
+          "false": 17,
+          "labels": {
+            "A": 59,
+            "R": 54
+          },
+          "miss": 23,
+          "n": 113,
+          "prior_false": 17,
+          "prior_miss": 23,
+          "transitions": {
+            "A.00": 37,
+            "A.02": 1,
+            "A.11": 17,
+            "A.20": 1,
+            "A.22": 3,
+            "R.00": 18,
+            "R.11": 30,
+            "R.12": 1,
+            "R.20": 1,
+            "R.21": 1,
+            "R.22": 3
+          }
+        }
+      },
+      "rotated": {
+        "all": {
+          "changes": 0,
+          "decisions": 0,
+          "false": 19,
+          "labels": {
+            "A": 88,
+            "R": 98
+          },
+          "miss": 52,
+          "n": 186,
+          "prior_false": 19,
+          "prior_miss": 52,
+          "transitions": {
+            "A.00": 62,
+            "A.11": 19,
+            "A.22": 7,
+            "R.00": 44,
+            "R.11": 46,
+            "R.22": 8
+          }
+        },
+        "mentions": {
+          "changes": 0,
+          "decisions": 0,
+          "false": 17,
+          "labels": {
+            "A": 59,
+            "R": 54
+          },
+          "miss": 23,
+          "n": 113,
+          "prior_false": 17,
+          "prior_miss": 23,
+          "transitions": {
+            "A.00": 38,
+            "A.11": 17,
+            "A.22": 4,
+            "R.00": 18,
+            "R.11": 31,
+            "R.22": 5
+          }
+        }
+      }
+    },
+    "uniform_high": {
+      "names": {
+        "all": {
+          "changes": 6,
+          "decisions": 3,
+          "false": 19,
+          "labels": {
+            "A": 88,
+            "R": 98
+          },
+          "miss": 53,
+          "n": 186,
+          "prior_false": 19,
+          "prior_miss": 54,
+          "transitions": {
+            "A.00": 63,
+            "A.02": 1,
+            "A.11": 19,
+            "A.20": 1,
+            "A.22": 4,
+            "R.00": 45,
+            "R.11": 43,
+            "R.12": 1,
+            "R.20": 1,
+            "R.21": 2,
+            "R.22": 6
+          }
+        },
+        "mentions": {
+          "changes": 6,
+          "decisions": 3,
+          "false": 17,
+          "labels": {
+            "A": 59,
+            "R": 54
+          },
+          "miss": 24,
+          "n": 113,
+          "prior_false": 17,
+          "prior_miss": 25,
+          "transitions": {
+            "A.00": 38,
+            "A.02": 1,
+            "A.11": 17,
+            "A.20": 1,
+            "A.22": 2,
+            "R.00": 18,
+            "R.11": 28,
+            "R.12": 1,
+            "R.20": 1,
+            "R.21": 2,
+            "R.22": 4
+          }
+        }
+      },
+      "rotated": {
+        "all": {
+          "changes": 0,
+          "decisions": 0,
+          "false": 19,
+          "labels": {
+            "A": 88,
+            "R": 98
+          },
+          "miss": 54,
+          "n": 186,
+          "prior_false": 19,
+          "prior_miss": 54,
+          "transitions": {
+            "A.00": 64,
+            "A.11": 19,
+            "A.22": 5,
+            "R.00": 45,
+            "R.11": 44,
+            "R.22": 9
+          }
+        },
+        "mentions": {
+          "changes": 0,
+          "decisions": 0,
+          "false": 17,
+          "labels": {
+            "A": 59,
+            "R": 54
+          },
+          "miss": 25,
+          "n": 113,
+          "prior_false": 17,
+          "prior_miss": 25,
+          "transitions": {
+            "A.00": 39,
+            "A.11": 17,
+            "A.22": 3,
+            "R.00": 18,
+            "R.11": 29,
+            "R.22": 7
+          }
+        }
+      }
+    }
+  },
+  "eligible": 128,
+  "files": {
+    "candidate": "2eda8758e0759d8293be42a802846a53fef95e56830c73ac31b7f69e7f17fa1d",
+    "previous": "c9bbf0a325bd3ad764e3340133a96dbcbe5cec7a8f7dea0ff07e22aba582b6eb"
+  },
+  "held_out": {
+    "bare": 19,
+    "no_claim": 26,
+    "someone_else": 1
+  },
+  "plan": "6c4f12775e7d9f1306cac3163cd70f35a169181bad21b981619a6bd191b402dd",
+  "total": 174
+}

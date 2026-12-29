@@ -1,0 +1,4848 @@
+{
+  "capacity": {
+    "adaptive": {
+      "all": {
+        "at_least": 0.021612,
+        "central95": [
+          5,
+          11
+        ],
+        "choice": {
+          "A": 3,
+          "R": 12,
+          "U": 0
+        },
+        "fewest": {
+          "A": 11,
+          "R": 4,
+          "U": 0
+        },
+        "first": {
+          "A": 10,
+          "R": 5,
+          "U": 0
+        },
+        "flexible": 7,
+        "most": {
+          "A": 5,
+          "R": 10,
+          "U": 0
+        },
+        "overflow": 0,
+        "pool": 107,
+        "quota": 15,
+        "random": {
+          "A": 6.812,
+          "R": 8.188,
+          "U": 0.0
+        },
+        "restored": {
+          "A": 0,
+          "R": 0,
+          "U": 0
+        },
+        "strata": {
+          "company.effect.large": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 17,
+              "R": 4,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "company.effect.small": {
+            "choice": {
+              "A": 0,
+              "R": 3,
+              "U": 0
+            },
+            "fewest": {
+              "A": 2,
+              "R": 1,
+              "U": 0
+            },
+            "first": {
+              "A": 1,
+              "R": 2,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 3,
+              "U": 0
+            },
+            "pool": {
+              "A": 6,
+              "R": 7,
+              "U": 0
+            },
+            "quota": 3
+          },
+          "company.role.large": {
+            "choice": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "fewest": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "pool": {
+              "A": 7,
+              "R": 8,
+              "U": 0
+            },
+            "quota": 1
+          },
+          "company.role.small": {
+            "choice": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "fewest": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 7,
+              "R": 6,
+              "U": 0
+            },
+            "quota": 1
+          },
+          "panel.effect.large": {
+            "choice": {
+              "A": 1,
+              "R": 2,
+              "U": 0
+            },
+            "fewest": {
+              "A": 2,
+              "R": 1,
+              "U": 0
+            },
+            "first": {
+              "A": 3,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 2,
+              "R": 1,
+              "U": 0
+            },
+            "pool": {
+              "A": 6,
+              "R": 9,
+              "U": 0
+            },
+            "quota": 3
+          },
+          "panel.effect.small": {
+            "choice": {
+              "A": 1,
+              "R": 1,
+              "U": 0
+            },
+            "fewest": {
+              "A": 2,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 1,
+              "R": 1,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 2,
+              "U": 0
+            },
+            "pool": {
+              "A": 9,
+              "R": 5,
+              "U": 0
+            },
+            "quota": 2
+          },
+          "panel.role.large": {
+            "choice": {
+              "A": 1,
+              "R": 3,
+              "U": 0
+            },
+            "fewest": {
+              "A": 3,
+              "R": 1,
+              "U": 0
+            },
+            "first": {
+              "A": 2,
+              "R": 2,
+              "U": 0
+            },
+            "most": {
+              "A": 1,
+              "R": 3,
+              "U": 0
+            },
+            "pool": {
+              "A": 3,
+              "R": 4,
+              "U": 0
+            },
+            "quota": 4
+          },
+          "panel.role.small": {
+            "choice": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "first": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 2,
+              "R": 7,
+              "U": 0
+            },
+            "quota": 1
+          }
+        }
+      },
+      "both": {
+        "at_least": 0.023566,
+        "central95": [
+          4,
+          9
+        ],
+        "choice": {
+          "A": 2,
+          "R": 10,
+          "U": 0
+        },
+        "fewest": {
+          "A": 7,
+          "R": 5,
+          "U": 0
+        },
+        "first": {
+          "A": 8,
+          "R": 4,
+          "U": 0
+        },
+        "flexible": 7,
+        "most": {
+          "A": 5,
+          "R": 7,
+          "U": 0
+        },
+        "overflow": 0,
+        "pool": 87,
+        "quota": 12,
+        "random": {
+          "A": 5.428,
+          "R": 6.572,
+          "U": 0.0
+        },
+        "restored": {
+          "A": 0,
+          "R": 0,
+          "U": 0
+        },
+        "strata": {
+          "company.effect.large": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 15,
+              "R": 1,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "company.effect.small": {
+            "choice": {
+              "A": 0,
+              "R": 2,
+              "U": 0
+            },
+            "fewest": {
+              "A": 1,
+              "R": 1,
+              "U": 0
+            },
+            "first": {
+              "A": 1,
+              "R": 1,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 2,
+              "U": 0
+            },
+            "pool": {
+              "A": 6,
+              "R": 6,
+              "U": 0
+            },
+            "quota": 2
+          },
+          "company.role.large": {
+            "choice": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "pool": {
+              "A": 5,
+              "R": 8,
+              "U": 0
+            },
+            "quota": 1
+          },
+          "company.role.small": {
+            "choice": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "fewest": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 5,
+              "R": 6,
+              "U": 0
+            },
+            "quota": 1
+          },
+          "panel.effect.large": {
+            "choice": {
+              "A": 1,
+              "R": 2,
+              "U": 0
+            },
+            "fewest": {
+              "A": 2,
+              "R": 1,
+              "U": 0
+            },
+            "first": {
+              "A": 3,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 2,
+              "R": 1,
+              "U": 0
+            },
+            "pool": {
+              "A": 6,
+              "R": 6,
+              "U": 0
+            },
+            "quota": 3
+          },
+          "panel.effect.small": {
+            "choice": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "fewest": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "pool": {
+              "A": 6,
+              "R": 3,
+              "U": 0
+            },
+            "quota": 1
+          },
+          "panel.role.large": {
+            "choice": {
+              "A": 1,
+              "R": 2,
+              "U": 0
+            },
+            "fewest": {
+              "A": 2,
+              "R": 1,
+              "U": 0
+            },
+            "first": {
+              "A": 1,
+              "R": 2,
+              "U": 0
+            },
+            "most": {
+              "A": 1,
+              "R": 2,
+              "U": 0
+            },
+            "pool": {
+              "A": 2,
+              "R": 3,
+              "U": 0
+            },
+            "quota": 3
+          },
+          "panel.role.small": {
+            "choice": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "first": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 2,
+              "R": 7,
+              "U": 0
+            },
+            "quota": 1
+          }
+        }
+      }
+    },
+    "precise": {
+      "all": {
+        "at_least": 0.011602,
+        "central95": [
+          3,
+          9
+        ],
+        "choice": {
+          "A": 1,
+          "R": 10,
+          "U": 0
+        },
+        "fewest": {
+          "A": 7,
+          "R": 4,
+          "U": 0
+        },
+        "first": {
+          "A": 9,
+          "R": 2,
+          "U": 0
+        },
+        "flexible": 6,
+        "most": {
+          "A": 3,
+          "R": 8,
+          "U": 0
+        },
+        "overflow": 0,
+        "pool": 107,
+        "quota": 11,
+        "random": {
+          "A": 4.7735,
+          "R": 6.2265,
+          "U": 0.0
+        },
+        "restored": {
+          "A": 0,
+          "R": 0,
+          "U": 0
+        },
+        "strata": {
+          "company.effect.large": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 17,
+              "R": 4,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "company.effect.small": {
+            "choice": {
+              "A": 0,
+              "R": 3,
+              "U": 0
+            },
+            "fewest": {
+              "A": 2,
+              "R": 1,
+              "U": 0
+            },
+            "first": {
+              "A": 1,
+              "R": 2,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 3,
+              "U": 0
+            },
+            "pool": {
+              "A": 6,
+              "R": 7,
+              "U": 0
+            },
+            "quota": 3
+          },
+          "company.role.large": {
+            "choice": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "fewest": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "pool": {
+              "A": 7,
+              "R": 8,
+              "U": 0
+            },
+            "quota": 1
+          },
+          "company.role.small": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 7,
+              "R": 6,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "panel.effect.large": {
+            "choice": {
+              "A": 1,
+              "R": 2,
+              "U": 0
+            },
+            "fewest": {
+              "A": 2,
+              "R": 1,
+              "U": 0
+            },
+            "first": {
+              "A": 3,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 2,
+              "R": 1,
+              "U": 0
+            },
+            "pool": {
+              "A": 6,
+              "R": 9,
+              "U": 0
+            },
+            "quota": 3
+          },
+          "panel.effect.small": {
+            "choice": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "fewest": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "pool": {
+              "A": 9,
+              "R": 5,
+              "U": 0
+            },
+            "quota": 1
+          },
+          "panel.role.large": {
+            "choice": {
+              "A": 0,
+              "R": 2,
+              "U": 0
+            },
+            "fewest": {
+              "A": 1,
+              "R": 1,
+              "U": 0
+            },
+            "first": {
+              "A": 2,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 2,
+              "U": 0
+            },
+            "pool": {
+              "A": 3,
+              "R": 4,
+              "U": 0
+            },
+            "quota": 2
+          },
+          "panel.role.small": {
+            "choice": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "first": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 2,
+              "R": 7,
+              "U": 0
+            },
+            "quota": 1
+          }
+        }
+      },
+      "both": {
+        "at_least": 0.012669,
+        "central95": [
+          3,
+          8
+        ],
+        "choice": {
+          "A": 1,
+          "R": 9,
+          "U": 0
+        },
+        "fewest": {
+          "A": 5,
+          "R": 5,
+          "U": 0
+        },
+        "first": {
+          "A": 7,
+          "R": 3,
+          "U": 0
+        },
+        "flexible": 6,
+        "most": {
+          "A": 4,
+          "R": 6,
+          "U": 0
+        },
+        "overflow": 0,
+        "pool": 87,
+        "quota": 10,
+        "random": {
+          "A": 4.5735,
+          "R": 5.4265,
+          "U": 0.0
+        },
+        "restored": {
+          "A": 0,
+          "R": 0,
+          "U": 0
+        },
+        "strata": {
+          "company.effect.large": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 15,
+              "R": 1,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "company.effect.small": {
+            "choice": {
+              "A": 0,
+              "R": 2,
+              "U": 0
+            },
+            "fewest": {
+              "A": 1,
+              "R": 1,
+              "U": 0
+            },
+            "first": {
+              "A": 1,
+              "R": 1,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 2,
+              "U": 0
+            },
+            "pool": {
+              "A": 6,
+              "R": 6,
+              "U": 0
+            },
+            "quota": 2
+          },
+          "company.role.large": {
+            "choice": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "pool": {
+              "A": 5,
+              "R": 8,
+              "U": 0
+            },
+            "quota": 1
+          },
+          "company.role.small": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 5,
+              "R": 6,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "panel.effect.large": {
+            "choice": {
+              "A": 1,
+              "R": 2,
+              "U": 0
+            },
+            "fewest": {
+              "A": 2,
+              "R": 1,
+              "U": 0
+            },
+            "first": {
+              "A": 3,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 2,
+              "R": 1,
+              "U": 0
+            },
+            "pool": {
+              "A": 6,
+              "R": 6,
+              "U": 0
+            },
+            "quota": 3
+          },
+          "panel.effect.small": {
+            "choice": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "fewest": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "pool": {
+              "A": 6,
+              "R": 3,
+              "U": 0
+            },
+            "quota": 1
+          },
+          "panel.role.large": {
+            "choice": {
+              "A": 0,
+              "R": 2,
+              "U": 0
+            },
+            "fewest": {
+              "A": 1,
+              "R": 1,
+              "U": 0
+            },
+            "first": {
+              "A": 1,
+              "R": 1,
+              "U": 0
+            },
+            "most": {
+              "A": 1,
+              "R": 1,
+              "U": 0
+            },
+            "pool": {
+              "A": 2,
+              "R": 3,
+              "U": 0
+            },
+            "quota": 2
+          },
+          "panel.role.small": {
+            "choice": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "first": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 2,
+              "R": 7,
+              "U": 0
+            },
+            "quota": 1
+          }
+        }
+      }
+    },
+    "prudent": {
+      "all": {
+        "at_least": 0.005597,
+        "central95": [
+          4,
+          10
+        ],
+        "choice": {
+          "A": 1,
+          "R": 11,
+          "U": 0
+        },
+        "fewest": {
+          "A": 8,
+          "R": 4,
+          "U": 0
+        },
+        "first": {
+          "A": 9,
+          "R": 3,
+          "U": 0
+        },
+        "flexible": 6,
+        "most": {
+          "A": 4,
+          "R": 8,
+          "U": 0
+        },
+        "overflow": 0,
+        "pool": 107,
+        "quota": 12,
+        "random": {
+          "A": 5.2021,
+          "R": 6.7979,
+          "U": 0.0
+        },
+        "restored": {
+          "A": 0,
+          "R": 0,
+          "U": 0
+        },
+        "strata": {
+          "company.effect.large": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 17,
+              "R": 4,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "company.effect.small": {
+            "choice": {
+              "A": 0,
+              "R": 3,
+              "U": 0
+            },
+            "fewest": {
+              "A": 2,
+              "R": 1,
+              "U": 0
+            },
+            "first": {
+              "A": 1,
+              "R": 2,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 3,
+              "U": 0
+            },
+            "pool": {
+              "A": 6,
+              "R": 7,
+              "U": 0
+            },
+            "quota": 3
+          },
+          "company.role.large": {
+            "choice": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "fewest": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "pool": {
+              "A": 7,
+              "R": 8,
+              "U": 0
+            },
+            "quota": 1
+          },
+          "company.role.small": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 7,
+              "R": 6,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "panel.effect.large": {
+            "choice": {
+              "A": 1,
+              "R": 2,
+              "U": 0
+            },
+            "fewest": {
+              "A": 2,
+              "R": 1,
+              "U": 0
+            },
+            "first": {
+              "A": 3,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 2,
+              "R": 1,
+              "U": 0
+            },
+            "pool": {
+              "A": 6,
+              "R": 9,
+              "U": 0
+            },
+            "quota": 3
+          },
+          "panel.effect.small": {
+            "choice": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "fewest": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "pool": {
+              "A": 9,
+              "R": 5,
+              "U": 0
+            },
+            "quota": 1
+          },
+          "panel.role.large": {
+            "choice": {
+              "A": 0,
+              "R": 3,
+              "U": 0
+            },
+            "fewest": {
+              "A": 2,
+              "R": 1,
+              "U": 0
+            },
+            "first": {
+              "A": 2,
+              "R": 1,
+              "U": 0
+            },
+            "most": {
+              "A": 1,
+              "R": 2,
+              "U": 0
+            },
+            "pool": {
+              "A": 3,
+              "R": 4,
+              "U": 0
+            },
+            "quota": 3
+          },
+          "panel.role.small": {
+            "choice": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "first": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 2,
+              "R": 7,
+              "U": 0
+            },
+            "quota": 1
+          }
+        }
+      },
+      "both": {
+        "at_least": 0.012669,
+        "central95": [
+          3,
+          8
+        ],
+        "choice": {
+          "A": 1,
+          "R": 9,
+          "U": 0
+        },
+        "fewest": {
+          "A": 5,
+          "R": 5,
+          "U": 0
+        },
+        "first": {
+          "A": 7,
+          "R": 3,
+          "U": 0
+        },
+        "flexible": 6,
+        "most": {
+          "A": 4,
+          "R": 6,
+          "U": 0
+        },
+        "overflow": 0,
+        "pool": 87,
+        "quota": 10,
+        "random": {
+          "A": 4.5735,
+          "R": 5.4265,
+          "U": 0.0
+        },
+        "restored": {
+          "A": 0,
+          "R": 0,
+          "U": 0
+        },
+        "strata": {
+          "company.effect.large": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 15,
+              "R": 1,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "company.effect.small": {
+            "choice": {
+              "A": 0,
+              "R": 2,
+              "U": 0
+            },
+            "fewest": {
+              "A": 1,
+              "R": 1,
+              "U": 0
+            },
+            "first": {
+              "A": 1,
+              "R": 1,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 2,
+              "U": 0
+            },
+            "pool": {
+              "A": 6,
+              "R": 6,
+              "U": 0
+            },
+            "quota": 2
+          },
+          "company.role.large": {
+            "choice": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "pool": {
+              "A": 5,
+              "R": 8,
+              "U": 0
+            },
+            "quota": 1
+          },
+          "company.role.small": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 5,
+              "R": 6,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "panel.effect.large": {
+            "choice": {
+              "A": 1,
+              "R": 2,
+              "U": 0
+            },
+            "fewest": {
+              "A": 2,
+              "R": 1,
+              "U": 0
+            },
+            "first": {
+              "A": 3,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 2,
+              "R": 1,
+              "U": 0
+            },
+            "pool": {
+              "A": 6,
+              "R": 6,
+              "U": 0
+            },
+            "quota": 3
+          },
+          "panel.effect.small": {
+            "choice": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "fewest": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "pool": {
+              "A": 6,
+              "R": 3,
+              "U": 0
+            },
+            "quota": 1
+          },
+          "panel.role.large": {
+            "choice": {
+              "A": 0,
+              "R": 2,
+              "U": 0
+            },
+            "fewest": {
+              "A": 1,
+              "R": 1,
+              "U": 0
+            },
+            "first": {
+              "A": 1,
+              "R": 1,
+              "U": 0
+            },
+            "most": {
+              "A": 1,
+              "R": 1,
+              "U": 0
+            },
+            "pool": {
+              "A": 2,
+              "R": 3,
+              "U": 0
+            },
+            "quota": 2
+          },
+          "panel.role.small": {
+            "choice": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "first": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 2,
+              "R": 7,
+              "U": 0
+            },
+            "quota": 1
+          }
+        }
+      }
+    },
+    "recover_only": {
+      "all": {
+        "at_least": 0.323077,
+        "central95": [
+          0,
+          2
+        ],
+        "choice": {
+          "A": 0,
+          "R": 2,
+          "U": 0
+        },
+        "fewest": {
+          "A": 2,
+          "R": 0,
+          "U": 0
+        },
+        "first": {
+          "A": 2,
+          "R": 0,
+          "U": 0
+        },
+        "flexible": 2,
+        "most": {
+          "A": 0,
+          "R": 2,
+          "U": 0
+        },
+        "overflow": 0,
+        "pool": 107,
+        "quota": 2,
+        "random": {
+          "A": 0.8615,
+          "R": 1.1385,
+          "U": 0.0
+        },
+        "restored": {
+          "A": 0,
+          "R": 0,
+          "U": 0
+        },
+        "strata": {
+          "company.effect.large": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 17,
+              "R": 4,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "company.effect.small": {
+            "choice": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "fewest": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "pool": {
+              "A": 6,
+              "R": 7,
+              "U": 0
+            },
+            "quota": 1
+          },
+          "company.role.large": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 7,
+              "R": 8,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "company.role.small": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 7,
+              "R": 6,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "panel.effect.large": {
+            "choice": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "fewest": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "pool": {
+              "A": 6,
+              "R": 9,
+              "U": 0
+            },
+            "quota": 1
+          },
+          "panel.effect.small": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 9,
+              "R": 5,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "panel.role.large": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 3,
+              "R": 4,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "panel.role.small": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 2,
+              "R": 7,
+              "U": 0
+            },
+            "quota": 0
+          }
+        }
+      },
+      "both": {
+        "at_least": 0.5,
+        "central95": [
+          0,
+          1
+        ],
+        "choice": {
+          "A": 0,
+          "R": 1,
+          "U": 0
+        },
+        "fewest": {
+          "A": 1,
+          "R": 0,
+          "U": 0
+        },
+        "first": {
+          "A": 1,
+          "R": 0,
+          "U": 0
+        },
+        "flexible": 1,
+        "most": {
+          "A": 0,
+          "R": 1,
+          "U": 0
+        },
+        "overflow": 0,
+        "pool": 87,
+        "quota": 1,
+        "random": {
+          "A": 0.5,
+          "R": 0.5,
+          "U": 0.0
+        },
+        "restored": {
+          "A": 0,
+          "R": 0,
+          "U": 0
+        },
+        "strata": {
+          "company.effect.large": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 15,
+              "R": 1,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "company.effect.small": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 6,
+              "R": 6,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "company.role.large": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 5,
+              "R": 8,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "company.role.small": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 5,
+              "R": 6,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "panel.effect.large": {
+            "choice": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "fewest": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "pool": {
+              "A": 6,
+              "R": 6,
+              "U": 0
+            },
+            "quota": 1
+          },
+          "panel.effect.small": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 6,
+              "R": 3,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "panel.role.large": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 2,
+              "R": 3,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "panel.role.small": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 2,
+              "R": 7,
+              "U": 0
+            },
+            "quota": 0
+          }
+        }
+      }
+    },
+    "uniform": {
+      "all": {
+        "at_least": 0.00071,
+        "central95": [
+          3,
+          9
+        ],
+        "choice": {
+          "A": 0,
+          "R": 11,
+          "U": 0
+        },
+        "fewest": {
+          "A": 7,
+          "R": 4,
+          "U": 0
+        },
+        "first": {
+          "A": 8,
+          "R": 3,
+          "U": 0
+        },
+        "flexible": 6,
+        "most": {
+          "A": 3,
+          "R": 8,
+          "U": 0
+        },
+        "overflow": 0,
+        "pool": 107,
+        "quota": 11,
+        "random": {
+          "A": 4.8021,
+          "R": 6.1979,
+          "U": 0.0
+        },
+        "restored": {
+          "A": 0,
+          "R": 0,
+          "U": 0
+        },
+        "strata": {
+          "company.effect.large": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 17,
+              "R": 4,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "company.effect.small": {
+            "choice": {
+              "A": 0,
+              "R": 3,
+              "U": 0
+            },
+            "fewest": {
+              "A": 2,
+              "R": 1,
+              "U": 0
+            },
+            "first": {
+              "A": 1,
+              "R": 2,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 3,
+              "U": 0
+            },
+            "pool": {
+              "A": 6,
+              "R": 7,
+              "U": 0
+            },
+            "quota": 3
+          },
+          "company.role.large": {
+            "choice": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "fewest": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "pool": {
+              "A": 7,
+              "R": 8,
+              "U": 0
+            },
+            "quota": 1
+          },
+          "company.role.small": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 7,
+              "R": 6,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "panel.effect.large": {
+            "choice": {
+              "A": 0,
+              "R": 2,
+              "U": 0
+            },
+            "fewest": {
+              "A": 1,
+              "R": 1,
+              "U": 0
+            },
+            "first": {
+              "A": 2,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 1,
+              "R": 1,
+              "U": 0
+            },
+            "pool": {
+              "A": 6,
+              "R": 9,
+              "U": 0
+            },
+            "quota": 2
+          },
+          "panel.effect.small": {
+            "choice": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "fewest": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "pool": {
+              "A": 9,
+              "R": 5,
+              "U": 0
+            },
+            "quota": 1
+          },
+          "panel.role.large": {
+            "choice": {
+              "A": 0,
+              "R": 3,
+              "U": 0
+            },
+            "fewest": {
+              "A": 2,
+              "R": 1,
+              "U": 0
+            },
+            "first": {
+              "A": 2,
+              "R": 1,
+              "U": 0
+            },
+            "most": {
+              "A": 1,
+              "R": 2,
+              "U": 0
+            },
+            "pool": {
+              "A": 3,
+              "R": 4,
+              "U": 0
+            },
+            "quota": 3
+          },
+          "panel.role.small": {
+            "choice": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "first": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 2,
+              "R": 7,
+              "U": 0
+            },
+            "quota": 1
+          }
+        }
+      },
+      "both": {
+        "at_least": 0.002472,
+        "central95": [
+          2,
+          8
+        ],
+        "choice": {
+          "A": 0,
+          "R": 9,
+          "U": 0
+        },
+        "fewest": {
+          "A": 5,
+          "R": 4,
+          "U": 0
+        },
+        "first": {
+          "A": 6,
+          "R": 3,
+          "U": 0
+        },
+        "flexible": 6,
+        "most": {
+          "A": 3,
+          "R": 6,
+          "U": 0
+        },
+        "overflow": 0,
+        "pool": 87,
+        "quota": 9,
+        "random": {
+          "A": 4.0735,
+          "R": 4.9265,
+          "U": 0.0
+        },
+        "restored": {
+          "A": 0,
+          "R": 0,
+          "U": 0
+        },
+        "strata": {
+          "company.effect.large": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 15,
+              "R": 1,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "company.effect.small": {
+            "choice": {
+              "A": 0,
+              "R": 2,
+              "U": 0
+            },
+            "fewest": {
+              "A": 1,
+              "R": 1,
+              "U": 0
+            },
+            "first": {
+              "A": 1,
+              "R": 1,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 2,
+              "U": 0
+            },
+            "pool": {
+              "A": 6,
+              "R": 6,
+              "U": 0
+            },
+            "quota": 2
+          },
+          "company.role.large": {
+            "choice": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "pool": {
+              "A": 5,
+              "R": 8,
+              "U": 0
+            },
+            "quota": 1
+          },
+          "company.role.small": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 5,
+              "R": 6,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "panel.effect.large": {
+            "choice": {
+              "A": 0,
+              "R": 2,
+              "U": 0
+            },
+            "fewest": {
+              "A": 2,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 2,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 1,
+              "R": 1,
+              "U": 0
+            },
+            "pool": {
+              "A": 6,
+              "R": 6,
+              "U": 0
+            },
+            "quota": 2
+          },
+          "panel.effect.small": {
+            "choice": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "fewest": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "pool": {
+              "A": 6,
+              "R": 3,
+              "U": 0
+            },
+            "quota": 1
+          },
+          "panel.role.large": {
+            "choice": {
+              "A": 0,
+              "R": 2,
+              "U": 0
+            },
+            "fewest": {
+              "A": 1,
+              "R": 1,
+              "U": 0
+            },
+            "first": {
+              "A": 1,
+              "R": 1,
+              "U": 0
+            },
+            "most": {
+              "A": 1,
+              "R": 1,
+              "U": 0
+            },
+            "pool": {
+              "A": 2,
+              "R": 3,
+              "U": 0
+            },
+            "quota": 2
+          },
+          "panel.role.small": {
+            "choice": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "first": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 2,
+              "R": 7,
+              "U": 0
+            },
+            "quota": 1
+          }
+        }
+      }
+    },
+    "uniform_high": {
+      "all": {
+        "at_least": 0.005828,
+        "central95": [
+          2,
+          7
+        ],
+        "choice": {
+          "A": 0,
+          "R": 8,
+          "U": 0
+        },
+        "fewest": {
+          "A": 5,
+          "R": 3,
+          "U": 0
+        },
+        "first": {
+          "A": 6,
+          "R": 2,
+          "U": 0
+        },
+        "flexible": 5,
+        "most": {
+          "A": 1,
+          "R": 7,
+          "U": 0
+        },
+        "overflow": 0,
+        "pool": 107,
+        "quota": 8,
+        "random": {
+          "A": 3.5068,
+          "R": 4.4932,
+          "U": 0.0
+        },
+        "restored": {
+          "A": 0,
+          "R": 0,
+          "U": 0
+        },
+        "strata": {
+          "company.effect.large": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 17,
+              "R": 4,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "company.effect.small": {
+            "choice": {
+              "A": 0,
+              "R": 3,
+              "U": 0
+            },
+            "fewest": {
+              "A": 2,
+              "R": 1,
+              "U": 0
+            },
+            "first": {
+              "A": 1,
+              "R": 2,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 3,
+              "U": 0
+            },
+            "pool": {
+              "A": 6,
+              "R": 7,
+              "U": 0
+            },
+            "quota": 3
+          },
+          "company.role.large": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 7,
+              "R": 8,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "company.role.small": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 7,
+              "R": 6,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "panel.effect.large": {
+            "choice": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "fewest": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "pool": {
+              "A": 6,
+              "R": 9,
+              "U": 0
+            },
+            "quota": 1
+          },
+          "panel.effect.small": {
+            "choice": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "fewest": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "pool": {
+              "A": 9,
+              "R": 5,
+              "U": 0
+            },
+            "quota": 1
+          },
+          "panel.role.large": {
+            "choice": {
+              "A": 0,
+              "R": 2,
+              "U": 0
+            },
+            "fewest": {
+              "A": 1,
+              "R": 1,
+              "U": 0
+            },
+            "first": {
+              "A": 2,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 2,
+              "U": 0
+            },
+            "pool": {
+              "A": 3,
+              "R": 4,
+              "U": 0
+            },
+            "quota": 2
+          },
+          "panel.role.small": {
+            "choice": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "first": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 2,
+              "R": 7,
+              "U": 0
+            },
+            "quota": 1
+          }
+        }
+      },
+      "both": {
+        "at_least": 0.008838,
+        "central95": [
+          2,
+          6
+        ],
+        "choice": {
+          "A": 0,
+          "R": 7,
+          "U": 0
+        },
+        "fewest": {
+          "A": 4,
+          "R": 3,
+          "U": 0
+        },
+        "first": {
+          "A": 5,
+          "R": 2,
+          "U": 0
+        },
+        "flexible": 5,
+        "most": {
+          "A": 2,
+          "R": 5,
+          "U": 0
+        },
+        "overflow": 0,
+        "pool": 87,
+        "quota": 7,
+        "random": {
+          "A": 3.1889,
+          "R": 3.8111,
+          "U": 0.0
+        },
+        "restored": {
+          "A": 0,
+          "R": 0,
+          "U": 0
+        },
+        "strata": {
+          "company.effect.large": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 15,
+              "R": 1,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "company.effect.small": {
+            "choice": {
+              "A": 0,
+              "R": 2,
+              "U": 0
+            },
+            "fewest": {
+              "A": 1,
+              "R": 1,
+              "U": 0
+            },
+            "first": {
+              "A": 1,
+              "R": 1,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 2,
+              "U": 0
+            },
+            "pool": {
+              "A": 6,
+              "R": 6,
+              "U": 0
+            },
+            "quota": 2
+          },
+          "company.role.large": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 5,
+              "R": 8,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "company.role.small": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 5,
+              "R": 6,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "panel.effect.large": {
+            "choice": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "fewest": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "pool": {
+              "A": 6,
+              "R": 6,
+              "U": 0
+            },
+            "quota": 1
+          },
+          "panel.effect.small": {
+            "choice": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "fewest": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "pool": {
+              "A": 6,
+              "R": 3,
+              "U": 0
+            },
+            "quota": 1
+          },
+          "panel.role.large": {
+            "choice": {
+              "A": 0,
+              "R": 2,
+              "U": 0
+            },
+            "fewest": {
+              "A": 1,
+              "R": 1,
+              "U": 0
+            },
+            "first": {
+              "A": 1,
+              "R": 1,
+              "U": 0
+            },
+            "most": {
+              "A": 1,
+              "R": 1,
+              "U": 0
+            },
+            "pool": {
+              "A": 2,
+              "R": 3,
+              "U": 0
+            },
+            "quota": 2
+          },
+          "panel.role.small": {
+            "choice": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "first": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 2,
+              "R": 7,
+              "U": 0
+            },
+            "quota": 1
+          }
+        }
+      }
+    }
+  },
+  "input": "ce561c50609d78cdfa9b1a49c8bbcc3fdacc49feae8ddad1f54d335b390f1d02",
+  "intervals": {
+    "adaptive": {
+      "balanced": {
+        "cluster": {
+          "actor": {
+            "interval": [
+              3.571,
+              30.556
+            ],
+            "valid": 4000
+          },
+          "draws": 4000,
+          "errors": {
+            "interval": [
+              0.0,
+              3.232
+            ],
+            "valid": 4000
+          },
+          "focus": {
+            "interval": [
+              2.0,
+              20.833
+            ],
+            "valid": 4000
+          },
+          "groups": 145,
+          "implied": {
+            "interval": [
+              0.0,
+              14.286
+            ],
+            "valid": 4000
+          },
+          "miss": {
+            "interval": [
+              1.896,
+              8.407
+            ],
+            "valid": 4000
+          },
+          "requests": {
+            "interval": [
+              1.117,
+              4.918
+            ],
+            "valid": 4000
+          },
+          "wrong": {
+            "interval": [
+              -2.265,
+              0.0
+            ],
+            "valid": 4000
+          }
+        },
+        "key": {
+          "actor": {
+            "interval": [
+              3.571,
+              30.769
+            ],
+            "valid": 4000
+          },
+          "draws": 4000,
+          "errors": {
+            "interval": [
+              0.0,
+              3.112
+            ],
+            "valid": 4000
+          },
+          "focus": {
+            "interval": [
+              3.279,
+              19.608
+            ],
+            "valid": 4000
+          },
+          "groups": 185,
+          "implied": {
+            "interval": [
+              0.0,
+              13.636
+            ],
+            "valid": 4000
+          },
+          "miss": {
+            "interval": [
+              1.98,
+              8.242
+            ],
+            "valid": 4000
+          },
+          "requests": {
+            "interval": [
+              1.081,
+              4.865
+            ],
+            "valid": 4000
+          },
+          "wrong": {
+            "interval": [
+              -2.373,
+              0.0
+            ],
+            "valid": 4000
+          }
+        }
+      },
+      "new_strict": {
+        "cluster": {
+          "actor": {
+            "interval": [
+              -30.0,
+              -3.846
+            ],
+            "valid": 4000
+          },
+          "draws": 4000,
+          "errors": {
+            "interval": [
+              -0.591,
+              7.073
+            ],
+            "valid": 4000
+          },
+          "focus": {
+            "interval": [
+              -25.926,
+              -7.353
+            ],
+            "valid": 4000
+          },
+          "groups": 145,
+          "implied": {
+            "interval": [
+              -33.333,
+              -3.704
+            ],
+            "valid": 4000
+          },
+          "miss": {
+            "interval": [
+              -21.719,
+              -12.863
+            ],
+            "valid": 4000
+          },
+          "requests": {
+            "interval": [
+              -12.5,
+              -6.995
+            ],
+            "valid": 4000
+          },
+          "wrong": {
+            "interval": [
+              13.937,
+              23.154
+            ],
+            "valid": 4000
+          }
+        },
+        "key": {
+          "actor": {
+            "interval": [
+              -29.73,
+              -3.704
+            ],
+            "valid": 4000
+          },
+          "draws": 4000,
+          "errors": {
+            "interval": [
+              -0.795,
+              7.128
+            ],
+            "valid": 4000
+          },
+          "focus": {
+            "interval": [
+              -25.532,
+              -6.557
+            ],
+            "valid": 4000
+          },
+          "groups": 185,
+          "implied": {
+            "interval": [
+              -32.0,
+              -3.448
+            ],
+            "valid": 4000
+          },
+          "miss": {
+            "interval": [
+              -22.222,
+              -12.67
+            ],
+            "valid": 4000
+          },
+          "requests": {
+            "interval": [
+              -12.973,
+              -6.757
+            ],
+            "valid": 4000
+          },
+          "wrong": {
+            "interval": [
+              13.793,
+              23.214
+            ],
+            "valid": 4000
+          }
+        }
+      },
+      "old": {
+        "cluster": {
+          "actor": {
+            "interval": [
+              15.625,
+              48.571
+            ],
+            "valid": 4000
+          },
+          "draws": 4000,
+          "errors": {
+            "interval": [
+              5.916,
+              12.5
+            ],
+            "valid": 4000
+          },
+          "focus": {
+            "interval": [
+              13.636,
+              36.667
+            ],
+            "valid": 4000
+          },
+          "groups": 145,
+          "implied": {
+            "interval": [
+              3.571,
+              31.25
+            ],
+            "valid": 4000
+          },
+          "miss": {
+            "interval": [
+              21.327,
+              33.466
+            ],
+            "valid": 4000
+          },
+          "requests": {
+            "interval": [
+              11.078,
+              17.647
+            ],
+            "valid": 4000
+          },
+          "wrong": {
+            "interval": [
+              -7.117,
+              -2.166
+            ],
+            "valid": 4000
+          }
+        },
+        "key": {
+          "actor": {
+            "interval": [
+              15.625,
+              50.0
+            ],
+            "valid": 4000
+          },
+          "draws": 4000,
+          "errors": {
+            "interval": [
+              5.917,
+              12.602
+            ],
+            "valid": 4000
+          },
+          "focus": {
+            "interval": [
+              14.035,
+              36.364
+            ],
+            "valid": 4000
+          },
+          "groups": 185,
+          "implied": {
+            "interval": [
+              3.704,
+              31.034
+            ],
+            "valid": 4000
+          },
+          "miss": {
+            "interval": [
+              21.569,
+              33.333
+            ],
+            "valid": 4000
+          },
+          "requests": {
+            "interval": [
+              10.811,
+              18.108
+            ],
+            "valid": 4000
+          },
+          "wrong": {
+            "interval": [
+              -7.237,
+              -2.134
+            ],
+            "valid": 4000
+          }
+        }
+      },
+      "previous": {
+        "cluster": {
+          "actor": {
+            "interval": [
+              3.571,
+              30.556
+            ],
+            "valid": 4000
+          },
+          "draws": 4000,
+          "errors": {
+            "interval": [
+              0.197,
+              3.364
+            ],
+            "valid": 4000
+          },
+          "focus": {
+            "interval": [
+              2.0,
+              20.833
+            ],
+            "valid": 4000
+          },
+          "groups": 145,
+          "implied": {
+            "interval": [
+              0.0,
+              14.286
+            ],
+            "valid": 4000
+          },
+          "miss": {
+            "interval": [
+              2.521,
+              8.756
+            ],
+            "valid": 4000
+          },
+          "requests": {
+            "interval": [
+              1.523,
+              5.122
+            ],
+            "valid": 4000
+          },
+          "wrong": {
+            "interval": [
+              -2.265,
+              0.0
+            ],
+            "valid": 4000
+          }
+        },
+        "key": {
+          "actor": {
+            "interval": [
+              3.571,
+              30.769
+            ],
+            "valid": 4000
+          },
+          "draws": 4000,
+          "errors": {
+            "interval": [
+              0.376,
+              3.25
+            ],
+            "valid": 4000
+          },
+          "focus": {
+            "interval": [
+              3.279,
+              19.608
+            ],
+            "valid": 4000
+          },
+          "groups": 185,
+          "implied": {
+            "interval": [
+              0.0,
+              13.636
+            ],
+            "valid": 4000
+          },
+          "miss": {
+            "interval": [
+              2.667,
+              8.571
+            ],
+            "valid": 4000
+          },
+          "requests": {
+            "interval": [
+              1.622,
+              5.135
+            ],
+            "valid": 4000
+          },
+          "wrong": {
+            "interval": [
+              -2.373,
+              0.0
+            ],
+            "valid": 4000
+          }
+        }
+      },
+      "recover_only": {
+        "cluster": {
+          "actor": {
+            "interval": [
+              2.564,
+              25.0
+            ],
+            "valid": 4000
+          },
+          "draws": 4000,
+          "errors": {
+            "interval": [
+              0.0,
+              2.869
+            ],
+            "valid": 4000
+          },
+          "focus": {
+            "interval": [
+              1.471,
+              18.367
+            ],
+            "valid": 4000
+          },
+          "groups": 145,
+          "implied": {
+            "interval": [
+              0.0,
+              14.286
+            ],
+            "valid": 4000
+          },
+          "miss": {
+            "interval": [
+              1.86,
+              7.512
+            ],
+            "valid": 4000
+          },
+          "requests": {
+            "interval": [
+              1.111,
+              4.444
+            ],
+            "valid": 4000
+          },
+          "wrong": {
+            "interval": [
+              -2.265,
+              0.0
+            ],
+            "valid": 4000
+          }
+        },
+        "key": {
+          "actor": {
+            "interval": [
+              2.857,
+              26.087
+            ],
+            "valid": 4000
+          },
+          "draws": 4000,
+          "errors": {
+            "interval": [
+              0.0,
+              2.8
+            ],
+            "valid": 4000
+          },
+          "focus": {
+            "interval": [
+              2.0,
+              17.391
+            ],
+            "valid": 4000
+          },
+          "groups": 185,
+          "implied": {
+            "interval": [
+              0.0,
+              13.636
+            ],
+            "valid": 4000
+          },
+          "miss": {
+            "interval": [
+              1.99,
+              7.512
+            ],
+            "valid": 4000
+          },
+          "requests": {
+            "interval": [
+              1.081,
+              4.595
+            ],
+            "valid": 4000
+          },
+          "wrong": {
+            "interval": [
+              -2.373,
+              0.0
+            ],
+            "valid": 4000
+          }
+        }
+      },
+      "strict": {
+        "cluster": {
+          "actor": {
+            "interval": [
+              -28.261,
+              0.0
+            ],
+            "valid": 4000
+          },
+          "draws": 4000,
+          "errors": {
+            "interval": [
+              -0.401,
+              7.276
+            ],
+            "valid": 4000
+          },
+          "focus": {
+            "interval": [
+              -24.59,
+              -5.0
+            ],
+            "valid": 4000
+          },
+          "groups": 145,
+          "implied": {
+            "interval": [
+              -33.333,
+              -3.704
+            ],
+            "valid": 4000
+          },
+          "miss": {
+            "interval": [
+              -21.296,
+              -12.315
+            ],
+            "valid": 4000
+          },
+          "requests": {
+            "interval": [
+              -12.299,
+              -6.667
+            ],
+            "valid": 4000
+          },
+          "wrong": {
+            "interval": [
+              13.937,
+              23.154
+            ],
+            "valid": 4000
+          }
+        },
+        "key": {
+          "actor": {
+            "interval": [
+              -27.778,
+              0.0
+            ],
+            "valid": 4000
+          },
+          "draws": 4000,
+          "errors": {
+            "interval": [
+              -0.624,
+              7.238
+            ],
+            "valid": 4000
+          },
+          "focus": {
+            "interval": [
+              -24.528,
+              -3.922
+            ],
+            "valid": 4000
+          },
+          "groups": 185,
+          "implied": {
+            "interval": [
+              -32.0,
+              -3.448
+            ],
+            "valid": 4000
+          },
+          "miss": {
+            "interval": [
+              -21.983,
+              -12.108
+            ],
+            "valid": 4000
+          },
+          "requests": {
+            "interval": [
+              -12.703,
+              -6.486
+            ],
+            "valid": 4000
+          },
+          "wrong": {
+            "interval": [
+              13.793,
+              23.214
+            ],
+            "valid": 4000
+          }
+        }
+      },
+      "uniform": {
+        "cluster": {
+          "actor": {
+            "interval": [
+              0.0,
+              10.714
+            ],
+            "valid": 4000
+          },
+          "draws": 4000,
+          "errors": {
+            "interval": [
+              -1.154,
+              0.363
+            ],
+            "valid": 4000
+          },
+          "focus": {
+            "interval": [
+              0.0,
+              5.882
+            ],
+            "valid": 4000
+          },
+          "groups": 145,
+          "implied": {
+            "interval": [
+              0.0,
+              0.0
+            ],
+            "valid": 4000
+          },
+          "miss": {
+            "interval": [
+              0.0,
+              1.493
+            ],
+            "valid": 4000
+          },
+          "requests": {
+            "interval": [
+              0.0,
+              0.872
+            ],
+            "valid": 4000
+          },
+          "wrong": {
+            "interval": [
+              -2.265,
+              0.0
+            ],
+            "valid": 4000
+          }
+        },
+        "key": {
+          "actor": {
+            "interval": [
+              0.0,
+              10.526
+            ],
+            "valid": 4000
+          },
+          "draws": 4000,
+          "errors": {
+            "interval": [
+              -1.215,
+              0.378
+            ],
+            "valid": 4000
+          },
+          "focus": {
+            "interval": [
+              0.0,
+              6.122
+            ],
+            "valid": 4000
+          },
+          "groups": 185,
+          "implied": {
+            "interval": [
+              0.0,
+              0.0
+            ],
+            "valid": 4000
+          },
+          "miss": {
+            "interval": [
+              0.0,
+              1.471
+            ],
+            "valid": 4000
+          },
+          "requests": {
+            "interval": [
+              0.0,
+              0.811
+            ],
+            "valid": 4000
+          },
+          "wrong": {
+            "interval": [
+              -2.373,
+              0.0
+            ],
+            "valid": 4000
+          }
+        }
+      },
+      "uniform_high": {
+        "cluster": {
+          "actor": {
+            "interval": [
+              0.0,
+              10.714
+            ],
+            "valid": 4000
+          },
+          "draws": 4000,
+          "errors": {
+            "interval": [
+              -0.792,
+              1.222
+            ],
+            "valid": 4000
+          },
+          "focus": {
+            "interval": [
+              0.0,
+              5.882
+            ],
+            "valid": 4000
+          },
+          "groups": 145,
+          "implied": {
+            "interval": [
+              0.0,
+              0.0
+            ],
+            "valid": 4000
+          },
+          "miss": {
+            "interval": [
+              0.418,
+              3.763
+            ],
+            "valid": 4000
+          },
+          "requests": {
+            "interval": [
+              0.253,
+              2.247
+            ],
+            "valid": 4000
+          },
+          "wrong": {
+            "interval": [
+              -2.265,
+              0.0
+            ],
+            "valid": 4000
+          }
+        },
+        "key": {
+          "actor": {
+            "interval": [
+              0.0,
+              10.526
+            ],
+            "valid": 4000
+          },
+          "draws": 4000,
+          "errors": {
+            "interval": [
+              -0.802,
+              1.179
+            ],
+            "valid": 4000
+          },
+          "focus": {
+            "interval": [
+              0.0,
+              6.122
+            ],
+            "valid": 4000
+          },
+          "groups": 185,
+          "implied": {
+            "interval": [
+              0.0,
+              0.0
+            ],
+            "valid": 4000
+          },
+          "miss": {
+            "interval": [
+              0.426,
+              3.81
+            ],
+            "valid": 4000
+          },
+          "requests": {
+            "interval": [
+              0.27,
+              2.162
+            ],
+            "valid": 4000
+          },
+          "wrong": {
+            "interval": [
+              -2.373,
+              0.0
+            ],
+            "valid": 4000
+          }
+        }
+      }
+    },
+    "previous": {
+      "balanced": {
+        "cluster": {
+          "actor": {
+            "interval": [
+              0.0,
+              0.0
+            ],
+            "valid": 4000
+          },
+          "draws": 4000,
+          "errors": {
+            "interval": [
+              -0.63,
+              0.0
+            ],
+            "valid": 4000
+          },
+          "focus": {
+            "interval": [
+              0.0,
+              0.0
+            ],
+            "valid": 4000
+          },
+          "groups": 145,
+          "implied": {
+            "interval": [
+              0.0,
+              0.0
+            ],
+            "valid": 4000
+          },
+          "miss": {
+            "interval": [
+              -1.546,
+              0.0
+            ],
+            "valid": 4000
+          },
+          "requests": {
+            "interval": [
+              -0.904,
+              0.0
+            ],
+            "valid": 4000
+          },
+          "wrong": {
+            "interval": [
+              0.0,
+              0.0
+            ],
+            "valid": 4000
+          }
+        },
+        "key": {
+          "actor": {
+            "interval": [
+              0.0,
+              0.0
+            ],
+            "valid": 4000
+          },
+          "draws": 4000,
+          "errors": {
+            "interval": [
+              -0.611,
+              0.0
+            ],
+            "valid": 4000
+          },
+          "focus": {
+            "interval": [
+              0.0,
+              0.0
+            ],
+            "valid": 4000
+          },
+          "groups": 185,
+          "implied": {
+            "interval": [
+              0.0,
+              0.0
+            ],
+            "valid": 4000
+          },
+          "miss": {
+            "interval": [
+              -1.478,
+              0.0
+            ],
+            "valid": 4000
+          },
+          "requests": {
+            "interval": [
+              -0.811,
+              0.0
+            ],
+            "valid": 4000
+          },
+          "wrong": {
+            "interval": [
+              0.0,
+              0.0
+            ],
+            "valid": 4000
+          }
+        }
+      },
+      "new_strict": {
+        "cluster": {
+          "actor": {
+            "interval": [
+              -51.613,
+              -13.636
+            ],
+            "valid": 4000
+          },
+          "draws": 4000,
+          "errors": {
+            "interval": [
+              -3.058,
+              5.714
+            ],
+            "valid": 4000
+          },
+          "focus": {
+            "interval": [
+              -41.096,
+              -13.699
+            ],
+            "valid": 4000
+          },
+          "groups": 145,
+          "implied": {
+            "interval": [
+              -40.0,
+              -5.263
+            ],
+            "valid": 4000
+          },
+          "miss": {
+            "interval": [
+              -28.384,
+              -17.1
+            ],
+            "valid": 4000
+          },
+          "requests": {
+            "interval": [
+              -16.425,
+              -9.563
+            ],
+            "valid": 4000
+          },
+          "wrong": {
+            "interval": [
+              14.935,
+              24.231
+            ],
+            "valid": 4000
+          }
+        },
+        "key": {
+          "actor": {
+            "interval": [
+              -50.0,
+              -15.152
+            ],
+            "valid": 4000
+          },
+          "draws": 4000,
+          "errors": {
+            "interval": [
+              -3.099,
+              5.738
+            ],
+            "valid": 4000
+          },
+          "focus": {
+            "interval": [
+              -38.983,
+              -14.583
+            ],
+            "valid": 4000
+          },
+          "groups": 185,
+          "implied": {
+            "interval": [
+              -38.235,
+              -4.762
+            ],
+            "valid": 4000
+          },
+          "miss": {
+            "interval": [
+              -28.821,
+              -17.143
+            ],
+            "valid": 4000
+          },
+          "requests": {
+            "interval": [
+              -16.757,
+              -9.459
+            ],
+            "valid": 4000
+          },
+          "wrong": {
+            "interval": [
+              14.662,
+              24.364
+            ],
+            "valid": 4000
+          }
+        }
+      },
+      "old": {
+        "cluster": {
+          "actor": {
+            "interval": [
+              3.571,
+              29.63
+            ],
+            "valid": 4000
+          },
+          "draws": 4000,
+          "errors": {
+            "interval": [
+              4.618,
+              10.316
+            ],
+            "valid": 4000
+          },
+          "focus": {
+            "interval": [
+              6.0,
+              23.404
+            ],
+            "valid": 4000
+          },
+          "groups": 145,
+          "implied": {
+            "interval": [
+              0.0,
+              25.0
+            ],
+            "valid": 4000
+          },
+          "miss": {
+            "interval": [
+              16.505,
+              27.5
+            ],
+            "valid": 4000
+          },
+          "requests": {
+            "interval": [
+              8.239,
+              13.971
+            ],
+            "valid": 4000
+          },
+          "wrong": {
+            "interval": [
+              -5.882,
+              -1.325
+            ],
+            "valid": 4000
+          }
+        },
+        "key": {
+          "actor": {
+            "interval": [
+              4.0,
+              29.63
+            ],
+            "valid": 4000
+          },
+          "draws": 4000,
+          "errors": {
+            "interval": [
+              4.324,
+              10.577
+            ],
+            "valid": 4000
+          },
+          "focus": {
+            "interval": [
+              5.769,
+              23.404
+            ],
+            "valid": 4000
+          },
+          "groups": 185,
+          "implied": {
+            "interval": [
+              0.0,
+              25.0
+            ],
+            "valid": 4000
+          },
+          "miss": {
+            "interval": [
+              16.216,
+              27.604
+            ],
+            "valid": 4000
+          },
+          "requests": {
+            "interval": [
+              8.108,
+              14.324
+            ],
+            "valid": 4000
+          },
+          "wrong": {
+            "interval": [
+              -5.97,
+              -1.351
+            ],
+            "valid": 4000
+          }
+        }
+      },
+      "recover_only": {
+        "cluster": {
+          "actor": {
+            "interval": [
+              -10.714,
+              0.0
+            ],
+            "valid": 4000
+          },
+          "draws": 4000,
+          "errors": {
+            "interval": [
+              -1.002,
+              0.0
+            ],
+            "valid": 4000
+          },
+          "focus": {
+            "interval": [
+              -6.122,
+              0.0
+            ],
+            "valid": 4000
+          },
+          "groups": 145,
+          "implied": {
+            "interval": [
+              0.0,
+              0.0
+            ],
+            "valid": 4000
+          },
+          "miss": {
+            "interval": [
+              -2.37,
+              0.0
+            ],
+            "valid": 4000
+          },
+          "requests": {
+            "interval": [
+              -1.404,
+              0.0
+            ],
+            "valid": 4000
+          },
+          "wrong": {
+            "interval": [
+              0.0,
+              0.0
+            ],
+            "valid": 4000
+          }
+        },
+        "key": {
+          "actor": {
+            "interval": [
+              -10.811,
+              0.0
+            ],
+            "valid": 4000
+          },
+          "draws": 4000,
+          "errors": {
+            "interval": [
+              -1.0,
+              0.0
+            ],
+            "valid": 4000
+          },
+          "focus": {
+            "interval": [
+              -6.0,
+              0.0
+            ],
+            "valid": 4000
+          },
+          "groups": 185,
+          "implied": {
+            "interval": [
+              0.0,
+              0.0
+            ],
+            "valid": 4000
+          },
+          "miss": {
+            "interval": [
+              -2.347,
+              0.0
+            ],
+            "valid": 4000
+          },
+          "requests": {
+            "interval": [
+              -1.351,
+              0.0
+            ],
+            "valid": 4000
+          },
+          "wrong": {
+            "interval": [
+              0.0,
+              0.0
+            ],
+            "valid": 4000
+          }
+        }
+      },
+      "strict": {
+        "cluster": {
+          "actor": {
+            "interval": [
+              -48.387,
+              -11.111
+            ],
+            "valid": 4000
+          },
+          "draws": 4000,
+          "errors": {
+            "interval": [
+              -2.869,
+              5.894
+            ],
+            "valid": 4000
+          },
+          "focus": {
+            "interval": [
+              -38.889,
+              -12.308
+            ],
+            "valid": 4000
+          },
+          "groups": 145,
+          "implied": {
+            "interval": [
+              -40.0,
+              -5.263
+            ],
+            "valid": 4000
+          },
+          "miss": {
+            "interval": [
+              -27.848,
+              -16.667
+            ],
+            "valid": 4000
+          },
+          "requests": {
+            "interval": [
+              -16.121,
+              -9.358
+            ],
+            "valid": 4000
+          },
+          "wrong": {
+            "interval": [
+              14.935,
+              24.231
+            ],
+            "valid": 4000
+          }
+        },
+        "key": {
+          "actor": {
+            "interval": [
+              -46.429,
+              -12.5
+            ],
+            "valid": 4000
+          },
+          "draws": 4000,
+          "errors": {
+            "interval": [
+              -2.936,
+              5.871
+            ],
+            "valid": 4000
+          },
+          "focus": {
+            "interval": [
+              -37.097,
+              -12.963
+            ],
+            "valid": 4000
+          },
+          "groups": 185,
+          "implied": {
+            "interval": [
+              -38.235,
+              -4.762
+            ],
+            "valid": 4000
+          },
+          "miss": {
+            "interval": [
+              -28.216,
+              -16.749
+            ],
+            "valid": 4000
+          },
+          "requests": {
+            "interval": [
+              -16.486,
+              -9.189
+            ],
+            "valid": 4000
+          },
+          "wrong": {
+            "interval": [
+              14.662,
+              24.364
+            ],
+            "valid": 4000
+          }
+        }
+      },
+      "uniform": {
+        "cluster": {
+          "actor": {
+            "interval": [
+              -25.806,
+              -2.564
+            ],
+            "valid": 4000
+          },
+          "draws": 4000,
+          "errors": {
+            "interval": [
+              -3.532,
+              -0.931
+            ],
+            "valid": 4000
+          },
+          "focus": {
+            "interval": [
+              -18.421,
+              -1.493
+            ],
+            "valid": 4000
+          },
+          "groups": 145,
+          "implied": {
+            "interval": [
+              -14.286,
+              0.0
+            ],
+            "valid": 4000
+          },
+          "miss": {
+            "interval": [
+              -8.197,
+              -2.174
+            ],
+            "valid": 4000
+          },
+          "requests": {
+            "interval": [
+              -4.774,
+              -1.316
+            ],
+            "valid": 4000
+          },
+          "wrong": {
+            "interval": [
+              0.0,
+              0.0
+            ],
+            "valid": 4000
+          }
+        },
+        "key": {
+          "actor": {
+            "interval": [
+              -26.087,
+              -2.703
+            ],
+            "valid": 4000
+          },
+          "draws": 4000,
+          "errors": {
+            "interval": [
+              -3.502,
+              -0.96
+            ],
+            "valid": 4000
+          },
+          "focus": {
+            "interval": [
+              -17.188,
+              -1.923
+            ],
+            "valid": 4000
+          },
+          "groups": 185,
+          "implied": {
+            "interval": [
+              -13.636,
+              0.0
+            ],
+            "valid": 4000
+          },
+          "miss": {
+            "interval": [
+              -8.019,
+              -2.262
+            ],
+            "valid": 4000
+          },
+          "requests": {
+            "interval": [
+              -4.865,
+              -1.351
+            ],
+            "valid": 4000
+          },
+          "wrong": {
+            "interval": [
+              0.0,
+              0.0
+            ],
+            "valid": 4000
+          }
+        }
+      },
+      "uniform_high": {
+        "cluster": {
+          "actor": {
+            "interval": [
+              -25.806,
+              -2.564
+            ],
+            "valid": 4000
+          },
+          "draws": 4000,
+          "errors": {
+            "interval": [
+              -2.838,
+              -0.511
+            ],
+            "valid": 4000
+          },
+          "focus": {
+            "interval": [
+              -18.421,
+              -1.493
+            ],
+            "valid": 4000
+          },
+          "groups": 145,
+          "implied": {
+            "interval": [
+              -14.286,
+              0.0
+            ],
+            "valid": 4000
+          },
+          "miss": {
+            "interval": [
+              -6.5,
+              -1.172
+            ],
+            "valid": 4000
+          },
+          "requests": {
+            "interval": [
+              -3.807,
+              -0.718
+            ],
+            "valid": 4000
+          },
+          "wrong": {
+            "interval": [
+              0.0,
+              0.0
+            ],
+            "valid": 4000
+          }
+        },
+        "key": {
+          "actor": {
+            "interval": [
+              -26.087,
+              -2.703
+            ],
+            "valid": 4000
+          },
+          "draws": 4000,
+          "errors": {
+            "interval": [
+              -2.703,
+              -0.578
+            ],
+            "valid": 4000
+          },
+          "focus": {
+            "interval": [
+              -17.188,
+              -1.923
+            ],
+            "valid": 4000
+          },
+          "groups": 185,
+          "implied": {
+            "interval": [
+              -13.636,
+              0.0
+            ],
+            "valid": 4000
+          },
+          "miss": {
+            "interval": [
+              -6.303,
+              -1.364
+            ],
+            "valid": 4000
+          },
+          "requests": {
+            "interval": [
+              -3.784,
+              -0.811
+            ],
+            "valid": 4000
+          },
+          "wrong": {
+            "interval": [
+              0.0,
+              0.0
+            ],
+            "valid": 4000
+          }
+        }
+      }
+    }
+  },
+  "selected": "previous"
+}
