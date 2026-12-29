@@ -1,0 +1,29 @@
+{
+  "large": {
+    "digest": "f890a768370e9f967830bed59e449420beee7ea3e1ce7642ff0ae5a800a9e644",
+    "input": 99392,
+    "ms": 1122843.898,
+    "multiple_refs": 17,
+    "output": 9190,
+    "requests": 164,
+    "saved": 56398,
+    "state": {
+      "multiple": 33,
+      "ok": 131
+    }
+  },
+  "small": {
+    "digest": "e841185e4ecf73ebb9931ca754c3864f77881e9339f3c3fddc2138cb6a561b11",
+    "input": 100048,
+    "ms": 763248.066,
+    "multiple_refs": 55,
+    "output": 16557,
+    "requests": 164,
+    "saved": 56398,
+    "state": {
+      "format": 8,
+      "multiple": 98,
+      "ok": 58
+    }
+  }
+}
