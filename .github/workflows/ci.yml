@@ -135,6 +135,15 @@ jobs:
           uv run --frozen --extra codex python -m scripts.public_eval.clause_capacity
           uv run --frozen --extra codex python -m scripts.public_eval.clause_independent
           uv run --frozen --extra codex python -m scripts.public_eval.clause_refusals
+      - name: Audit speaker identities, full response actions, workload and matched alternatives
+        run: |
+          uv run --frozen --extra codex python -m scripts.public_eval.anchor_boundaries
+          uv run --frozen --extra codex python -m scripts.public_eval.anchor_regression
+          uv run --frozen --extra codex python -m scripts.public_eval.anchor_report
+          uv run --frozen --extra codex python -m scripts.public_eval.anchor_comparison
+          uv run --frozen --extra codex python -m scripts.public_eval.anchor_aliases
+          uv run --frozen --extra codex python -m scripts.public_eval.anchor_diagnosis
+          uv run --frozen --extra codex python -m scripts.public_eval.anchor_provenance
       - name: Keep the version comparison in sync with the measured results
         run: uv run --extra codex python -m scripts.public_eval.field_scorecard
       - run: uv run --extra codex ruff check .
@@ -165,6 +174,11 @@ jobs:
         run: uv run --frozen --extra speech --group speech-eval python -m scripts.public_eval.link_fit
       - name: Refit the grouped clause model offline from published numerical features
         run: uv run --frozen --extra speech --group speech-eval python -m scripts.public_eval.clause_fit
+      - name: Verify the decision model and compare all grouped validation folds
+        env:
+          OPENBLAS_NUM_THREADS: "1"
+          MKL_NUM_THREADS: "1"
+        run: uv run --frozen --extra speech --group speech-eval python -m scripts.public_eval.anchor_fit
       - name: Preserve reports even on failure
         if: always()
         uses: actions/upload-artifact@v4

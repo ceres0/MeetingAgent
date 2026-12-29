@@ -14,6 +14,8 @@
 
 ## 本次分支的判定
 
+- [第七批服务重放](anchor-study.md)中，1.69 的完整候选多误拦 13/379，未启用。1.70 保留 1.68 的日常行为。数据一致性、前端检查与语义质量分别判断。
+- [1.68.0 的 CI](https://github.com/ceres0/MeetingAgent/actions/runs/52581738554)对应 [3b0bd79](https://github.com/ceres0/MeetingAgent/commit/3b0bd791464bec8736402406991973d4883a7b3a)。主线 9f767c4 的隔离合并预演、双库恢复、旧版回退与 25 项兼容测试通过。仅覆盖这个提交。
 - [第六批的独立核验](clause-study.md)拒绝 1.67 候选，1.68 维持上一版拦截动作。在 96 家企业及 33 场工作讨论中，沿用策略相对 1.56 多误拦 6/200，超过 2 个百分点预算。新版若声称已解决该问题，应提供对应新版本的全量、切片、同判和历史回放。
 
 - [1.64.0 的 CI](https://github.com/ceres0/MeetingAgent/actions/runs/52466375264)对应 [c8d2ef4](https://github.com/ceres0/MeetingAgent/commit/c8d2ef41305c1e924b8c0d428fdb7fc2ff521a7d)。相对主线 9f767c4 的合并预演文件与候选一致，隔离双库恢复、回退和 25 项旧版测试通过。该结果只适用于这个提交。

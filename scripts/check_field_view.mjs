@@ -398,7 +398,7 @@ try {
     });
     await p.setContent(source);
     const count = await p.locator("#choices button").count();
-    assert(count >= 88);
+    assert(count >= 95);
     const newest = JSON.parse(
       await readFile(
         resolve(dirname(file), "field-validation/link-evaluation.json"),
@@ -414,6 +414,39 @@ try {
     const ratios = () => p.locator("#focus .after .ratio").allTextContents();
     const choose = (name) =>
       p.locator("#choices button").filter({ hasText: name }).first().click();
+    assert.match(await p.locator("#focus h2").innerText(), /少漏 40 条/);
+    assert.deepEqual(await ratios(), [
+      "90 / 235",
+      "51 / 379",
+      "84 / 424",
+      "150 / 424",
+    ]);
+    if (out)
+      await p.screenshot({
+        path: resolve(out, "anchor-summary-" + width + ".png"),
+      });
+    await choose("交付版还会");
+    assert.deepEqual(await ratios(), [
+      "130 / 235",
+      "38 / 379",
+      "121 / 424",
+      "153 / 424",
+    ]);
+    await choose("谁说的、谁执行");
+    assert.deepEqual(await ratios(), ["3 / 29", "14 / 27", "13 / 30", "0 / 9"]);
+    await choose("复核量相同");
+    assert.deepEqual(await ratios(), ["40 / 53", "13 / 53"]);
+    await choose("去掉转写疑点");
+    assert.deepEqual(await ratios(), ["87 / 228", "50 / 375"]);
+    await choose("换成中文化名");
+    assert.deepEqual(await ratios(), ["8 / 137", "11 / 137"]);
+    await choose("第七批两位");
+    await p
+      .getByRole("group", { name: "切换判读方式" })
+      .getByRole("button", { name: "共同确认", exact: true })
+      .click();
+    assert.deepEqual(await ratios(), ["46 / 158", "37 / 332"]);
+    await choose("少漏两条");
     assert.match(await p.locator("#focus h2").innerText(), /少漏两条/);
     assert.deepEqual(await ratios(), [
       "88 / 144",

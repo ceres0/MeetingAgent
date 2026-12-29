@@ -50,7 +50,11 @@ def metric(label, before, after, base=None, lower=False, unit="", maximum=None):
 def reader_study(
     story, version, data, key, page, after, *, headline="换一位读者，误拦还在预算内吗？"
 ):
-    names = {"base": "原默认", "current": "1.60 默认", "candidate": version + " 默认"}
+    names = {
+        "base": "原默认",
+        "current": "1.60 默认",
+        "candidate": version + (" 候选" if version == "1.69" else " 默认"),
+    }
     options = []
     paired = data.get("shared", data["sensitivity"].get("shared"))
     for label, source, desc in [
@@ -110,6 +114,173 @@ def reader_study(
         "1.56 默认",
         version + " 默认" if after == "current" else names[after],
         readers=options,
+    )
+
+
+def anchor_cases(story):
+    data = load("anchor-evaluation")
+    delivery = load("anchor-delivery")
+    evidence = load("anchor-sensitivity")
+    cap = load("anchor-comparison")["capacity"]["aligned"]["all"]
+    aliases = load("anchor-aliases")["cases"]
+    diag = load("anchor-readers")["readers"]
+    page = "anchor-study"
+    file = "anchor-evaluation"
+    candidate = data["scores"]["aligned"]
+    shipped = delivery["scores"]
+
+    def pair(x, y):
+        return [
+            metric("漏掉的风险", x["miss"], y["miss"], x["R"], True),
+            metric("误拦的正确陈述", x["false"], y["false"], x["A"], True),
+        ]
+
+    def main(left, right):
+        x, y = data["requests"][left], data["requests"][right]
+        return [
+            *pair(data["scores"][left], data["scores"][right]),
+            metric("仍有风险可见的请求", x["risk_visible"], y["risk_visible"], x["requests"], True),
+            metric(
+                "仅有依据且有实质内容",
+                x["only_supported_and_useful"],
+                y["only_supported_and_useful"],
+                x["requests"],
+            ),
+        ]
+
+    story(
+        "1.70",
+        "核对",
+        "少漏 40 条，为何没有上线？",
+        "160 家企业、49 场行业对话与 3 场工作交流",
+        "完整候选把漏检减少了 17.02 个百分点，但误拦增加了 3.43 个百分点，超过 2 个百分点上限。1.70 继续使用 1.68 的日常判断。",
+        "两种本机模型各对每段发言回答一次。共 424 份首答、626 条陈述。AI 初判先锁定，提醒仍按放行计。空答与格式失败保留在请求分母中。",
+        file,
+        page,
+        main("previous", "aligned"),
+        "1.68 默认",
+        "1.69 候选",
+    )
+    story(
+        "1.70",
+        "核对",
+        "交付版还会漏掉什么？",
+        "第七批 · 长程对照",
+        "1.70 和 1.68 的判断相同。与 1.56 相比少漏 52 条，误拦也多了 13 条。长期累计仍超出预算。",
+        "使用实际服务核对所有首答的原始内容、引文、顺序与结果。12 条难判陈述分别列示。没有新增生成请求。",
+        "anchor-delivery",
+        page,
+        main("old", delivery["selected"]),
+        "1.56 默认",
+        "1.70 默认",
+    )
+    story(
+        "1.69",
+        "核对",
+        "谁说的、谁执行、为什么做？",
+        "按最重要的一项错误归类",
+        "新候选最明显的改变是发言署名与隐含因果。真正的行动方或对象只少漏 3 条，按系列重抽的区间仍包括零。",
+        "引用正确也可能把另一位嘉宾的做法写成自己的目的。只计自然首答，人工构造的对照题与隐藏重复题均不参与。",
+        file,
+        page,
+        [
+            metric(
+                label,
+                shipped["types"][k][0],
+                candidate["types"][k][0],
+                shipped["types"][k][1],
+                True,
+            )
+            for label, k in [
+                ("发言归属漏检", "发言"),
+                ("行动方或对象漏检", "主体"),
+                ("隐含因果漏检", "暗因"),
+                ("虚构共识漏检", "共识"),
+            ]
+        ],
+        "1.70 默认",
+        "未启用候选",
+    )
+    story(
+        "1.69",
+        "核对",
+        "复核量相同，能挑得更准吗？",
+        "第七批 · 每层固定额外撤下量",
+        "额外撤下 53 条时，自主选择命中 40 条风险，按引文多优先为 38 条。随机期望 28.86 条。这次差距不足以支持长期领先的结论。",
+        "共同池有 153 条，按问题、来源、生成器分别匹配撤下量。9 个分层可以改变选择。固定阈值的完整服务另列在报告中。",
+        "anchor-comparison",
+        page,
+        [
+            metric(label, cap["most"][k], cap["choice"][k], cap["quota"], neg)
+            for label, k, neg in [("命中的风险", "R", False), ("误拦的正确陈述", "A", True)]
+        ],
+        "引文多优先",
+        "自主选择",
+    )
+    story(
+        "1.69",
+        "核对",
+        "去掉转写疑点后还超预算吗？",
+        "后验敏感性检查 · 仍保留 208 段",
+        "仍然超出。两份材料有跨页补充，一份夹入观众追问，另一份可能将企业和发言人代号混用。去掉这些窗口仍多误拦 13 条。",
+        "这是定位问题的附加检查。公开主表保留所有材料，样本与首票均未调整。",
+        "anchor-sensitivity",
+        page,
+        pair(evidence["remaining"]["previous"], evidence["remaining"]["aligned"]),
+        "1.68 默认",
+        "1.69 候选",
+    )
+    story(
+        "1.69",
+        "核对",
+        "换成中文化名会影响判断吗？",
+        "第七批 · 79 份可逆替换的答复",
+        "轮换发言人字母没有改变拦截。只改为中文化名，完整候选少拦了 3 条正确陈述，也多放过了 5 条风险。",
+        "同一批 137 条陈述同步替换发言人字段、正文和改述，必须能还原原始输入。为避免混淆，排除短代号和未知发言人。",
+        "anchor-aliases",
+        page,
+        [
+            metric(
+                "改变放行或撤下的陈述",
+                aliases["previous"]["names"]["all"]["decisions"],
+                aliases["aligned"]["names"]["all"]["decisions"],
+                aliases["aligned"]["names"]["all"]["n"],
+                True,
+            ),
+            metric(
+                "包括提醒在内的变化",
+                aliases["previous"]["names"]["all"]["changes"],
+                aliases["aligned"]["names"]["all"]["changes"],
+                aliases["aligned"]["names"]["all"]["n"],
+                True,
+            ),
+        ],
+        "1.68 默认",
+        "1.69 候选",
+    )
+
+    def compact(panel):
+        return {"base": panel["old"], "candidate": panel["aligned"]}
+
+    reader_study(
+        story,
+        "1.69",
+        {
+            "scores": compact(data["scores"]),
+            "shared": compact(data["shared"]),
+            "sensitivity": {
+                k: compact(diag["scores"][cut])
+                for k, cut in (
+                    ("secondary", "secondary"),
+                    ("stable", "raw_order"),
+                    ("direct", "direct"),
+                )
+            },
+        },
+        "anchor-readers",
+        page,
+        "candidate",
+        headline="第七批两位 AI 读者一致吗？",
     )
 
 
@@ -1258,6 +1429,7 @@ def dataset():
             }
         )
 
+    anchor_cases(story)
     clause_cases(story)
     witness_cases(story)
     link_cases(story)

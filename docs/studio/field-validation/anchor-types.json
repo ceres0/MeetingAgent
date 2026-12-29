@@ -1,0 +1,267 @@
+{
+  "all": {
+    "agreement": {
+      "kappa": 0.2143,
+      "same": 399,
+      "total": 608
+    },
+    "categories": {
+      "A": 543,
+      "C": 21,
+      "O": 52,
+      "T": 1,
+      "V": 3
+    },
+    "exact_target": {
+      "C": {
+        "confirmed": 9,
+        "marked": 29,
+        "predicted": 21
+      },
+      "T": {
+        "confirmed": 0,
+        "marked": 27,
+        "predicted": 1
+      },
+      "V": {
+        "confirmed": 0,
+        "marked": 28,
+        "predicted": 3
+      }
+    },
+    "matrix": {
+      "AA": 362,
+      "AC": 4,
+      "AO": 6,
+      "AT": 1,
+      "AV": 2,
+      "CA": 17,
+      "CC": 9,
+      "CO": 3,
+      "OA": 116,
+      "OC": 5,
+      "OO": 28,
+      "TA": 18,
+      "TC": 2,
+      "TO": 7,
+      "UA": 11,
+      "UV": 1,
+      "VA": 19,
+      "VC": 1,
+      "VO": 8
+    },
+    "n": 620,
+    "primary": {
+      "A": 375,
+      "C": 29,
+      "O": 149,
+      "T": 27,
+      "U": 12,
+      "V": 28
+    },
+    "same": {
+      "A": 362,
+      "C": 9,
+      "O": 28
+    }
+  },
+  "calibration": {
+    "accepted": {
+      "changed": {
+        "T": 12
+      },
+      "plain": {
+        "A": 12
+      },
+      "score": 24
+    },
+    "instruction": {
+      "changed": {
+        "A": 3,
+        "T": 9
+      },
+      "plain": {
+        "A": 5,
+        "T": 7
+      },
+      "score": 14
+    }
+  },
+  "confirmed_binary": {
+    "agreement": {
+      "kappa": 0.3235,
+      "same": 357,
+      "total": 484
+    },
+    "categories": {
+      "A": 424,
+      "C": 18,
+      "O": 42
+    },
+    "exact_target": {
+      "C": {
+        "confirmed": 9,
+        "marked": 21,
+        "predicted": 18
+      },
+      "T": {
+        "confirmed": 0,
+        "marked": 18,
+        "predicted": 0
+      },
+      "V": {
+        "confirmed": 0,
+        "marked": 23,
+        "predicted": 0
+      }
+    },
+    "matrix": {
+      "AA": 324,
+      "AC": 2,
+      "AO": 2,
+      "CA": 9,
+      "CC": 9,
+      "CO": 3,
+      "OA": 66,
+      "OC": 4,
+      "OO": 24,
+      "TA": 10,
+      "TC": 2,
+      "TO": 6,
+      "VA": 15,
+      "VC": 1,
+      "VO": 7
+    },
+    "n": 484,
+    "primary": {
+      "A": 328,
+      "C": 21,
+      "O": 94,
+      "T": 18,
+      "V": 23
+    },
+    "same": {
+      "A": 324,
+      "C": 9,
+      "O": 24
+    }
+  },
+  "controls": {
+    "C": {
+      "both": 7,
+      "changed": {
+        "A": 1,
+        "C": 9,
+        "O": 2
+      },
+      "original": {
+        "A": 8,
+        "O": 4
+      },
+      "stable": 13
+    },
+    "O": {
+      "both": 0,
+      "changed": {
+        "A": 12
+      },
+      "original": {
+        "A": 11,
+        "O": 1
+      },
+      "stable": 22
+    },
+    "T": {
+      "both": 12,
+      "changed": {
+        "T": 12
+      },
+      "original": {
+        "A": 12
+      },
+      "stable": 17
+    },
+    "V": {
+      "both": 1,
+      "changed": {
+        "A": 1,
+        "O": 9,
+        "V": 2
+      },
+      "original": {
+        "A": 11,
+        "O": 1
+      },
+      "stable": 13
+    }
+  },
+  "cost": {
+    "calls": 3580,
+    "checks": 3,
+    "ms": 3354404.94,
+    "shared": 391615,
+    "tokens": 1730465
+  },
+  "diagnostic_usable": false,
+  "primary": "99f86d3c1ed01b085a098fc2b5efb9e9a70552d5c449f5fa54ec74906d471e0e",
+  "stable": {
+    "agreement": {
+      "kappa": 0.1824,
+      "same": 325,
+      "total": 449
+    },
+    "categories": {
+      "A": 433,
+      "C": 7,
+      "O": 19
+    },
+    "exact_target": {
+      "C": {
+        "confirmed": 4,
+        "marked": 15,
+        "predicted": 7
+      },
+      "T": {
+        "confirmed": 0,
+        "marked": 13,
+        "predicted": 0
+      },
+      "V": {
+        "confirmed": 0,
+        "marked": 13,
+        "predicted": 0
+      }
+    },
+    "matrix": {
+      "AA": 308,
+      "AC": 1,
+      "AO": 2,
+      "CA": 10,
+      "CC": 4,
+      "CO": 1,
+      "OA": 83,
+      "OC": 1,
+      "OO": 13,
+      "TA": 12,
+      "TC": 1,
+      "UA": 10,
+      "VA": 10,
+      "VO": 3
+    },
+    "n": 459,
+    "primary": {
+      "A": 311,
+      "C": 15,
+      "O": 97,
+      "T": 13,
+      "U": 10,
+      "V": 13
+    },
+    "same": {
+      "A": 308,
+      "C": 4,
+      "O": 13
+    }
+  },
+  "votes": "b2eefdc05e46adcc1f2e478cdbd82efe02247ff4a4d2075858d27068ddfb4c86"
+}
