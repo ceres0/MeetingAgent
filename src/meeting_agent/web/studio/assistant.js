@@ -1,4 +1,4 @@
-import { reviewAnswer } from "./review-answer.js";
+import { partialNotice, reviewAnswer } from "./review-answer.js";
 import { proofLinks, sentenceDialog } from "./review-sentence.js";
 import {
   localRewrite,
@@ -904,6 +904,9 @@ function numberWarning(result) {
 }
 function copyAnswer(result) {
   const lines = [];
+  if (result.partial_validation) lines.push(partialNotice(result));
+  else if (result.withheld?.some((n) => n.section === "items"))
+    lines.push("仅含部分回答，另有内容已撤下，请核实原话。");
   if (result.condense) lines.push("模型压缩稿，请核对引文。");
   for (const note of result.claim_advice || []) {
     if (note.section === "items")
@@ -1123,6 +1126,12 @@ export function claimNotice(result) {
     return null;
   return div(
     "stack-tight",
+    result.partial_validation &&
+      div(
+        "partial-validation",
+        badge("部分保留", "gold"),
+        sub(partialNotice(result)),
+      ),
     notes.length > 0 &&
       div(
         "small-card",
@@ -1133,7 +1142,14 @@ export function claimNotice(result) {
             ? "自动复核 · 已撤下 " + notes.length + " 条"
             : "已撤下 " + notes.length + " 条待核对的说法",
         ),
-        notes.map((note) => div("stack-tight", reviewExplanation(note))),
+        notes.map((note) =>
+          div(
+            "stack-tight",
+            note.original_position &&
+              span("muted tiny", "原回答第 " + note.original_position + " 条"),
+            reviewExplanation(note),
+          ),
+        ),
         result.state !== "source_only" &&
           sub("撤下的内容不会进入任务或导出稿。"),
       ),

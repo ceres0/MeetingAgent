@@ -45,6 +45,14 @@ class LocalFixture:
             s not in raw for s in ("林悦", "周航", "拾光", "example.test", "13800123456", "项目甲")
         )
         ref, alias, _ = payload["turns"][0]
+        if "分开看检验与预算" in (payload.get("question") or ""):
+            return {
+                "items": [
+                    {"text": "无依据的预算是714081元。", "refs": ["t8"]},
+                    {"text": "研发小组已经完成产品检验。", "refs": ["t7"]},
+                    {"text": "待定的金额不会写入。", "refs": ["t2"]},
+                ]
+            }, 30
         if "查一下新预算" in (payload.get("question") or ""):
             return {
                 "items": [

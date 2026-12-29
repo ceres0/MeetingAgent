@@ -932,7 +932,7 @@ try {
           "门店：需要再核对库存。",
           "项目组：下周安排核验。",
           "运营部：对账尚未完成。",
-          "技术部：设备通过验收。",
+          "技术部：研发小组已经完成产品检验。",
           "财务部：收到结算清单。",
         ].join("\n"),
       },
@@ -1059,6 +1059,68 @@ try {
   assert.equal(summary.confirmed, 5);
   assert.equal(await notices.count(), 3);
   summary.rejectedNumbers = true;
+  await dialog
+    .getByRole("button", { name: "关闭", exact: true })
+    .last()
+    .click();
+  await page.getByLabel("问答方式").selectOption("model");
+  await page.getByLabel("输入会议问题").fill("请分开看检验与预算。");
+  await button("发送问题").click();
+  await button("确认发送并分析").click();
+  const remaining = page.locator(".messages");
+  const reduced = remaining.locator(".partial-validation");
+  await reduced.waitFor();
+  assert.match(await reduced.innerText(), /仅保留 1 \/ 3 条/);
+  assert.equal(await remaining.locator(".answer-text").count(), 1);
+  assert.match(
+    await remaining.locator(".answer-text").first().innerText(),
+    /已经完成产品检验/,
+  );
+  const noFailedStatement = async () =>
+    assert.doesNotMatch(
+      await remaining.innerText(),
+      /714081|待定的金额不会写入/,
+    );
+  await noFailedStatement();
+  await page.evaluate(() =>
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: {
+        writeText: async (v) => {
+          document.documentElement.dataset.partial = v;
+        },
+      },
+    }),
+  );
+  await button("复制回答").click();
+  const captured = await page.evaluate(
+    () => document.documentElement.dataset.partial,
+  );
+  assert.match(captured, /仅保留 1 \/ 3 条/);
+  assert.match(captured, /产品检验。.*第 7 段/);
+  assert.doesNotMatch(captured, /714081|待定的金额不会写入/);
+  await page.setViewportSize({ width: 360, height: 810 });
+  await reduced.scrollIntoViewIfNeeded();
+  await page.locator("#toast").waitFor({ state: "hidden" });
+  assert(
+    await reduced.evaluate((node) => node.scrollWidth <= node.clientWidth + 1),
+  );
+  await page.screenshot({ path: join(out, "partial-review.png") });
+  await remaining.getByText("逐条严格复核 · 1 条", { exact: true }).click();
+  await button("开始逐条核对").click();
+  await remaining.getByText(/已核对 1 \/ 1 条/).waitFor();
+  await remaining.getByText("整理核对稿", { exact: true }).click();
+  await remaining.getByRole("checkbox", { name: "加入第 1 条" }).check();
+  await button("预览所选").click();
+  const filtered = await remaining.getByLabel("复制前预览").inputValue();
+  assert.match(filtered, /仅保留 1 \/ 3 条/);
+  assert.doesNotMatch(filtered, /714081|待定的金额不会写入/);
+  await page.setViewportSize({ width: 1280, height: 860 });
+  await page.reload();
+  await reduced.waitFor();
+  await noFailedStatement();
+  assert.equal(summary.confirmed, 6);
+  summary.independentItem = true;
 
   assert.equal(summary.external, 0);
   assert.deepEqual(errors, []);

@@ -12,6 +12,7 @@ import {
   stamp,
   dialog,
 } from "./ui.js";
+import { reviewDraft } from "./review-draft.js";
 import { pointers, sentenceDialog, snippet } from "./review-sentence.js";
 
 // Keep the earlier answer immutable. Work one item at a time so a closed
@@ -36,6 +37,19 @@ function ready(source, text) {
   );
 }
 
+export function partialNotice(result) {
+  const p = result?.partial_validation;
+  if (!p) return "";
+  return (
+    "仅保留 " +
+    p.visible +
+    " / " +
+    p.original +
+    " 条可单独定位原话的内容。未显示的条目中有 " +
+    p.numeric +
+    " 条未通过数值、单位或日期检查。请对照完整原话。"
+  );
+}
 export function reviewAnswer(result) {
   const doc = S.doc;
   if (
@@ -44,7 +58,7 @@ export function reviewAnswer(result) {
     result.insufficient ||
     result.content_revision !== doc.content_revision ||
     !Array.isArray(result.items) ||
-    result.items.length < 2 ||
+    (result.items.length < 2 && !result.partial_validation) ||
     result.items.length > 8 ||
     doc.turns.length < 2 ||
     result.intent === "dialogue" ||
@@ -57,7 +71,16 @@ export function reviewAnswer(result) {
     )
   )
     return null;
-  return reviewRows(result.items);
+  const scope =
+    partialNotice(result) ||
+    (result.withheld?.length ? "原回答有内容被撤下，摘录未覆盖全部事项。" : "");
+  const items = result.items.map((item, i) => ({
+    ...item,
+    caution: result.claim_advice?.find(
+      (n) => n.section === "items" && n.position === i + 1,
+    )?.reason,
+  }));
+  return reviewRows(items, false, scope);
 }
 
 export function practiceReview() {
@@ -90,14 +113,15 @@ export function practiceReview() {
   );
 }
 
-function reviewRows(items, practice = false) {
+function reviewRows(items, practice = false, partial = "") {
   const doc = S.doc;
   const revision = doc.content_revision;
-  const rows = items.map(({ text, refs }, i) => {
+  const rows = items.map(({ text, refs, caution }, i) => {
     const source = refs.map((id) => S.byId.get(id));
     return {
       number: i + 1,
       text,
+      caution,
       refs: [...refs],
       source,
       eligible: ready(source, text),
@@ -138,10 +162,12 @@ function reviewRows(items, practice = false) {
     S.doc === doc &&
     revision === doc.content_revision &&
     rows.every((r) => r.source.every((t) => t && S.byId.get(t.id) === t));
-  let running;
+  let running, writer;
   const cancel = () => {
     running?.abort();
     running = null;
+    writer?.clear();
+    writer = null;
     receipts.replaceChildren();
     if (prepared) {
       prepared.hidden = false;
@@ -236,8 +262,41 @@ function reviewRows(items, practice = false) {
       const snapshot = version(doc);
       const check = () => {
         if (!current() || snapshot.base_revision !== doc.revision)
-          throw Error("会议已变化，请刷新后重新核对。");
+          throw Object.assign(Error("会议已变化，请刷新后重新核对。"), {
+            name: "Outdated",
+          });
       };
+      async function inspect(row, text, signal) {
+        check();
+        const info = await api(
+          path("/review-sentence", doc),
+          {
+            ...snapshot,
+            text,
+            refs: row.refs,
+            strict_evidence: true,
+          },
+          "POST",
+          signal,
+        );
+        check();
+        if (
+          !info.read_only ||
+          info.requests !== 0 ||
+          info.strict_evidence !== true ||
+          info.content_revision !== revision ||
+          !Object.hasOwn(names, info.state) ||
+          info.state === "skipped" ||
+          !Array.isArray(info.refs) ||
+          info.refs.length !== row.refs.length ||
+          !row.refs.every((ref) => info.refs.includes(ref))
+        ) {
+          throw Object.assign(Error("核对结果与当前回答不一致，已清除。"), {
+            name: "Outdated",
+          });
+        }
+        return info;
+      }
       const done = [];
       receipts.replaceChildren();
       try {
@@ -250,32 +309,8 @@ function reviewRows(items, practice = false) {
             reason: "文字或引用超出单句核对的范围，请展开这条回答的原文核对。",
           };
           if (row.eligible) {
-            info = await api(
-              path("/review-sentence", doc),
-              {
-                ...snapshot,
-                text: row.text,
-                refs: row.refs,
-                strict_evidence: true,
-              },
-              "POST",
-              controller.signal,
-            );
+            info = await inspect(row, row.text, controller.signal);
             if (!valid()) return;
-            check();
-            if (
-              !info.read_only ||
-              info.requests !== 0 ||
-              info.strict_evidence !== true ||
-              info.content_revision !== revision ||
-              !Object.hasOwn(names, info.state) ||
-              info.state === "skipped" ||
-              !Array.isArray(info.refs) ||
-              info.refs.length !== row.refs.length ||
-              !row.refs.every((ref) => info.refs.includes(ref))
-            ) {
-              throw Error("核对结果与当前回答不一致，已清除。");
-            }
           }
           done.push(info);
         }
@@ -295,7 +330,25 @@ function reviewRows(items, practice = false) {
           (manual ? "，另有 " + manual + " 条需手动核对" : "") +
           "。未见冲突也不代表事实已确认。";
         if (prepared) prepared.hidden = true;
-        receipts.replaceChildren(...done.map((item, i) => card(rows[i], item)));
+        writer = reviewDraft(rows, done, {
+          practice,
+          partial,
+          inspect,
+          valid: () =>
+            current() &&
+            snapshot.base_revision === doc.revision &&
+            panel.isConnected &&
+            panel.open &&
+            (!practice || dialog.open),
+          stale: () => {
+            cancel();
+            status.textContent = "已清空核对稿，请刷新后重新核对当前版发言。";
+          },
+        });
+        receipts.replaceChildren(
+          ...done.map((item, i) => card(rows[i], item)),
+          writer.box,
+        );
       } catch (err) {
         if (valid()) {
           receipts.replaceChildren(hint(err.message, "alert"));

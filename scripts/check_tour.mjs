@@ -151,6 +151,90 @@ try {
   await p.setViewportSize({ width: 360, height: 810 });
   await check("practice phone");
   await shot("practice-phone");
+  await panel.getByText("整理核对稿", { exact: true }).click();
+  const tray = window.locator(".review-excerpt");
+  const allDrafts = tray.locator("textarea");
+  const include = (n) =>
+    tray.getByRole("checkbox", { name: "加入第 " + n + " 条" });
+  const edit = (n) => tray.getByLabel("第 " + n + " 条核对副本");
+  const exportView = tray.getByLabel("复制前预览");
+  await allDrafts.last().waitFor({ state: "visible" });
+  assert.equal(await allDrafts.count(), 3);
+  assert(await tray.getByRole("button", { name: "预览所选" }).isDisabled());
+  assert.equal(await tray.locator("input:checked").count(), 0);
+  assert(await include(2).isDisabled());
+  assert(await include(3).isDisabled());
+  await include(1).check();
+  await click("预览所选");
+  assert.match(await exportView.inputValue(), /选取 1 \/ 3 条/);
+  assert.match(await exportView.inputValue(), /第 3 段/);
+  assert.doesNotMatch(await exportView.inputValue(), /罗宁|旨在/);
+  await edit(2).fill("程帆负责补充双机重试记录，下周一交付。");
+  assert.equal(await exportView.count(), 0);
+  assert.equal(practiceCalls.length, 3);
+  await click("重新核对第 2 条");
+  await include(2).check({ timeout: 6000 });
+  await click("预览所选");
+  const before = await exportView.inputValue();
+  assert.match(before, /合成演练/);
+  assert.match(before, /经编辑 · 程帆负责/);
+  assert.equal(before.match(/经编辑/g).length, 1);
+  assert.match(before, /第 10 段/);
+  assert.doesNotMatch(before, /罗宁|旨在/);
+  assert.equal(await checked.count(), 3);
+  assert.match(await checked.nth(1).innerText(), /罗宁/);
+  await check("review draft phone");
+  await exportView.scrollIntoViewIfNeeded();
+  await shot("excerpt");
+  await p.evaluate(() =>
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: {
+        writeText: async (text) => {
+          document.documentElement.dataset.excerpt = text;
+        },
+      },
+    }),
+  );
+  await click("复制所选摘录");
+  assert.equal(
+    await p.evaluate(() => document.documentElement.dataset.excerpt),
+    before,
+  );
+  await edit(2).fill("待改的临时句子。");
+  assert(await include(2).isDisabled());
+  assert.equal(await include(2).isChecked(), false);
+  assert.equal(await exportView.count(), 0);
+  await click("恢复第 2 条原句");
+  assert.match(await edit(2).inputValue(), /罗宁/);
+  assert(await include(2).isDisabled());
+  // An in-flight check must not certify a subsequent edit.
+  const gate = "**/review-sentence";
+  let release;
+  const held = new Promise((resolve) => {
+    release = resolve;
+  });
+  const sent = p.waitForRequest(gate);
+  const delayed = async (route) => {
+    await held;
+    await route.continue().catch(() => {});
+  };
+  await p.route(gate, delayed, { times: 1 });
+  await edit(2).fill("程帆负责补充双机重试记录，下周一交付。");
+  await click("重新核对第 2 条");
+  await sent;
+  await edit(2).fill("改成另一句，必须再次核对。");
+  release();
+  await tray.locator('[aria-busy="true"]').waitFor({ state: "detached" });
+  assert(await include(2).isDisabled());
+  assert.equal(await exportView.count(), 0);
+  await click("预览所选");
+  assert.doesNotMatch(await exportView.inputValue(), /再次核对|程帆/);
+  await tray.locator("summary").first().click();
+  await tray.locator("textarea").first().waitFor({ state: "detached" });
+  assert.equal(await tray.locator("input:checked").count(), 0);
+  assert.equal(practiceCalls.length, 5);
+  assert.deepEqual(practiceCalls[3].refs, ["t10"]);
   await click("单独核对第 3 条");
   const wording = window.getByLabel("待核对的纪要");
   assert.match(await wording.inputValue(), /旨在/);
@@ -158,7 +242,7 @@ try {
   await wording.fill("终端版本已经更新。晚高峰仍会有人误扫付款码。");
   await click("核对这一句");
   await window.getByText("未见明确冲突", { exact: true }).waitFor();
-  assert.deepEqual(practiceCalls[3].refs, ["t3", "t8"]);
+  assert.deepEqual(practiceCalls[5].refs, ["t3", "t8"]);
   await click("关闭并清空");
   await p.setViewportSize({ width: 1440, height: 960 });
   await home();

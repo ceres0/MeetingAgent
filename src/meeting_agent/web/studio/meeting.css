@@ -2002,3 +2002,108 @@
 .sentence-proof .flow-text {
   margin-top: 4px;
 }
+
+.partial-validation,
+.review-excerpt {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--stroke);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.partial-validation {
+  background: var(--light);
+}
+.partial-validation .muted,
+.review-excerpt .muted {
+  font-size: 13px;
+  line-height: 1.65;
+  margin: 6px 0 0;
+}
+.review-excerpt {
+  background: var(--light);
+  padding: 11px;
+}
+.review-excerpt > summary {
+  font-weight: 650;
+  color: var(--accent-strong);
+}
+.review-excerpt[open] > :not(summary) {
+  margin-top: 10px;
+}
+.excerpt-part {
+  background: var(--card, #fff);
+  border-radius: 9px;
+  border: 1px solid var(--stroke);
+  padding: 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 9px;
+}
+.excerpt-part .row > .details {
+  flex: 1;
+  min-width: 100px;
+}
+.excerpt-part .row {
+  align-items: start;
+}
+.excerpt-part .details summary {
+  font-size: 12px;
+  margin-top: 1px;
+}
+.excerpt-part > button {
+  justify-self: start;
+  padding-block: 0;
+}
+.review-excerpt textarea {
+  box-sizing: border-box;
+  display: block;
+  min-width: 0;
+  width: 100%;
+  line-height: 1.6;
+  padding: 9px 10px;
+  font-size: 14px;
+  resize: vertical;
+}
+.review-excerpt .tiny {
+  line-height: 1.65;
+  color: var(--muted);
+}
+.review-excerpt-controls {
+  display: flex;
+  gap: 6px 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.review-excerpt-controls .choice {
+  font-size: 13px;
+}
+.review-excerpt-output:not([hidden]) {
+  display: grid;
+  gap: 9px;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: stretch;
+}
+.review-excerpt-output > button {
+  justify-self: start;
+}
+@media (max-width: 560px) {
+  .excerpt-part {
+    padding: 10px;
+  }
+  .review-excerpt {
+    padding: 8px;
+  }
+  .review-excerpt-controls button,
+  .review-excerpt summary,
+  .review-excerpt button {
+    min-height: 39px;
+  }
+  .review-excerpt .row > .details {
+    flex-basis: 100%;
+  }
+  .review-excerpt-controls .choice {
+    min-height: 36px;
+  }
+}
