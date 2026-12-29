@@ -82,6 +82,9 @@ def information(phrase):
     return {x for _, x in shingles(surface(phrase)) if x not in GENERIC}
 
 
+HEDGE = re.compile(r"(?:可能|或许|也许|大概|未必|并非|未能证明)(?:会|是)?$")
+
+
 def relation_parts(text):
     for n, m in enumerate(LINK.finditer(text)):
         if n >= 15:
@@ -96,7 +99,9 @@ def relation_parts(text):
             backwards = False
         elif before:
             x, y = before.split(",")[-1], after.split(",")[0]
-            if not backwards and len(x) < 3 and "," in before:
+            if "," in before and HEDGE.fullmatch(x):
+                x = before.rsplit(",", 1)[0].split(",")[-1] + "," + x
+            elif not backwards and len(x) < 3 and "," in before:
                 x = before.rsplit(",", 1)[0].split(",")[-1]
         else:
             continue
@@ -273,6 +278,52 @@ def key_anchor(r, index):
     return extra
 
 
+def adjacent_link(index, left, right, reverse):
+    """Check direction, not just presence of a connective in a nearby turn."""
+    if not left or not right or abs(left.turn - right.turn) != 1:
+        return False
+    if {left.turn, right.turn} - index.cited:
+        return False
+    earlier, later = sorted((left, right), key=lambda m: m.turn)
+    first = folded(index.turns[earlier.turn]["text"][earlier.end :]).rstrip("。.;! \n")
+    before = folded(index.turns[later.turn]["text"][: later.start]).strip()
+    if BOUNDARY.search(first) or BOUNDARY.search(before):
+        return False
+    later_effect = bool(
+        re.match(
+            r"^(?:对[,! ]*)?(?:正?因此|所以|因而|从而|这使得|于是|为此|故而|这就导致|受此影响)",
+            before,
+        )
+    )
+    later_cause = bool(
+        re.match(r"^(?:这)?(?:主要|那)?(?:是?因为|原因(?:是|在于)|由于|得益于|源于)", before)
+    )
+    direction = (left.turn < right.turn) != reverse
+    return later_effect if direction else later_cause
+
+
+def endorsed_option(index, claim, questions, utterances, add):
+    """Contrast the actual option with the affirmative part of the reply.
+    A claim can contain words from both the question and the answer."""
+    if TELL.search(claim) or not FIRM.search(claim):
+        return
+    replies = [utterances[j] for j in sorted(index.cited - questions)]
+    if not replies or any(
+        checks.ENDORSE.search(t[:12]) or re.match(r"^是[的啊,。]", t) for t in replies
+    ):
+        return
+    for j in sorted(questions):
+        s = utterances[j]
+        for m in list(EXAMPLE.finditer(s))[:4]:
+            body = s[m.end() : m.end() + 54].strip("了 :、,")
+            for prop in re.split("[,。;?!、]", body)[:4]:
+                if not 4 <= len(prop) <= 22 or prop not in claim or any(prop in r for r in replies):
+                    continue
+                guess = index.rank(prop).top({j})
+                if checks.usable(guess, 4):
+                    add("option", 1.0, [index.mark(guess, "question")], "proposal")
+
+
 def local_cause(index, claim, sentences, questions, rank, add):
     # Re-locate each causal pair after removing interrogative sources.
     # A match to a question can anchor a topic but cannot prove causation.
@@ -280,10 +331,12 @@ def local_cause(index, claim, sentences, questions, rank, add):
     if any(claim in sentences[i] for i in confirmed):
         return
     for word, x, y, reverse in relation_parts(claim):
-        if not NEW_CAUSE.search(word) or TELL.search(x):
+        if not NEW_CAUSE.search(word) or TELL.search(x) or HEDGE.search(x):
             continue
         first, last = rank(x), rank(y)
         left, right = key_anchor(first, index), key_anchor(last, index)
+        if adjacent_link(index, left, right, reverse):
+            continue
         if (
             left
             and right
@@ -571,13 +624,16 @@ def features(index, claim, lead, *, exhaustive=False):
                 continue
             if a.turn == b.turn and min(a.end, b.end) > max(a.start, b.start):
                 continue
-            if relation_supported(index, left, right):
+            if adjacent_link(index, a, b, reverse) or relation_supported(index, left, right):
                 f["licensed"] = 1.0
                 continue
             a_first, b_last = (b, a) if reverse else (a, b)
             proof = [index.mark(a_first, "cause"), index.mark(b_last, "effect")]
             q = min(a.ratio(left.total), b.ratio(right.total))
             if q < 0.43:
+                continue
+            if HEDGE.search(x):
+                add("possible", 0.4, proof, "bridge")
                 continue
             if a.turn != b.turn:
                 add("different", q, proof, "apart")
@@ -591,6 +647,7 @@ def features(index, claim, lead, *, exhaustive=False):
         attribution(index, claim, utterances, questions, rank, add)
     if exhaustive or index.context or questions:
         member_links(index, claim, questions, utterances, rank, add)
+        endorsed_option(index, claim, questions, utterances, add)
     if exhaustive or f["connect"]:
         local_cause(index, claim, utterances, questions, rank, add)
     if exhaustive or RATIO.search(claim):

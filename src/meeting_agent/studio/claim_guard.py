@@ -279,4 +279,4 @@ def check_result(
     if withheld:
         result["withheld"] = withheld
     result["claim_checks"] = guard.summary()
-    result["claim_protocol"] = "routing-6"
+    result["claim_protocol"] = "routing-7"

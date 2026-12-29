@@ -166,7 +166,9 @@ def decide(turns, refs, claim, *, strict=False, exhaustive=False, trace=None):
             return max(hints, key=lambda x: x.certainty), True
     if lead:
         return lead, strict
-    if hints and (strict or need_score(kind, f) and rank is not None and rank >= 0.5):
+    if hints and (
+        strict or "possible" in f or need_score(kind, f) and rank is not None and rank >= 0.5
+    ):
         return max(hints, key=lambda x: x.certainty), strict
     return None
 
