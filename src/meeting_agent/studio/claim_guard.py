@@ -6,7 +6,13 @@ Rejected statements are never echoed in the warning or included in action export
 
 from dataclasses import replace
 
-from meeting_agent.studio import exchange_check, joint_evidence, participant_evidence, path_review
+from meeting_agent.studio import (
+    claim_witness,
+    exchange_check,
+    joint_evidence,
+    participant_evidence,
+    path_review,
+)
 from meeting_agent.studio.claim_context import LABELS
 from meeting_agent.studio.meaning import (
     REASONS,
@@ -24,6 +30,9 @@ from meeting_agent.studio.semantic_policy import Choice
 REASONS = REASONS | LABELS | SEMANTIC_LABELS | exchange_check.REASONS
 PARALLEL_NOTE = "两处原话把同一项工作分别交给不同的人或部门。请核对是共同负责还是调整了分工。"
 MAX_INFERENCES = 16
+# Frozen offline controls. They cannot be changed in a user request.
+RECHECK_SUPPORT = True
+REQUIRE_WITNESS = True
 
 
 def signal(scores):
@@ -164,8 +173,21 @@ class ClaimGuard:
         }
 
 
+def _hint(local, cited, statement, participants, existing, earlier, mode):
+    """The earlier panel authorized these extra findings as warnings."""
+    proposal = joint_evidence.check(local, cited, statement, participants, mode)
+    if proposal:
+        if mode == "strict":
+            return proposal
+        code, fields = proposal
+        return code, {**fields, "route": {**fields["route"], "action": "remind"}}
+    if existing or earlier or not participants:
+        return existing
+    lead = max(participants, key=lambda hint: hint.confidence)
+    return lead.public(mode, False)
+
+
 def _multi_turn(turns, positions, cited, statement, *, strict, balanced, earlier):
-    """Preserve prior decisions. New joint evidence is advisory outside strict review."""
     if strict:
         existing = participant_evidence.assess(
             turns, positions, cited, statement, strict=True, earlier=earlier
@@ -175,29 +197,31 @@ def _multi_turn(turns, positions, cited, statement, *, strict, balanced, earlier
             turns, positions, cited, statement, balanced=balanced, earlier=earlier
         )
     if (
-        (not strict and (existing or earlier))
-        or (existing and existing[1]["route"]["action"] == "withhold")
-        or len(turns) < 2
+        len(turns) < 2
         or not 1 <= len(cited) <= 5
         or len(statement) > 800
         or len({turns[positions[k]].get("part") for k in cited}) != 1
     ):
         return existing
     local = exchange_check.nearby(turns, positions, cited)
-    participants = participant_evidence.observed(local, cited, statement)
-    mode = "strict" if strict else "balanced" if balanced else "auto"
-    proposal = joint_evidence.check(local, cited, statement, participants, mode)
-    if proposal:
-        if strict:
-            return proposal
-        code, fields = proposal
-        # The cumulative budget failed. Keep the evidence locations without
-        # letting the candidate add a veto or erase another warning.
-        return code, {**fields, "route": {**fields["route"], "action": "remind"}}
-    if existing or earlier or not participants:
+    participants = None
+    if (strict or not (existing or earlier)) and not (
+        existing and existing[1]["route"]["action"] == "withhold"
+    ):
+        mode = "strict" if strict else "balanced" if balanced else "auto"
+        participants = participant_evidence.observed(local, cited, statement)
+        existing = _hint(local, cited, statement, participants, existing, earlier, mode)
+    if not strict and (balanced or not RECHECK_SUPPORT):
         return existing
-    lead = max(participants, key=lambda hint: hint.confidence)
-    return lead.public(mode, False)
+    return claim_witness.review(
+        local,
+        cited,
+        statement,
+        existing,
+        enforce=strict or REQUIRE_WITNESS,
+        strict=strict,
+        participants=participants,
+    )
 
 
 def check_result(
@@ -327,4 +351,4 @@ def check_result(
     if withheld:
         result["withheld"] = withheld
     result["claim_checks"] = guard.summary()
-    result["claim_protocol"] = "routing-11"
+    result["claim_protocol"] = "routing-12"

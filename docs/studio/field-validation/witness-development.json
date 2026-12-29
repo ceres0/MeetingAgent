@@ -1,0 +1,49 @@
+{
+  "implicit_with_subtype": 15,
+  "input": "a372aceb70a4f40a834d1d2c3d3c4cb388e92a49cf344dac61163ecb4c39b673",
+  "labels": {
+    "A": 382,
+    "C": 84,
+    "O": 225,
+    "S": 52,
+    "T": 116
+  },
+  "observations": 859,
+  "scores": {
+    "candidate": {
+      "false": 21,
+      "known_implicit_miss": 4,
+      "miss": 225,
+      "owner_miss": 50,
+      "relation_miss": 35
+    },
+    "previous": {
+      "false": 22,
+      "known_implicit_miss": 8,
+      "miss": 238,
+      "owner_miss": 57,
+      "relation_miss": 39
+    },
+    "safe": {
+      "false": 21,
+      "known_implicit_miss": 8,
+      "miss": 238,
+      "owner_miss": 57,
+      "relation_miss": 39
+    },
+    "without_relations": {
+      "false": 21,
+      "known_implicit_miss": 8,
+      "miss": 231,
+      "owner_miss": 51,
+      "relation_miss": 39
+    },
+    "without_roles": {
+      "false": 21,
+      "known_implicit_miss": 4,
+      "miss": 231,
+      "owner_miss": 56,
+      "relation_miss": 35
+    }
+  }
+}

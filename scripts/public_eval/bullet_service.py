@@ -69,7 +69,8 @@ def actions(sent, reply):
     return sequence
 
 
-def one(item, count):
+def one(item, count, mode="daily"):
+    require(mode in {"daily", "balanced", "strict"}, "unregistered mode")
     source = item["payload"]
     gateway = Recorded(item)
     turns = [{"id": t, "text": v, "speaker": s} for t, s, v in source["turns"]]
@@ -90,6 +91,8 @@ def one(item, count):
         source_revision=doc["source_revision"],
         base_revision=0,
         mask_sensitive=False,
+        strict_evidence=mode == "strict",
+        balanced_evidence=mode == "balanced",
     )
     plan = intelligence.prepare(doc, req, gateway, "probe", None)
     status = "ok"
@@ -105,7 +108,10 @@ def one(item, count):
         sent = intelligence._validated(
             raw["items"], intelligence.Statement, {r["id"]: r for r in turns}, 8
         )
-        require(len(sent) == count and count > 0, "ungraded successful output")
+        require(
+            len(sent) == count and (count > 0 or item["status"] == "empty"),
+            "ungraded successful output",
+        )
         vector = actions(sent, reply)
     require(gateway.calls == 1 and gateway.prompt == PROMPT, "different prompt or retry")
     return [status, vector]

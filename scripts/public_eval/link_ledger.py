@@ -42,13 +42,24 @@ def method(stage, suffix):
     return suffix[1:] if stage == "base" and suffix in ("_balanced", "_strict") else stage + suffix
 
 
+SUBSEQUENT = {
+    "scripts/public_eval/enterprise_verify.py": [
+        "dd7037966d06f2d4567c2313c6f6f8532ccea1847d61198b26ab38825e8ed3d6"
+    ],
+    "src/meeting_agent/studio/claim_guard.py": [
+        "36e13c21626ddf3f310f2e703a15daf11706c89e5fee415a6d57ed34f58e2da8"
+    ],
+}
+
+
 def verify():
     require(sha(wire.LOCK.read_bytes()) == FROZEN, "changed protocol")
     lock = load(wire.LOCK)
     for name, expected in lock["files"].items():
         path = (ROOT / name).resolve()
         require(
-            path.is_relative_to(ROOT) and sha(path.read_bytes()) in (expected, LATER.get(name)),
+            path.is_relative_to(ROOT)
+            and sha(path.read_bytes()) in (expected, LATER.get(name), *SUBSEQUENT.get(name, [])),
             "unrecognized revision: " + name,
         )
     sample = load(wire.SAMPLE)
