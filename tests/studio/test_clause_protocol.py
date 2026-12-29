@@ -9,6 +9,7 @@ import pytest
 from scripts.public_eval import clause_capacity as capacity
 from scripts.public_eval import clause_gate as gate
 from scripts.public_eval import clause_human as human
+from scripts.public_eval import clause_independent as independent
 from scripts.public_eval import clause_ledger as ledger
 from scripts.public_eval import clause_report as report
 from scripts.public_eval import exchange_human as ballot
@@ -220,3 +221,23 @@ def test_dispute_sheet_only_contains_disputed_statements_and_no_votes(tmp_path):
             extra, dict(fingerprint=extra["fingerprint"], marks=[supported | {"refs": [1]}])
         )
     assert "hidden text" not in str(out)
+
+
+def test_third_reader_only_removes_the_speaker_never_adds_unquoted_context():
+    row = {"turns": [("甲", "待答"), ("乙", "不在范围内"), ("甲", "留下")], "refs": [1, 3]}
+    assert independent.versions(row) == (["〔甲〕待答", "〔甲〕留下"], ["待答", "留下"])
+    assert independent.opinion(None) == "X"
+    assert independent.opinion([0.5, 0.4, 0.1]) == "U"
+    assert independent.opinion([0.2, 0.2, 0.6]) == "R"
+    with pytest.raises(ValueError):
+        independent.versions(row | {"refs": [1, 1]})
+
+
+def test_length_or_neutral_abstention_cannot_be_counted_as_a_flip():
+    a = dict(third="A", hidden="R", label="A", other="A")
+    rows = [a, a | {"third": "X"}, a | {"hidden": "U"}, a | {"hidden": "A"}]
+    stats = independent.view(rows)
+    assert stats["n"] == 4 and stats["paired"] == 2 and stats["flips"] == 1
+    assert stats["unanimous"] == 3 and stats["definite"]["total"] == 3
+    tally = independent.interventions([["aim", 0], ["aim", 1]], ["AA", "RU"])
+    assert tally["aim.speaker"]["both"] == 1 and tally["aim.hidden"]["both"] == 0
