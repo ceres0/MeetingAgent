@@ -1,0 +1,80 @@
+{
+  "min": {
+    "calls": 160,
+    "cut": -4.40625,
+    "grouped": {
+      "by_kind": {
+        "cause": 16,
+        "question": 13,
+        "reverse": 8,
+        "role": 14,
+        "voice": 15
+      },
+      "correct": 66,
+      "matrix": {
+        "00": 35,
+        "01": 5,
+        "10": 9,
+        "11": 31
+      },
+      "n": 80
+    },
+    "ms": 271739.66,
+    "pair_order": 40,
+    "tokens": 52986,
+    "zero": {
+      "by_kind": {
+        "cause": 8,
+        "question": 8,
+        "reverse": 8,
+        "role": 8,
+        "voice": 8
+      },
+      "correct": 40,
+      "matrix": {
+        "00": 40,
+        "10": 40
+      },
+      "n": 80
+    }
+  },
+  "q35": {
+    "calls": 160,
+    "cut": -1.0,
+    "grouped": {
+      "by_kind": {
+        "cause": 16,
+        "question": 16,
+        "reverse": 16,
+        "role": 16,
+        "voice": 9
+      },
+      "correct": 73,
+      "matrix": {
+        "00": 33,
+        "01": 7,
+        "11": 40
+      },
+      "n": 80
+    },
+    "ms": 288211.97,
+    "pair_order": 40,
+    "tokens": 37700,
+    "zero": {
+      "by_kind": {
+        "cause": 16,
+        "question": 16,
+        "reverse": 16,
+        "role": 16,
+        "voice": 15
+      },
+      "correct": 79,
+      "matrix": {
+        "00": 39,
+        "01": 1,
+        "11": 40
+      },
+      "n": 80
+    }
+  }
+}
