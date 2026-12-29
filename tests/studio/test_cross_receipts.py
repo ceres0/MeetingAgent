@@ -213,3 +213,25 @@ def test_build_checks_transitive_imports_and_refuses_a_missing_asset(tmp_path):
     (tmp_path / "other.js").write_text("outside")
     with pytest.raises(ValueError):
         reachable_files(web)
+
+
+def test_equal_withdrawal_budget_does_not_drop_uncertain_cases():
+    from scripts.public_eval.cross_capacity import analysis
+
+    pool = {"source": "team", "size": "large", "new_strict": "stop", "base": "pass"}
+    records = [
+        pool | {"candidate": outcome, "refs": refs, "label": label}
+        for label, outcome, refs in [
+            ("A", "pass", [1]),
+            ("U", "stop", [1, 2]),
+            ("R", "stop", [1, 3, 4]),
+        ]
+    ]
+    counts = analysis(records)
+    assert counts["quota"] == 2 and counts["pool"] == 3
+    assert counts["flexible"] == 1 and counts["range"] == [0, 1]
+    assert counts["fewest_first"] == {"A": 1, "U": 1}
+    assert counts["candidate"] == {"R": 1, "U": 1}
+    assert counts["random"] == dict.fromkeys("ARU", 0.667)
+    with pytest.raises(ValueError):
+        analysis([records[-1] | {"new_strict": "pass"}])
