@@ -95,19 +95,23 @@ function snippet(turn, loc) {
   );
 }
 
-export function sentenceDialog(turn, refs = []) {
+export function sentenceDialog(turn, refs = [], draft = "") {
   const doc = S.doc;
   const revision = doc.content_revision;
   const current = doc.turns.findIndex((t) => t.id === turn.id);
   if (current < 0) return;
-  const chosen = new Set(
-    Array.from(
-      new Set([
-        turn.id,
-        ...refs.filter((k) => S.byId.get(k)?.part === turn.part),
-      ]),
-    ).slice(0, 5),
+  // Opening a non-cited proof must not turn it into a citation. A manual
+  // review, with no incoming citation set, may start on the focused turn.
+  const initial = new Set(refs);
+  const sameFile = [...initial].filter(
+    (id) => S.byId.get(id)?.part === turn.part,
   );
+  const incomplete =
+    sameFile.length !== initial.size ||
+    sameFile.length > 5 ||
+    sameFile.some((id) => Array.from(S.byId.get(id).text).length > 1000);
+  const chosen = new Set(incomplete ? [] : initial.size ? sameFile : [turn.id]);
+  const positions = new Map(doc.turns.map((v, i) => [v.id, i]));
   const near = doc.turns.filter(
     (v, i) =>
       v.part === turn.part && (chosen.has(v.id) || Math.abs(current - i) <= 4),
@@ -127,14 +131,93 @@ export function sentenceDialog(turn, refs = []) {
     autocomplete: "off",
     spellcheck: "false",
   });
+  text.value = draft;
   const strict = choice("扩大检查范围", false, changed);
   const checkboxes = [];
   let generation = 0;
   const picks = div("evidence-picks");
+  const matches = div("stack-tight");
+  const lookup = h("input", {
+    type: "search",
+    placeholder: "按发言人或原话查找",
+    autocomplete: "off",
+    maxlength: 72,
+    spellcheck: "false",
+    "aria-label": "查找同一文件的其他发言",
+  });
+  const more =
+    doc.turns.some((v) => v.part === turn.part && !near.includes(v)) &&
+    h(
+      "details",
+      "details",
+      h("summary", {}, "查找更早或更晚的发言"),
+      lookup,
+      matches,
+      sub("只搜索当前文件。点选发言可定位原文，勾选后才用作依据。"),
+    );
+  function find() {
+    const term = lookup.value.trim().toLocaleLowerCase();
+    matches.replaceChildren();
+    if (!term) return;
+    let n = 0;
+    for (const v of doc.turns) {
+      if (v.part !== turn.part) continue;
+      const at = v.text.toLocaleLowerCase().indexOf(term);
+      if (at < 0 && !(v.speaker || "").toLocaleLowerCase().includes(term))
+        continue;
+      if (++n > 6) break;
+      const start = Math.max(0, at - 12);
+      matches.append(
+        btn(
+          [
+            (v.speaker || "未标注") + " · " + stamp(v),
+            span(
+              "muted flow-text",
+              (start ? "…" : "") +
+                v.text.slice(start, start + 58) +
+                (v.text.length > start + 58 ? "…" : ""),
+            ),
+          ],
+          () => {
+            if (
+              !dialog.open ||
+              !matches.isConnected ||
+              S.doc !== doc ||
+              revision !== S.doc.content_revision ||
+              S.byId.get(v.id) !== v
+            )
+              return;
+            const input = include(v);
+            if (!input) return;
+            more.open = false;
+            reveal(input);
+          },
+          "quick-prompt sentence-match",
+          null,
+          { "data-ref": v.id },
+        ),
+      );
+    }
+    if (!n) matches.append(sub("没有匹配的发言。"));
+    if (n > 6) matches.append(sub("仅显示前六处，输入更多文字可缩小范围。"));
+  }
+  lookup.addEventListener("input", find);
+  lookup.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") e.preventDefault();
+  });
   const sources = h(
     "details",
     { class: "details sentence-sources", open: true },
     h("summary", {}, h("strong", {}, "对照的原发言"), "　", tally),
+    incomplete &&
+      hint(
+        "原引用跨文件、超过五段或含超长发言，请在当前文件内重新勾选。",
+        "alert",
+      ),
+    initial.size > 0 &&
+      !initial.has(turn.id) &&
+      sub("当前查看的发言没有被这句话引用，已保留原来的引用选择。"),
+    more,
     picks,
     sub("每段最多 1,000 字。邻近发言只供对照，不会自动补进引用。"),
   );
@@ -229,6 +312,9 @@ export function sentenceDialog(turn, refs = []) {
   function changed() {
     generation++;
     result.replaceChildren();
+    syncChoices();
+  }
+  function syncChoices() {
     tally.textContent = "已选 " + chosen.size + " / 5";
     for (const node of checkboxes)
       node.disabled =
@@ -262,6 +348,7 @@ export function sentenceDialog(turn, refs = []) {
             h("strong", {}, v.speaker || "未标注"),
             span("muted tiny", stamp(v)),
             v.id === turn.id && badge("当前", "violet"),
+            initial.has(v.id) && badge("本句引用", "sea"),
             tooLong && badge("超过千字", "gold"),
           ),
           span("flow-text", v.text),
@@ -272,6 +359,30 @@ export function sentenceDialog(turn, refs = []) {
   }
   near.forEach(place);
 
+  function include(source) {
+    let at = near.indexOf(source);
+    if (at < 0) {
+      const pos = positions.get(source.id);
+      if (pos === undefined || source.part !== turn.part) return null;
+      at = near.findIndex((t) => positions.get(t.id) > pos);
+      if (at < 0) at = near.length;
+      near.splice(at, 0, source);
+      place(source, at);
+      syncChoices();
+    }
+    return checkboxes[at];
+  }
+  function reveal(input) {
+    sources.open = true;
+    const line = input.closest("label");
+    picks.querySelector(".located")?.classList.remove("located");
+    line.classList.add("located");
+    if (input.disabled) {
+      line.tabIndex = -1;
+      line.focus({ preventScroll: true });
+    } else input.focus({ preventScroll: true });
+    line.scrollIntoView({ block: "center", behavior: "instant" });
+  }
   function addToReview(source) {
     if (source.part !== turn.part || chosen.has(source.id)) return null;
     if (Array.from(source.text).length > 1000)
@@ -294,28 +405,15 @@ export function sentenceDialog(turn, refs = []) {
           first?.focus();
           return;
         }
-        let at = near.indexOf(source);
-        if (at < 0) {
-          // Evidence may be within four turns of a second selected source,
-          // outside the list around the original cursor.
-          const pos = doc.turns.indexOf(source);
-          if (pos < 0) return;
-          at = near.findIndex((t) => doc.turns.indexOf(t) > pos);
-          if (at < 0) at = near.length;
-          near.splice(at, 0, source);
-          place(source, at);
-        }
+        const input = include(source);
+        if (!input) return;
         chosen.add(source.id);
-        const input = checkboxes[at];
         input.checked = true;
         changed();
         result.replaceChildren(
           sub("已加入本次对照，请重新核对。原回答和纪要没有改动。"),
         );
-        input.focus({ preventScroll: true });
-        input
-          .closest("label")
-          .scrollIntoView({ block: "center", behavior: "instant" });
+        reveal(input);
       },
       "btn sm",
       null,
@@ -325,7 +423,11 @@ export function sentenceDialog(turn, refs = []) {
   text.addEventListener("input", changed);
   const box = modal(
     "对照多轮发言",
-    sub("只在本机核对，不调用生成模型。关窗后清除草稿。"),
+    sub(
+      draft
+        ? "已带入回答和本句引用。点击核对才提交给当前工作台，不调用生成模型。修改不会写回回答。"
+        : "点击核对才提交给当前工作台，不调用生成模型。关窗后清除草稿。",
+    ),
     label(
       "待核对的纪要",
       text,
@@ -345,6 +447,8 @@ export function sentenceDialog(turn, refs = []) {
     if (dialog.open && box.isConnected) return;
     generation++;
     text.value = "";
+    lookup.value = "";
+    matches.replaceChildren();
     chosen.clear();
     result.replaceChildren();
     picks.replaceChildren();

@@ -15,6 +15,7 @@ import {
   version,
 } from "./ui.js";
 import { wordingChanges } from "./wording.js";
+import { sentenceDialog } from "./review-sentence.js";
 
 export function strictEvidenceOption(tool, active = false, balanced = false) {
   const { node, view } = choice("本次严格复核", active);
@@ -218,6 +219,15 @@ export function compareQuote(result, item) {
   // Always read the local, revision-bound transcript, never model-supplied text.
   const turns = item.refs.map((ref) => S.byId.get(ref));
   if (turns.some((turn) => !turn)) return null;
+  const doc = S.doc;
+  const revision = doc.content_revision;
+  const canReview =
+    doc.turns.length >= 2 &&
+    turns.length <= 5 &&
+    Array.from(item.text).length <= 800 &&
+    turns.every(
+      (t) => t.part === turns[0].part && Array.from(t.text).length <= 1000,
+    );
   return h(
     "details",
     {
@@ -238,6 +248,20 @@ export function compareQuote(result, item) {
       ),
     ),
     turns.length === 1 && changes(turns[0].text, item.text),
+    canReview &&
+      btn(
+        "带入本句核对",
+        () => {
+          if (
+            S.doc === doc &&
+            revision === doc.content_revision &&
+            turns.every((t) => S.byId.get(t.id) === t)
+          )
+            sentenceDialog(turns[0], item.refs, item.text);
+        },
+        "plain link sm",
+        "search",
+      ),
     sub("此处展示当前原话。点击回答后的引用可查看上下文。"),
   );
 }

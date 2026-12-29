@@ -355,8 +355,47 @@ try {
   summary.meaning = true;
   await page.screenshot({ path: join(out, "claim-check.png") });
 
+  const opening = [];
+  const trackStart = (req) => {
+    if (req.url().endsWith("/review-sentence"))
+      opening.push(req.postDataJSON().refs);
+  };
+  page.on("request", trackStart);
+  const checkedTurns = () =>
+    dialog.locator(".evidence-pick:has(:checked) strong").allTextContents();
+  await original.last().getByRole("button", { name: "带入本句核对" }).click();
+  const kept = dialog.getByLabel("待核对的纪要");
+  assert.equal(await kept.inputValue(), "价格导致项目组选择年度订购。");
+  assert.deepEqual(await checkedTurns(), ["叶秋", "陈晨"]);
+  await kept.fill("只改当前草稿。");
+  await button("关闭并清空").click();
+  assert(
+    !(await page.locator(".messages").innerText()).includes("只改当前草稿"),
+  );
+  assert.match(
+    await page.locator(".answer-text").last().innerText(),
+    /价格导致项目组选择年度订购/,
+  );
+  await page.getByRole("button", { name: /原因线索 ·/ }).click();
+  assert.equal(
+    await page.locator(".quote-turn.selected mark").innerText(),
+    "采购价格下降",
+  );
+  await button("返回问答").click();
   await page.locator(".answer-text .cite").first().click();
   const verifyText = button("对照多轮发言");
+  await verifyText.click();
+  assert.deepEqual(await checkedTurns(), ["李宁"]);
+  assert.equal(await kept.inputValue(), "");
+  await button("关闭并清空").click();
+  await button("下一处回答依据").click();
+  await verifyText.click();
+  assert.deepEqual(await checkedTurns(), ["叶秋", "陈晨"]);
+  await button("关闭并清空").click();
+  await button("上一处回答依据").click();
+  page.off("request", trackStart);
+  assert.deepEqual(opening, []);
+  summary.itemCitations = true;
   await verifyText.click();
   const paste = dialog.getByLabel("待核对的纪要");
   const inspect = button("核对这一句");
@@ -731,7 +770,15 @@ try {
       { ...cause, text: "项目延期造成原料涨价。" },
       { ...subject, text: "采购组确认到货时间。" },
     ],
-    claim_advice: [{ ...scope, position: 1 }],
+    claim_advice: [
+      {
+        ...scope,
+        position: 1,
+        review_evidence: [
+          { ref: "t1", start: 1, end: 6, kind: "contrast", cited: false },
+        ],
+      },
+    ],
   };
   const job = { job_id: "semantic", status: "completed", tool: "ask", result };
   await page.route(
@@ -769,6 +816,14 @@ try {
     }
     await button("返回问答").click();
   }
+  await restored.getByRole("button", { name: /对照发言.*未引用/ }).click();
+  await verifyText.click();
+  assert.equal(await evidencePicks.nth(0).isChecked(), false);
+  assert.equal(await evidencePicks.nth(2).isChecked(), true);
+  await dialog.getByText(/当前查看的发言没有被这句话引用/).waitFor();
+  await button("关闭并清空").click();
+  await button("返回问答").click();
+  summary.contextIsNotCitation = true;
   await restored.getByRole("button", { name: "复制回答" }).click();
   const clip = await page.evaluate(
     () => document.documentElement.dataset.copied,
@@ -837,6 +892,49 @@ try {
     .locator(".quote-turn.selected")
     .getByText(/收到结算清单/)
     .waitFor();
+  await verifyText.click();
+  const beforeSearch = await checkedTurns();
+  await dialog.getByText("查找更早或更晚的发言", { exact: true }).click();
+  const lookup = dialog.getByRole("searchbox", {
+    name: "查找同一文件的其他发言",
+  });
+  await lookup.fill("供应商已报价");
+  const early = dialog.locator(".sentence-match");
+  assert.equal(await early.count(), 1);
+  assert.equal(await early.getAttribute("data-ref"), "t1");
+  const queries = [];
+  const onReview = (req) => {
+    if (req.url().endsWith("/review-sentence"))
+      queries.push(req.postDataJSON());
+  };
+  page.on("request", onReview);
+  await early.first().click();
+  assert.deepEqual(await checkedTurns(), beforeSearch);
+  assert(
+    await evidencePicks
+      .nth(0)
+      .evaluate((e) => document.activeElement === e && !e.checked),
+  );
+  await evidencePicks.nth(0).check();
+  await paste.fill("供应商已报价。");
+  assert.deepEqual(queries, []);
+  assert(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth + 1));
+  await page.screenshot({ path: join(out, "distant-evidence.png") });
+  await inspect.click();
+  await dialog.locator(".sentence-outcome .badge").first().waitFor();
+  page.off("request", onReview);
+  assert.deepEqual(
+    queries.map((x) => x.refs),
+    [["t1", "t8"]],
+  );
+  assert(!JSON.stringify(queries).includes("查找更早"));
+  await button("关闭并清空").click();
+  await verifyText.click();
+  await dialog.getByText("查找更早或更晚的发言", { exact: true }).click();
+  assert.equal(await lookup.inputValue(), "");
+  assert.equal(await paste.inputValue(), "");
+  await button("关闭并清空").click();
+  summary.distantEvidence = true;
   await page.setViewportSize({ width: 1280, height: 860 });
   await page.reload();
   await button("模型调用记录").click();

@@ -478,11 +478,12 @@ export function jobBanner() {
       }),
   );
 }
-export function evidence(ref, location = null, refs = []) {
+export function evidence(ref, location = null, refs = [], groups = null) {
   S.answerRefs = {
     meeting: S.doc.meeting_id,
     revision: S.doc.content_revision,
     refs,
+    groups,
   };
   const messages = $(".messages");
   if (messages)
@@ -525,13 +526,23 @@ export function citations(refs, dense = false) {
       ],
       (button) => {
         const parent = button.closest(".exchange");
-        const ids = parent
-          ? Array.from(
-              parent.querySelectorAll(".answer-text .cite[data-ref]"),
+        // Navigate across the whole answer, but keep the active sentence's
+        // citations separate. In particular the same turn can support two items.
+        const current = button.closest(".answer-text");
+        const pick = (node) => [
+          ...new Set(
+            Array.from(
+              node.querySelectorAll(".cite[data-ref]"),
               (b) => b.dataset.ref,
-            )
+            ),
+          ),
+        ];
+        const entries = parent
+          ? [...parent.querySelectorAll(".answer-text")]
           : [];
-        evidence(ref, null, [...new Set(ids)]);
+        const nav = entries.map(pick);
+        const groups = current ? [pick(current), ...nav] : [[ref], ...nav];
+        evidence(ref, null, [...new Set(nav.flat())], groups);
       },
       "cite" + (dense ? " compact" : ""),
       null,
@@ -582,6 +593,12 @@ function evidencePane() {
     currentRefs.revision === S.doc.content_revision
       ? currentRefs.refs.filter((ref) => S.byId.has(ref))
       : [];
+  const groups =
+    currentRefs?.meeting === S.doc.meeting_id &&
+    currentRefs.revision === S.doc.content_revision
+      ? currentRefs.groups
+      : null;
+  const cited = groups?.find((g) => g.includes(t.id)) || (groups ? [] : refs);
   const at = refs.indexOf(t.id);
   const nearby = turns
     .slice(Math.max(0, i - 1), i + 2)
@@ -616,7 +633,7 @@ function evidencePane() {
         "answer-sources",
         btn(
           "上一处",
-          () => evidence(refs[at - 1], null, refs),
+          () => evidence(refs[at - 1], null, refs, groups),
           "plain sm link",
           "back",
           { disabled: at === 0, "aria-label": "上一处回答依据" },
@@ -624,7 +641,7 @@ function evidencePane() {
         span("muted tiny", "回答依据 " + (at + 1) + " / " + refs.length),
         btn(
           ["下一处", icon("next", 14)],
-          () => evidence(refs[at + 1], null, refs),
+          () => evidence(refs[at + 1], null, refs, groups),
           "plain sm link",
           null,
           { disabled: at === refs.length - 1, "aria-label": "下一处回答依据" },
@@ -648,7 +665,7 @@ function evidencePane() {
                     ? sourceWord(v)
                     : v.page
                       ? sourcePage(v)
-                      : evidence(v.id, null, refs),
+                      : evidence(v.id, null, refs, groups),
               "plain link code",
             ),
           ),
@@ -658,7 +675,7 @@ function evidencePane() {
             turns.length >= 2 &&
             btn(
               "对照多轮发言",
-              () => sentenceDialog(t, refs),
+              () => sentenceDialog(t, cited),
               "plain sm link",
               "search",
             ),
@@ -1054,7 +1071,7 @@ function reviewSource(note) {
     label,
     () => {
       if (S.doc !== doc || S.doc.content_revision !== revision) return;
-      evidence(ref, { ref, start, end });
+      evidence(ref, { ref, start, end }, note.refs || []);
     },
     "btn sm",
     "right",
@@ -1062,10 +1079,10 @@ function reviewSource(note) {
   );
 }
 function reviewExplanation(note) {
-  const evidence = note.route?.detail;
+  const detail = note.route?.detail;
   return [
     sub(note.reason),
-    evidence && evidence !== note.reason && sub(evidence),
+    detail && detail !== note.reason && sub(detail),
     div("row wrap", reviewSource(note)),
     ...proofLinks(note, evidence),
   ];
