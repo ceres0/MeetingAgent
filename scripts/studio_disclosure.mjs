@@ -1032,6 +1032,33 @@ try {
   assert.equal(summary.confirmed, 4);
   assert.equal(calls, 3);
   summary.citationOverflow = true;
+  await dialog
+    .getByRole("button", { name: "关闭", exact: true })
+    .last()
+    .click();
+  await page.getByLabel("问答方式").selectOption("model");
+  await page.getByLabel("输入会议问题").fill("请帮我查一下新预算。");
+  await button("发送问题").click();
+  await button("确认发送并分析").click();
+  const sourcesAfterError = button("回看 3 段原话");
+  await sourcesAfterError.waitFor();
+  await sourcesAfterError.click();
+  await dialog.getByText(/整份回答未采用/).waitFor();
+  const notices = dialog.locator(".small-card");
+  assert.equal(await notices.count(), 3);
+  assert.match(await notices.first().innerText(), /供应商已报价/);
+  assert.match(await notices.last().innerText(), /收到结算清单/);
+  assert.doesNotMatch(
+    await page.locator("body").innerText(),
+    /735188|隐藏的邻项改写/,
+  );
+  await page.reload();
+  await button("模型调用记录").click();
+  await sourcesAfterError.click();
+  await dialog.getByText(/整份回答未采用/).waitFor();
+  assert.equal(summary.confirmed, 5);
+  assert.equal(await notices.count(), 3);
+  summary.rejectedNumbers = true;
 
   assert.equal(summary.external, 0);
   assert.deepEqual(errors, []);

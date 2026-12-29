@@ -324,7 +324,8 @@ async function watch(job, doc) {
     if (job.status !== "completed") {
       S.activeJob = job;
       if (
-        job.error === "review_extra_sources" &&
+        (job.error === "review_extra_sources" ||
+          (valueRejections.has(job.error) && job.review_refs?.length)) &&
         job.source_revision === doc.source_revision &&
         job.content_revision === doc.content_revision
       ) {
@@ -388,12 +389,19 @@ const statusText = (job) =>
       " / " +
       job.max_requests +
       " 次请求");
+const valueRejections = new Set([
+  "unverified_number",
+  "unverified_quantity",
+  "unverified_date",
+  "unverified_relation",
+]);
 // These IDs are a navigation aid, never citations for an accepted answer.
 function rejectedSources(job) {
   const doc = S.doc;
   const ids = job.review_refs;
+  const numeric = valueRejections.has(job.error);
   if (
-    job.error !== "review_extra_sources" ||
+    (!numeric && job.error !== "review_extra_sources") ||
     job.status !== "failed" ||
     job.tool !== "ask" ||
     !doc ||
@@ -401,8 +409,8 @@ function rejectedSources(job) {
     job.content_revision !== doc.content_revision ||
     job.source_revision !== doc.source_revision ||
     !Array.isArray(ids) ||
-    ids.length < 6 ||
-    ids.length > 8 ||
+    ids.length < (numeric ? 1 : 6) ||
+    ids.length > (numeric ? 40 : 8) ||
     new Set(ids).size !== ids.length ||
     !ids.every((id) => S.byId.has(id))
   )
@@ -419,7 +427,9 @@ function rejectedSources(job) {
       modal(
         "回看未采用回答的来源",
         hint(
-          "单条回答最多引用 5 段。以下发言来自本次发送的内容，尚未核实与问题的关系。模型改述未保存，也没有自动重试。",
+          numeric
+            ? "数值、单位或日期未通过核验，整份回答未采用。以下是本次回答涉及的原话，请对照对象和时间核实。没有保留模型改述或自动重试。"
+            : "单条回答最多引用 5 段。以下发言来自本次发送的内容，尚未核实与问题的关系。模型改述未保存，也没有自动重试。",
           "alert",
         ),
         ids.map((id, i) => {

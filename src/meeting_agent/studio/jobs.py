@@ -10,7 +10,7 @@ from meeting_agent.studio.comparison import compare_actions
 from meeting_agent.studio.gateway import AgentError
 from meeting_agent.studio.intelligence import ApprovedTool, generate, prepare
 from meeting_agent.studio.minutes import local_minutes
-from meeting_agent.studio.source_receipt import CODE, SourceReceipt
+from meeting_agent.studio.source_receipt import CODE, VALUE_ERRORS, SourceReceipt
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS studio_jobs (
@@ -48,7 +48,11 @@ def _job(row):
     }
     if row["result"]:
         body = json.loads(row["result"])
-        if info["status"] == "failed" and info["error"] == CODE:
+        if (
+            info["status"] == "failed"
+            and (info["error"] == CODE or info["error"] in VALUE_ERRORS)
+            and set(body) == {"review_refs"}
+        ):
             info["review_refs"] = body["review_refs"]
         elif info["status"] == "completed":
             info["result"] = {**body, "job_id": row["job_id"]}
@@ -156,6 +160,8 @@ class StudioJobs:
                 # Only a navigation aid for a failed request. No generated words,
                 # no second model call and no promotion into the answer history.
                 error, result = CODE, {"review_refs": receipt.refs}
+            elif error in VALUE_ERRORS and receipt and receipt.value_refs:
+                result = {"review_refs": receipt.value_refs}
         except Exception:
             # Do not write transport exceptions, prompts or transcript text to logs.
             error, result = "analysis_failed", None

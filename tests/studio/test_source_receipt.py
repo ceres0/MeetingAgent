@@ -72,3 +72,56 @@ def test_recovery_checks_shape_and_actual_disclosure():
         body["items"][0].update(changes)
         assert not offered_refs(body, IDS)
     assert not offered_refs({"items": item(IDS[:6])["items"] * 2}, IDS)
+
+
+@pytest.mark.parametrize(
+    "refs", [["bad"], ["t0"], ["t1", "t1"], ["t11"], [True], [[]], [], IDS[:6]]
+)
+def test_also_validate_the_later_sources_when_the_first_number_was_wrong(refs):
+    from meeting_agent.studio.source_receipt import value_sources
+
+    rows = item(["t1"])["items"] + item(refs)["items"]
+    assert not value_sources({"items": rows}, IDS)
+    assert not value_sources(item(["t1"]), IDS[1:])
+    assert not value_sources({"items": [{"refs": ["t1"], "text": "正文引用 t2"}]}, IDS)
+
+
+def test_numeric_rejection_only_returns_source_ids_in_transcript_order(client):
+    path, base = sample(client)
+    requests = []
+
+    def model(request):
+        requests.append(1)
+        return response(
+            {
+                "items": [
+                    {"text": UNSAFE + "755353元", "refs": ["t4", "t2"]},
+                    {"text": "第二句也不应保留", "refs": ["t1", "t2"]},
+                ]
+            }
+        )
+
+    client.app.state.studio.gateway = gateway(model)
+    req = {**base, "tool": "ask", "question": "请读一下这里的结算数字。"}
+    plan = client.post(path + "/assist/preview", json=req).json()
+    args = {
+        **req,
+        "preview_hash": plan["preview_hash"],
+        "allow_cloud": True,
+        "request_key": "numeric-failure",
+    }
+    job = wait(client, client.post(path + "/assist", json=args).json())
+    assert job["status"] == "failed" and job["error"] == "unverified_number"
+    assert "result" not in job and job["review_refs"] == ["t1", "t2", "t4"]
+    assert client.get(ROOT + "/jobs/" + job["job_id"], headers=OTHER).status_code == 404
+    assert client.post(path + "/assist", json=args).json() == job
+    assert client.get(path).json()["recent_jobs"][0] == job
+    assert requests == [1]
+    with client.app.state.store._connection() as db:
+        body = db.execute(
+            "select result from studio_jobs where job_id=?", (job["job_id"],)
+        ).fetchone()["result"]
+    import json
+
+    assert json.loads(body) == {"review_refs": job["review_refs"]}
+    assert not client.get("/v1/product/tasks").json()

@@ -127,6 +127,7 @@ jobs:
           uv run --frozen --extra codex python -m scripts.public_eval.witness_stress
           uv run --frozen --extra codex python -m scripts.public_eval.witness_assisted
           uv run --frozen --extra codex python -m scripts.public_eval.witness_triage
+          uv run --frozen --extra codex python -m scripts.public_eval.witness_numbers
       - name: Keep the version comparison in sync with the measured results
         run: uv run --extra codex python -m scripts.public_eval.field_scorecard
       - run: uv run --extra codex ruff check .
