@@ -157,6 +157,53 @@ def exercise(c, keys, origin):
     expect("read", "GET", path + "/" + mid, 200, a)
     expect("isolation", "GET", path + "/" + mid, 404, b)
     expect("api_without_origin", "GET", path + "/" + mid, 200, {"X-API-Key": a["X-API-Key"]})
+    expect("review_bundle", "GET", "/web/studio/review-sentence.js", 200)
+    fixture = {
+        "title": "多轮来源核对",
+        "meeting_date": "2026-11-01",
+        "transcript": "林甲：采购价格下降。\n陈乙：项目组选择年度订购。",
+    }
+    second = expect("second_meeting", "POST", path, 201, a, json=fixture).json()["meeting_id"]
+    target = "/v1/studio/meetings/" + second
+    document = expect("read_turns", "GET", target, 200, a).json()
+    review = target + "/review-sentence"
+    claim = {
+        "base_revision": document["content_revision"],
+        "source_revision": document["source_revision"],
+        "refs": ["t2", "t1"],
+        "strict_evidence": True,
+        "text": "采购价格下降导致项目组选择年度订购。",
+    }
+    reply = expect("check_relation", "POST", review, 200, a, json=claim)
+    result = reply.json()
+    require(
+        result["read_only"]
+        and result["requests"] == 0
+        and result["issue"] == "exchange_join"
+        and result["refs"] == ["t1", "t2"]
+        and len(result["review_evidence"]) == 2
+        and claim["text"] not in reply.text,
+        "unexpected evidence response",
+    )
+    expect("wrong_workspace", "POST", review, 404, b, json=claim)
+    expect("wrong_origin", "POST", review, 403, a | {"Origin": "https://other.invalid"}, json=claim)
+    expect(
+        "stale_review",
+        "POST",
+        review,
+        409,
+        a,
+        json=claim | {"base_revision": claim["base_revision"] + 1},
+    )
+    invalid = expect("invalid_review", "POST", review, 422, a, json=claim | {"refs": ["t1", "t1"]})
+    require(claim["text"] not in invalid.text, "invalid input echoed")
+    reopened = expect("unchanged", "GET", target, 200, a).json()
+    require(
+        reopened["revision"] == document["revision"]
+        and reopened["turns"] == document["turns"]
+        and claim["text"] not in str(reopened),
+        "review modified source",
+    )
     query = {
         "meeting_id": mid,
         "question": "行动的负责人和截止时间",

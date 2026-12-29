@@ -255,7 +255,21 @@ def delivered(sample, build):
                     row["local"]["attempts"],
                 ]
             )
-        save(RELEASE, {"states": values, "usage": usage, "actual": actual})
+        if RELEASE.exists():
+            stored = load(RELEASE)
+            # A rerun on another host has its own timer. The wire hash,
+            # request counts, decisions and generator selection must agree.
+            require(
+                stored["states"] == values
+                and all(
+                    stored["usage"][k] == v
+                    for k, v in usage.items()
+                    if k not in ("p50_ms", "p95_ms")
+                ),
+                "changed 1.58 replay",
+            )
+        else:
+            save(RELEASE, {"states": values, "usage": usage, "actual": actual})
     ledger = load(RELEASE)
     require(ledger["actual"] == actual, "unregistered generated prompt")
     for record, values in zip(rows, ledger["states"], strict=True):
