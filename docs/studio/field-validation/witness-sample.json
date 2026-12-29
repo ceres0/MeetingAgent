@@ -1,0 +1,21 @@
+{
+  "archive": "c99b1b8be5abb1136bf2776bd92727b06dac6ec23bece06f922e55ccecd26633",
+  "cohort": {
+    "causal_cue": 63,
+    "groups": 82,
+    "n": 82,
+    "participant_cue": 54,
+    "three_speakers": 0,
+    "turns": {
+      "4": 47,
+      "6": 35
+    },
+    "without_digits": 27
+  },
+  "input": "82370c3a502978cad05f706db5c25bdd4f4f637238f020a85769bdb6aa879c07",
+  "losses": {
+    "date": 5,
+    "identity": 3,
+    "no_eligible_pair": 53
+  }
+}
