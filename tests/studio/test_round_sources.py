@@ -88,6 +88,7 @@ def test_ambiguous_interposition_is_never_absorbed_into_the_preceding_response(o
 
 
 def test_ambiguous_name_and_embedded_analyst_raise_boundaries():
+    assert not speakers.ambiguous(["主持人", "柳青", "主持人", "柳青"])
     assert speakers.ambiguous({"主持人", "柳总", "柳天明"})
     assert not speakers.permitted("我们已完成筛选。投资机构分析师李星(LiXing)：还有多少？")
     assert speakers.permitted("我们的项目目前有两个主要方向：保留现有方案和拓展新渠道。")

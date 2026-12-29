@@ -28,6 +28,7 @@ LOCAL = HOME / "positions.json"
 QUESTION_ROLE, QUESTION_EFFECT = prior.QUESTION_ROLE, prior.QUESTION_EFFECT
 question = prior.question
 LIMIT = 160
+USE = {"panel": LIMIT}
 PER_SITE = 65
 TOKEN_BUDGET = 1020
 basic = prior.basic

@@ -201,7 +201,7 @@ def turns(parts, labels, names):
 def ambiguous(people):
     return any(
         SHORT.fullmatch(left) and left[0] == right[0] or left in right
-        for left, right in permutations(sorted(people), 2)
+        for left, right in permutations(sorted(set(people)), 2)
     )
 
 
