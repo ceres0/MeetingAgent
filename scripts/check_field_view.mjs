@@ -456,7 +456,99 @@ async function checkExchangeReader(width) {
   await c.close();
   console.log(width, "multi-turn labels and progress verified");
 }
+async function checkTradeoffs(width, theme) {
+  const ctx = await browser.newContext({
+    viewport: { width, height: 940 },
+    colorScheme: theme,
+    locale: "zh-CN",
+  });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.route("**/*", (r) => {
+    errors.push("network");
+    return r.abort();
+  });
+  const body = await readFile(
+    resolve(dirname(file), "review-lab.html"),
+    "utf8",
+  );
+  await page.setContent(body);
+  const chosen = page.locator("#study");
+  const check = async () =>
+    assert(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth + 1,
+      ),
+    );
+  await check();
+  assert.equal(await chosen.locator("option").count(), 3);
+  assert.equal(await page.locator("#sheet .live").count(), 1);
+  if (out)
+    await page.screenshot({
+      path: resolve(out, "tradeoffs-" + width + ".png"),
+      fullPage: width > 600,
+    });
+  const audit = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze();
+  assert.deepEqual(
+    audit.violations.map((v) => [v.id, v.nodes[0]?.failureSummary]),
+    [],
+  );
+  assert.equal(await page.locator("#limit").innerText(), "29 / 184");
+  assert.match(await page.locator("#headline").innerText(), /恢复与硬检查/);
+  await chosen.selectOption({ label: "第八批 · 185 段" });
+  const select = (key) => page.locator('[data-key="' + key + '"]');
+  assert.equal(await page.locator("#limit").innerText(), "36 / 294");
+  assert.match(await page.locator("#headline").innerText(), /没有策略/);
+  assert.equal(
+    await select("previous").locator(".pill").innerText(),
+    "超过 5 条",
+  );
+  assert.equal(
+    await select("adaptive")
+      .locator(".money")
+      .textContent()
+      .then((v) => v.trim().split(" ").pop()),
+    "156",
+  );
+  const cap = page.locator("#cap");
+  await cap.press("End");
+  assert.equal(await page.locator("#limit").innerText(), "48 / 294");
+  assert.match(await page.locator("#headline").innerText(), /固定 2.0/);
+  await page.locator("#price").selectOption("5");
+  assert.match(await page.locator("#headline").innerText(), /自主 · 完整/);
+  assert.equal(
+    await select("adaptive")
+      .locator(".money")
+      .textContent()
+      .then((v) => v.trim().split(" ").pop()),
+    "604",
+  );
+  await page.locator("#basis").selectOption("both");
+  assert.equal(await page.locator("#limit").innerText(), "44 / 258");
+  await cap.press("Home");
+  assert.equal(await page.locator("#limit").innerText(), "29 / 258");
+  await chosen.selectOption({ label: "第七批 · 212 段" });
+  assert.equal(await page.locator("#sheet [role=listitem]").count(), 10);
+  await check();
+  await page.locator("#reset").click();
+  assert.equal(await chosen.inputValue(), "0");
+  assert.equal(await page.locator("#basis").inputValue(), "main");
+  assert.equal(await page.locator("#price").inputValue(), "1");
+  assert.equal(await cap.inputValue(), "20");
+  assert.deepEqual(errors, []);
+  await ctx.close();
+  console.log(
+    width,
+    "integer limits, paired ratings, weighted costs and reset passed",
+  );
+}
 try {
+  await checkTradeoffs(1280, "light");
+  await checkTradeoffs(360, "light");
+  await checkTradeoffs(830, "dark");
   await checkExchangeReader(1240);
   await checkExchangeReader(375);
   await checkBlindKit(1280);
@@ -481,8 +573,14 @@ try {
       return r.abort();
     });
     await p.setContent(source);
+    assert.equal(
+      await p
+        .getByRole("link", { name: "试算漏检与误拦" })
+        .getAttribute("href"),
+      "review-lab.html",
+    );
     const count = await p.locator("#choices button").count();
-    assert(count >= 103);
+    assert(count >= 111);
     const newest = JSON.parse(
       await readFile(
         resolve(dirname(file), "field-validation/link-evaluation.json"),
@@ -498,6 +596,36 @@ try {
     const ratios = () => p.locator("#focus .after .ratio").allTextContents();
     const choose = (name) =>
       p.locator("#choices button").filter({ hasText: name }).first().click();
+    assert.match(await p.locator("#focus h2").innerText(), /少漏 6 条/);
+    assert.deepEqual(await ratios(), [
+      "88 / 166",
+      "34 / 184",
+      "70 / 250",
+      "70 / 250",
+    ]);
+    if (out)
+      await p.screenshot({
+        path: resolve(out, "scope-summary-" + width + ".png"),
+      });
+    await choose("保留默认后仍");
+    assert.deepEqual(await ratios(), [
+      "94 / 166",
+      "31 / 184",
+      "76 / 250",
+      "73 / 250",
+    ]);
+    await choose("归属改善了");
+    assert.deepEqual(await ratios(), ["16 / 30", "8 / 16", "9 / 12", "5 / 9"]);
+    await choose("去除电话会");
+    assert.deepEqual(await ratios(), ["36 / 66", "17 / 56"]);
+    await choose("分析师追问");
+    assert.deepEqual(await ratios(), ["85 / 159", "34 / 183"]);
+    await choose("固定分数排序");
+    assert.deepEqual(await ratios(), ["7 / 12", "5 / 12"]);
+    await choose("第九批换个读者");
+    await p.getByRole("button", { name: "共同确认", exact: true }).click();
+    assert.deepEqual((await ratios()).slice(0, 2), ["54 / 115", "26 / 159"]);
+    await choose("单次达标");
     assert.match(await p.locator("#focus h2").innerText(), /累计误拦仍超限/);
     assert.deepEqual(await ratios(), [
       "112 / 220",

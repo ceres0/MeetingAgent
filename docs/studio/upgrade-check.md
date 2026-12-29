@@ -14,6 +14,8 @@
 
 ## 本次分支的判定
 
+- [1.74 实际交付](scope-study.md)沿用 1.72 的判断。最新一批旧策略误拦相对 1.56 高 2.72 个百分点，完整候选高 4.35 个百分点。未启用该候选。合入前可复核[分歧界限](field-validation/scope-uncertainty.json)和[转写疑点](field-validation/scope-audit.json)。
+- [1.72.0 的 CI](https://github.com/ceres0/MeetingAgent/actions/runs/52623098000)对应 [4072c4c](https://github.com/ceres0/MeetingAgent/commit/4072c4c57062882b6c7178b6b5d91f238385d9b3)。主线 9f767c4 的隔离合入、升级和回退、25 项旧版测试均通过。新版本单独复验。
 - [第八批重放](balance-study.md)保留 1.70 的行为。相对早期基线，本批仍有 10/294 的额外误拦。对改写策略的合入审查应保留两种基线和多人切片。
 - [1.70.0 的 CI](https://github.com/ceres0/MeetingAgent/actions/runs/52608852950)对应 [00da4e2](https://github.com/ceres0/MeetingAgent/commit/00da4e2fa812a053fbe87b393ed6d949b858c215)，包含两项成功任务。对主线 9f767c4 的隔离合入预演、升级回退与 25 项兼容测试通过，后续提交另行验证。
 - [第七批服务重放](anchor-study.md)中，1.69 的完整候选多误拦 13/379，未启用。1.70 保留 1.68 的日常行为。数据一致性、前端检查与语义质量分别判断。

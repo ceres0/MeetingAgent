@@ -1,0 +1,113 @@
+{
+  "all_positions": {
+    "after": {
+      "kappa": 0.5455,
+      "same": 274,
+      "total": 355
+    },
+    "before": {
+      "kappa": 0.5455,
+      "same": 274,
+      "total": 355
+    },
+    "matrix": {
+      "AAA": 159,
+      "ARR": 25,
+      "RAA": 51,
+      "RRR": 115,
+      "UAA": 3,
+      "URR": 2
+    },
+    "n": 355
+  },
+  "all_unique": {
+    "after": {
+      "kappa": 0.5419,
+      "same": 271,
+      "total": 352
+    },
+    "before": {
+      "kappa": 0.5419,
+      "same": 271,
+      "total": 352
+    },
+    "matrix": {
+      "AAA": 157,
+      "ARR": 25,
+      "RAA": 51,
+      "RRR": 114,
+      "UAA": 3,
+      "URR": 2
+    },
+    "n": 352
+  },
+  "comparable": false,
+  "input": "d5926b5ce9697524644cae05a2c31ebb481f62f39bd5db4f6abcc8f84c92eb00",
+  "modified": {
+    "after": {
+      "kappa": 0.0,
+      "same": 1,
+      "total": 2
+    },
+    "before": {
+      "kappa": 0.0,
+      "same": 1,
+      "total": 2
+    },
+    "matrix": {
+      "AAA": 1,
+      "RAA": 1
+    },
+    "n": 2
+  },
+  "original": {
+    "groups": {
+      "joint": {
+        "both": 16,
+        "edited": 16,
+        "original": 16
+      },
+      "purpose": {
+        "both": 16,
+        "edited": 16,
+        "original": 16
+      },
+      "reference": {
+        "both": 0,
+        "edited": 16,
+        "original": 0
+      },
+      "speaker": {
+        "both": 0,
+        "edited": 16,
+        "original": 0
+      }
+    },
+    "passed": false
+  },
+  "topics": {
+    "groups": {
+      "joint": {
+        "both": 16,
+        "edited": 16,
+        "original": 16
+      },
+      "purpose": {
+        "both": 16,
+        "edited": 16,
+        "original": 16
+      },
+      "reference": {
+        "both": 16,
+        "edited": 16,
+        "original": 16
+      },
+      "speaker": {
+        "both": 16,
+        "edited": 16,
+        "original": 16
+      }
+    },
+    "passed": true
+  }
+}

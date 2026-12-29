@@ -1,0 +1,57 @@
+{
+  "counts": {
+    "extra": {
+      "exchange_condition": 1,
+      "exchange_credit": 1,
+      "exchange_position": 3
+    },
+    "recovered": {
+      "modality": 2
+    },
+    "shared": {
+      "commitment": 1,
+      "condition": 8,
+      "modality": 6,
+      "polarity": 5,
+      "question": 1,
+      "revision": 1,
+      "state": 1,
+      "unverified_number": 2,
+      "unverified_quantity": 1
+    }
+  },
+  "issues": [
+    "state",
+    "exchange_credit",
+    "revision",
+    "condition",
+    "polarity",
+    "condition",
+    "modality",
+    "unverified_number",
+    "unverified_number",
+    "modality",
+    "polarity",
+    "polarity",
+    "unverified_quantity",
+    "exchange_position",
+    "condition",
+    "condition",
+    "condition",
+    "modality",
+    "exchange_position",
+    "condition",
+    "polarity",
+    "condition",
+    "condition",
+    "commitment",
+    "exchange_condition",
+    "polarity",
+    "modality",
+    "modality",
+    "modality",
+    "question",
+    "exchange_position"
+  ],
+  "report": "37034e8c2b4bb7d1e4ecd2dd94498bfcf63e88c63faf4f606ffa6788102d5ada"
+}

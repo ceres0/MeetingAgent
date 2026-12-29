@@ -53,7 +53,7 @@ def reader_study(
     names = {
         "base": "原默认",
         "current": "1.60 默认",
-        "candidate": version + (" 候选" if version in ("1.69", "1.71") else " 默认"),
+        "candidate": version + (" 候选" if version in ("1.69", "1.71", "1.73") else " 默认"),
     }
     options = []
     paired = data.get("shared", data["sensitivity"].get("shared"))
@@ -114,6 +114,181 @@ def reader_study(
         "1.56 默认",
         version + " 默认" if after == "current" else names[after],
         readers=options,
+    )
+
+
+def scope_cases(story):
+    data = load("scope-evaluation")
+    release = load("scope-delivery")
+    ranking = load("scope-ranking")["modes"]["contextual"]["all"]
+    panel = load("scope-readers")["readers"]
+    audit = load("scope-audit")["groups"]["omit_both"]
+    group = load("scope-focus")["groups"]["multi_only"]["results"]
+    page = "scope-study"
+    key = "scope-evaluation"
+    active = "1.74 默认"
+    trial = "1.73 候选"
+    scores = data["scores"]
+    prior = release["selected"]
+    test = "contextual"
+
+    def compare(table, a=prior, b=test):
+        x, y = table[a], table[b]
+        return [
+            metric("漏掉的风险", x["miss"], y["miss"], x["R"], True),
+            metric("误拦的正确陈述", x["false"], y["false"], x["A"], True),
+        ]
+
+    def whole(a, b):
+        q = data["requests"]
+        return [
+            *compare(scores, a, b),
+            metric(
+                "仍显示风险的请求",
+                q[a]["risk_visible"],
+                q[b]["risk_visible"],
+                q[a]["requests"],
+                True,
+            ),
+            metric(
+                "全部有依据且有实质回答",
+                q[a]["only_supported_and_useful"],
+                q[b]["only_supported_and_useful"],
+                q[a]["requests"],
+            ),
+        ]
+
+    story(
+        "1.74",
+        "核对",
+        "少漏 6 条，哪类回答受益？",
+        "第九批 · 125 段真实多轮交流，250 份首答",
+        "少漏的 6 条都来自单条回答。含多条陈述的回答仍漏 47/77。相对上版误拦增加 1.63 个百分点，相对早期版本增加 4.35 个百分点。",
+        "两种生成器各回答一次。原始请求含格式失败。两位读者均为 AI。完整候选未通过累计误拦约束，1.74 沿用 1.72 的判断。",
+        key,
+        page,
+        whole("previous", test),
+        "1.72 默认",
+        trial,
+    )
+    story(
+        "1.74",
+        "核对",
+        "保留默认后仍有哪些问题？",
+        "1.56 与 1.74 同批逐项回放",
+        "相对 1.56 少漏 39 条，但多拦了 5 条有依据的改述，累计高 2.72 个百分点。保留既有判断也不能保证新资料达标。",
+        "实际交付版核对 2,392 个历史请求位置和 250 份新首答。选取同一轮中的不同依据时可查看对应原文。",
+        "scope-delivery",
+        page,
+        whole("old", prior),
+        "1.56 默认",
+        active,
+    )
+    story(
+        "1.73",
+        "核对",
+        "归属改善了，执行方呢？",
+        "按主要风险分类 · 第九批",
+        "再抓到 3 条发言归属和 1 条隐含因果错误。行动方与对象仍漏一半。把别人说过的话写成发言人自己的主张，和叫错执行方需要分开看。",
+        "一条陈述只记主要错误。隐含因果仅有 12 条，按系列重抽的改善区间包含零。",
+        key,
+        page,
+        [
+            metric(
+                label,
+                scores[prior]["types"][k][0],
+                scores[test]["types"][k][0],
+                scores[test]["types"][k][1],
+                True,
+            )
+            for label, k in [
+                ("发言归属", "发言"),
+                ("执行主体或对象", "主体"),
+                ("隐含因果", "暗因"),
+                ("条件", "条件"),
+            ]
+        ],
+        active,
+        trial,
+    )
+    story(
+        "1.73",
+        "核对",
+        "去除电话会，三方讨论表现怎样？",
+        "49 段有三个以上发言标签且标题未标为财报或电话会的记录",
+        "少漏 1 条，多拦 1 条。行动方或对象仍漏 3/7，隐含因果仍漏 6/7。",
+        "称谓、主持人与旁白均可能影响统计。进一步排除提及多个发言代号或媒体署名的 8 段后，反而多漏 1 条。",
+        "scope-focus",
+        page,
+        compare(group),
+        active,
+        trial,
+    )
+    story(
+        "1.73",
+        "核对",
+        "分析师追问被接到答复后面",
+        "事后敏感性分析 · 保留 121 个窗口",
+        "排除 3 段含错接问句和 1 段疑似同人异名的材料后，仍少漏 5 条、多误拦 3 条。结论没有翻转。",
+        "复查原文的段落边界和简称，仅做诊断。主表保留原始抽取和所有首票。",
+        "scope-audit",
+        page,
+        compare(audit["scores"]),
+        active,
+        trial,
+    )
+    story(
+        "1.73",
+        "核对",
+        "固定分数排序与自主选择",
+        "每一层都撤下相同数量，合计 12 条",
+        "按相同分数从高到低能抓到 8 条，分类决策抓到 7 条。分层随机平均抓到 6.63 条，直接按原顺序抓到 9 条。",
+        "相同来源、问题与生成器内比较。两者另恢复相同的 2 条正确和 1 条有风险的陈述。",
+        "scope-ranking",
+        page,
+        [
+            metric(label, ranking["fixed"][k], ranking["routed"][k], ranking["quota"], lower)
+            for label, k, lower in [("命中的风险", "R", False), ("误拦", "A", True)]
+        ],
+        "固定排序",
+        "自主选择",
+    )
+    story(
+        "1.73",
+        "核对",
+        "固定 2.0 比完整候选少漏吗？",
+        "相同证据特征、评分器与模型调用",
+        "固定策略少漏 1 条且少误拦 1 条。它同样超过了累计误拦上限。没有证据表明自主选择稳定优于固定策略。",
+        "调整分界和在相同工作量下排序回答的是不同问题。这一项用实际服务的所有动作。",
+        key,
+        page,
+        whole("uniform", test),
+        "固定 2.0",
+        trial,
+    )
+
+    def compact(d):
+        return {"base": d["old"], "candidate": d[test]}
+
+    reader_study(
+        story,
+        "1.73",
+        {
+            "scores": compact(scores),
+            "shared": compact(data["shared"]),
+            "sensitivity": {
+                k: compact(panel["scores"][v])
+                for k, v in [
+                    ("secondary", "secondary"),
+                    ("stable", "raw_order"),
+                    ("direct", "direct"),
+                ]
+            },
+        },
+        "scope-readers",
+        page,
+        "candidate",
+        headline="第九批换个读者，结论变了吗？",
     )
 
 
@@ -1605,6 +1780,7 @@ def dataset():
             }
         )
 
+    scope_cases(story)
     balance_cases(story)
     anchor_cases(story)
     clause_cases(story)

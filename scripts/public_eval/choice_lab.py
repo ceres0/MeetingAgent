@@ -1,0 +1,95 @@
+"""Produce an offline cost sensitivity view from recorded, aggregate counts."""
+
+import argparse
+import json
+from pathlib import Path
+
+from scripts.public_eval.enterprise_archive import PUBLIC, load, sha
+from scripts.public_eval.enterprise_verify import require
+
+VIEW = Path(__file__).with_name("choice_view.html")
+OUT = PUBLIC.parent / "review-lab.html"
+STUDIES = (
+    ("scope", "第九批", "1.74", "1.72", ("contextual", "careful", "narrow")),
+    ("balance", "第八批", "1.72", "1.70", ("adaptive", "prudent", "precise")),
+    ("anchor", "第七批", "1.70", "1.68", ("aligned", "guarded", "only_proofs")),
+)
+
+
+def summary(item):
+    key, title, edition, previous, arms = item
+    path = PUBLIC / (key + "-evaluation.json")
+    data = load(path)
+    receipt = load(PUBLIC / (key + "-delivery.json"))
+    require(
+        sha(path.read_bytes()) == receipt["input" if key == "anchor" else "study"]
+        and data["selected"] == receipt["selected"]
+        and data["scores"][data["selected"]] == receipt["scores"],
+        "version choice mismatch",
+    )
+    methods = {
+        "old": "1.56 参照",
+        "previous": previous + " 参照",
+        **dict(
+            zip(
+                arms,
+                ("自主 · 完整", "自主 · 谨慎", "直接证据" if key == "anchor" else "自主 · 保守"),
+                strict=True,
+            )
+        ),
+        "uniform": "固定 2.0",
+        "uniform_high": "固定 2.6" if key == "anchor" else "固定 2.5",
+        "balanced": "原平衡",
+        "strict": "原严格",
+        "new_strict": "候选严格",
+    }
+    if key != "anchor":
+        methods["recover_only"] = "恢复与硬检查"
+
+    def part(basis):
+        scope = data[basis]
+        ref = scope["previous"]
+        require(set(methods) == set(scope), "missing method")
+        require(
+            all(
+                0 <= v["miss"] <= v["R"] == ref["R"] and 0 <= v["false"] <= v["A"] == ref["A"]
+                for v in scope.values()
+            ),
+            "unequal denominators",
+        )
+        return dict(
+            harm=ref["R"],
+            safe=ref["A"],
+            observed={m: [v["miss"], v["false"]] for m, v in scope.items()},
+        )
+
+    return dict(
+        key=key,
+        title=title,
+        edition=edition,
+        previous=previous,
+        methods=methods,
+        shipped=data["selected"],
+        windows=data["windows"],
+        requests=data["requests_total"],
+        main=part("scores"),
+        both=part("shared"),
+    )
+
+
+def render(studies=STUDIES):
+    data = [summary(item) for item in studies]
+    raw = json.dumps(data, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+    require("<" not in raw and VIEW.read_text().count("COUNTS_HERE") == 1, "unexpected data")
+    return VIEW.read_text(encoding="utf-8").replace("COUNTS_HERE", raw)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--write", action="store_true")
+    args = parser.parse_args()
+    built = render()
+    if args.write:
+        OUT.write_text(built, encoding="utf-8")
+    require(OUT.read_text(encoding="utf-8") == built, "stale budget view")
+    print("verified", len(STUDIES), "studies and both sets of readers")

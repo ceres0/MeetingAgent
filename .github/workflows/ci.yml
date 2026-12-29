@@ -156,6 +156,23 @@ jobs:
           uv run --frozen --extra codex python -m scripts.public_eval.balance_forums
           uv run --frozen --extra codex python -m scripts.public_eval.balance_stability
           uv run --frozen --extra codex python -m scripts.public_eval.balance_losses
+      - name: Verify scope, audit reader sensitivity and compare equal-cost triage
+        run: |
+          uv run --frozen --extra codex python -m scripts.public_eval.scope_boundaries
+          uv run --frozen --extra codex python -m scripts.public_eval.scope_regression
+          uv run --frozen --extra codex python -m scripts.public_eval.scope_report
+          uv run --frozen --extra codex python -m scripts.public_eval.scope_comparison
+          uv run --frozen --extra codex python -m scripts.public_eval.scope_aliases
+          uv run --frozen --extra codex python -m scripts.public_eval.scope_consistency
+          uv run --frozen --extra codex python -m scripts.public_eval.scope_provenance
+          uv run --frozen --extra codex python -m scripts.public_eval.scope_forums
+          uv run --frozen --extra codex python -m scripts.public_eval.scope_stability
+          uv run --frozen --extra codex python -m scripts.public_eval.scope_focus
+          uv run --frozen --extra codex python -m scripts.public_eval.scope_audit
+          uv run --frozen --extra codex python -m scripts.public_eval.scope_losses
+          uv run --frozen --extra codex python -m scripts.public_eval.scope_queue
+          uv run --frozen --extra codex python -m scripts.public_eval.scope_uncertainty
+          uv run --frozen --extra codex python -m scripts.public_eval.choice_lab
       - name: Keep the version comparison in sync with the measured results
         run: uv run --extra codex python -m scripts.public_eval.field_scorecard
       - run: uv run --extra codex ruff check .
@@ -196,6 +213,11 @@ jobs:
           OPENBLAS_NUM_THREADS: "1"
           MKL_NUM_THREADS: "1"
         run: uv run --frozen --extra speech --group speech-eval python -m scripts.public_eval.balance_fit
+      - name: Refit the escalation and retention models on the historical folds
+        env:
+          OPENBLAS_NUM_THREADS: "1"
+          MKL_NUM_THREADS: "1"
+        run: uv run --frozen --extra speech --group speech-eval python -m scripts.public_eval.scope_fit
       - name: Preserve reports even on failure
         if: always()
         uses: actions/upload-artifact@v4

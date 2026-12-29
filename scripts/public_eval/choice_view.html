@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';form-action 'none';base-uri 'none'">
+<title>会迹 · 漏检与误拦</title>
+<style>
+:root{color-scheme:light dark;--bg:#f5f6fb;--sheet:#fff;--ink:#192137;--sub:#535e78;--line:#d9e0ee;--ring:#624eda;--accent:#5541bd;--soft:#f1efff;--yes:#006651;--green:#e0f5ee;--no:#923a22;--rose:#fff0e7;--track:#e9edf5}
+@media(prefers-color-scheme:dark){:root{--bg:#111422;--sheet:#1a2032;--ink:#eff2ff;--sub:#bbc5e3;--line:#363e57;--ring:#a999fb;--accent:#cebeff;--soft:#302c50;--yes:#8de6c3;--green:#0c4239;--no:#ffc5ae;--rose:#4c2a28;--track:#353c54}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,"PingFang SC","Microsoft Yahei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1090px;margin:auto;padding:28px clamp(14px,4vw,40px) 56px}
+header,.links,.wrap,.setting,.count,.cell{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+header,.wrap,.setting,.count{justify-content:space-between}
+.brand{font-size:19px;font-weight:720;display:flex;align-items:center;gap:10px}
+.logo{height:30px;width:30px;background:var(--accent);border-radius:9px;display:inline-flex;align-items:center;justify-content:center;gap:3px}
+.logo i{width:2px;height:10px;background:var(--sheet);border-radius:6px}
+.logo i:nth-child(2){height:18px}.logo i:nth-child(3){height:13px}
+p,h1,h2{margin:0}
+p,small,.fine{color:var(--sub)}
+.fine,small{font-size:13px}
+a{color:var(--accent);text-underline-offset:3px}
+a,button,select{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--ring);outline-offset:3px}
+button,select{padding:8px 10px;color:inherit;border-radius:8px;background:var(--sheet);border:1px solid var(--line);min-height:40px}
+button:hover,select:hover{border-color:var(--ring);background:var(--soft)}
+h1{font-size:clamp(26px,4vw,39px);margin:26px 0 6px;letter-spacing:-.02em;line-height:1.3}
+h2{font-size:19px;line-height:1.4}
+section{margin-top:20px}
+.settings,.summary{display:grid;gap:18px;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:16px;background:var(--sheet);padding:18px}
+.settings label{display:flex;flex-direction:column;gap:6px;min-width:0;font-weight:600;font-size:14px}
+select{font-weight:450;font-size:15px}
+input[type=range]{width:100%;margin:2px 0;accent-color:var(--accent);min-height:32px;cursor:pointer}
+.summary{margin:12px 0 20px;background:var(--soft);border-color:var(--soft);gap:10px;grid-template-columns:minmax(0,1fr) auto}
+#budget{color:var(--accent);font-weight:700}
+#limit{color:var(--accent);font-size:30px;line-height:1.2}
+.limit-box{text-align:right;align-self:center}
+#tip{margin-top:5px;font-size:14px}
+.sheet{border:1px solid var(--line);border-radius:16px;background:var(--sheet);overflow:hidden;margin-top:10px}
+.row{display:grid;grid-template-columns:minmax(125px,1.1fr) repeat(2,minmax(0,1fr)) 76px 92px;gap:22px;align-items:center;padding:12px 18px}
+.row+.row{border-top:1px solid var(--line)}
+.row:first-child{font-size:13px;color:var(--sub);padding-block:10px}
+.row.live{background:var(--soft);box-shadow:inset 3px 0 var(--accent)}
+.row b{font-weight:650}
+.track{margin-top:5px;background:var(--track);height:5px;border-radius:5px;overflow:hidden}
+.bar{background:var(--ring);height:100%;border-radius:5px}
+.wrong .bar{background:#c77342}
+.count{gap:4px;font-size:14px}
+.cell{gap:6px}
+.pill{font-size:12px;font-weight:550;padding:3px 7px;display:inline-flex;border-radius:6px;background:var(--green);color:var(--yes);justify-self:start}
+.over{background:var(--rose);color:var(--no)}
+.actual{color:var(--accent);font-size:12px;white-space:nowrap}
+.money{font-weight:660;text-align:right}
+.mobile{display:none}
+.foot{font-size:14px;padding:14px 0;border-block-end:1px solid var(--line);margin-bottom:15px}
+.foot p+p{margin-top:6px}
+@media(max-width:810px){.settings{grid-template-columns:1fr 1fr}.row{gap:12px;grid-template-columns:minmax(114px,1.1fr) repeat(2,1fr) 54px 78px}.actual{display:block}}
+@media(max-width:650px){main{padding-top:15px}.brand{font-size:17px}.links{font-size:13px}.settings{gap:12px;padding:13px}select{max-width:100%;width:100%;font-size:14px}
+.summary{padding:14px;grid-template-columns:1fr}.limit-box{text-align:left;display:flex;flex-wrap:wrap;align-items:center;gap:8px}#limit{font-size:20px}
+.row:first-child{display:none}.row{padding:15px;gap:10px 14px;grid-template-columns:1fr 1fr}.row:nth-child(2){border-top:0}
+.cell{grid-column:1;grid-row:1}.pill{grid-column:2;grid-row:1;justify-self:end}
+.money{grid-column:1/-1;text-align:left;font-size:14px}.mobile{display:inline;color:var(--sub);font-weight:420;font-size:13px}
+.actual{display:inline}.count{font-size:13px}
+}
+@media print{body{font-size:11px}.links,button,footer,.settings{display:none}main{padding:0}.row{padding-block:7px;break-inside:avoid}.summary{margin-top:12px}section{margin-top:10px}h1{font-size:22px;margin-top:9px}.sheet{overflow:visible}*{print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>会迹 <span class="fine">/ 策略比较</span></div>
+<div class="links"><a href="field-scorecard.html">历次实测</a><button id="reset" type="button">恢复初始设置</button></div></header>
+<h1>少漏一条，代价是多少？</h1>
+<p>在同一批真实发言和首答上，比较不同复核方式。更改设置仅在本页重算，产品配置保持不变。</p>
+<section class="settings" aria-label="重算设置">
+<label>测试批次<select id="study"></select></label>
+<label>判读范围<select id="basis"><option value="main">主读判定</option><option value="both">两位同判</option></select></label>
+<label>每条漏检代价<select id="price"><option value="1">1 倍误拦</option><option value="2">2 倍误拦</option><option value="5">5 倍误拦</option><option value="10">10 倍误拦</option></select></label>
+<label><span class="setting">误拦增幅 <output id="budget" for="cap"></output></span>
+<input id="cap" aria-label="允许的误拦增幅，单位为百分点" type="range" min="0" max="60" step="1" value="20"></label>
+</section>
+<div class="summary" role="status" aria-live="polite">
+<div>
+<h2 id="headline"></h2><p id="tip"></p>
+</div>
+<div class="limit-box"><small>本次最多误拦</small><div id="limit"></div></div>
+</div>
+<section aria-labelledby="tableTitle">
+<div class="wrap"><h2 id="tableTitle">相同首答，逐项对照</h2><div id="scale" class="fine"></div></div>
+<div class="sheet" id="sheet" role="list"></div>
+<div class="foot">
+<p id="math"></p>
+<p id="decision"></p>
+<p>标签由开发者 AI 与本机模型给出，双方同判会排除分歧。提醒后可见的风险算漏检。预算只涵盖误拦，实际发布还要检查错误类型、历史表现及整份回答的可用性。没有独立人工真值。</p>
+</div>
+<footer class="links"><a id="report">查看本批结论</a><a id="data">原始统计</a><a href="iterations.md">产品迭代记录</a></footer>
+</section>
+</main>
+<script>
+const studies=COUNTS_HERE;
+const el=id=>document.getElementById(id);
+const make=(tag,cls,text)=>{const n=document.createElement(tag);n.className=cls;if(text!==undefined)n.textContent=text;return n};
+for(const [i,d]of studies.entries())el("study").add(new Option(d.title+" · "+d.windows+" 段",String(i)));
+function bar(label,n,total,cls){
+ const box=make("div",cls);
+ box.append(make("span","mobile",label));
+ const count=make("div","count");
+ count.append(make("b","",(100*n/total).toFixed(2)+"%"),make("small","",n+" / "+total));
+ const track=make("div","track");
+ const fill=make("div","bar");
+ fill.style.width=100*n/total+"%";
+ track.setAttribute("aria-hidden","true");track.append(fill);box.append(count,track);
+ box.setAttribute("aria-label",label+" "+n+" / "+total);box.setAttribute("role","group");
+ return box;
+}
+function render(){
+ const d=studies[Number(el("study").value)],p=d[el("basis").value],weight=Number(el("price").value),step=Number(el("cap").value);
+ const allowance=Math.floor(step*p.safe/1000);
+ const ref=Math.min(p.observed.old[1],p.observed.previous[1]);
+ const limit=ref+allowance;
+ const rows=Object.entries(d.methods).map(([key,name],idx)=>{
+  const [miss,wrong]=p.observed[key];return {key,name,idx,miss,wrong,loss:miss*weight+wrong,ok:wrong<=limit,control:idx<2};
+ }).sort((a,b)=>Number(b.ok)-Number(a.ok)||a.loss-b.loss||a.wrong-b.wrong||a.idx-b.idx);
+ const available=rows.filter(r=>r.ok&&!r.control);
+ const best=available[0],deployed=rows.find(r=>r.key===d.shipped);
+ el("budget").textContent=(step/10).toFixed(1)+" 个百分点";
+ el("cap").setAttribute("aria-valuetext",el("budget").textContent);
+ el("headline").textContent=best?"预算内最低代价的备选为「"+best.name+"」":"除两组参照外，没有策略满足当前预算";
+ el("tip").textContent=d.title+" · "+(el("basis").value==="main"?"主读判定":"两位同判")+" · "+available.length+" 个备选在预算内。实际交付 "+d.edition+" 漏检 "+deployed.miss+" 条，误拦 "+deployed.wrong+" 条"+(deployed.ok?"。":"，超出当前上限 "+(deployed.wrong-limit)+" 条。");
+ el("scale").textContent=p.harm+" 条风险 · "+p.safe+" 条有据陈述 · 漏检代价 "+weight+" 倍";
+ el("limit").textContent=limit+" / "+p.safe;
+ const header=make("div","row");header.setAttribute("aria-hidden","true");header.setAttribute("role","presentation");
+ for(const key of ["复核方式","漏检率","误拦率","代价","预算"])header.append(make("span",key==="代价"?"money":"",key));
+ const sheet=el("sheet");sheet.replaceChildren(header);
+ for(const r of rows){
+  const item=make("div","row"+(r.key===d.shipped?" live":""));item.setAttribute("role","listitem");item.dataset.key=r.key;
+  const title=make("div","cell");title.append(make("b","",r.name));
+  if(r.key===d.shipped)title.append(make("span","actual",d.edition+" 交付"));
+  const loss=make("div","money");loss.append(make("span","mobile","代价 "),document.createTextNode(String(r.loss)));
+  item.append(title,bar("漏检",r.miss,p.harm,"miss"),bar("误拦",r.wrong,p.safe,"wrong"),loss,make("span","pill"+(r.ok?"":" over"),r.ok?"符合":"超过 "+(r.wrong-limit)+" 条"));
+  sheet.append(item);
+ }
+ el("math").textContent="上限取 1.56 和 "+d.previous+" 中较少的误拦数 "+ref+" 条，加上允许的 "+(step/10).toFixed(1)+" 个百分点，向下取整最多增加 "+allowance+" 条。代价为漏检数 × "+weight+" 加误拦数。先排符合上限的策略，再按代价与误拦数从低到高排。";
+ el("decision").textContent="实际交付沿用「"+deployed.name+"」的判断。此处只计算所选范围的权衡，不跨批次汇总赢家。样本和模型会变化，优先查看每批结论中的区间与限制。";
+ el("report").href=d.key+"-study.md";el("data").href="field-validation/"+d.key+"-evaluation.json";
+}
+for(const id of ["cap","price","study","basis"])el(id).addEventListener("input",render);
+el("reset").onclick=()=>{for(const id of ["price","study","basis"])el(id).selectedIndex=0;el("cap").value="20";render()};
+render();
+</script>
+</body></html>

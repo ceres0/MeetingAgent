@@ -10,7 +10,7 @@
 set -eu
 uv sync --frozen --extra codex --extra speech --group speech-eval
 export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
-for part in boundaries fit regression report comparison queue consistency aliases provenance forums focus stability uncertainty
+for part in boundaries fit regression report comparison queue consistency aliases provenance forums focus stability uncertainty audit losses
 do
   .venv/bin/python -B -m "scripts.public_eval.scope_$part"
 done
@@ -23,6 +23,7 @@ done
 - `regression` 复算八批记录。训练和重放包含 2,392 个请求位置，最早三批按原有单条计分。最后五批原本只给出一条的回答另外汇总，和主表重叠，不能累计。`report` 核对[输入与策略指纹](field-validation/scope-freeze.json)、同一请求的次数、模型首答顺序、引用和读者记录、门槛及最终选择。一条候选可对应多项事实，原文中的用户或提问者不会自动成为执行者。
 - `comparison` 在实际新增撤下名额内比较原序、先少引、先多引和分层随机。另按窗口、系列重抽。每个区间都按“参照的错误率减去对照策略的错误率”显示，正数表示少犯错。它只描述当前样本。`queue` 让只看风险分的固定排序也获得同样数量的额外撤下名额。两边都保留确定的直接冲突，均不将先前恢复的内容算作新拦截。
 - `consistency` 复核同一读者获得最少话题信息时的变化。仅增加确有不同的提示及补充控制题，不影响判读或发布。`aliases` 仅看能原样还原的字母轮换和中文化名。`provenance` 估计连续照录、仅在别处找到原话和重新改述的差异。照录是弱匹配，不能自动排除发言归属错误。`forums` 和 `focus` 对称谓、讨论形式和发布时间分层。`stability` 逐次移除一个系列，并校正 15 次固定策略对比。`uncertainty` 计算允许每个争议标签变化时两组比率的上下界，同一去重陈述共用同一判断。[计算方式与局限](field-validation/scope-uncertainty.md)
+- `audit` 事后复算去除分析师接入上一轮和简称疑点后的差异。核实网页边界时另加 `--capture`，需要当时的完整原网页。`losses` 核对 31 处误拦的发生阶段，含整答退回。单靠公开账本无法证明分类理由，需用原始记录和 `--capture` 复验。
 - [试算页](review-lab.html)在第七、八、九批选择批次和判读范围，查看权重变化的影响。上限使用正确条数乘以允许的增幅后向下取整，再加到两个参照中较低的误拦条数。不能把“符合当前误拦上限”解释为发布准入。`field_scorecard` 核对[离线对照](field-scorecard.html)的来源与数字。
 
 ## 在有原始材料的电脑上独立盲审
@@ -95,6 +96,8 @@ picked="$(.venv/bin/python -B -c 'from scripts.public_eval.scope_report import l
 PYTHONPATH=src .venv/bin/python -B -m scripts.public_eval.scope_regression --shipping "$picked"
 PYTHONPATH=src .venv/bin/python -B -m scripts.public_eval.scope_service
 .venv/bin/python -B -m scripts.public_eval.scope_provenance --capture
+.venv/bin/python -B -m scripts.public_eval.scope_audit --capture
+.venv/bin/python -B -m scripts.public_eval.scope_losses --capture
 .venv/bin/python -B -m scripts.public_eval.scope_report
 git diff --exit-code -- docs/studio/field-validation
 ~~~
