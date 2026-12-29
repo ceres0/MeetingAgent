@@ -201,6 +201,7 @@ export function sentenceDialog(turn, refs = []) {
                 outside && badge("未引用", "gold"),
               ),
               snippet(source, loc),
+              outside && addToReview(source),
             ),
           ),
           ...(later
@@ -209,6 +210,7 @@ export function sentenceDialog(turn, refs = []) {
                   "sentence-proof",
                   h("strong", {}, "后续更正 · " + stamp(later)),
                   h("p", "flow-text", later.text),
+                  addToReview(later),
                 ),
               ]
             : []),
@@ -234,7 +236,7 @@ export function sentenceDialog(turn, refs = []) {
     action.disabled =
       chosen.size === 0 || Array.from(text.value.trim()).length < 2;
   }
-  for (const v of near) {
+  function place(v, index) {
     const tooLong = Array.from(v.text).length > 1000;
     if (tooLong) chosen.delete(v.id);
     const node = h("input", {
@@ -248,8 +250,8 @@ export function sentenceDialog(turn, refs = []) {
       else chosen.delete(v.id);
       changed();
     });
-    checkboxes.push(node);
-    picks.append(
+    checkboxes.splice(index, 0, node);
+    picks.insertBefore(
       h(
         "label",
         "evidence-pick",
@@ -265,6 +267,59 @@ export function sentenceDialog(turn, refs = []) {
           span("flow-text", v.text),
         ),
       ),
+      picks.children[index] || null,
+    );
+  }
+  near.forEach(place);
+
+  function addToReview(source) {
+    if (source.part !== turn.part || chosen.has(source.id)) return null;
+    if (Array.from(source.text).length > 1000)
+      return sub("该段超过 1,000 字，只能对照原文。");
+    const full = chosen.size >= 5;
+    return btn(
+      full ? "先取消一段已选发言" : "加入本次核对",
+      () => {
+        if (
+          !dialog.open ||
+          !result.isConnected ||
+          doc !== S.doc ||
+          revision !== S.doc.content_revision ||
+          source !== S.byId.get(source.id)
+        )
+          return;
+        sources.open = true;
+        if (chosen.size >= 5) {
+          const first = checkboxes.find((c) => c.checked);
+          first?.focus();
+          return;
+        }
+        let at = near.indexOf(source);
+        if (at < 0) {
+          // Evidence may be within four turns of a second selected source,
+          // outside the list around the original cursor.
+          const pos = doc.turns.indexOf(source);
+          if (pos < 0) return;
+          at = near.findIndex((t) => doc.turns.indexOf(t) > pos);
+          if (at < 0) at = near.length;
+          near.splice(at, 0, source);
+          place(source, at);
+        }
+        chosen.add(source.id);
+        const input = checkboxes[at];
+        input.checked = true;
+        changed();
+        result.replaceChildren(
+          sub("已加入本次对照，请重新核对。原回答和纪要没有改动。"),
+        );
+        input.focus({ preventScroll: true });
+        input
+          .closest("label")
+          .scrollIntoView({ block: "center", behavior: "instant" });
+      },
+      "btn sm",
+      null,
+      { title: (source.speaker || "未标注") + " · " + stamp(source) },
     );
   }
   text.addEventListener("input", changed);

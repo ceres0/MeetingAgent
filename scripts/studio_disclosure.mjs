@@ -399,6 +399,35 @@ try {
   assert.equal(await dialog.locator(".sentence-proof").count(), 0);
   await inspect.click();
   await dialog.getByText("未见明确冲突", { exact: true }).waitFor();
+  await dialog.locator(".sentence-sources summary").click();
+  await evidencePicks.nth(2).uncheck();
+  await inspect.click();
+  await dialog.getByText("未引用", { exact: true }).first().waitFor();
+  const compare = button("加入本次核对");
+  await compare.waitFor();
+  assert.equal(await evidencePicks.nth(2).isChecked(), false);
+  const requests = [];
+  const track = (r) => {
+    if (r.url().endsWith("/review-sentence"))
+      requests.push(r.postDataJSON().refs);
+  };
+  page.on("request", track);
+  await compare.first().click();
+  assert.equal(await evidencePicks.nth(2).isChecked(), true);
+  assert.equal(
+    await evidencePicks
+      .nth(2)
+      .evaluate((node) => node === document.activeElement),
+    true,
+  );
+  assert.equal(await paste.inputValue(), "采购价格下降，项目组选择年度订购。");
+  await dialog.getByText(/请重新核对/).waitFor();
+  assert.deepEqual(requests, []);
+  await page.screenshot({ path: join(out, "multi-turn-add.png") });
+  await inspect.click();
+  await dialog.getByText("未见明确冲突", { exact: true }).waitFor();
+  page.off("request", track);
+  assert.deepEqual(requests, [["t2", "t3"]]);
   await button("关闭并清空").click();
   await verifyText.click();
   assert.equal(await paste.inputValue(), "");
