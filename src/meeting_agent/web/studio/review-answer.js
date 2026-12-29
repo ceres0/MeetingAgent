@@ -29,6 +29,7 @@ function ready(source, text) {
   return (
     source.length > 0 &&
     source.length <= 5 &&
+    new Set(source).size === source.length &&
     source.every(
       (t) =>
         t && t.part === source[0].part && Array.from(t.text).length <= 1000,
@@ -59,7 +60,7 @@ export function reviewAnswer(result) {
     result.insufficient ||
     result.content_revision !== doc.content_revision ||
     !Array.isArray(result.items) ||
-    (result.items.length < 2 && !result.partial_validation) ||
+    !result.items.length ||
     result.items.length > 8 ||
     doc.turns.length < 2 ||
     result.intent === "dialogue" ||
@@ -182,12 +183,21 @@ function reviewRows(items, practice = false, partial = "") {
     const visited = inspection.state !== "skipped";
     const locations = pointers(inspection.review_evidence);
     const later = inspection.later_ref && S.byId.get(inspection.later_ref);
+    // Use the same source view for a real answer and the practice
+    // example. Context must never enter the review request or its excerpt.
+    const related = new Set([...r.refs, ...locations.map((p) => p.turn.id)]);
     const pair =
-      practice &&
-      r.source.length === 2 &&
-      locations.every((p) => !p.outside && r.refs.includes(p.turn.id)) &&
-      r.source.every((t) => locations.some((p) => p.turn.id === t.id)) &&
-      doc.turns.filter((t) => r.refs.includes(t.id));
+      visited &&
+      !later &&
+      related.size >= 2 &&
+      related.size <= 5 &&
+      locations.every(
+        ({ outside, turn }) =>
+          outside === !r.refs.includes(turn.id) &&
+          turn.part === r.source[0].part &&
+          Array.from(turn.text).length <= 1000,
+      ) &&
+      doc.turns.filter((t) => related.has(t.id));
     const node = h(
       "details",
       { class: "details checked-item", open: inspection.state === "check" },
@@ -221,6 +231,7 @@ function reviewRows(items, practice = false, partial = "") {
             ),
           ),
       visited &&
+        !pair &&
         !locations.length &&
         r.source.map((t) =>
           div(
@@ -379,7 +390,13 @@ function reviewRows(items, practice = false, partial = "") {
   const panel = h(
     "details",
     { class: "details answer-checks", open: practice },
-    h("summary", {}, "逐条严格复核 · " + total + " 条"),
+    h(
+      "summary",
+      {},
+      total === 1 && !partial
+        ? "严格复核并整理摘录"
+        : "逐条严格复核 · " + total + " 条",
+    ),
     sub(
       practice
         ? "以下是三条合成练习稿。可以先看引文再判断。点击开始才会提交给当前工作台，不调用模型。"

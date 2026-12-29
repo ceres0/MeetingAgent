@@ -2069,6 +2069,23 @@
   line-height: 1.65;
   color: var(--muted);
 }
+.excerpt-binding:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 4px 8px;
+  flex-wrap: wrap;
+  padding: 8px 10px;
+  border: 1px solid var(--stroke);
+  border-radius: 8px;
+  background: var(--light);
+  overflow-wrap: anywhere;
+}
+.excerpt-binding .tiny {
+  flex: 1 1 150px;
+}
+.excerpt-part .sentence-proof .btn {
+  margin-top: 6px;
+}
 .review-excerpt-controls {
   display: flex;
   gap: 6px 8px;

@@ -20,6 +20,7 @@ export function reviewDraft(
       (d) =>
         d.pick.node.checked &&
         !d.pick.node.disabled &&
+        d.source === d.verifiedSource &&
         d.verified === d.text.value.trim(),
     );
   const preview = btn("预览所选", show, "btn sm");
@@ -33,16 +34,35 @@ export function reviewDraft(
     preview.disabled = !chosen().length;
   }
 
-  function source(r) {
+  function source(r, use) {
     return h(
       "details",
       "details",
       h("summary", {}, "引用的原话 · " + r.source.length + " 段"),
+      sub(
+        "摘用会替换这条副本，只引用所选段落。原话和署名可能包含敏感信息，请在复制前检查。",
+      ),
       r.source.map((t) =>
         div(
           "sentence-proof",
-          h("strong", {}, (t.speaker || "未标注") + " · " + stamp(t)),
+          h(
+            "strong",
+            {},
+            "第 " +
+              t.id.slice(1) +
+              " 段 · " +
+              (t.speaker || "未标注") +
+              " · " +
+              stamp(t),
+          ),
           h("p", "flow-text", t.text),
+          Array.from(t.text.trim()).length <= 800 &&
+            Array.from(t.text.trim()).length >= 2
+            ? btn("摘用本段原话", () => use(t), "btn sm", "copy", {
+                "aria-label":
+                  "第 " + r.number + " 条摘用第 " + t.id.slice(1) + " 段原话",
+              })
+            : sub("本段超出 2 至 800 字的核对范围，请手动整理。"),
         ),
       ),
     );
@@ -70,6 +90,9 @@ export function reviewDraft(
       text,
       pick,
       original: r,
+      source: r.source,
+      verifiedSource: null,
+      undo: [],
       version: 0,
       verified: null,
       controller: null,
@@ -80,6 +103,7 @@ export function reviewDraft(
       d.controller?.abort();
       d.version++;
       d.verified = null;
+      d.verifiedSource = null;
       pick.node.checked = false;
       pick.node.disabled = true;
       const length = Array.from(text.value.trim()).length;
@@ -88,6 +112,58 @@ export function reviewDraft(
         ? "需要 2 至 800 字。"
         : "副本有改动，重新核对后才能加入。";
       reset();
+    }
+    const binding = h("div", { class: "excerpt-binding", hidden: true });
+    const citations = source(r, use);
+    function updateScope() {
+      binding.hidden = d.source === r.source;
+      binding.replaceChildren();
+      if (binding.hidden) return;
+      const used = d.source[0];
+      binding.append(
+        badge("仅第 " + used.id.slice(1) + " 段", "sea"),
+        h(
+          "span",
+          "tiny",
+          (used.speaker || "未标注") + " · 本次核对及摘录只使用这段原话",
+        ),
+        btn(
+          "撤销摘用",
+          () => {
+            if (!active()) {
+              stale();
+              return;
+            }
+            const previous = d.undo.pop();
+            if (!previous) return;
+            text.value = previous.text;
+            d.source = previous.source;
+            input();
+            updateScope();
+            text.focus();
+          },
+          "plain sm link",
+          null,
+          { "aria-label": "撤销第 " + r.number + " 条摘用" },
+        ),
+      );
+    }
+    function use(turn) {
+      if (!active()) {
+        stale();
+        return;
+      }
+      if (!r.source.includes(turn)) return;
+      // Retain the most recent edit before each switch. Keep the first
+      // snapshot too, so repeated toggles always have a path back.
+      if (d.undo.length === 8) d.undo.splice(1, 1);
+      d.undo.push({ text: text.value, source: d.source });
+      d.source = [turn];
+      text.value = turn.text.trim();
+      citations.open = false;
+      input();
+      updateScope();
+      text.focus();
     }
     const check = btn(
       "重新核对",
@@ -102,8 +178,18 @@ export function reviewDraft(
         d.controller = controller;
         note.textContent = "核对中…";
         try {
-          const response = await inspect(r, value, controller.signal);
-          if (current !== d.version || text.value.trim() !== value) return;
+          const selected = d.source;
+          const response = await inspect(
+            { refs: selected.map((t) => t.id) },
+            value,
+            controller.signal,
+          );
+          if (
+            current !== d.version ||
+            d.source !== selected ||
+            text.value.trim() !== value
+          )
+            return;
           if (!active()) {
             if (text.isConnected && box.open) stale();
             return;
@@ -128,6 +214,7 @@ export function reviewDraft(
     function reflect(v) {
       const matched = v.state === "unconfirmed";
       d.verified = matched ? text.value.trim() : null;
+      d.verifiedSource = matched ? d.source : null;
       pick.node.checked = false;
       pick.node.disabled = !matched;
       check.disabled = matched;
@@ -141,15 +228,23 @@ export function reviewDraft(
     text.addEventListener("input", input);
     return div(
       "excerpt-part",
-      div("row wrap", h("strong", {}, "第 " + r.number + " 条"), source(r)),
+      div("row wrap", h("strong", {}, "第 " + r.number + " 条"), citations),
+      binding,
       text,
       note,
       div("review-excerpt-controls", pick.view, check),
       btn(
         "恢复原句",
         () => {
+          if (!active()) {
+            stale();
+            return;
+          }
+          d.source = r.source;
+          d.undo.length = 0;
           text.value = r.text;
           input();
+          updateScope();
           reflect(info);
           reset();
           text.focus();
@@ -171,7 +266,7 @@ export function reviewDraft(
     ];
     if (partial) result.push(partial);
     for (const d of values) {
-      const citations = d.original.source
+      const citations = d.source
         .map(
           (t) =>
             "第 " +
@@ -182,10 +277,17 @@ export function reviewDraft(
         .join("、");
       if (d.original.caution && d.original.text.trim() === d.verified)
         result.push("原回答提醒 · " + d.original.caution);
-      const amended = d.verified !== d.original.text.trim();
-      result.push(
-        (amended ? "经编辑 · " : "") + d.verified + " [" + citations + "]",
-      );
+      const picked = d.source !== d.original.source;
+      const verbatim = picked && d.source[0].text.trim() === d.verified;
+      const amended = picked || d.verified !== d.original.text.trim();
+      const entry = verbatim
+        ? "摘用原话 · " +
+          (d.source[0].speaker || "未标注") +
+          "「" +
+          d.verified +
+          "」"
+        : (amended ? "经编辑 · " : "") + d.verified;
+      result.push(entry + " [" + citations + "]");
     }
     return result.join("\n");
   }
@@ -234,6 +336,9 @@ export function reviewDraft(
       d.version++;
       d.controller?.abort();
       d.verified = null;
+      d.undo.length = 0;
+      d.verifiedSource = null;
+      d.source = d.original.source;
       d.pick.node.checked = false;
       d.text.value = "";
     }
@@ -247,7 +352,7 @@ export function reviewDraft(
     "details review-excerpt",
     h("summary", {}, "整理核对稿"),
     sub(
-      "可修改副本。点击重新核对才会提交到当前工作台，引用不变，不调用模型。请对照引文后手动勾选。只在此处编辑，收起会清空副本和选择。",
+      "可修改副本或从原引用中摘用一段。点击重新核对才会提交到当前工作台，不调用模型。请对照原话后手动勾选。收起会清空副本和选择。",
     ),
     editor,
     controls,

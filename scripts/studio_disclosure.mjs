@@ -1008,6 +1008,86 @@ try {
   assert.equal(calls, 3);
   summary.semanticSpanFixture = true;
 
+  // An ordinary one-item answer with no numeric recovery still needs a
+  // route to the excerpt. Background turns must never be offered as sources.
+  const single = {
+    ...result,
+    withheld: [],
+    claim_checks: {
+      attempts: 0,
+      local_model: false,
+      not_scored: 0,
+      failed: false,
+    },
+  };
+  const singleJob = { ...job, job_id: "one-quote", result: single };
+  await page.route(
+    endpoint,
+    (r) => r.fulfill({ json: { ...doc, recent_jobs: [singleJob] } }),
+    { times: 1 },
+  );
+  await page.reload();
+  await button("打开会议助手").click();
+  const oneAnswer = page.locator("#ans-one-quote");
+  await oneAnswer.waitFor();
+  await page.evaluate(() =>
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: {
+        writeText: async (v) => {
+          document.documentElement.dataset.copied = v;
+        },
+      },
+    }),
+  );
+  const lookups = [];
+  const inspectReply = (q) => {
+    if (q.url().endsWith("/review-sentence")) lookups.push(q.postDataJSON());
+  };
+  page.on("request", inspectReply);
+  const oneSummary = oneAnswer.getByText("严格复核并整理摘录", { exact: true });
+  await oneSummary.click();
+  await oneAnswer.getByRole("button", { name: "开始逐条核对" }).click();
+  await oneAnswer.getByText(/已核对 1 \/ 1 条/).waitFor();
+  await oneAnswer.getByText("整理核对稿", { exact: true }).click();
+  await oneAnswer.getByText("引用的原话 · 1 段", { exact: true }).click();
+  const extract = oneAnswer.getByRole("button", { name: /摘用第 .* 段原话/ });
+  assert.equal(await extract.count(), 1);
+  await extract.click();
+  assert.equal(lookups.length, 1);
+  assert.equal(
+    await oneAnswer.getByLabel("第 1 条核对副本").inputValue(),
+    sources[2],
+  );
+  await oneAnswer.getByRole("button", { name: "重新核对第 1 条" }).click();
+  await oneAnswer
+    .getByRole("checkbox", { name: "加入第 1 条" })
+    .check({ timeout: 5000 });
+  assert.deepEqual(
+    lookups.map((x) => x.refs),
+    [["t3"], ["t3"]],
+  );
+  assert(lookups.every((v) => v.strict_evidence));
+  await oneAnswer.getByRole("button", { name: "预览所选" }).click();
+  const oneOutput = await oneAnswer.getByLabel("复制前预览").inputValue();
+  assert(oneOutput.includes("摘用原话 · 小徐「" + sources[2] + "」"));
+  assert(oneOutput.includes("第 3 段") && !oneOutput.includes("第 1 段"));
+  assert(!oneOutput.includes(sources[0]));
+  assert(await oneAnswer.evaluate((n) => n.scrollWidth <= n.clientWidth + 1));
+  await oneAnswer.getByLabel("复制前预览").scrollIntoViewIfNeeded();
+  await page.screenshot({ path: join(out, "single-excerpt.png") });
+  await oneSummary.click();
+  await oneAnswer.locator(".review-excerpt").waitFor({ state: "detached" });
+  assert.equal(await oneAnswer.locator("textarea").count(), 0);
+  page.off("request", inspectReply);
+  await oneAnswer.getByRole("button", { name: "复制回答" }).click();
+  const initialWording = await page.evaluate(
+    () => document.documentElement.dataset.copied,
+  );
+  assert(initialWording.includes(result.items[0].text));
+  assert(!initialWording.includes("摘用原话"));
+  summary.singleQuote = true;
+
   const many = {
     title: "多段依据回看演练",
     parts: [

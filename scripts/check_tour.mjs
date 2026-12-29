@@ -235,10 +235,87 @@ try {
   assert.equal(await exportView.count(), 0);
   await click("预览所选");
   assert.doesNotMatch(await exportView.inputValue(), /再次核对|程帆/);
+  const thirdDraft = tray.locator(".excerpt-part").nth(2);
+  const changeTo = async (n) => {
+    await thirdDraft.getByText("引用的原话 · 2 段", { exact: true }).click();
+    await click("第 3 条摘用第 " + n + " 段原话");
+    assert(await include(3).isDisabled());
+    assert(!(await include(3).isChecked()));
+    assert.equal(await exportView.count(), 0);
+  };
+  const priorNote = "核对中保留的编辑内容。";
+  await edit(3).fill(priorNote);
+  await changeTo(3);
+  assert.match(await edit(3).inputValue(), /终端版本已经更新/);
+  assert.equal(practiceCalls.length, 5);
+  await click("撤销第 3 条摘用");
+  assert.equal(await edit(3).inputValue(), priorNote);
+  await changeTo(3);
+  await click("重新核对第 3 条");
+  await include(3).check({ timeout: 5000 });
+  assert.deepEqual(practiceCalls[5].refs, ["t3"]);
+  await include(1).uncheck();
+  await click("预览所选");
+  const reduced = await exportView.inputValue();
+  assert.match(
+    reduced,
+    /摘用原话 · 程帆「新城项目的终端版本已经更新，取件页保留了人工呼叫。」/,
+  );
+  assert.match(reduced, /第 3 段/);
+  assert.doesNotMatch(reduced, /第 8 段|旨在|误扫付款码/);
+  await check("quoted excerpt landscape");
+  await thirdDraft.scrollIntoViewIfNeeded();
+  await shot("select-quote");
+  await changeTo(8);
+  assert.equal(practiceCalls.length, 6);
+  assert.match(await edit(3).inputValue(), /误扫付款码/);
+  // Restore the initial references after changing the selected source
+  // while a check with identical wording and a different reference is in flight.
+  let unblockSource;
+  const waitSource = new Promise((resolve) => {
+    unblockSource = resolve;
+  });
+  await p.route(
+    gate,
+    async (r) => {
+      await waitSource;
+      await r.abort().catch(() => {});
+    },
+    { times: 1 },
+  );
+  await edit(3).fill(practiceCalls[5].text);
+  const pending = p.waitForRequest((r) => r.url().endsWith("/review-sentence"));
+  await click("重新核对第 3 条");
+  await pending;
+  await changeTo(3);
+  unblockSource();
+  await tray.locator('[aria-busy="true"]').waitFor({ state: "detached" });
+  assert(await include(3).isDisabled());
+  assert.deepEqual(practiceCalls[6].refs, ["t8"]);
+  assert.equal(practiceCalls[6].text, practiceCalls[5].text);
+  await click("撤销第 3 条摘用");
+  assert.match(
+    await thirdDraft.locator(".excerpt-binding").innerText(),
+    /仅第 8 段/,
+  );
+  assert.equal(await edit(3).inputValue(), practiceCalls[6].text);
+  await click("撤销第 3 条摘用");
+  assert.match(
+    await thirdDraft.locator(".excerpt-binding").innerText(),
+    /仅第 3 段/,
+  );
+  assert(await include(3).isDisabled());
+  await click("撤销第 3 条摘用");
+  assert.equal(await edit(3).inputValue(), priorNote);
+  assert(!(await thirdDraft.locator(".excerpt-binding").isVisible()));
+  await click("恢复第 3 条原句");
+  assert.match(await edit(3).inputValue(), /旨在/);
+  assert(!(await thirdDraft.locator(".excerpt-binding").isVisible()));
+  assert(await include(3).isDisabled());
   await tray.locator("summary").first().click();
   await tray.locator("textarea").first().waitFor({ state: "detached" });
   assert.equal(await tray.locator("input:checked").count(), 0);
-  assert.equal(practiceCalls.length, 5);
+  assert.equal(practiceCalls.length, 7);
   assert.deepEqual(practiceCalls[3].refs, ["t10"]);
   await click("单独核对第 3 条");
   const wording = window.getByLabel("待核对的纪要");
@@ -247,7 +324,7 @@ try {
   await wording.fill("终端版本已经更新。晚高峰仍会有人误扫付款码。");
   await click("核对这一句");
   await window.getByText("未见明确冲突", { exact: true }).waitFor();
-  assert.deepEqual(practiceCalls[5].refs, ["t3", "t8"]);
+  assert.deepEqual(practiceCalls[7].refs, ["t3", "t8"]);
   await click("关闭并清空");
   await p.setViewportSize({ width: 1440, height: 960 });
   await home();
