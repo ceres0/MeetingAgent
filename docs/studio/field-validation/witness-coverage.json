@@ -1,0 +1,87 @@
+{
+  "cuts": {
+    "A": {
+      "already_flagged": 5,
+      "checked": 100,
+      "expanded": 12,
+      "new": 10,
+      "no_signal": 123,
+      "visible": 138
+    },
+    "A_agreed": {
+      "already_flagged": 4,
+      "checked": 100,
+      "expanded": 12,
+      "new": 10,
+      "no_signal": 122,
+      "visible": 136
+    },
+    "C": {
+      "already_flagged": 2,
+      "checked": 8,
+      "expanded": 4,
+      "new": 4,
+      "no_signal": 17,
+      "visible": 23
+    },
+    "R": {
+      "already_flagged": 3,
+      "checked": 29,
+      "expanded": 12,
+      "new": 11,
+      "no_signal": 44,
+      "visible": 58
+    },
+    "R_agreed": {
+      "already_flagged": 2,
+      "checked": 14,
+      "expanded": 7,
+      "new": 6,
+      "no_signal": 24,
+      "visible": 32
+    },
+    "T": {
+      "already_flagged": 0,
+      "checked": 7,
+      "expanded": 3,
+      "new": 3,
+      "no_signal": 13,
+      "visible": 16
+    },
+    "U": {
+      "already_flagged": 2,
+      "checked": 10,
+      "expanded": 3,
+      "new": 3,
+      "no_signal": 10,
+      "visible": 15
+    },
+    "\u4e3b\u4f53": {
+      "already_flagged": 0,
+      "checked": 4,
+      "expanded": 1,
+      "new": 1,
+      "no_signal": 6,
+      "visible": 7
+    },
+    "\u6697\u56e0": {
+      "already_flagged": 2,
+      "checked": 7,
+      "expanded": 4,
+      "new": 4,
+      "no_signal": 13,
+      "visible": 19
+    }
+  },
+  "input": "673b333adddbc375c8e473b00fab59834645e286719903b0667b368c283bea7e",
+  "model_calls": 0,
+  "totals": {
+    "checked": 139,
+    "entries": 60,
+    "new_problem_requests": 10,
+    "new_supported_only": 9,
+    "recommend": 27,
+    "requests": 164,
+    "retained": 211
+  }
+}

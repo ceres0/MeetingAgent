@@ -1,0 +1,124 @@
+{
+  "controls": {
+    "aim": {
+      "pairs": 31,
+      "separated": 0,
+      "stopped_edited": 0,
+      "stopped_plain": 0
+    },
+    "citation": {
+      "pairs": 71,
+      "separated": 71,
+      "stopped_edited": 71,
+      "stopped_plain": 0
+    },
+    "voice": {
+      "pairs": 82,
+      "separated": 82,
+      "stopped_edited": 82,
+      "stopped_plain": 0
+    }
+  },
+  "evaluation": "ce2a10cd28dbe2b225c370a8661440aa81dad9e8532ae6762262fbf147a220b1",
+  "history": "a4128058e3bbe3ef079ea3859903287fb5981514f76205757452d01cd23f52b0",
+  "log": "4b622d4f44447aa0930a1e64188060fe813b388d2549a8d2f6ad38a62edb3d2d",
+  "requests": {
+    "all_held_after_validation": 8,
+    "any_visible": 132,
+    "mixed_after": 15,
+    "mixed_reply": 25,
+    "only_supported_and_useful": 67,
+    "requests": 164,
+    "risk_visible": 51,
+    "some_held": 11,
+    "supported_lost_on_error": 11,
+    "unknown_visible": 15,
+    "useful_visible": 86,
+    "whole_failed": 24,
+    "with_risk": 71
+  },
+  "selected": "current",
+  "service": {
+    "extra_generation": 0,
+    "nli": 0,
+    "requests": 164,
+    "time_ms": {
+      "count": 164,
+      "p50": 4.477,
+      "p95": 14.212,
+      "total": 869.131
+    }
+  },
+  "summary": {
+    "A": 155,
+    "R": 84,
+    "U": 17,
+    "X": 0,
+    "by_kind": {
+      "A": [
+        122,
+        136
+      ],
+      "C": [
+        23,
+        29
+      ],
+      "O": [
+        8,
+        17
+      ],
+      "P": [
+        16,
+        19
+      ],
+      "S": [
+        11,
+        17
+      ],
+      "T": [
+        16,
+        21
+      ]
+    },
+    "errors": 75,
+    "false": 17,
+    "false_pct": 10.968,
+    "miss": 58,
+    "miss_pct": 69.048,
+    "n": 256,
+    "types": {
+      "\u4e3b\u4f53": [
+        7,
+        11
+      ],
+      "\u5171\u8bc6": [
+        0,
+        0
+      ],
+      "\u53cd\u5411": [
+        0,
+        0
+      ],
+      "\u53d1\u8a00": [
+        9,
+        10
+      ],
+      "\u663e\u56e0": [
+        2,
+        2
+      ],
+      "\u6697\u56e0": [
+        19,
+        23
+      ],
+      "\u6761\u4ef6": [
+        2,
+        4
+      ]
+    },
+    "uncertain_stopped": 2,
+    "usable": 138,
+    "warnings": 10
+  },
+  "version": "1.66.0"
+}

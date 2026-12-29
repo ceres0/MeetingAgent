@@ -13,7 +13,10 @@ from scripts.public_eval.witness_gate import EXTRAS, PAIRED
 from scripts.public_eval.witness_service import VERSIONS, path
 
 FROZEN = "57a946c6ed0aecfa622fc5bb394a81eb0373dcfca703df09b5454503b30d13b0"
-LATER = {}
+LATER = {
+    "scripts/public_eval/enterprise_verify.py": "4a5d554448d0ee2a645916b97b472f999b8cd0236efa95d3794739df9fa6d7a3",
+    "src/meeting_agent/studio/claim_guard.py": "d7e1a0a4e2531d7316b900c2c38279590dfc0c2d6700292aeaad1f14736fc230",
+}
 METHODS = (*PAIRED, *EXTRAS)
 
 

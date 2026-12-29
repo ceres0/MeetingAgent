@@ -123,6 +123,10 @@ jobs:
         run: |
           uv run --frozen --extra codex python -m scripts.public_eval.link_report
           uv run --frozen --extra codex python -m scripts.public_eval.bullet_report
+          uv run --frozen --extra codex python -m scripts.public_eval.witness_report
+          uv run --frozen --extra codex python -m scripts.public_eval.witness_stress
+          uv run --frozen --extra codex python -m scripts.public_eval.witness_assisted
+          uv run --frozen --extra codex python -m scripts.public_eval.witness_triage
       - name: Keep the version comparison in sync with the measured results
         run: uv run --extra codex python -m scripts.public_eval.field_scorecard
       - run: uv run --extra codex ruff check .

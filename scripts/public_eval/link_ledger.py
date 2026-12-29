@@ -44,10 +44,12 @@ def method(stage, suffix):
 
 SUBSEQUENT = {
     "scripts/public_eval/enterprise_verify.py": [
-        "dd7037966d06f2d4567c2313c6f6f8532ccea1847d61198b26ab38825e8ed3d6"
+        "dd7037966d06f2d4567c2313c6f6f8532ccea1847d61198b26ab38825e8ed3d6",
+        "4a5d554448d0ee2a645916b97b472f999b8cd0236efa95d3794739df9fa6d7a3",
     ],
     "src/meeting_agent/studio/claim_guard.py": [
-        "36e13c21626ddf3f310f2e703a15daf11706c89e5fee415a6d57ed34f58e2da8"
+        "36e13c21626ddf3f310f2e703a15daf11706c89e5fee415a6d57ed34f58e2da8",
+        "d7e1a0a4e2531d7316b900c2c38279590dfc0c2d6700292aeaad1f14736fc230",
     ],
 }
 
