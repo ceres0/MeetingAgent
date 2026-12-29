@@ -223,7 +223,91 @@ async function checkExchangeReader(width) {
   const label = (name) => p.getByRole("radio", { name, exact: true });
   const ref = (n) =>
     p.getByRole("checkbox", { name: "选第 " + n + " 段为判断依据" });
+  await p.locator("#practice").click();
+  const onlyCited = p.getByRole("checkbox", { name: "只看纪要引用" });
+  assert(await p.locator("#files").isHidden());
+  assert(await p.locator("#reveal").isDisabled());
+  assert.equal(await p.locator("#source .phrase:visible").count(), 3);
+  await ref(1).check();
+  await onlyCited.check();
+  assert.equal(await p.locator("#source .phrase:visible").count(), 1);
+  assert.match(await p.locator("#scope").innerText(), /已勾选的上下文 1 段/);
+  await onlyCited.uncheck();
+  assert(await ref(1).isChecked());
+  await ref(1).uncheck();
+  const practiceAnswers = [
+    ["主体或对象", "换了执行方或对象", "有相反证据或改变原意", [2]],
+    ["因果或条件", "新增目的、手段等隐含联系", "有相反证据或改变原意", [1, 3]],
+    ["有依据且回应问题", null, null, [2]],
+    ["其他错误", null, "没有足够依据", [1, 3]],
+    ["主体或对象", "换了发言人", "有相反证据或改变原意", [2, 3]],
+    ["因果或条件", "改变或遗漏必要条件", "有相反证据或改变原意", [1, 2]],
+    ["范围或时间", null, "有相反证据或改变原意", [2]],
+    ["有依据但未回应核心问题", null, null, [1]],
+    ["难判", null, null, [1, 2]],
+  ];
+  for (let i = 0; i < practiceAnswers.length; i++) {
+    const [kind, category, reason, refs] = practiceAnswers[i];
+    assert(!(await onlyCited.isChecked()));
+    assert(await p.locator("#explain").isHidden());
+    await label(kind).check();
+    if (category) await label(category).check();
+    if (reason) await label(reason).check();
+    for (const j of refs) await ref(j).check();
+    await p.locator("#reveal").click();
+    assert.match(await p.locator("#explain").innerText(), /首次分类一致/);
+    if (i === 1) {
+      const exerciseAudit = await new AxeBuilder({ page: p })
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+        .analyze();
+      assert.deepEqual(
+        exerciseAudit.violations.map((v) => [v.id, v.nodes[0].failureSummary]),
+        [],
+      );
+      assert(
+        await p.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth + 1,
+        ),
+      );
+      if (out)
+        await p.screenshot({
+          path: resolve(out, "practice-reader-" + width + ".png"),
+          fullPage: true,
+        });
+    }
+    if (i + 1 < practiceAnswers.length) await p.locator("#next").click();
+  }
+  assert.match(
+    await p.locator("#lesson-count").innerText(),
+    /首次分类一致 9 道/,
+  );
+  await p.locator("#leave").click();
+  assert(await p.locator("#intro").isVisible());
+  assert.equal(await p.locator("#explain").textContent(), "");
+  await p.locator("#practice").click();
+  await label("难判").check();
+  await ref(1).check();
+  await p.locator("#reveal").click();
+  assert.match(await p.locator("#explain").innerText(), /请对照示例/);
+  assert.match(
+    await p.locator("#explain").innerText(),
+    /首次判断没有选第 2 段/,
+  );
+  await label("有依据且回应问题").check();
+  assert.match(
+    await p.locator("#lesson-count").innerText(),
+    /首次分类一致 0 道/,
+  );
+  await p.locator("#leave").click();
   await put("open", sample);
+  await p.locator("#work").waitFor();
+  assert(await p.locator("#files").isVisible());
+  assert(await p.locator("#reveal").isHidden());
+  assert(await p.locator("#lesson-run").isHidden());
+  assert.equal(await p.locator("#work input:checked").count(), 0);
+  await onlyCited.check();
+  assert.equal(await p.locator("#source .phrase:visible").count(), 2);
+  await onlyCited.uncheck();
   await label("因果或条件").check();
   await label("有相反证据或改变原意").check();
   await ref(4).check();

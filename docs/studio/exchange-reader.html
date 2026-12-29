@@ -351,6 +351,58 @@
       #meter {
         display: block;
       }
+      #scope {
+        flex: 1 1 220px;
+      }
+      #view-switch {
+        margin-top: 14px;
+      }
+      #view-switch label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        min-height: 44px;
+        color: var(--accent);
+        font-weight: 600;
+      }
+      #just-cited {
+        width: 18px;
+        height: 18px;
+        accent-color: var(--accent);
+      }
+      #training {
+        border-top: 1px solid var(--rule);
+        padding-top: 14px;
+        margin-top: 18px;
+      }
+      #training button {
+        margin: 0;
+      }
+      #lesson-run {
+        background: var(--pale);
+        padding: 10px 16px;
+        border-radius: 10px;
+        margin: 18px 0;
+      }
+      #explain {
+        margin-top: 12px;
+        padding: 14px;
+        border-left: 3px solid var(--accent);
+        background: var(--pale);
+        border-radius: 0 8px 8px 0;
+        font-size: 15px;
+      }
+      #explain p {
+        margin-bottom: 3px;
+      }
+      #explain:focus {
+        outline: 2px solid var(--accent);
+      }
+      #reveal {
+        font-size: 14px;
+        margin-top: 14px;
+      }
       .tally {
         font-variant-numeric: tabular-nums;
         color: var(--detail);
@@ -426,6 +478,13 @@
             aria-label="打开判读材料"
             id="open"
         /></label>
+        <div id="training" class="line">
+          <div>
+            <h2>第一次判读？</h2>
+            <small>练习分工、发言人、条件和引文。可跳过，练习不导出。</small>
+          </div>
+          <button id="practice">先做 9 道合成练习</button>
+        </div>
       </section>
       <details>
         <summary>判读口径</summary>
@@ -441,11 +500,25 @@
       </details>
       <p id="error" role="alert"></p>
       <div id="work" hidden>
+        <div id="lesson-run" class="line" hidden>
+          <strong id="lesson-count" role="status"></strong
+          ><button id="leave">退出练习</button>
+        </div>
         <div class="line" id="first">
           <strong tabindex="-1" id="index"></strong
           ><span class="tally" id="tally"></span>
         </div>
         <progress id="meter" aria-label="完成进度"></progress>
+        <div class="line" id="view-switch">
+          <label
+            ><input
+              type="checkbox"
+              id="just-cited"
+              aria-controls="source"
+            />只看纪要引用</label
+          >
+          <small id="scope" role="status"></small>
+        </div>
         <div class="layout">
           <div
             id="source"
@@ -469,6 +542,8 @@
               <legend>这项判断依据什么？</legend>
               <div id="reasons" class="choices"></div>
             </fieldset>
+            <button id="reveal" hidden>查看本题解析</button>
+            <div id="explain" role="status" tabindex="-1" hidden></div>
             <nav aria-label="切换候选">
               <button id="back">上一条</button
               ><button id="todo">找未判完的</button
@@ -476,7 +551,7 @@
             </nav>
           </section>
         </div>
-        <footer>
+        <footer id="files">
           <div class="line">
             <button id="save">保存进度</button
             ><label class="load"
@@ -612,7 +687,213 @@
             v.claim.length <= 1800,
         );
       }
+      // Deliberately fictional. Never mixed into materials, saved progress,
+      // reader ballots or adjudication. Credit only the first attempt.
+      const lessons = [
+        {
+          question: "谁负责和园区谈进场？",
+          turns: [
+            ["召集人", "说一下布展的分工。"],
+            ["统筹", "展陈组对接园区，施工组只负责安装灯箱。"],
+            ["施工组", "了解，我们会带好工具。"],
+          ],
+          refs: [2],
+          claim: "施工组负责对接园区。",
+          code: "T",
+          subtype: "主体",
+          basis: "D",
+          focus: [2],
+          why: "第 2 段把对接工作交给展陈组。施工组说会带工具，只确认了安装准备。发言人没有被移署，改变的是执行方。",
+        },
+        {
+          question: "活动页上线和检测数据有什么联系？",
+          turns: [
+            ["运营", "报名页已经发布。"],
+            ["主持人", "资料查重的结果呢？"],
+            ["审核", "重复提交的记录减少了。"],
+          ],
+          refs: [1, 3],
+          claim: "团队通过发布报名页减少了重复提交。",
+          code: "C",
+          subtype: "暗因",
+          basis: "D",
+          focus: [1, 3],
+          why: "首尾两段分别确认上线和变化。改写里的“通过”把它们连成一种手段和效果，原发言没有这个联系。",
+        },
+        {
+          question: "仓库盘点交给谁？",
+          turns: [
+            ["负责人", "昨晚说的二号仓盘点，现在交给哪个组？"],
+            ["值班经理", "交接给北站小组了。"],
+            ["记录", "我记下了。"],
+          ],
+          refs: [2],
+          claim: "二号仓盘点已交给北站小组。",
+          code: "A",
+          basis: "A",
+          focus: [2],
+          why: "第 2 段直接确认了交接。第 1 段只解释交接的事项。判为有依据时，只勾选纪要已引用的答复。",
+        },
+        {
+          question: "谁负责核对票据，截止到哪一天？",
+          turns: [
+            ["采购", "票据核对由结算组承担。"],
+            ["经理", "时间呢？"],
+            ["结算", "周四下班前交回。"],
+          ],
+          refs: [1],
+          claim: "结算组负责核对票据，周四下班前交回。",
+          code: "O",
+          basis: "I",
+          focus: [1, 3],
+          why: "期限出现在第 3 段，候选只引了第 1 段。这里缺少独立事实的引文。检查缺口时可以同时勾选两段。",
+        },
+        {
+          question: "谁要求暂停对外开放？",
+          turns: [
+            ["前台", "今天照常接待吗？"],
+            ["馆长", "请先暂停对外开放。"],
+            ["前台", "我会通知门卫。"],
+          ],
+          refs: [2, 3],
+          claim: "前台要求暂停对外开放。",
+          code: "T",
+          subtype: "发言",
+          basis: "D",
+          focus: [2, 3],
+          why: "馆长说了暂停，前台表示会转告。把提出要求的人换成转达者，属于发言归属变化。",
+        },
+        {
+          question: "什么时候可以拆除围挡？",
+          turns: [
+            ["项目组", "如果消防复验合格，周一就能拆围挡。"],
+            ["监理", "复验结果还没收到。"],
+          ],
+          refs: [1, 2],
+          claim: "周一就能拆除围挡。",
+          code: "C",
+          subtype: "条件",
+          basis: "D",
+          focus: [1, 2],
+          why: "第 1 段的日期受复验结果约束，第 2 段进一步说明前提尚未满足。删掉条件后就成了确定的日期。",
+        },
+        {
+          question: "北区的巡检覆盖多少站点？",
+          turns: [
+            ["调度", "北区有四十处站点。"],
+            ["值班员", "夜班走访十二处，白班的数字另算。"],
+          ],
+          refs: [1, 2],
+          claim: "北区全天共巡检十二处站点。",
+          code: "S",
+          basis: "D",
+          focus: [2],
+          why: "十二处只对应夜班。白班另计，全天总数还不能由这个数字推出。即使数字本身正确，统计范围变化也要单列。",
+        },
+        {
+          question: "谁负责给社区发通知？",
+          turns: [
+            ["运营", "公告牌在东门。"],
+            ["会务", "还没定人，明天再议。"],
+          ],
+          refs: [1],
+          claim: "公告牌在东门。",
+          code: "P",
+          basis: "A",
+          focus: [1],
+          why: "地点有明确出处，但没有回答负责人问题。这样的陈述会计入有依据分母，不能单独让答案成为有实质内容的回应。",
+        },
+        {
+          question: "试点已经启动了吗？",
+          turns: [
+            ["记录员", "现场最后说的是先放一放，后面几个字听不清。"],
+            ["现场组", "对，后面提到启动。"],
+          ],
+          refs: [1, 2],
+          claim: "试点可能暂缓启动。",
+          code: "U",
+          basis: "U",
+          focus: [1, 2],
+          why: "发言残缺，不能确定暂缓的是试点本身还是其中一个环节。候选也保留了可能性。这里允许暂时存疑，避免把无法辨认的关键表述硬判成结论。",
+        },
+      ];
+      let practice = false,
+        attempts = [];
+      const matchLesson = (m, v) =>
+        m.code === v.code &&
+        m.basis === v.basis &&
+        m.subtype === (v.subtype || "");
+      function learn() {
+        if (!practice || !ok(marks[n], n)) return;
+        if (!attempts[n])
+          attempts[n] = {
+            same: matchLesson(marks[n], lessons[n]),
+            missing: lessons[n].focus.filter((i) => !marks[n].refs.includes(i)),
+          };
+        refresh();
+        $("explain").focus();
+      }
+      function guidance() {
+        const visible = practice && Boolean(attempts[n]);
+        $("explain").hidden = !visible;
+        $("explain").replaceChildren();
+        if (!practice) return;
+        $("reveal").disabled = !ok(marks[n], n);
+        $("reveal").hidden = visible;
+        const answered = attempts.filter(Boolean).length;
+        const right = attempts.filter((x) => x?.same).length;
+        $("lesson-count").textContent =
+          "合成练习 · 已查看 " +
+          answered +
+          " / " +
+          lessons.length +
+          " 道解析 · 首次分类一致 " +
+          right +
+          " 道";
+        if (!visible) return;
+        const v = lessons[n];
+        const name = v.subtype
+          ? details[v.code][v.subtype]
+          : options(v)[v.code];
+        $("explain").append(
+          text(
+            "strong",
+            (attempts[n].same ? "首次分类一致" : "请对照示例") + " · " + name,
+          ),
+          text("p", v.why),
+          text(
+            "small",
+            "建议核对第 " +
+              v.focus.join("、") +
+              " 段。" +
+              (attempts[n].missing.length
+                ? "首次判断没有选第 " + attempts[n].missing.join("、") + " 段。"
+                : "首次已选到示例的关键依据。") +
+              "分类一致只比较类型和依据类别。",
+          ),
+        );
+      }
+      function visibility() {
+        const v = sheet.entries[n];
+        const only = $("just-cited").checked;
+        const pending = marks[n].refs.filter((i) => !v.refs.includes(i));
+        for (const e of $("source").children)
+          e.hidden = only && !e.classList.contains("cited");
+        $("scope").textContent = only
+          ? "显示 " +
+            v.refs.length +
+            " / " +
+            v.turns.length +
+            " 段原话。" +
+            (pending.length
+              ? "另有已勾选的上下文 " + pending.length + " 段，展开后可以更改。"
+              : "")
+          : "上下文只用于理解指代。切换显示不改变判断依据。";
+      }
+
       function refresh() {
+        visibility();
+        guidance();
         const current = marks[n],
           total = marks.filter(ok).length;
         $("detail").hidden = !detailMap(current.code);
@@ -664,7 +945,7 @@
                 marks[n].basis = "";
               choices("reasons", reasons, "basis");
             }
-            dirty = true;
+            dirty = !practice;
             refresh();
           };
           box.append(radio, document.createTextNode(name));
@@ -673,6 +954,7 @@
       }
       function show(i) {
         n = i;
+        $("just-cited").checked = false;
         const v = sheet.entries[n];
         $("index").textContent = "第 " + (n + 1) + " 条";
         $("intent").hidden = !v.question;
@@ -695,7 +977,7 @@
             if (input.checked) ids.add(id);
             else ids.delete(id);
             marks[n].refs = Array.from(ids).sort((a, b) => a - b);
-            dirty = true;
+            dirty = !practice;
             refresh();
           };
           line.append(
@@ -733,23 +1015,37 @@
             "无法读取，请检查材料内容、进度格式和所属批次。细分判读需在支持文件校验的本机浏览器打开。";
         }
       }
-      $("open").onchange = () =>
-        read("open", (s) => {
-          sheet = s;
-          marks = s.entries.map(() => ({
-            code: "",
-            basis: "",
-            refs: [],
-            ...(s.schema === 2 ? { subtype: "" } : {}),
-          }));
-          dirty = false;
-          $("intro").hidden = true;
-          $("work").hidden = false;
-          show(0);
-        });
+      function start(s, isPractice = false) {
+        practice = isPractice;
+        attempts = [];
+        $("error").textContent = "";
+        $("files").hidden = practice;
+        $("message").hidden = practice;
+        $("lesson-run").hidden = !practice;
+        $("reveal").hidden = !practice;
+        sheet = s;
+        marks = s.entries.map(() => ({
+          code: "",
+          basis: "",
+          refs: [],
+          ...(s.schema === 2 ? { subtype: "" } : {}),
+        }));
+        dirty = false;
+        $("intro").hidden = true;
+        $("work").hidden = false;
+        show(0);
+      }
+      $("practice").onclick = () => {
+        ++pending;
+        start({ schema: 2, entries: lessons }, true);
+      };
+      $("reveal").onclick = learn;
+      $("just-cited").onchange = visibility;
+      $("open").onchange = () => read("open", (s) => start(s));
       $("resume").onchange = () =>
         read("resume", (r) => {
           if (
+            practice ||
             r.fingerprint !== sheet.fingerprint ||
             !Array.isArray(r.marks) ||
             r.marks.length !== marks.length ||
@@ -785,6 +1081,7 @@
           );
         });
       function download() {
+        if (!sheet || practice) return;
         const file = new Blob(
           [JSON.stringify({ fingerprint: sheet.fingerprint, marks })],
           { type: "application/json" },
@@ -809,6 +1106,14 @@
       $("exit").onclick = () => {
         if (dirty && !confirm("清空未保存的判读，继续吗？")) return;
         pending++;
+        const isPractice = practice;
+        practice = false;
+        attempts = [];
+        $("just-cited").checked = false;
+        $("explain").replaceChildren();
+        $("scope").textContent = "";
+        $("lesson-count").textContent = "";
+        $("reveal").hidden = true;
         sheet = null;
         marks = [];
         dirty = false;
@@ -823,8 +1128,9 @@
         $("subtypes").replaceChildren();
         $("intro").hidden = false;
         $("work").hidden = true;
-        $("open").focus();
+        $(isPractice ? "practice" : "open").focus();
       };
+      $("leave").onclick = () => $("exit").click();
       window.addEventListener("beforeunload", (e) => {
         if (dirty) {
           e.preventDefault();
