@@ -53,14 +53,14 @@ PYTHONPATH=src "$modelpy" -B -m scripts.public_eval.witness_triage --capture "$n
 
 ## 原程序对照
 
-在含完整发布历史的 1.66 工作树中运行。各版本均由 Git 对象导出独立应用代码。评测脚本和公开账本使用 1.66 的版本。保守对照只在 1.65 离线进程临时关闭新增撤下。重放网关检查输入、系统指令和调用次数，不访问推理服务。无原始首答时只运行公开检查。
+在含完整发布历史的 1.66 工作树中运行。1.66.1 只更新演练展示与版本标识。下列服务回放明确选取 [1.66.0](https://github.com/ceres0/MeetingAgent/commit/c18272fd32644ecfb999dbccb022e88008afac28) 的应用代码，避免把网页补丁当作新的语义实验。各版本均由 Git 对象导出独立应用代码。评测脚本和公开账本使用 1.66 的版本。保守对照只在 1.65 离线进程临时关闭新增撤下。重放网关检查输入、系统指令和调用次数，不访问推理服务。无原始首答时只运行公开检查。
 
 ~~~bash
 set -eu
 export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
 work=$(mktemp -d)
 .venv/bin/python -B -m scripts.public_eval.witness_service --controls
-for v in 74f2b9b c8d2ef4 3a1246f HEAD
+for v in 74f2b9b c8d2ef4 3a1246f c18272f
 do
   mkdir "$work/$v"
   git archive "$v" src | tar -xf - -C "$work/$v"
@@ -68,7 +68,7 @@ do
   PYTHONPATH="$work/$v/src" .venv/bin/python -B -m scripts.public_eval.witness_service
 done
 .venv/bin/python -B -m scripts.public_eval.witness_report --release
-.venv/bin/python -B -m scripts.public_eval.witness_assisted --capture
+PYTHONPATH="$work/c18272f/src" .venv/bin/python -B -m scripts.public_eval.witness_assisted --capture
 .venv/bin/python -B -m scripts.public_eval.witness_numbers --capture
 ~~~
 

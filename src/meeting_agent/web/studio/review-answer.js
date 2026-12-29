@@ -10,6 +10,7 @@ import {
   path,
   version,
   stamp,
+  dialog,
 } from "./ui.js";
 import { pointers, sentenceDialog, snippet } from "./review-sentence.js";
 
@@ -56,8 +57,43 @@ export function reviewAnswer(result) {
     )
   )
     return null;
+  return reviewRows(result.items);
+}
+
+export function practiceReview() {
+  const doc = S.doc;
+  // This is a labelled exercise, never a completed job or model output.
+  if (!S.tour || !doc || doc.meeting_id !== S.tour.latest) return null;
+  const release = doc.turns.find(
+    (t) =>
+      t.text.includes("终端版本已经更新") &&
+      t.text.includes("取件页保留了人工呼叫"),
+  );
+  const rush = doc.turns.find((t) =>
+    t.text.includes("晚高峰仍会有人误扫付款码"),
+  );
+  const handoff = doc.turns.find(
+    (t) =>
+      t.text === "我负责补充双机重试记录，下周一交付。" && t.speaker === "程帆",
+  );
+  if (!release || !rush || !handoff) return null;
+  return reviewRows(
+    [
+      { text: "终端版本已经更新，取件页保留了人工呼叫。", refs: [release.id] },
+      { text: "罗宁负责补充双机重试记录，下周一交付。", refs: [handoff.id] },
+      {
+        text: "终端版本已经更新，旨在减少晚高峰误扫付款码的风险。",
+        refs: [release.id, rush.id],
+      },
+    ],
+    true,
+  );
+}
+
+function reviewRows(items, practice = false) {
+  const doc = S.doc;
   const revision = doc.content_revision;
-  const rows = result.items.map(({ text, refs }, i) => {
+  const rows = items.map(({ text, refs }, i) => {
     const source = refs.map((id) => S.byId.get(id));
     return {
       number: i + 1,
@@ -69,6 +105,29 @@ export function reviewAnswer(result) {
   });
   const total = rows.length;
   if (!rows.some((r) => r.eligible)) return null;
+  const prepared =
+    practice &&
+    div(
+      "stack-tight",
+      rows.map((r) =>
+        div(
+          "small-card",
+          h("p", "flow-text", "第 " + r.number + " 条 · " + r.text),
+          h(
+            "details",
+            "details",
+            h("summary", {}, "查看 " + r.refs.length + " 段引文"),
+            r.source.map((t) =>
+              div(
+                "sentence-proof",
+                h("strong", {}, (t.speaker || "未标注") + " · " + stamp(t)),
+                h("p", "flow-text", t.text),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   const receipts = div("stack-tight");
   const status = h("div", {
     class: "tiny muted",
@@ -84,12 +143,18 @@ export function reviewAnswer(result) {
     running?.abort();
     running = null;
     receipts.replaceChildren();
+    if (prepared) {
+      prepared.hidden = false;
+      for (const v of prepared.querySelectorAll("details")) v.open = false;
+    }
     status.textContent = "";
     clear.hidden = true;
     start.disabled = false;
   };
   function card(r, inspection) {
     const visited = inspection.state !== "skipped";
+    const locations = pointers(inspection.review_evidence);
+    const later = inspection.later_ref && S.byId.get(inspection.later_ref);
     const node = h(
       "details",
       { class: "details checked-item", open: inspection.state === "check" },
@@ -106,21 +171,36 @@ export function reviewAnswer(result) {
           Array.from(r.text).slice(0, 25).join("") +
           (Array.from(r.text).length > 25 ? "…" : ""),
       ),
-      h("p", "flow-text", r.text),
+      Array.from(r.text).length > 25 && h("p", "flow-text", r.text),
       sub(inspection.detail || inspection.reason),
-      pointers(inspection.review_evidence).map(
-        ({ turn, loc, title, outside }) =>
+      locations.map(({ turn, loc, title, outside }) =>
+        div(
+          "sentence-proof",
+          div(
+            "row wrap",
+            h("strong", {}, title),
+            sub((turn.speaker || "未标注") + " · " + stamp(turn)),
+            outside && badge("未引用", "gold"),
+          ),
+          snippet(turn, loc),
+        ),
+      ),
+      visited &&
+        !locations.length &&
+        r.source.map((t) =>
           div(
             "sentence-proof",
-            div(
-              "row wrap",
-              h("strong", {}, title),
-              sub((turn.speaker || "未标注") + " · " + stamp(turn)),
-              outside && badge("未引用", "gold"),
-            ),
-            snippet(turn, loc),
+            h("strong", {}, (t.speaker || "未标注") + " · " + stamp(t)),
+            h("p", "flow-text", t.text),
           ),
-      ),
+        ),
+      later &&
+        later.part === r.source[0].part &&
+        div(
+          "sentence-proof",
+          h("strong", {}, "后续更正 · " + stamp(later)),
+          h("p", "flow-text", later.text),
+        ),
       visited &&
         btn(
           "单独核对第 " + r.number + " 条",
@@ -146,7 +226,10 @@ export function reviewAnswer(result) {
       const controller = new AbortController();
       running = controller;
       const valid = () =>
-        controller === running && panel.isConnected && panel.open;
+        controller === running &&
+        panel.isConnected &&
+        panel.open &&
+        (!practice || dialog.open);
       clear.hidden = false;
       clear.textContent = "停止并清空";
       start.disabled = true;
@@ -211,6 +294,7 @@ export function reviewAnswer(result) {
           " 条" +
           (manual ? "，另有 " + manual + " 条需手动核对" : "") +
           "。未见冲突也不代表事实已确认。";
+        if (prepared) prepared.hidden = true;
         receipts.replaceChildren(...done.map((item, i) => card(rows[i], item)));
       } catch (err) {
         if (valid()) {
@@ -232,17 +316,28 @@ export function reviewAnswer(result) {
   clear.hidden = true;
   const panel = h(
     "details",
-    "details answer-checks",
+    { class: "details answer-checks", open: practice },
     h("summary", {}, "逐条严格复核 · " + total + " 条"),
     sub(
-      "仅核对当前展示的各条回答和各自引用。点击开始后逐条提交给当前工作台，不调用模型，不改写原回答。收起即清空。",
+      practice
+        ? "以下是三条合成练习稿。可以先看引文再判断。点击开始才会提交给当前工作台，不调用模型。"
+        : "仅核对当前展示的各条回答和各自引用。点击开始后逐条提交给当前工作台，不调用模型，不改写原回答。收起即清空。",
     ),
     div("row wrap", start, clear),
     status,
+    prepared,
     receipts,
   );
   panel.addEventListener("toggle", () => {
     if (!panel.open) cancel();
   });
+  if (practice) {
+    const close = () => {
+      if (dialog.open && panel.isConnected) return;
+      cancel();
+      dialog.removeEventListener("close", close);
+    };
+    dialog.addEventListener("close", close);
+  }
   return panel;
 }

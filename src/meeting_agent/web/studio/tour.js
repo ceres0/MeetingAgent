@@ -11,11 +11,15 @@ import {
   date,
   navigate,
   statuses,
+  modal,
+  closeModal,
+  buttons,
 } from "./ui.js";
 import { termPicker } from "./terms.js";
 import { correct } from "./review.js";
 import { editTask } from "./tasks.js";
 import { evidence } from "./assistant.js";
+import { practiceReview } from "./review-answer.js";
 
 function prepare(data) {
   S.restoreBrief = {
@@ -95,6 +99,15 @@ export function tourPage() {
         div(
           "row wrap",
           primary("打开阶段复盘", () => meeting(), "file"),
+          btn(
+            "试试逐条复核",
+            () => {
+              S.tourAction = "review";
+              meeting("transcript");
+            },
+            "btn",
+            "search",
+          ),
           S.rewrite_limit &&
             data.rewrite_ref &&
             btn(
@@ -210,6 +223,20 @@ export function tourAction(doc) {
   if (!run || !doc || doc.meeting_id !== S.tour?.latest) return;
   requestAnimationFrame(() => {
     if (doc !== S.doc) return;
+    if (run === "review") {
+      const panel = practiceReview();
+      const body = modal(
+        "检查三条模拟纪要",
+        panel ||
+          sub(
+            "练习原话已有修改，无法匹配。可在逐字稿里选一段，点击「对照多轮发言」。",
+          ),
+        buttons(btn("关闭练习", closeModal, "plain")),
+      );
+      body
+        .querySelector(".answer-checks button")
+        ?.focus({ preventScroll: true });
+    }
     if (run === "terms") termPicker("新城", correct, "星程");
     if (
       run === "rewrite" &&

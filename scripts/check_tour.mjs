@@ -113,6 +113,57 @@ try {
   assert.equal(await p.locator(".tour-case").count(), 4);
   assert(await p.locator(".tour-art").evaluate((v) => v.naturalWidth > 0));
   await shot("intro");
+  const practiceCalls = [];
+  const watchReview = (q) => {
+    if (q.url().endsWith("/review-sentence"))
+      practiceCalls.push(q.postDataJSON());
+    if (q.url().endsWith("/assist") || q.url().endsWith("/rewrite"))
+      issues.push("unexpected generation");
+  };
+  p.on("request", watchReview);
+  await click("试试逐条复核");
+  const window = p.locator("dialog[open]");
+  await window.getByText("检查三条模拟纪要", { exact: true }).waitFor();
+  const panel = window.locator(".answer-checks");
+  assert.equal(await panel.locator(".small-card:visible").count(), 3);
+  assert.equal(practiceCalls.length, 0);
+  const handoffQuote = panel.locator(".small-card").nth(1);
+  await handoffQuote.locator("summary").click();
+  assert.match(await handoffQuote.innerText(), /程帆/);
+  assert.equal(practiceCalls.length, 0);
+  await handoffQuote.locator("summary").click();
+  await check("blind practice intro");
+  await shot("practice");
+  await click("开始逐条核对");
+  await panel.getByText(/已核对 3 \/ 3 条，建议回看 2 条/).waitFor();
+  assert.deepEqual(
+    practiceCalls.map((v) => v.refs),
+    [["t3"], ["t10"], ["t3", "t8"]],
+  );
+  assert(practiceCalls.every((v) => v.strict_evidence));
+  assert.equal(await panel.locator(".small-card:visible").count(), 0);
+  const checked = panel.locator(".checked-item");
+  assert.match(await checked.nth(0).innerText(), /未见明确冲突/);
+  assert.match(await checked.nth(1).innerText(), /程帆/);
+  assert.equal(await checked.nth(2).locator("mark").count(), 2);
+  await check("practice comparison");
+  await shot("practice-results");
+  await p.setViewportSize({ width: 360, height: 810 });
+  await check("practice phone");
+  await shot("practice-phone");
+  await click("单独核对第 3 条");
+  const wording = window.getByLabel("待核对的纪要");
+  assert.match(await wording.inputValue(), /旨在/);
+  assert.equal(await window.locator(".evidence-pick input:checked").count(), 2);
+  await wording.fill("终端版本已经更新。晚高峰仍会有人误扫付款码。");
+  await click("核对这一句");
+  await window.getByText("未见明确冲突", { exact: true }).waitFor();
+  assert.deepEqual(practiceCalls[3].refs, ["t3", "t8"]);
+  await click("关闭并清空");
+  await p.setViewportSize({ width: 1440, height: 960 });
+  await home();
+  assert.deepEqual((await get()).tasks, initial.tasks);
+  p.off("request", watchReview);
   await click("跨会调查");
   await p.getByLabel("调查目标").waitFor();
   await shot("inquiry");
@@ -212,6 +263,14 @@ try {
   );
   assert.equal(after.tour.corrected, 2);
   assert.equal(after.tour.preserved, 2);
+  // The drill still resolves its sources after the project-name edit.
+  await click("试试逐条复核");
+  await click("开始逐条核对");
+  await panel.getByText(/已核对 3 \/ 3 条，建议回看 2 条/).waitFor();
+  await click("清空复核结果");
+  assert.equal(await checked.count(), 0);
+  await click("关闭练习");
+  await home();
   await click("生成试点简报");
   const first = p.locator(".brief-topic").first();
   await first.getByText("限制条件", { exact: true }).waitFor();
