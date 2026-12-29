@@ -1,0 +1,39 @@
+{
+  "archive": "7e02d5a660aabb25798ba31b6490bddfb2e05e10d802e9e28c714b9fcc5740fa",
+  "discussions": "f71a1e1ae0d2ef1f6a75302a45e62e403ae92f14f1b0a7ae2e246e6c15c1462d",
+  "groups": 161,
+  "input": "867b0abe2e858dd709c4441248243f5c6623fa56f31589d6691682289de0219a",
+  "losses": {
+    "date": 3,
+    "discussion_no_window": 6,
+    "identity": 7,
+    "no_eligible_pair": 125,
+    "previous": 8
+  },
+  "n": 164,
+  "sources": {
+    "briefing": {
+      "causal_cue": 70,
+      "groups": 157,
+      "n": 157,
+      "participant_cue": 91,
+      "three_speakers": 0,
+      "turns": {
+        "4": 157
+      },
+      "without_digits": 61
+    },
+    "discussion": {
+      "causal_cue": 6,
+      "groups": 4,
+      "n": 7,
+      "participant_cue": 4,
+      "three_speakers": 5,
+      "turns": {
+        "4": 4,
+        "5": 3
+      },
+      "without_digits": 5
+    }
+  }
+}
