@@ -18,7 +18,7 @@ from scripts.public_eval.enterprise_verify import require
 from scripts.public_eval.link_inputs import DATA, HOME, QUESTION, SAMPLE
 from scripts.public_eval.semantic_runner import save
 
-LOCK = PUBLIC / "link-freeze.json"
+LOCK = PUBLIC / "link-ready.json"
 GRADE = PUBLIC / "link-readings.json"
 GEN = PUBLIC / "link-generation.json"
 TYPES = PUBLIC / "link-subtypes.json"
