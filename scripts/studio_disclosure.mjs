@@ -355,6 +355,93 @@ try {
   summary.meaning = true;
   await page.screenshot({ path: join(out, "claim-check.png") });
 
+  const batch = page.locator(".answer-checks");
+  const batchSummary = batch.locator(":scope > summary");
+  const opened = [];
+  const trackBatch = (q) => {
+    if (q.url().endsWith("/review-sentence")) opened.push(q.postDataJSON());
+  };
+  page.on("request", trackBatch);
+  await batchSummary.click();
+  assert.match(await batch.innerText(), /当前工作台，不调用模型/);
+  assert.equal(opened.length, 0);
+  await button("开始逐条核对").click();
+  await batch.getByText(/已核对 2 \/ 2/).waitFor();
+  assert.deepEqual(
+    opened.map((q) => [q.text, q.refs, q.strict_evidence]),
+    [
+      ["继续内部测试。", ["t1"], true],
+      ["价格导致项目组选择年度订购。", ["t2", "t3"], true],
+    ],
+  );
+  assert.equal(summary.confirmed, 2);
+  const checked = batch.locator(".checked-item");
+  assert.equal(await checked.count(), 2);
+  assert.doesNotMatch(await batch.innerText(), /评审批准上线/);
+  await page.setViewportSize({ width: 360, height: 804 });
+  if (!((await checked.last().getAttribute("open")) === ""))
+    await checked.last().locator("summary").click();
+  assert(await batch.evaluate((el) => el.scrollWidth <= el.clientWidth + 1));
+  await batch.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: join(out, "strict-review-360.png") });
+  await button("单独核对第 2 条").click();
+  assert.equal(
+    await dialog.getByLabel("待核对的纪要").inputValue(),
+    "价格导致项目组选择年度订购。",
+  );
+  assert(
+    await dialog.getByRole("checkbox", { name: "扩大检查范围" }).isChecked(),
+  );
+  assert.equal(await dialog.locator(".evidence-pick:has(:checked)").count(), 2);
+  await button("关闭并清空").click();
+  await page.setViewportSize({ width: 1360, height: 875 });
+  assert.equal(opened.length, 2);
+  await button("清空复核结果").click();
+  assert.equal(await checked.count(), 0);
+  // A delayed check cannot overwrite a cancelled batch or submit another item.
+  let releaseFirst;
+  const stalled = new Promise((resolve) => {
+    releaseFirst = resolve;
+  });
+  await page.route(
+    "**/review-sentence",
+    async (r) => {
+      await stalled;
+      await r.abort().catch(() => {});
+    },
+    { times: 1 },
+  );
+  const observedBatch = page.waitForRequest((req) =>
+    req.url().endsWith("/review-sentence"),
+  );
+  await button("开始逐条核对").click();
+  await observedBatch;
+  await button("停止并清空").click();
+  releaseFirst();
+  await page.waitForFunction(
+    () => !document.querySelector(".answer-checks [aria-busy]"),
+  );
+  assert.equal(opened.length, 3);
+  assert.equal(await checked.count(), 0);
+  // A conflict on the second request invalidates this entire read-only view.
+  let responseCount = 0;
+  await page.route(
+    "**/review-sentence",
+    async (r) => {
+      if (++responseCount === 1) return r.continue();
+      await r.fulfill({ status: 409, json: { code: "conflict" } });
+    },
+    { times: 2 },
+  );
+  await button("开始逐条核对").click();
+  await batch.getByText(/未完成核对/).waitFor();
+  assert.equal(await checked.count(), 0);
+  assert.equal(opened.length, 5);
+  await batchSummary.click();
+  page.off("request", trackBatch);
+  assert.equal(summary.confirmed, 2);
+  summary.batchReview = true;
+
   const opening = [];
   const trackStart = (req) => {
     if (req.url().endsWith("/review-sentence"))

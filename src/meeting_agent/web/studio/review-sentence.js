@@ -79,7 +79,7 @@ export function proofLinks(note, open) {
     ),
   );
 }
-function snippet(turn, loc) {
+export function snippet(turn, loc) {
   const points = Array.from(turn.text);
   const { start, end } = loc;
   const a = Math.max(0, start - 36),
@@ -95,7 +95,7 @@ function snippet(turn, loc) {
   );
 }
 
-export function sentenceDialog(turn, refs = [], draft = "") {
+export function sentenceDialog(turn, refs = [], draft = "", expanded = false) {
   const doc = S.doc;
   const revision = doc.content_revision;
   const current = doc.turns.findIndex((t) => t.id === turn.id);
@@ -132,7 +132,7 @@ export function sentenceDialog(turn, refs = [], draft = "") {
     spellcheck: "false",
   });
   text.value = draft;
-  const strict = choice("扩大检查范围", false, changed);
+  const strict = choice("扩大检查范围", expanded, changed);
   const checkboxes = [];
   let generation = 0;
   const picks = div("evidence-picks");

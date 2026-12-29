@@ -1,3 +1,4 @@
+import { reviewAnswer } from "./review-answer.js";
 import { proofLinks, sentenceDialog } from "./review-sentence.js";
 import {
   localRewrite,
@@ -1489,6 +1490,7 @@ function chat() {
                         ),
                         compareQuote(result, item),
                       ]),
+          reviewAnswer(result),
           row(
             span(
               "muted tiny",

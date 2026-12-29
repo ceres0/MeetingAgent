@@ -652,6 +652,32 @@
   color: var(--body);
   overflow-wrap: anywhere;
 }
+.answer-checks {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--stroke);
+  border-radius: 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.answer-checks > summary {
+  color: var(--accent-strong);
+  font-weight: 600;
+}
+.answer-checks[open] > :not(summary):not(:empty),
+.checked-item[open] > :not(summary) {
+  margin-top: 10px;
+}
+.checked-item {
+  padding-top: 8px;
+  border-top: 1px solid var(--stroke);
+}
+.checked-item summary {
+  line-height: 1.7;
+}
+.answer-checks .row {
+  flex-wrap: wrap;
+}
 .answer-source {
   min-width: 0;
   padding: 10px 12px;
