@@ -296,7 +296,12 @@ try {
   assert(!(await compact.isChecked()));
   assert(!(await strict.isChecked()));
   await button("确认发送并分析").click();
-  await page.getByText("已撤下 1 条待核对的说法", { exact: true }).waitFor();
+  await page.getByText("已撤下 2 条待核对的说法", { exact: true }).waitFor();
+  await page.getByText(/两项陈述分别出现/).waitFor();
+  assert.equal(
+    await page.getByRole("button", { name: /原因线索 ·/ }).count(),
+    1,
+  );
   assert.match(
     await page.locator(".answer-text").first().innerText(),
     /继续内部测试/,
@@ -346,11 +351,60 @@ try {
   );
   assert.match(copied, /第 2 条待核对/);
   assert.match(copied, /因果关系/);
-  assert.doesNotMatch(copied, /评审批准上线|李宁|叶秋|陈晨/);
+  assert.doesNotMatch(copied, /评审批准上线|采购价格下降导致|李宁|叶秋|陈晨/);
   summary.meaning = true;
   await page.screenshot({ path: join(out, "claim-check.png") });
 
   await page.locator(".answer-text .cite").first().click();
+  const verifyText = button("对照多轮发言");
+  await verifyText.click();
+  const paste = dialog.getByLabel("待核对的纪要");
+  const inspect = button("核对这一句");
+  const evidencePicks = dialog.locator(".evidence-pick input");
+  assert.equal(await inspect.isDisabled(), true);
+  assert((await evidencePicks.count()) >= 3);
+  await evidencePicks.nth(0).uncheck();
+  await evidencePicks.nth(1).check();
+  await evidencePicks.nth(2).check();
+  await paste.fill("采购价格下降导致项目组选择年度订购。");
+  const review = page.waitForResponse((r) =>
+    r.url().endsWith("/review-sentence"),
+  );
+  await inspect.click();
+  const actualCheck = await review;
+  assert.equal(actualCheck.ok(), true);
+  const inspected = await actualCheck.json();
+  assert.equal(inspected.issue, "exchange_join");
+  assert.deepEqual(inspected.refs, ["t2", "t3"]);
+  assert.equal(inspected.requests, 0);
+  assert(!JSON.stringify(inspected).includes("采购价格下降导致"));
+  await dialog.getByText("建议回看原话").waitFor();
+  assert.deepEqual(
+    await dialog.locator(".sentence-proof mark").allTextContents(),
+    ["采购价格下降", "项目组选择年度订购"],
+  );
+  const report = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze();
+  assert.deepEqual(
+    report.violations.map((v) => [v.id, v.nodes[0]?.failureSummary]),
+    [],
+  );
+  await page.screenshot({ path: join(out, "multi-turn-check.png") });
+  await page.setViewportSize({ width: 360, height: 800 });
+  assert(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth + 1));
+  await dialog.locator(".sentence-outcome").scrollIntoViewIfNeeded();
+  await page.screenshot({ path: join(out, "multi-turn-mobile.png") });
+  await paste.fill("采购价格下降，项目组选择年度订购。");
+  assert.equal(await dialog.locator(".sentence-proof").count(), 0);
+  await inspect.click();
+  await dialog.getByText("未见明确冲突", { exact: true }).waitFor();
+  await button("关闭并清空").click();
+  await verifyText.click();
+  assert.equal(await paste.inputValue(), "");
+  await button("关闭并清空").click();
+  assert.equal(summary.confirmed, 2);
+  await page.setViewportSize({ width: 1280, height: 900 });
   const rewrite = button("本机压缩这段");
   const local = page.locator(".rewrite-result");
   const before = summary.preview;

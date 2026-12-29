@@ -19,6 +19,7 @@ FORMS = str.maketrans(
     "麼兩讓為說發應時設開術過資訊帶經國內從鴻裡這會還樣來沒別嗎電聯們隻條個関認員動產業臺關機際統維聲況傾貴編題導藉實專則處辦體結達據價調頁試後變門陽創續廣給點準確營與寫優總傳將當銷謝簡義務網場議風險負責團減單購費運學計爭財該屬對無執權現織萬請構於項驗評響間類職語進許層師尋線園銀農規連選攜願績雲練講決狀勞撥諮歸質製問鎖繫擔擴訂見幫錯額脈論數衝測檢區種覺離詞車適卻眾須託階識媽艙爲協彙愛預換擊係備隊貿趨麗幣飯錢護異圖報",
     "么两让为说发应时设开术过资讯带经国内从鸿里这会还样来没别吗电联们只条个关认员动产业台关机际统维声况倾贵编题导借实专则处办体结达据价调页试后变门阳创续广给点准确营与写优总传将当销谢简义务网场议风险负责团减单购费运学计争财该属对无执权现织万请构于项验评响间类职语进许层师寻线园银农规连选携愿绩云练讲决状劳拨咨归质制问锁系担扩订见帮错额脉论数冲测检区种觉离词车适却众须托阶识妈舱为协汇爱预换击系备队贸趋丽币饭钱护异图报",
 )
+FORMS.update(str.maketrans("戶帳淨閱檔廠嚴戰標", "户账净阅档厂严战标"))
 LETTER = re.compile(r"[a-z0-9一-鿿%]")
 PUNCT = re.compile("[,。!?;:\n]")
 GENERIC = set(
@@ -27,7 +28,13 @@ GENERIC = set(
 
 
 def folded(s):
-    return unicodedata.normalize("NFKC", s).casefold().translate(_FOLD).translate(FORMS)
+    return (
+        unicodedata.normalize("NFKC", s)
+        .casefold()
+        .translate(_FOLD)
+        .translate(FORMS)
+        .replace("计画", "计划")
+    )
 
 
 @dataclass(frozen=True)
@@ -48,6 +55,15 @@ def surface(text):
     for i, orig in enumerate(text):
         for ch in folded(orig):
             if LETTER.fullmatch(ch):
+                # Fold a plan as a word, never all occurrences of painting.
+                if (
+                    ch == "画"
+                    and letters
+                    and letters[-1] == "计"
+                    and clauses[-1] == part
+                    and i == locations[-1] + 1
+                ):
+                    ch = "划"
                 letters.append(ch)
                 locations.append(i)
                 clauses.append(part)

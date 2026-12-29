@@ -1875,3 +1875,81 @@
   color: #3a267a;
   text-decoration-style: solid;
 }
+
+.evidence-picks {
+  display: grid;
+  gap: 6px;
+  max-height: min(33vh, 310px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  position: relative;
+  padding: 2px;
+}
+.evidence-pick {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--stroke);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.evidence-pick input {
+  margin: 4px 0 0;
+  accent-color: var(--accent);
+}
+.evidence-pick:has(:checked) {
+  background: var(--tint);
+  border-color: var(--accent);
+}
+.evidence-pick:has(:disabled) {
+  cursor: default;
+}
+.evidence-pick .row,
+.sentence-proof .row {
+  flex-wrap: wrap;
+}
+.evidence-pick:focus-within {
+  outline: 2px solid var(--accent-strong);
+}
+.sentence-proof {
+  padding: 12px 14px;
+  background: var(--light);
+  border-radius: 9px;
+  overflow-wrap: anywhere;
+}
+.sentence-proof mark {
+  background: #ffe0ae;
+  color: #402d16;
+}
+.sentence-outcome:empty {
+  display: none;
+}
+.sentence-outcome:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.sentence-review .dialog-body {
+  gap: 14px;
+}
+.sentence-outcome {
+  scroll-margin-block: 82px;
+  overflow-wrap: anywhere;
+}
+.sentence-outcome .row {
+  flex-wrap: wrap;
+}
+.sentence-sources > summary {
+  color: var(--accent-strong);
+}
+.sentence-sources .muted {
+  font-weight: 400;
+}
+.sentence-proof strong {
+  font-size: 13px;
+}
+.sentence-proof .flow-text {
+  margin-top: 4px;
+}

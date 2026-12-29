@@ -59,11 +59,14 @@ def test_cautions_have_an_ordinal_in_the_retained_section():
         "items": [
             {"refs": ["t1"], "text": "评审批准上线。"},
             {"refs": ["t2", "t3"], "text": "仓库缺货导致采购组另选供应商。"},
+            {"refs": ["t2", "t3"], "text": "缺货导致采购组另选供应商。"},
             {"refs": ["t2"], "text": "仓库缺货。"},
         ]
     }
     check_result("ask", result, turns)
     assert len(result["items"]) == 2 and result["withheld"][0]["issue"] == "polarity"
+    assert [n["issue"] for n in result["withheld"]] == ["polarity", "exchange_join"]
+    assert result["items"][0]["text"] == "缺货导致采购组另选供应商。"
     (caution,) = result["claim_advice"]
     assert (caution["position"], caution["section"], caution["issue"]) == (1, "items", "causal")
     assert caution["refs"] == ["t2", "t3"] and "text" not in caution

@@ -435,6 +435,7 @@ export const errors = {
   queue_full: "当前整理任务较多，请稍后再试。",
   invalid_draft: "每行一条陈述，最多 60 行，每行不超过 800 字。",
   incomplete_timing: "所选内容缺少完整起止时间，请改用 TXT 或 JSON。",
+  review_turn_too_long: "这段发言超过 1,000 字，请选择短一些的原话。",
   no_calendar_dates: "没有带明确日期的未完成任务。",
   meeting_project_conflict: "这场会议已关联其他项目。",
 };

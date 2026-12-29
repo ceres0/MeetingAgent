@@ -1,3 +1,4 @@
+import { proofLinks, sentenceDialog } from "./review-sentence.js";
 import {
   localRewrite,
   compareQuote,
@@ -261,6 +262,7 @@ export async function cloud(
       selector,
     ),
     group(
+      plan.joint && hint("本次将对照多轮发言，保留各方说法和对应引文。"),
       concise && concise.view,
       strict && strict.view,
       masked.view,
@@ -573,6 +575,14 @@ function evidencePane() {
           ),
           h("p", "flow-text", v === t ? markedEvidence(v) : v.text),
           v === t && listening(t, true),
+          v === t &&
+            turns.length >= 2 &&
+            btn(
+              "对照多轮发言",
+              () => sentenceDialog(t, refs),
+              "plain sm link",
+              "search",
+            ),
           v === t && localRewrite(t, claimNotice, copyAnswer),
           v.edited &&
             h(
@@ -977,6 +987,7 @@ function reviewExplanation(note) {
     sub(note.reason),
     evidence && evidence !== note.reason && sub(evidence),
     div("row wrap", reviewSource(note)),
+    ...proofLinks(note, evidence),
   ];
 }
 export function claimNotice(result) {
@@ -1303,6 +1314,7 @@ function chat() {
           result.mask_sensitive && badge("已遮盖后发送", "sea"),
           result.strict_evidence && badge("本次严格复核", "violet"),
           result.balanced_evidence && badge("本次平衡复核（试验）", "violet"),
+          result.joint && badge("多轮归纳", "sea"),
           result.condense && badge("模型压缩稿 · 请核对原意", "sea"),
           result.semantic_fallback &&
             sub("本机语义模型暂不可用，本次使用关键词检索。"),

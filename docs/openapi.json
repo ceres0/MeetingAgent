@@ -3736,6 +3736,73 @@
         }
       }
     },
+    "/v1/studio/meetings/{mid}/review-sentence": {
+      "post": {
+        "tags": [
+          "Meeting Studio"
+        ],
+        "summary": "Inspect Sentence",
+        "description": "Review an ephemeral sentence against selected turns without calling any model.",
+        "operationId": "inspect_sentence_v1_studio_meetings__mid__review_sentence_post",
+        "parameters": [
+          {
+            "name": "mid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Mid"
+            }
+          },
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SentenceRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/studio/meetings/{mid}/rewrite": {
       "post": {
         "tags": [
@@ -6659,6 +6726,50 @@
           "query"
         ],
         "title": "Search"
+      },
+      "SentenceRequest": {
+        "properties": {
+          "source_revision": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Source Revision"
+          },
+          "base_revision": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Base Revision"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 800,
+            "minLength": 1,
+            "title": "Text"
+          },
+          "refs": {
+            "items": {
+              "type": "string",
+              "pattern": "^t[1-9][0-9]{0,6}$"
+            },
+            "type": "array",
+            "maxItems": 5,
+            "minItems": 1,
+            "title": "Refs"
+          },
+          "strict_evidence": {
+            "type": "boolean",
+            "title": "Strict Evidence",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source_revision",
+          "base_revision",
+          "text",
+          "refs"
+        ],
+        "title": "SentenceRequest"
       },
       "ShareInput": {
         "properties": {

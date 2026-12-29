@@ -15,6 +15,7 @@ from meeting_agent.studio.chapters import outline, select_section
 from meeting_agent.studio.checks import check_draft
 from meeting_agent.studio.continuity import SCHEMA as FLAGS_SCHEMA
 from meeting_agent.studio.continuity import Agenda, Flags, Search, brief, flags, search
+from meeting_agent.studio.exchange_review import SentenceRequest, review_sentence
 from meeting_agent.studio.exports import Export, export_document
 from meeting_agent.studio.followups import SCHEMA as FOLLOWUPS_SCHEMA
 from meeting_agent.studio.followups import Followup, apply_followup, followups, task_detail
@@ -297,8 +298,20 @@ def install_studio(app, workspace):
             result.update(chapter=chapter, total_turns=total)
         return result
 
+    @router.post("/meetings/{mid}/review-sentence")
+    def inspect_sentence(
+        mid: str, payload: SentenceRequest, request: Request, scope: str = Depends(workspace)
+    ):
+        """Review an ephemeral sentence against selected turns without calling any model."""
+        store = request.app.state.store
+        result = review_sentence(load(store, scope, mid), payload)
+        check_version(load(store, scope, mid), payload)
+        return result
+
     @router.post("/meetings/{mid}/rewrite")
-    def shorter(mid: str, payload: RewriteRequest, request: Request, scope: str = Depends(workspace)):
+    def shorter(
+        mid: str, payload: RewriteRequest, request: Request, scope: str = Depends(workspace)
+    ):
         """Create a transient one-turn draft using an explicitly configured local model."""
         state = request.app.state
         doc = load(state.store, scope, mid)
