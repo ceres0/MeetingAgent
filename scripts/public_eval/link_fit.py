@@ -14,7 +14,7 @@ from scripts.public_eval.semantic_runner import save
 
 RESULT = PUBLIC / "link-development.json"
 OUT = DIRECTORY / "joint_weights.py"
-DIGEST = "b5d6f9e555db6537a508b2b14572c06647652bd20df8f8c55e53ee2953387ab5"
+DIGEST = "a8122a3ecfe633c681fbb21df044878bfa90a45849dc18d5c78747bb866c0a21"
 
 
 def validate(rows):

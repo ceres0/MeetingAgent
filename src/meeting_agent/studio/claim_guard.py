@@ -6,7 +6,7 @@ Rejected statements are never echoed in the warning or included in action export
 
 from dataclasses import replace
 
-from meeting_agent.studio import exchange_check, participant_evidence, path_review
+from meeting_agent.studio import exchange_check, joint_evidence, participant_evidence, path_review
 from meeting_agent.studio.claim_context import LABELS
 from meeting_agent.studio.meaning import (
     REASONS,
@@ -165,21 +165,17 @@ class ClaimGuard:
 
 
 def _multi_turn(turns, positions, cited, statement, *, strict, balanced, earlier):
-    """Only strict review can add a veto based on participant matching.
-
-    The new contrasts exceeded the cumulative false-stop budget. Keep both
-    directions of the deployed decision boundary and any earlier advice.
-    """
+    """A score may escalate a claim only with original, bounded evidence."""
     if strict:
-        return participant_evidence.assess(
+        existing = participant_evidence.assess(
             turns, positions, cited, statement, strict=True, earlier=earlier
         )
-    existing = path_review.assess(
-        turns, positions, cited, statement, balanced=balanced, earlier=earlier
-    )
+    else:
+        existing = path_review.assess(
+            turns, positions, cited, statement, balanced=balanced, earlier=earlier
+        )
     if (
-        existing
-        or earlier
+        (existing and existing[1]["route"]["action"] == "withhold")
         or len(turns) < 2
         or not 1 <= len(cited) <= 5
         or len(statement) > 800
@@ -187,11 +183,15 @@ def _multi_turn(turns, positions, cited, statement, *, strict, balanced, earlier
     ):
         return existing
     local = exchange_check.nearby(turns, positions, cited)
-    leads = participant_evidence.observed(local, cited, statement)
-    if not leads:
-        return None
-    lead = max(leads, key=lambda hint: hint.confidence)
-    return lead.public("balanced" if balanced else "auto", False)
+    participants = participant_evidence.observed(local, cited, statement)
+    mode = "strict" if strict else "balanced" if balanced else "auto"
+    proposal = joint_evidence.check(local, cited, statement, participants, mode)
+    if proposal:
+        return proposal
+    if existing or earlier or not participants:
+        return existing
+    lead = max(participants, key=lambda hint: hint.confidence)
+    return lead.public(mode, False)
 
 
 def check_result(
@@ -321,4 +321,4 @@ def check_result(
     if withheld:
         result["withheld"] = withheld
     result["claim_checks"] = guard.summary()
-    result["claim_protocol"] = "routing-9"
+    result["claim_protocol"] = "routing-10"

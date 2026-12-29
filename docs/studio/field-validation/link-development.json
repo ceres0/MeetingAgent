@@ -312,10 +312,10 @@
     {
       "fitted": {
         "C": 3,
-        "T": 9,
+        "T": 8,
         "false": 0,
         "implicit": 2,
-        "risk": 18
+        "risk": 17
       },
       "held": {
         "C": 3,
@@ -342,7 +342,7 @@
         "T": 6,
         "false": 0,
         "implicit": 2,
-        "risk": 15
+        "risk": 14
       },
       "penalty": 0.25,
       "scope": "all",
@@ -402,7 +402,7 @@
         "T": 7,
         "false": 4,
         "implicit": 2,
-        "risk": 17
+        "risk": 18
       },
       "penalty": 1,
       "scope": "all",
@@ -472,10 +472,10 @@
     {
       "fitted": {
         "C": 2,
-        "T": 6,
+        "T": 7,
         "false": 0,
         "implicit": 1,
-        "risk": 11
+        "risk": 12
       },
       "held": {
         "C": 2,
@@ -552,10 +552,10 @@
     {
       "fitted": {
         "C": 1,
-        "T": 2,
+        "T": 1,
         "false": 0,
         "implicit": 0,
-        "risk": 4
+        "risk": 3
       },
       "held": {
         "C": 1,
@@ -622,7 +622,7 @@
         "T": 2,
         "false": 0,
         "implicit": 0,
-        "risk": 7
+        "risk": 6
       },
       "penalty": 4,
       "scope": "all",
@@ -632,10 +632,10 @@
     {
       "fitted": {
         "C": 1,
-        "T": 3,
+        "T": 2,
         "false": 0,
         "implicit": 0,
-        "risk": 6
+        "risk": 5
       },
       "held": {
         "C": 1,
@@ -755,7 +755,7 @@
         "T": 13,
         "false": 1,
         "implicit": 3,
-        "risk": 27
+        "risk": 28
       },
       "held": {
         "C": 5,
@@ -820,7 +820,7 @@
       "held": {
         "C": 3,
         "T": 9,
-        "false": 3,
+        "false": 4,
         "implicit": 2,
         "risk": 19
       },
@@ -840,7 +840,7 @@
       "held": {
         "C": 3,
         "T": 9,
-        "false": 2,
+        "false": 3,
         "implicit": 2,
         "risk": 18
       },
@@ -878,11 +878,11 @@
         "risk": 16
       },
       "held": {
-        "C": 2,
+        "C": 3,
         "T": 8,
         "false": 2,
-        "implicit": 1,
-        "risk": 15
+        "implicit": 2,
+        "risk": 16
       },
       "penalty": 0.25,
       "scope": "hint",
@@ -902,7 +902,7 @@
         "T": 8,
         "false": 2,
         "implicit": 1,
-        "risk": 14
+        "risk": 13
       },
       "penalty": 0.25,
       "scope": "hint",
@@ -935,14 +935,14 @@
         "T": 9,
         "false": 0,
         "implicit": 2,
-        "risk": 21
+        "risk": 20
       },
       "held": {
         "C": 3,
-        "T": 10,
+        "T": 9,
         "false": 3,
         "implicit": 2,
-        "risk": 20
+        "risk": 19
       },
       "penalty": 1,
       "scope": "hint",
@@ -955,7 +955,7 @@
         "T": 9,
         "false": 0,
         "implicit": 2,
-        "risk": 19
+        "risk": 20
       },
       "held": {
         "C": 3,
@@ -1019,10 +1019,10 @@
       },
       "held": {
         "C": 2,
-        "T": 8,
+        "T": 7,
         "false": 1,
         "implicit": 1,
-        "risk": 13
+        "risk": 12
       },
       "penalty": 1,
       "scope": "hint",
@@ -1051,11 +1051,11 @@
     },
     {
       "fitted": {
-        "C": 2,
-        "T": 6,
+        "C": 1,
+        "T": 5,
         "false": 0,
-        "implicit": 1,
-        "risk": 11
+        "implicit": 0,
+        "risk": 9
       },
       "held": {
         "C": 1,
@@ -1075,14 +1075,14 @@
         "T": 4,
         "false": 0,
         "implicit": 0,
-        "risk": 8
+        "risk": 7
       },
       "held": {
         "C": 1,
         "T": 2,
         "false": 0,
         "implicit": 0,
-        "risk": 4
+        "risk": 5
       },
       "penalty": 1,
       "scope": "hint",
@@ -1122,7 +1122,7 @@
         "T": 9,
         "false": 1,
         "implicit": 1,
-        "risk": 16
+        "risk": 15
       },
       "penalty": 4,
       "scope": "hint",
@@ -1132,10 +1132,10 @@
     {
       "fitted": {
         "C": 3,
-        "T": 9,
+        "T": 8,
         "false": 0,
         "implicit": 2,
-        "risk": 15
+        "risk": 14
       },
       "held": {
         "C": 1,
@@ -1159,10 +1159,10 @@
       },
       "held": {
         "C": 1,
-        "T": 4,
+        "T": 3,
         "false": 0,
         "implicit": 0,
-        "risk": 7
+        "risk": 6
       },
       "penalty": 4,
       "scope": "hint",
@@ -1195,7 +1195,7 @@
         "T": 0,
         "false": 0,
         "implicit": 0,
-        "risk": 1
+        "risk": 2
       },
       "held": {
         "C": 1,
@@ -1291,5 +1291,5 @@
     }
   ],
   "valid": 38,
-  "vectors": "b5d6f9e555db6537a508b2b14572c06647652bd20df8f8c55e53ee2953387ab5"
+  "vectors": "a8122a3ecfe633c681fbb21df044878bfa90a45849dc18d5c78747bb866c0a21"
 }

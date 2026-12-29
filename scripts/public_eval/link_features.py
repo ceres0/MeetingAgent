@@ -1,9 +1,10 @@
 """Extract evidence descriptors from the original two studies, excluding all later panels."""
 
 from collections import Counter
+from pathlib import Path
 
 from meeting_agent import __version__
-from meeting_agent.studio import exchange_check, joint_evidence
+from meeting_agent.studio import claim_guard, exchange_check, joint_evidence
 from scripts.public_eval import (
     cross_report,
     cross_wire,
@@ -64,7 +65,12 @@ def features(t):
 
 
 def extract():
-    require(__version__ == "1.62.0", "use the original 1.62 service")
+    require(
+        __version__ == "1.62.0"
+        and sha(Path(claim_guard.__file__).read_bytes())
+        == "320d167c80237cb6b2be1b4c3e16e07d75f85081b14b7a3083324c959b04bd3b",
+        "use the original 1.62 service",
+    )
     records = []
     for cohort, group, item, tag, base, sub in groups():
         actual = exchange_service.run(item)

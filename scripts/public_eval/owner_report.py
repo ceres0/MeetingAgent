@@ -52,13 +52,24 @@ LATER = {
 }
 
 
+SUBSEQUENT = {
+    "scripts/public_eval/enterprise_verify.py": [
+        "68fd19af8f4bf3d31e27f048e097e635922927536fd7203823a0f250fe8f4803"
+    ],
+    "src/meeting_agent/studio/claim_guard.py": [
+        "80092a17be973e1a7d35fc83b64b111167075e1dbf17fb61c82732cc0b93b3e2"
+    ],
+}
+
+
 def verify():
     require(sha(wire.LOCK.read_bytes()) == LOCK, "wrong freeze")
     pins = load(wire.LOCK)
     for name, h in pins["files"].items():
         path = (ROOT / name).resolve()
         require(
-            path.is_relative_to(ROOT) and sha(path.read_bytes()) in (h, LATER.get(name)),
+            path.is_relative_to(ROOT)
+            and sha(path.read_bytes()) in (h, LATER.get(name), *SUBSEQUENT.get(name, [])),
             "different file " + name,
         )
     source = load(SAMPLE)

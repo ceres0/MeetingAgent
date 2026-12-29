@@ -71,7 +71,14 @@ def spans(statement):
             elif m.lastgroup == "same" and len(right) < 4 and "," in left:
                 left, right = left.rsplit(",", 1)
             else:
-                left = left.rsplit(",", 1)[-1]
+                parts = left.rsplit(",", 1)
+                left = (
+                    parts[-2]
+                    if len(parts) == 2
+                    and parts[-1]
+                    in {"以此", "以此来", "借此", "意在", "并借此", "并以此", "来", "进而", "从而"}
+                    else parts[-1]
+                )
             left = left[-54:]
             right = right.split(",", 1)[0][:52]
             if min(len(left), len(right)) >= 3 and not paths.TELL.search(right):
@@ -98,6 +105,67 @@ def compare(sentences, left, right):
             licensed = max(licensed, joint)
     free = min(best_a, best_b)
     return free, free - same, free - licensed
+
+
+def independent(index, notes, a, b, op, free, x, y):
+    """An introduced relation between two independent, highly preserved facts.
+
+    A responsive turn, collective explanation, inference explicitly presented
+    as a question, or an intervening reference to a reason defeats this test.
+    We still allow the separate score to consider the other signals.
+    """
+    if (
+        a.turn == b.turn
+        or min(a.longest, b.longest) < 5
+        or free < 0.78
+        or not {a.turn, b.turn} <= index.cited
+        or op
+        in (
+            "围绕",
+            "来自",
+            "说明",
+            "体现",
+            "形成",
+            "改善",
+            "提升",
+            "保障",
+            "实现",
+            "增强",
+            "提高",
+            "推动",
+            "两者",
+            "二者",
+            "相互",
+        )
+    ):
+        return False
+    # Both sides must be independently recoverable. A quotation or a
+    # comparator alone cannot support the predicate of this test.
+    phrase_a, phrase_b = words(x), words(y)
+    if not phrase_a.isdisjoint(phrase_b) or min(len(phrase_a), len(phrase_b)) < 3:
+        return False
+    before, after = sorted((a.turn, b.turn))
+    same = index.speakers[before] == index.speakers[after]
+    if same and (index.speakers[before] != "答复方" or after - before < 2):
+        return False
+    if any(index.speakers[i] == "提问方" or paths.ASK.search(notes[i]) for i in (a.turn, b.turn)):
+        return False
+    if index.speakers[before] == "" or index.speakers[after] == "":
+        return False
+    for i in sorted(set(range(before, after + 1)) | set(index.cited)):
+        t = notes[i]
+        if (
+            paths.RELATION.search(t)
+            or PIVOT.search(t)
+            or re.search("缘故|用途|考虑到|要让|才会|正是|之下|目的|所致|于是在|响应|对此", t)
+        ):
+            return False
+        t_words = words(t)
+        if min(share(phrase_a, t_words), share(phrase_b, t_words)) >= 0.4:
+            return False
+    if before and re.search("为何|原因|目的|为什么|意图|怎么|如何", notes[before - 1]):
+        return False
+    return True
 
 
 def inspect(local, refs, claim, *, participant=None):
@@ -266,6 +334,14 @@ def inspect(local, refs, claim, *, participant=None):
                 add("inserted", free)
                 if gap >= 0.35 or loss >= 0.48:
                     add("novel_connection", loss)
+            if (
+                named
+                and not paths.TELL.search(line)
+                and independent(index, notes, a, b, op, free, x, y)
+            ):
+                cause, effect = (b, a) if k == "origin" else (a, b)
+                add("insert_between", 1)
+                put("link", [index.mark(cause, "cause"), index.mark(effect, "effect")], 3.0)
             local_loss = 0.0
             if a.turn == b.turn and (a.end <= b.start or b.end <= a.start):
                 lo, hi = sorted((a, b), key=lambda match: match.start)
@@ -353,3 +429,35 @@ def classify(flags, kind, weights, threshold):
     if direct(flags, kind):
         return True
     return eligible(flags, kind) and score(flags, weights) >= threshold
+
+
+def check(local, refs, claim, participant, mode):
+    from meeting_agent.studio.joint_weights import COEFFICIENTS, THRESHOLD
+
+    # The fit uses windows of at least four turns. Short conversations retain
+    # their established attribution warnings and their explicit strict option.
+    if len(local) < 4:
+        return None
+    # If neither a relationship nor an attributable action was claimed,
+    # there can be no eligible joint-constraint finding.
+    text = roles.norm(claim)
+    if not participant and not (PIVOT.search(text) or SUBJECT.search(text)):
+        return None
+    flags, lead = inspect(local, refs, claim, participant=participant)
+    if not lead or not classify(
+        {k: round(v, 6) for k, v in flags.items()}, lead.kind, COEFFICIENTS, THRESHOLD
+    ):
+        return None
+    if lead.kind == "role":
+        selected = max(participant, key=lambda v: v.confidence)
+        return selected.public(mode, True)
+    if lead.kind == "link":
+        code = "exchange_join"
+        why = "两项说法各有相近的原话，请确认原文还说明了两者之间的目的、原因或效果。"
+    else:
+        code = "exchange_speaker"
+        why = "将这项表述限定在所写的发言人后，主要依据落在另一人名下。请核对转述范围。"
+    return code, {
+        "route": {"mode": mode, "action": "withhold", "check": "joint", "detail": why},
+        "review_evidence": list(lead.proof),
+    }

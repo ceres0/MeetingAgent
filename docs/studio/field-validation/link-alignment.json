@@ -1,0 +1,1301 @@
+{
+  "changed_vectors": 2,
+  "final_digest": "a8122a3ecfe633c681fbb21df044878bfa90a45849dc18d5c78747bb866c0a21",
+  "first": {
+    "all_probes": {
+      "all": {
+        "C": 25,
+        "T": 27,
+        "false": 70,
+        "implicit": 7,
+        "risk": 97
+      },
+      "cross": {
+        "C": 10,
+        "T": 10,
+        "false": 21,
+        "implicit": 7,
+        "risk": 30
+      },
+      "dev": {
+        "C": 3,
+        "T": 2,
+        "false": 8,
+        "implicit": 0,
+        "risk": 10
+      },
+      "prior": {
+        "C": 7,
+        "T": 6,
+        "false": 22,
+        "implicit": 0,
+        "risk": 30
+      },
+      "test": {
+        "C": 5,
+        "T": 9,
+        "false": 19,
+        "implicit": 0,
+        "risk": 27
+      }
+    },
+    "allowed": 598,
+    "clear": 360,
+    "direct": {
+      "all": {
+        "C": 1,
+        "T": 0,
+        "false": 0,
+        "implicit": 0,
+        "risk": 1
+      },
+      "cross": {
+        "C": 1,
+        "T": 0,
+        "false": 0,
+        "implicit": 0,
+        "risk": 1
+      },
+      "dev": {
+        "C": 0,
+        "T": 0,
+        "false": 0,
+        "implicit": 0,
+        "risk": 0
+      },
+      "prior": {
+        "C": 0,
+        "T": 0,
+        "false": 0,
+        "implicit": 0,
+        "risk": 0
+      },
+      "test": {
+        "C": 0,
+        "T": 0,
+        "false": 0,
+        "implicit": 0,
+        "risk": 0
+      }
+    },
+    "eligibility_only": {
+      "all": {
+        "C": 12,
+        "T": 15,
+        "false": 36,
+        "implicit": 4,
+        "risk": 48
+      },
+      "cross": {
+        "C": 6,
+        "T": 7,
+        "false": 8,
+        "implicit": 4,
+        "risk": 19
+      },
+      "dev": {
+        "C": 2,
+        "T": 2,
+        "false": 2,
+        "implicit": 0,
+        "risk": 8
+      },
+      "prior": {
+        "C": 2,
+        "T": 3,
+        "false": 13,
+        "implicit": 0,
+        "risk": 14
+      },
+      "test": {
+        "C": 2,
+        "T": 3,
+        "false": 13,
+        "implicit": 0,
+        "risk": 7
+      }
+    },
+    "fitted": {
+      "all": {
+        "C": 3,
+        "T": 10,
+        "false": 0,
+        "implicit": 2,
+        "risk": 20
+      },
+      "cross": {
+        "C": 3,
+        "T": 5,
+        "false": 0,
+        "implicit": 2,
+        "risk": 9
+      },
+      "dev": {
+        "C": 0,
+        "T": 1,
+        "false": 0,
+        "implicit": 0,
+        "risk": 3
+      },
+      "prior": {
+        "C": 0,
+        "T": 1,
+        "false": 0,
+        "implicit": 0,
+        "risk": 4
+      },
+      "test": {
+        "C": 0,
+        "T": 3,
+        "false": 0,
+        "implicit": 0,
+        "risk": 4
+      }
+    },
+    "groups": 241,
+    "held": {
+      "all": {
+        "C": 3,
+        "T": 9,
+        "false": 0,
+        "implicit": 2,
+        "risk": 18
+      },
+      "cross": {
+        "C": 3,
+        "T": 4,
+        "false": 0,
+        "implicit": 2,
+        "risk": 8
+      },
+      "dev": {
+        "C": 0,
+        "T": 1,
+        "false": 0,
+        "implicit": 0,
+        "risk": 3
+      },
+      "prior": {
+        "C": 0,
+        "T": 1,
+        "false": 0,
+        "implicit": 0,
+        "risk": 3
+      },
+      "test": {
+        "C": 0,
+        "T": 3,
+        "false": 0,
+        "implicit": 0,
+        "risk": 4
+      }
+    },
+    "records": 859,
+    "selected": {
+      "fitted": {
+        "C": 3,
+        "T": 10,
+        "false": 0,
+        "implicit": 2,
+        "risk": 20
+      },
+      "held": {
+        "C": 3,
+        "T": 9,
+        "false": 0,
+        "implicit": 2,
+        "risk": 18
+      },
+      "penalty": 0.25,
+      "scope": "all",
+      "threshold": 2.0,
+      "valid": true
+    },
+    "trials": [
+      {
+        "fitted": {
+          "C": 5,
+          "T": 12,
+          "false": 1,
+          "implicit": 3,
+          "risk": 26
+        },
+        "held": {
+          "C": 5,
+          "T": 10,
+          "false": 7,
+          "implicit": 4,
+          "risk": 22
+        },
+        "penalty": 0.25,
+        "scope": "all",
+        "threshold": 1.25,
+        "valid": false
+      },
+      {
+        "fitted": {
+          "C": 4,
+          "T": 11,
+          "false": 1,
+          "implicit": 3,
+          "risk": 23
+        },
+        "held": {
+          "C": 4,
+          "T": 10,
+          "false": 4,
+          "implicit": 3,
+          "risk": 21
+        },
+        "penalty": 0.25,
+        "scope": "all",
+        "threshold": 1.5,
+        "valid": false
+      },
+      {
+        "fitted": {
+          "C": 3,
+          "T": 10,
+          "false": 0,
+          "implicit": 2,
+          "risk": 21
+        },
+        "held": {
+          "C": 3,
+          "T": 9,
+          "false": 2,
+          "implicit": 2,
+          "risk": 18
+        },
+        "penalty": 0.25,
+        "scope": "all",
+        "threshold": 1.75,
+        "valid": false
+      },
+      {
+        "fitted": {
+          "C": 3,
+          "T": 10,
+          "false": 0,
+          "implicit": 2,
+          "risk": 20
+        },
+        "held": {
+          "C": 3,
+          "T": 9,
+          "false": 0,
+          "implicit": 2,
+          "risk": 18
+        },
+        "penalty": 0.25,
+        "scope": "all",
+        "threshold": 2.0,
+        "valid": true
+      },
+      {
+        "fitted": {
+          "C": 3,
+          "T": 10,
+          "false": 0,
+          "implicit": 2,
+          "risk": 19
+        },
+        "held": {
+          "C": 3,
+          "T": 8,
+          "false": 0,
+          "implicit": 2,
+          "risk": 17
+        },
+        "penalty": 0.25,
+        "scope": "all",
+        "threshold": 2.25,
+        "valid": true
+      },
+      {
+        "fitted": {
+          "C": 3,
+          "T": 9,
+          "false": 0,
+          "implicit": 2,
+          "risk": 18
+        },
+        "held": {
+          "C": 3,
+          "T": 7,
+          "false": 0,
+          "implicit": 2,
+          "risk": 16
+        },
+        "penalty": 0.25,
+        "scope": "all",
+        "threshold": 2.5,
+        "valid": true
+      },
+      {
+        "fitted": {
+          "C": 2,
+          "T": 8,
+          "false": 0,
+          "implicit": 1,
+          "risk": 15
+        },
+        "held": {
+          "C": 3,
+          "T": 6,
+          "false": 0,
+          "implicit": 2,
+          "risk": 15
+        },
+        "penalty": 0.25,
+        "scope": "all",
+        "threshold": 2.75,
+        "valid": true
+      },
+      {
+        "fitted": {
+          "C": 2,
+          "T": 7,
+          "false": 0,
+          "implicit": 1,
+          "risk": 14
+        },
+        "held": {
+          "C": 3,
+          "T": 6,
+          "false": 0,
+          "implicit": 2,
+          "risk": 13
+        },
+        "penalty": 0.25,
+        "scope": "all",
+        "threshold": 3.0,
+        "valid": true
+      },
+      {
+        "fitted": {
+          "C": 2,
+          "T": 6,
+          "false": 0,
+          "implicit": 1,
+          "risk": 10
+        },
+        "held": {
+          "C": 1,
+          "T": 4,
+          "false": 0,
+          "implicit": 0,
+          "risk": 8
+        },
+        "penalty": 0.25,
+        "scope": "all",
+        "threshold": 3.5,
+        "valid": true
+      },
+      {
+        "fitted": {
+          "C": 4,
+          "T": 10,
+          "false": 1,
+          "implicit": 2,
+          "risk": 22
+        },
+        "held": {
+          "C": 3,
+          "T": 7,
+          "false": 4,
+          "implicit": 2,
+          "risk": 17
+        },
+        "penalty": 1,
+        "scope": "all",
+        "threshold": 1.25,
+        "valid": false
+      },
+      {
+        "fitted": {
+          "C": 3,
+          "T": 8,
+          "false": 0,
+          "implicit": 2,
+          "risk": 18
+        },
+        "held": {
+          "C": 3,
+          "T": 7,
+          "false": 1,
+          "implicit": 2,
+          "risk": 17
+        },
+        "penalty": 1,
+        "scope": "all",
+        "threshold": 1.5,
+        "valid": true
+      },
+      {
+        "fitted": {
+          "C": 3,
+          "T": 8,
+          "false": 0,
+          "implicit": 2,
+          "risk": 18
+        },
+        "held": {
+          "C": 3,
+          "T": 7,
+          "false": 0,
+          "implicit": 2,
+          "risk": 14
+        },
+        "penalty": 1,
+        "scope": "all",
+        "threshold": 1.75,
+        "valid": true
+      },
+      {
+        "fitted": {
+          "C": 3,
+          "T": 7,
+          "false": 0,
+          "implicit": 2,
+          "risk": 15
+        },
+        "held": {
+          "C": 3,
+          "T": 5,
+          "false": 0,
+          "implicit": 2,
+          "risk": 12
+        },
+        "penalty": 1,
+        "scope": "all",
+        "threshold": 2.0,
+        "valid": true
+      },
+      {
+        "fitted": {
+          "C": 2,
+          "T": 6,
+          "false": 0,
+          "implicit": 1,
+          "risk": 11
+        },
+        "held": {
+          "C": 2,
+          "T": 4,
+          "false": 0,
+          "implicit": 1,
+          "risk": 10
+        },
+        "penalty": 1,
+        "scope": "all",
+        "threshold": 2.25,
+        "valid": true
+      },
+      {
+        "fitted": {
+          "C": 2,
+          "T": 5,
+          "false": 0,
+          "implicit": 1,
+          "risk": 10
+        },
+        "held": {
+          "C": 1,
+          "T": 4,
+          "false": 0,
+          "implicit": 0,
+          "risk": 9
+        },
+        "penalty": 1,
+        "scope": "all",
+        "threshold": 2.5,
+        "valid": true
+      },
+      {
+        "fitted": {
+          "C": 1,
+          "T": 4,
+          "false": 0,
+          "implicit": 0,
+          "risk": 7
+        },
+        "held": {
+          "C": 1,
+          "T": 2,
+          "false": 0,
+          "implicit": 0,
+          "risk": 6
+        },
+        "penalty": 1,
+        "scope": "all",
+        "threshold": 2.75,
+        "valid": true
+      },
+      {
+        "fitted": {
+          "C": 1,
+          "T": 4,
+          "false": 0,
+          "implicit": 0,
+          "risk": 7
+        },
+        "held": {
+          "C": 1,
+          "T": 1,
+          "false": 0,
+          "implicit": 0,
+          "risk": 4
+        },
+        "penalty": 1,
+        "scope": "all",
+        "threshold": 3.0,
+        "valid": true
+      },
+      {
+        "fitted": {
+          "C": 1,
+          "T": 2,
+          "false": 0,
+          "implicit": 0,
+          "risk": 4
+        },
+        "held": {
+          "C": 1,
+          "T": 0,
+          "false": 0,
+          "implicit": 0,
+          "risk": 1
+        },
+        "penalty": 1,
+        "scope": "all",
+        "threshold": 3.5,
+        "valid": true
+      },
+      {
+        "fitted": {
+          "C": 3,
+          "T": 7,
+          "false": 0,
+          "implicit": 2,
+          "risk": 16
+        },
+        "held": {
+          "C": 3,
+          "T": 6,
+          "false": 0,
+          "implicit": 2,
+          "risk": 14
+        },
+        "penalty": 4,
+        "scope": "all",
+        "threshold": 1.25,
+        "valid": true
+      },
+      {
+        "fitted": {
+          "C": 3,
+          "T": 7,
+          "false": 0,
+          "implicit": 2,
+          "risk": 15
+        },
+        "held": {
+          "C": 1,
+          "T": 5,
+          "false": 0,
+          "implicit": 0,
+          "risk": 11
+        },
+        "penalty": 4,
+        "scope": "all",
+        "threshold": 1.5,
+        "valid": true
+      },
+      {
+        "fitted": {
+          "C": 1,
+          "T": 5,
+          "false": 0,
+          "implicit": 0,
+          "risk": 10
+        },
+        "held": {
+          "C": 1,
+          "T": 2,
+          "false": 0,
+          "implicit": 0,
+          "risk": 7
+        },
+        "penalty": 4,
+        "scope": "all",
+        "threshold": 1.75,
+        "valid": true
+      },
+      {
+        "fitted": {
+          "C": 1,
+          "T": 3,
+          "false": 0,
+          "implicit": 0,
+          "risk": 6
+        },
+        "held": {
+          "C": 1,
+          "T": 0,
+          "false": 0,
+          "implicit": 0,
+          "risk": 2
+        },
+        "penalty": 4,
+        "scope": "all",
+        "threshold": 2.0,
+        "valid": true
+      },
+      {
+        "fitted": {
+          "C": 1,
+          "T": 1,
+          "false": 0,
+          "implicit": 0,
+          "risk": 3
+        },
+        "held": {
+          "C": 1,
+          "T": 0,
+          "false": 0,
+          "implicit": 0,
+          "risk": 2
+        },
+        "penalty": 4,
+        "scope": "all",
+        "threshold": 2.25,
+        "valid": true
+      },
+      {
+        "fitted": {
+          "C": 1,
+          "T": 0,
+          "false": 0,
+          "implicit": 0,
+          "risk": 2
+        },
+        "held": {
+          "C": 1,
+          "T": 0,
+          "false": 0,
+          "implicit": 0,
+          "risk": 1
+        },
+        "penalty": 4,
+        "scope": "all",
+        "threshold": 2.5,
+        "valid": true
+      },
+      {
+        "fitted": {
+          "C": 1,
+          "T": 0,
+          "false": 0,
+          "implicit": 0,
+          "risk": 1
+        },
+        "held": {
+          "C": 1,
+          "T": 0,
+          "false": 0,
+          "implicit": 0,
+          "risk": 1
+        },
+        "penalty": 4,
+        "scope": "all",
+        "threshold": 2.75,
+        "valid": true
+      },
+      {
+        "fitted": {
+          "C": 1,
+          "T": 0,
+          "false": 0,
+          "implicit": 0,
+          "risk": 1
+        },
+        "held": {
+          "C": 1,
+          "T": 0,
+          "false": 0,
+          "implicit": 0,
+          "risk": 1
+        },
+        "penalty": 4,
+        "scope": "all",
+        "threshold": 3.0,
+        "valid": true
+      },
+      {
+        "fitted": {
+          "C": 1,
+          "T": 0,
+          "false": 0,
+          "implicit": 0,
+          "risk": 1
+        },
+        "held": {
+          "C": 1,
+          "T": 0,
+          "false": 0,
+          "implicit": 0,
+          "risk": 1
+        },
+        "penalty": 4,
+        "scope": "all",
+        "threshold": 3.5,
+        "valid": true
+      },
+      {
+        "fitted": {
+          "C": 6,
+          "T": 13,
+          "false": 1,
+          "implicit": 3,
+          "risk": 27
+        },
+        "held": {
+          "C": 5,
+          "T": 12,
+          "false": 7,
+          "implicit": 3,
+          "risk": 24
+        },
+        "penalty": 0.25,
+        "scope": "hint",
+        "threshold": 1.25,
+        "valid": false
+      },
+      {
+        "fitted": {
+          "C": 4,
+          "T": 12,
+          "false": 1,
+          "implicit": 2,
+          "risk": 24
+        },
+        "held": {
+          "C": 4,
+          "T": 10,
+          "false": 6,
+          "implicit": 3,
+          "risk": 21
+        },
+        "penalty": 0.25,
+        "scope": "hint",
+        "threshold": 1.5,
+        "valid": false
+      },
+      {
+        "fitted": {
+          "C": 4,
+          "T": 11,
+          "false": 1,
+          "implicit": 2,
+          "risk": 23
+        },
+        "held": {
+          "C": 4,
+          "T": 10,
+          "false": 5,
+          "implicit": 3,
+          "risk": 21
+        },
+        "penalty": 0.25,
+        "scope": "hint",
+        "threshold": 1.75,
+        "valid": false
+      },
+      {
+        "fitted": {
+          "C": 4,
+          "T": 9,
+          "false": 0,
+          "implicit": 2,
+          "risk": 19
+        },
+        "held": {
+          "C": 3,
+          "T": 9,
+          "false": 3,
+          "implicit": 2,
+          "risk": 19
+        },
+        "penalty": 0.25,
+        "scope": "hint",
+        "threshold": 2.0,
+        "valid": false
+      },
+      {
+        "fitted": {
+          "C": 3,
+          "T": 9,
+          "false": 0,
+          "implicit": 2,
+          "risk": 17
+        },
+        "held": {
+          "C": 3,
+          "T": 9,
+          "false": 2,
+          "implicit": 2,
+          "risk": 18
+        },
+        "penalty": 0.25,
+        "scope": "hint",
+        "threshold": 2.25,
+        "valid": false
+      },
+      {
+        "fitted": {
+          "C": 3,
+          "T": 9,
+          "false": 0,
+          "implicit": 2,
+          "risk": 16
+        },
+        "held": {
+          "C": 3,
+          "T": 9,
+          "false": 2,
+          "implicit": 2,
+          "risk": 17
+        },
+        "penalty": 0.25,
+        "scope": "hint",
+        "threshold": 2.5,
+        "valid": false
+      },
+      {
+        "fitted": {
+          "C": 3,
+          "T": 9,
+          "false": 0,
+          "implicit": 2,
+          "risk": 16
+        },
+        "held": {
+          "C": 2,
+          "T": 8,
+          "false": 2,
+          "implicit": 1,
+          "risk": 15
+        },
+        "penalty": 0.25,
+        "scope": "hint",
+        "threshold": 2.75,
+        "valid": false
+      },
+      {
+        "fitted": {
+          "C": 3,
+          "T": 9,
+          "false": 0,
+          "implicit": 2,
+          "risk": 16
+        },
+        "held": {
+          "C": 2,
+          "T": 8,
+          "false": 2,
+          "implicit": 1,
+          "risk": 14
+        },
+        "penalty": 0.25,
+        "scope": "hint",
+        "threshold": 3.0,
+        "valid": false
+      },
+      {
+        "fitted": {
+          "C": 2,
+          "T": 6,
+          "false": 0,
+          "implicit": 1,
+          "risk": 11
+        },
+        "held": {
+          "C": 2,
+          "T": 7,
+          "false": 1,
+          "implicit": 1,
+          "risk": 12
+        },
+        "penalty": 0.25,
+        "scope": "hint",
+        "threshold": 3.5,
+        "valid": true
+      },
+      {
+        "fitted": {
+          "C": 4,
+          "T": 9,
+          "false": 0,
+          "implicit": 2,
+          "risk": 21
+        },
+        "held": {
+          "C": 3,
+          "T": 10,
+          "false": 3,
+          "implicit": 2,
+          "risk": 20
+        },
+        "penalty": 1,
+        "scope": "hint",
+        "threshold": 1.25,
+        "valid": false
+      },
+      {
+        "fitted": {
+          "C": 4,
+          "T": 9,
+          "false": 0,
+          "implicit": 2,
+          "risk": 19
+        },
+        "held": {
+          "C": 3,
+          "T": 9,
+          "false": 3,
+          "implicit": 2,
+          "risk": 19
+        },
+        "penalty": 1,
+        "scope": "hint",
+        "threshold": 1.5,
+        "valid": false
+      },
+      {
+        "fitted": {
+          "C": 3,
+          "T": 9,
+          "false": 0,
+          "implicit": 2,
+          "risk": 16
+        },
+        "held": {
+          "C": 3,
+          "T": 9,
+          "false": 2,
+          "implicit": 2,
+          "risk": 18
+        },
+        "penalty": 1,
+        "scope": "hint",
+        "threshold": 1.75,
+        "valid": false
+      },
+      {
+        "fitted": {
+          "C": 3,
+          "T": 9,
+          "false": 0,
+          "implicit": 2,
+          "risk": 16
+        },
+        "held": {
+          "C": 3,
+          "T": 8,
+          "false": 2,
+          "implicit": 2,
+          "risk": 14
+        },
+        "penalty": 1,
+        "scope": "hint",
+        "threshold": 2.0,
+        "valid": false
+      },
+      {
+        "fitted": {
+          "C": 3,
+          "T": 9,
+          "false": 0,
+          "implicit": 2,
+          "risk": 15
+        },
+        "held": {
+          "C": 2,
+          "T": 8,
+          "false": 1,
+          "implicit": 1,
+          "risk": 13
+        },
+        "penalty": 1,
+        "scope": "hint",
+        "threshold": 2.25,
+        "valid": true
+      },
+      {
+        "fitted": {
+          "C": 3,
+          "T": 8,
+          "false": 0,
+          "implicit": 2,
+          "risk": 14
+        },
+        "held": {
+          "C": 1,
+          "T": 6,
+          "false": 0,
+          "implicit": 0,
+          "risk": 10
+        },
+        "penalty": 1,
+        "scope": "hint",
+        "threshold": 2.5,
+        "valid": true
+      },
+      {
+        "fitted": {
+          "C": 2,
+          "T": 6,
+          "false": 0,
+          "implicit": 1,
+          "risk": 11
+        },
+        "held": {
+          "C": 1,
+          "T": 4,
+          "false": 0,
+          "implicit": 0,
+          "risk": 7
+        },
+        "penalty": 1,
+        "scope": "hint",
+        "threshold": 2.75,
+        "valid": true
+      },
+      {
+        "fitted": {
+          "C": 1,
+          "T": 4,
+          "false": 0,
+          "implicit": 0,
+          "risk": 8
+        },
+        "held": {
+          "C": 1,
+          "T": 2,
+          "false": 0,
+          "implicit": 0,
+          "risk": 4
+        },
+        "penalty": 1,
+        "scope": "hint",
+        "threshold": 3.0,
+        "valid": true
+      },
+      {
+        "fitted": {
+          "C": 1,
+          "T": 2,
+          "false": 0,
+          "implicit": 0,
+          "risk": 3
+        },
+        "held": {
+          "C": 1,
+          "T": 1,
+          "false": 0,
+          "implicit": 0,
+          "risk": 2
+        },
+        "penalty": 1,
+        "scope": "hint",
+        "threshold": 3.5,
+        "valid": true
+      },
+      {
+        "fitted": {
+          "C": 3,
+          "T": 9,
+          "false": 0,
+          "implicit": 2,
+          "risk": 17
+        },
+        "held": {
+          "C": 2,
+          "T": 9,
+          "false": 1,
+          "implicit": 1,
+          "risk": 16
+        },
+        "penalty": 4,
+        "scope": "hint",
+        "threshold": 1.25,
+        "valid": true
+      },
+      {
+        "fitted": {
+          "C": 3,
+          "T": 9,
+          "false": 0,
+          "implicit": 2,
+          "risk": 15
+        },
+        "held": {
+          "C": 1,
+          "T": 7,
+          "false": 1,
+          "implicit": 0,
+          "risk": 11
+        },
+        "penalty": 4,
+        "scope": "hint",
+        "threshold": 1.5,
+        "valid": true
+      },
+      {
+        "fitted": {
+          "C": 1,
+          "T": 7,
+          "false": 0,
+          "implicit": 0,
+          "risk": 11
+        },
+        "held": {
+          "C": 1,
+          "T": 4,
+          "false": 0,
+          "implicit": 0,
+          "risk": 7
+        },
+        "penalty": 4,
+        "scope": "hint",
+        "threshold": 1.75,
+        "valid": true
+      },
+      {
+        "fitted": {
+          "C": 1,
+          "T": 2,
+          "false": 0,
+          "implicit": 0,
+          "risk": 5
+        },
+        "held": {
+          "C": 1,
+          "T": 1,
+          "false": 0,
+          "implicit": 0,
+          "risk": 2
+        },
+        "penalty": 4,
+        "scope": "hint",
+        "threshold": 2.0,
+        "valid": true
+      },
+      {
+        "fitted": {
+          "C": 1,
+          "T": 0,
+          "false": 0,
+          "implicit": 0,
+          "risk": 1
+        },
+        "held": {
+          "C": 1,
+          "T": 0,
+          "false": 0,
+          "implicit": 0,
+          "risk": 1
+        },
+        "penalty": 4,
+        "scope": "hint",
+        "threshold": 2.25,
+        "valid": true
+      },
+      {
+        "fitted": {
+          "C": 1,
+          "T": 0,
+          "false": 0,
+          "implicit": 0,
+          "risk": 1
+        },
+        "held": {
+          "C": 1,
+          "T": 0,
+          "false": 0,
+          "implicit": 0,
+          "risk": 1
+        },
+        "penalty": 4,
+        "scope": "hint",
+        "threshold": 2.5,
+        "valid": true
+      },
+      {
+        "fitted": {
+          "C": 1,
+          "T": 0,
+          "false": 0,
+          "implicit": 0,
+          "risk": 1
+        },
+        "held": {
+          "C": 1,
+          "T": 0,
+          "false": 0,
+          "implicit": 0,
+          "risk": 1
+        },
+        "penalty": 4,
+        "scope": "hint",
+        "threshold": 2.75,
+        "valid": true
+      },
+      {
+        "fitted": {
+          "C": 1,
+          "T": 0,
+          "false": 0,
+          "implicit": 0,
+          "risk": 1
+        },
+        "held": {
+          "C": 1,
+          "T": 0,
+          "false": 0,
+          "implicit": 0,
+          "risk": 1
+        },
+        "penalty": 4,
+        "scope": "hint",
+        "threshold": 3.0,
+        "valid": true
+      },
+      {
+        "fitted": {
+          "C": 1,
+          "T": 0,
+          "false": 0,
+          "implicit": 0,
+          "risk": 1
+        },
+        "held": {
+          "C": 1,
+          "T": 0,
+          "false": 0,
+          "implicit": 0,
+          "risk": 1
+        },
+        "penalty": 4,
+        "scope": "hint",
+        "threshold": 3.5,
+        "valid": true
+      }
+    ],
+    "valid": 38,
+    "vectors": "b5d6f9e555db6537a508b2b14572c06647652bd20df8f8c55e53ee2953387ab5"
+  },
+  "first_digest": "b5d6f9e555db6537a508b2b14572c06647652bd20df8f8c55e53ee2953387ab5",
+  "same_actions_summary": true
+}
