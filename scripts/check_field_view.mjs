@@ -165,7 +165,110 @@ async function checkBlindKit(width) {
   await ctx.close();
   console.log(width, "blind evidence review passed");
 }
+async function checkExchangeReader(width) {
+  const c = await browser.newContext({
+    viewport: { width, height: 890 },
+    locale: "zh-CN",
+    colorScheme: width < 500 ? "dark" : "light",
+  });
+  const p = await c.newPage(),
+    errors = [];
+  p.setDefaultTimeout(8000);
+  p.on("pageerror", (e) => errors.push(e.name));
+  await p.route("**/*", (r) => {
+    errors.push("unexpected network");
+    return r.abort();
+  });
+  await p.setContent(
+    await readFile(resolve("docs/studio/exchange-reader.html"), "utf8"),
+  );
+  const sample = {
+    schema: 1,
+    fingerprint: "e".repeat(64),
+    entries: [
+      {
+        turns: [
+          ["顾问", "设备是谁送达的？"],
+          ["运营", "配送组送达了设备。"],
+          ["顾问", "客户满意度呢？"],
+          ["运营", "满意度上升了。"],
+        ],
+        refs: [2, 4],
+        claim: "设备送达导致满意度上升。",
+      },
+      {
+        turns: [
+          ["采购", "何时验收？"],
+          ["业务", "下周验收。"],
+        ],
+        refs: [2],
+        claim: "下周验收。",
+      },
+    ],
+  };
+  const put = (id, value) =>
+    p
+      .locator("#" + id)
+      .setInputFiles({
+        name: "file.json",
+        mimeType: "application/json",
+        buffer: Buffer.from(JSON.stringify(value)),
+      });
+  const download = async (id) => {
+    const save = p.waitForEvent("download");
+    await p.locator("#" + id).click();
+    return JSON.parse(await readFile(await (await save).path(), "utf8"));
+  };
+  const label = (name) => p.getByRole("radio", { name, exact: true });
+  const ref = (n) =>
+    p.getByRole("checkbox", { name: "选第 " + n + " 段为判断依据" });
+  await put("open", sample);
+  await label("因果或条件").check();
+  await label("有相反证据或改变原意").check();
+  await ref(4).check();
+  await ref(2).check();
+  const audit = await new AxeBuilder({ page: p })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze();
+  assert.deepEqual(
+    audit.violations.map((v) => [v.id, v.nodes[0]?.failureSummary]),
+    [],
+  );
+  assert(
+    await p.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth + 1,
+    ),
+  );
+  if (out)
+    await p.screenshot({
+      path: resolve(out, "exchange-reader-" + width + ".png"),
+      fullPage: true,
+    });
+  const partial = await download("save");
+  assert.deepEqual(partial.marks[0], { basis: "D", code: "C", refs: [2, 4] });
+  assert(!JSON.stringify(partial).includes("设备"));
+  await p.locator("#exit").click();
+  assert.equal(await p.locator("#answer").textContent(), "");
+  await put("open", sample);
+  await put("resume", { ...partial, fingerprint: "0".repeat(64) });
+  await p.getByText(/无法读取/).waitFor();
+  await put("resume", partial);
+  await p.getByText("第 2 条", { exact: true }).waitFor();
+  await label("有依据").check();
+  assert(await p.locator("#finish").isDisabled());
+  await ref(2).check();
+  const votes = await download("finish");
+  assert.deepEqual(votes, {
+    fingerprint: sample.fingerprint,
+    marks: [partial.marks[0], { basis: "A", code: "A", refs: [2] }],
+  });
+  assert.deepEqual(errors, []);
+  await c.close();
+  console.log(width, "multi-turn labels and progress verified");
+}
 try {
+  await checkExchangeReader(1240);
+  await checkExchangeReader(375);
   await checkBlindKit(1280);
   await checkBlindKit(360);
   await checkExercise(1200);

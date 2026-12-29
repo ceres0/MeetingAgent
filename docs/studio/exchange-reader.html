@@ -1,0 +1,731 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'"
+    />
+    <title>会迹 · 多轮证据盲读</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f5f5ef;
+        --card: #fff;
+        --ink: #192d2d;
+        --detail: #48615e;
+        --rule: #ccd5ce;
+        --accent: #055f54;
+        --pale: #deeee7;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        color: var(--ink);
+        background: var(--bg);
+        margin: 0;
+        font:
+          16px/1.7 ui-sans-serif,
+          system-ui,
+          "PingFang SC",
+          sans-serif;
+      }
+      main {
+        max-width: 1090px;
+        margin: auto;
+        padding: 32px 24px 60px;
+      }
+      header,
+      nav,
+      footer,
+      .line {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+      header {
+        padding-bottom: 15px;
+        border-bottom: 1px solid var(--rule);
+        color: var(--accent);
+        font-weight: 700;
+        letter-spacing: 0.05em;
+      }
+      h1 {
+        font-size: clamp(27px, 4vw, 40px);
+        letter-spacing: -0.04em;
+        margin: 27px 0 5px;
+        line-height: 1.3;
+      }
+      h2,
+      legend {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--accent);
+        margin: 0;
+      }
+      p {
+        margin: 9px 0 14px;
+        overflow-wrap: anywhere;
+      }
+      small,
+      .hint,
+      details,
+      footer {
+        font-size: 14px;
+        color: var(--detail);
+      }
+      button,
+      input {
+        font: inherit;
+      }
+      button,
+      .load {
+        color: var(--ink);
+        display: inline-block;
+        background: var(--card);
+        border: 1px solid var(--rule);
+        border-radius: 9px;
+        cursor: pointer;
+        padding: 9px 15px;
+        min-height: 44px;
+      }
+      button:hover,
+      .load:hover {
+        background: var(--pale);
+      }
+      .primary {
+        color: white;
+        background: var(--accent);
+        border-color: var(--accent);
+      }
+      .primary:hover {
+        color: white;
+        background: #06443d;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      button:focus-visible,
+      summary:focus-visible,
+      .load:focus-within,
+      .option:focus-within {
+        outline: 3px solid #b64c17;
+        outline-offset: 3px;
+      }
+      summary {
+        cursor: pointer;
+      }
+      .load {
+        position: relative;
+      }
+      .load input {
+        opacity: 0;
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        cursor: pointer;
+      }
+      section,
+      article {
+        padding: 22px 24px;
+        border: 1px solid var(--rule);
+        background: var(--card);
+        border-radius: 16px;
+      }
+      section {
+        margin: 18px 0;
+      }
+      article {
+        display: flex;
+        flex-direction: column;
+      }
+      article p {
+        flex-grow: 1;
+      }
+      #intro {
+        padding: 26px 28px;
+        margin-top: 28px;
+      }
+      #intro .primary {
+        margin-top: 10px;
+      }
+      #original {
+        font-size: 18px;
+        line-height: 1.9;
+      }
+      #answers {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(335px, 100%), 1fr));
+        gap: 16px;
+      }
+      progress {
+        height: 6px;
+        accent-color: var(--accent);
+        width: 100%;
+      }
+      fieldset {
+        min-width: 0;
+        padding: 0;
+        border: none;
+        margin: 0;
+      }
+      legend {
+        font-size: 14px;
+        color: var(--detail);
+        margin: 0 0 8px;
+      }
+      .choices {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px;
+      }
+      .option {
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        border-radius: 8px;
+        border: 1px solid var(--rule);
+        padding: 9px 7px;
+        font-size: 14px;
+        line-height: 1.4;
+        min-height: 44px;
+      }
+      input[type="radio"] {
+        width: 16px;
+        height: 16px;
+        accent-color: var(--accent);
+        margin: 0 3px 0 0;
+      }
+      .option:has(:checked) {
+        border-color: var(--accent);
+        color: var(--accent);
+        background: var(--pale);
+        font-weight: 700;
+      }
+      nav {
+        margin: 20px 0;
+      }
+      details {
+        padding: 12px 0;
+      }
+      footer {
+        margin-top: 20px;
+        border-top: 1px solid var(--rule);
+        padding-top: 16px;
+      }
+      #status {
+        min-height: 1.65em;
+        color: var(--accent);
+        font-weight: 600;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 590px) {
+        main {
+          padding: 18px 14px;
+        }
+        section,
+        article,
+        #intro {
+          padding: 16px;
+        }
+        .line {
+          gap: 8px;
+        }
+        button,
+        .load {
+          padding: 8px 12px;
+        }
+        #original {
+          font-size: 16px;
+        }
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #121e1d;
+          --card: #192c2a;
+          --ink: #f6f7f2;
+          --detail: #bdceca;
+          --rule: #49605c;
+          --accent: #90ddc1;
+          --pale: #25453b;
+        }
+        .primary {
+          color: #122620;
+        }
+        button:focus-visible,
+        .option:focus-within,
+        .load:focus-within,
+        summary:focus-visible {
+          outline-color: #ffbd84;
+        }
+      }
+
+      main {
+        max-width: 1280px;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.27fr) minmax(0, 1fr);
+        gap: 20px;
+        align-items: start;
+        margin-top: 16px;
+      }
+      #source {
+        display: grid;
+        gap: 10px;
+      }
+      .speaker {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        font-size: 14px;
+      }
+      .speaker strong {
+        margin-right: auto;
+        color: var(--accent);
+      }
+      .pill {
+        border: 1px solid var(--rule);
+        font-size: 12px;
+        color: var(--detail);
+        padding: 2px 8px;
+        border-radius: 6px;
+      }
+      #source .phrase {
+        border-radius: 13px;
+        border: 1px solid var(--rule);
+        padding: 15px;
+        background: var(--card);
+        display: grid;
+        gap: 9px;
+        cursor: pointer;
+      }
+      #source .phrase:has(:checked) {
+        background: var(--pale);
+        border-color: var(--accent);
+      }
+      #source .phrase:focus-within {
+        outline: 2px solid var(--accent);
+      }
+      .qtext {
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+      }
+      #source .cited .pill {
+        font-weight: 600;
+        color: var(--accent);
+        border-color: var(--accent);
+      }
+      #item {
+        margin: 0;
+        position: sticky;
+        top: 12px;
+      }
+      #answer {
+        font-size: 18px;
+        line-height: 1.72;
+        margin-bottom: 15px;
+      }
+      #item fieldset {
+        margin: 16px 0;
+      }
+      #item legend {
+        font-weight: 600;
+      }
+      #item nav {
+        margin: 18px 0 0;
+        padding: 0;
+      }
+      #status {
+        margin: 12px 0;
+      }
+      #meter {
+        display: block;
+      }
+      .tally {
+        font-variant-numeric: tabular-nums;
+        color: var(--detail);
+      }
+      #source input {
+        height: 18px;
+        width: 18px;
+        accent-color: var(--accent);
+        margin: 0;
+      }
+      #basis .choices {
+        grid-template-columns: 1fr;
+      }
+      .option {
+        flex-wrap: nowrap;
+      }
+      #first {
+        margin: 10px 0;
+      }
+      #error {
+        color: var(--accent);
+      }
+      .note {
+        padding: 10px 12px;
+        border-radius: 10px;
+        background: var(--pale);
+        line-height: 1.55;
+      }
+      @media (max-width: 830px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+        #item {
+          position: static;
+        }
+        #source .phrase {
+          padding: 12px;
+        }
+        .speaker {
+          gap: 6px;
+        }
+        .speaker strong {
+          flex-grow: 1;
+        }
+        #answer {
+          font-size: 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <span>会迹　/　多轮证据盲读</span><span>离线 · 不上传资料</span>
+      </header>
+      <h1>原话能支持这条纪要吗？</h1>
+      <p class="hint">
+        每次只看一个候选。先按原发言顺序辨认说话人、条件和因果，再选出判断依据。
+      </p>
+      <section id="intro">
+        <h2>载入一批匿名候选</h2>
+        <p>
+          从本机打开 independent.json
+          或分歧复核包。不会显示生成模型、产品动作及其他读者的意见。
+        </p>
+        <p class="hint">
+          仅在本机使用。原发言可能包含公开企业和人员名称。保存和导出只含指纹、标签与发言序号。离开后需重新载入。
+        </p>
+        <label class="load primary"
+          >打开判读材料<input
+            type="file"
+            accept=".json"
+            aria-label="打开判读材料"
+            id="open"
+        /></label>
+      </section>
+      <details>
+        <summary>判读口径</summary>
+        <p>
+          允许同义改写、调序和省略独立事实。未引用的前后文只用来理解代词，不能拿来添加一条新结论。特别留意谁在提问、谁在回答，以及“同时发生”是否被写成“一件事导致另一件事”。
+        </p>
+        <p>
+          点选最有帮助的原发言。若有多处问题，只记录主要类型。明确相反或改变原意，选“有相反证据或改变原意”。缺少必要引文，选“没有足够依据”。不确定是否构成实质改变时，用“难判”。
+        </p>
+      </details>
+      <p id="error" role="alert"></p>
+      <div id="work" hidden>
+        <div class="line" id="first">
+          <strong tabindex="-1" id="index"></strong
+          ><span class="tally" id="tally"></span>
+        </div>
+        <progress id="meter" aria-label="完成进度"></progress>
+        <div class="layout">
+          <div
+            id="source"
+            role="group"
+            aria-label="按时间顺序排列的原发言"
+          ></div>
+          <section id="item">
+            <h2>待判读的纪要</h2>
+            <p class="qtext" id="answer"></p>
+            <div class="note" id="status" role="status"></div>
+            <fieldset>
+              <legend>这条纪要有没有实质问题？</legend>
+              <div id="codes" class="choices"></div>
+            </fieldset>
+            <fieldset id="basis" hidden>
+              <legend>这项判断依据什么？</legend>
+              <div id="reasons" class="choices"></div>
+            </fieldset>
+            <nav aria-label="切换候选">
+              <button id="back">上一条</button
+              ><button id="todo">找未判完的</button
+              ><button id="next" class="primary">下一条</button>
+            </nav>
+          </section>
+        </div>
+        <footer>
+          <div class="line">
+            <button id="save">保存进度</button
+            ><label class="load"
+              >恢复进度<input
+                type="file"
+                id="resume"
+                aria-label="恢复进度"
+                accept=".json" /></label
+            ><button id="exit">清空并退出</button>
+          </div>
+          <button id="finish" class="primary">导出判读</button>
+        </footer>
+        <p id="message" role="status"></p>
+      </div>
+    </main>
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+      const text = (name, data, cls = "") => {
+        const x = document.createElement(name);
+        x.className = cls;
+        x.textContent = data;
+        return x;
+      };
+      let sheet = null,
+        marks = [],
+        n = 0,
+        dirty = false;
+      const codes = {
+        A: "有依据",
+        U: "难判",
+        T: "主体或对象",
+        C: "因果或条件",
+        S: "范围或时间",
+        O: "其他错误",
+      };
+      const reasons = { D: "有相反证据或改变原意", I: "没有足够依据" };
+      const codeBase = (k) => (k === "A" || k === "U" || !k ? k : "");
+      const validRef = (i, len) => Number.isInteger(i) && i > 0 && i <= len;
+      const refList = (arr, len) =>
+        Array.isArray(arr) &&
+        arr.every((v, n) => validRef(v, len) && (!n || v > arr[n - 1]));
+      const ok = (x) => x.code && x.basis && x.refs.length > 0;
+      function validate(s) {
+        if (
+          s.schema !== 1 ||
+          typeof s.fingerprint !== "string" ||
+          !/^[0-9a-f]{64}$/.test(s.fingerprint) ||
+          !Array.isArray(s.entries) ||
+          !s.entries.length ||
+          s.entries.length > 3000
+        )
+          return false;
+        return s.entries.every(
+          (v) =>
+            Array.isArray(v.turns) &&
+            v.turns.length >= 2 &&
+            v.turns.length <= 8 &&
+            v.turns.every(
+              (t) =>
+                Array.isArray(t) &&
+                t.length === 2 &&
+                t.every(
+                  (s) =>
+                    typeof s === "string" && s.length > 0 && s.length <= 2000,
+                ),
+            ) &&
+            refList(v.refs, v.turns.length) &&
+            v.refs.length > 0 &&
+            typeof v.claim === "string" &&
+            v.claim.length > 0 &&
+            v.claim.length <= 1800,
+        );
+      }
+      function refresh() {
+        const current = marks[n],
+          total = marks.filter(ok).length;
+        $("basis").hidden = !current.code || Boolean(codeBase(current.code));
+        $("tally").textContent = "已完成 " + total + " / " + marks.length;
+        $("meter").max = marks.length;
+        $("meter").value = total;
+        $("status").textContent =
+          (current.refs.length
+            ? "判断依据为第 " + current.refs.join("、") + " 段。"
+            : "请勾选至少一段判断依据。") +
+          (ok(current) ? " 本条已完成。" : "");
+        $("back").disabled = n === 0;
+        $("todo").disabled = total === marks.length;
+        $("next").disabled = n === marks.length - 1;
+        $("finish").disabled = marks.length !== total;
+        $("save").disabled = marks.length === total;
+        $("message").textContent =
+          marks.length === total
+            ? "所有判读已完成，请导出。"
+            : "可以跳过，稍后再补。记得保存进度。";
+      }
+      function choices(dest, map, key) {
+        $(dest).replaceChildren();
+        for (let [k, name] of Object.entries(map)) {
+          const box = document.createElement("label");
+          box.className = "option";
+          const radio = document.createElement("input");
+          radio.type = "radio";
+          radio.name = key;
+          radio.checked = marks[n][key] === k;
+          radio.onchange = () => {
+            marks[n][key] = k;
+            if (key === "code") {
+              if (codeBase(k)) {
+                marks[n].basis = k;
+              } else if (!Object.hasOwn(reasons, marks[n].basis))
+                marks[n].basis = "";
+              choices("reasons", reasons, "basis");
+            }
+            dirty = true;
+            refresh();
+          };
+          box.append(radio, document.createTextNode(name));
+          $(dest).append(box);
+        }
+      }
+      function show(i) {
+        n = i;
+        const v = sheet.entries[n];
+        $("index").textContent = "第 " + (n + 1) + " 条";
+        $("answer").textContent = v.claim;
+        $("source").replaceChildren();
+        v.turns.forEach(([speaker, t], j) => {
+          let id = j + 1;
+          const selected = v.refs.includes(id);
+          const node = document.createElement("label");
+          node.className = "phrase" + (selected ? " cited" : "");
+          const line = document.createElement("div");
+          line.className = "speaker";
+          const input = document.createElement("input");
+          input.type = "checkbox";
+          input.checked = marks[n].refs.includes(id);
+          input.setAttribute("aria-label", "选第 " + id + " 段为判断依据");
+          input.onchange = () => {
+            const ids = new Set(marks[n].refs);
+            if (input.checked) ids.add(id);
+            else ids.delete(id);
+            marks[n].refs = Array.from(ids).sort((a, b) => a - b);
+            dirty = true;
+            refresh();
+          };
+          line.append(
+            input,
+            text("strong", id + " · " + speaker),
+            text("span", selected ? "纪要引用" : "上下文", "pill"),
+          );
+          node.append(line, text("span", t, "qtext"));
+          $("source").append(node);
+        });
+        choices("codes", codes, "code");
+        choices("reasons", reasons, "basis");
+        refresh();
+        $("index").focus();
+      }
+      async function read(id, receive) {
+        const input = $(id),
+          f = input.files[0];
+        input.value = "";
+        if (!f) return;
+        try {
+          if (f.size > 15000000) throw Error();
+          let s = JSON.parse(await f.text());
+          $("error").textContent = "";
+          receive(s);
+        } catch {
+          $("error").textContent = "无法读取，请检查材料、进度格式和所属批次。";
+        }
+      }
+      $("open").onchange = () =>
+        read("open", (s) => {
+          if (!validate(s)) throw Error();
+          sheet = s;
+          marks = s.entries.map(() => ({ code: "", basis: "", refs: [] }));
+          dirty = false;
+          $("intro").hidden = true;
+          $("work").hidden = false;
+          show(0);
+        });
+      $("resume").onchange = () =>
+        read("resume", (r) => {
+          if (
+            r.fingerprint !== sheet.fingerprint ||
+            !Array.isArray(r.marks) ||
+            r.marks.length !== marks.length ||
+            !r.marks.every(
+              (x, i) =>
+                typeof x.code === "string" &&
+                typeof x.basis === "string" &&
+                (!x.code || Object.hasOwn(codes, x.code)) &&
+                (codeBase(x.code) || !x.code
+                  ? x.basis === codeBase(x.code)
+                  : !x.basis || Object.hasOwn(reasons, x.basis)) &&
+                refList(x.refs, sheet.entries[i].turns.length),
+            )
+          )
+            throw Error();
+          if (dirty && !confirm("恢复进度会替换当前未保存的判读，继续吗？"))
+            return;
+          marks = r.marks.map(({ code, basis, refs }) => ({
+            code,
+            basis,
+            refs,
+          }));
+          dirty = false;
+          show(
+            Math.max(
+              0,
+              marks.findIndex((x) => !ok(x)),
+            ),
+          );
+        });
+      function download() {
+        const file = new Blob(
+          [JSON.stringify({ fingerprint: sheet.fingerprint, marks })],
+          { type: "application/json" },
+        );
+        const url = URL.createObjectURL(file);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download =
+          (marks.every(ok) ? "ratings-" : "progress-") +
+          sheet.fingerprint.slice(0, 8) +
+          ".json";
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 3000);
+        dirty = false;
+        $("message").textContent = "已生成下载，不含原发言和纪要。";
+      }
+      $("save").onclick = download;
+      $("finish").onclick = download;
+      $("next").onclick = () => show(n + 1);
+      $("back").onclick = () => show(n - 1);
+      $("todo").onclick = () => show(marks.findIndex((x) => !ok(x)));
+      $("exit").onclick = () => {
+        if (dirty && !confirm("清空未保存的判读，继续吗？")) return;
+        sheet = null;
+        marks = [];
+        dirty = false;
+        $("source").replaceChildren();
+        $("answer").textContent = "";
+        $("codes").replaceChildren();
+        $("reasons").replaceChildren();
+        $("intro").hidden = false;
+        $("work").hidden = true;
+        $("open").focus();
+      };
+      window.addEventListener("beforeunload", (e) => {
+        if (dirty) {
+          e.preventDefault();
+          e.returnValue = true;
+        }
+      });
+    </script>
+  </body>
+</html>
