@@ -12,7 +12,11 @@ jobs:
           python-version: "3.13"
       - run: uv sync --frozen --extra codex
       - run: mkdir -p reports/ci
-      - run: uv run --extra codex python scripts/check_studio_release.py
+      - name: Verify Studio version, wheel contents and offline integration settings
+        run: |
+          uv build --wheel --out-dir "$RUNNER_TEMP/studio-wheel"
+          uv run --frozen --extra codex python scripts/check_studio_release.py --wheel "$RUNNER_TEMP"/studio-wheel/decisionops_agent-*.whl
+          uv run --frozen --extra codex python -I -B scripts/public_eval/check_launch_modes.py
       - name: Verify aggregate meeting scores and offline charts
         run: uv run --extra codex python -m scripts.public_eval.check_report
       - name: Check paired field results without raw documents
@@ -100,6 +104,15 @@ jobs:
           uv run --extra codex python -m scripts.public_eval.market_release
           uv run --extra codex python -m scripts.public_eval.delivery_report
           uv run --extra codex python -m scripts.public_eval.balanced_intervals
+      - name: Recount multi-turn decisions, paired budgets and label sensitivity without meeting text
+        run: |
+          uv run --frozen --extra codex python -m scripts.public_eval.exchange_report
+          uv run --frozen --extra codex python -m scripts.public_eval.cross_report
+          uv run --frozen --extra codex python -m scripts.public_eval.cross_controls
+          uv run --frozen --extra codex python -m scripts.public_eval.cross_subtypes
+          uv run --frozen --extra codex python -m scripts.public_eval.cross_capacity
+          uv run --frozen --extra codex python -m scripts.public_eval.cross_confidence
+          uv run --frozen --extra codex python -m scripts.public_eval.cross_recovery
       - name: Keep the version comparison in sync with the measured results
         run: uv run --extra codex python -m scripts.public_eval.field_scorecard
       - run: uv run --extra codex ruff check .
@@ -124,6 +137,8 @@ jobs:
           --output reports/ci/retrieval-gate.json
       - name: Exercise optional audio decoding and streaming without model files
         run: uv run --frozen --extra speech --group speech-eval pytest -q tests/studio/test_speech*.py
+      - name: Refit the local verifier from historical numeric observations
+        run: uv run --frozen --extra speech --group speech-eval python -m scripts.public_eval.cross_refit
       - name: Preserve reports even on failure
         if: always()
         uses: actions/upload-artifact@v4

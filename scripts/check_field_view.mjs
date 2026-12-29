@@ -310,7 +310,38 @@ try {
     });
     await p.setContent(source);
     const count = await p.locator("#choices button").count();
-    assert(count >= 60);
+    assert(count >= 66);
+    const trial = JSON.parse(
+      await readFile(
+        resolve(dirname(file), "field-validation/cross-evaluation.json"),
+        "utf8",
+      ),
+    );
+    const shipped = trial.scores[trial.release];
+    assert.match(await p.locator("#focus h2").innerText(), /多轮会议里的漏检/);
+    assert.deepEqual(
+      await p.locator("#focus .after .ratio").allTextContents(),
+      [
+        shipped.miss + " / " + shipped.R,
+        shipped.false + " / " + shipped.A,
+        shipped.useful + " / " + shipped.n,
+      ],
+    );
+    await p
+      .locator("#choices button")
+      .filter({ hasText: "两件事都是真的" })
+      .click();
+    const errors = await p.locator("#focus .after .ratio").allTextContents();
+    assert.deepEqual(
+      errors.slice(0, 2),
+      ["T", "C"].map(
+        (k) => shipped.miss_by_type[k] + " / " + shipped.risk_by_type[k],
+      ),
+    );
+    await p
+      .locator("#choices button")
+      .filter({ hasText: "平衡复核会多拦" })
+      .click();
     assert.match(await p.locator("#focus h2").innerText(), /平衡复核会多拦/);
     assert.deepEqual(
       await p.locator("#focus .after .ratio").allTextContents(),

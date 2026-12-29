@@ -47,6 +47,151 @@ def metric(label, before, after, base=None, lower=False, unit="", maximum=None):
     }
 
 
+def exchange_cases(story):
+    batch = load("cross-evaluation")
+    scores = batch["scores"]
+    base = scores["base"]
+    chosen = batch["release"]
+    final = scores[chosen]
+    trial = scores["candidate"]
+    names = {
+        "base": "保留 1.56 的撤下条件",
+        "first": "保留 1.58 的撤下条件",
+        "candidate": "采用新的分句核验",
+    }
+    cohorts = "第二批 · 115 个会议组 · 286 份首答"
+
+    def summary(a, b):
+        return [
+            metric("漏掉的风险", a["miss"], b["miss"], a["R"], True),
+            metric("被误拦的正确改述", a["false"], b["false"], a["A"], True),
+            metric("正确且回应问题", a["useful"], b["useful"], a["n"]),
+        ]
+
+    reader = batch["sensitivity"]["agreement"]
+    inc = 100 * (final["false"] - base["false"]) / base["A"]
+    story(
+        "1.60",
+        "核对",
+        "多轮会议里的漏检降了吗？",
+        cohorts,
+        f"{names[chosen]}。与 1.56 相比，少漏 {base['miss'] - final['miss']} 条，误拦变化 {inc:+.2f} 个百分点。两次回放使用完全相同的模型回答。",
+        f"含团队交流、行业组织和连续问答。提醒算放行。旧版保留了 {base['partial']} 条有依据但未回应核心问题的回答，第三项不包含这部分。AI 读者一致性 κ 为 {reader['kappa']:.2f}，独立人工复核仍然必要。",
+        "cross-evaluation",
+        "cross-study",
+        summary(base, final),
+        "1.56 默认",
+        "1.60 默认",
+    )
+
+    detail = load("cross-breakdown")
+    bars = [
+        metric(
+            title,
+            base["miss_by_type"][tag],
+            final["miss_by_type"][tag],
+            base["risk_by_type"][tag],
+            True,
+        )
+        for tag, title in [("T", "主体或观点错位"), ("C", "因果或条件变化")]
+        if base["risk_by_type"][tag]
+    ]
+    for sub in ("暗因", "显因"):
+        x = detail[sub]
+        if x["risks"]:
+            bars.append(
+                metric(sub + "漏检", x["miss"]["base"], x["miss"][chosen], x["risks"], True)
+            )
+    story(
+        "1.60",
+        "核对",
+        "两件事都是真的，连接也可信吗？",
+        cohorts,
+        "按主要错误分开检查。对照角色、受影响的对象和两处事实之间的依据。隐含联系可能只藏在一个动词或目的短语里。",
+        "暗因和显因属于因果组。另有条件变化或方向反转，不能把几行相加。细分由匿名主读判断，复读只判断事实是否有引文支持。各小组样本较少。",
+        "cross-breakdown",
+        "cross-study",
+        bars,
+        "1.56 默认",
+        "1.60 默认",
+    )
+
+    strict = scores["strict"]
+    story(
+        "1.59",
+        "核对",
+        "逐句选择能胜过固定严格吗？",
+        cohorts,
+        f"比较预先冻结的分句候选与 1.56 固定严格。等权计算漏检和误拦，总错误数分别为 {trial['errors']} 和 {strict['errors']}。",
+        "这里展示的是候选本身。即使效果好，也要同时通过相对两个默认基线的误拦、正确保留量和调用预算检查。",
+        "cross-evaluation",
+        "cross-study",
+        summary(strict, trial),
+        "固定严格",
+        "分句候选",
+    )
+
+    s = scores["structure"]
+    story(
+        "1.59",
+        "核对",
+        "加一道线性评分有多少帮助？",
+        cohorts,
+        f"关闭学习评分后，保留所有直接证据检查。开启评分时多找到 {s['miss'] - trial['miss']} 条风险，多误拦 {trial['false'] - s['false']} 条。两个版本都没有增加生成请求。",
+        "以历史观测分组训练。分数只能辅助带有证据位置的疑点，不能当作事实正确概率。强制运行全部工具另计时间。",
+        "cross-evaluation",
+        "cross-study",
+        summary(s, trial),
+        "只看结构",
+        "加本机评分",
+    )
+
+    early = load("exchange-evaluation")["arms"]["prior"]
+    story(
+        "1.58",
+        "核对",
+        "首轮多轮核验改进了什么？",
+        "首批 · 117 个会议组 · 310 份原提示首答",
+        "默认少漏 8 条，多拦 2 条正确回答。主体错位少漏 2 条，因果和条件仍漏 22/25。大部分收益来自找到缺少的引用。",
+        "另一位 AI 读者得出不同结论。两名读者都认定有问题且复读前后选项次序稳定的 26 条里，两版都漏 21 条。下一轮把这批资料转为研发用途。",
+        "exchange-evaluation",
+        "exchange-study",
+        [
+            metric(
+                "漏掉的风险",
+                early["scores"]["base"]["miss"],
+                early["scores"]["candidate"]["miss"],
+                148,
+                True,
+            ),
+            metric("被误拦的正确改述", 5, 7, 131, True),
+            metric("保留的正确改述", 126, 124, 310),
+        ],
+        "1.56 默认",
+        "1.58 默认",
+    )
+
+    e = load("exchange-evaluation")["arms"]
+    old = e["prior"]["scores"]["base"]
+    new = e["joint"]["scores"]["candidate"]
+    story(
+        "1.57",
+        "核对",
+        "为什么不强制生成多轮归纳？",
+        "首批 · 不同生成提示 · 各 310 次请求",
+        "归纳提示要求覆盖多条引用。部分模型返回多项或格式错误，单条目标的可评回答变少。新提示未通过准入。",
+        "端到端比较同时改变生成和核验。归纳组中 36 次多项不必然是事实错误。两臂用同一批会议，不累计为新样本。",
+        "exchange-evaluation",
+        "exchange-study",
+        [
+            metric("无法按单条评分", old["X"], new["X"], 310, True),
+            metric("保留的正确改述", old["usable"], new["usable"], 310),
+        ],
+        "原产品",
+        "归纳试验",
+    )
+
+
 def relation_experiments(story):
     def compare(a, b):
         return [
@@ -571,6 +716,7 @@ def dataset():
             }
         )
 
+    exchange_cases(story)
     relation_experiments(story)
     latest_experiments(story)
     q = load("qa-split")["results"]["briefing-test"]["standard"]
