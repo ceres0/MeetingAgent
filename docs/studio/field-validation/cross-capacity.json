@@ -1,0 +1,117 @@
+{
+  "candidate": {
+    "A": 1,
+    "R": 32,
+    "U": 2
+  },
+  "fewest_first": {
+    "A": 6,
+    "R": 26,
+    "U": 3
+  },
+  "flexible": 6,
+  "pool": 85,
+  "quota": 35,
+  "random": {
+    "A": 6.839,
+    "R": 26.008,
+    "U": 2.153
+  },
+  "range": [
+    22,
+    30
+  ],
+  "strata": {
+    "record.large": {
+      "candidate": {
+        "R": 7
+      },
+      "fixed": {
+        "A": 2,
+        "R": 5
+      },
+      "pool": {
+        "A": 6,
+        "R": 18,
+        "U": 1
+      },
+      "quota": 7
+    },
+    "record.small": {
+      "candidate": {
+        "R": 5,
+        "U": 1
+      },
+      "fixed": {
+        "A": 1,
+        "R": 4,
+        "U": 1
+      },
+      "pool": {
+        "A": 5,
+        "R": 9,
+        "U": 1
+      },
+      "quota": 6
+    },
+    "team.large": {
+      "candidate": {
+        "A": 1,
+        "R": 4,
+        "U": 1
+      },
+      "fixed": {
+        "R": 5,
+        "U": 1
+      },
+      "pool": {
+        "A": 1,
+        "R": 11,
+        "U": 2
+      },
+      "quota": 6
+    },
+    "team.small": {
+      "candidate": {
+        "R": 7
+      },
+      "fixed": {
+        "A": 2,
+        "R": 5
+      },
+      "pool": {
+        "A": 2,
+        "R": 10
+      },
+      "quota": 7
+    },
+    "trade.large": {
+      "candidate": {
+        "R": 8
+      },
+      "fixed": {
+        "R": 7,
+        "U": 1
+      },
+      "pool": {
+        "A": 2,
+        "R": 10,
+        "U": 1
+      },
+      "quota": 8
+    },
+    "trade.small": {
+      "candidate": {
+        "R": 1
+      },
+      "fixed": {
+        "A": 1
+      },
+      "pool": {
+        "A": 2,
+        "R": 4
+      },
+      "quota": 1
+    }
+  }
+}

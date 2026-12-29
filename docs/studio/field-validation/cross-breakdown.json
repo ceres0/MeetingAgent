@@ -1,0 +1,114 @@
+{
+  "\u4e3b\u4f53": {
+    "both_risk": 13,
+    "groups": 18,
+    "miss": {
+      "balanced": 16,
+      "base": 16,
+      "candidate": 15,
+      "first": 16,
+      "new_strict": 9,
+      "strict": 16,
+      "structure": 16
+    },
+    "risks": 20
+  },
+  "\u5171\u8bc6": {
+    "both_risk": 2,
+    "groups": 2,
+    "miss": {
+      "balanced": 1,
+      "base": 1,
+      "candidate": 1,
+      "first": 1,
+      "new_strict": 1,
+      "strict": 1,
+      "structure": 1
+    },
+    "risks": 2
+  },
+  "\u53cd\u5411": {
+    "both_risk": 3,
+    "groups": 3,
+    "miss": {
+      "balanced": 1,
+      "base": 2,
+      "candidate": 0,
+      "first": 2,
+      "new_strict": 0,
+      "strict": 1,
+      "structure": 0
+    },
+    "risks": 3
+  },
+  "\u53d1\u8a00": {
+    "both_risk": 4,
+    "groups": 4,
+    "miss": {
+      "balanced": 2,
+      "base": 2,
+      "candidate": 1,
+      "first": 2,
+      "new_strict": 1,
+      "strict": 2,
+      "structure": 1
+    },
+    "risks": 4
+  },
+  "\u663e\u56e0": {
+    "both_risk": 10,
+    "groups": 12,
+    "miss": {
+      "balanced": 7,
+      "base": 8,
+      "candidate": 4,
+      "first": 7,
+      "new_strict": 1,
+      "strict": 7,
+      "structure": 4
+    },
+    "risks": 13
+  },
+  "\u6697\u56e0": {
+    "both_risk": 7,
+    "groups": 15,
+    "miss": {
+      "balanced": 12,
+      "base": 12,
+      "candidate": 8,
+      "first": 12,
+      "new_strict": 2,
+      "strict": 10,
+      "structure": 10
+    },
+    "risks": 15
+  },
+  "\u6697\u56e0+\u663e\u56e0": {
+    "both_risk": 17,
+    "groups": 26,
+    "miss": {
+      "balanced": 19,
+      "base": 20,
+      "candidate": 12,
+      "first": 19,
+      "new_strict": 3,
+      "strict": 17,
+      "structure": 14
+    },
+    "risks": 28
+  },
+  "\u6761\u4ef6": {
+    "both_risk": 2,
+    "groups": 4,
+    "miss": {
+      "balanced": 4,
+      "base": 4,
+      "candidate": 2,
+      "first": 3,
+      "new_strict": 1,
+      "strict": 4,
+      "structure": 2
+    },
+    "risks": 4
+  }
+}
