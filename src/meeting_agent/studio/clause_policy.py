@@ -6,7 +6,11 @@ from meeting_agent.studio import clause_trace, proposition
 
 # Immutable module constants for an offline ablation, not request fields.
 RECOVER = False
-GUARD = "off"
+GUARD = "contextual"
+
+
+def scoped():
+    return GUARD in ("contextual", "careful", "narrow")
 
 
 def uses_alignment():

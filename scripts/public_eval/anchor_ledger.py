@@ -18,27 +18,37 @@ DISPATCH = "src/meeting_agent/studio/clause_policy.py"
 SUCCESSORS = {
     "scripts/public_eval/clause_ledger.py": (
         "136598df47bf08b59bde51e1d41fbd0e2845be676a2cecdad09ce951a9acb432",
+        "d4303e45b2822147be75760201ab99a0161f7be87cc23b746c0e01ec60a534c6",
     ),
     "scripts/public_eval/enterprise_verify.py": (
         "93347f240895530b45fea3112eb6ff22daaff30b8e5e1009bb0c7261edc7fd70",
+        "aabdbb3bf49c7b156dc48aecae3fee2a9e409abf6a290df5e6836ca7eb129106",
     ),
     "scripts/public_eval/link_ledger.py": (
         "ae2c348f9abbc6285060ee6537b9c2150c6fd5c5d2f12b9f061a7406fdf24f67",
+        "3f949edad0d8c476f03e799cf279afbf70b2e09be789b3e90fa74a6735d2a83e",
     ),
     "scripts/public_eval/owner_report.py": (
         "4f8fc3158ceef68af73d546059aa796cefa7bed368341a6570be9a90d6edcf60",
+        "2065f041b0171ebf8d456a1ed7f2500477a0d3336b1a95a46ca8ffe0d378d6cc",
     ),
     "scripts/public_eval/witness_ledger.py": (
         "f8844364c17b2052f7ddcf1704f06d0e2641874a8f590e74a5fc26a41008d140",
+        "0a94979cc0b44873ba9c0f7e799e5cb221c66b6757a8940b85842d73cbb2e6ed",
     ),
     "src/meeting_agent/studio/claim_guard.py": (
         "61a199da3fae2e866c6af6a83b1b8c4e36ee3718bcfef5ee937bc16cc531014e",
+        "b3906b9e0bb27e635176d14b6fac07dcacdee423aaa5b3c6791c888c7c9f2d0a",
     ),
     "src/meeting_agent/studio/clause_policy.py": (
         "19bc4eff4f846480a657a7f23a58ae69ccbd5f3c2df4dfe92befaaf642db281b",
         "f8946551b78c3e09869bb0052ff3f4c785b6f5e5e0e0bd56beb74234351f35e3",
         "68dd579300319f63db22cfad4be5971ed3772b4daf916514e02131ab81b74f9f",
         "095942fac8f2c36a024be273062e98e089a31220f85967a4a002026c1bd975a1",
+        "08f76d068c5747f8a5117e9859e88c030c6719c03a17a13e37b4d142bee394ce",
+        "5850ee3f30c452a1674935077e6cd1f2d8c4d9606621683510489e82ec7aeec5",
+        "b92c4b0da1fc5259f788384dde2cd2f620913134c4217aa1323dea7185932069",
+        "4c9a3dc8136e7d0e7f76771441997807cbb4fba6fab0bda3cb6094870b0ea2a9",
     ),
 }
 

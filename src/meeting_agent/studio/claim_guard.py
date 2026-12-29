@@ -190,7 +190,18 @@ def _hint(local, cited, statement, participants, existing, earlier, mode):
     return lead.public(mode, False)
 
 
-def _multi_turn(turns, positions, cited, statement, *, strict, balanced, earlier):
+def _multi_turn(
+    turns,
+    positions,
+    cited,
+    statement,
+    *,
+    strict,
+    balanced,
+    earlier,
+    permit_release=True,
+    baseline=False,
+):
     if strict:
         existing = participant_evidence.assess(
             turns, positions, cited, statement, strict=True, earlier=earlier
@@ -230,6 +241,20 @@ def _multi_turn(turns, positions, cited, statement, *, strict, balanced, earlier
         # This switch replays the earlier pair of mutually exclusive
         # controls. Neither arm includes a second selector.
         return existing
+    if clause_policy.scoped():
+        if baseline:
+            return existing
+        from meeting_agent.studio import predicate_review
+
+        return predicate_review.review(
+            local,
+            cited,
+            statement,
+            existing,
+            mode=clause_policy.GUARD,
+            strict=strict,
+            permit_release=permit_release,
+        )
     return clause_policy.decide(
         local, cited, statement, existing, mode=clause_policy.GUARD, strict=strict
     )
@@ -308,6 +333,40 @@ def check_result(
                         "本句能在前半段独立核对。后面的假设只适用于另一件事，请对照两处范围。",
                         proof,
                     )
+        if (
+            risk == "modality"
+            and tool == "ask"
+            and not decision
+            and clause_policy.scoped()
+            and not strict_evidence
+            and not balanced_evidence
+            and not verifier
+            and not RECHECK_SUPPORT
+        ):
+            from meeting_agent.studio import predicate_review
+
+            # The ordinary path short-circuits on modality. Do not bypass
+            # independent attribution, correction or single-citation checks.
+            if (
+                len(cited) != 1
+                or choose(catalog[cited[0]]["text"], statement, strict=False).action != "withhold"
+            ):
+                secondary = _multi_turn(
+                    turns,
+                    positions,
+                    cited,
+                    statement,
+                    strict=False,
+                    balanced=False,
+                    earlier=None,
+                    baseline=True,
+                )
+                local = exchange_check.nearby(turns, positions, cited)
+                approved = predicate_review.modality(local, cited, statement, secondary)
+                if approved:
+                    guard.advice, fields = approved
+                    extra.update(fields)
+                    return None
         if risk == "revision" and tool == "ask" and not strict_evidence and not decision:
             shared = participant_evidence.parallel(turns, positions, cited, statement)
             if shared:
@@ -329,6 +388,7 @@ def check_result(
             strict=strict_evidence,
             balanced=balanced_evidence,
             earlier=guard.advice,
+            permit_release=not verifier,
         )
         finding = finding or certified
         if finding:
@@ -411,4 +471,10 @@ def check_result(
     if withheld:
         result["withheld"] = withheld
     result["claim_checks"] = guard.summary()
-    result["claim_protocol"] = "routing-14" if clause_policy.uses_alignment() else "routing-13"
+    result["claim_protocol"] = (
+        "routing-15"
+        if clause_policy.scoped()
+        else "routing-14"
+        if clause_policy.uses_alignment()
+        else "routing-13"
+    )

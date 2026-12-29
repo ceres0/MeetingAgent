@@ -14,6 +14,38 @@ from scripts.public_eval.enterprise_verify import require
 FROZEN = "66b0c9ec3c6d2ba6eb5eade6bc56d5475b2e2261b37841b49b85fbf263bc81e6"
 DISPATCH = service.DISPATCH
 
+# Subsequent implementations are pinned individually. Never accept different
+# intervention or action receipts for a historical sample.
+SUCCESSORS = {
+    "scripts/public_eval/anchor_ledger.py": (
+        "ed3387969f8527e2db73d90830cbbcff5b73ca41dd433bf0352dbd3a95af4096",
+    ),
+    "scripts/public_eval/clause_ledger.py": (
+        "d4303e45b2822147be75760201ab99a0161f7be87cc23b746c0e01ec60a534c6",
+    ),
+    "scripts/public_eval/enterprise_verify.py": (
+        "aabdbb3bf49c7b156dc48aecae3fee2a9e409abf6a290df5e6836ca7eb129106",
+    ),
+    "scripts/public_eval/link_ledger.py": (
+        "3f949edad0d8c476f03e799cf279afbf70b2e09be789b3e90fa74a6735d2a83e",
+    ),
+    "scripts/public_eval/owner_report.py": (
+        "2065f041b0171ebf8d456a1ed7f2500477a0d3336b1a95a46ca8ffe0d378d6cc",
+    ),
+    "scripts/public_eval/witness_ledger.py": (
+        "0a94979cc0b44873ba9c0f7e799e5cb221c66b6757a8940b85842d73cbb2e6ed",
+    ),
+    "src/meeting_agent/studio/claim_guard.py": (
+        "b3906b9e0bb27e635176d14b6fac07dcacdee423aaa5b3c6791c888c7c9f2d0a",
+    ),
+    "src/meeting_agent/studio/clause_policy.py": (
+        "08f76d068c5747f8a5117e9859e88c030c6719c03a17a13e37b4d142bee394ce",
+        "5850ee3f30c452a1674935077e6cd1f2d8c4d9606621683510489e82ec7aeec5",
+        "b92c4b0da1fc5259f788384dde2cd2f620913134c4217aa1323dea7185932069",
+        "4c9a3dc8136e7d0e7f76771441997807cbb4fba6fab0bda3cb6094870b0ea2a9",
+    ),
+}
+
 
 def verify(selected=None):
     require(sha(wire.LOCK.read_bytes()) == FROZEN, "different registration")
@@ -42,7 +74,9 @@ def verify(selected=None):
             row = b'    monkeypatch.setattr(anchor_service, "__version__", "1.70.0")\n'
             anchor = b'    monkeypatch.setattr(runner, "replay", attempt)\n'
             source = source.replace(row + anchor, anchor, 1)
-        require(sha(source) in expected, "unregistered change " + name)
+        require(
+            sha(source) in (*expected, *SUCCESSORS.get(name, ())), "unregistered change " + name
+        )
     sample = load(inputs.SAMPLE)
     schedule = sample["schedule"]
     pairing = load(wire.BIND)

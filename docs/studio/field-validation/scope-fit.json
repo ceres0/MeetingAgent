@@ -1,0 +1,986 @@
+{
+  "caps": {
+    "careful": 18,
+    "contextual": 26,
+    "narrow": 10
+  },
+  "checks": {
+    "careful": {
+      "final": {
+        "actor": 23,
+        "correct": 0,
+        "implicit": 35,
+        "panels": {
+          "eighth": {
+            "actor": 6,
+            "correct": 0,
+            "implicit": 4,
+            "risk": 22
+          },
+          "fifth": {
+            "actor": 0,
+            "correct": 0,
+            "implicit": 2,
+            "risk": 9
+          },
+          "first": {
+            "actor": 0,
+            "correct": 0,
+            "implicit": 0,
+            "risk": 31
+          },
+          "fourth": {
+            "actor": 0,
+            "correct": 0,
+            "implicit": 10,
+            "risk": 22
+          },
+          "second": {
+            "actor": 3,
+            "correct": 0,
+            "implicit": 3,
+            "risk": 20
+          },
+          "seventh": {
+            "actor": 6,
+            "correct": 0,
+            "implicit": 9,
+            "risk": 30
+          },
+          "sixth": {
+            "actor": 6,
+            "correct": 0,
+            "implicit": 5,
+            "risk": 18
+          },
+          "third": {
+            "actor": 2,
+            "correct": 0,
+            "implicit": 2,
+            "risk": 19
+          }
+        },
+        "risk": 171
+      },
+      "grouped": {
+        "actor": 19,
+        "correct": 18,
+        "implicit": 30,
+        "panels": {
+          "eighth": {
+            "actor": 5,
+            "correct": 5,
+            "implicit": 5,
+            "risk": 22
+          },
+          "fifth": {
+            "actor": 0,
+            "correct": 1,
+            "implicit": 2,
+            "risk": 8
+          },
+          "first": {
+            "actor": 0,
+            "correct": 2,
+            "implicit": 0,
+            "risk": 27
+          },
+          "fourth": {
+            "actor": 0,
+            "correct": 2,
+            "implicit": 10,
+            "risk": 19
+          },
+          "second": {
+            "actor": 4,
+            "correct": 1,
+            "implicit": 2,
+            "risk": 19
+          },
+          "seventh": {
+            "actor": 3,
+            "correct": 5,
+            "implicit": 6,
+            "risk": 21
+          },
+          "sixth": {
+            "actor": 4,
+            "correct": 0,
+            "implicit": 3,
+            "risk": 16
+          },
+          "third": {
+            "actor": 3,
+            "correct": 2,
+            "implicit": 2,
+            "risk": 19
+          }
+        },
+        "risk": 151
+      },
+      "transfer": {
+        "actor": 20,
+        "correct": 18,
+        "implicit": 29,
+        "panels": {
+          "eighth": {
+            "actor": 6,
+            "correct": 5,
+            "implicit": 4,
+            "risk": 21
+          },
+          "fifth": {
+            "actor": 0,
+            "correct": 0,
+            "implicit": 0,
+            "risk": 4
+          },
+          "first": {
+            "actor": 0,
+            "correct": 4,
+            "implicit": 0,
+            "risk": 27
+          },
+          "fourth": {
+            "actor": 0,
+            "correct": 3,
+            "implicit": 9,
+            "risk": 19
+          },
+          "second": {
+            "actor": 3,
+            "correct": 2,
+            "implicit": 3,
+            "risk": 20
+          },
+          "seventh": {
+            "actor": 5,
+            "correct": 2,
+            "implicit": 8,
+            "risk": 30
+          },
+          "sixth": {
+            "actor": 4,
+            "correct": 1,
+            "implicit": 4,
+            "risk": 15
+          },
+          "third": {
+            "actor": 2,
+            "correct": 1,
+            "implicit": 1,
+            "risk": 16
+          }
+        },
+        "risk": 152
+      }
+    },
+    "contextual": {
+      "final": {
+        "actor": 31,
+        "correct": 0,
+        "implicit": 35,
+        "panels": {
+          "eighth": {
+            "actor": 8,
+            "correct": 0,
+            "implicit": 4,
+            "risk": 32
+          },
+          "fifth": {
+            "actor": 0,
+            "correct": 0,
+            "implicit": 2,
+            "risk": 10
+          },
+          "first": {
+            "actor": 0,
+            "correct": 0,
+            "implicit": 0,
+            "risk": 36
+          },
+          "fourth": {
+            "actor": 0,
+            "correct": 0,
+            "implicit": 10,
+            "risk": 24
+          },
+          "second": {
+            "actor": 3,
+            "correct": 0,
+            "implicit": 3,
+            "risk": 21
+          },
+          "seventh": {
+            "actor": 6,
+            "correct": 0,
+            "implicit": 9,
+            "risk": 39
+          },
+          "sixth": {
+            "actor": 10,
+            "correct": 0,
+            "implicit": 5,
+            "risk": 26
+          },
+          "third": {
+            "actor": 4,
+            "correct": 0,
+            "implicit": 2,
+            "risk": 24
+          }
+        },
+        "risk": 212
+      },
+      "grouped": {
+        "actor": 26,
+        "correct": 26,
+        "implicit": 30,
+        "panels": {
+          "eighth": {
+            "actor": 6,
+            "correct": 9,
+            "implicit": 5,
+            "risk": 28
+          },
+          "fifth": {
+            "actor": 0,
+            "correct": 1,
+            "implicit": 2,
+            "risk": 8
+          },
+          "first": {
+            "actor": 0,
+            "correct": 3,
+            "implicit": 0,
+            "risk": 28
+          },
+          "fourth": {
+            "actor": 0,
+            "correct": 2,
+            "implicit": 10,
+            "risk": 22
+          },
+          "second": {
+            "actor": 4,
+            "correct": 1,
+            "implicit": 2,
+            "risk": 20
+          },
+          "seventh": {
+            "actor": 4,
+            "correct": 7,
+            "implicit": 6,
+            "risk": 28
+          },
+          "sixth": {
+            "actor": 6,
+            "correct": 0,
+            "implicit": 3,
+            "risk": 20
+          },
+          "third": {
+            "actor": 6,
+            "correct": 3,
+            "implicit": 2,
+            "risk": 25
+          }
+        },
+        "risk": 179
+      },
+      "transfer": {
+        "actor": 24,
+        "correct": 26,
+        "implicit": 29,
+        "panels": {
+          "eighth": {
+            "actor": 7,
+            "correct": 8,
+            "implicit": 4,
+            "risk": 26
+          },
+          "fifth": {
+            "actor": 0,
+            "correct": 0,
+            "implicit": 0,
+            "risk": 4
+          },
+          "first": {
+            "actor": 0,
+            "correct": 6,
+            "implicit": 0,
+            "risk": 31
+          },
+          "fourth": {
+            "actor": 0,
+            "correct": 3,
+            "implicit": 9,
+            "risk": 20
+          },
+          "second": {
+            "actor": 3,
+            "correct": 2,
+            "implicit": 3,
+            "risk": 21
+          },
+          "seventh": {
+            "actor": 5,
+            "correct": 4,
+            "implicit": 8,
+            "risk": 36
+          },
+          "sixth": {
+            "actor": 7,
+            "correct": 1,
+            "implicit": 4,
+            "risk": 20
+          },
+          "third": {
+            "actor": 2,
+            "correct": 2,
+            "implicit": 1,
+            "risk": 19
+          }
+        },
+        "risk": 177
+      }
+    },
+    "fixed2": {
+      "final": {
+        "actor": 39,
+        "correct": 10,
+        "implicit": 34,
+        "panels": {
+          "eighth": {
+            "actor": 9,
+            "correct": 0,
+            "implicit": 5,
+            "risk": 37
+          },
+          "fifth": {
+            "actor": 0,
+            "correct": 0,
+            "implicit": 2,
+            "risk": 9
+          },
+          "first": {
+            "actor": 0,
+            "correct": 3,
+            "implicit": 0,
+            "risk": 36
+          },
+          "fourth": {
+            "actor": 0,
+            "correct": 1,
+            "implicit": 9,
+            "risk": 21
+          },
+          "second": {
+            "actor": 5,
+            "correct": 1,
+            "implicit": 2,
+            "risk": 24
+          },
+          "seventh": {
+            "actor": 8,
+            "correct": 4,
+            "implicit": 8,
+            "risk": 47
+          },
+          "sixth": {
+            "actor": 10,
+            "correct": 0,
+            "implicit": 6,
+            "risk": 27
+          },
+          "third": {
+            "actor": 7,
+            "correct": 1,
+            "implicit": 2,
+            "risk": 35
+          }
+        },
+        "risk": 236
+      },
+      "grouped": {
+        "actor": 31,
+        "correct": 39,
+        "implicit": 27,
+        "panels": {
+          "eighth": {
+            "actor": 6,
+            "correct": 11,
+            "implicit": 6,
+            "risk": 32
+          },
+          "fifth": {
+            "actor": 0,
+            "correct": 1,
+            "implicit": 1,
+            "risk": 7
+          },
+          "first": {
+            "actor": 0,
+            "correct": 10,
+            "implicit": 0,
+            "risk": 33
+          },
+          "fourth": {
+            "actor": 0,
+            "correct": 3,
+            "implicit": 7,
+            "risk": 17
+          },
+          "second": {
+            "actor": 5,
+            "correct": 2,
+            "implicit": 2,
+            "risk": 21
+          },
+          "seventh": {
+            "actor": 6,
+            "correct": 7,
+            "implicit": 6,
+            "risk": 34
+          },
+          "sixth": {
+            "actor": 8,
+            "correct": 1,
+            "implicit": 3,
+            "risk": 22
+          },
+          "third": {
+            "actor": 6,
+            "correct": 4,
+            "implicit": 2,
+            "risk": 28
+          }
+        },
+        "risk": 194
+      },
+      "transfer": {
+        "actor": 32,
+        "correct": 34,
+        "implicit": 21,
+        "panels": {
+          "eighth": {
+            "actor": 10,
+            "correct": 7,
+            "implicit": 4,
+            "risk": 32
+          },
+          "fifth": {
+            "actor": 0,
+            "correct": 0,
+            "implicit": 0,
+            "risk": 5
+          },
+          "first": {
+            "actor": 0,
+            "correct": 11,
+            "implicit": 0,
+            "risk": 32
+          },
+          "fourth": {
+            "actor": 0,
+            "correct": 4,
+            "implicit": 6,
+            "risk": 17
+          },
+          "second": {
+            "actor": 4,
+            "correct": 3,
+            "implicit": 1,
+            "risk": 20
+          },
+          "seventh": {
+            "actor": 6,
+            "correct": 6,
+            "implicit": 5,
+            "risk": 37
+          },
+          "sixth": {
+            "actor": 9,
+            "correct": 2,
+            "implicit": 3,
+            "risk": 22
+          },
+          "third": {
+            "actor": 3,
+            "correct": 1,
+            "implicit": 2,
+            "risk": 26
+          }
+        },
+        "risk": 191
+      }
+    },
+    "fixed25": {
+      "final": {
+        "actor": 29,
+        "correct": 2,
+        "implicit": 18,
+        "panels": {
+          "eighth": {
+            "actor": 7,
+            "correct": 0,
+            "implicit": 1,
+            "risk": 19
+          },
+          "fifth": {
+            "actor": 0,
+            "correct": 0,
+            "implicit": 1,
+            "risk": 4
+          },
+          "first": {
+            "actor": 0,
+            "correct": 1,
+            "implicit": 0,
+            "risk": 27
+          },
+          "fourth": {
+            "actor": 0,
+            "correct": 0,
+            "implicit": 5,
+            "risk": 11
+          },
+          "second": {
+            "actor": 4,
+            "correct": 1,
+            "implicit": 1,
+            "risk": 19
+          },
+          "seventh": {
+            "actor": 5,
+            "correct": 0,
+            "implicit": 6,
+            "risk": 27
+          },
+          "sixth": {
+            "actor": 8,
+            "correct": 0,
+            "implicit": 2,
+            "risk": 18
+          },
+          "third": {
+            "actor": 5,
+            "correct": 0,
+            "implicit": 2,
+            "risk": 22
+          }
+        },
+        "risk": 147
+      },
+      "grouped": {
+        "actor": 23,
+        "correct": 14,
+        "implicit": 10,
+        "panels": {
+          "eighth": {
+            "actor": 5,
+            "correct": 2,
+            "implicit": 0,
+            "risk": 14
+          },
+          "fifth": {
+            "actor": 0,
+            "correct": 0,
+            "implicit": 0,
+            "risk": 2
+          },
+          "first": {
+            "actor": 0,
+            "correct": 4,
+            "implicit": 0,
+            "risk": 24
+          },
+          "fourth": {
+            "actor": 0,
+            "correct": 2,
+            "implicit": 4,
+            "risk": 7
+          },
+          "second": {
+            "actor": 4,
+            "correct": 1,
+            "implicit": 2,
+            "risk": 18
+          },
+          "seventh": {
+            "actor": 3,
+            "correct": 3,
+            "implicit": 1,
+            "risk": 17
+          },
+          "sixth": {
+            "actor": 6,
+            "correct": 0,
+            "implicit": 1,
+            "risk": 14
+          },
+          "third": {
+            "actor": 5,
+            "correct": 2,
+            "implicit": 2,
+            "risk": 22
+          }
+        },
+        "risk": 118
+      },
+      "transfer": {
+        "actor": 20,
+        "correct": 18,
+        "implicit": 10,
+        "panels": {
+          "eighth": {
+            "actor": 6,
+            "correct": 4,
+            "implicit": 2,
+            "risk": 19
+          },
+          "fifth": {
+            "actor": 0,
+            "correct": 0,
+            "implicit": 0,
+            "risk": 2
+          },
+          "first": {
+            "actor": 0,
+            "correct": 7,
+            "implicit": 0,
+            "risk": 30
+          },
+          "fourth": {
+            "actor": 0,
+            "correct": 3,
+            "implicit": 4,
+            "risk": 10
+          },
+          "second": {
+            "actor": 3,
+            "correct": 1,
+            "implicit": 1,
+            "risk": 13
+          },
+          "seventh": {
+            "actor": 2,
+            "correct": 2,
+            "implicit": 2,
+            "risk": 21
+          },
+          "sixth": {
+            "actor": 7,
+            "correct": 0,
+            "implicit": 1,
+            "risk": 15
+          },
+          "third": {
+            "actor": 2,
+            "correct": 1,
+            "implicit": 0,
+            "risk": 13
+          }
+        },
+        "risk": 123
+      }
+    },
+    "narrow": {
+      "final": {
+        "actor": 16,
+        "correct": 0,
+        "implicit": 32,
+        "panels": {
+          "eighth": {
+            "actor": 6,
+            "correct": 0,
+            "implicit": 4,
+            "risk": 20
+          },
+          "fifth": {
+            "actor": 0,
+            "correct": 0,
+            "implicit": 2,
+            "risk": 9
+          },
+          "first": {
+            "actor": 0,
+            "correct": 0,
+            "implicit": 0,
+            "risk": 22
+          },
+          "fourth": {
+            "actor": 0,
+            "correct": 0,
+            "implicit": 10,
+            "risk": 19
+          },
+          "second": {
+            "actor": 3,
+            "correct": 0,
+            "implicit": 2,
+            "risk": 17
+          },
+          "seventh": {
+            "actor": 2,
+            "correct": 0,
+            "implicit": 8,
+            "risk": 24
+          },
+          "sixth": {
+            "actor": 3,
+            "correct": 0,
+            "implicit": 4,
+            "risk": 14
+          },
+          "third": {
+            "actor": 2,
+            "correct": 0,
+            "implicit": 2,
+            "risk": 16
+          }
+        },
+        "risk": 141
+      },
+      "grouped": {
+        "actor": 15,
+        "correct": 9,
+        "implicit": 23,
+        "panels": {
+          "eighth": {
+            "actor": 5,
+            "correct": 3,
+            "implicit": 5,
+            "risk": 18
+          },
+          "fifth": {
+            "actor": 0,
+            "correct": 0,
+            "implicit": 0,
+            "risk": 6
+          },
+          "first": {
+            "actor": 0,
+            "correct": 0,
+            "implicit": 0,
+            "risk": 22
+          },
+          "fourth": {
+            "actor": 0,
+            "correct": 2,
+            "implicit": 6,
+            "risk": 13
+          },
+          "second": {
+            "actor": 3,
+            "correct": 0,
+            "implicit": 2,
+            "risk": 18
+          },
+          "seventh": {
+            "actor": 1,
+            "correct": 3,
+            "implicit": 5,
+            "risk": 17
+          },
+          "sixth": {
+            "actor": 4,
+            "correct": 0,
+            "implicit": 3,
+            "risk": 15
+          },
+          "third": {
+            "actor": 2,
+            "correct": 1,
+            "implicit": 2,
+            "risk": 15
+          }
+        },
+        "risk": 124
+      },
+      "transfer": {
+        "actor": 16,
+        "correct": 10,
+        "implicit": 23,
+        "panels": {
+          "eighth": {
+            "actor": 6,
+            "correct": 4,
+            "implicit": 4,
+            "risk": 19
+          },
+          "fifth": {
+            "actor": 0,
+            "correct": 0,
+            "implicit": 0,
+            "risk": 4
+          },
+          "first": {
+            "actor": 0,
+            "correct": 1,
+            "implicit": 0,
+            "risk": 20
+          },
+          "fourth": {
+            "actor": 0,
+            "correct": 3,
+            "implicit": 7,
+            "risk": 16
+          },
+          "second": {
+            "actor": 3,
+            "correct": 1,
+            "implicit": 2,
+            "risk": 15
+          },
+          "seventh": {
+            "actor": 2,
+            "correct": 0,
+            "implicit": 6,
+            "risk": 24
+          },
+          "sixth": {
+            "actor": 4,
+            "correct": 0,
+            "implicit": 3,
+            "risk": 14
+          },
+          "third": {
+            "actor": 1,
+            "correct": 1,
+            "implicit": 1,
+            "risk": 12
+          }
+        },
+        "risk": 124
+      }
+    }
+  },
+  "columns": 331,
+  "cuts": {
+    "careful": {
+      "edge": 2.2,
+      "fragment": 2.0,
+      "outside": 2.5,
+      "premise": 1.7,
+      "purpose": 1.5,
+      "role": 3.5,
+      "summary": 3.2,
+      "voice": 4.0
+    },
+    "contextual": {
+      "edge": 2.2,
+      "fragment": 1.9,
+      "outside": 2.5,
+      "premise": 1.4,
+      "purpose": 1.5,
+      "role": 2.5,
+      "summary": 3.2,
+      "voice": 1.4
+    },
+    "narrow": {
+      "edge": 2.2,
+      "fragment": 3.2,
+      "outside": 2.5,
+      "premise": 1.7,
+      "purpose": 1.9,
+      "role": 3.5,
+      "summary": 3.8,
+      "voice": 4.0
+    }
+  },
+  "levels": [
+    0.55,
+    0.65,
+    0.75,
+    0.85,
+    1.0,
+    1.1,
+    1.2,
+    1.3,
+    1.4,
+    1.5,
+    1.6,
+    1.7,
+    1.8,
+    1.9,
+    2.0,
+    2.1,
+    2.2,
+    2.3,
+    2.4,
+    2.5,
+    2.6,
+    2.8,
+    3.0,
+    3.2,
+    3.5,
+    3.8,
+    4.0,
+    4.5,
+    20.0
+  ],
+  "n": 2608,
+  "recipes": {
+    "CHECK": [
+      2.0,
+      3,
+      85,
+      0.145,
+      2.2
+    ],
+    "RETAIN": [
+      4.0,
+      3,
+      60,
+      0.16,
+      2.5
+    ]
+  },
+  "reconsider": {
+    "final": {
+      "after_scope": {
+        "actor": 0,
+        "correct": 21,
+        "implicit": 0,
+        "risk": 0
+      },
+      "score_only": {
+        "actor": 0,
+        "correct": 54,
+        "implicit": 1,
+        "risk": 18
+      }
+    },
+    "grouped": {
+      "after_scope": {
+        "actor": 0,
+        "correct": 18,
+        "implicit": 0,
+        "risk": 0
+      },
+      "score_only": {
+        "actor": 0,
+        "correct": 49,
+        "implicit": 2,
+        "risk": 30
+      }
+    },
+    "transfer": {
+      "after_scope": {
+        "actor": 0,
+        "correct": 19,
+        "implicit": 0,
+        "risk": 0
+      },
+      "score_only": {
+        "actor": 0,
+        "correct": 47,
+        "implicit": 4,
+        "risk": 29
+      }
+    }
+  },
+  "release": -0.5,
+  "training": "2a92950a4fedd0f2b2476097692caa7c759d6a387776f71782131e82791e7573"
+}
