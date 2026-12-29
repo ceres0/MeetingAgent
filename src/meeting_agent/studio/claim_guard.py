@@ -262,6 +262,29 @@ def check_result(
         )
         certified = None
         if (
+            risk == "modality"
+            and tool == "ask"
+            and clause_policy.uses_alignment()
+            and len(cited) == 1
+            and len(turns) >= 4
+            and not strict_evidence
+            and not balanced_evidence
+            and not verifier
+            and not RECHECK_SUPPORT
+        ):
+            from meeting_agent.studio import support_scope
+
+            # Exact attribution plus the full opinion. Keep the old check for
+            # intentions, requests, additional claims, and changed quantities.
+            proof = support_scope.view(statement, catalog[cited[0]])
+            if proof:
+                risk = None
+                certified = clause_policy.warning(
+                    "modality",
+                    "这句话保留了发言人的否定意见。请核对个人意见与会议决定的区别。",
+                    proof,
+                )
+        if (
             risk == "condition"
             and tool == "ask"
             and len(cited) == 1
@@ -388,4 +411,4 @@ def check_result(
     if withheld:
         result["withheld"] = withheld
     result["claim_checks"] = guard.summary()
-    result["claim_protocol"] = "routing-13"
+    result["claim_protocol"] = "routing-14" if clause_policy.uses_alignment() else "routing-13"

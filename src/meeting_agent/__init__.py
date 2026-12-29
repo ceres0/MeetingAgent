@@ -1,3 +1,3 @@
 """DecisionOps: evidence first, human-controlled execution."""
 
-__version__ = "1.70.0"
+__version__ = "1.71.0"

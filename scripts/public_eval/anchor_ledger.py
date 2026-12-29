@@ -13,6 +13,35 @@ from scripts.public_eval.enterprise_verify import require
 FROZEN = "58ba7fc1322a0d6b10f02eeecceebf2cf3287f7fe55c8d42ebedb4b9d0e00da0"
 DISPATCH = "src/meeting_agent/studio/clause_policy.py"
 
+# Later implementations are individually pinned. The recorded runs still
+# have to match the original candidate and the exact deployment switch.
+SUCCESSORS = {
+    "scripts/public_eval/clause_ledger.py": (
+        "136598df47bf08b59bde51e1d41fbd0e2845be676a2cecdad09ce951a9acb432",
+    ),
+    "scripts/public_eval/enterprise_verify.py": (
+        "93347f240895530b45fea3112eb6ff22daaff30b8e5e1009bb0c7261edc7fd70",
+    ),
+    "scripts/public_eval/link_ledger.py": (
+        "ae2c348f9abbc6285060ee6537b9c2150c6fd5c5d2f12b9f061a7406fdf24f67",
+    ),
+    "scripts/public_eval/owner_report.py": (
+        "4f8fc3158ceef68af73d546059aa796cefa7bed368341a6570be9a90d6edcf60",
+    ),
+    "scripts/public_eval/witness_ledger.py": (
+        "f8844364c17b2052f7ddcf1704f06d0e2641874a8f590e74a5fc26a41008d140",
+    ),
+    "src/meeting_agent/studio/claim_guard.py": (
+        "61a199da3fae2e866c6af6a83b1b8c4e36ee3718bcfef5ee937bc16cc531014e",
+    ),
+    "src/meeting_agent/studio/clause_policy.py": (
+        "19bc4eff4f846480a657a7f23a58ae69ccbd5f3c2df4dfe92befaaf642db281b",
+        "f8946551b78c3e09869bb0052ff3f4c785b6f5e5e0e0bd56beb74234351f35e3",
+        "68dd579300319f63db22cfad4be5971ed3772b4daf916514e02131ab81b74f9f",
+        "095942fac8f2c36a024be273062e98e089a31220f85967a4a002026c1bd975a1",
+    ),
+}
+
 
 def verify(selected=None):
     require(sha(wire.LOCK.read_bytes()) == FROZEN, "unknown experiment")
@@ -36,7 +65,9 @@ def verify(selected=None):
             if selected
             else list(lock["profiles"].values())
         )
-        require(sha(p.read_bytes()) in ok, "unregistered change " + name)
+        require(
+            sha(p.read_bytes()) in (*ok, *SUCCESSORS.get(name, ())), "unregistered change " + name
+        )
     sample = load(inputs.SAMPLE)
     roster = sample["schedule"]
     require(

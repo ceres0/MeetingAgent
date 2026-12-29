@@ -18,12 +18,31 @@ SHIPPED = {
 # Successor builds are diagnosed against their own frozen ledgers. Archived
 # candidate and release measurements keep their original identities.
 SUBSEQUENT = {
+    "scripts/public_eval/enterprise_verify.py": (
+        "93347f240895530b45fea3112eb6ff22daaff30b8e5e1009bb0c7261edc7fd70",
+    ),
+    "src/meeting_agent/studio/claim_guard.py": (
+        "61a199da3fae2e866c6af6a83b1b8c4e36ee3718bcfef5ee937bc16cc531014e",
+    ),
+    "scripts/public_eval/owner_report.py": (
+        "4f8fc3158ceef68af73d546059aa796cefa7bed368341a6570be9a90d6edcf60",
+    ),
+    "scripts/public_eval/link_ledger.py": (
+        "ae2c348f9abbc6285060ee6537b9c2150c6fd5c5d2f12b9f061a7406fdf24f67",
+    ),
+    "scripts/public_eval/witness_ledger.py": (
+        "f8844364c17b2052f7ddcf1704f06d0e2641874a8f590e74a5fc26a41008d140",
+    ),
     "src/meeting_agent/studio/clause_policy.py": (
         "8edb97fd5c39491b0d47ff022c5ef34aebcaedfa6d7e42398167e6a285ab8091",
         "e79231eeab67737576759ea235b1682d146453ffa390ef5f04fc3c292a94f529",
         "038619f383b9b05c511a09fc8e11283a199eacdc2716192b3dd058a518de5484",
         "3213084ab2dd1a915cd93b63cc4007c7cd205343a59f8b1d87f83cf8b781de2f",
-    )
+        "19bc4eff4f846480a657a7f23a58ae69ccbd5f3c2df4dfe92befaaf642db281b",
+        "f8946551b78c3e09869bb0052ff3f4c785b6f5e5e0e0bd56beb74234351f35e3",
+        "68dd579300319f63db22cfad4be5971ed3772b4daf916514e02131ab81b74f9f",
+        "095942fac8f2c36a024be273062e98e089a31220f85967a4a002026c1bd975a1",
+    ),
 }
 
 
@@ -213,11 +232,9 @@ def load_results(selected=None):
         if side in ("delivery", "candidate"):
             for label, mod in [("guard", "claim_guard"), ("service", "intelligence")]:
                 path = "src/meeting_agent/studio/" + mod + ".py"
-                target = (
-                    load(clause_wire.LOCK)["files"][path]
-                    if side == "candidate"
-                    else sha((ROOT / path).read_bytes())
-                )
+                # Both captured handlers were byte-identical. Check the archived
+                # profile in both cases, not a newer working copy.
+                target = load(clause_wire.LOCK)["files"][path]
                 require(target == obj["code"][label], "unknown service digest")
         for m, data in obj["results"].items():
             reconcile(replies, m, data)

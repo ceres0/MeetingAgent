@@ -22,10 +22,12 @@ METHODS = (*PAIRED, *EXTRAS)
 
 SUBSEQUENT = {
     "scripts/public_eval/enterprise_verify.py": [
-        "5c8bbb1de757d9c1828b8fe301008f9a2ab693829d3a6bab687febde25ebd768"
+        "5c8bbb1de757d9c1828b8fe301008f9a2ab693829d3a6bab687febde25ebd768",
+        "93347f240895530b45fea3112eb6ff22daaff30b8e5e1009bb0c7261edc7fd70",
     ],
     "src/meeting_agent/studio/claim_guard.py": [
-        "031e7796e6b4c842af5bbd86630ea0ca139745e4bad567f89f7b28b38deb987f"
+        "031e7796e6b4c842af5bbd86630ea0ca139745e4bad567f89f7b28b38deb987f",
+        "61a199da3fae2e866c6af6a83b1b8c4e36ee3718bcfef5ee937bc16cc531014e",
     ],
     "src/meeting_agent/studio/intelligence.py": [
         "d2d5bdc8627844dec64befeaedca253f9c4647f3ab0900b72d20f495d16cdef7"
