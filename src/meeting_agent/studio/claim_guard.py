@@ -6,7 +6,7 @@ Rejected statements are never echoed in the warning or included in action export
 
 from dataclasses import replace
 
-from meeting_agent.studio import exchange_check
+from meeting_agent.studio import exchange_check, path_review
 from meeting_agent.studio.claim_context import LABELS
 from meeting_agent.studio.meaning import (
     REASONS,
@@ -190,7 +190,7 @@ def check_result(
         )
         if risk or tool != "ask" or decision:
             return risk
-        finding = exchange_check.assess(
+        finding = path_review.assess(
             turns,
             positions,
             cited,
