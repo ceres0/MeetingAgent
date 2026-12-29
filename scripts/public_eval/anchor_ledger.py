@@ -1,0 +1,212 @@
+"""Rebuild the public test panels, enforcing the exact preregistered source and variant."""
+
+from collections import Counter
+
+from scripts.public_eval import anchor_gate as gate
+from scripts.public_eval import anchor_inputs as inputs
+from scripts.public_eval import anchor_service as service
+from scripts.public_eval import anchor_wire as wire
+from scripts.public_eval import clause_ledger as previous
+from scripts.public_eval.enterprise_archive import ROOT, load, sha
+from scripts.public_eval.enterprise_verify import require
+
+FROZEN = "58ba7fc1322a0d6b10f02eeecceebf2cf3287f7fe55c8d42ebedb4b9d0e00da0"
+DISPATCH = "src/meeting_agent/studio/clause_policy.py"
+
+
+def verify(selected=None):
+    require(sha(wire.LOCK.read_bytes()) == FROZEN, "unknown experiment")
+    lock = load(wire.LOCK)
+    require(
+        set(lock["profiles"]) == set((*gate.ARMS, "previous"))
+        and tuple(lock["order"]) == gate.ARMS
+        and tuple(lock["profiles"].values()).count(lock["files"][DISPATCH]) == 1
+        and lock["modes"] == {k: list(v) for k, v in service.MODES.items()},
+        "changed choices",
+    )
+    if selected:
+        require(selected in lock["profiles"], "unrecognized release")
+    for name, digest in lock["files"].items():
+        p = (ROOT / name).resolve()
+        require(p.is_file() and p.is_relative_to(ROOT), "missing frozen input")
+        ok = (
+            [digest]
+            if name != DISPATCH
+            else [lock["profiles"][selected]]
+            if selected
+            else list(lock["profiles"].values())
+        )
+        require(sha(p.read_bytes()) in ok, "unregistered change " + name)
+    sample = load(inputs.SAMPLE)
+    roster = sample["schedule"]
+    require(
+        sample["archives"]
+        == {
+            p.name: sha(p.read_bytes())
+            for p in (inputs.pdf.PINS, inputs.pages.OUT, inputs.visits.OUT)
+        }
+        and lock["cohort"] == sample["material"] == load(wire.BIND)["input"]
+        and load(wire.BIND) == lock["pairing"]
+        and load(wire.BIND)["questions"]
+        == [sha(v.encode()) for v in (inputs.QUESTION_ROLE, inputs.QUESTION_EFFECT)]
+        and wire.PAIRS == lock["pairing"]["pairs"]
+        and wire.REPEATS == lock["pairing"]["repeat"],
+        "different inputs",
+    )
+    require(
+        212 == len(roster) == sample["n"]
+        and sample["clusters"] == 197
+        and {s[-1] for s in roster} == set(range(1, sample["clusters"] + 1))
+        and all(
+            4 <= w <= 8 and 2 <= people <= w and all(type(v) is bool for v in (plain, cause, party))
+            for _, w, people, plain, cause, party, _, _ in roster
+        ),
+        "invalid sequence",
+    )
+    counts = {
+        "company": len(inputs.pdf.reader().archive()),
+        "panel": len(inputs.pages.archive()),
+        "visit": len(load(inputs.visits.OUT)["records"]),
+    }
+    require(set(sample["sources"]) == set(counts) == {s[0] for s in roster}, "missing source")
+    for k, available in counts.items():
+        part = [s for s in roster if s[0] == k]
+        meta = sample["sources"][k]
+        require(
+            meta["n"] == meta["groups"] == len(part)
+            and len(part) + sum(sample["losses"][k].values()) == available
+            and Counter(str(r[1]) for r in part) == meta["turns"]
+            and len(part) <= inputs.USE[k]
+            and sum(r[2] >= 3 for r in part) == meta["three_speakers"]
+            and sum(r[3] for r in part) == meta["without_digits"]
+            and sum(r[4] for r in part) == meta["causal_cue"]
+            and sum(r[5] for r in part) == meta["participant_cue"]
+            and [r[6] for r in part] == [i % 2 for i in range(len(part))],
+            "changed sample strata",
+        )
+    return sample
+
+
+def ballots(selected=None):
+    sample = verify(selected)
+    grade = load(wire.GRADE)
+    second = load(wire.SECOND)
+    require(
+        grade["freeze"] == FROZEN
+        and grade["generation"] == sha(wire.GEN.read_bytes())
+        and second["first"] == sha(wire.GRADE.read_bytes())
+        and grade["input"] == sample["material"],
+        "unregistered ratings",
+    )
+    with wire.study():
+        return previous.items(grade, sample, load(wire.GEN), second)
+
+
+def verify_build(side, run, selected):
+    lock = load(wire.LOCK)
+    if side == "old":
+        expected = {
+            "guard": "044eed377f9795501f51b7420b4e97acf675a91a256de893ff52b680889f8276",
+            "service": "880b96dd71590dcf11ae79928417961da074a022024afb3e246e9818edc20146",
+        }
+    else:
+        code = lock["files"]
+        switch = {
+            "previous": lock["prior_guard"],
+            "candidate": code[DISPATCH],
+            "delivery": lock["profiles"].get(selected),
+        }
+        expected = {
+            "guard": code["src/meeting_agent/studio/claim_guard.py"],
+            "service": code["src/meeting_agent/studio/intelligence.py"],
+            "switch": switch[side],
+        }
+    require(run["code"] == expected, "mismatched product snapshot")
+
+
+def measurements(side, test, run, answers):
+    base = {k: run[k] for k in ("ms", "calls", "additional", "inferences")}
+    if side not in ("candidate", "delivery"):
+        return base | dict(alignments=0, tree_evaluations=0)
+    cost = load(service.fees(side))
+    require(
+        cost["actions"] == sha(service.target(side).read_bytes())
+        and set(cost["counts"]) == set(service.MODES[side]),
+        "timing joined to different service",
+    )
+    observed = cost["counts"][test]
+    count = observed.get("tree_evaluations", 0)
+    calls = observed.get("alignments", 0)
+    available = sum(len(r["statements"]) for r in answers if r[test] == "ok")
+    require(
+        observed["requests"] == len(answers) == base["calls"]
+        and all(type(n) is int for n in (count, calls))
+        and 0 <= count <= calls <= available
+        and (test != "only_proofs" or count == 0),
+        "unknown statistical check count",
+    )
+    return base | dict(alignments=calls, tree_evaluations=count)
+
+
+def reconcile(answers, selected):
+    for result in answers:
+        require(
+            all(result[m] == result["previous"] for m in gate.METHODS), "different upstream refusal"
+        )
+        for row in result["statements"]:
+            # A certified release of a single local condition may be vetoed
+            # by a separate unsupported attribution in the same sentence.
+            # Direct proof of a new conflict, in contrast, must be respected.
+            if row["only_proofs"] == "stop" and row["previous"] == "pass":
+                require(
+                    all(row[m] == row["only_proofs"] for m in (*gate.ARMS, *gate.FIXED[-2:])),
+                    "proof overruled by ranker",
+                )
+            for a, b in (("aligned", "guarded"), ("uniform", "uniform_high")):
+                require(row[b] != "stop" or row[a] == "stop", "wrong threshold direction")
+            if selected:
+                require(
+                    row[selected] == row["delivery"]
+                    and row[selected + "_notice"] == row["delivery_notice"],
+                    "delivered action changed",
+                )
+        if selected:
+            require(result[selected] == result["delivery"], "delivered status changed")
+
+
+def load_results(selected=None):
+    answers, unique = ballots(selected)
+    grade = load(wire.GRADE)
+    tests = load(service.INDEX)
+    require(tests["pack"] == grade["pack"], "different probes")
+    fees = {}
+    probes = {}
+    for version, side in service.PANELS.items():
+        if not selected and side == "delivery":
+            continue
+        run = load(service.target(side))
+        require(
+            run["version"] == version
+            and run["pack"] == grade["pack"]
+            and run["readings"] == sha(wire.GRADE.read_bytes())
+            and set(run["results"]) == set(service.MODES[side]),
+            "different version or statement ledger",
+        )
+        verify_build(side, run, selected)
+        for key, block in run["results"].items():
+            previous.reconcile(answers, key, block)
+            fees[key] = measurements(side, key, block, answers)
+            probes[key] = [
+                (k, j, code) for (k, j), code in zip(tests["pairs"], block["probes"], strict=True)
+            ]
+    reconcile(answers, selected)
+    if selected:
+        require(
+            probes["delivery"] == probes[selected]
+            and all(
+                fees[selected][k] == fees["delivery"][k]
+                for k in ("calls", "additional", "inferences", "alignments", "tree_evaluations")
+            ),
+            "different delivered controls or costs",
+        )
+    return answers, unique, fees, probes
