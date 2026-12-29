@@ -113,6 +113,120 @@ def reader_study(
     )
 
 
+def clause_cases(story):
+    data = load("clause-evaluation")
+    diag = load("clause-sensitivity")["readers"]
+    cap = load("clause-capacity")["modes"]["ranked"]["all"]
+    page = "clause-study"
+    file = "clause-evaluation"
+    a, b = data["scores"]["previous"], data["scores"]["ranked"]
+    q = data["requests"]["previous"]
+    shipped = data["scores"][data["selected"]]
+    old = data["scores"]["old"]
+
+    def main(first, last, x, y):
+        return [
+            metric("漏掉的风险", first["miss"], last["miss"], first["R"], True),
+            metric("误拦的正确陈述", first["false"], last["false"], first["A"], True),
+            metric("仍显示风险的请求", x["risk_visible"], y["risk_visible"], x["requests"], True),
+            metric(
+                "仅有依据且有实质内容",
+                x["only_supported_and_useful"],
+                y["only_supported_and_useful"],
+                x["requests"],
+            ),
+        ]
+
+    story(
+        "1.68",
+        "核对",
+        "少漏两条，值得切换默认吗？",
+        "96 家企业与 33 场多人工作讨论",
+        "不切换。1.67 多拦两条正确陈述，等权错误没有减少。交付版保留上次判断。与 1.56 相比，误拦仍多 3 个百分点。",
+        "两种生成器对同一段各答一次，均由 AI 判读。每条看自身引用。空答和格式错误在 258 份请求内单列，完整回答可能包含多条陈述。",
+        file,
+        page,
+        main(old, shipped, data["requests"]["old"], data["requests"][data["selected"]]),
+        "1.56 默认",
+        "1.68 默认",
+    )
+    story(
+        "1.67",
+        "核对",
+        "责任人没改名，为什么仍会写错？",
+        "第六批 · 候选未启用",
+        "请对方介绍进展可能被写成委派任务。另一类错误把独立项目拼成“为了”。在这两类上，新候选没有减少漏检。",
+        "按主错误互斥分组。两轮策略按相同的模型首答比较。只给提醒仍算放行。真正的多人讨论里，正确分母只有 13 条。",
+        file,
+        page,
+        [
+            metric(label, x[0], y[0], x[1], True)
+            for label, x, y in (
+                ("行动方或对象漏检", a["types"]["主体"], b["types"]["主体"]),
+                ("发言人漏检", a["types"]["发言"], b["types"]["发言"]),
+                ("隐含因果漏检", a["types"]["暗因"], b["types"]["暗因"]),
+                ("其他和引用漏检", a["by_kind"]["O"], b["by_kind"]["O"]),
+            )
+        ],
+        "1.66.1 默认",
+        "1.67 候选",
+    )
+    story(
+        "1.67",
+        "核对",
+        "多撤四条，挑得更准吗？",
+        "同一候选池 · 按来源、问法与模型分层",
+        "两种方法都抓到两条风险。按原顺序拿到三条，按引文多优先拿到四条。没有稳定优势。",
+        "在 78 条共同候选中匹配每层新增撤下量。只有两层存在选择余地。随机期望命中约 2.08 条，不能外推至所有会议。",
+        "clause-capacity",
+        page,
+        [
+            metric(label, cap["fewest"][key], cap["choice"][key], cap["quota"], bad)
+            for label, key, bad in [("命中的风险", "R", False), ("误拦的正确陈述", "A", True)]
+        ],
+        "少引文优先",
+        "自主选择",
+    )
+    story(
+        "1.67",
+        "核对",
+        "固定从严能否解决漏检？",
+        "第六批 · 同一份原始首答",
+        "严格模式会漏得更少，正确损失也更多。误拦增幅远超预算，不自动替用户切换。",
+        "严格模式是事先可选的固定策略。这里用完整服务计数。整份失败会同时影响同一回答中的多条内容。",
+        file,
+        page,
+        main(a, data["scores"]["strict"], q, data["requests"]["strict"]),
+        "日常",
+        "固定严格",
+    )
+
+    def pair(panel):
+        return {"base": panel["old"], "current": panel[data["selected"]]}
+
+    sensitivity = diag["scores"]
+    reader_study(
+        story,
+        "1.68",
+        {
+            "scores": pair(data["scores"]),
+            "shared": pair(data["shared"]),
+            "sensitivity": {
+                k: pair(sensitivity[cut])
+                for k, cut in (
+                    ("secondary", "secondary"),
+                    ("stable", "raw_order"),
+                    ("direct", "direct"),
+                )
+            },
+        },
+        file,
+        page,
+        "current",
+        headline="第六批如何处理读者分歧？",
+    )
+
+
 def witness_cases(story):
     study = load("witness-evaluation")
     scores = study["scores"]
@@ -1144,6 +1258,7 @@ def dataset():
             }
         )
 
+    clause_cases(story)
     witness_cases(story)
     link_cases(story)
     owner_cases(story)

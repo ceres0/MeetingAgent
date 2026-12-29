@@ -398,7 +398,7 @@ try {
     });
     await p.setContent(source);
     const count = await p.locator("#choices button").count();
-    assert(count >= 83);
+    assert(count >= 88);
     const newest = JSON.parse(
       await readFile(
         resolve(dirname(file), "field-validation/link-evaluation.json"),
@@ -414,6 +414,40 @@ try {
     const ratios = () => p.locator("#focus .after .ratio").allTextContents();
     const choose = (name) =>
       p.locator("#choices button").filter({ hasText: name }).first().click();
+    assert.match(await p.locator("#focus h2").innerText(), /少漏两条/);
+    assert.deepEqual(await ratios(), [
+      "88 / 144",
+      "22 / 200",
+      "74 / 258",
+      "85 / 258",
+    ]);
+    if (out)
+      await p.screenshot({
+        path: resolve(out, "clause-summary-" + width + ".png"),
+      });
+    await choose("责任人没改名");
+    assert.deepEqual(await ratios(), [
+      "23 / 30",
+      "5 / 16",
+      "14 / 20",
+      "22 / 46",
+    ]);
+    await choose("多撤四条");
+    assert.deepEqual(await ratios(), ["2 / 4", "2 / 4"]);
+    await choose("固定从严");
+    assert.deepEqual(await ratios(), [
+      "49 / 144",
+      "53 / 200",
+      "43 / 258",
+      "82 / 258",
+    ]);
+    await choose("第六批如何");
+    await p
+      .getByRole("group", { name: "切换判读方式" })
+      .getByRole("button", { name: "共同确认", exact: true })
+      .click();
+    assert.deepEqual(await ratios(), ["58 / 110", "18 / 180"]);
+    await choose("完整答复里");
     assert.match(await p.locator("#focus h2").innerText(), /完整答复里/);
     assert.deepEqual(await ratios(), ["58 / 84", "17 / 155", "67 / 164"]);
     if (out)
