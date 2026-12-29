@@ -1,0 +1,54 @@
+{
+  "archive": "007343ebbbdfdad41a07141e3c5da7705bb9b23863c4200bf5a2d3b108a693f5",
+  "counts": {
+    "date": 45,
+    "history": 80,
+    "identity": 10,
+    "no_pair": 85,
+    "team_short": 1,
+    "trade_short": 7
+  },
+  "input": "cf9d0140851e31728c537d83d1e0cf335d2494a82c125f605637a2738897de0a",
+  "n": 143,
+  "sources": {
+    "record": {
+      "causal_cue": 41,
+      "groups": 80,
+      "n": 80,
+      "participant_cue": 61,
+      "three_speakers": 0,
+      "turns": {
+        "4": 36,
+        "6": 44
+      },
+      "without_digits": 19
+    },
+    "team": {
+      "causal_cue": 38,
+      "groups": 21,
+      "n": 38,
+      "participant_cue": 33,
+      "three_speakers": 30,
+      "turns": {
+        "6": 1,
+        "7": 1,
+        "8": 36
+      },
+      "without_digits": 26
+    },
+    "trade": {
+      "causal_cue": 25,
+      "groups": 14,
+      "n": 25,
+      "participant_cue": 17,
+      "three_speakers": 22,
+      "turns": {
+        "6": 3,
+        "7": 2,
+        "8": 20
+      },
+      "without_digits": 14
+    }
+  },
+  "visits": "01beefe1238172eda69e4cee60342a25baceb105eed23c05d24ce4b1e2b10a1c"
+}
