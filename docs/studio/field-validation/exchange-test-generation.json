@@ -1,0 +1,55 @@
+{
+  "large-joint": {
+    "digest": "d27ad25bec568d47dc6980c5486db2c7f27a9ab193799971947c713791909737",
+    "input": 109826,
+    "ms": 595153.79,
+    "multiple_refs": 109,
+    "output": 15166,
+    "requests": 155,
+    "saved": 67760,
+    "state": {
+      "format": 10,
+      "multiple": 36,
+      "ok": 109
+    }
+  },
+  "large-prior": {
+    "digest": "97ac8c05dbce030a30cd19ffb90dbd7a4ba0fa758f245ad0a845477537ab1513",
+    "input": 95256,
+    "ms": 459601.19,
+    "multiple_refs": 121,
+    "output": 10660,
+    "requests": 155,
+    "saved": 53284,
+    "state": {
+      "format": 4,
+      "ok": 151
+    }
+  },
+  "small-joint": {
+    "digest": "462f2277478c2b463c6f85fbf101c693d27ed1d9372065eebf362b136ff148cd",
+    "input": 110446,
+    "ms": 216787.2,
+    "multiple_refs": 143,
+    "output": 11389,
+    "requests": 155,
+    "saved": 67760,
+    "state": {
+      "format": 10,
+      "ok": 145
+    }
+  },
+  "small-prior": {
+    "digest": "679eb546979564ba1e3cfb56128db01ad4b3770f45077c02ad63a5ba5bfd0955",
+    "input": 95876,
+    "ms": 183009.75,
+    "multiple_refs": 12,
+    "output": 6162,
+    "requests": 155,
+    "saved": 53284,
+    "state": {
+      "format": 1,
+      "ok": 154
+    }
+  }
+}
