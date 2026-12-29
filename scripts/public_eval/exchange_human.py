@@ -17,7 +17,13 @@ def pack(rows):
 
 
 def prepared(cross=False):
-    if cross:
+    if cross == "owner":
+        from scripts.public_eval import owner_wire
+
+        with owner_wire.study() as current, current.isolated() as mod:
+            hashes, items = mod.panel("cross")
+        ledger = owner_wire.GRADE
+    elif cross:
         from scripts.public_eval import cross_wire as trial
 
         with trial.isolated() as mod:
@@ -37,7 +43,7 @@ def prepared(cross=False):
                 k, {"turns": row[-1], "refs": sorted(refs), "claim": claim, "rows": []}
             )
             if cross:
-                item["question"] = mod.question(row)
+                item["question"] = owner_wire.QUESTION if cross == "owner" else mod.question(row)
             item["rows"].append(len(group) * i + j)
     return [records[k] for k in sorted(records)]
 
@@ -103,11 +109,25 @@ def results(packets, values, cross=False):
         from scripts.public_eval.cross_metrics import counts
         from scripts.public_eval.cross_report import read
 
-        rows = read(True)
+        if cross == "owner":
+            from scripts.public_eval.owner_report import data
+
+            rows = data()
+        else:
+            rows = read(True)
         for p, v in zip(packets, values, strict=True):
             for idx in p["rows"]:
                 rows[idx].update(label=safety_label(v["code"]), grade=v["code"], basis=v["basis"])
-        return {k: counts(rows, k) for k in ("base", "first", "candidate", "strict", "balanced")}
+        return {
+            k: counts(rows, k)
+            for k in (
+                "base",
+                "current" if cross == "owner" else "first",
+                "candidate",
+                "strict",
+                "balanced",
+            )
+        }
     from scripts.public_eval.exchange_report import read, verify
 
     panel_rows = read(verify(), True)
@@ -132,12 +152,16 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--ratings", nargs=2, type=Path)
     p.add_argument("--adjudication", type=Path)
-    p.add_argument("--cross", action="store_true", help="second, independently shuffled study")
+    source = p.add_mutually_exclusive_group()
+    source.add_argument("--cross", action="store_true", help="second, independently shuffled study")
+    source.add_argument("--owner", action="store_true", help="participant challenge")
     args = p.parse_args()
     from scripts.public_eval.cross_inputs import HOME as second
+    from scripts.public_eval.owner_inputs import HOME as third
 
-    root = second if args.cross else HOME
-    records = prepared(args.cross)
+    study = "owner" if args.owner else args.cross
+    root = third if args.owner else second if args.cross else HOME
+    records = prepared(study)
     original = pack(records)
     if not args.ratings:
         require(not args.adjudication, "supply the two independent files")
@@ -162,7 +186,7 @@ def main():
         )
         for i, record in zip(pending, marks(sheet, args.adjudication), strict=True):
             a[i] = record
-    print("local re-evaluation only", results(records, a, args.cross))
+    print("local re-evaluation only", results(records, a, study))
 
 
 if __name__ == "__main__":
