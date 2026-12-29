@@ -1,0 +1,72 @@
+{
+  "archive": "143c0bbfe0861f15ff0a8cf2c0938b6fdac64c591bedfa6d44428a8f07437489",
+  "counts": {
+    "date": 23,
+    "identity": 8,
+    "no_pair": 84,
+    "previous": 13
+  },
+  "groups": {
+    "dev": {
+      "input": "8e36af8f62200e640ee9e5a4c6a9c2631ba2408d8c413b60f39b8c45b42c711d",
+      "n": 35,
+      "sources": {
+        "record": {
+          "causal_cue": 8,
+          "excerpts": 17,
+          "groups": 17,
+          "participant_cue": 10,
+          "three_speakers": 0,
+          "turns": {
+            "4": 17
+          },
+          "without_digits": 5
+        },
+        "talk": {
+          "causal_cue": 18,
+          "excerpts": 18,
+          "groups": 9,
+          "participant_cue": 14,
+          "three_speakers": 11,
+          "turns": {
+            "4": 1,
+            "5": 10,
+            "6": 7
+          },
+          "without_digits": 16
+        }
+      }
+    },
+    "test": {
+      "input": "698ca9627c713f22274f3fa26010bd11943b34bacb945188be5b7fb905e18b54",
+      "n": 155,
+      "sources": {
+        "record": {
+          "causal_cue": 54,
+          "excerpts": 79,
+          "groups": 79,
+          "participant_cue": 41,
+          "three_speakers": 0,
+          "turns": {
+            "4": 79
+          },
+          "without_digits": 25
+        },
+        "talk": {
+          "causal_cue": 72,
+          "excerpts": 76,
+          "groups": 38,
+          "participant_cue": 61,
+          "three_speakers": 48,
+          "turns": {
+            "4": 2,
+            "5": 44,
+            "6": 30
+          },
+          "without_digits": 62
+        }
+      }
+    }
+  },
+  "visits": "645ee7b8ae1b7f908c493f42e281f6b31ceb0928bfd26b6efb0e15b464a0a51b"
+}
