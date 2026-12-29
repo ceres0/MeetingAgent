@@ -12,6 +12,33 @@
 
 满足以上条件后可以审查合入。部署另需核对真实环境的备份与恢复方案，仓库合并本身不会迁移运行库。
 
+## 一次核对候选、主线、CI 和恢复
+
+在受信任的 `release/meeting-studio` 分支上，更新远程跟踪引用，确认工作树干净，并选择该分支本次推送的 GitHub Actions 运行。以下命令使用 Git 2.38 以上版本和安装过测试依赖的 Python。没有访问令牌时可省略 `gh` 两步和 `--ci` 参数，只得到本地验收。脚本不会推送、合并或替换任何分支。
+
+```bash
+set -euo pipefail
+git fetch origin main release/meeting-studio
+work=$(mktemp -d)
+run=$(gh run list --repo ceres0/MeetingAgent --branch release/meeting-studio \
+  --commit "$(git rev-parse HEAD)" --event push --workflow checks \
+  --json databaseId --limit 1 --jq '.[0].databaseId')
+test -n "$run"
+gh run view "$run" --repo ceres0/MeetingAgent \
+  --json status,conclusion,headSha,headBranch,url,jobs,event > "$work/run.json"
+.venv/bin/python -I -B scripts/public_eval/premerge.py \
+  --ci "$work/run.json" --output "$work/check.json"
+git ls-remote --heads origin refs/heads/main refs/heads/release/meeting-studio
+printf 'Report %s/check.json\n' "$work"
+```
+
+- 核对最后的两个远端提交与报告中的 `git.base`、`git.head`。只接受主线是候选祖先、`git merge-tree --write-tree` 结果与候选文件树相同的路径。并行提交需要先重建候选。工作树有受跟踪修改时不运行。
+- 脚本检查历史路径和净差异里的本地资料目录、数据库、环境配置及部分密钥扩展名。仍需逐次筛查新增内容、提交元数据、会议原文和密钥。文件名检查无法证明内容安全。
+- `--ci` 验证本次导出的运行来自指定仓库、分支、推送事件和提交，且两项必要作业都成功。导出文件本身没有签名，接受前应打开链接复核。当前提交的回执放在工作树外，避免为提交自身结果而改变候选版本。
+- 随后验收从两个 Git 对象解出的新旧程序、下表中的六步升级以及启动选项。部署还应在实际网关做 Host、Origin、鉴权和协议检查。另有临时本机 TLS 代理回归 `.venv/bin/python -B -m scripts.public_eval.check_studio_proxy`，需可用的本机 Apache 和 OpenSSL。脚本只试验本机回环，不修改真实代理。
+
+[1.60.0 的双作业结果](https://github.com/ceres0/MeetingAgent/actions/runs/52446409159)对应 [4c15bf7](https://github.com/ceres0/MeetingAgent/commit/4c15bf7e1aa801b95e0977bd3e8f1c1d71d04042)。每个后续构建仍须独立通过上述流程。
+
 ## 已验收的 1.56.0 代码
 
 [0a0824a](https://github.com/ceres0/MeetingAgent/commit/0a0824a937df8846286f1e8f457776db0dfaabb1) 相对 [9f767c4](https://github.com/ceres0/MeetingAgent/commit/9f767c457331b5f32952ef05a1dc576c5a856d0c) 的双库升级、恢复、重开和旧快照回退通过。旧版 25 项测试通过，原 12 个 API 操作和现有字段保留，当前 80 个操作。待审批、已批准、已完成、生成失败、缺失任务和拒绝六类状态均有合成回归。恢复时任务从 2 条增加到 5 条，重启后仍为 5 条。两个 [CI 作业](https://github.com/ceres0/MeetingAgent/actions/runs/52356394277) 均通过。
@@ -57,7 +84,7 @@ printf 'Report %s/upgrade.json\n' "$work"
 
 ## 上线前的兼容性检查
 
-- 0.1.0 的通用模型配置默认使用 `fake`，1.51.0 与 1.56.0 的通用配置默认使用 `mimo`。未指定模型的旧 `serve` 或 `run` 命令可能因缺少密钥失败，已有密钥时可能产生外部调用。离线旧接口明确使用 `serve --fake` 或 `run … --fake`。完全离线的工作台使用 `studio --offline`。参见[运行手册](../runbook.md)。
+- 0.1.0 的通用模型配置默认使用 `fake`，1.51.0 与 1.56.0 的通用配置默认使用 `mimo`。未指定模型的旧 `serve` 或 `run` 命令可能因缺少密钥失败，已有密钥时可能产生外部调用。旧命令 `serve --fake` 只替换生成模型，在已有配置时网关与投递工具仍可能可用。新版完全离线服务明确用 `serve --offline` 或 `studio --offline`。`run … --fake` 只显式指定该次生成的模型。参见[运行手册](../runbook.md)。
 - `make serve` 已切换为启动工作台。无令牌时要使用本机 Host，浏览器写入请求的 Origin 要与服务一致。检查反向代理转发的协议和 Host。报告中的 `nonlocal_host_status` 和 `cross_origin_invalid_body_status` 分别记录非本机 Host 与跨来源无效请求的响应，不能代替实际代理联调。
 
 ## 回退时保持两库一致
