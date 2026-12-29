@@ -4,6 +4,7 @@ import argparse
 from collections import Counter
 from pathlib import Path
 
+from scripts.public_eval.cross_subtypes import GROUPS
 from scripts.public_eval.enterprise_verify import require
 from scripts.public_eval.exchange_analysis import measure
 from scripts.public_eval.exchange_assessment import category
@@ -11,18 +12,24 @@ from scripts.public_eval.exchange_wire import GRADE, HOME, canonical, load, pane
 from scripts.public_eval.semantic_report import agreement
 
 
-def pack(rows):
+def pack(rows, detailed=False):
     items = [{k: r[k] for k in ("turns", "refs", "claim", "question") if k in r} for r in rows]
-    return {"schema": 1, "fingerprint": sha(canonical(items)), "entries": items}
+    binding = [2, items] if detailed else items
+    return {
+        "schema": 2 if detailed else 1,
+        "fingerprint": sha(canonical(binding)),
+        "entries": items,
+    }
 
 
 def prepared(cross=False):
-    if cross == "owner":
-        from scripts.public_eval import owner_wire
+    if cross in ("owner", "link"):
+        from scripts.public_eval import link_wire, owner_wire
 
-        with owner_wire.study() as current, current.isolated() as mod:
+        run = link_wire if cross == "link" else owner_wire
+        with run.study() as current, current.isolated() as mod:
             hashes, items = mod.panel("cross")
-        ledger = owner_wire.GRADE
+        ledger = run.GRADE
     elif cross:
         from scripts.public_eval import cross_wire as trial
 
@@ -43,7 +50,7 @@ def prepared(cross=False):
                 k, {"turns": row[-1], "refs": sorted(refs), "claim": claim, "rows": []}
             )
             if cross:
-                item["question"] = owner_wire.QUESTION if cross == "owner" else mod.question(row)
+                item["question"] = run.QUESTION if cross in ("owner", "link") else mod.question(row)
             item["rows"].append(len(group) * i + j)
     return [records[k] for k in sorted(records)]
 
@@ -59,10 +66,15 @@ def votes(slate, result):
     require(isinstance(answers, list) and len(answers) == len(slate["entries"]), "incomplete")
     out = []
     for row, v in zip(slate["entries"], answers, strict=True):
-        require(isinstance(v, dict) and set(v) == {"code", "basis", "refs"}, "invalid fields")
+        detailed = slate["schema"] == 2
+        fields = {"code", "basis", "refs"} | ({"subtype"} if detailed else set())
+        require(isinstance(v, dict) and set(v) == fields, "invalid fields")
         t, b, ids = v["code"], v["basis"], v["refs"]
         require(
-            t in ({"A", "U", "T", "C", "S", "O"} | ({"P"} if "question" in row else set()))
+            isinstance(t, str)
+            and isinstance(b, str)
+            and t in ({"A", "U", "T", "C", "S", "O"} | ({"P"} if "question" in row else set()))
+            and (not detailed or v["subtype"] in GROUPS.get(t, ("",)))
             and b in ({"A"} if t in ("A", "P") else {"U"} if t == "U" else {"D", "I"}),
             "incomplete label",
         )
@@ -89,6 +101,10 @@ def agreement_record(a, b):
     ]
     return agreement(rec) | {
         "type_agree": sum(x["code"] == y["code"] for x, y in zip(a, b, strict=True)),
+        "same_detail": sum(
+            x["code"] == y["code"] and x.get("subtype") == y.get("subtype")
+            for x, y in zip(a, b, strict=True)
+        ),
         "matrix": dict(Counter(t["label"] + t["other"] for t in rec)),
         "intersecting_evidence": sum(
             bool(set(x["refs"]) & set(y["refs"])) for x, y in zip(a, b, strict=True)
@@ -100,33 +116,97 @@ def disputed(a, b):
     return [
         i
         for i, (x, y) in enumerate(zip(a, b, strict=True))
-        if x["code"] != y["code"] or x["basis"] != y["basis"] or not set(x["refs"]) & set(y["refs"])
+        if x["code"] != y["code"]
+        or x["basis"] != y["basis"]
+        or x.get("subtype") != y.get("subtype")
+        or not set(x["refs"]) & set(y["refs"])
     ]
+
+
+def load_cases(study):
+    if study == "link":
+        from scripts.public_eval.link_ledger import data
+
+        return data()
+    if study == "owner":
+        from scripts.public_eval.owner_report import data
+
+        return data()
+    from scripts.public_eval.cross_report import read
+
+    return read(True)
+
+
+def audit_sample(packets, rows):
+    """Short audit for people. It cannot stand in for whole-panel accuracy."""
+
+    def rank(item):
+        return sha(canonical(["audit", item["turns"], item["refs"], item["claim"]]))
+
+    cases = sorted(packets, key=rank)
+    priority = []
+    disagreement = []
+    control = []
+    for p in cases:
+        records = [rows[i] for i in p["rows"]]
+        disputed = any(r["label"] != r["other"] for r in records)
+        changed = any(
+            r["base"] != r["candidate"] or r.get("current", r.get("first")) != r["candidate"]
+            for r in records
+        )
+        if changed and disputed:
+            priority.append(p)
+        elif disputed:
+            disagreement.append(p)
+        else:
+            control.append(p)
+    # Include disagreements even where both versions took the same action.
+    # Mixing groups prevents the reviewer from inferring which changed.
+    focus = priority[:16] + disagreement[:8] + control[:8]
+    return sorted(focus, key=lambda p: sha(("order/" + rank(p)).encode()))
 
 
 def results(packets, values, cross=False):
     if cross:
         from scripts.public_eval.cross_metrics import counts
-        from scripts.public_eval.cross_report import read
 
-        if cross == "owner":
-            from scripts.public_eval.owner_report import data
-
-            rows = data()
-        else:
-            rows = read(True)
+        rows = load_cases(cross)
+        subset = []
         for p, v in zip(packets, values, strict=True):
             for idx in p["rows"]:
-                rows[idx].update(label=safety_label(v["code"]), grade=v["code"], basis=v["basis"])
+                item = rows[idx]
+                item.update(
+                    label=safety_label(v["code"]),
+                    grade=v["code"],
+                    basis=v["basis"],
+                    detail=v.get("subtype", ""),
+                )
+                subset.append(item)
+        # Never mix human annotations with AI labels on rows outside the slate.
+        others = (
+            [r for r in rows if r["label"] == "X"]
+            if len(subset) == sum(r["label"] != "X" for r in rows)
+            else []
+        )
+        modes = (
+            "base",
+            "current" if cross in ("owner", "link") else "first",
+            "candidate",
+            "strict",
+            "balanced",
+        )
         return {
-            k: counts(rows, k)
-            for k in (
-                "base",
-                "current" if cross == "owner" else "first",
-                "candidate",
-                "strict",
-                "balanced",
-            )
+            k: counts(subset + others, k)
+            | {
+                "detail": {
+                    kind: [
+                        sum(r[k] == "pass" for r in subset if r["detail"] == kind),
+                        sum(r["detail"] == kind for r in subset),
+                    ]
+                    for kind in sorted({r["detail"] for r in subset if r["detail"]})
+                }
+            }
+            for k in modes
         }
     from scripts.public_eval.exchange_report import read, verify
 
@@ -155,17 +235,39 @@ def main():
     source = p.add_mutually_exclusive_group()
     source.add_argument("--cross", action="store_true", help="second, independently shuffled study")
     source.add_argument("--owner", action="store_true", help="participant challenge")
+    source.add_argument("--link", action="store_true", help="new measures and effects challenge")
+    p.add_argument(
+        "--detailed",
+        action="store_true",
+        help="also distinguish speaker, entity, consensus and causal types",
+    )
+    p.add_argument(
+        "--audit", action="store_true", help="up to 32 blind cases; no population estimate"
+    )
     args = p.parse_args()
     from scripts.public_eval.cross_inputs import HOME as second
+    from scripts.public_eval.link_inputs import HOME as fourth
     from scripts.public_eval.owner_inputs import HOME as third
 
-    study = "owner" if args.owner else args.cross
-    root = third if args.owner else second if args.cross else HOME
+    study = "link" if args.link else "owner" if args.owner else args.cross
+    root = fourth if args.link else third if args.owner else second if args.cross else HOME
+    if (args.audit or args.detailed) and not study:
+        p.error("select --link, --cross or --owner for a detailed audit")
+    detailed = args.detailed or args.link or args.audit
     records = prepared(study)
-    original = pack(records)
+    if args.audit:
+        records = audit_sample(records, load_cases(study))
+        require(bool(records), "no eligible cases")
+    original = pack(records, detailed)
     if not args.ratings:
         require(not args.adjudication, "supply the two independent files")
-        save(root / "independent.json", original)
+        name = (
+            "audit.json"
+            if args.audit
+            else ("detailed.json" if args.detailed and not args.link else "independent.json")
+        )
+        save(root / name, original)
+        print(name, "sampled review only" if args.audit else "complete set")
         print(len(records), "unique answers for local reading")
         return
     first, second = args.ratings
@@ -174,7 +276,7 @@ def main():
     pending = disputed(a, b)
     print("original agreement", agreement_record(a, b), "identical entries", a == b)
     if pending:
-        sheet = pack([records[i] for i in pending])
+        sheet = pack([records[i] for i in pending], detailed)
         if not args.adjudication:
             name = "disputed-" + sheet["fingerprint"][:12] + ".json"
             save(root / name, sheet)
@@ -186,6 +288,8 @@ def main():
         )
         for i, record in zip(pending, marks(sheet, args.adjudication), strict=True):
             a[i] = record
+    if args.audit:
+        print("selected responses only; not representative of complete groups or traffic")
     print("local re-evaluation only", results(records, a, study))
 
 

@@ -1,6 +1,8 @@
 /** Self-contained scorecard. Verify links and use a fresh browser context with no network. */
 import { readFile, mkdir, access } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { AxeBuilder } from "@axe-core/playwright";
@@ -175,13 +177,14 @@ async function checkExchangeReader(width) {
     errors = [];
   p.setDefaultTimeout(8000);
   p.on("pageerror", (e) => errors.push(e.name));
+  const local = pathToFileURL(resolve("docs/studio/exchange-reader.html")).href;
   await p.route("**/*", (r) => {
+    if (r.request().url() === local && r.request().isNavigationRequest())
+      return r.continue();
     errors.push("unexpected network");
     return r.abort();
   });
-  await p.setContent(
-    await readFile(resolve("docs/studio/exchange-reader.html"), "utf8"),
-  );
+  await p.goto(local);
   const sample = {
     schema: 1,
     fingerprint: "e".repeat(64),
@@ -280,6 +283,88 @@ async function checkExchangeReader(width) {
   assert(!JSON.stringify(partialOnly).includes("验收"));
   await p.locator("#exit").click();
   assert.equal(await p.locator("#intent").textContent(), "");
+  const entries = sample.entries.map((v) => ({
+    claim: v.claim,
+    question: "发言提到的措施和结果有什么联系？",
+    refs: v.refs,
+    turns: v.turns,
+  }));
+  const full = {
+    schema: 2,
+    entries,
+    fingerprint: createHash("sha256")
+      .update(JSON.stringify([2, entries]))
+      .digest("hex"),
+  };
+  await put("open", {
+    ...full,
+    entries: [{ ...entries[0], claim: "改动的答案" }, entries[1]],
+  });
+  await p.getByText(/无法读取/).waitFor();
+  assert(await p.locator("#work").isHidden());
+  await put("open", full);
+  await label("因果或条件").check();
+  await ref(2).check();
+  await ref(4).check();
+  await label("有相反证据或改变原意").check();
+  await p.getByText(/请选择一项具体变化/).waitFor();
+  await label("新增目的、手段等隐含联系").check();
+  await label("主体或对象").check();
+  assert(await label("换了执行方或对象").isVisible());
+  assert(!(await label("没有足够依据").isChecked()));
+  await label("因果或条件").check();
+  assert(!(await label("新增目的、手段等隐含联系").isChecked()));
+  await label("新增明确的因果关系").focus();
+  await p.keyboard.press("Space");
+  await label("有相反证据或改变原意").check();
+  const detailed = await download("save");
+  assert.deepEqual(detailed.marks[0], {
+    basis: "D",
+    code: "C",
+    refs: [2, 4],
+    subtype: "显因",
+  });
+  await p.locator("#exit").click();
+  await put("open", full);
+  await p.getByText("第 1 条", { exact: true }).waitFor();
+  await put("resume", {
+    ...detailed,
+    marks: [{ ...detailed.marks[0], subtype: "共识" }, detailed.marks[1]],
+  });
+  await p.getByText(/无法读取/).waitFor();
+  await put("resume", detailed);
+  await p.getByText("第 2 条", { exact: true }).waitFor();
+  await label("有依据且回应问题").check();
+  await ref(2).check();
+  await p.locator("#back").click();
+  await p.getByText("第 1 条", { exact: true }).waitFor();
+  assert(await label("新增明确的因果关系").isChecked());
+  const detailedAudit = await new AxeBuilder({ page: p })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze();
+  assert.deepEqual(
+    detailedAudit.violations.map((v) => v.id),
+    [],
+  );
+  assert(
+    await p.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth + 1,
+    ),
+  );
+  if (out)
+    await p.screenshot({
+      path: resolve(out, "exchange-detail-" + width + ".png"),
+      fullPage: true,
+    });
+  const finished = await download("finish");
+  assert.deepEqual(finished.marks[1], {
+    basis: "A",
+    code: "A",
+    refs: [2],
+    subtype: "",
+  });
+  assert(!JSON.stringify(finished).includes("设备"));
+  await p.locator("#exit").click();
   assert.deepEqual(errors, []);
   await c.close();
   console.log(width, "multi-turn labels and progress verified");

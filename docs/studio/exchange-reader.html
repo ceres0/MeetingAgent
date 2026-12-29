@@ -361,7 +361,8 @@
         accent-color: var(--accent);
         margin: 0;
       }
-      #basis .choices {
+      #basis .choices,
+      #detail .choices {
         grid-template-columns: 1fr;
       }
       .option {
@@ -413,8 +414,7 @@
       <section id="intro">
         <h2>载入一批匿名候选</h2>
         <p>
-          从本机打开 independent.json
-          或分歧复核包。不会显示生成模型、产品动作及其他读者的意见。
+          从本机打开完整判读包、短抽查包或分歧复核包。不会显示生成模型、产品动作及其他读者的意见。
         </p>
         <p class="hint">
           仅在本机使用。原发言可能包含公开企业和人员名称。保存和导出只含指纹、标签与发言序号。离开后需重新载入。
@@ -434,6 +434,9 @@
         </p>
         <p>
           点选最有帮助的原发言。若有多处问题，只记录主要类型。明确相反或改变原意，选“有相反证据或改变原意”。缺少必要引文，选“没有足够依据”。不确定是否构成实质改变时，用“难判”。
+        </p>
+        <p>
+          细分判读时，先核对有没有换人，再区分发言、实际职责和整体共识。用“借此达到”或“旨在”把两件事连起来，属于隐含联系。明确写出“导致”或“归因于”属于显式因果。方向颠倒和前提改变优先单列。
         </p>
       </details>
       <p id="error" role="alert"></p>
@@ -457,6 +460,10 @@
             <fieldset>
               <legend>这条纪要有没有实质问题？</legend>
               <div id="codes" class="choices"></div>
+            </fieldset>
+            <fieldset id="detail" hidden>
+              <legend>具体改变了什么？</legend>
+              <div id="subtypes" class="choices"></div>
             </fieldset>
             <fieldset id="basis" hidden>
               <legend>这项判断依据什么？</legend>
@@ -507,6 +514,48 @@
         O: "其他错误",
       };
       const reasons = { D: "有相反证据或改变原意", I: "没有足够依据" };
+      const details = {
+        T: {
+          发言: "换了发言人",
+          主体: "换了执行方或对象",
+          共识: "把个人意见当成共识",
+        },
+        C: {
+          暗因: "新增目的、手段等隐含联系",
+          显因: "新增明确的因果关系",
+          反向: "因果方向颠倒",
+          条件: "改变或遗漏必要条件",
+        },
+      };
+      const detailMap = (code) =>
+        sheet?.schema === 2 && Object.hasOwn(details, code)
+          ? details[code]
+          : null;
+      const detailValid = (x) =>
+        !detailMap(x.code)
+          ? !x.subtype
+          : Object.hasOwn(detailMap(x.code), x.subtype);
+      async function confirmContents(data) {
+        if (data.schema === 1) return true;
+        if (!window.crypto?.subtle) return false;
+        const items = data.entries.map((v) => {
+          const keys = Object.keys(v).sort();
+          if (keys.join() !== "claim,question,refs,turns") throw Error();
+          return {
+            claim: v.claim,
+            question: v.question,
+            refs: v.refs,
+            turns: v.turns,
+          };
+        });
+        const raw = new TextEncoder().encode(JSON.stringify([2, items]));
+        const hash = await window.crypto.subtle.digest("SHA-256", raw);
+        return (
+          Array.from(new Uint8Array(hash), (x) =>
+            x.toString(16).padStart(2, "0"),
+          ).join("") === data.fingerprint
+        );
+      }
       const options = (item) =>
         item.question
           ? { ...codes, A: "有依据且回应问题", P: "有依据但未回应核心问题" }
@@ -521,10 +570,16 @@
         x.basis === "A" &&
         x.refs.some((id) => !sheet.entries[i].refs.includes(id));
       const ok = (x, i) =>
-        Boolean(x.code && x.basis && x.refs.length > 0 && !unsupported(x, i));
+        Boolean(
+          x.code &&
+          x.basis &&
+          x.refs.length > 0 &&
+          detailValid(x) &&
+          !unsupported(x, i),
+        );
       function validate(s) {
         if (
-          s.schema !== 1 ||
+          ![1, 2].includes(s.schema) ||
           typeof s.fingerprint !== "string" ||
           !/^[0-9a-f]{64}$/.test(s.fingerprint) ||
           !Array.isArray(s.entries) ||
@@ -560,6 +615,7 @@
       function refresh() {
         const current = marks[n],
           total = marks.filter(ok).length;
+        $("detail").hidden = !detailMap(current.code);
         $("basis").hidden = !current.code || Boolean(codeBase(current.code));
         $("tally").textContent = "已完成 " + total + " / " + marks.length;
         $("meter").max = marks.length;
@@ -570,9 +626,11 @@
             : "请勾选至少一段判断依据。") +
           (unsupported(current, n)
             ? " 判为有依据时，只能勾选纪要引用的发言。"
-            : ok(current, n)
-              ? " 本条已完成。"
-              : "");
+            : !detailValid(current)
+              ? " 请选择一项具体变化。"
+              : ok(current, n)
+                ? " 本条已完成。"
+                : "");
         $("back").disabled = n === 0;
         $("todo").disabled = total === marks.length;
         $("next").disabled = n === marks.length - 1;
@@ -595,6 +653,11 @@
           radio.onchange = () => {
             marks[n][key] = k;
             if (key === "code") {
+              if (sheet.schema === 2) {
+                marks[n].subtype = "";
+                marks[n].basis = "";
+                choices("subtypes", detailMap(k) || {}, "subtype");
+              }
               if (codeBase(k)) {
                 marks[n].basis = codeBase(k);
               } else if (!Object.hasOwn(reasons, marks[n].basis))
@@ -644,11 +707,14 @@
           $("source").append(node);
         });
         choices("codes", options(v), "code");
+        choices("subtypes", detailMap(marks[n].code) || {}, "subtype");
         choices("reasons", reasons, "basis");
         refresh();
         $("index").focus();
       }
+      let pending = 0;
       async function read(id, receive) {
+        const turn = ++pending;
         const input = $(id),
           f = input.files[0];
         input.value = "";
@@ -656,17 +722,26 @@
         try {
           if (f.size > 15000000) throw Error();
           let s = JSON.parse(await f.text());
+          if (id === "open" && (!validate(s) || !(await confirmContents(s))))
+            throw Error();
+          if (turn !== pending) return;
           $("error").textContent = "";
           receive(s);
         } catch {
-          $("error").textContent = "无法读取，请检查材料、进度格式和所属批次。";
+          if (turn !== pending) return;
+          $("error").textContent =
+            "无法读取，请检查材料内容、进度格式和所属批次。细分判读需在支持文件校验的本机浏览器打开。";
         }
       }
       $("open").onchange = () =>
         read("open", (s) => {
-          if (!validate(s)) throw Error();
           sheet = s;
-          marks = s.entries.map(() => ({ code: "", basis: "", refs: [] }));
+          marks = s.entries.map(() => ({
+            code: "",
+            basis: "",
+            refs: [],
+            ...(s.schema === 2 ? { subtype: "" } : {}),
+          }));
           dirty = false;
           $("intro").hidden = true;
           $("work").hidden = false;
@@ -682,6 +757,9 @@
               (x, i) =>
                 typeof x.code === "string" &&
                 typeof x.basis === "string" &&
+                (sheet.schema !== 2 ||
+                  (typeof x.subtype === "string" &&
+                    (!x.subtype || detailValid(x)))) &&
                 (!x.code || Object.hasOwn(options(sheet.entries[i]), x.code)) &&
                 (codeBase(x.code) || !x.code
                   ? x.basis === codeBase(x.code)
@@ -692,10 +770,11 @@
             throw Error();
           if (dirty && !confirm("恢复进度会替换当前未保存的判读，继续吗？"))
             return;
-          marks = r.marks.map(({ code, basis, refs }) => ({
+          marks = r.marks.map(({ code, basis, refs, subtype }) => ({
             code,
             basis,
             refs,
+            ...(sheet.schema === 2 ? { subtype } : {}),
           }));
           dirty = false;
           show(
@@ -729,6 +808,7 @@
       $("todo").onclick = () => show(marks.findIndex((x, i) => !ok(x, i)));
       $("exit").onclick = () => {
         if (dirty && !confirm("清空未保存的判读，继续吗？")) return;
+        pending++;
         sheet = null;
         marks = [];
         dirty = false;
@@ -740,6 +820,7 @@
         $("message").textContent = "";
         $("codes").replaceChildren();
         $("reasons").replaceChildren();
+        $("subtypes").replaceChildren();
         $("intro").hidden = false;
         $("work").hidden = true;
         $("open").focus();
