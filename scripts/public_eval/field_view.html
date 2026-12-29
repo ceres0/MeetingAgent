@@ -69,9 +69,17 @@ footer{color:var(--sub);margin:14px 0}
 .read-options button{background:var(--bg);font-size:13px;min-height:40px}
 .read-options button[aria-pressed=true]{background:var(--accent);color:var(--paper);font-weight:600}
 .printout{display:none}
+.find-cases{display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,auto) auto;align-items:center;gap:10px;margin:20px 0 0}
+.find-cases input,.find-cases select{font:inherit;min-width:0;min-height:44px;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink);padding:8px 13px}
+.find-cases :is(input,select):focus-visible{outline:3px solid var(--ring);outline-offset:2px}
+.find-cases input::placeholder{color:var(--sub);opacity:1}
+.find-cases .control{min-height:44px}
+.find-cases + nav{margin-top:10px}
+@media(max-width:560px){.find-cases{grid-template-columns:minmax(0,1fr) auto;margin-top:15px;gap:8px}.find-cases input{grid-column:1/-1;font-size:16px}.find-cases .hint{display:none}}
+[hidden]{display:none!important}
 @media(max-width:850px){.grid{grid-template-columns:235px minmax(0,1fr);gap:10px}.bar{grid-template-columns:80px minmax(20px,1fr) 74px}.ratio{grid-column:3}.bar:has(.ratio:not(:empty)){row-gap:0}.ratio:empty{display:none}article{padding:18px}#choices button b{font-size:13px}}
 @media(max-width:679px){main{padding:20px 14px 32px}h1{margin-top:24px}.grid{display:flex;flex-direction:column-reverse;gap:8px}.grid>*{width:100%}#panel{position:relative;top:auto}#choices{gap:2px}nav{gap:2px;justify-content:flex-start;margin:16px 0 10px}nav button{padding:9px 10px;font-size:14px;min-height:44px}nav .hint{display:none}.brand{font-size:16px}.control{font-size:13px;min-height:43px}.bar{grid-template-columns:68px minmax(24px,1fr) 78px;gap:6px}.tally{align-items:flex-start}.tally h3{font-size:14px}.ratio{font-size:12px}.type{max-width:100%}}
-@media print{body{background:white;color:#181e31;print-color-adjust:exact}main{padding:0}header button,nav,.grid{display:none}.printout{display:block}.printout article{break-inside:avoid;margin:6mm 0}h1{font-size:26px;margin-top:12px}a{color:inherit}h2{font-size:21px;margin-top:10px}article{padding:16px}*{--paper:white;--bg:#f6f7fb;--ink:#182036;--sub:#434b62;--line:#dfe4ef;--accent:#5948c5;--ring:#6e5ade;--wash:#f0edff;--bar:#6e7891;--good:#006853;--lost:#aa3c1d;--track:#e9ecf4}}
+@media print{body{background:white;color:#181e31;print-color-adjust:exact}main{padding:0}header button,nav,.grid,.find-cases{display:none}.printout{display:block}.printout article{break-inside:avoid;margin:6mm 0}h1{font-size:26px;margin-top:12px}a{color:inherit}h2{font-size:21px;margin-top:10px}article{padding:16px}*{--paper:white;--bg:#f6f7fb;--ink:#182036;--sub:#434b62;--line:#dfe4ef;--accent:#5948c5;--ring:#6e5ade;--wash:#f0edff;--bar:#6e7891;--good:#006853;--lost:#aa3c1d;--track:#e9ecf4}}
 </style>
 </head>
 <body>
@@ -79,7 +87,12 @@ footer{color:var(--sub);margin:14px 0}
 <header><div class="row brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="currentColor"/><path d="M8 16v4m5-9v14m5-18v22m5-17v12m5-9v6" stroke="var(--paper)" stroke-width="2.7" stroke-linecap="round"/></svg>会迹 <span class="hint">/ 产品验证</span></div><button class="control" id="print">打印全部案例</button></header>
 <h1>从会议原话到下一次跟进</h1>
 <p class="intro">按版本查看一次次产品决策。每个案例单独列出数据来源、比较条件和遗漏。重复使用的会议、构造的变体和模拟审批不累加为用户量。</p>
-<nav aria-label="按主题筛选"><span class="hint" id="total"></span></nav>
+<div class="find-cases" role="search" aria-label="筛选案例">
+<input id="search" type="search" aria-label="按关键词查找案例" placeholder="搜索案例、结论和指标" autocomplete="off" spellcheck="false" maxlength="160" aria-controls="choices">
+<select id="edition" aria-label="筛选版本" aria-controls="choices"><option value="">全部版本</option></select>
+<button class="control" id="reset">重置筛选</button>
+</div>
+<nav aria-label="按主题筛选"><span class="hint" id="total" role="status"></span></nav>
 <div class="grid"><div id="choices" aria-label="案例目录" role="group"></div><div id="panel"><div id="focus" aria-live="polite"></div><footer><button class="control" id="prev">← 上一项</button><span id="position"></span><button class="control" id="next">下一项 →</button></footer></div></div>
 <div class="printout"></div>
 <noscript>请启用本地脚本查看图表。也可以阅读同目录的 Markdown 实验报告。</noscript>
@@ -151,17 +164,38 @@ function panel(s,interactive=false){
  card.append(text,metrics,detail,sources);
  return card;
 }
-const included=()=>stories.map((s,i)=>i).filter(i=>category==='全部'||stories[i].group===category);
+const search=byId('search'),edition=byId('edition');
+const clean=v=>v.toLocaleLowerCase('zh-CN').normalize('NFKC')
+ .replaceAll('暗因','隐含因果').replaceAll('行动方','主体').replaceAll('误报','误拦');
+const index=stories.map(s=>clean([s.name,s.take,s.why,s.type,s.group,'v'+s.version,s.first,s.second,...s.rows.map(v=>v.label)].join(' ')));
+for(const version of new Set(stories.map(s=>s.version))){
+ const option=el('option','','v'+version);option.value=version;
+ edition.append(option);
+}
+function included(){
+ const terms=clean(search.value).trim().split(/\s+/u).filter(Boolean);
+ return stories.map((s,i)=>i).filter(i=>(category==='全部'||stories[i].group===category)
+    &&(!edition.value||stories[i].version===edition.value)
+    &&terms.every(q=>index[i].includes(q)));
+}
 function show(i,scroll=false){
- selected=i;
  const items=included(), at=items.indexOf(i);
+ byId('panel').querySelector('footer').hidden=at<0;
+ byId('total').textContent=items.length+' 个案例';
+ for(const button of nav.querySelectorAll('button'))button.setAttribute('aria-pressed',button.textContent===category?'true':'false');
+ byId('reset').disabled=!edition.value&&!search.value&&category==='全部';
+ if(at<0){
+   const none=el('article');
+   none.append(el('h2','','没有匹配的案例'),el('p','','试试更短的关键词，或重置版本和主题筛选。'));
+   byId('focus').replaceChildren(none);
+   return;
+ }
+ selected=i;
  byId('focus').replaceChildren(panel(stories[i],true));
  byId('prev').disabled=at===0;
  byId('next').disabled=at===items.length-1;
  byId('position').textContent=(at+1)+' / '+items.length;
- byId('total').textContent=items.length+' 个案例';
  for(const b of byId('choices').querySelectorAll('button'))b.setAttribute('aria-current',Number(b.dataset.id)===i?'true':'false');
- for(const b of nav.querySelectorAll('button'))b.setAttribute('aria-pressed',b.textContent===category?'true':'false');
  if(scroll&&innerWidth<680)byId('panel').scrollIntoView({block:'start'});
 }
 function render(){
@@ -179,6 +213,13 @@ for(const name of ['全部',...new Set(stories.map(s=>s.group))]){
  b.addEventListener('click',()=>{category=name;render()});nav.insertBefore(b,byId('total'));
 }
 byId('print').onclick=()=>window.print();
+search.addEventListener('input',event=>{if(!event.isComposing)render()});
+search.addEventListener('compositionend',render);
+edition.addEventListener('change',render);
+byId('reset').onclick=()=>{
+ category='全部';search.value='';edition.value='';selected=0;
+ render();search.focus();
+};
 for(const [name,delta] of [['prev',-1],['next',1]])byId(name).onclick=()=>{
  const list=included();
  show(list[list.indexOf(selected)+delta],true);

@@ -851,6 +851,26 @@ try {
         ),
       );
     }
+    const searchCase = p.getByRole("searchbox", { name: "按关键词查找案例" });
+    const filterVersion = p.getByLabel("筛选版本");
+    await filterVersion.selectOption("1.69");
+    await searchCase.fill("主体   暗因");
+    assert((await p.locator("#choices button").count()) >= 1);
+    assert.equal(await p.locator("#focus .version").innerText(), "v1.69");
+    await searchCase.fill("行动方");
+    assert.match(await p.locator("#focus h2").innerText(), /谁说的/);
+    await searchCase.fill("Ｖ１.６９   隐含因果");
+    assert((await p.locator("#choices button").count()) >= 1);
+    await searchCase.fill("未使用的检索词 <img src=x>");
+    await p.getByText("没有匹配的案例", { exact: true }).waitFor();
+    assert.equal(await p.locator("#choices button").count(), 0);
+    assert.equal(await p.locator("#focus img").count(), 0);
+    assert(await p.locator("#next").isHidden());
+    await p.getByRole("button", { name: "重置筛选" }).click();
+    assert.equal(await searchCase.inputValue(), "");
+    assert.equal(await filterVersion.inputValue(), "");
+    assert.equal(await p.locator("#choices button").count(), count);
+    assert(await p.locator("#prev").isDisabled());
     await p.getByRole("button", { name: "录音", exact: true }).click();
     assert((await p.locator("#choices button").count()) >= 2);
     await p.locator("#next").click();
