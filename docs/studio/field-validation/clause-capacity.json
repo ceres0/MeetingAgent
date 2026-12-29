@@ -1,0 +1,2769 @@
+{
+  "input": "5cf8290bee8a677c51ea9b5e7660ede658bd51c44b275710f62db225b48a88e9",
+  "modes": {
+    "evidence": {
+      "agreed": {
+        "at_least": 0.722222,
+        "central95": [
+          0,
+          2
+        ],
+        "choice": {
+          "A": 1,
+          "R": 1,
+          "U": 0
+        },
+        "fewest": {
+          "A": 2,
+          "R": 0,
+          "U": 0
+        },
+        "first": {
+          "A": 1,
+          "R": 1,
+          "U": 0
+        },
+        "flexible": 1,
+        "most": {
+          "A": 0,
+          "R": 2,
+          "U": 0
+        },
+        "overflow": 0,
+        "pool": 56,
+        "quota": 2,
+        "random": {
+          "A": 1.1111,
+          "R": 0.8889,
+          "U": 0.0
+        },
+        "restored": {
+          "A": 0,
+          "R": 0,
+          "U": 0
+        },
+        "strata": {
+          "company.effect.large": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 13,
+              "R": 3,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "company.effect.small": {
+            "choice": {
+              "A": 1,
+              "R": 1,
+              "U": 0
+            },
+            "fewest": {
+              "A": 2,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 1,
+              "R": 1,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 2,
+              "U": 0
+            },
+            "pool": {
+              "A": 5,
+              "R": 4,
+              "U": 0
+            },
+            "quota": 2
+          },
+          "company.role.large": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 8,
+              "R": 6,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "company.role.small": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 3,
+              "R": 6,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "monthly.effect.large": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "monthly.effect.small": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 0,
+              "R": 3,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "monthly.role.large": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "project.effect.large": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "project.effect.small": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "project.role.large": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "quota": 0
+          }
+        }
+      },
+      "all": {
+        "at_least": 0.917355,
+        "central95": [
+          0,
+          3
+        ],
+        "choice": {
+          "A": 2,
+          "R": 1,
+          "U": 0
+        },
+        "fewest": {
+          "A": 2,
+          "R": 1,
+          "U": 0
+        },
+        "first": {
+          "A": 1,
+          "R": 2,
+          "U": 0
+        },
+        "flexible": 2,
+        "most": {
+          "A": 0,
+          "R": 3,
+          "U": 0
+        },
+        "overflow": 0,
+        "pool": 78,
+        "quota": 3,
+        "random": {
+          "A": 1.2879,
+          "R": 1.6212,
+          "U": 0.0909
+        },
+        "restored": {
+          "A": 0,
+          "R": 0,
+          "U": 0
+        },
+        "strata": {
+          "company.effect.large": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 13,
+              "R": 6,
+              "U": 1
+            },
+            "quota": 0
+          },
+          "company.effect.small": {
+            "choice": {
+              "A": 1,
+              "R": 1,
+              "U": 0
+            },
+            "fewest": {
+              "A": 2,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 1,
+              "R": 1,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 2,
+              "U": 0
+            },
+            "pool": {
+              "A": 5,
+              "R": 7,
+              "U": 0
+            },
+            "quota": 2
+          },
+          "company.role.large": {
+            "choice": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "pool": {
+              "A": 10,
+              "R": 10,
+              "U": 2
+            },
+            "quota": 1
+          },
+          "company.role.small": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 3,
+              "R": 8,
+              "U": 2
+            },
+            "quota": 0
+          },
+          "monthly.effect.large": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "monthly.effect.small": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 0,
+              "R": 3,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "monthly.role.large": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "project.effect.large": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "project.effect.small": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 1,
+              "R": 1,
+              "U": 1
+            },
+            "quota": 0
+          },
+          "project.role.large": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 0,
+              "R": 2,
+              "U": 0
+            },
+            "quota": 0
+          }
+        }
+      },
+      "bounds": {
+        "old": {
+          "disputed": {
+            "withheld": 7
+          },
+          "error_reduction": [
+            18,
+            32
+          ],
+          "extra_wrong": [
+            5,
+            12
+          ],
+          "fixed": {
+            "withheld.A": 5,
+            "withheld.R": 30
+          },
+          "risk_reduction": [
+            30,
+            37
+          ]
+        },
+        "previous": {
+          "disputed": {
+            "withheld": 1
+          },
+          "error_reduction": [
+            -1,
+            1
+          ],
+          "extra_wrong": [
+            1,
+            2
+          ],
+          "fixed": {
+            "withheld.A": 1,
+            "withheld.R": 1
+          },
+          "risk_reduction": [
+            1,
+            2
+          ]
+        }
+      }
+    },
+    "previous": {
+      "agreed": {
+        "at_least": 1.0,
+        "central95": [
+          0,
+          0
+        ],
+        "choice": {
+          "A": 0,
+          "R": 0,
+          "U": 0
+        },
+        "fewest": {
+          "A": 0,
+          "R": 0,
+          "U": 0
+        },
+        "first": {
+          "A": 0,
+          "R": 0,
+          "U": 0
+        },
+        "flexible": 0,
+        "most": {
+          "A": 0,
+          "R": 0,
+          "U": 0
+        },
+        "overflow": 0,
+        "pool": 56,
+        "quota": 0,
+        "random": {
+          "A": 0.0,
+          "R": 0.0,
+          "U": 0.0
+        },
+        "restored": {
+          "A": 0,
+          "R": 0,
+          "U": 0
+        },
+        "strata": {
+          "company.effect.large": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 13,
+              "R": 3,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "company.effect.small": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 5,
+              "R": 4,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "company.role.large": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 8,
+              "R": 6,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "company.role.small": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 3,
+              "R": 6,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "monthly.effect.large": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "monthly.effect.small": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 0,
+              "R": 3,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "monthly.role.large": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "project.effect.large": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "project.effect.small": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "project.role.large": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "quota": 0
+          }
+        }
+      },
+      "all": {
+        "at_least": 1.0,
+        "central95": [
+          0,
+          0
+        ],
+        "choice": {
+          "A": 0,
+          "R": 0,
+          "U": 0
+        },
+        "fewest": {
+          "A": 0,
+          "R": 0,
+          "U": 0
+        },
+        "first": {
+          "A": 0,
+          "R": 0,
+          "U": 0
+        },
+        "flexible": 0,
+        "most": {
+          "A": 0,
+          "R": 0,
+          "U": 0
+        },
+        "overflow": 0,
+        "pool": 78,
+        "quota": 0,
+        "random": {
+          "A": 0.0,
+          "R": 0.0,
+          "U": 0.0
+        },
+        "restored": {
+          "A": 0,
+          "R": 0,
+          "U": 0
+        },
+        "strata": {
+          "company.effect.large": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 13,
+              "R": 6,
+              "U": 1
+            },
+            "quota": 0
+          },
+          "company.effect.small": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 5,
+              "R": 7,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "company.role.large": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 10,
+              "R": 10,
+              "U": 2
+            },
+            "quota": 0
+          },
+          "company.role.small": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 3,
+              "R": 8,
+              "U": 2
+            },
+            "quota": 0
+          },
+          "monthly.effect.large": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "monthly.effect.small": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 0,
+              "R": 3,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "monthly.role.large": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "project.effect.large": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "project.effect.small": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 1,
+              "R": 1,
+              "U": 1
+            },
+            "quota": 0
+          },
+          "project.role.large": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 0,
+              "R": 2,
+              "U": 0
+            },
+            "quota": 0
+          }
+        }
+      },
+      "bounds": {
+        "old": {
+          "disputed": {
+            "withheld": 6
+          },
+          "error_reduction": [
+            19,
+            31
+          ],
+          "extra_wrong": [
+            4,
+            10
+          ],
+          "fixed": {
+            "withheld.A": 4,
+            "withheld.R": 29
+          },
+          "risk_reduction": [
+            29,
+            35
+          ]
+        },
+        "previous": {
+          "disputed": {},
+          "error_reduction": [
+            0,
+            0
+          ],
+          "extra_wrong": [
+            0,
+            0
+          ],
+          "fixed": {},
+          "risk_reduction": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "rank_only": {
+      "agreed": {
+        "at_least": 0.404762,
+        "central95": [
+          0,
+          3
+        ],
+        "choice": {
+          "A": 1,
+          "R": 2,
+          "U": 0
+        },
+        "fewest": {
+          "A": 3,
+          "R": 0,
+          "U": 0
+        },
+        "first": {
+          "A": 2,
+          "R": 1,
+          "U": 0
+        },
+        "flexible": 2,
+        "most": {
+          "A": 0,
+          "R": 3,
+          "U": 0
+        },
+        "overflow": 0,
+        "pool": 56,
+        "quota": 3,
+        "random": {
+          "A": 1.6825,
+          "R": 1.3175,
+          "U": 0.0
+        },
+        "restored": {
+          "A": 0,
+          "R": 0,
+          "U": 0
+        },
+        "strata": {
+          "company.effect.large": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 13,
+              "R": 3,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "company.effect.small": {
+            "choice": {
+              "A": 1,
+              "R": 1,
+              "U": 0
+            },
+            "fewest": {
+              "A": 2,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 1,
+              "R": 1,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 2,
+              "U": 0
+            },
+            "pool": {
+              "A": 5,
+              "R": 4,
+              "U": 0
+            },
+            "quota": 2
+          },
+          "company.role.large": {
+            "choice": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "fewest": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "pool": {
+              "A": 8,
+              "R": 6,
+              "U": 0
+            },
+            "quota": 1
+          },
+          "company.role.small": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 3,
+              "R": 6,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "monthly.effect.large": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "monthly.effect.small": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 0,
+              "R": 3,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "monthly.role.large": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "project.effect.large": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "project.effect.small": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "project.role.large": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "quota": 0
+          }
+        }
+      },
+      "all": {
+        "at_least": 0.726486,
+        "central95": [
+          0,
+          4
+        ],
+        "choice": {
+          "A": 2,
+          "R": 2,
+          "U": 0
+        },
+        "fewest": {
+          "A": 2,
+          "R": 2,
+          "U": 0
+        },
+        "first": {
+          "A": 1,
+          "R": 3,
+          "U": 0
+        },
+        "flexible": 2,
+        "most": {
+          "A": 0,
+          "R": 4,
+          "U": 0
+        },
+        "overflow": 0,
+        "pool": 78,
+        "quota": 4,
+        "random": {
+          "A": 1.7424,
+          "R": 2.0758,
+          "U": 0.1818
+        },
+        "restored": {
+          "A": 0,
+          "R": 0,
+          "U": 0
+        },
+        "strata": {
+          "company.effect.large": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 13,
+              "R": 6,
+              "U": 1
+            },
+            "quota": 0
+          },
+          "company.effect.small": {
+            "choice": {
+              "A": 1,
+              "R": 1,
+              "U": 0
+            },
+            "fewest": {
+              "A": 2,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 1,
+              "R": 1,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 2,
+              "U": 0
+            },
+            "pool": {
+              "A": 5,
+              "R": 7,
+              "U": 0
+            },
+            "quota": 2
+          },
+          "company.role.large": {
+            "choice": {
+              "A": 1,
+              "R": 1,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 2,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 2,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 2,
+              "U": 0
+            },
+            "pool": {
+              "A": 10,
+              "R": 10,
+              "U": 2
+            },
+            "quota": 2
+          },
+          "company.role.small": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 3,
+              "R": 8,
+              "U": 2
+            },
+            "quota": 0
+          },
+          "monthly.effect.large": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "monthly.effect.small": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 0,
+              "R": 3,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "monthly.role.large": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "project.effect.large": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "project.effect.small": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 1,
+              "R": 1,
+              "U": 1
+            },
+            "quota": 0
+          },
+          "project.role.large": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 0,
+              "R": 2,
+              "U": 0
+            },
+            "quota": 0
+          }
+        }
+      },
+      "bounds": {
+        "old": {
+          "disputed": {
+            "withheld": 7
+          },
+          "error_reduction": [
+            19,
+            33
+          ],
+          "extra_wrong": [
+            5,
+            12
+          ],
+          "fixed": {
+            "withheld.A": 5,
+            "withheld.R": 31
+          },
+          "risk_reduction": [
+            31,
+            38
+          ]
+        },
+        "previous": {
+          "disputed": {
+            "withheld": 1
+          },
+          "error_reduction": [
+            0,
+            2
+          ],
+          "extra_wrong": [
+            1,
+            2
+          ],
+          "fixed": {
+            "withheld.A": 1,
+            "withheld.R": 2
+          },
+          "risk_reduction": [
+            2,
+            3
+          ]
+        }
+      }
+    },
+    "ranked": {
+      "agreed": {
+        "at_least": 0.404762,
+        "central95": [
+          0,
+          3
+        ],
+        "choice": {
+          "A": 1,
+          "R": 2,
+          "U": 0
+        },
+        "fewest": {
+          "A": 3,
+          "R": 0,
+          "U": 0
+        },
+        "first": {
+          "A": 2,
+          "R": 1,
+          "U": 0
+        },
+        "flexible": 2,
+        "most": {
+          "A": 0,
+          "R": 3,
+          "U": 0
+        },
+        "overflow": 0,
+        "pool": 56,
+        "quota": 3,
+        "random": {
+          "A": 1.6825,
+          "R": 1.3175,
+          "U": 0.0
+        },
+        "restored": {
+          "A": 0,
+          "R": 0,
+          "U": 0
+        },
+        "strata": {
+          "company.effect.large": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 13,
+              "R": 3,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "company.effect.small": {
+            "choice": {
+              "A": 1,
+              "R": 1,
+              "U": 0
+            },
+            "fewest": {
+              "A": 2,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 1,
+              "R": 1,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 2,
+              "U": 0
+            },
+            "pool": {
+              "A": 5,
+              "R": 4,
+              "U": 0
+            },
+            "quota": 2
+          },
+          "company.role.large": {
+            "choice": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "fewest": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "pool": {
+              "A": 8,
+              "R": 6,
+              "U": 0
+            },
+            "quota": 1
+          },
+          "company.role.small": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 3,
+              "R": 6,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "monthly.effect.large": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "monthly.effect.small": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 0,
+              "R": 3,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "monthly.role.large": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "project.effect.large": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "project.effect.small": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "project.role.large": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "quota": 0
+          }
+        }
+      },
+      "all": {
+        "at_least": 0.726486,
+        "central95": [
+          0,
+          4
+        ],
+        "choice": {
+          "A": 2,
+          "R": 2,
+          "U": 0
+        },
+        "fewest": {
+          "A": 2,
+          "R": 2,
+          "U": 0
+        },
+        "first": {
+          "A": 1,
+          "R": 3,
+          "U": 0
+        },
+        "flexible": 2,
+        "most": {
+          "A": 0,
+          "R": 4,
+          "U": 0
+        },
+        "overflow": 0,
+        "pool": 78,
+        "quota": 4,
+        "random": {
+          "A": 1.7424,
+          "R": 2.0758,
+          "U": 0.1818
+        },
+        "restored": {
+          "A": 0,
+          "R": 0,
+          "U": 0
+        },
+        "strata": {
+          "company.effect.large": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 13,
+              "R": 6,
+              "U": 1
+            },
+            "quota": 0
+          },
+          "company.effect.small": {
+            "choice": {
+              "A": 1,
+              "R": 1,
+              "U": 0
+            },
+            "fewest": {
+              "A": 2,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 1,
+              "R": 1,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 2,
+              "U": 0
+            },
+            "pool": {
+              "A": 5,
+              "R": 7,
+              "U": 0
+            },
+            "quota": 2
+          },
+          "company.role.large": {
+            "choice": {
+              "A": 1,
+              "R": 1,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 2,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 2,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 2,
+              "U": 0
+            },
+            "pool": {
+              "A": 10,
+              "R": 10,
+              "U": 2
+            },
+            "quota": 2
+          },
+          "company.role.small": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 3,
+              "R": 8,
+              "U": 2
+            },
+            "quota": 0
+          },
+          "monthly.effect.large": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "monthly.effect.small": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 0,
+              "R": 3,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "monthly.role.large": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "project.effect.large": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 0,
+              "R": 1,
+              "U": 0
+            },
+            "quota": 0
+          },
+          "project.effect.small": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 1,
+              "R": 1,
+              "U": 1
+            },
+            "quota": 0
+          },
+          "project.role.large": {
+            "choice": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "fewest": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "first": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "most": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "pool": {
+              "A": 0,
+              "R": 2,
+              "U": 0
+            },
+            "quota": 0
+          }
+        }
+      },
+      "bounds": {
+        "old": {
+          "disputed": {
+            "withheld": 7
+          },
+          "error_reduction": [
+            19,
+            33
+          ],
+          "extra_wrong": [
+            5,
+            12
+          ],
+          "fixed": {
+            "withheld.A": 5,
+            "withheld.R": 31
+          },
+          "risk_reduction": [
+            31,
+            38
+          ]
+        },
+        "previous": {
+          "disputed": {
+            "withheld": 1
+          },
+          "error_reduction": [
+            0,
+            2
+          ],
+          "extra_wrong": [
+            1,
+            2
+          ],
+          "fixed": {
+            "withheld.A": 1,
+            "withheld.R": 2
+          },
+          "risk_reduction": [
+            2,
+            3
+          ]
+        }
+      }
+    }
+  },
+  "selected": "previous"
+}
