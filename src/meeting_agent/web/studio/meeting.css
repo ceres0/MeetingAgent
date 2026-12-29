@@ -889,6 +889,13 @@
   margin-top: 16px;
 }
 .job-banner.failed {
+  flex-wrap: wrap;
+}
+.job-banner.failed .job-progress {
+  flex: 1 1 14rem;
+  overflow-wrap: anywhere;
+}
+.job-banner.failed {
   color: #97502a;
   background: #fff2e7;
 }

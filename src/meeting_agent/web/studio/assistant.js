@@ -322,6 +322,16 @@ async function watch(job, doc) {
     if (S.doc !== doc) return;
     if (job.status !== "completed") {
       S.activeJob = job;
+      if (
+        job.error === "review_extra_sources" &&
+        job.source_revision === doc.source_revision &&
+        job.content_revision === doc.content_revision
+      ) {
+        doc.recent_jobs = [
+          job,
+          ...doc.recent_jobs.filter((j) => j.job_id !== job.job_id),
+        ].slice(0, 12);
+      }
       paint();
       toast(errors[job.error] || "模型任务失败，已保留本地结果。", true);
       return;
@@ -377,6 +387,75 @@ const statusText = (job) =>
       " / " +
       job.max_requests +
       " 次请求");
+// These IDs are a navigation aid, never citations for an accepted answer.
+function rejectedSources(job) {
+  const doc = S.doc;
+  const ids = job.review_refs;
+  if (
+    job.error !== "review_extra_sources" ||
+    job.status !== "failed" ||
+    job.tool !== "ask" ||
+    !doc ||
+    job.meeting_id !== doc.meeting_id ||
+    job.content_revision !== doc.content_revision ||
+    job.source_revision !== doc.source_revision ||
+    !Array.isArray(ids) ||
+    ids.length < 6 ||
+    ids.length > 8 ||
+    new Set(ids).size !== ids.length ||
+    !ids.every((id) => S.byId.has(id))
+  )
+    return null;
+  return btn(
+    "回看 " + ids.length + " 段原话",
+    () => {
+      if (
+        S.doc !== doc ||
+        job.source_revision !== doc.source_revision ||
+        job.content_revision !== doc.content_revision
+      )
+        return;
+      modal(
+        "回看未采用回答的来源",
+        hint(
+          "单条回答最多引用 5 段。以下发言来自本次发送的内容，尚未核实与问题的关系。模型改述未保存，也没有自动重试。",
+          "alert",
+        ),
+        ids.map((id, i) => {
+          const t = S.byId.get(id);
+          return div(
+            "small-card",
+            row(
+              span("muted tiny", i + 1 + " / " + ids.length),
+              h("strong", {}, t.speaker || "未标注"),
+              span("muted tiny", stamp(t)),
+            ),
+            h("p", "flow-text", t.text),
+            btn(
+              "定位原话",
+              () => {
+                if (
+                  S.doc !== doc ||
+                  job.source_revision !== doc.source_revision ||
+                  job.content_revision !== doc.content_revision
+                )
+                  return;
+                closeModal();
+                evidence(id);
+              },
+              "plain sm link",
+              "right",
+              { "aria-label": "定位第 " + (i + 1) + " 段原话" },
+            ),
+          );
+        }),
+        buttons(btn("关闭", closeModal, "btn")),
+      );
+    },
+    "btn sm",
+  );
+}
+
 export function jobBanner() {
   const job = S.activeJob;
   if (!job) return null;
@@ -390,6 +469,7 @@ export function jobBanner() {
         ? errors[job.error] || "未能生成结果，请继续使用本地工具。"
         : statusText(job),
     ),
+    failed && rejectedSources(job),
     spacer(),
     failed &&
       ib("close", "收起错误", () => {
@@ -653,6 +733,7 @@ function recent() {
                 (j.result?.tokens ? j.result.tokens + " tokens" : "用量未知"),
             ),
             j.error && sub(errors[j.error] || "请求失败"),
+            rejectedSources(j),
             j.result &&
               btn(
                 "查看结果",

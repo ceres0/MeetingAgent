@@ -779,6 +779,75 @@ try {
   assert.equal(calls, 3);
   summary.semanticSpanFixture = true;
 
+  const many = {
+    title: "多段依据回看演练",
+    parts: [
+      {
+        content: [
+          "采购部：供应商已报价。",
+          "工程部：试验场仍在筹备。",
+          "渠道部：已开始确认到货时间。",
+          "门店：需要再核对库存。",
+          "项目组：下周安排核验。",
+          "运营部：对账尚未完成。",
+          "技术部：设备通过验收。",
+          "财务部：收到结算清单。",
+        ].join("\n"),
+      },
+    ],
+  };
+  const reviewMany = await ingest("/preview", many);
+  const imported = await ingest("", {
+    ...many,
+    preview_hash: reviewMany.preview_hash,
+    idempotency_key: "over-limit-probe",
+  });
+  await page.setViewportSize({ width: 1280, height: 860 });
+  await page.goto(url + "/#/meetings/" + imported.meeting_id);
+  await page.getByRole("heading", { name: many.title, exact: true }).waitFor();
+  await page.getByLabel("问答方式").selectOption("model");
+  await page.getByLabel("输入会议问题").fill("请清点八个来源。");
+  await button("发送问题").click();
+  await button("确认发送并分析").click();
+  const originButton = button("回看 8 段原话");
+  await originButton.waitFor();
+  assert.equal(summary.confirmed, 4);
+  assert(
+    !(await page.locator("body").innerText()).includes("不应出现的超限改述"),
+  );
+  await originButton.click();
+  await dialog.getByText("回看未采用回答的来源").waitFor();
+  assert.equal(await dialog.locator(".small-card").count(), 8);
+  assert.match(
+    await dialog.locator(".small-card").first().innerText(),
+    /供应商已报价/,
+  );
+  assert.match(
+    await dialog.locator(".small-card").last().innerText(),
+    /收到结算清单/,
+  );
+  await page.setViewportSize({ width: 360, height: 800 });
+  assert(
+    await dialog.evaluate((node) => node.scrollWidth <= node.clientWidth + 1),
+  );
+  await page.locator("#toast").waitFor({ state: "hidden" });
+  await page.screenshot({ path: join(out, "manual-fallback.png") });
+  await button("定位第 8 段原话").click();
+  await page
+    .locator(".quote-turn.selected")
+    .getByText(/收到结算清单/)
+    .waitFor();
+  await page.setViewportSize({ width: 1280, height: 860 });
+  await page.reload();
+  await button("模型调用记录").click();
+  await dialog.getByText("未采用", { exact: true }).waitFor();
+  await originButton.click();
+  await dialog.getByText("回看未采用回答的来源").waitFor();
+  assert(!(await dialog.innerText()).includes("不应出现的超限改述"));
+  assert.equal(summary.confirmed, 4);
+  assert.equal(calls, 3);
+  summary.citationOverflow = true;
+
   assert.equal(summary.external, 0);
   assert.deepEqual(errors, []);
   assert.deepEqual(summary.violations, []);

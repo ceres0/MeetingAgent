@@ -426,6 +426,8 @@ export const errors = {
   unverified_date: "回答中的日期或时间无法在所引发言中核对，已拦截。",
   invalid_citation: "模型给出的引用无法核对，结果未采用。",
   invalid_response: "模型没有按约定返回可核对的内容。",
+  review_extra_sources:
+    "单条引用超过 5 段，未采用回答。可回看原话或缩小提问范围。",
   incomplete_response: "模型返回的内容不完整。",
   incomplete_review: "模型漏掉了待核对的行，请减少行数后重试。",
   document_too_long: "超出当前模型处理范围，请使用本地工具或缩短转写。",

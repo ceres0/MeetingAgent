@@ -10,6 +10,7 @@ from meeting_agent.studio.comparison import compare_actions
 from meeting_agent.studio.gateway import AgentError
 from meeting_agent.studio.intelligence import ApprovedTool, generate, prepare
 from meeting_agent.studio.minutes import local_minutes
+from meeting_agent.studio.source_receipt import CODE, SourceReceipt
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS studio_jobs (
@@ -46,7 +47,11 @@ def _job(row):
         )
     }
     if row["result"]:
-        info["result"] = {**json.loads(row["result"]), "job_id": row["job_id"]}
+        body = json.loads(row["result"])
+        if info["status"] == "failed" and info["error"] == CODE:
+            info["review_refs"] = body["review_refs"]
+        elif info["status"] == "completed":
+            info["result"] = {**body, "job_id": row["job_id"]}
     return info
 
 
@@ -134,9 +139,11 @@ class StudioJobs:
                     (part, _now(), workspace, job_id),
                 )
 
-        error, result = None, None
+        error, result, receipt = None, None, None
         try:
-            result = generate(self.gateway, doc, payload, plan, progress, self.verifier)
+            if payload.tool == "ask":
+                receipt = SourceReceipt(self.gateway)
+            result = generate(receipt or self.gateway, doc, payload, plan, progress, self.verifier)
             if payload.tool == "minutes":
                 result["differences"] = compare_actions(local_minutes(doc), result)
             if payload.tool == "ask":
@@ -145,9 +152,13 @@ class StudioJobs:
                 result["draft"] = payload.draft
         except AgentError as exc:
             error = exc.code
+            if error == "invalid_response" and receipt and receipt.refs:
+                # Only a navigation aid for a failed request. No generated words,
+                # no second model call and no promotion into the answer history.
+                error, result = CODE, {"review_refs": receipt.refs}
         except Exception:
             # Do not write transport exceptions, prompts or transcript text to logs.
-            error = "analysis_failed"
+            error, result = "analysis_failed", None
         with self.store._connection(write=True) as db:
             db.execute(
                 """UPDATE studio_jobs SET status=?,result=?,error=?,updated_at=?

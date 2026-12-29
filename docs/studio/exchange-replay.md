@@ -8,7 +8,7 @@
 
 ```bash
 uv sync --frozen
-for study in exchange_report cross_report cross_controls cross_subtypes cross_capacity cross_confidence
+for study in exchange_report cross_report cross_controls cross_subtypes cross_capacity cross_confidence cross_recovery
 do
   .venv/bin/python -m scripts.public_eval."$study"
 done
@@ -98,6 +98,7 @@ done
 .venv/bin/python -m scripts.public_eval.cross_report --capture
 .venv/bin/python -m scripts.public_eval.cross_report --release
 .venv/bin/python -m scripts.public_eval.cross_controls --report
+.venv/bin/python -m scripts.public_eval.cross_recovery --capture
 ```
 
 第一轮 1.57 的服务回放有不同生成提示，是固定同一份已生成首答的反事实比较。脚本强制记录并核对实际提示、发送内容和请求次数。两种提示的端到端比较另有独立分母。第二轮都使用旧提示。可选 NLI 结果与默认结果独立。
