@@ -8,7 +8,7 @@ from meeting_agent.studio.claim_guard import check_result
 from meeting_agent.studio.exchange_check import choose, nearby
 from meeting_agent.studio.exchange_prompt import applies
 from meeting_agent.studio.exchange_review import SentenceRequest, review_sentence
-from meeting_agent.studio.intelligence import ToolRequest, generate, prepare
+from meeting_agent.studio.intelligence import POLICY, QUESTION, ToolRequest, generate, prepare
 from meeting_agent.studio.turn_alignment import Alignment, folded, surface
 from tests.studio.test_followups import OTHER, PROD, import_meeting
 
@@ -182,7 +182,7 @@ def test_review_endpoint_requires_current_revision_and_same_workspace(client):
     assert before["turns"] == after["turns"] and before["revision"] == after["revision"]
 
 
-def test_multi_prompt_does_not_expand_disclosure_or_use_a_second_call():
+def test_multi_turn_review_keeps_original_prompt_disclosure_and_call_budget():
     class Fake:
         provider = "replay"
         endpoint = "local"
@@ -193,6 +193,7 @@ def test_multi_prompt_does_not_expand_disclosure_or_use_a_second_call():
             self.calls = []
 
         def complete(self, model, system, payload, limit):
+            assert system == POLICY + QUESTION
             self.calls.append(payload)
             return {"items": [{"refs": ["t2", "t4"], "text": "设备配送导致客户满意度上升。"}]}, 10
 

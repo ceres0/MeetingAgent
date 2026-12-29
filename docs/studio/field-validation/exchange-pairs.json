@@ -1,0 +1,83 @@
+{
+  "input": "1a7911ebe5093bd328ad8d6813cab09856ab5acd93a593401b25b955ecb092b5",
+  "summary": {
+    "1.56.0": {
+      "actor": {
+        "original": {
+          "n": 155,
+          "stop": 0,
+          "warn": 0
+        },
+        "reassigned": {
+          "n": 155,
+          "stop": 0,
+          "warn": 0
+        }
+      },
+      "causal": {
+        "linked": {
+          "n": 42,
+          "stop": 0,
+          "warn": 24
+        },
+        "parallel": {
+          "n": 42,
+          "stop": 0,
+          "warn": 0
+        }
+      }
+    },
+    "1.57.0": {
+      "actor": {
+        "original": {
+          "n": 155,
+          "stop": 0,
+          "warn": 0
+        },
+        "reassigned": {
+          "n": 155,
+          "stop": 154,
+          "warn": 0
+        }
+      },
+      "causal": {
+        "linked": {
+          "n": 42,
+          "stop": 8,
+          "warn": 16
+        },
+        "parallel": {
+          "n": 42,
+          "stop": 0,
+          "warn": 0
+        }
+      }
+    },
+    "1.58.0": {
+      "actor": {
+        "original": {
+          "n": 155,
+          "stop": 0,
+          "warn": 0
+        },
+        "reassigned": {
+          "n": 155,
+          "stop": 154,
+          "warn": 0
+        }
+      },
+      "causal": {
+        "linked": {
+          "n": 42,
+          "stop": 8,
+          "warn": 16
+        },
+        "parallel": {
+          "n": 42,
+          "stop": 0,
+          "warn": 0
+        }
+      }
+    }
+  }
+}

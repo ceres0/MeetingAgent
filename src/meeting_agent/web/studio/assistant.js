@@ -262,7 +262,6 @@ export async function cloud(
       selector,
     ),
     group(
-      plan.joint && hint("本次将对照多轮发言，保留各方说法和对应引文。"),
       concise && concise.view,
       strict && strict.view,
       masked.view,
@@ -1314,7 +1313,6 @@ function chat() {
           result.mask_sensitive && badge("已遮盖后发送", "sea"),
           result.strict_evidence && badge("本次严格复核", "violet"),
           result.balanced_evidence && badge("本次平衡复核（试验）", "violet"),
-          result.joint && badge("多轮归纳", "sea"),
           result.condense && badge("模型压缩稿 · 请核对原意", "sea"),
           result.semantic_fallback &&
             sub("本机语义模型暂不可用，本次使用关键词检索。"),
