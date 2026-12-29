@@ -251,6 +251,9 @@ async function checkExchangeReader(width) {
   await p.locator("#exit").click();
   assert.equal(await p.locator("#answer").textContent(), "");
   await put("open", sample);
+  // Rehydrating a sheet is asynchronous. Wait for the same visible resume
+  // control a person needs, rather than injecting files into a hidden input.
+  await p.getByText("第 1 条", { exact: true }).waitFor();
   await put("resume", { ...partial, fingerprint: "0".repeat(64) });
   await p.getByText(/无法读取/).waitFor();
   await put("resume", partial);
