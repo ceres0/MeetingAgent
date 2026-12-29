@@ -1,0 +1,23 @@
+{
+  "loss": {
+    "already_screened": 96
+  },
+  "records": [
+    [
+      "3694d8e6e99e76296dbac15355998c55c42030cc",
+      "2022-02-21",
+      "eef3985ffd2ebb89a2852b7665a31ea780be8c27431e4e19529115bf17723645"
+    ],
+    [
+      "47a8e989afa38a180f68c06ba68222e94131aa4f",
+      "2017-06-19",
+      "ee9e57d067aac28697a26c54f4fe5a79f3ac7b67f4dcab6f28327e702e48c0cc"
+    ],
+    [
+      "ea6a121d89d05d04d4119726ce5fe726069be02c",
+      "2021-03-11",
+      "aa2a5efe2f586150eb9e647de211f73ab5dfc13aba69464212af51ca91b86ff0"
+    ]
+  ],
+  "revision": "1811451dd372195908cb6adfcd149307f58c4010"
+}
