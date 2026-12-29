@@ -15,6 +15,8 @@ from scripts.public_eval.semantic_runner import save
 
 DATA = PUBLIC / "anchor-history.json"
 RESULT = PUBLIC / "anchor-regression.json"
+DELTA = PUBLIC / "anchor-reassessment.json"
+LATEST = PUBLIC / "anchor-validated.json"
 RELEASE = PUBLIC / "anchor-regression-release.json"
 ARMS = ("aligned", "guarded", "only_proofs")
 PANELS = (*history.PAST, "fourth_single", "fifth_single", "sixth_single")
@@ -29,7 +31,7 @@ def records(name):
     return outcomes
 
 
-def capture():
+def recheck():
     require(
         __version__ == "1.69.0" and clause_policy.GUARD == "aligned" and not clause_policy.RECOVER,
         "use the unmodified research build",
@@ -41,7 +43,45 @@ def capture():
     for r, (_state, actions) in zip(records6, disabled, strict=True):
         require(r.previous == actions, "baseline equivalence")
     outcomes = {label: records(label) for label in ARMS}
-    save(DATA, {"input": HISTORY, "documents": catalog, "disabled": disabled, "runs": outcomes})
+    original = load(DATA)
+    require(
+        original["documents"] == catalog and original["disabled"] == disabled, "baseline changed"
+    )
+    changes = {}
+    for mode, results in outcomes.items():
+        changes[mode] = [
+            [i, target]
+            for i, (first, target) in enumerate(zip(original["runs"][mode], results, strict=True))
+            if first != target
+        ]
+    save(
+        DELTA,
+        dict(input=sha(DATA.read_bytes()), changes=changes, expected=sha(canonical(outcomes))),
+    )
+
+
+def current():
+    original = load(DATA)
+    delta = load(DELTA)
+    require(
+        delta["input"] == sha(DATA.read_bytes()) and set(delta["changes"]) == set(ARMS),
+        "wrong development history",
+    )
+    for mode, diff in delta["changes"].items():
+        previous = -1
+        for i, (status, actions) in diff:
+            state, earlier = original["runs"][mode][i]
+            require(
+                previous < i
+                and state == status == "ok"
+                and earlier != actions
+                and all(a == b or (a, b) == (1, 2) for a, b in zip(earlier, actions, strict=True)),
+                "unexpected reassessment",
+            )
+            original["runs"][mode][i] = [status, actions]
+            previous = i
+    require(sha(canonical(original["runs"])) == delta["expected"], "incomplete changes")
+    return original
 
 
 def gate(row, prior, base):
@@ -54,8 +94,8 @@ def gate(row, prior, base):
     )
 
 
-def calculate():
-    saved = load(DATA)
+def calculate(initial=False):
+    saved = load(DATA) if initial else current()
     rows = saved["documents"]
     require(
         len(rows) == 1598
@@ -84,7 +124,11 @@ def calculate():
         mode: {k: gate(t[mode], t["previous"], t["original"]) for k, t in reports.items()}
         for mode in ARMS
     }
-    return dict(ledger=sha(DATA.read_bytes()), scores=reports, gate=gates)
+    result = dict(ledger=sha(DATA.read_bytes()), scores=reports, gate=gates)
+    if not initial:
+        require(load(RESULT) == calculate(True), "changed first iteration")
+        result["change"] = sha(DELTA.read_bytes())
+    return result
 
 
 def shipping(label):
@@ -96,7 +140,7 @@ def shipping(label):
     )
     rows = history.study()
     actual = [scope(r) for r in rows]
-    ref = load(DATA)
+    ref = current()
     expected = ref["disabled"] if label == "previous" else ref["runs"][label]
     require(
         [r.description() for r in rows] == ref["documents"] and actual == expected, "action drift"
@@ -107,7 +151,7 @@ def shipping(label):
             count=len(actual),
             mode=label,
             outputs=sha(canonical(expected)),
-            ledger=sha(DATA.read_bytes()),
+            ledger=sha(LATEST.read_bytes()),
         ),
     )
 
@@ -115,17 +159,17 @@ def shipping(label):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     g = p.add_mutually_exclusive_group()
-    g.add_argument("--capture", action="store_true")
+    g.add_argument("--recheck", action="store_true")
     g.add_argument("--shipping", choices=("previous", *ARMS))
     args = p.parse_args()
-    if args.capture:
-        capture()
+    if args.recheck:
+        recheck()
     if args.shipping:
         shipping(args.shipping)
     result = calculate()
-    if args.capture:
-        save(RESULT, result)
-    require(load(RESULT) == result, "different regression result")
+    if args.recheck:
+        save(LATEST, result)
+    require(load(LATEST) == result, "different regression result")
     for k, data in result["scores"].items():
         print(
             k,

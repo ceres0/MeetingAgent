@@ -1,0 +1,39 @@
+{
+  "changes": {
+    "aligned": [
+      [
+        1554,
+        [
+          "ok",
+          [
+            2
+          ]
+        ]
+      ]
+    ],
+    "guarded": [
+      [
+        1554,
+        [
+          "ok",
+          [
+            2
+          ]
+        ]
+      ]
+    ],
+    "only_proofs": [
+      [
+        1554,
+        [
+          "ok",
+          [
+            2
+          ]
+        ]
+      ]
+    ]
+  },
+  "expected": "eebe53d6fd864cd7685bc2c654dc209cd47dff8370ef2c393e1780edcd048c51",
+  "input": "39250f8584113b36c827a30e0d4fd052d7ade0d5bb354a12de2f6898f37eeeed"
+}
