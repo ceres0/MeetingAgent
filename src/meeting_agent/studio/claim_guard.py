@@ -165,7 +165,7 @@ class ClaimGuard:
 
 
 def _multi_turn(turns, positions, cited, statement, *, strict, balanced, earlier):
-    """A score may escalate a claim only with original, bounded evidence."""
+    """Preserve prior decisions. New joint evidence is advisory outside strict review."""
     if strict:
         existing = participant_evidence.assess(
             turns, positions, cited, statement, strict=True, earlier=earlier
@@ -175,7 +175,8 @@ def _multi_turn(turns, positions, cited, statement, *, strict, balanced, earlier
             turns, positions, cited, statement, balanced=balanced, earlier=earlier
         )
     if (
-        (existing and existing[1]["route"]["action"] == "withhold")
+        (not strict and (existing or earlier))
+        or (existing and existing[1]["route"]["action"] == "withhold")
         or len(turns) < 2
         or not 1 <= len(cited) <= 5
         or len(statement) > 800
@@ -187,7 +188,12 @@ def _multi_turn(turns, positions, cited, statement, *, strict, balanced, earlier
     mode = "strict" if strict else "balanced" if balanced else "auto"
     proposal = joint_evidence.check(local, cited, statement, participants, mode)
     if proposal:
-        return proposal
+        if strict:
+            return proposal
+        code, fields = proposal
+        # The cumulative budget failed. Keep the evidence locations without
+        # letting the candidate add a veto or erase another warning.
+        return code, {**fields, "route": {**fields["route"], "action": "remind"}}
     if existing or earlier or not participants:
         return existing
     lead = max(participants, key=lambda hint: hint.confidence)
@@ -321,4 +327,4 @@ def check_result(
     if withheld:
         result["withheld"] = withheld
     result["claim_checks"] = guard.summary()
-    result["claim_protocol"] = "routing-10"
+    result["claim_protocol"] = "routing-11"

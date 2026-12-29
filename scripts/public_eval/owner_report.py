@@ -54,10 +54,12 @@ LATER = {
 
 SUBSEQUENT = {
     "scripts/public_eval/enterprise_verify.py": [
-        "68fd19af8f4bf3d31e27f048e097e635922927536fd7203823a0f250fe8f4803"
+        "68fd19af8f4bf3d31e27f048e097e635922927536fd7203823a0f250fe8f4803",
+        "1f298b2ade1c04da3a856ceecc916b1c4d832cc4f1183f51049096f9c2365be3",
     ],
     "src/meeting_agent/studio/claim_guard.py": [
-        "80092a17be973e1a7d35fc83b64b111167075e1dbf17fb61c82732cc0b93b3e2"
+        "80092a17be973e1a7d35fc83b64b111167075e1dbf17fb61c82732cc0b93b3e2",
+        "4f7358ae0fda9fb22cce0c9da0c904afee684365bd914969b30c7f1e9ebf3c9b",
     ],
 }
 
