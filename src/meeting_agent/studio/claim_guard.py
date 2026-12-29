@@ -6,7 +6,7 @@ Rejected statements are never echoed in the warning or included in action export
 
 from dataclasses import replace
 
-from meeting_agent.studio import exchange_check, participant_evidence
+from meeting_agent.studio import exchange_check, participant_evidence, path_review
 from meeting_agent.studio.claim_context import LABELS
 from meeting_agent.studio.meaning import (
     REASONS,
@@ -22,9 +22,7 @@ from meeting_agent.studio.semantic_policy import LABELS as SEMANTIC_LABELS
 from meeting_agent.studio.semantic_policy import Choice
 
 REASONS = REASONS | LABELS | SEMANTIC_LABELS | exchange_check.REASONS
-REASONS["parallel_roles"] = (
-    "两处原话把同一项工作分别交给不同的人或部门。请核对是共同负责还是调整了分工。"
-)
+PARALLEL_NOTE = "两处原话把同一项工作分别交给不同的人或部门。请核对是共同负责还是调整了分工。"
 MAX_INFERENCES = 16
 
 
@@ -166,6 +164,36 @@ class ClaimGuard:
         }
 
 
+def _multi_turn(turns, positions, cited, statement, *, strict, balanced, earlier):
+    """Only strict review can add a veto based on participant matching.
+
+    The new contrasts exceeded the cumulative false-stop budget. Keep both
+    directions of the deployed decision boundary and any earlier advice.
+    """
+    if strict:
+        return participant_evidence.assess(
+            turns, positions, cited, statement, strict=True, earlier=earlier
+        )
+    existing = path_review.assess(
+        turns, positions, cited, statement, balanced=balanced, earlier=earlier
+    )
+    if (
+        existing
+        or earlier
+        or len(turns) < 2
+        or not 1 <= len(cited) <= 5
+        or len(statement) > 800
+        or len({turns[positions[k]].get("part") for k in cited}) != 1
+    ):
+        return existing
+    local = exchange_check.nearby(turns, positions, cited)
+    leads = participant_evidence.observed(local, cited, statement)
+    if not leads:
+        return None
+    lead = max(leads, key=lambda hint: hint.confidence)
+    return lead.public("balanced" if balanced else "auto", False)
+
+
 def check_result(
     tool, result, turns, verifier=None, *, strict_evidence=False, balanced_evidence=False
 ):
@@ -194,12 +222,17 @@ def check_result(
         if risk == "revision" and tool == "ask" and not strict_evidence and not decision:
             shared = participant_evidence.parallel(turns, positions, cited, statement)
             if shared:
-                guard.advice = "parallel_roles"
+                # Show both declarations, but never reclassify a correction as safe.
                 extra["review_evidence"] = shared
-                return None
+                extra["route"] = {
+                    "mode": "balanced" if balanced_evidence else "auto",
+                    "action": "withhold",
+                    "check": "participant",
+                    "detail": PARALLEL_NOTE,
+                }
         if risk or tool != "ask" or decision:
             return risk
-        finding = participant_evidence.assess(
+        finding = _multi_turn(
             turns,
             positions,
             cited,
@@ -288,4 +321,4 @@ def check_result(
     if withheld:
         result["withheld"] = withheld
     result["claim_checks"] = guard.summary()
-    result["claim_protocol"] = "routing-8"
+    result["claim_protocol"] = "routing-9"

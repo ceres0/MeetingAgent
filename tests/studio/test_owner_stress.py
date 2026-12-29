@@ -55,3 +55,15 @@ def test_removing_a_meeting_removes_all_its_generated_answers():
     assert got["net_fewer_misses"] == {"2": 2, "0": 1}
     assert got["within_budget"] == 1
     assert got["miss_reduced"] == 2
+
+
+def test_release_preserves_each_action_not_only_the_count():
+    from scripts.public_eval.owner_retention import compare
+
+    lines = [{"label": "R", "grade": "T"}, {"label": "R", "grade": "T"}]
+    assert compare(lines, [[1, 1], [0, 2]], "prior") == {"T": 1}
+    for trial in ([[0, 1], [1, 0]], [[2, 0], [1, 1]], [[1, 1], [2, False]]):
+        with pytest.raises(ValueError):
+            compare(lines, trial, "prior")
+    with pytest.raises(ValueError):
+        compare(lines, [[1, 1]], "prior")

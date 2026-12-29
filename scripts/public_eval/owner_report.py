@@ -46,7 +46,10 @@ PAIRS = (
     ("candidate", "balanced"),
     *((s, "nli") for s in PRIMARY),
 )
-LATER = {}
+LATER = {
+    "scripts/public_eval/enterprise_verify.py": "0a95c4c3e7efa1608c91f62aa444c902b6b074678320a2aef952833e3a68e788",
+    "src/meeting_agent/studio/claim_guard.py": "320d167c80237cb6b2be1b4c3e16e07d75f85081b14b7a3083324c959b04bd3b",
+}
 
 
 def verify():
