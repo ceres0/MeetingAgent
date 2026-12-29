@@ -141,3 +141,36 @@ def test_two_files_then_unlabelled_dispute_and_separate_adjudication(tmp_path, m
     run("--ratings", left, right, "--adjudication", ruling)
     assert output == [["C", "A"]]
     assert data["claim"] not in capsys.readouterr().out
+
+
+def test_change_of_label_changes_the_false_stop_denominator_as_well():
+    from itertools import combinations
+
+    from scripts.public_eval.cross_confidence import tipping
+
+    agree = {"label": "A", "other": "A", "base": "pass", "candidate": "pass"}
+    controversial = [
+        agree | {"label": "R", "candidate": "stop"},
+        agree | {"other": "R", "base": "stop"},
+        agree | {"other": "R", "candidate": "stop"},
+        agree | {"other": "R"},
+    ]
+    for n in range(44, 105):
+        rows = controversial + [agree] * n
+
+        def over(ids, rows=rows):
+            positives = [
+                r for i, r in enumerate(rows) if r["other" if i in ids else "label"] == "A"
+            ]
+            a, b = [sum(r[k] == "stop" for r in positives) for k in ("base", "candidate")]
+            return 100 * (b - a) > 2 * len(positives)
+
+        actual = next(
+            (
+                count
+                for count in range(5)
+                if any(over(set(indices)) for indices in combinations(range(4), count))
+            ),
+            None,
+        )
+        assert tipping(rows)["over_after"] == actual
