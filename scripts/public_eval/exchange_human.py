@@ -22,7 +22,38 @@ def pack(rows, detailed=False):
     }
 
 
+def witness_packets():
+    from scripts.public_eval import witness_wire as w
+
+    natural = w.confirm()
+    card = load(w.GRADE)
+    grouped = []
+    for row in natural[: len(card["entries"])]:
+        grouped.append(
+            {
+                "turns": row["turns"],
+                "refs": row["refs"],
+                "claim": row["claim"],
+                "question": w.QUESTION,
+                "rows": [],
+            }
+        )
+    n = 0
+    for _, items in card["requests"]:
+        for pos, refs in items:
+            rec = grouped[pos - 1]
+            require(rec["refs"] == refs, "misbound statement")
+            rec["rows"].append(n)
+            n += 1
+    return sorted(
+        grouped,
+        key=lambda r: sha(canonical(["witness-independent", r["turns"], r["refs"], r["claim"]])),
+    )
+
+
 def prepared(cross=False):
+    if cross == "witness":
+        return witness_packets()
     if cross in ("owner", "link"):
         from scripts.public_eval import link_wire, owner_wire
 
@@ -124,6 +155,11 @@ def disputed(a, b):
 
 
 def load_cases(study):
+    if study == "witness":
+        from scripts.public_eval.witness_ledger import results
+
+        replies, _, _, _ = results()
+        return [v for reply in replies for v in reply["statements"]]
     if study == "link":
         from scripts.public_eval.link_ledger import data
 
@@ -190,7 +226,7 @@ def results(packets, values, cross=False):
         )
         modes = (
             "base",
-            "current" if cross in ("owner", "link") else "first",
+            "current" if cross in ("owner", "link", "witness") else "first",
             "candidate",
             "strict",
             "balanced",
@@ -236,6 +272,9 @@ def main():
     source.add_argument("--cross", action="store_true", help="second, independently shuffled study")
     source.add_argument("--owner", action="store_true", help="participant challenge")
     source.add_argument("--link", action="store_true", help="new measures and effects challenge")
+    source.add_argument(
+        "--witness", action="store_true", help="all statements in the enterprise confirmation"
+    )
     p.add_argument(
         "--detailed",
         action="store_true",
@@ -248,12 +287,31 @@ def main():
     from scripts.public_eval.cross_inputs import HOME as second
     from scripts.public_eval.link_inputs import HOME as fourth
     from scripts.public_eval.owner_inputs import HOME as third
+    from scripts.public_eval.witness_inputs import HOME as fifth
 
-    study = "link" if args.link else "owner" if args.owner else args.cross
-    root = fourth if args.link else third if args.owner else second if args.cross else HOME
+    study = (
+        "witness"
+        if args.witness
+        else "link"
+        if args.link
+        else "owner"
+        if args.owner
+        else args.cross
+    )
+    root = (
+        fifth
+        if args.witness
+        else fourth
+        if args.link
+        else third
+        if args.owner
+        else second
+        if args.cross
+        else HOME
+    )
     if (args.audit or args.detailed) and not study:
-        p.error("select --link, --cross or --owner for a detailed audit")
-    detailed = args.detailed or args.link or args.audit
+        p.error("select --witness, --link, --cross or --owner for a detailed audit")
+    detailed = args.detailed or args.link or args.audit or args.witness
     records = prepared(study)
     if args.audit:
         records = audit_sample(records, load_cases(study))
@@ -264,7 +322,11 @@ def main():
         name = (
             "audit.json"
             if args.audit
-            else ("detailed.json" if args.detailed and not args.link else "independent.json")
+            else (
+                "detailed.json"
+                if args.detailed and not (args.link or args.witness)
+                else "independent.json"
+            )
         )
         save(root / name, original)
         print(name, "sampled review only" if args.audit else "complete set")
