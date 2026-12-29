@@ -146,7 +146,12 @@ try {
   assert.match(await checked.nth(0).innerText(), /未见明确冲突/);
   assert.match(await checked.nth(1).innerText(), /程帆/);
   assert.equal(await checked.nth(2).locator("mark").count(), 2);
+  const joined = checked.nth(2).locator(".contrast-card");
+  assert.equal(await joined.count(), 2);
+  assert.match(await joined.first().innerText(), /终端版本已经更新/);
+  assert.match(await joined.last().innerText(), /晚高峰仍会有人误扫付款码/);
   await check("practice comparison");
+  await joined.first().scrollIntoViewIfNeeded();
   await shot("practice-results");
   await p.setViewportSize({ width: 360, height: 810 });
   await check("practice phone");

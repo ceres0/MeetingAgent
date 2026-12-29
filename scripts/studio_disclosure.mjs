@@ -860,7 +860,20 @@ try {
     // fields here to catch a client that renders or copies the entire note.
     withheld: [
       { ...cause, text: "项目延期造成原料涨价。" },
-      { ...subject, text: "采购组确认到货时间。" },
+      {
+        ...subject,
+        text: "采购组确认到货时间。",
+        review_evidence: [
+          {
+            ref: "t2",
+            start: subject.source_span[0],
+            end: subject.source_span[1],
+            kind: "voice",
+            cited: true,
+          },
+          { ref: "t1", start: 6, end: 12, kind: "context", cited: false },
+        ],
+      },
     ],
     claim_advice: [
       {
@@ -886,6 +899,75 @@ try {
     for (const note of result.withheld) assert(!text.includes(note.text));
   };
   noRejectedWording(await page.locator("body").innerHTML());
+  const pairs = restored.getByRole("button", {
+    name: "同屏对照 2 段发言",
+    exact: true,
+  });
+  assert.equal(await pairs.count(), 2);
+  const compareCalls = [];
+  const watchCompare = (r) => {
+    if (
+      r.url().endsWith("/review-sentence") ||
+      r.url().endsWith("/assist") ||
+      r.url().endsWith("/rewrite")
+    )
+      compareCalls.push(r.url());
+  };
+  page.on("request", watchCompare);
+  await pairs.first().click();
+  await dialog.getByText("按发言顺序对照", { exact: true }).waitFor();
+  const sourceCards = dialog.locator(".contrast-card");
+  assert.equal(await sourceCards.count(), 2);
+  assert.match(await sourceCards.first().innerText(), /未引用 · 背景/);
+  assert.match(await sourceCards.last().innerText(), /原引用/);
+  assert.deepEqual(
+    await sourceCards.locator(".flow-text").allTextContents(),
+    sources.slice(0, 2),
+  );
+  assert.deepEqual(await sourceCards.locator("mark").allTextContents(), [
+    Array.from(sources[0]).slice(6, 12).join(""),
+    cases[1].quote,
+  ]);
+  noRejectedWording(await page.locator("body").innerHTML());
+  assert(await dialog.evaluate((n) => n.scrollWidth <= n.clientWidth + 1));
+  await page.locator("#toast").waitFor({ state: "hidden" });
+  await page.screenshot({ path: join(out, "evidence-comparison-narrow.png") });
+  const contrastAudit = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze();
+  assert.deepEqual(
+    contrastAudit.violations.map((v) => [v.id, v.nodes[0]?.failureSummary]),
+    [],
+  );
+  await button("用原引用写一句").click();
+  assert.equal(await paste.inputValue(), "");
+  assert.deepEqual(await checkedTurns(), ["小陈"]);
+  await button("关闭并清空").click();
+  await page.setViewportSize({ width: 1280, height: 840 });
+  await pairs.last().click();
+  await dialog.getByText("第 1 条回答", { exact: true }).waitFor();
+  noRejectedWording(await page.locator("body").innerHTML());
+  assert.match(await dialog.innerText(), /试点门店可以申请延期/);
+  assert.deepEqual(await sourceCards.locator(".flow-text").allTextContents(), [
+    sources[0],
+    sources[2],
+  ]);
+  assert.deepEqual(await sourceCards.last().locator("mark").allTextContents(), [
+    cases[2].quote,
+  ]);
+  const bounds = await sourceCards.evaluateAll((nodes) =>
+    nodes.map((n) => Math.round(n.getBoundingClientRect().top)),
+  );
+  assert.equal(bounds[0], bounds[1]);
+  await page.screenshot({ path: join(out, "evidence-comparison-wide.png") });
+  await button("核对本句副本").click();
+  assert.equal(await paste.inputValue(), result.items[0].text);
+  assert.deepEqual(await checkedTurns(), ["小徐"]);
+  await button("关闭并清空").click();
+  assert.deepEqual(compareCalls, []);
+  page.off("request", watchCompare);
+  await page.setViewportSize({ width: 360, height: 790 });
+  summary.comparison = true;
   assert(
     await restored.evaluate((node) => node.scrollWidth <= node.clientWidth + 1),
   );

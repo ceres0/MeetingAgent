@@ -1,5 +1,6 @@
 import { partialNotice, reviewAnswer } from "./review-answer.js";
 import { proofLinks, sentenceDialog } from "./review-sentence.js";
+import { compareTurns } from "./review-pair.js";
 import {
   localRewrite,
   compareQuote,
@@ -1171,12 +1172,13 @@ function reviewSource(note) {
     { title: "定位到" + stamp(turn) + "的相关原话", "data-ref": ref },
   );
 }
-function reviewExplanation(note) {
+function reviewExplanation(note, result) {
   const detail = note.route?.detail;
   return [
     sub(note.reason),
     detail && detail !== note.reason && sub(detail),
     div("row wrap", reviewSource(note)),
+    compareTurns(result, note, evidence),
     ...proofLinks(note, evidence),
   ];
 }
@@ -1226,7 +1228,7 @@ export function claimNotice(result) {
             "stack-tight",
             note.original_position &&
               span("muted tiny", "原回答第 " + note.original_position + " 条"),
-            reviewExplanation(note),
+            reviewExplanation(note, result),
           ),
         ),
         result.state !== "source_only" &&
@@ -1273,7 +1275,7 @@ export function claimNotice(result) {
                   note.position +
                   " 条",
               ),
-            reviewExplanation(note),
+            reviewExplanation(note, result),
           ),
         ),
         sub(

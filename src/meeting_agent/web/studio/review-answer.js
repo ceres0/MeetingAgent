@@ -13,6 +13,7 @@ import {
   dialog,
 } from "./ui.js";
 import { reviewDraft } from "./review-draft.js";
+import { comparisonCards } from "./review-pair.js";
 import { pointers, sentenceDialog, snippet } from "./review-sentence.js";
 
 // Keep the earlier answer immutable. Work one item at a time so a closed
@@ -181,6 +182,12 @@ function reviewRows(items, practice = false, partial = "") {
     const visited = inspection.state !== "skipped";
     const locations = pointers(inspection.review_evidence);
     const later = inspection.later_ref && S.byId.get(inspection.later_ref);
+    const pair =
+      practice &&
+      r.source.length === 2 &&
+      locations.every((p) => !p.outside && r.refs.includes(p.turn.id)) &&
+      r.source.every((t) => locations.some((p) => p.turn.id === t.id)) &&
+      doc.turns.filter((t) => r.refs.includes(t.id));
     const node = h(
       "details",
       { class: "details checked-item", open: inspection.state === "check" },
@@ -199,18 +206,20 @@ function reviewRows(items, practice = false, partial = "") {
       ),
       Array.from(r.text).length > 25 && h("p", "flow-text", r.text),
       sub(inspection.detail || inspection.reason),
-      locations.map(({ turn, loc, title, outside }) =>
-        div(
-          "sentence-proof",
-          div(
-            "row wrap",
-            h("strong", {}, title),
-            sub((turn.speaker || "未标注") + " · " + stamp(turn)),
-            outside && badge("未引用", "gold"),
+      pair
+        ? comparisonCards(pair, r.refs, locations)
+        : locations.map(({ turn, loc, title, outside }) =>
+            div(
+              "sentence-proof",
+              div(
+                "row wrap",
+                h("strong", {}, title),
+                sub((turn.speaker || "未标注") + " · " + stamp(turn)),
+                outside && badge("未引用", "gold"),
+              ),
+              snippet(turn, loc),
+            ),
           ),
-          snippet(turn, loc),
-        ),
-      ),
       visited &&
         !locations.length &&
         r.source.map((t) =>
