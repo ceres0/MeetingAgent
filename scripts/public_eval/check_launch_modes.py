@@ -30,7 +30,7 @@ def child():
     from meeting_agent import __version__
     from meeting_agent.cli import app
     from meeting_agent.config import Settings
-    from meeting_agent.provider import make_model
+    from meeting_agent.provider import FakeModel, make_model
     from scripts.public_eval.enterprise_verify import require
 
     require(Path.cwd() != root and not Path(".env").exists(), "not isolated")
@@ -50,6 +50,9 @@ def child():
         "HARNESS_PROVIDER": "mimo",
         "MIMO_API_KEY": "fixture-value",
         "BOHRIUM_API_KEY": "fixture-value",
+        "FEISHU_APP_ID": "fixture-id",
+        "FEISHU_APP_SECRET": "fixture-only",
+        "FEISHU_TASKLIST_GUID": "00000000-0000-4000-8000-000000000001",
     }
 
     def launch(args, environment):
@@ -66,11 +69,15 @@ def child():
                 info = c.get("/v1/studio/library").json()
                 require(c.get("/health").json()["version"] == __version__, "different package")
                 record["cloud_available"] = info["gateway"]["available"]
+                require(isinstance(api.state.workflow.model, FakeModel), "unexpected live model")
+                record["delivery"] = api.state.feishu.status()["configured"]
                 record["status"] = "passed"
 
         with patch("uvicorn.run", side_effect=capture) as server:
             r = runner.invoke(app, args, env=environment)
             require(not r.exception and server.call_count == 1, "unexpected launch result")
+            if "--fake" in args and "--offline" not in args:
+                require("--fake 仅替换" in r.output, "missing start warning")
         return record
 
     result["studio_offline"] = launch(["studio", "--offline"], settings)
@@ -81,7 +88,15 @@ def child():
         and not result["serve_fake"]["cloud_available"],
         "offline exposure",
     )
-    require(result["serve_fake_with_gateway_key"]["cloud_available"], "recheck gateway boundary")
+    legacy = result["serve_fake_with_gateway_key"]
+    require(legacy["cloud_available"] and legacy["delivery"], "legacy opt-in unavailable")
+    for name, flags in (("serve_offline", ["--offline"]), ("serve_both", ["--offline", "--fake"])):
+        result[name] = launch(["serve", *flags], settings)
+    for name in ("serve_offline", "serve_both", "studio_offline"):
+        require(
+            not result[name]["cloud_available"] and not result[name]["delivery"],
+            "external tool available offline",
+        )
     for name, args in [
         ("conflicting_modes", ["studio", "--offline", "--mimo"]),
         ("outside_without_tokens", ["serve", "--host", "0.0.0.0", "--fake"]),

@@ -645,8 +645,11 @@ def studio(
 
 
 @app.command()
-def serve(host: str = "127.0.0.1", port: int = 8000, fake: bool = False):
-    """单 worker HTTP API 与 /docs；配置服务端 API key 后才能绑定外网。"""
+def serve(host: str = "127.0.0.1", port: int = 8000, fake: bool = False,
+          offline: Annotated[bool, typer.Option(
+              "--offline", help="使用规则模型和本机检索，禁用云网关和飞书投递。",
+          )] = False):
+    """单进程 API 与 /docs。--fake 仅替换生成模型。完全离线请用 --offline。"""
     import uvicorn
 
     from meeting_agent.api import create_app
@@ -655,9 +658,18 @@ def serve(host: str = "127.0.0.1", port: int = 8000, fake: bool = False):
     if host not in {"127.0.0.1", "localhost", "::1"} and not settings.api_tokens:
         typer.echo("非本机监听需要配置 AGENT_API_TOKENS。", err=True)
         raise typer.Exit(2)
-    if fake:
+    if offline:
+        settings = settings.model_copy(update={
+            "provider": "fake", "jev_mode": "off", "retrieval_mode": "bm25",
+            "chunking_backend": "lexical", "model_reranker": "none",
+        })
+        typer.echo("离线模式已关闭云网关和飞书投递。", err=True)
+    elif fake:
         settings = settings.model_copy(update={"provider": "fake"})
-    uvicorn.run(create_app(settings), host=host, port=port, workers=1, proxy_headers=False)
+        typer.echo("--fake 仅替换生成模型，已配置的云网关和飞书仍可经确认使用。"
+                   "完全离线请用 serve --offline。", err=True)
+    uvicorn.run(create_app(settings, offline=offline), host=host, port=port, workers=1,
+                proxy_headers=False)
 
 
 if __name__ == "__main__":

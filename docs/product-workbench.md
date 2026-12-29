@@ -8,19 +8,19 @@
 
 ```bash
 uv sync --frozen
-AGENT_DATA_DIR=/tmp/meeting-workbench-demo uv run meeting-agent serve --fake
+AGENT_DATA_DIR=/tmp/meeting-workbench-demo uv run meeting-agent serve --offline
 ```
 
 打开 [原工作台](http://127.0.0.1:8000/classic)。`/docs`、`/openapi.json` 和 `/health` 继续保留；前端静态资源由同一个 FastAPI 服务提供，无需单独安装或构建前端。
 
-`--fake` 使用规则模型，只用于检查操作和持久化流程。可粘贴下面的固定句式，填写会议日期 `2026-10-08`、时区 `Asia/Shanghai` 后点击“整理会议”：
+`--offline` 使用规则模型，禁用云网关和飞书投递，用于检查操作和持久化流程。可粘贴下面的固定句式，填写会议日期 `2026-10-08`、时区 `Asia/Shanghai` 后点击“整理会议”：
 
 ```text
 主持人：行动：整理测试记录；负责人：小王；截止：2026-10-12。
 主持人：行动：更新操作指南；负责人：小李；截止：2026-10-13。
 ```
 
-真实会议需要去掉 `--fake`，在本机环境或 `.env` 配置 `HARNESS_PROVIDER=mimo` 及 `MIMO_API_KEY`，或 `HARNESS_PROVIDER=deepseek` 及相应的 `DEEPSEEK_*` 配置。进程环境优先于 `.env`；详细 provider 配置沿用 [运行手册](runbook.md)。工作台分析显式使用严格新路径，目前可用适配器为 fake、MiMo、DeepSeek；Codex/Jev 包装的调用上界不满足这条路径要求。
+使用外部模型需要去掉 `--offline` 和 `--fake`，在本机环境或 `.env` 配置 `HARNESS_PROVIDER=mimo` 及 `MIMO_API_KEY`，或 `HARNESS_PROVIDER=deepseek` 及相应的 `DEEPSEEK_*` 配置。进程环境优先于 `.env`；详细 provider 配置沿用 [运行手册](runbook.md)。工作台分析显式使用严格新路径，目前可用适配器为 fake、MiMo、DeepSeek；Codex/Jev 包装的调用上界不满足这条路径要求。
 
 `--fake` 只替换模型，不会把飞书适配器变成模拟服务。保持飞书变量未配置即可演示本地流程；配置了真实飞书后，用户确认交付仍会真实创建远端任务。自动化离线测试另用模拟 HTTP，见本页末尾。
 

@@ -6,7 +6,9 @@
 
 从仓库根目录执行 `uv sync --frozen`，之后使用 `uv run meeting-agent --help`。默认读当前目录 `.env`，运行数据存 `runtime/business.db` 与 `runtime/checkpoints.db`。必须一起保留这两个数据库及相邻锁文件所在目录；不要在服务运行中手工只复制某个 `.db` 忽略 WAL。离线 demo 独立使用 `runtime/demo/`。源码和报告均不包含真实密钥。
 
-`uv run meeting-agent serve --fake` 在 127.0.0.1:8000 启动。真实调用需配置 `HARNESS_PROVIDER=deepseek`、`mimo` 或 `openai-codex` 并去掉 `--fake`；未配置 provider 时默认 `mimo`，需配置 `MIMO_API_KEY`；`--fake` 可用于离线启动。旧 `POST /v1/runs` 仍同步执行，较长请求可占用连接；CLI 不会后台继续运行。浏览器使用 `/v1/product` 的分析作业接口，返回 202 后在当前服务的单线程队列执行；状态持久化，服务重启后的未完成作业标为 `interrupted`，需要用户显式重试。
+`uv run meeting-agent serve --offline` 在 127.0.0.1:8000 启动单进程服务。此模式用规则模型和 BM25，关闭工作台云网关和飞书投递。与 `--fake` 同用时以 `--offline` 为准。旧 `--fake` 单独使用时只替换生成模型，若环境已配置网关或飞书，确认操作仍会发出外部请求。
+
+真实调用需配置 `HARNESS_PROVIDER=deepseek`、`mimo` 或 `openai-codex` 并去掉这两个离线相关选项。未配置 provider 时默认 `mimo`，需要 `MIMO_API_KEY`。旧 `POST /v1/runs` 仍同步执行，较长请求可占用连接。CLI 不会后台继续运行。浏览器使用 `/v1/product` 的分析作业接口，返回 202 后在当前服务的单线程队列执行。服务重启后已持久化的运行中作业标为 `interrupted`，由用户显式重试。
 
 浏览器访问 `http://127.0.0.1:8000/` 打开本地会议工作台；`/docs` 继续提供交互 API 文档，健康检查为 `/health`。静态文件随服务从 `/web` 提供，无需单独构建前端；`/share/{token}` 为只读共享页。升级后请重启旧服务以加载新路由，图标请求仍返回 204。
 
