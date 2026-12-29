@@ -174,3 +174,42 @@ def test_change_of_label_changes_the_false_stop_denominator_as_well():
             None,
         )
         assert tipping(rows)["over_after"] == actual
+
+
+def test_recreated_replays_may_change_only_clocks_and_their_receipts(tmp_path):
+    from scripts.public_eval.cross_report import record_decisions
+    from scripts.public_eval.restore_exchanges import compare
+
+    p = tmp_path / "decisions.json"
+    first = {"rows": [1, 2], "timing": {"n": 2, "total": 420}, "replay": "first"}
+    record_decisions(p, first)
+    before = p.read_bytes()
+    record_decisions(p, first | {"timing": {"n": 2, "total": 132}, "replay": "second"})
+    assert before == p.read_bytes()
+    with pytest.raises(ValueError):
+        record_decisions(p, first | {"rows": [1, 1]})
+    with pytest.raises(ValueError):
+        record_decisions(p, first | {"timing": {"n": 1}})
+    compare(
+        {"s": {"digest": "first", "output": 20, "ms": 17}},
+        {"s": {"digest": "first", "output": 20, "ms": 21}},
+    )
+    with pytest.raises(ValueError):
+        compare({"s": {"digest": "first"}}, {"s": {"digest": "other"}})
+
+
+def test_build_checks_transitive_imports_and_refuses_a_missing_asset(tmp_path):
+    from scripts.check_studio_release import reachable_files
+
+    web = tmp_path / "studio"
+    web.mkdir()
+    (web / "index.html").write_text('<script type="module" src="/web/studio/main.js"></script>')
+    (web / "main.js").write_text('import { tap } from "./actions.js";')
+    with pytest.raises(ValueError, match="actions.js"):
+        reachable_files(web)
+    (web / "actions.js").write_text('import "./main.js";')
+    assert reachable_files(web) == {"main.js", "index.html", "actions.js"}
+    (web / "actions.js").write_text('import "../other.js";')
+    (tmp_path / "other.js").write_text("outside")
+    with pytest.raises(ValueError):
+        reachable_files(web)

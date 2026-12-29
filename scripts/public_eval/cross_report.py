@@ -129,6 +129,27 @@ def wire(mode, pack):
     return replay["rows"], sha(file.read_bytes())
 
 
+def record_decisions(path, record):
+    """Keep the first wall clock and timing-dependent private replay receipt.
+    A re-run must match all decisions, costs and input receipts."""
+    if not path.exists():
+        save(path, record)
+        return
+    stored = load(path)
+    require(
+        set(stored) == set(record)
+        and all(
+            stored[k] == v for k, v in record.items() if k not in {"timing", "replays", "replay"}
+        ),
+        "different service output",
+    )
+
+    def sizes(v):
+        return v["n"] if "n" in v else {k: row["n"] for k, row in v.items()}
+
+    require(sizes(stored["timing"]) == sizes(record["timing"]), "different timing count")
+
+
 def capture():
     w.check()
     pack, order = w.packet()
@@ -186,7 +207,7 @@ def capture():
             calls = [wires[n][i]["nli"]["attempts"] for n in PRIMARY]
             outcomes = [action(wires[n][i][mode]) for n, mode in (MEASURE[k] for k in METHODS)]
             items.append([*prefix, *fields, *calls, *outcomes])
-    save(
+    record_decisions(
         TABLE,
         {
             "columns": list(COLS),
@@ -383,7 +404,7 @@ def delivered(rows, expected, build):
                 [action(r[k]) for k in ("daily", "strict", "balanced", "nli")]
                 + [r["nli"]["attempts"]]
             )
-        save(
+        record_decisions(
             LIVE,
             {
                 "replay": stamp,
