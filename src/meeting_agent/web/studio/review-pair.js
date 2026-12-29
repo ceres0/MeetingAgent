@@ -37,17 +37,47 @@ function retainedItem(result, note) {
   return row;
 }
 
+export function distinctPassages(marks) {
+  // An overlapping pair can describe one finding. Only offer independent
+  // jumps for disjoint source ranges on the same utterance.
+  const ordered = [...marks].sort(
+    (a, b) => a.loc.start - b.loc.start || a.loc.end - b.loc.end,
+  );
+  return ordered.length > 1 &&
+    ordered.every(
+      (m, i) =>
+        m.turn === ordered[0].turn &&
+        m.loc.cited &&
+        (!i || m.loc.start >= ordered[i - 1].loc.end),
+    )
+    ? ordered
+    : [];
+}
+
 function passage(turn, matches) {
   // The server uses Unicode code points. Display all highlighted ranges
   // even when two different cues overlap or arrive out of document order.
   const text = Array.from(turn.text);
   const view = [];
+  const spots = distinctPassages(matches);
   let next = 0;
   for (const p of [...matches].sort((a, b) => a.loc.start - b.loc.start)) {
     const { start, end } = p.loc;
     if (end <= next) continue;
     if (start > next) view.push(text.slice(next, start).join(""));
-    view.push(h("mark", {}, text.slice(Math.max(start, next), end).join("")));
+    const index = spots.indexOf(p);
+    view.push(
+      h(
+        "mark",
+        index < 0
+          ? {}
+          : {
+              "data-spot": index + 1,
+              title: "第 " + (index + 1) + " 处 · " + p.title,
+            },
+        text.slice(Math.max(start, next), end).join(""),
+      ),
+    );
     next = end;
   }
   view.push(text.slice(next).join(""));
@@ -56,7 +86,9 @@ function passage(turn, matches) {
 
 export function comparisonCards(original, ids, marks, action) {
   const cards = original.map((t) => {
-    const matches = marks.filter((point) => point.turn === t);
+    const matches = marks
+      .filter((point) => point.turn === t)
+      .sort((a, b) => a.loc.start - b.loc.start || a.loc.end - b.loc.end);
     const cited = ids.includes(t.id);
     return div(
       "sentence-proof contrast-card" + (cited ? "" : " background-turn"),
@@ -121,7 +153,8 @@ export function compareTurns(result, note, locate) {
   )
     return null;
   const related = new Set([...ids, ...marks.map((p) => p.turn.id)]);
-  if (related.size < 2 || related.size > 9) return null;
+  const local = related.size === 1 ? distinctPassages(marks) : [];
+  if ((!local.length && related.size < 2) || related.size > 9) return null;
   const original = doc.turns.filter((t) => related.has(t.id));
   if (
     original.length !== related.size ||
@@ -142,7 +175,9 @@ export function compareTurns(result, note, locate) {
     toast("会议已变化，请刷新后再对照。");
   };
   return btn(
-    "同屏对照 " + original.length + " 段发言",
+    local.length
+      ? "同段核对 " + local.length + " 处"
+      : "同屏对照 " + original.length + " 段发言",
     () => {
       if (!current()) {
         stale();
@@ -165,33 +200,58 @@ export function compareTurns(result, note, locate) {
         sub(note.route?.detail || note.reason || "请对照发言。"),
       );
       modal(
-        "按发言顺序对照",
+        local.length ? "核对同一段里的不同说法" : "按发言顺序对照",
         summary,
         sub(
-          outside
-            ? "含 " +
+          local.length
+            ? "按照原文顺序标出 " +
+                local.length +
+                " 处。请确认前提、行动和结果是否属于同一件事。"
+            : outside
+              ? "含 " +
                 ids.length +
                 " 段原引用和 " +
                 outside +
                 " 段未引用的背景。下一步只带入原引用。"
-            : "以下是原引用。高亮只用于定位，请结合完整发言判断。",
+              : "以下是原引用。高亮只用于定位，请结合完整发言判断。",
         ),
         comparisonCards(original, ids, marks, (t, matches) =>
-          btn(
-            "定位原话",
-            () => {
-              if (!summary.isConnected || !dialog.open) return;
-              if (!current()) {
-                stale();
-                return;
-              }
-              closeModal();
-              locate(t.id, matches[0]?.loc || null, ids);
-            },
-            "plain sm link",
-            "right",
-            { "aria-label": "定位原稿第 " + t.id.slice(1) + " 段" },
-          ),
+          local.length
+            ? div(
+                "row wrap spot-links",
+                local.map((point, i) =>
+                  btn(
+                    "第 " + (i + 1) + " 处 · " + point.title,
+                    () => {
+                      if (!summary.isConnected || !dialog.open) return;
+                      if (!current()) {
+                        stale();
+                        return;
+                      }
+                      closeModal();
+                      locate(t.id, point.loc, ids);
+                    },
+                    "btn sm",
+                    "right",
+                    { "aria-label": "定位第 " + (i + 1) + " 处" + point.title },
+                  ),
+                ),
+              )
+            : btn(
+                "定位原话",
+                () => {
+                  if (!summary.isConnected || !dialog.open) return;
+                  if (!current()) {
+                    stale();
+                    return;
+                  }
+                  closeModal();
+                  locate(t.id, matches[0]?.loc || null, ids);
+                },
+                "plain sm link",
+                "right",
+                { "aria-label": "定位原稿第 " + t.id.slice(1) + " 段" },
+              ),
         ),
         buttons(
           btn("返回", closeModal, "plain sm"),

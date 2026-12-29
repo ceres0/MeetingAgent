@@ -13,7 +13,7 @@ import {
   dialog,
 } from "./ui.js";
 import { reviewDraft } from "./review-draft.js";
-import { comparisonCards } from "./review-pair.js";
+import { comparisonCards, distinctPassages } from "./review-pair.js";
 import { pointers, sentenceDialog, snippet } from "./review-sentence.js";
 
 // Keep the earlier answer immutable. Work one item at a time so a closed
@@ -189,7 +189,7 @@ function reviewRows(items, practice = false, partial = "") {
     const pair =
       visited &&
       !later &&
-      related.size >= 2 &&
+      (related.size >= 2 || distinctPassages(locations).length > 1) &&
       related.size <= 5 &&
       locations.every(
         ({ outside, turn }) =>

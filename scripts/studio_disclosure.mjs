@@ -859,7 +859,27 @@ try {
     // The server normally omits rejected wording. Inject unexpected text
     // fields here to catch a client that renders or copies the entire note.
     withheld: [
-      { ...cause, text: "项目延期造成原料涨价。" },
+      {
+        ...cause,
+        text: "项目延期造成原料涨价。",
+        // Reverse the two pointers, keep their original code-point offsets.
+        review_evidence: [
+          {
+            ref: "t1",
+            start: cause.source_span[0] + 8,
+            end: cause.source_span[1],
+            kind: "effect",
+            cited: true,
+          },
+          {
+            ref: "t1",
+            start: cause.source_span[0],
+            end: cause.source_span[0] + 6,
+            kind: "cause",
+            cited: true,
+          },
+        ],
+      },
       {
         ...subject,
         text: "采购组确认到货时间。",
@@ -914,6 +934,50 @@ try {
       compareCalls.push(r.url());
   };
   page.on("request", watchCompare);
+  const spans = restored.getByRole("button", {
+    name: "同段核对 2 处",
+    exact: true,
+  });
+  await spans.click();
+  await dialog.getByText("核对同一段里的不同说法", { exact: true }).waitFor();
+  assert.equal(await dialog.locator(".contrast-card").count(), 1);
+  await dialog
+    .getByText("待核对的原因 · 待核对的结果", { exact: true })
+    .waitFor();
+  assert.equal(
+    await dialog.locator(".contrast-card .flow-text").textContent(),
+    sources[0],
+  );
+  assert.deepEqual(await dialog.locator("mark[data-spot]").allTextContents(), [
+    "原料价格上涨",
+    "二期项目延期",
+  ]);
+  assert.deepEqual(
+    await dialog
+      .locator("mark[data-spot]")
+      .evaluateAll((nodes) => nodes.map((n) => n.dataset.spot)),
+    ["1", "2"],
+  );
+  noRejectedWording(await page.locator("body").innerHTML());
+  assert(await dialog.evaluate((n) => n.scrollWidth <= n.clientWidth + 1));
+  await page.locator("#toast").waitFor({ state: "hidden" });
+  await page.screenshot({ path: join(out, "single-turn-comparison.png") });
+  const reviewAudit = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze();
+  assert.deepEqual(
+    reviewAudit.violations.map((v) => [v.id, v.nodes[0]?.failureSummary]),
+    [],
+  );
+  await dialog.getByRole("button", { name: "定位第 2 处结果线索" }).click();
+  await quote.locator("mark").waitFor();
+  assert.equal(await quote.locator("mark").textContent(), "二期项目延期");
+  await button("返回问答").click();
+  await spans.click();
+  await button("用原引用写一句").click();
+  assert.equal(await paste.inputValue(), "");
+  assert.deepEqual(await checkedTurns(), ["小林"]);
+  await button("关闭并清空").click();
   await pairs.first().click();
   await dialog.getByText("按发言顺序对照", { exact: true }).waitFor();
   const sourceCards = dialog.locator(".contrast-card");
