@@ -6,7 +6,7 @@ Rejected statements are never echoed in the warning or included in action export
 
 from dataclasses import replace
 
-from meeting_agent.studio import exchange_check, path_review
+from meeting_agent.studio import exchange_check, participant_evidence
 from meeting_agent.studio.claim_context import LABELS
 from meeting_agent.studio.meaning import (
     REASONS,
@@ -22,6 +22,9 @@ from meeting_agent.studio.semantic_policy import LABELS as SEMANTIC_LABELS
 from meeting_agent.studio.semantic_policy import Choice
 
 REASONS = REASONS | LABELS | SEMANTIC_LABELS | exchange_check.REASONS
+REASONS["parallel_roles"] = (
+    "两处原话把同一项工作分别交给不同的人或部门。请核对是共同负责还是调整了分工。"
+)
 MAX_INFERENCES = 16
 
 
@@ -188,9 +191,15 @@ def check_result(
             strict_evidence=strict_evidence,
             balanced_evidence=balanced_evidence,
         )
+        if risk == "revision" and tool == "ask" and not strict_evidence and not decision:
+            shared = participant_evidence.parallel(turns, positions, cited, statement)
+            if shared:
+                guard.advice = "parallel_roles"
+                extra["review_evidence"] = shared
+                return None
         if risk or tool != "ask" or decision:
             return risk
-        finding = path_review.assess(
+        finding = participant_evidence.assess(
             turns,
             positions,
             cited,
@@ -279,4 +288,4 @@ def check_result(
     if withheld:
         result["withheld"] = withheld
     result["claim_checks"] = guard.summary()
-    result["claim_protocol"] = "routing-7"
+    result["claim_protocol"] = "routing-8"

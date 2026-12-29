@@ -1,0 +1,134 @@
+{
+  "cross": {
+    "base": {
+      "A": 106,
+      "R": 134,
+      "U": 22,
+      "X": 24,
+      "errors": 106,
+      "false": 6,
+      "false_pct": 5.66,
+      "miss": 100,
+      "miss_pct": 74.627,
+      "n": 286,
+      "typed": {
+        "C": 26,
+        "O": 46,
+        "S": 9,
+        "T": 19
+      },
+      "uncertain_stopped": 1,
+      "usable": 100,
+      "warnings": 14
+    },
+    "input": "8f61164a350e56b631fcc1c294259b485889c58c5aabfd20ccc08794a107fc7d",
+    "proposal": {
+      "A": 106,
+      "R": 134,
+      "U": 22,
+      "X": 24,
+      "errors": 67,
+      "false": 7,
+      "false_pct": 6.604,
+      "miss": 60,
+      "miss_pct": 44.776,
+      "n": 286,
+      "typed": {
+        "C": 14,
+        "O": 28,
+        "S": 9,
+        "T": 9
+      },
+      "uncertain_stopped": 3,
+      "usable": 99,
+      "warnings": 21
+    },
+    "start": {
+      "A": 106,
+      "R": 134,
+      "U": 22,
+      "X": 24,
+      "errors": 75,
+      "false": 7,
+      "false_pct": 6.604,
+      "miss": 68,
+      "miss_pct": 50.746,
+      "n": 286,
+      "typed": {
+        "C": 14,
+        "O": 28,
+        "S": 9,
+        "T": 17
+      },
+      "uncertain_stopped": 3,
+      "usable": 99,
+      "warnings": 21
+    }
+  },
+  "prior": {
+    "base": {
+      "A": 131,
+      "R": 148,
+      "U": 26,
+      "X": 5,
+      "errors": 127,
+      "false": 5,
+      "false_pct": 3.817,
+      "miss": 122,
+      "miss_pct": 82.432,
+      "n": 310,
+      "typed": {
+        "C": 22,
+        "O": 66,
+        "S": 11,
+        "T": 23
+      },
+      "uncertain_stopped": 1,
+      "usable": 126,
+      "warnings": 13
+    },
+    "input": "0e8fc364ea6368d2213929139383ce47557eaf311941183424035e38cc2df9fe",
+    "proposal": {
+      "A": 131,
+      "R": 148,
+      "U": 26,
+      "X": 5,
+      "errors": 71,
+      "false": 5,
+      "false_pct": 3.817,
+      "miss": 66,
+      "miss_pct": 44.595,
+      "n": 310,
+      "typed": {
+        "C": 11,
+        "O": 36,
+        "S": 9,
+        "T": 10
+      },
+      "uncertain_stopped": 3,
+      "usable": 126,
+      "warnings": 21
+    },
+    "start": {
+      "A": 131,
+      "R": 148,
+      "U": 26,
+      "X": 5,
+      "errors": 72,
+      "false": 5,
+      "false_pct": 3.817,
+      "miss": 67,
+      "miss_pct": 45.27,
+      "n": 310,
+      "typed": {
+        "C": 11,
+        "O": 36,
+        "S": 9,
+        "T": 11
+      },
+      "uncertain_stopped": 3,
+      "usable": 126,
+      "warnings": 20
+    }
+  }
+}

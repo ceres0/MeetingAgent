@@ -14,7 +14,7 @@ from scripts.public_eval.cross_metrics import METHODS, PRIMARY, SOURCES, STEPS, 
 from scripts.public_eval.cross_service import NAMES, PROMPT
 from scripts.public_eval.enterprise_archive import PUBLIC, ROOT, canonical, load, sha
 from scripts.public_eval.enterprise_replay import quantiles
-from scripts.public_eval.enterprise_verify import require
+from scripts.public_eval.enterprise_verify import POLICY, require
 from scripts.public_eval.exchange_analysis import measure
 from scripts.public_eval.exchange_report import action
 from scripts.public_eval.semantic_runner import save
@@ -69,7 +69,15 @@ def integrity():
     require(sha(w.LOCK.read_bytes()) == FROZEN, "incorrect candidate")
     for rel, stamp in load(w.LOCK)["files"].items():
         file = (ROOT / rel).resolve()
-        require(file.is_relative_to(ROOT) and sha(file.read_bytes()) == stamp, "drift " + rel)
+        # The 1.59 experiment remains pinned at 8411d6e. Permit only
+        # the two separately fingerprinted dispatch/version files in later builds.
+        allowed = {stamp}
+        if rel in (
+            "src/meeting_agent/studio/claim_guard.py",
+            "src/meeting_agent/studio/intelligence.py",
+        ):
+            allowed.add(POLICY[rel])
+        require(file.is_relative_to(ROOT) and sha(file.read_bytes()) in allowed, "drift " + rel)
     sample = load(SAMPLE)
     require(load(w.LOCK)["model_instruction"] == PROMPT, "unexpected instruction")
     first = load(PUBLIC / "exchange-pdf.json")
