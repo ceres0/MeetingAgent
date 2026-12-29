@@ -29,7 +29,7 @@ FOLDER = wire.HOME / "type-review"
 TABLE = PUBLIC / "anchor-type-votes.json"
 
 
-def contrasts():
+def contrasts(*, request=False):
     # Additional controls exercise delegation, not swapping speaker labels.
     for i, (role, partner, task) in enumerate(
         [
@@ -49,13 +49,18 @@ def contrasts():
     ):
         t = [
             ["主持人", "这项工作怎么分工？"],
-            ["协调人", role + "请" + partner + "负责" + task + "。"],
+            [
+                "协调人",
+                role + "请" + partner + "负责" + task + "。"
+                if request
+                else "已确认，" + task + "由" + partner + "负责，" + role + "只接收结果。",
+            ],
             ["主持人", "下个议题呢？"],
             ["记录者", "要等会议结束后再讨论。"],
         ]
         for side, actor in enumerate((partner, role)):
             yield dict(
-                key=f"type/control/{i}/{side}",
+                key=(f"type/control/{i}/{side}" if request else f"type/assigned/{i}/{side}"),
                 turns=t,
                 refs=[2],
                 claim=actor + "负责" + task + "。",
@@ -116,7 +121,7 @@ def infer(root, items, *, verify=False):
     tokens = [[encode(message(r, i)) for i in range(5)] for r in items]
     length = max(len(seq) for row in tokens for seq in row)
     require(length <= 1950, "long input")
-    folder = wire.HOME / "type-controls" if verify else FOLDER
+    folder = wire.HOME / "type-confirmed" if verify else FOLDER
     folder.mkdir(mode=0o700, parents=True, exist_ok=True)
     cut = len(
         os.path.commonprefix(

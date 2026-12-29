@@ -20,6 +20,9 @@ SHIPPED = {
 SUBSEQUENT = {
     "src/meeting_agent/studio/clause_policy.py": (
         "8edb97fd5c39491b0d47ff022c5ef34aebcaedfa6d7e42398167e6a285ab8091",
+        "e79231eeab67737576759ea235b1682d146453ffa390ef5f04fc3c292a94f529",
+        "038619f383b9b05c511a09fc8e11283a199eacdc2716192b3dd058a518de5484",
+        "3213084ab2dd1a915cd93b63cc4007c7cd205343a59f8b1d87f83cf8b781de2f",
     )
 }
 
