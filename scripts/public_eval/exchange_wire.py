@@ -20,6 +20,18 @@ LOCK = PUBLIC / "exchange-freeze.json"
 GRADE = PUBLIC / "exchange-readings.json"
 ROOT = Path(__file__).resolve().parents[2]
 ARMS = ("prior", "joint")
+
+# Keep development round zero reproducible without using it in blind evaluation.
+ORIGINAL = """
+按 question 归纳这几轮交流。先区分具体的发言人、提问和回应、所谈的机构与实际执行者。不能把问题里的假设当成事实，不能把个人意见归给别人或写成共同决定。若说话人身份不明，保留发言标签。代词所指不清就不要推断。
+每个保留的事实都要有能直接支持它的引文。给出一条简短纪要，涉及不同发言时用分句区分，refs 覆盖各分句，按发言顺序列出。原话只说同时、先后、计划、相关或有条件时，不能写成因果、完成或确定生效。若没有说明因果，可以只写有依据的事项。数字、范围、主体、否定及前提保持不变。
+只输出 {"items":[{"text":"一条简短纪要","refs":["t1","t2"]}]}。没有足够材料回答就输出 {"items":[]}。引用 ID 以实际材料为准。"""
+
+
+def dest_name(stage, arm):
+    return "joint2" if arm == "joint" and stage == "dev" else arm
+
+
 SIZES = ("small", "large")
 QUESTIONS = (
     "请结合这几轮发言，概括各方分别提到什么，涉及谁的工作或意见？请只写一条简短纪要。",
@@ -73,7 +85,7 @@ def decode(n, text):
         r = json.loads(text)
         if not isinstance(r, dict) or set(r) != {"items"}:
             return "format", [], None
-        items = _validated(r["items"], Statement, {f"t{i}" for i in range(1, n + 1)}, 8)
+        items = _validated(r["items"], Statement, {f"t{i}": None for i in range(1, n + 1)}, 8)
         if not items:
             return "empty", [], None
         if len(items) != 1:
@@ -113,7 +125,8 @@ def generate(stage, size):
     model, tok = checked_model(MODEL) if size == "small" else checked4()
     mx.set_cache_limit(160 * 1024**2)
     for arm in ARMS:
-        dest = HOME / f"{stage}-{size}-{arm}.json"
+        name = dest_name(stage, arm)
+        dest = HOME / f"{stage}-{size}-{name}.json"
         seq = [encode(tok, size == "small", payload(row), arm) for row in samples]
         if max(map(len, seq)) > 1800 or not all(
             applies(question(row), len(row[-1])) for row in samples
@@ -130,7 +143,7 @@ def generate(stage, size):
         for i in range(0, len(seq), BATCH):
             group = seq[i : i + BATCH]
             stamp = sha(canonical(group))
-            target = HOME / f"{stage}-{size}-{arm}-{i}.json"
+            target = HOME / f"{stage}-{size}-{name}-{i}.json"
             if not target.exists():
                 if dest.exists():
                     raise ValueError("missing provenance")
@@ -182,7 +195,9 @@ def generate(stage, size):
 def panel(stage):
     samples = source(stage)
     streams = {
-        k: load(HOME / f"{stage}-{k}.json") for k in (f"{n}-{a}" for n in SIZES for a in ARMS)
+        f"{n}-{a}": load(HOME / f"{stage}-{n}-{dest_name(stage, a)}.json")
+        for n in SIZES
+        for a in ARMS
     }
     for v in streams.values():
         if [r["key"] for r in v] != [r[0] for r in samples]:
