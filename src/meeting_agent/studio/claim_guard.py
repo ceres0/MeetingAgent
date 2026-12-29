@@ -6,6 +6,7 @@ Rejected statements are never echoed in the warning or included in action export
 
 from dataclasses import replace
 
+from meeting_agent.studio import exchange_check
 from meeting_agent.studio.claim_context import LABELS
 from meeting_agent.studio.meaning import (
     REASONS,
@@ -20,7 +21,7 @@ from meeting_agent.studio.selective_review import choose as single_threshold
 from meeting_agent.studio.semantic_policy import LABELS as SEMANTIC_LABELS
 from meeting_agent.studio.semantic_policy import Choice
 
-REASONS = REASONS | LABELS | SEMANTIC_LABELS
+REASONS = REASONS | LABELS | SEMANTIC_LABELS | exchange_check.REASONS
 MAX_INFERENCES = 16
 
 
@@ -169,14 +170,17 @@ def check_result(
     positions = {v["id"]: i for i, v in enumerate(turns)}
     guard = ClaimGuard(verifier)
 
+    extra = {}
+
     def review(statement, row, decision=False):
+        extra.clear()
         cited = row["refs"]
         later = corrected_later(statement, turns, max(positions[key] for key in cited))
         if later:
             # Add a local review link, never a fabricated model citation.
             row["later_ref"] = later
             return "revision"
-        return guard.review(
+        risk = guard.review(
             statement,
             [catalog[r]["text"] for r in cited],
             decision=decision,
@@ -184,6 +188,24 @@ def check_result(
             strict_evidence=strict_evidence,
             balanced_evidence=balanced_evidence,
         )
+        if risk or tool != "ask" or decision:
+            return risk
+        finding = exchange_check.assess(
+            turns,
+            positions,
+            cited,
+            statement,
+            strict=strict_evidence,
+            balanced=balanced_evidence,
+            earlier=guard.advice,
+        )
+        if finding:
+            code, fields = finding
+            extra.update(fields)
+            if fields["route"]["action"] == "withhold":
+                return code
+            guard.advice = code
+        return None
 
     withheld = []
     advisories = []
@@ -231,7 +253,7 @@ def check_result(
                             "refs": row["refs"]
                             + ([row["later_ref"]] if "later_ref" in row else []),
                             "reason": REASONS[risk],
-                            **guard.route_fields(risk),
+                            **(extra or guard.route_fields(risk)),
                         }
                     )
                 else:
@@ -243,7 +265,7 @@ def check_result(
                                 "refs": row["refs"],
                                 "issue": guard.advice,
                                 "reason": REASONS[guard.advice],
-                                **guard.route_fields(guard.advice),
+                                **(extra or guard.route_fields(guard.advice)),
                             }
                         )
                     keep.append(row)
@@ -257,4 +279,4 @@ def check_result(
     if withheld:
         result["withheld"] = withheld
     result["claim_checks"] = guard.summary()
-    result["claim_protocol"] = "routing-5"
+    result["claim_protocol"] = "routing-6"
