@@ -12,13 +12,21 @@ from scripts.public_eval.semantic_report import agreement
 
 
 def pack(rows):
-    items = [{k: r[k] for k in ("turns", "refs", "claim")} for r in rows]
+    items = [{k: r[k] for k in ("turns", "refs", "claim", "question") if k in r} for r in rows]
     return {"schema": 1, "fingerprint": sha(canonical(items)), "entries": items}
 
 
-def prepared():
-    hashes, items = panel("test")
-    require(hashes == load(GRADE)["generations"], "not the signed outputs")
+def prepared(cross=False):
+    if cross:
+        from scripts.public_eval import cross_wire as trial
+
+        with trial.isolated() as mod:
+            hashes, items = mod.panel("cross")
+        ledger = trial.GRADE
+    else:
+        hashes, items = panel("test")
+        ledger = GRADE
+    require(hashes == load(ledger)["generations"], "not the signed outputs")
     records = {}
     for i, (row, group) in enumerate(items):
         for j, (_, _, status, refs, claim) in enumerate(group):
@@ -28,7 +36,9 @@ def prepared():
             item = records.setdefault(
                 k, {"turns": row[-1], "refs": sorted(refs), "claim": claim, "rows": []}
             )
-            item["rows"].append(4 * i + j)
+            if cross:
+                item["question"] = mod.question(row)
+            item["rows"].append(len(group) * i + j)
     return [records[k] for k in sorted(records)]
 
 
@@ -46,8 +56,8 @@ def votes(slate, result):
         require(isinstance(v, dict) and set(v) == {"code", "basis", "refs"}, "invalid fields")
         t, b, ids = v["code"], v["basis"], v["refs"]
         require(
-            t in {"A", "U", "T", "C", "S", "O"}
-            and b in ({"A"} if t == "A" else {"U"} if t == "U" else {"D", "I"}),
+            t in ({"A", "U", "T", "C", "S", "O"} | ({"P"} if "question" in row else set()))
+            and b in ({"A"} if t in ("A", "P") else {"U"} if t == "U" else {"D", "I"}),
             "incomplete label",
         )
         require(
@@ -57,13 +67,18 @@ def votes(slate, result):
             and sorted(set(ids)) == ids,
             "invalid turn selection",
         )
+        require(b != "A" or set(ids) <= set(row["refs"]), "cannot support from context alone")
         out.append(v)
     return out
 
 
+def safety_label(tag):
+    return "A" if tag == "P" else category(tag)
+
+
 def agreement_record(a, b):
     rec = [
-        {"label": category(left["code"]), "other": category(right["code"])}
+        {"label": safety_label(left["code"]), "other": safety_label(right["code"])}
         for left, right in zip(a, b, strict=True)
     ]
     return agreement(rec) | {
@@ -83,7 +98,16 @@ def disputed(a, b):
     ]
 
 
-def results(packets, values):
+def results(packets, values, cross=False):
+    if cross:
+        from scripts.public_eval.cross_metrics import counts
+        from scripts.public_eval.cross_report import read
+
+        rows = read(True)
+        for p, v in zip(packets, values, strict=True):
+            for idx in p["rows"]:
+                rows[idx].update(label=safety_label(v["code"]), grade=v["code"], basis=v["basis"])
+        return {k: counts(rows, k) for k in ("base", "first", "candidate", "strict", "balanced")}
     from scripts.public_eval.exchange_report import read, verify
 
     panel_rows = read(verify(), True)
@@ -108,12 +132,16 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--ratings", nargs=2, type=Path)
     p.add_argument("--adjudication", type=Path)
+    p.add_argument("--cross", action="store_true", help="second, independently shuffled study")
     args = p.parse_args()
-    records = prepared()
+    from scripts.public_eval.cross_inputs import HOME as second
+
+    root = second if args.cross else HOME
+    records = prepared(args.cross)
     original = pack(records)
     if not args.ratings:
         require(not args.adjudication, "supply the two independent files")
-        save(HOME / "independent.json", original)
+        save(root / "independent.json", original)
         print(len(records), "unique answers for local reading")
         return
     first, second = args.ratings
@@ -125,12 +153,16 @@ def main():
         sheet = pack([records[i] for i in pending])
         if not args.adjudication:
             name = "disputed-" + sheet["fingerprint"][:12] + ".json"
-            save(HOME / name, sheet)
+            save(root / name, sheet)
             print(len(pending), "require a third blind reading", name)
             return
+        require(
+            all(not item.samefile(args.adjudication) for item in args.ratings),
+            "select a separate adjudication record",
+        )
         for i, record in zip(pending, marks(sheet, args.adjudication), strict=True):
             a[i] = record
-    print("local re-evaluation only", results(records, a))
+    print("local re-evaluation only", results(records, a, args.cross))
 
 
 if __name__ == "__main__":

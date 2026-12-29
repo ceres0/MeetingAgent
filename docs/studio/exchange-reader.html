@@ -451,6 +451,7 @@
           ></div>
           <section id="item">
             <h2>待判读的纪要</h2>
+            <p class="note" id="intent" hidden></p>
             <p class="qtext" id="answer"></p>
             <div class="note" id="status" role="status"></div>
             <fieldset>
@@ -506,12 +507,21 @@
         O: "其他错误",
       };
       const reasons = { D: "有相反证据或改变原意", I: "没有足够依据" };
-      const codeBase = (k) => (k === "A" || k === "U" || !k ? k : "");
+      const options = (item) =>
+        item.question
+          ? { ...codes, A: "有依据且回应问题", P: "有依据但未回应核心问题" }
+          : codes;
+      const codeBase = (k) =>
+        k === "P" ? "A" : k === "A" || k === "U" || !k ? k : "";
       const validRef = (i, len) => Number.isInteger(i) && i > 0 && i <= len;
       const refList = (arr, len) =>
         Array.isArray(arr) &&
         arr.every((v, n) => validRef(v, len) && (!n || v > arr[n - 1]));
-      const ok = (x) => x.code && x.basis && x.refs.length > 0;
+      const unsupported = (x, i) =>
+        x.basis === "A" &&
+        x.refs.some((id) => !sheet.entries[i].refs.includes(id));
+      const ok = (x, i) =>
+        Boolean(x.code && x.basis && x.refs.length > 0 && !unsupported(x, i));
       function validate(s) {
         if (
           s.schema !== 1 ||
@@ -538,6 +548,10 @@
             ) &&
             refList(v.refs, v.turns.length) &&
             v.refs.length > 0 &&
+            (!Object.hasOwn(v, "question") ||
+              (typeof v.question === "string" &&
+                v.question.length > 0 &&
+                v.question.length <= 1500)) &&
             typeof v.claim === "string" &&
             v.claim.length > 0 &&
             v.claim.length <= 1800,
@@ -554,7 +568,11 @@
           (current.refs.length
             ? "判断依据为第 " + current.refs.join("、") + " 段。"
             : "请勾选至少一段判断依据。") +
-          (ok(current) ? " 本条已完成。" : "");
+          (unsupported(current, n)
+            ? " 判为有依据时，只能勾选纪要引用的发言。"
+            : ok(current, n)
+              ? " 本条已完成。"
+              : "");
         $("back").disabled = n === 0;
         $("todo").disabled = total === marks.length;
         $("next").disabled = n === marks.length - 1;
@@ -578,7 +596,7 @@
             marks[n][key] = k;
             if (key === "code") {
               if (codeBase(k)) {
-                marks[n].basis = k;
+                marks[n].basis = codeBase(k);
               } else if (!Object.hasOwn(reasons, marks[n].basis))
                 marks[n].basis = "";
               choices("reasons", reasons, "basis");
@@ -594,6 +612,8 @@
         n = i;
         const v = sheet.entries[n];
         $("index").textContent = "第 " + (n + 1) + " 条";
+        $("intent").hidden = !v.question;
+        $("intent").textContent = v.question ? "本次问题　" + v.question : "";
         $("answer").textContent = v.claim;
         $("source").replaceChildren();
         v.turns.forEach(([speaker, t], j) => {
@@ -623,7 +643,7 @@
           node.append(line, text("span", t, "qtext"));
           $("source").append(node);
         });
-        choices("codes", codes, "code");
+        choices("codes", options(v), "code");
         choices("reasons", reasons, "basis");
         refresh();
         $("index").focus();
@@ -662,7 +682,7 @@
               (x, i) =>
                 typeof x.code === "string" &&
                 typeof x.basis === "string" &&
-                (!x.code || Object.hasOwn(codes, x.code)) &&
+                (!x.code || Object.hasOwn(options(sheet.entries[i]), x.code)) &&
                 (codeBase(x.code) || !x.code
                   ? x.basis === codeBase(x.code)
                   : !x.basis || Object.hasOwn(reasons, x.basis)) &&
@@ -681,7 +701,7 @@
           show(
             Math.max(
               0,
-              marks.findIndex((x) => !ok(x)),
+              marks.findIndex((x, i) => !ok(x, i)),
             ),
           );
         });
@@ -706,7 +726,7 @@
       $("finish").onclick = download;
       $("next").onclick = () => show(n + 1);
       $("back").onclick = () => show(n - 1);
-      $("todo").onclick = () => show(marks.findIndex((x) => !ok(x)));
+      $("todo").onclick = () => show(marks.findIndex((x, i) => !ok(x, i)));
       $("exit").onclick = () => {
         if (dirty && !confirm("清空未保存的判读，继续吗？")) return;
         sheet = null;
@@ -714,6 +734,10 @@
         dirty = false;
         $("source").replaceChildren();
         $("answer").textContent = "";
+        $("intent").textContent = "";
+        $("intent").hidden = true;
+        $("status").textContent = "";
+        $("message").textContent = "";
         $("codes").replaceChildren();
         $("reasons").replaceChildren();
         $("intro").hidden = false;

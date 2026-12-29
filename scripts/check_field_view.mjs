@@ -207,13 +207,11 @@ async function checkExchangeReader(width) {
     ],
   };
   const put = (id, value) =>
-    p
-      .locator("#" + id)
-      .setInputFiles({
-        name: "file.json",
-        mimeType: "application/json",
-        buffer: Buffer.from(JSON.stringify(value)),
-      });
+    p.locator("#" + id).setInputFiles({
+      name: "file.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(value)),
+    });
   const download = async (id) => {
     const save = p.waitForEvent("download");
     await p.locator("#" + id).click();
@@ -262,6 +260,26 @@ async function checkExchangeReader(width) {
     fingerprint: sample.fingerprint,
     marks: [partial.marks[0], { basis: "A", code: "A", refs: [2] }],
   });
+  await p.locator("#exit").click();
+  await put("open", {
+    ...sample,
+    fingerprint: "1".repeat(64),
+    entries: [
+      { ...sample.entries[1], question: "请说明交付时间与验收之间的关系。" },
+    ],
+  });
+  await p.getByText(/本次问题/).waitFor();
+  await label("有依据但未回应核心问题").check();
+  await ref(1).check();
+  assert(await p.locator("#finish").isDisabled());
+  await p.getByText(/只能勾选纪要引用/).waitFor();
+  await ref(1).uncheck();
+  await ref(2).check();
+  const partialOnly = await download("finish");
+  assert.deepEqual(partialOnly.marks, [{ code: "P", basis: "A", refs: [2] }]);
+  assert(!JSON.stringify(partialOnly).includes("验收"));
+  await p.locator("#exit").click();
+  assert.equal(await p.locator("#intent").textContent(), "");
   assert.deepEqual(errors, []);
   await c.close();
   console.log(width, "multi-turn labels and progress verified");
