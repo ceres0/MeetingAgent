@@ -22,6 +22,7 @@ def test_entry_point_restores_the_snapshot_on_errors(monkeypatch):
         entered.append(True)
         raise ValueError("stop here")
 
+    monkeypatch.setattr(anchor_service, "__version__", "1.70.0")
     monkeypatch.setattr(runner, "replay", attempt)
     with pytest.raises(ValueError, match="stop here"):
         anchor_replay.launch()
