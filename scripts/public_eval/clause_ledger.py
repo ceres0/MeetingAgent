@@ -15,6 +15,14 @@ SHIPPED = {
     "src/meeting_agent/studio/clause_policy.py": "8dd61d5ba5247ca5d630952ff2a1312fd7c0d3bffa27c004933c9f53b45127bb",
 }
 
+# Successor builds are diagnosed against their own frozen ledgers. Archived
+# candidate and release measurements keep their original identities.
+SUBSEQUENT = {
+    "src/meeting_agent/studio/clause_policy.py": (
+        "8edb97fd5c39491b0d47ff022c5ef34aebcaedfa6d7e42398167e6a285ab8091",
+    )
+}
+
 
 def verify():
     require(sha(clause_wire.LOCK.read_bytes()) == FROZEN, "altered freeze")
@@ -22,7 +30,8 @@ def verify():
     for key, stamp in index["files"].items():
         p = (ROOT / key).resolve()
         require(
-            p.is_relative_to(ROOT) and sha(p.read_bytes()) in (stamp, SHIPPED.get(key)),
+            p.is_relative_to(ROOT)
+            and sha(p.read_bytes()) in (stamp, SHIPPED.get(key), *SUBSEQUENT.get(key, ())),
             "unregistered build " + key,
         )
     sample = load(clause_wire.inputs.SAMPLE)

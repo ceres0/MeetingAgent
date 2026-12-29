@@ -6,7 +6,7 @@ from meeting_agent.studio import clause_trace, proposition
 
 # Immutable module constants for an offline ablation, not request fields.
 RECOVER = False
-GUARD = "off"
+GUARD = "aligned"
 
 EXPLAIN = {
     "agency": (
@@ -109,6 +109,10 @@ def decide(local, refs, text, existing, *, mode, strict=False):
         return existing
     if len({v.get("part") for v in local}) != 1 or not set(refs) <= {t["id"] for t in local}:
         return existing
+    if mode in ("aligned", "guarded", "only_proofs"):
+        from meeting_agent.studio import assertion_router
+
+        return assertion_router.review(local, refs, text, existing, mode=mode, strict=strict)
     if existing and existing[1]["route"]["action"] == "withhold":
         if strict:
             return existing

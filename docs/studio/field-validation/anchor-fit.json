@@ -1,0 +1,1890 @@
+{
+  "best": 4,
+  "columns": 244,
+  "guarded": {
+    "final": {
+      "causes": 21,
+      "entity": 13,
+      "implied": 11,
+      "new": 101,
+      "owners": 30,
+      "panels": {
+        "fifth": {
+          "causes": 1,
+          "entity": 2,
+          "implied": 1,
+          "new": 10,
+          "owners": 7,
+          "wrong": 0
+        },
+        "first": {
+          "causes": 5,
+          "entity": 0,
+          "implied": 0,
+          "new": 20,
+          "owners": 2,
+          "wrong": 0
+        },
+        "fourth": {
+          "causes": 7,
+          "entity": 0,
+          "implied": 7,
+          "new": 13,
+          "owners": 1,
+          "wrong": 0
+        },
+        "second": {
+          "causes": 3,
+          "entity": 2,
+          "implied": 0,
+          "new": 14,
+          "owners": 2,
+          "wrong": 0
+        },
+        "sixth": {
+          "causes": 4,
+          "entity": 7,
+          "implied": 2,
+          "new": 23,
+          "owners": 11,
+          "wrong": 0
+        },
+        "third": {
+          "causes": 1,
+          "entity": 2,
+          "implied": 1,
+          "new": 21,
+          "owners": 7,
+          "wrong": 0
+        }
+      },
+      "wrong": 0
+    },
+    "grouped": {
+      "causes": 14,
+      "entity": 12,
+      "implied": 6,
+      "new": 68,
+      "owners": 20,
+      "panels": {
+        "fifth": {
+          "causes": 0,
+          "entity": 2,
+          "implied": 0,
+          "new": 5,
+          "owners": 5,
+          "wrong": 0
+        },
+        "first": {
+          "causes": 3,
+          "entity": 0,
+          "implied": 0,
+          "new": 15,
+          "owners": 2,
+          "wrong": 2
+        },
+        "fourth": {
+          "causes": 3,
+          "entity": 0,
+          "implied": 3,
+          "new": 8,
+          "owners": 0,
+          "wrong": 0
+        },
+        "second": {
+          "causes": 3,
+          "entity": 1,
+          "implied": 1,
+          "new": 13,
+          "owners": 1,
+          "wrong": 2
+        },
+        "sixth": {
+          "causes": 4,
+          "entity": 7,
+          "implied": 1,
+          "new": 19,
+          "owners": 9,
+          "wrong": 2
+        },
+        "third": {
+          "causes": 1,
+          "entity": 2,
+          "implied": 1,
+          "new": 8,
+          "owners": 3,
+          "wrong": 2
+        }
+      },
+      "wrong": 8
+    },
+    "transfer": {
+      "causes": 20,
+      "entity": 10,
+      "implied": 10,
+      "new": 73,
+      "owners": 18,
+      "panels": {
+        "fifth": {
+          "causes": 1,
+          "entity": 2,
+          "implied": 1,
+          "new": 5,
+          "owners": 4,
+          "wrong": 0
+        },
+        "first": {
+          "causes": 5,
+          "entity": 0,
+          "implied": 0,
+          "new": 20,
+          "owners": 2,
+          "wrong": 3
+        },
+        "fourth": {
+          "causes": 7,
+          "entity": 0,
+          "implied": 7,
+          "new": 11,
+          "owners": 1,
+          "wrong": 0
+        },
+        "second": {
+          "causes": 2,
+          "entity": 2,
+          "implied": 0,
+          "new": 10,
+          "owners": 2,
+          "wrong": 2
+        },
+        "sixth": {
+          "causes": 5,
+          "entity": 4,
+          "implied": 2,
+          "new": 17,
+          "owners": 6,
+          "wrong": 1
+        },
+        "third": {
+          "causes": 0,
+          "entity": 2,
+          "implied": 0,
+          "new": 10,
+          "owners": 3,
+          "wrong": 2
+        }
+      },
+      "wrong": 8
+    }
+  },
+  "measurements": "119608daceb8bf6896f1f9bb4f9a3732f6c38b38605723101bd7914890759a94",
+  "recipes": [
+    [
+      2.0,
+      3,
+      50,
+      0.15,
+      1.0
+    ],
+    [
+      2.0,
+      3,
+      70,
+      0.18,
+      3.0
+    ],
+    [
+      6.0,
+      2,
+      90,
+      0.15,
+      1.5
+    ]
+  ],
+  "rows": 1142,
+  "trials": [
+    {
+      "levels": {
+        "assumption": 2.0,
+        "edge": 3.0,
+        "gap": 20.0,
+        "owner": 2.5
+      },
+      "model": "linear",
+      "recipe": 0,
+      "score": 129.45,
+      "validation": {
+        "final": {
+          "causes": 17,
+          "entity": 9,
+          "implied": 9,
+          "new": 67,
+          "owners": 18,
+          "panels": {
+            "fifth": {
+              "causes": 0,
+              "entity": 2,
+              "implied": 0,
+              "new": 5,
+              "owners": 4,
+              "wrong": 0
+            },
+            "first": {
+              "causes": 4,
+              "entity": 0,
+              "implied": 0,
+              "new": 12,
+              "owners": 2,
+              "wrong": 0
+            },
+            "fourth": {
+              "causes": 5,
+              "entity": 0,
+              "implied": 5,
+              "new": 8,
+              "owners": 0,
+              "wrong": 0
+            },
+            "second": {
+              "causes": 3,
+              "entity": 1,
+              "implied": 1,
+              "new": 9,
+              "owners": 1,
+              "wrong": 0
+            },
+            "sixth": {
+              "causes": 4,
+              "entity": 5,
+              "implied": 2,
+              "new": 20,
+              "owners": 8,
+              "wrong": 0
+            },
+            "third": {
+              "causes": 1,
+              "entity": 1,
+              "implied": 1,
+              "new": 13,
+              "owners": 3,
+              "wrong": 0
+            }
+          },
+          "wrong": 0
+        },
+        "grouped": {
+          "causes": 15,
+          "entity": 10,
+          "implied": 6,
+          "new": 65,
+          "owners": 20,
+          "panels": {
+            "fifth": {
+              "causes": 0,
+              "entity": 2,
+              "implied": 0,
+              "new": 6,
+              "owners": 5,
+              "wrong": 0
+            },
+            "first": {
+              "causes": 5,
+              "entity": 0,
+              "implied": 0,
+              "new": 15,
+              "owners": 2,
+              "wrong": 2
+            },
+            "fourth": {
+              "causes": 3,
+              "entity": 0,
+              "implied": 3,
+              "new": 6,
+              "owners": 0,
+              "wrong": 1
+            },
+            "second": {
+              "causes": 2,
+              "entity": 1,
+              "implied": 1,
+              "new": 9,
+              "owners": 1,
+              "wrong": 0
+            },
+            "sixth": {
+              "causes": 4,
+              "entity": 5,
+              "implied": 1,
+              "new": 18,
+              "owners": 8,
+              "wrong": 1
+            },
+            "third": {
+              "causes": 1,
+              "entity": 2,
+              "implied": 1,
+              "new": 11,
+              "owners": 4,
+              "wrong": 2
+            }
+          },
+          "wrong": 6
+        },
+        "transfer": {
+          "causes": 19,
+          "entity": 9,
+          "implied": 9,
+          "new": 66,
+          "owners": 17,
+          "panels": {
+            "fifth": {
+              "causes": 0,
+              "entity": 2,
+              "implied": 0,
+              "new": 6,
+              "owners": 5,
+              "wrong": 0
+            },
+            "first": {
+              "causes": 5,
+              "entity": 0,
+              "implied": 0,
+              "new": 14,
+              "owners": 2,
+              "wrong": 2
+            },
+            "fourth": {
+              "causes": 5,
+              "entity": 0,
+              "implied": 5,
+              "new": 9,
+              "owners": 0,
+              "wrong": 1
+            },
+            "second": {
+              "causes": 3,
+              "entity": 1,
+              "implied": 1,
+              "new": 9,
+              "owners": 1,
+              "wrong": 0
+            },
+            "sixth": {
+              "causes": 5,
+              "entity": 5,
+              "implied": 2,
+              "new": 18,
+              "owners": 6,
+              "wrong": 0
+            },
+            "third": {
+              "causes": 1,
+              "entity": 1,
+              "implied": 1,
+              "new": 10,
+              "owners": 3,
+              "wrong": 1
+            }
+          },
+          "wrong": 4
+        }
+      }
+    },
+    {
+      "levels": {
+        "assumption": 1.25,
+        "edge": 2.0,
+        "gap": 20.0,
+        "owner": 2.0
+      },
+      "model": "trees",
+      "recipe": 0,
+      "score": 158.8,
+      "validation": {
+        "final": {
+          "causes": 30,
+          "entity": 15,
+          "implied": 15,
+          "new": 122,
+          "owners": 35,
+          "panels": {
+            "fifth": {
+              "causes": 4,
+              "entity": 2,
+              "implied": 3,
+              "new": 16,
+              "owners": 8,
+              "wrong": 0
+            },
+            "first": {
+              "causes": 6,
+              "entity": 0,
+              "implied": 0,
+              "new": 19,
+              "owners": 2,
+              "wrong": 0
+            },
+            "fourth": {
+              "causes": 9,
+              "entity": 0,
+              "implied": 8,
+              "new": 16,
+              "owners": 1,
+              "wrong": 0
+            },
+            "second": {
+              "causes": 3,
+              "entity": 5,
+              "implied": 1,
+              "new": 19,
+              "owners": 5,
+              "wrong": 0
+            },
+            "sixth": {
+              "causes": 5,
+              "entity": 6,
+              "implied": 2,
+              "new": 30,
+              "owners": 11,
+              "wrong": 0
+            },
+            "third": {
+              "causes": 3,
+              "entity": 2,
+              "implied": 1,
+              "new": 22,
+              "owners": 8,
+              "wrong": 0
+            }
+          },
+          "wrong": 0
+        },
+        "grouped": {
+          "causes": 25,
+          "entity": 13,
+          "implied": 12,
+          "new": 90,
+          "owners": 24,
+          "panels": {
+            "fifth": {
+              "causes": 3,
+              "entity": 2,
+              "implied": 2,
+              "new": 12,
+              "owners": 7,
+              "wrong": 0
+            },
+            "first": {
+              "causes": 6,
+              "entity": 0,
+              "implied": 0,
+              "new": 16,
+              "owners": 2,
+              "wrong": 2
+            },
+            "fourth": {
+              "causes": 7,
+              "entity": 0,
+              "implied": 7,
+              "new": 15,
+              "owners": 1,
+              "wrong": 0
+            },
+            "second": {
+              "causes": 2,
+              "entity": 4,
+              "implied": 1,
+              "new": 17,
+              "owners": 4,
+              "wrong": 2
+            },
+            "sixth": {
+              "causes": 5,
+              "entity": 6,
+              "implied": 1,
+              "new": 20,
+              "owners": 8,
+              "wrong": 1
+            },
+            "third": {
+              "causes": 2,
+              "entity": 1,
+              "implied": 1,
+              "new": 10,
+              "owners": 2,
+              "wrong": 2
+            }
+          },
+          "wrong": 7
+        },
+        "transfer": {
+          "causes": 28,
+          "entity": 11,
+          "implied": 15,
+          "new": 93,
+          "owners": 22,
+          "panels": {
+            "fifth": {
+              "causes": 3,
+              "entity": 2,
+              "implied": 3,
+              "new": 10,
+              "owners": 5,
+              "wrong": 0
+            },
+            "first": {
+              "causes": 6,
+              "entity": 0,
+              "implied": 0,
+              "new": 17,
+              "owners": 2,
+              "wrong": 5
+            },
+            "fourth": {
+              "causes": 8,
+              "entity": 0,
+              "implied": 8,
+              "new": 16,
+              "owners": 1,
+              "wrong": 1
+            },
+            "second": {
+              "causes": 2,
+              "entity": 3,
+              "implied": 0,
+              "new": 14,
+              "owners": 3,
+              "wrong": 2
+            },
+            "sixth": {
+              "causes": 7,
+              "entity": 4,
+              "implied": 3,
+              "new": 26,
+              "owners": 8,
+              "wrong": 3
+            },
+            "third": {
+              "causes": 2,
+              "entity": 2,
+              "implied": 1,
+              "new": 10,
+              "owners": 3,
+              "wrong": 1
+            }
+          },
+          "wrong": 12
+        }
+      }
+    },
+    {
+      "levels": {
+        "assumption": 1.25,
+        "edge": 2.0,
+        "gap": 20.0,
+        "owner": 2.0
+      },
+      "model": "joint",
+      "recipe": 0,
+      "score": 136.45,
+      "validation": {
+        "final": {
+          "causes": 26,
+          "entity": 11,
+          "implied": 14,
+          "new": 105,
+          "owners": 27,
+          "panels": {
+            "fifth": {
+              "causes": 0,
+              "entity": 2,
+              "implied": 0,
+              "new": 12,
+              "owners": 8,
+              "wrong": 0
+            },
+            "first": {
+              "causes": 5,
+              "entity": 0,
+              "implied": 0,
+              "new": 18,
+              "owners": 2,
+              "wrong": 0
+            },
+            "fourth": {
+              "causes": 9,
+              "entity": 0,
+              "implied": 9,
+              "new": 17,
+              "owners": 1,
+              "wrong": 0
+            },
+            "second": {
+              "causes": 4,
+              "entity": 3,
+              "implied": 1,
+              "new": 16,
+              "owners": 3,
+              "wrong": 0
+            },
+            "sixth": {
+              "causes": 6,
+              "entity": 4,
+              "implied": 3,
+              "new": 24,
+              "owners": 8,
+              "wrong": 0
+            },
+            "third": {
+              "causes": 2,
+              "entity": 2,
+              "implied": 1,
+              "new": 18,
+              "owners": 5,
+              "wrong": 0
+            }
+          },
+          "wrong": 0
+        },
+        "grouped": {
+          "causes": 20,
+          "entity": 9,
+          "implied": 10,
+          "new": 82,
+          "owners": 21,
+          "panels": {
+            "fifth": {
+              "causes": 0,
+              "entity": 2,
+              "implied": 0,
+              "new": 9,
+              "owners": 7,
+              "wrong": 0
+            },
+            "first": {
+              "causes": 6,
+              "entity": 0,
+              "implied": 0,
+              "new": 18,
+              "owners": 2,
+              "wrong": 5
+            },
+            "fourth": {
+              "causes": 6,
+              "entity": 0,
+              "implied": 6,
+              "new": 12,
+              "owners": 0,
+              "wrong": 1
+            },
+            "second": {
+              "causes": 3,
+              "entity": 1,
+              "implied": 2,
+              "new": 13,
+              "owners": 1,
+              "wrong": 0
+            },
+            "sixth": {
+              "causes": 4,
+              "entity": 5,
+              "implied": 1,
+              "new": 20,
+              "owners": 8,
+              "wrong": 1
+            },
+            "third": {
+              "causes": 1,
+              "entity": 1,
+              "implied": 1,
+              "new": 10,
+              "owners": 3,
+              "wrong": 2
+            }
+          },
+          "wrong": 9
+        },
+        "transfer": {
+          "causes": 24,
+          "entity": 10,
+          "implied": 13,
+          "new": 84,
+          "owners": 22,
+          "panels": {
+            "fifth": {
+              "causes": 1,
+              "entity": 2,
+              "implied": 1,
+              "new": 8,
+              "owners": 6,
+              "wrong": 0
+            },
+            "first": {
+              "causes": 5,
+              "entity": 0,
+              "implied": 0,
+              "new": 16,
+              "owners": 2,
+              "wrong": 6
+            },
+            "fourth": {
+              "causes": 9,
+              "entity": 0,
+              "implied": 9,
+              "new": 16,
+              "owners": 1,
+              "wrong": 2
+            },
+            "second": {
+              "causes": 4,
+              "entity": 2,
+              "implied": 1,
+              "new": 13,
+              "owners": 2,
+              "wrong": 0
+            },
+            "sixth": {
+              "causes": 4,
+              "entity": 4,
+              "implied": 1,
+              "new": 20,
+              "owners": 7,
+              "wrong": 1
+            },
+            "third": {
+              "causes": 1,
+              "entity": 2,
+              "implied": 1,
+              "new": 11,
+              "owners": 4,
+              "wrong": 1
+            }
+          },
+          "wrong": 10
+        }
+      }
+    },
+    {
+      "levels": {
+        "assumption": 2.0,
+        "edge": 3.0,
+        "gap": 20.0,
+        "owner": 2.5
+      },
+      "model": "linear",
+      "recipe": 1,
+      "score": 129.45,
+      "validation": {
+        "final": {
+          "causes": 17,
+          "entity": 9,
+          "implied": 9,
+          "new": 67,
+          "owners": 18,
+          "panels": {
+            "fifth": {
+              "causes": 0,
+              "entity": 2,
+              "implied": 0,
+              "new": 5,
+              "owners": 4,
+              "wrong": 0
+            },
+            "first": {
+              "causes": 4,
+              "entity": 0,
+              "implied": 0,
+              "new": 12,
+              "owners": 2,
+              "wrong": 0
+            },
+            "fourth": {
+              "causes": 5,
+              "entity": 0,
+              "implied": 5,
+              "new": 8,
+              "owners": 0,
+              "wrong": 0
+            },
+            "second": {
+              "causes": 3,
+              "entity": 1,
+              "implied": 1,
+              "new": 9,
+              "owners": 1,
+              "wrong": 0
+            },
+            "sixth": {
+              "causes": 4,
+              "entity": 5,
+              "implied": 2,
+              "new": 20,
+              "owners": 8,
+              "wrong": 0
+            },
+            "third": {
+              "causes": 1,
+              "entity": 1,
+              "implied": 1,
+              "new": 13,
+              "owners": 3,
+              "wrong": 0
+            }
+          },
+          "wrong": 0
+        },
+        "grouped": {
+          "causes": 15,
+          "entity": 10,
+          "implied": 6,
+          "new": 65,
+          "owners": 20,
+          "panels": {
+            "fifth": {
+              "causes": 0,
+              "entity": 2,
+              "implied": 0,
+              "new": 6,
+              "owners": 5,
+              "wrong": 0
+            },
+            "first": {
+              "causes": 5,
+              "entity": 0,
+              "implied": 0,
+              "new": 15,
+              "owners": 2,
+              "wrong": 2
+            },
+            "fourth": {
+              "causes": 3,
+              "entity": 0,
+              "implied": 3,
+              "new": 6,
+              "owners": 0,
+              "wrong": 1
+            },
+            "second": {
+              "causes": 2,
+              "entity": 1,
+              "implied": 1,
+              "new": 9,
+              "owners": 1,
+              "wrong": 0
+            },
+            "sixth": {
+              "causes": 4,
+              "entity": 5,
+              "implied": 1,
+              "new": 18,
+              "owners": 8,
+              "wrong": 1
+            },
+            "third": {
+              "causes": 1,
+              "entity": 2,
+              "implied": 1,
+              "new": 11,
+              "owners": 4,
+              "wrong": 2
+            }
+          },
+          "wrong": 6
+        },
+        "transfer": {
+          "causes": 19,
+          "entity": 9,
+          "implied": 9,
+          "new": 66,
+          "owners": 17,
+          "panels": {
+            "fifth": {
+              "causes": 0,
+              "entity": 2,
+              "implied": 0,
+              "new": 6,
+              "owners": 5,
+              "wrong": 0
+            },
+            "first": {
+              "causes": 5,
+              "entity": 0,
+              "implied": 0,
+              "new": 14,
+              "owners": 2,
+              "wrong": 2
+            },
+            "fourth": {
+              "causes": 5,
+              "entity": 0,
+              "implied": 5,
+              "new": 9,
+              "owners": 0,
+              "wrong": 1
+            },
+            "second": {
+              "causes": 3,
+              "entity": 1,
+              "implied": 1,
+              "new": 9,
+              "owners": 1,
+              "wrong": 0
+            },
+            "sixth": {
+              "causes": 5,
+              "entity": 5,
+              "implied": 2,
+              "new": 18,
+              "owners": 6,
+              "wrong": 0
+            },
+            "third": {
+              "causes": 1,
+              "entity": 1,
+              "implied": 1,
+              "new": 10,
+              "owners": 3,
+              "wrong": 1
+            }
+          },
+          "wrong": 4
+        }
+      }
+    },
+    {
+      "levels": {
+        "assumption": 1.5,
+        "edge": 2.0,
+        "gap": 2.5,
+        "owner": 1.5
+      },
+      "model": "trees",
+      "recipe": 1,
+      "score": 197.55,
+      "validation": {
+        "final": {
+          "causes": 31,
+          "entity": 22,
+          "implied": 17,
+          "new": 154,
+          "owners": 45,
+          "panels": {
+            "fifth": {
+              "causes": 5,
+              "entity": 2,
+              "implied": 4,
+              "new": 17,
+              "owners": 8,
+              "wrong": 0
+            },
+            "first": {
+              "causes": 6,
+              "entity": 0,
+              "implied": 0,
+              "new": 30,
+              "owners": 4,
+              "wrong": 0
+            },
+            "fourth": {
+              "causes": 8,
+              "entity": 0,
+              "implied": 8,
+              "new": 21,
+              "owners": 1,
+              "wrong": 0
+            },
+            "second": {
+              "causes": 4,
+              "entity": 7,
+              "implied": 1,
+              "new": 26,
+              "owners": 7,
+              "wrong": 0
+            },
+            "sixth": {
+              "causes": 6,
+              "entity": 10,
+              "implied": 3,
+              "new": 35,
+              "owners": 15,
+              "wrong": 0
+            },
+            "third": {
+              "causes": 2,
+              "entity": 3,
+              "implied": 1,
+              "new": 25,
+              "owners": 10,
+              "wrong": 0
+            }
+          },
+          "wrong": 0
+        },
+        "grouped": {
+          "causes": 23,
+          "entity": 16,
+          "implied": 12,
+          "new": 118,
+          "owners": 36,
+          "panels": {
+            "fifth": {
+              "causes": 1,
+              "entity": 2,
+              "implied": 1,
+              "new": 9,
+              "owners": 7,
+              "wrong": 0
+            },
+            "first": {
+              "causes": 5,
+              "entity": 0,
+              "implied": 0,
+              "new": 25,
+              "owners": 4,
+              "wrong": 4
+            },
+            "fourth": {
+              "causes": 7,
+              "entity": 0,
+              "implied": 7,
+              "new": 16,
+              "owners": 1,
+              "wrong": 0
+            },
+            "second": {
+              "causes": 4,
+              "entity": 4,
+              "implied": 1,
+              "new": 21,
+              "owners": 4,
+              "wrong": 2
+            },
+            "sixth": {
+              "causes": 5,
+              "entity": 7,
+              "implied": 2,
+              "new": 27,
+              "owners": 12,
+              "wrong": 3
+            },
+            "third": {
+              "causes": 1,
+              "entity": 3,
+              "implied": 1,
+              "new": 20,
+              "owners": 8,
+              "wrong": 3
+            }
+          },
+          "wrong": 12
+        },
+        "transfer": {
+          "causes": 30,
+          "entity": 15,
+          "implied": 16,
+          "new": 117,
+          "owners": 32,
+          "panels": {
+            "fifth": {
+              "causes": 2,
+              "entity": 2,
+              "implied": 2,
+              "new": 9,
+              "owners": 6,
+              "wrong": 0
+            },
+            "first": {
+              "causes": 6,
+              "entity": 0,
+              "implied": 0,
+              "new": 28,
+              "owners": 4,
+              "wrong": 6
+            },
+            "fourth": {
+              "causes": 9,
+              "entity": 0,
+              "implied": 9,
+              "new": 16,
+              "owners": 1,
+              "wrong": 0
+            },
+            "second": {
+              "causes": 4,
+              "entity": 4,
+              "implied": 1,
+              "new": 19,
+              "owners": 4,
+              "wrong": 2
+            },
+            "sixth": {
+              "causes": 7,
+              "entity": 7,
+              "implied": 3,
+              "new": 30,
+              "owners": 12,
+              "wrong": 4
+            },
+            "third": {
+              "causes": 2,
+              "entity": 2,
+              "implied": 1,
+              "new": 15,
+              "owners": 5,
+              "wrong": 2
+            }
+          },
+          "wrong": 14
+        }
+      }
+    },
+    {
+      "levels": {
+        "assumption": 2.25,
+        "edge": 2.25,
+        "gap": 20.0,
+        "owner": 1.5
+      },
+      "model": "joint",
+      "recipe": 1,
+      "score": 154.0,
+      "validation": {
+        "final": {
+          "causes": 23,
+          "entity": 11,
+          "implied": 13,
+          "new": 91,
+          "owners": 28,
+          "panels": {
+            "fifth": {
+              "causes": 0,
+              "entity": 2,
+              "implied": 0,
+              "new": 6,
+              "owners": 5,
+              "wrong": 0
+            },
+            "first": {
+              "causes": 5,
+              "entity": 0,
+              "implied": 0,
+              "new": 18,
+              "owners": 3,
+              "wrong": 0
+            },
+            "fourth": {
+              "causes": 8,
+              "entity": 0,
+              "implied": 8,
+              "new": 14,
+              "owners": 1,
+              "wrong": 0
+            },
+            "second": {
+              "causes": 4,
+              "entity": 1,
+              "implied": 1,
+              "new": 12,
+              "owners": 1,
+              "wrong": 0
+            },
+            "sixth": {
+              "causes": 5,
+              "entity": 5,
+              "implied": 3,
+              "new": 20,
+              "owners": 9,
+              "wrong": 0
+            },
+            "third": {
+              "causes": 1,
+              "entity": 3,
+              "implied": 1,
+              "new": 21,
+              "owners": 9,
+              "wrong": 0
+            }
+          },
+          "wrong": 0
+        },
+        "grouped": {
+          "causes": 20,
+          "entity": 14,
+          "implied": 10,
+          "new": 76,
+          "owners": 25,
+          "panels": {
+            "fifth": {
+              "causes": 0,
+              "entity": 2,
+              "implied": 0,
+              "new": 4,
+              "owners": 4,
+              "wrong": 0
+            },
+            "first": {
+              "causes": 4,
+              "entity": 0,
+              "implied": 0,
+              "new": 15,
+              "owners": 3,
+              "wrong": 2
+            },
+            "fourth": {
+              "causes": 6,
+              "entity": 0,
+              "implied": 6,
+              "new": 10,
+              "owners": 0,
+              "wrong": 0
+            },
+            "second": {
+              "causes": 4,
+              "entity": 2,
+              "implied": 1,
+              "new": 12,
+              "owners": 2,
+              "wrong": 0
+            },
+            "sixth": {
+              "causes": 5,
+              "entity": 7,
+              "implied": 2,
+              "new": 21,
+              "owners": 10,
+              "wrong": 3
+            },
+            "third": {
+              "causes": 1,
+              "entity": 3,
+              "implied": 1,
+              "new": 14,
+              "owners": 6,
+              "wrong": 2
+            }
+          },
+          "wrong": 7
+        },
+        "transfer": {
+          "causes": 20,
+          "entity": 11,
+          "implied": 11,
+          "new": 77,
+          "owners": 25,
+          "panels": {
+            "fifth": {
+              "causes": 0,
+              "entity": 2,
+              "implied": 0,
+              "new": 6,
+              "owners": 5,
+              "wrong": 0
+            },
+            "first": {
+              "causes": 5,
+              "entity": 0,
+              "implied": 0,
+              "new": 17,
+              "owners": 3,
+              "wrong": 5
+            },
+            "fourth": {
+              "causes": 7,
+              "entity": 0,
+              "implied": 7,
+              "new": 11,
+              "owners": 1,
+              "wrong": 0
+            },
+            "second": {
+              "causes": 3,
+              "entity": 2,
+              "implied": 1,
+              "new": 11,
+              "owners": 2,
+              "wrong": 0
+            },
+            "sixth": {
+              "causes": 4,
+              "entity": 5,
+              "implied": 2,
+              "new": 18,
+              "owners": 8,
+              "wrong": 1
+            },
+            "third": {
+              "causes": 1,
+              "entity": 2,
+              "implied": 1,
+              "new": 14,
+              "owners": 6,
+              "wrong": 2
+            }
+          },
+          "wrong": 8
+        }
+      }
+    },
+    {
+      "levels": {
+        "assumption": 2.75,
+        "edge": 2.5,
+        "gap": 20.0,
+        "owner": 4.0
+      },
+      "model": "linear",
+      "recipe": 2,
+      "score": 84.85,
+      "validation": {
+        "final": {
+          "causes": 13,
+          "entity": 6,
+          "implied": 7,
+          "new": 37,
+          "owners": 11,
+          "panels": {
+            "fifth": {
+              "causes": 0,
+              "entity": 2,
+              "implied": 0,
+              "new": 5,
+              "owners": 5,
+              "wrong": 0
+            },
+            "first": {
+              "causes": 4,
+              "entity": 0,
+              "implied": 0,
+              "new": 8,
+              "owners": 1,
+              "wrong": 0
+            },
+            "fourth": {
+              "causes": 5,
+              "entity": 0,
+              "implied": 5,
+              "new": 6,
+              "owners": 0,
+              "wrong": 0
+            },
+            "second": {
+              "causes": 2,
+              "entity": 0,
+              "implied": 1,
+              "new": 5,
+              "owners": 0,
+              "wrong": 0
+            },
+            "sixth": {
+              "causes": 2,
+              "entity": 3,
+              "implied": 1,
+              "new": 8,
+              "owners": 4,
+              "wrong": 0
+            },
+            "third": {
+              "causes": 0,
+              "entity": 1,
+              "implied": 0,
+              "new": 5,
+              "owners": 1,
+              "wrong": 0
+            }
+          },
+          "wrong": 0
+        },
+        "grouped": {
+          "causes": 12,
+          "entity": 7,
+          "implied": 6,
+          "new": 36,
+          "owners": 11,
+          "panels": {
+            "fifth": {
+              "causes": 0,
+              "entity": 2,
+              "implied": 0,
+              "new": 4,
+              "owners": 4,
+              "wrong": 0
+            },
+            "first": {
+              "causes": 4,
+              "entity": 0,
+              "implied": 0,
+              "new": 9,
+              "owners": 1,
+              "wrong": 2
+            },
+            "fourth": {
+              "causes": 4,
+              "entity": 0,
+              "implied": 4,
+              "new": 5,
+              "owners": 0,
+              "wrong": 1
+            },
+            "second": {
+              "causes": 1,
+              "entity": 0,
+              "implied": 1,
+              "new": 5,
+              "owners": 0,
+              "wrong": 0
+            },
+            "sixth": {
+              "causes": 3,
+              "entity": 4,
+              "implied": 1,
+              "new": 10,
+              "owners": 5,
+              "wrong": 0
+            },
+            "third": {
+              "causes": 0,
+              "entity": 1,
+              "implied": 0,
+              "new": 3,
+              "owners": 1,
+              "wrong": 0
+            }
+          },
+          "wrong": 3
+        },
+        "transfer": {
+          "causes": 13,
+          "entity": 7,
+          "implied": 7,
+          "new": 36,
+          "owners": 12,
+          "panels": {
+            "fifth": {
+              "causes": 0,
+              "entity": 2,
+              "implied": 0,
+              "new": 5,
+              "owners": 5,
+              "wrong": 0
+            },
+            "first": {
+              "causes": 4,
+              "entity": 0,
+              "implied": 0,
+              "new": 8,
+              "owners": 1,
+              "wrong": 4
+            },
+            "fourth": {
+              "causes": 5,
+              "entity": 0,
+              "implied": 5,
+              "new": 6,
+              "owners": 0,
+              "wrong": 0
+            },
+            "second": {
+              "causes": 2,
+              "entity": 0,
+              "implied": 1,
+              "new": 5,
+              "owners": 0,
+              "wrong": 0
+            },
+            "sixth": {
+              "causes": 2,
+              "entity": 4,
+              "implied": 1,
+              "new": 9,
+              "owners": 5,
+              "wrong": 0
+            },
+            "third": {
+              "causes": 0,
+              "entity": 1,
+              "implied": 0,
+              "new": 3,
+              "owners": 1,
+              "wrong": 0
+            }
+          },
+          "wrong": 4
+        }
+      }
+    },
+    {
+      "levels": {
+        "assumption": 1.75,
+        "edge": 2.5,
+        "gap": 20.0,
+        "owner": 2.25
+      },
+      "model": "trees",
+      "recipe": 2,
+      "score": 155.7,
+      "validation": {
+        "final": {
+          "causes": 16,
+          "entity": 12,
+          "implied": 10,
+          "new": 76,
+          "owners": 24,
+          "panels": {
+            "fifth": {
+              "causes": 0,
+              "entity": 2,
+              "implied": 0,
+              "new": 9,
+              "owners": 7,
+              "wrong": 0
+            },
+            "first": {
+              "causes": 4,
+              "entity": 0,
+              "implied": 0,
+              "new": 11,
+              "owners": 1,
+              "wrong": 0
+            },
+            "fourth": {
+              "causes": 7,
+              "entity": 0,
+              "implied": 7,
+              "new": 11,
+              "owners": 0,
+              "wrong": 0
+            },
+            "second": {
+              "causes": 0,
+              "entity": 2,
+              "implied": 0,
+              "new": 11,
+              "owners": 2,
+              "wrong": 0
+            },
+            "sixth": {
+              "causes": 4,
+              "entity": 5,
+              "implied": 2,
+              "new": 19,
+              "owners": 8,
+              "wrong": 0
+            },
+            "third": {
+              "causes": 1,
+              "entity": 3,
+              "implied": 1,
+              "new": 15,
+              "owners": 6,
+              "wrong": 0
+            }
+          },
+          "wrong": 0
+        },
+        "grouped": {
+          "causes": 17,
+          "entity": 9,
+          "implied": 8,
+          "new": 65,
+          "owners": 19,
+          "panels": {
+            "fifth": {
+              "causes": 0,
+              "entity": 2,
+              "implied": 0,
+              "new": 8,
+              "owners": 7,
+              "wrong": 0
+            },
+            "first": {
+              "causes": 3,
+              "entity": 0,
+              "implied": 0,
+              "new": 13,
+              "owners": 2,
+              "wrong": 1
+            },
+            "fourth": {
+              "causes": 6,
+              "entity": 0,
+              "implied": 6,
+              "new": 8,
+              "owners": 0,
+              "wrong": 0
+            },
+            "second": {
+              "causes": 2,
+              "entity": 2,
+              "implied": 0,
+              "new": 12,
+              "owners": 2,
+              "wrong": 1
+            },
+            "sixth": {
+              "causes": 4,
+              "entity": 3,
+              "implied": 1,
+              "new": 15,
+              "owners": 5,
+              "wrong": 0
+            },
+            "third": {
+              "causes": 2,
+              "entity": 2,
+              "implied": 1,
+              "new": 9,
+              "owners": 3,
+              "wrong": 0
+            }
+          },
+          "wrong": 2
+        },
+        "transfer": {
+          "causes": 21,
+          "entity": 11,
+          "implied": 11,
+          "new": 74,
+          "owners": 20,
+          "panels": {
+            "fifth": {
+              "causes": 1,
+              "entity": 2,
+              "implied": 1,
+              "new": 7,
+              "owners": 5,
+              "wrong": 0
+            },
+            "first": {
+              "causes": 5,
+              "entity": 0,
+              "implied": 0,
+              "new": 15,
+              "owners": 2,
+              "wrong": 5
+            },
+            "fourth": {
+              "causes": 7,
+              "entity": 0,
+              "implied": 7,
+              "new": 10,
+              "owners": 0,
+              "wrong": 0
+            },
+            "second": {
+              "causes": 2,
+              "entity": 3,
+              "implied": 0,
+              "new": 13,
+              "owners": 3,
+              "wrong": 1
+            },
+            "sixth": {
+              "causes": 4,
+              "entity": 4,
+              "implied": 2,
+              "new": 20,
+              "owners": 8,
+              "wrong": 1
+            },
+            "third": {
+              "causes": 2,
+              "entity": 2,
+              "implied": 1,
+              "new": 9,
+              "owners": 2,
+              "wrong": 0
+            }
+          },
+          "wrong": 7
+        }
+      }
+    },
+    {
+      "levels": {
+        "assumption": 1.5,
+        "edge": 2.25,
+        "gap": 20.0,
+        "owner": 2.5
+      },
+      "model": "joint",
+      "recipe": 2,
+      "score": 122.9,
+      "validation": {
+        "final": {
+          "causes": 14,
+          "entity": 7,
+          "implied": 7,
+          "new": 67,
+          "owners": 18,
+          "panels": {
+            "fifth": {
+              "causes": 0,
+              "entity": 2,
+              "implied": 0,
+              "new": 10,
+              "owners": 8,
+              "wrong": 0
+            },
+            "first": {
+              "causes": 5,
+              "entity": 0,
+              "implied": 0,
+              "new": 13,
+              "owners": 2,
+              "wrong": 0
+            },
+            "fourth": {
+              "causes": 5,
+              "entity": 0,
+              "implied": 5,
+              "new": 9,
+              "owners": 0,
+              "wrong": 0
+            },
+            "second": {
+              "causes": 1,
+              "entity": 1,
+              "implied": 1,
+              "new": 11,
+              "owners": 1,
+              "wrong": 0
+            },
+            "sixth": {
+              "causes": 3,
+              "entity": 3,
+              "implied": 1,
+              "new": 13,
+              "owners": 5,
+              "wrong": 0
+            },
+            "third": {
+              "causes": 0,
+              "entity": 1,
+              "implied": 0,
+              "new": 11,
+              "owners": 2,
+              "wrong": 0
+            }
+          },
+          "wrong": 0
+        },
+        "grouped": {
+          "causes": 15,
+          "entity": 7,
+          "implied": 8,
+          "new": 63,
+          "owners": 17,
+          "panels": {
+            "fifth": {
+              "causes": 0,
+              "entity": 2,
+              "implied": 0,
+              "new": 8,
+              "owners": 7,
+              "wrong": 0
+            },
+            "first": {
+              "causes": 4,
+              "entity": 0,
+              "implied": 0,
+              "new": 13,
+              "owners": 2,
+              "wrong": 4
+            },
+            "fourth": {
+              "causes": 4,
+              "entity": 0,
+              "implied": 4,
+              "new": 8,
+              "owners": 0,
+              "wrong": 0
+            },
+            "second": {
+              "causes": 2,
+              "entity": 1,
+              "implied": 2,
+              "new": 11,
+              "owners": 1,
+              "wrong": 0
+            },
+            "sixth": {
+              "causes": 4,
+              "entity": 3,
+              "implied": 1,
+              "new": 14,
+              "owners": 4,
+              "wrong": 0
+            },
+            "third": {
+              "causes": 1,
+              "entity": 1,
+              "implied": 1,
+              "new": 9,
+              "owners": 3,
+              "wrong": 1
+            }
+          },
+          "wrong": 5
+        },
+        "transfer": {
+          "causes": 16,
+          "entity": 8,
+          "implied": 7,
+          "new": 61,
+          "owners": 16,
+          "panels": {
+            "fifth": {
+              "causes": 0,
+              "entity": 2,
+              "implied": 0,
+              "new": 7,
+              "owners": 6,
+              "wrong": 0
+            },
+            "first": {
+              "causes": 5,
+              "entity": 0,
+              "implied": 0,
+              "new": 15,
+              "owners": 2,
+              "wrong": 5
+            },
+            "fourth": {
+              "causes": 6,
+              "entity": 0,
+              "implied": 6,
+              "new": 9,
+              "owners": 0,
+              "wrong": 0
+            },
+            "second": {
+              "causes": 2,
+              "entity": 2,
+              "implied": 0,
+              "new": 11,
+              "owners": 2,
+              "wrong": 0
+            },
+            "sixth": {
+              "causes": 3,
+              "entity": 3,
+              "implied": 1,
+              "new": 13,
+              "owners": 5,
+              "wrong": 0
+            },
+            "third": {
+              "causes": 0,
+              "entity": 1,
+              "implied": 0,
+              "new": 6,
+              "owners": 1,
+              "wrong": 0
+            }
+          },
+          "wrong": 5
+        }
+      }
+    }
+  ]
+}
