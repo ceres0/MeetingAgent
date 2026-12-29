@@ -65,6 +65,9 @@ article .case-top,.ratio,.number,#position,.delta{font-variant-numeric:tabular-n
 .caution p,.sources{font-size:14px}
 .sources{margin-top:18px;gap:10px 23px}
 footer{color:var(--sub);margin:14px 0}
+.read-options{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 17px}
+.read-options button{background:var(--bg);font-size:13px;min-height:40px}
+.read-options button[aria-pressed=true]{background:var(--accent);color:var(--paper);font-weight:600}
 .printout{display:none}
 @media(max-width:850px){.grid{grid-template-columns:235px minmax(0,1fr);gap:10px}.bar{grid-template-columns:80px minmax(20px,1fr) 74px}.ratio{grid-column:3}.bar:has(.ratio:not(:empty)){row-gap:0}.ratio:empty{display:none}article{padding:18px}#choices button b{font-size:13px}}
 @media(max-width:679px){main{padding:20px 14px 32px}h1{margin-top:24px}.grid{display:flex;flex-direction:column-reverse;gap:8px}.grid>*{width:100%}#panel{position:relative;top:auto}#choices{gap:2px}nav{gap:2px;justify-content:flex-start;margin:16px 0 10px}nav button{padding:9px 10px;font-size:14px;min-height:44px}nav .hint{display:none}.brand{font-size:16px}.control{font-size:13px;min-height:43px}.bar{grid-template-columns:68px minmax(24px,1fr) 78px;gap:6px}.tally{align-items:flex-start}.tally h3{font-size:14px}.ratio{font-size:12px}.type{max-width:100%}}
@@ -119,21 +122,40 @@ function chart(m,story) {
  }
  return block;
 }
-function panel(s){
+function panel(s,interactive=false){
  const card=el('article');
  const heading=el('div','case-top'),metrics=el('div','metrics'),detail=el('div','caution'),sources=el('div','sources');
  heading.append(el('span','version','v'+s.version),el('span','type',s.type));
  detail.append(el('h3','','怎样看这组数据'),el('p','',s.why));
  for(const m of s.rows)metrics.append(chart(m,s));
  sources.append(link('核对方案与取舍',s.page+'.md'),link('查看聚合计数','field-validation/'+s.source+'.json'));
- card.append(heading, el('h2','',s.name),el('p','conclusion',s.take),metrics,detail,sources);
+ const text=el('p','conclusion',s.take);
+ card.append(heading,el('h2','',s.name));
+ if(interactive && s.readers?.length){
+   const controls=el('div','read-options');
+   controls.setAttribute('role','group');
+   controls.setAttribute('aria-label','切换判读方式');
+   for(const [i,selection] of s.readers.entries()){
+     const button=el('button','',selection.label);
+     button.setAttribute('aria-pressed',String(i===0));
+     button.addEventListener('click',()=>{
+       for(const option of controls.children)option.setAttribute('aria-pressed',String(option===button));
+       text.textContent=selection.take;
+       detail.querySelector('p').textContent=selection.why;
+       metrics.replaceChildren(...selection.rows.map(m=>chart(m,s)));
+     });
+     controls.append(button);
+   }
+   card.append(controls);
+ }
+ card.append(text,metrics,detail,sources);
  return card;
 }
 const included=()=>stories.map((s,i)=>i).filter(i=>category==='全部'||stories[i].group===category);
 function show(i,scroll=false){
  selected=i;
  const items=included(), at=items.indexOf(i);
- byId('focus').replaceChildren(panel(stories[i]));
+ byId('focus').replaceChildren(panel(stories[i],true));
  byId('prev').disabled=at===0;
  byId('next').disabled=at===items.length-1;
  byId('position').textContent=(at+1)+' / '+items.length;
@@ -161,7 +183,7 @@ for(const [name,delta] of [['prev',-1],['next',1]])byId(name).onclick=()=>{
  const list=included();
  show(list[list.indexOf(selected)+delta],true);
 };
-document.querySelector('.printout').append(...stories.map(panel));
+document.querySelector('.printout').append(...stories.map(s=>panel(s)));
 render();
 </script>
 </body>

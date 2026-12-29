@@ -1,6 +1,6 @@
-# 两轮多轮核验的复算和重放
+# 三轮多轮核验的复算和重放
 
-[第一轮](exchange-study.md) · [第二轮](cross-study.md) · [判读页](exchange-reader.html)
+[第一轮](exchange-study.md) · [第二轮](cross-study.md) · [第三轮](owner-study.md) · [判读页](exchange-reader.html)
 
 ## 只核对公开结果
 
@@ -8,7 +8,7 @@
 
 ```bash
 uv sync --frozen
-for study in exchange_report cross_report cross_controls cross_subtypes cross_capacity cross_confidence cross_recovery
+for study in exchange_report cross_report cross_controls cross_subtypes cross_capacity cross_confidence cross_recovery owner_report owner_controls owner_stress owner_retention
 do
   .venv/bin/python -m scripts.public_eval."$study"
 done
@@ -26,14 +26,14 @@ uv run --frozen --extra speech --group speech-eval python -m scripts.public_eval
 
 ## 查看来源
 
-- [开放逐字稿](https://github.com/audreyt/transcript/tree/1811451dd372195908cb6adfcd149307f58c4010)使用 CC0 仓库的固定 Git 对象。公开记录只有会议指纹、日期及数量。[首轮清单](field-validation/exchange-visits.json)和[次轮清单](field-validation/cross-visits.json)中的对象可以在本机通过 `git ls-tree -r` 反查。排除了早期标题池，仍无法排除跨组织人员、关联方和模型预训练重合。
-- [公开披露目录](https://www.cninfo.com.cn/new/commonUrl?url=disclosure/list/search)具有时效性。直接复现时使用[首轮 224 份](field-validation/exchange-pdf.json)和[次轮 300 份](field-validation/cross-pdf.json)已登记的地址和文件摘要，遵守来源条款。次轮[首次记录](field-validation/cross-pdf-archive.json)中 3 个连接未建立，只有这三份进行了[同址重试](field-validation/cross-recovered.json)。`--fetch` 校验最终摘要，不会重做首次采集。重跑原始目录排序则还需要当时的目录快照。
+- [开放逐字稿](https://github.com/audreyt/transcript/tree/1811451dd372195908cb6adfcd149307f58c4010)使用 CC0 仓库的固定 Git 对象。公开记录只有会议指纹、日期及数量。[首轮清单](field-validation/exchange-visits.json)、[次轮清单](field-validation/cross-visits.json)和[角色题清单](field-validation/owner-visits.json)中的对象可以在本机通过 `git ls-tree -r` 反查。排除了早期标题池，仍无法排除跨组织人员、关联方和模型预训练重合。
+- [公开披露目录](https://www.cninfo.com.cn/new/commonUrl?url=disclosure/list/search)具有时效性。直接复现时使用[首轮 224 份](field-validation/exchange-pdf.json)、[次轮 300 份](field-validation/cross-pdf.json)和[第三轮 119 份](field-validation/owner-pdf.json)已登记的地址和文件摘要，遵守来源条款。次轮[首次记录](field-validation/cross-pdf-archive.json)中 3 个连接未建立，只有这三份进行了[同址重试](field-validation/cross-recovered.json)。`--fetch` 校验最终摘要，不会重做首次采集。重跑原始目录排序则还需要当时的目录快照。
 - `data/local` 内原稿、页面缓存、模型、复核笔记和原始回复均不随代码发布。请在独立工作树内操作，不要把私人会议拷入评测路径。准备[历史排重所用公开材料](semantic-replay.md)是从头检查划分的前提。原站重排、修订、产品环境或实现不同，可能使指纹不能复现。不得覆盖冻结清单或移用旧标签。
 
 ```bash
 set -eu
 git clone --no-checkout https://github.com/audreyt/transcript.git data/local/studio-next-20261226/open-transcripts
-for pool in exchange_pdf cross_pdf
+for pool in exchange_pdf cross_pdf owner_pdf
 do
   .venv/bin/python -m scripts.public_eval."$pool" --fetch
   uv run --no-project --python 3.13 --with httpx --with pypdfium2==5.15.2 python -m scripts.public_eval."$pool" --reference
@@ -41,9 +41,10 @@ do
 done
 .venv/bin/python -m scripts.public_eval.exchange_inputs
 .venv/bin/python -m scripts.public_eval.cross_inputs
+.venv/bin/python -m scripts.public_eval.owner_inputs
 ```
 
-两次采样均依赖已还原的早期记录，部署产品不依赖这些材料。第二组会对 `exchange-v1/dev.json`、`test.json` 及更早的企业回答做排重。
+三次采样均依赖已还原的早期记录，部署产品不依赖这些材料。第二组会对 `exchange-v1/dev.json`、`test.json` 及更早的企业回答做排重。第三组还会排除第二组来源和重合正文。
 
 ## 复现真实生成
 
@@ -73,7 +74,7 @@ done
 
 ## 分版本重放
 
-以下命令从发布分支的本地 Git 历史导出最小代码，不切换正在使用的工作树。当前版本为 1.60.0。只使用已经重建的首答和本地推理资产。只对符合单条目标的首答重放，X 计入生成成本。第一次重放会产生各版本时间记录。重跑校验状态、使用的引文和请求计数，不要求机器耗时相同。
+以下命令从发布分支的本地 Git 历史导出最小代码，不切换正在使用的工作树。本节仅复现前两轮。请在 [4c15bf7](https://github.com/ceres0/MeetingAgent/commit/4c15bf7e1aa801b95e0977bd3e8f1c1d71d04042) 的完整工作树操作，带上上一步复原的两组输入。后续版本的核验文件指纹和服务版本已改变，不能直接代替 1.60.0。只使用已经重建的首答和本地推理资产。只对符合单条目标的首答重放，X 计入生成成本。第一次重放会产生各版本时间记录。重跑校验状态、使用的引文和请求计数，不要求机器耗时相同。
 
 ```bash
 set -eu
@@ -103,11 +104,56 @@ done
 
 第一轮 1.57 的服务回放有不同生成提示，是固定同一份已生成首答的反事实比较。脚本强制记录并核对实际提示、发送内容和请求次数。两种提示的端到端比较另有独立分母。第二轮都使用旧提示。可选 NLI 结果与默认结果独立。
 
+## 第三轮的角色题
+
+先在 [ecdbbf0](https://github.com/ceres0/MeetingAgent/commit/ecdbbf0973a9076e1064ce4819496ff3a04a6433) 的完整工作树生成第三轮题目和只引用复读。按上文准备本机模型、前两轮抽样及本轮的 `owner.json`。批次文件也使用 `cross-*` 前缀，保存在独立的 `data/local/owner-v1` 目录，不要和上一组混用。
+
+```bash
+set -eu
+export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TOKENIZERS_PARALLELISM=false
+for size in small large
+do
+  PYTHONPATH=src "$modelpy" -m scripts.public_eval.owner_wire --generate "$size"
+done
+PYTHONPATH=src "$modelpy" -m scripts.public_eval.owner_wire --reader "$reader_dir"
+```
+
+复读模型只对引文作判断，交换选项顺序。新机器复跑不应覆盖已封存的时长和投票。将 `owner-v1` 中的生成文件、分批文件和原始 `owner.json` 放回发布工作树同名目录。须先完成前两轮 `restore_exchanges`。回到 1.62 工作树，基于下面四个版本运行同答重放。三次历史回放只使用前两轮已封存的纪要。旧版与候选的历史计数必须匹配研发时的记录，交付版的历史动作另作核对。
+
+```bash
+set -eu
+export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TOKENIZERS_PARALLELISM=false
+.venv/bin/python -m scripts.public_eval.owner_wire --restore
+.venv/bin/python -m scripts.public_eval.owner_controls --build
+for v in 74f2b9b 4c15bf7 ecdbbf0
+do
+  mkdir -p "data/local/replay/$v"
+  git archive "$v" src | tar -x -C "data/local/replay/$v"
+done
+for src in data/local/replay/74f2b9b/src data/local/replay/4c15bf7/src data/local/replay/ecdbbf0/src src
+do
+  PYTHONPATH="$src" "$modelpy" -m scripts.public_eval.owner_service --nli data/local/inquiry-1227
+  PYTHONPATH="$src" .venv/bin/python -m scripts.public_eval.owner_controls --score
+done
+for src in data/local/replay/4c15bf7/src data/local/replay/ecdbbf0/src src
+do
+  PYTHONPATH="$src" .venv/bin/python -m scripts.public_eval.owner_history
+done
+.venv/bin/python -m scripts.public_eval.owner_history --report
+.venv/bin/python -m scripts.public_eval.owner_history --shipping
+.venv/bin/python -m scripts.public_eval.owner_report --capture
+.venv/bin/python -m scripts.public_eval.owner_report --release
+.venv/bin/python -m scripts.public_eval.owner_controls --report
+.venv/bin/python -m scripts.public_eval.owner_retention --capture
+```
+
+历史复现使用现有匿名判读。新的人工判读请使用下节独立流程，第三轮用 `--owner`。真实材料或生成输出不同的样本需要另建研究，不能强行接到旧的服务请求、复读结果或主读上。
+
 ## 可选复读与人工裁决
 
 本地复读模型目录按[权重清单](field-validation/exchange-readers.json)创建，以 `reader_dir` 指向这些模型目录的父目录。离线运行 `"$modelpy" -m scripts.public_eval.exchange_second "$reader_dir" test` 可检查背景可见的读者。运行 `"$modelpy" -m scripts.public_eval.cross_reader "$reader_dir" controls dev test cross` 检查只有选中引用的第二种读法。开发组需要额外的本地生成记录。复读按候选和引文去重并对换 A/B 选项次序。运行时间和不同设备的数值误差都不应改写已公布的投票。
 
-[离线判读页](exchange-reader.html)不需要服务器。若本机已还原原文和首答，可以进行两份独立判读和一份争议裁决。每位判读者应在看到自动动作和其他人答案之前独立完成。下列示例为第二轮，第一轮去掉 `--cross`。
+[离线判读页](exchange-reader.html)不需要服务器。若本机已还原原文和首答，可以进行两份独立判读和一份争议裁决。每位判读者应在看到自动动作和其他人答案之前独立完成。下列示例为第二轮，第一轮去掉 `--cross`，第三轮将其改为 `--owner`。
 
 ```bash
 .venv/bin/python -m scripts.public_eval.exchange_human --cross

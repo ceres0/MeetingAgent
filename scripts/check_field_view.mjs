@@ -310,7 +310,46 @@ try {
     });
     await p.setContent(source);
     const count = await p.locator("#choices button").count();
-    assert(count >= 66);
+    assert(count >= 71);
+    const owner = JSON.parse(
+      await readFile(
+        resolve(dirname(file), "field-validation/owner-evaluation.json"),
+        "utf8",
+      ),
+    );
+    const latest = owner.scores[owner.release];
+    assert.match(await p.locator("#focus h2").innerText(), /谁在说，谁在做/);
+    const ratios = () => p.locator("#focus .after .ratio").allTextContents();
+    const choose = (name) =>
+      p.locator("#choices button").filter({ hasText: name }).first().click();
+    assert.deepEqual(await ratios(), [
+      latest.miss + " / " + latest.R,
+      latest.false + " / " + latest.A,
+      latest.by_kind.A[0] + " / " + latest.n,
+    ]);
+    if (out)
+      await p.screenshot({
+        path: resolve(out, "owner-summary-" + width + ".png"),
+      });
+    await choose("参与方核验值得");
+    assert.deepEqual((await ratios()).slice(0, 2), [
+      owner.scores.candidate.miss + " / " + latest.R,
+      owner.scores.candidate.false + " / " + latest.A,
+    ]);
+    await choose("发言、职责和共识");
+    assert.deepEqual(
+      await ratios(),
+      ["主体", "发言", "共识", "暗因"].map((k) => latest.types[k].join(" / ")),
+    );
+    await choose("换一位读者");
+    const modes = p.getByRole("group", { name: "切换判读方式" });
+    await modes.getByRole("button", { name: "共同确认", exact: true }).click();
+    const pair = owner.shared[owner.release];
+    assert.deepEqual(await ratios(), [
+      pair.miss + " / " + pair.R,
+      pair.false + " / " + pair.A,
+    ]);
+    await choose("多轮会议里的漏检");
     const trial = JSON.parse(
       await readFile(
         resolve(dirname(file), "field-validation/cross-evaluation.json"),
@@ -327,6 +366,45 @@ try {
         shipped.useful + " / " + shipped.n,
       ],
     );
+    await p
+      .locator("#choices button")
+      .filter({ hasText: "换一位读者" })
+      .last()
+      .click();
+    const readers = p.getByRole("group", { name: "切换判读方式" });
+    assert.equal(await readers.getByRole("button").count(), 5);
+    for (const [name, key] of [
+      ["只看复读", "secondary"],
+      ["共同确认", "shared"],
+      ["顺序也稳定", "stable"],
+      ["仅明确改变", "direct"],
+      ["主读", "primary"],
+    ]) {
+      const b = readers.getByRole("button", { name, exact: true });
+      await b.focus();
+      await b.press("Enter");
+      assert.equal(await b.getAttribute("aria-pressed"), "true");
+      const r = key === "primary" ? trial.scores : trial.sensitivity[key];
+      const m = r[trial.release];
+      assert.deepEqual(
+        await p.locator("#focus .after .ratio").allTextContents(),
+        [m.miss + " / " + m.R, m.false + " / " + m.A],
+      );
+      const description = await p.locator("#focus .conclusion").innerText();
+      assert.equal(
+        description.includes("未超过"),
+        100 * (m.false - r.base.false) <= 2 * m.A,
+      );
+      assert(
+        await p.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth + 1,
+        ),
+      );
+      if (out && key === "secondary")
+        await p.screenshot({
+          path: resolve(out, "label-sensitivity-" + width + ".png"),
+        });
+    }
     await p
       .locator("#choices button")
       .filter({ hasText: "两件事都是真的" })

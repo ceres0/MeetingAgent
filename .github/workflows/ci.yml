@@ -113,6 +113,12 @@ jobs:
           uv run --frozen --extra codex python -m scripts.public_eval.cross_capacity
           uv run --frozen --extra codex python -m scripts.public_eval.cross_confidence
           uv run --frozen --extra codex python -m scripts.public_eval.cross_recovery
+      - name: Bind participant subtypes, historical regressions and reader conflict bounds
+        run: |
+          uv run --frozen --extra codex python -m scripts.public_eval.owner_report
+          uv run --frozen --extra codex python -m scripts.public_eval.owner_controls
+          uv run --frozen --extra codex python -m scripts.public_eval.owner_stress
+          uv run --frozen --extra codex python -m scripts.public_eval.owner_retention
       - name: Keep the version comparison in sync with the measured results
         run: uv run --extra codex python -m scripts.public_eval.field_scorecard
       - run: uv run --extra codex ruff check .

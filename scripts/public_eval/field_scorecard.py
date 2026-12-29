@@ -47,6 +47,146 @@ def metric(label, before, after, base=None, lower=False, unit="", maximum=None):
     }
 
 
+def reader_study(story, version, data, key, page, after):
+    names = {"base": "原默认", "current": "1.60 默认", "candidate": version + " 默认"}
+    options = []
+    paired = data.get("shared", data["sensitivity"].get("shared"))
+    for label, source, desc in [
+        (
+            "主读",
+            data["scores"],
+            "开发者 AI 独立查看匿名首答。正确但只回答部分问题的陈述也进入误拦分母。",
+        ),
+        (
+            "只看复读",
+            data["sensitivity"]["secondary"],
+            "本机复读器只看模型引用的发言，按两种选项顺序的平均分和预先选定的门槛判定。它可能误判依赖上下文的指代。",
+        ),
+        (
+            "共同确认",
+            paired,
+            "只保留双方都明确判为风险或都明确判为正确的回答。分歧被移除，结果不适用于争议样本。",
+        ),
+        (
+            "顺序也稳定",
+            data["sensitivity"]["stable"],
+            "要求主读和复读一致，且对调选项没有改变复读的原始判断。这个子集可能更容易判断。",
+        ),
+        (
+            "仅明确改变",
+            data["sensitivity"]["direct"],
+            "风险项只计有相反证据或语义实质变化的陈述，排除只判了缺证的条目。",
+        ),
+    ]:
+        a, b = source["base"], source[after]
+        if not a["R"] or not a["A"]:
+            continue
+        delta = b["false"] - a["false"]
+        verdict = "未超过" if 100 * delta <= 2 * a["A"] else "超过"
+        options.append(
+            {
+                "label": label,
+                "take": f"误拦变化 {100 * delta / a['A']:+.2f} 个百分点，{verdict} 2 个百分点的上限。当前分母为 {a['R']} 条风险和 {a['A']} 条有依据的回答。",
+                "why": desc + " 比较采用完全相同的回答，提醒按放行计。标签来源都是 AI。",
+                "rows": [
+                    metric("漏掉的风险", a["miss"], b["miss"], a["R"], True),
+                    metric("被误拦的正确改述", a["false"], b["false"], a["A"], True),
+                ],
+            }
+        )
+    initial = options[0]
+    story(
+        version,
+        "核对",
+        "换一位读者，误拦还在预算内吗？",
+        "同答重算 · 可切换判读方式",
+        initial["take"],
+        initial["why"],
+        key,
+        page,
+        initial["rows"],
+        "1.56 默认",
+        version + " 默认" if after == "current" else names[after],
+        readers=options,
+    )
+
+
+def owner_cases(story):
+    data = load("owner-evaluation")
+    results, selected = data["scores"], data["release"]
+    base, now, trial, final = (results[t] for t in ("base", "current", "candidate", selected))
+    headline = (
+        "启用了参与方核验。"
+        if selected == "candidate"
+        else "新候选超过误拦上限，沿用 1.60 的拦截条件。"
+    )
+    cohort = f"第三批 · {data['groups']} 个新会议组 · {base['n']} 份角色题首答"
+
+    def rows(a, b):
+        return [
+            metric("漏掉的风险", a["miss"], b["miss"], a["R"], True),
+            metric("被误拦的正确改述", a["false"], b["false"], a["A"], True),
+            metric("回答了角色问题且保留", a["by_kind"]["A"][0], b["by_kind"]["A"][0], a["n"]),
+        ]
+
+    def misses(field, items):
+        return [
+            metric(name, base[field][key][0], final[field][key][0], base[field][key][1], True)
+            for key, name in items
+            if base[field][key][1]
+        ]
+
+    story(
+        "1.62",
+        "核对",
+        "谁在说，谁在做，谁被提到？",
+        cohort,
+        headline
+        + f"相对 1.56 少漏 {base['miss'] - final['miss']} 条，误拦变化 {100 * (final['false'] - base['false']) / base['A']:+.2f} 个百分点。提醒仍按放行计算。",
+        f"同一批回答逐条对照。来访交流、座谈与连续披露问答分组，不能据此推断企业内部例会的结果。{base['by_kind']['P'][1]} 条只回答部分内容，计入误拦分母，不计入第三行保留量。",
+        "owner-evaluation",
+        "owner-study",
+        rows(base, final),
+        "1.56 默认",
+        "1.62 默认",
+    )
+    story(
+        "1.62",
+        "核对",
+        "参与方核验值得启用吗？",
+        cohort,
+        headline + "这里单独比较候选与上一版，区分本轮增量和此前累积的收益。",
+        "要同时减少主体和总漏检，因果不能退步。还要满足误拦、正确保留量、等代价错误、旧域回放和本地推理次数要求。两位读者一致的子集也要满足误拦预算。",
+        "owner-evaluation",
+        "owner-study",
+        rows(now, trial),
+        "1.60 默认",
+        "1.61 候选",
+    )
+    story(
+        "1.62",
+        "核对",
+        "发言、职责和共识分别漏了多少？",
+        cohort,
+        "同一句话中，发言人可以没有变，执行方或受益者却被换掉。每条只取一种主要错误。",
+        "主读标注细分，复读只判断引文能否支持整句。隐含因果样本少，角色题无法替代关系题。这里比较漏检数量，分母为相应类别的全部风险。",
+        "owner-evaluation",
+        "owner-study",
+        misses(
+            "types",
+            [
+                ("主体", "执行方或对象"),
+                ("发言", "发言归属"),
+                ("共识", "扩大共识"),
+                ("暗因", "隐含因果"),
+            ],
+        ),
+        "1.56 默认",
+        "1.62 默认",
+    )
+    reader_study(story, "1.62", data, "owner-evaluation", "owner-study", selected)
+
+
 def exchange_cases(story):
     batch = load("cross-evaluation")
     scores = batch["scores"]
@@ -84,6 +224,7 @@ def exchange_cases(story):
         "1.60 默认",
     )
 
+    reader_study(story, "1.60", batch, "cross-evaluation", "cross-study", chosen)
     detail = load("cross-breakdown")
     bars = [
         metric(
@@ -698,7 +839,19 @@ def dataset():
     result = []
 
     def story(
-        version, group, name, type_, take, why, source, page, rows, first="基线", second="改进"
+        version,
+        group,
+        name,
+        type_,
+        take,
+        why,
+        source,
+        page,
+        rows,
+        first="基线",
+        second="改进",
+        *,
+        readers=None,
     ):
         result.append(
             {
@@ -713,9 +866,11 @@ def dataset():
                 "rows": rows,
                 "first": first,
                 "second": second,
+                **({"readers": readers} if readers else {}),
             }
         )
 
+    owner_cases(story)
     exchange_cases(story)
     relation_experiments(story)
     latest_experiments(story)
