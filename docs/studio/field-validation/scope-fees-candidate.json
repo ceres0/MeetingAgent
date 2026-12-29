@@ -1,0 +1,47 @@
+{
+  "actions": "da3c958ac3575400659c214077cd36f433c53c10b0145479f5cd1a82d67955dd",
+  "counts": {
+    "careful": {
+      "alignments": 266,
+      "contrasts": 305,
+      "requests": 250,
+      "scores": 209
+    },
+    "contextual": {
+      "alignments": 266,
+      "contrasts": 305,
+      "requests": 250,
+      "scores": 209
+    },
+    "narrow": {
+      "alignments": 266,
+      "contrasts": 305,
+      "requests": 250,
+      "scores": 209
+    },
+    "new_strict": {
+      "alignments": 174,
+      "contrasts": 174,
+      "requests": 250,
+      "scores": 134
+    },
+    "recover_only": {
+      "alignments": 266,
+      "contrasts": 305,
+      "requests": 250,
+      "scores": 209
+    },
+    "uniform": {
+      "alignments": 266,
+      "contrasts": 305,
+      "requests": 250,
+      "scores": 209
+    },
+    "uniform_high": {
+      "alignments": 266,
+      "contrasts": 305,
+      "requests": 250,
+      "scores": 209
+    }
+  }
+}
