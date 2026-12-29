@@ -1,0 +1,255 @@
+"""Offline, text-free reconciliation for the mixed, multi-statement study."""
+
+from collections import Counter
+
+from scripts.public_eval import clause_pdf, clause_wire
+from scripts.public_eval import clause_service as service
+from scripts.public_eval.bullet_service import INVALID
+from scripts.public_eval.cross_report import set_mode
+from scripts.public_eval.enterprise_archive import ROOT, canonical, load, sha
+from scripts.public_eval.enterprise_verify import require
+from scripts.public_eval.witness_ledger import read_entry, second
+
+FROZEN = "a4c29936fdd9d19bb2e850c45e428da74be4d9d227499e9ad1cc895615421730"
+SHIPPED = {}
+
+
+def verify():
+    require(sha(clause_wire.LOCK.read_bytes()) == FROZEN, "altered freeze")
+    index = load(clause_wire.LOCK)
+    for key, stamp in index["files"].items():
+        p = (ROOT / key).resolve()
+        require(
+            p.is_relative_to(ROOT) and sha(p.read_bytes()) in (stamp, SHIPPED.get(key)),
+            "unregistered build " + key,
+        )
+    sample = load(clause_wire.inputs.SAMPLE)
+    require(
+        sample["archive"] == sha(canonical(clause_pdf.reader().archive()))
+        and sample["material"] == index["cohort"] == load(clause_wire.BIND)["input"]
+        and sample["n"]
+        == sum(v["n"] for v in sample["sources"].values())
+        == len(sample["schedule"]),
+        "wrong sample",
+    )
+    require(
+        sample["sources"]["company"]["n"] + sum(sample["company_losses"].values())
+        == len(clause_pdf.urls())
+        and sample["workshops"] == sha(clause_wire.inputs.workshops.PATH.read_bytes())
+        and len(load(clause_wire.inputs.workshops.PATH)["files"])
+        == sample["n"]
+        - sample["sources"]["company"]["n"]
+        + sum(sample["workshop_losses"].values()),
+        "missing source exclusions",
+    )
+    require(
+        set(r[-1] for r in sample["schedule"]) == set(range(1, sample["clusters"] + 1)),
+        "cluster assignment",
+    )
+    for k, counts in sample["sources"].items():
+        part = [v for v in sample["schedule"] if v[0] == k]
+        require(
+            len(part) == counts["groups"] == counts["n"]
+            and Counter(str(v[1]) for v in part) == counts["turns"]
+            and sum(v[2] >= 3 for v in part) == counts["three_speakers"]
+            and sum(v[3] for v in part) == counts["without_digits"]
+            and sum(v[4] for v in part) == counts["causal_cue"]
+            and sum(v[5] for v in part) == counts["participant_cue"]
+            and [v[6] for v in part] == [v % 2 for v in range(len(part))],
+            "incorrect study strata",
+        )
+    return sample
+
+
+def items(card, sample, gen, votes):
+    total = sample["n"]
+    require(len(card["groups"]) == total and len(card["requests"]) == 2 * total, "missing request")
+    n = len(card["entries"])
+    require(
+        len(votes["codes"]) == len(votes["calibrated"]) == n + 6 * clause_wire.PAIRS
+        and votes["cost"]["calls"] == 2 * len(votes["codes"]),
+        "missing reader",
+    )
+    require(
+        votes["cut"] == 1.75 and votes["offset"] == load(clause_wire.BIND)["dev"]["offset"] == 2.25,
+        "changed reader calibration",
+    )
+    replies = []
+    unique = {}
+    for i, (state, links) in enumerate(card["requests"]):
+        count = i // 2
+        domain, width, people, plain, _, _, question, bucket = sample["schedule"][count]
+        group = card["groups"][count]
+        require(group[:2] == [width, plain] and type(group[2]) is bool, "swapped company")
+        require(
+            (state == "ok" and len(links) == 1)
+            or (state == "multiple" and 2 <= len(links) <= 8)
+            or (state in ("format", "empty") and not links),
+            "lost a statement",
+        )
+        fields = {
+            "key": count,
+            "cluster": bucket,
+            "source": domain,
+            "turns": width,
+            "people": people,
+            "question": ("role", "effect")[question],
+            "plain": plain,
+            "request": i,
+            "model": "small" if group[2] == (i % 2 == 0) else "large",
+        }
+        statements = []
+        for position, refs in links:
+            require(type(position) is int and 1 <= position <= n, "mixing controls")
+            record = (
+                read_entry(width, refs, card["entries"][position - 1]) | fields | {"slot": position}
+            )
+            second(record, votes["codes"][position - 1])
+            adjusted = votes["calibrated"][position - 1]
+            require(
+                len(adjusted) == 2 and set(adjusted) <= set("AR") and record["other"] in adjusted,
+                "impossible average",
+            )
+            record["calibrated_stable"] = adjusted[0] == adjusted[1]
+            if position in unique:
+                require(
+                    unique[position]["key"] == count and unique[position]["refs"] == refs,
+                    "repeated crossing",
+                )
+            unique.setdefault(position, record)
+            statements.append(record)
+        replies.append({"record": fields | {"state": state}, "statements": statements})
+    require(len(unique) == n and set(gen) == {"small", "large"}, "extra vote or missing model")
+    for size, m in gen.items():
+        subset = [r for r in replies if r["record"]["model"] == size]
+        require(
+            len(subset) == m["requests"] == total
+            and m["state"] == Counter(r["record"]["state"] for r in subset)
+            and m["input"] > 0
+            and 0 < m["output"] <= 210 * total
+            and m["multiple_refs"]
+            == sum(
+                len(r["statements"][0]["refs"]) > 1 for r in subset if len(r["statements"]) == 1
+            ),
+            "generation receipts do not match",
+        )
+    return replies, unique
+
+
+def ballots():
+    sample = verify()
+    primary = load(clause_wire.GRADE)
+    votes = load(clause_wire.SECOND)
+    require(
+        primary["freeze"] == FROZEN
+        and primary["input"] == sample["material"]
+        and primary["generation"] == sha(clause_wire.GEN.read_bytes())
+        and votes["first"] == sha(clause_wire.GRADE.read_bytes()),
+        "unregistered readers",
+    )
+    return items(primary, sample, load(clause_wire.GEN), votes)
+
+
+def check_action(status, vector, reply):
+    require(
+        len(vector) == len(reply["statements"])
+        and all(type(v) is int and v in (0, 1, 2) for v in vector),
+        "invalid per-statement action",
+    )
+    if status == "partial":
+        require(0 < vector.count(1) < len(vector), "not partial")
+    elif status == "ok":
+        require(vector or reply["record"]["state"] == "empty", "success without a reviewed item")
+    else:
+        require(status in INVALID and all(x == 1 for x in vector), "unexplained survival")
+
+
+def reconcile(replies, stage, run):
+    require(
+        len(replies) == run["calls"] == len(run["actions"])
+        and run["additional"] == run["inferences"] == 0
+        and 0 <= run["ms"]["p50"] <= run["ms"]["p95"],
+        "model cost changed",
+    )
+    for r, (state, actions) in zip(replies, run["actions"], strict=True):
+        check_action(state, actions, r)
+        r[stage] = state
+        for row, code in zip(r["statements"], actions, strict=True):
+            set_mode(row, stage, code)
+
+
+def load_results(selected=None):
+    replies, unique = ballots()
+    primary = load(clause_wire.GRADE)
+    test = load(service.INDEX)
+    require(test["pack"] == primary["pack"], "wrong controls")
+    panels = {}
+    probes = {}
+    for version, side in service.PANELS.items():
+        if not selected and side == "delivery":
+            continue
+        obj = load(service.target(side))
+        require(
+            obj["version"] == version
+            and primary["pack"] == obj["pack"]
+            and obj["readings"] == sha(clause_wire.GRADE.read_bytes())
+            and set(obj["results"]) == set(service.MODES[side]),
+            "unknown deployment",
+        )
+        if side in ("delivery", "candidate"):
+            for label, mod in [("guard", "claim_guard"), ("service", "intelligence")]:
+                path = "src/meeting_agent/studio/" + mod + ".py"
+                target = (
+                    load(clause_wire.LOCK)["files"][path]
+                    if side == "candidate"
+                    else sha((ROOT / path).read_bytes())
+                )
+                require(target == obj["code"][label], "unknown service digest")
+        for m, data in obj["results"].items():
+            reconcile(replies, m, data)
+            panels[m] = {k: data[k] for k in ("calls", "ms", "additional", "inferences")}
+            probes[m] = [
+                (k, idx, code) for (k, idx), code in zip(test["pairs"], data["probes"], strict=True)
+            ]
+    if selected:
+        require(probes["delivery"] == probes[selected], "controlled actions diverged")
+    for reply in replies:
+        state = reply["previous"]
+        require(
+            all(
+                reply[k] == state for k in ("old", "balanced", "strict", "new_strict", "rank_only")
+            ),
+            "inconsistent precheck",
+        )
+        for k in ("ranked", "isolate", "evidence"):
+            require(
+                reply[k] == state
+                or (
+                    reply[k] == "partial"
+                    and state
+                    in {
+                        "unverified_number",
+                        "unverified_relation",
+                        "unverified_date",
+                        "unverified_quantity",
+                    }
+                ),
+                "incorrect partial recovery",
+            )
+        for v in reply["statements"]:
+            if state == "ok":
+                require(
+                    v["isolate"] == v["previous"] and v["rank_only"] == v["ranked"],
+                    "non-numeric ablation drift",
+                )
+        if selected:
+            require(
+                reply["delivery"] == reply[selected]
+                and all(
+                    v["delivery" + s] == v[selected + s]
+                    for v in reply["statements"]
+                    for s in ("", "_notice")
+                ),
+                "released action changed",
+            )
+    return replies, unique, panels, probes
