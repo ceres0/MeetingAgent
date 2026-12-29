@@ -1,0 +1,109 @@
+{
+  "checks": {
+    "aim": {
+      "pairs": 61,
+      "separated": 0,
+      "stopped_edited": 0,
+      "stopped_plain": 0
+    },
+    "citation": {
+      "pairs": 73,
+      "separated": 73,
+      "stopped_edited": 73,
+      "stopped_plain": 0
+    },
+    "voice": {
+      "pairs": 128,
+      "separated": 128,
+      "stopped_edited": 128,
+      "stopped_plain": 0
+    }
+  },
+  "cost": {
+    "additional": 0,
+    "calls": 258,
+    "inferences": 0,
+    "ms": {
+      "p50": 14.148,
+      "p95": 51.133
+    }
+  },
+  "fresh_requests": 258,
+  "input": "5cf8290bee8a677c51ea9b5e7660ede658bd51c44b275710f62db225b48a88e9",
+  "metrics": {
+    "A": 200,
+    "R": 144,
+    "U": 20,
+    "X": 0,
+    "by_kind": {
+      "A": [
+        154,
+        171
+      ],
+      "C": [
+        23,
+        33
+      ],
+      "O": [
+        23,
+        46
+      ],
+      "P": [
+        24,
+        29
+      ],
+      "S": [
+        12,
+        15
+      ],
+      "T": [
+        30,
+        50
+      ]
+    },
+    "errors": 110,
+    "false": 22,
+    "false_pct": 11.0,
+    "miss": 88,
+    "miss_pct": 61.111,
+    "n": 364,
+    "types": {
+      "\u4e3b\u4f53": [
+        23,
+        30
+      ],
+      "\u5171\u8bc6": [
+        2,
+        4
+      ],
+      "\u53cd\u5411": [
+        0,
+        1
+      ],
+      "\u53d1\u8a00": [
+        5,
+        16
+      ],
+      "\u663e\u56e0": [
+        2,
+        2
+      ],
+      "\u6697\u56e0": [
+        14,
+        20
+      ],
+      "\u6761\u4ef6": [
+        7,
+        10
+      ]
+    },
+    "uncertain_stopped": 6,
+    "usable": 178,
+    "warnings": 28
+  },
+  "old_requests": 1340,
+  "regression": "4fbf9d8f07124e6b266e0b35c1c4d0fed8aeeba80d92972b2c829825938343f2",
+  "selected": "previous",
+  "service": "f6e7e3476485c09932e06f2abd234b32f328871400e5e74f346fe1730ef2b785",
+  "version": "1.68.0"
+}

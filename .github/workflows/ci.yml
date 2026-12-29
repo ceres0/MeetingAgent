@@ -128,6 +128,13 @@ jobs:
           uv run --frozen --extra codex python -m scripts.public_eval.witness_assisted
           uv run --frozen --extra codex python -m scripts.public_eval.witness_triage
           uv run --frozen --extra codex python -m scripts.public_eval.witness_numbers
+      - name: Rebuild the mixed dialogue study and compare the released decision on every statement
+        run: |
+          uv run --frozen --extra codex python -m scripts.public_eval.clause_regression
+          uv run --frozen --extra codex python -m scripts.public_eval.clause_report
+          uv run --frozen --extra codex python -m scripts.public_eval.clause_capacity
+          uv run --frozen --extra codex python -m scripts.public_eval.clause_independent
+          uv run --frozen --extra codex python -m scripts.public_eval.clause_refusals
       - name: Keep the version comparison in sync with the measured results
         run: uv run --extra codex python -m scripts.public_eval.field_scorecard
       - run: uv run --extra codex ruff check .
@@ -156,6 +163,8 @@ jobs:
         run: uv run --frozen --extra speech --group speech-eval python -m scripts.public_eval.cross_refit
       - name: Check the joint support selection on archived numerical data
         run: uv run --frozen --extra speech --group speech-eval python -m scripts.public_eval.link_fit
+      - name: Refit the grouped clause model offline from published numerical features
+        run: uv run --frozen --extra speech --group speech-eval python -m scripts.public_eval.clause_fit
       - name: Preserve reports even on failure
         if: always()
         uses: actions/upload-artifact@v4

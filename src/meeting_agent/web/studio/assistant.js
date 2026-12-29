@@ -395,6 +395,73 @@ const valueRejections = new Set([
   "unverified_date",
   "unverified_relation",
 ]);
+// A rejected payload may supply navigation IDs. A person must reselect
+// evidence from scratch and supply their own wording for a fresh check.
+function manualReview(ids, valid) {
+  const options = ids.map((id) => {
+    const turn = S.byId.get(id);
+    const ok = Array.from(turn.text).length <= 1000;
+    return {
+      turn,
+      pick: ok ? choice("选第 " + id.slice(1) + " 段", false, refresh) : null,
+    };
+  });
+  function marked() {
+    return options.filter((o) => o.pick?.node.checked).map((o) => o.turn);
+  }
+  const tally = h("span", {
+    role: "status",
+    class: "tiny muted",
+    "aria-live": "polite",
+  });
+  const start = btn(
+    "用所选原话核对一句",
+    () => {
+      const chosen = marked();
+      if (
+        !valid() ||
+        !dialog.open ||
+        !tally.isConnected ||
+        !chosen.length ||
+        chosen.length > 5 ||
+        !chosen.every(
+          (t) => S.byId.get(t.id) === t && t.part === chosen[0].part,
+        )
+      ) {
+        closeModal();
+        toast("原话有变化，请重新打开。");
+        return;
+      }
+      sentenceDialog(
+        chosen[0],
+        chosen.map((t) => t.id),
+        "",
+        true,
+      );
+    },
+    "btn sm primary",
+  );
+  function refresh() {
+    const chosen = marked();
+    for (const { turn, pick } of options) {
+      if (pick)
+        pick.node.disabled =
+          !pick.node.checked &&
+          (chosen.length >= 5 ||
+            (chosen.length > 0 && turn.part !== chosen[0].part));
+    }
+    start.disabled = !chosen.length;
+    tally.textContent = "已选 " + chosen.length + " / 5 段";
+  }
+  refresh();
+  return {
+    picks: options.map(
+      (o) => o.pick?.view || sub("此段超过 1,000 字，仅供查看。"),
+    ),
+    tools: options.some((o) => o.pick) && [tally, start],
+  };
+}
+
 // These IDs are a navigation aid, never citations for an accepted answer.
 function rejectedSources(job) {
   const doc = S.doc;
@@ -424,6 +491,13 @@ function rejectedSources(job) {
         job.content_revision !== doc.content_revision
       )
         return;
+      const manual = manualReview(
+        ids,
+        () =>
+          S.doc === doc &&
+          job.source_revision === doc.source_revision &&
+          job.content_revision === doc.content_revision,
+      );
       modal(
         "回看未采用回答的来源",
         hint(
@@ -432,6 +506,10 @@ function rejectedSources(job) {
             : "单条回答最多引用 5 段。以下发言来自本次发送的内容，尚未核实与问题的关系。模型改述未保存，也没有自动重试。",
           "alert",
         ),
+        manual.tools &&
+          sub(
+            "可从同一文件选 1 到 5 段原话，自己写一句纪要核对。勾选不会提交内容，也不调用模型。",
+          ),
         ids.map((id, i) => {
           const t = S.byId.get(id);
           return div(
@@ -442,6 +520,7 @@ function rejectedSources(job) {
               span("muted tiny", stamp(t)),
             ),
             h("p", "flow-text", t.text),
+            manual.picks[i],
             btn(
               "定位原话",
               () => {
@@ -460,7 +539,7 @@ function rejectedSources(job) {
             ),
           );
         }),
-        buttons(btn("关闭", closeModal, "btn")),
+        buttons(btn("关闭", closeModal, "btn"), manual.tools),
       );
     },
     "btn sm",

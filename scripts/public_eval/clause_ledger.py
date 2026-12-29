@@ -11,7 +11,9 @@ from scripts.public_eval.enterprise_verify import require
 from scripts.public_eval.witness_ledger import read_entry, second
 
 FROZEN = "a4c29936fdd9d19bb2e850c45e428da74be4d9d227499e9ad1cc895615421730"
-SHIPPED = {}
+SHIPPED = {
+    "src/meeting_agent/studio/clause_policy.py": "8dd61d5ba5247ca5d630952ff2a1312fd7c0d3bffa27c004933c9f53b45127bb",
+}
 
 
 def verify():
