@@ -1,0 +1,254 @@
+"""Verify the paired action ledger from anonymous data; capture additionally requires local inputs."""
+
+from collections import Counter
+
+from scripts.public_eval import link_pdf
+from scripts.public_eval import link_wire as wire
+from scripts.public_eval.cross_inputs import facts
+from scripts.public_eval.cross_report import record_decisions, set_mode, validate_reading
+from scripts.public_eval.cross_subtypes import GROUPS
+from scripts.public_eval.enterprise_archive import PUBLIC, ROOT, canonical, load, sha
+from scripts.public_eval.enterprise_replay import quantiles
+from scripts.public_eval.enterprise_verify import require
+from scripts.public_eval.exchange_report import action
+from scripts.public_eval.link_inputs import DISCUSSIONS
+from scripts.public_eval.link_service import PROMPT, VERSIONS
+from scripts.public_eval.owner_metrics import PRIMARY
+
+FROZEN = "fce16866f79eaadd6b809b08b01424362fd8854ad36954e0223eb31277b22e8f"
+TABLE = PUBLIC / "link-decisions.json"
+LIVE = PUBLIC / "link-delivery.json"
+MODES = ("daily", "balanced", "strict", "nli")
+NAMES = ("", "_balanced", "_strict", "_net")
+COLS = (
+    "group",
+    "source",
+    "turns",
+    "people",
+    "plain",
+    "cause",
+    "participant",
+    "model",
+    "state",
+    "refs",
+)
+LATER = {}
+
+
+def method(stage, suffix):
+    return suffix[1:] if stage == "base" and suffix in ("_balanced", "_strict") else stage + suffix
+
+
+def verify():
+    require(sha(wire.LOCK.read_bytes()) == FROZEN, "changed protocol")
+    lock = load(wire.LOCK)
+    for name, expected in lock["files"].items():
+        path = (ROOT / name).resolve()
+        require(
+            path.is_relative_to(ROOT) and sha(path.read_bytes()) in (expected, LATER.get(name)),
+            "unrecognized revision: " + name,
+        )
+    sample = load(wire.SAMPLE)
+    require(
+        sha(wire.QUESTION.encode()) == lock["prompt"]
+        and sample["input"] == lock["input"]
+        and sha(DISCUSSIONS.read_bytes()) == sample["discussions"]
+        and sample["archive"] == sha(canonical(link_pdf.reader().archive())),
+        "changed cohort",
+    )
+    loss = sample["losses"]
+    require(
+        len(link_pdf.urls())
+        == sum(v for k, v in loss.items() if k != "discussion_no_window")
+        + sample["sources"]["briefing"]["groups"]
+        and sample["sources"]["discussion"]["groups"] + loss["discussion_no_window"]
+        == len(load(DISCUSSIONS)["blobs"]),
+        "lost a discussion or briefing",
+    )
+    return sample
+
+
+def replay(stage, pack):
+    f = wire.HOME / f"link-{stage}-wire.json"
+    report = load(f)
+    require(
+        report["input"] == sha(canonical(pack)) and VERSIONS[report["version"]] == stage,
+        "wrong run",
+    )
+    actions = []
+    times = []
+    for raw, observed in zip(pack["rows"], report["rows"], strict=True):
+        require((raw["id"], raw["status"]) == (observed["id"], observed["state"]), "out of order")
+        if raw["status"] != "ok":
+            actions.append([1, 1, 1, 1, 0])
+            continue
+        require(
+            all(observed[m]["prompt"] == PROMPT for m in MODES)
+            and not any(observed[m]["attempts"] for m in MODES[:-1]),
+            "model cost changed",
+        )
+        times.append(observed["ms"])
+        actions.append([action(observed[m]) for m in MODES] + [observed["nli"]["attempts"]])
+    return actions, quantiles(times), sha(f.read_bytes())
+
+
+def metadata():
+    with wire.study() as session, session.isolated() as engine:
+        pack, ordering = session.packet()
+        hashes, observations = engine.panel("cross")
+    seal = load(wire.GRADE)
+    require(
+        seal["pack"] == sha(canonical(pack))
+        and seal["order"] == sha(canonical(ordering))
+        and hashes == seal["generations"]
+        and len(ordering) == seal["unique"],
+        "different candidates",
+    )
+    groups = {}
+    out = []
+    for source, answers in observations:
+        key, domain, code, _, flags, turns = source
+        group = groups.setdefault((domain, code), len(groups) + 1)
+        for name, _, state, refs, _ in answers:
+            response = pack["rows"][len(out)]
+            require(
+                response["id"] == key + "-" + name and state == response["status"], "unpaired reply"
+            )
+            out.append([group, domain, len(turns), *flags, name.split("-")[0], state, refs])
+    return out, pack
+
+
+def record(path, shipping=False):
+    rows, pack = metadata()
+    body = {
+        "states": {},
+        "timing": {},
+        "replays": {},
+        "labels": sha(wire.GRADE.read_bytes()),
+        "subtypes": sha(wire.TYPES.read_bytes()),
+    }
+    if not shipping:
+        body.update(columns=list(COLS), metadata=rows)
+    else:
+        require(load(TABLE)["metadata"] == rows, "different shipped inputs")
+    for stage in ("release",) if shipping else PRIMARY:
+        body["states"][stage], body["timing"][stage], body["replays"][stage] = replay(stage, pack)
+    record_decisions(path, body)
+
+
+def apply(rows, actions, stage):
+    for r, values in zip(rows, actions, strict=True):
+        require(len(values) == 5, "missing action")
+        for suffix, v in zip(NAMES, values[:4], strict=True):
+            set_mode(r, method(stage, suffix), v)
+        calls = values[-1]
+        require(
+            type(calls) is int and 0 <= calls <= int(r["state"] == "ok"),
+            "invalid optional inference",
+        )
+        r[stage + "_calls"] = calls
+        require(r[stage] != "stop" or r[method(stage, "_strict")] == "stop", "strict veto lost")
+
+
+def data():
+    sample = verify()
+    primary, reader, types, gen, ledger = map(
+        load, (wire.GRADE, wire.SECOND, wire.TYPES, wire.GEN, TABLE)
+    )
+    require(
+        primary["input"] == sample["input"]
+        and ledger["columns"] == list(COLS)
+        and ledger["labels"] == types["main"] == sha(wire.GRADE.read_bytes())
+        and ledger["subtypes"] == sha(wire.TYPES.read_bytes())
+        and set(ledger["states"]) == set(PRIMARY)
+        and len(ledger["metadata"]) == 2 * sample["n"],
+        "wrong paired ledger",
+    )
+    require(
+        primary["generations"]
+        == reader["generations"]
+        == {n + "-prior": d["digest"] for n, d in gen.items()}
+        and reader["threshold"] == 1.75
+        and reader["cost"]["calls"] == primary["unique"] * 2,
+        "different generators or secondary sample",
+    )
+    rows = []
+    for values, tag, detail, votes in zip(
+        ledger["metadata"], primary["grades"], types["types"], reader["codes"], strict=True
+    ):
+        r = dict(zip(COLS, values, strict=True))
+        require(
+            r["source"] in ("briefing", "discussion")
+            and r["turns"] in (4, 5)
+            and 2 <= r["people"] <= r["turns"]
+            and type(r["group"]) is int
+            and r["group"] >= 1
+            and all(type(r[k]) is bool for k in ("plain", "cause", "participant")),
+            "lost source",
+        )
+        require(
+            r["state"] in ("ok", "format", "empty", "multiple")
+            and bool(r["refs"]) == (r["state"] == "ok")
+            and len(set(r["refs"])) == len(r["refs"]) <= 5
+            and all(type(p) is int and 1 <= p <= r["turns"] for p in r["refs"]),
+            "bad references",
+        )
+        validate_reading(r, tag)
+        require(detail in GROUPS.get(tag[0], ("",)), "bad diagnosis")
+        require(
+            (
+                votes == "XXXX"
+                if r["state"] != "ok"
+                else len(votes) == 4 and set(votes) <= set("ARU") and votes[1] in "AR"
+            ),
+            "invalid secondary vote",
+        )
+        r.update(
+            key=(r["source"], r["group"]),
+            detail=detail,
+            other=votes[1],
+            raw=votes[0],
+            stable=votes[2] == votes[3],
+        )
+        rows.append(r)
+    for stage in PRIMARY:
+        apply(rows, ledger["states"][stage], stage)
+    require(
+        0 < primary["unique"] <= sum(r["state"] == "ok" for r in rows)
+        and len({r["key"] for r in rows}) == sample["groups"] == len({r["group"] for r in rows}),
+        "panel count",
+    )
+    for a, b in zip(rows[::2], rows[1::2], strict=True):
+        require(
+            {a["model"], b["model"]} == {"small", "large"} and all(a[k] == b[k] for k in COLS[:7]),
+            "different samples by model",
+        )
+    for k, info in gen.items():
+        batch = [r for r in rows if r["model"] == k]
+        require(
+            Counter(r["state"] for r in batch) == info["state"]
+            and len(batch) == info["requests"]
+            and sum(len(r["refs"]) > 1 for r in batch) == info["multiple_refs"],
+            "answer coverage",
+        )
+    for k, v in sample["sources"].items():
+        part = [r for r in rows[::2] if r["source"] == k]
+        summary = facts(
+            [
+                [
+                    None,
+                    k,
+                    r["key"],
+                    None,
+                    [r["people"], r["plain"], r["cause"], r["participant"]],
+                    [None] * r["turns"],
+                ]
+                for r in part
+            ]
+        )
+        require(
+            summary == v
+            and max(Counter(x["key"] for x in part).values()) <= (1 if k == "briefing" else 3),
+            "different mix of turns",
+        )
+    return rows
