@@ -395,7 +395,64 @@ try {
     });
     await p.setContent(source);
     const count = await p.locator("#choices button").count();
-    assert(count >= 71);
+    assert(count >= 77);
+    const newest = JSON.parse(
+      await readFile(
+        resolve(dirname(file), "field-validation/link-evaluation.json"),
+        "utf8",
+      ),
+    );
+    const live = JSON.parse(
+      await readFile(
+        resolve(dirname(file), "field-validation/link-shipping.json"),
+        "utf8",
+      ),
+    ).daily;
+    const ratios = () => p.locator("#focus .after .ratio").allTextContents();
+    const choose = (name) =>
+      p.locator("#choices button").filter({ hasText: name }).first().click();
+    assert.match(await p.locator("#focus h2").innerText(), /措施和效果之间/);
+    assert.deepEqual(await ratios(), [
+      live.miss + " / " + live.R,
+      live.false + " / " + live.A,
+      live.by_kind.A[0] + " / " + live.n,
+    ]);
+    if (out)
+      await p.screenshot({
+        path: resolve(out, "link-summary-" + width + ".png"),
+      });
+    await choose("隐含因果、明确原因和条件");
+    const pairsToCheck = [
+      live.types["暗因"],
+      live.types["显因"],
+      live.types["条件"],
+      live.by_kind.T,
+    ];
+    assert.deepEqual(
+      await ratios(),
+      pairsToCheck.filter((v) => v[1] > 0).map((p) => p.join(" / ")),
+    );
+    await choose("为什么继续保留");
+    assert.equal(
+      (await ratios())[0],
+      newest.scores.candidate.miss + " / " + live.R,
+    );
+    await choose("换一位读者");
+    const latestModes = p.getByRole("group", { name: "切换判读方式" });
+    await latestModes
+      .getByRole("button", { name: "只看复读", exact: true })
+      .click();
+    const reviewed = newest.sensitivity.secondary[newest.release];
+    assert.deepEqual(await ratios(), [
+      reviewed.miss + " / " + reviewed.R,
+      reviewed.false + " / " + reviewed.A,
+    ]);
+    await choose("相同名额能多找");
+    assert.equal((await ratios())[0], "32 / 35");
+    assert.equal((await ratios())[1], "55 / 56");
+    await choose("多条回答被整体");
+    assert.deepEqual(await ratios(), ["77 / 328", "168 / 328", "21 / 328"]);
+    await choose("谁在说，谁在做");
     const owner = JSON.parse(
       await readFile(
         resolve(dirname(file), "field-validation/owner-evaluation.json"),
@@ -404,9 +461,6 @@ try {
     );
     const latest = owner.scores[owner.release];
     assert.match(await p.locator("#focus h2").innerText(), /谁在说，谁在做/);
-    const ratios = () => p.locator("#focus .after .ratio").allTextContents();
-    const choose = (name) =>
-      p.locator("#choices button").filter({ hasText: name }).first().click();
     assert.deepEqual(await ratios(), [
       latest.miss + " / " + latest.R,
       latest.false + " / " + latest.A,
@@ -426,7 +480,11 @@ try {
       await ratios(),
       ["主体", "发言", "共识", "暗因"].map((k) => latest.types[k].join(" / ")),
     );
-    await choose("换一位读者");
+    await p
+      .locator("#choices button")
+      .filter({ hasText: "换一位读者" })
+      .nth(1)
+      .click();
     const modes = p.getByRole("group", { name: "切换判读方式" });
     await modes.getByRole("button", { name: "共同确认", exact: true }).click();
     const pair = owner.shared[owner.release];

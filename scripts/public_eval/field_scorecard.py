@@ -111,6 +111,132 @@ def reader_study(story, version, data, key, page, after):
     )
 
 
+def link_cases(story):
+    data = load("link-evaluation")
+    report = load("link-shipping")
+    final = report["daily"]
+    old = data["scores"]["base"]
+    trial = data["scores"]["candidate"]
+    prior = data["scores"]["current"]
+    retest = data["readers"]["retest"]
+    change = 100 * (final["false"] - old["false"]) / old["A"]
+    outcome = "在预算内" if 100 * (final["false"] - old["false"]) <= 2 * old["A"] else "超出预算"
+    cohort = f"第四批 · {data['groups']} 个新会议组 · {final['n']} 份首答"
+    story(
+        "1.64",
+        "核对",
+        "措施和效果之间有依据吗？",
+        cohort,
+        f"日常模式相对 1.56 少漏 {old['miss'] - final['miss']} 条，主读误拦变化 {change:+.2f} 个百分点，{outcome}。相对 1.62 的撤下决定保持不变。",
+        "这批重点问谁采取了什么措施、意图和结果。来源包括 157 家公司的连续说明会问答及 4 场行业讨论。提醒算放行，最后一行剔除了正确但不回应问题的片段。结果只能说明公开样本的表现。",
+        "link-shipping",
+        "link-study",
+        [
+            metric("漏掉的风险", old["miss"], final["miss"], old["R"], True),
+            metric("正确回答被误拦", old["false"], final["false"], old["A"], True),
+            metric("回应问题且保留", old["by_kind"]["A"][0], final["by_kind"]["A"][0], old["n"]),
+        ],
+        "1.56 默认",
+        "1.64 默认",
+    )
+    story(
+        "1.64",
+        "核对",
+        "隐含因果、明确原因和条件",
+        cohort,
+        "把两件事写成目的或手段，也可能引入没有依据的因果。每条风险只取一个主要错误。",
+        "先按支持的陈述区分因果与角色变化，再核对关系方向。原始复读器只判断整句有无依据，因此不直接验证这些细分标签。",
+        "link-evaluation",
+        "link-study",
+        [
+            metric(title, old[section][k][0], final[section][k][0], old[section][k][1], True)
+            for section, k, title in (
+                ("types", "暗因", "隐含联系漏检"),
+                ("types", "显因", "明示原因漏检"),
+                ("types", "条件", "前提变化漏检"),
+                ("by_kind", "T", "归属错位漏检"),
+            )
+            if old[section][k][1]
+        ],
+        "1.56 默认",
+        "1.64 默认",
+    )
+    story(
+        "1.63",
+        "决策",
+        "为什么继续保留原拦截条件？",
+        cohort,
+        "下面只看本轮新候选。第三批历史回归中，1.56 误拦 4/76，1.63 达到 6/76，累计多了 2.63 个百分点。只要一个历史组超出预算，就不启用新增拦截。",
+        "这里比较同一批改述，左侧是已发布的 1.62，右侧为未启用的 1.63 候选。对照原话和评分都不追加用户生成调用。",
+        "link-evaluation",
+        "link-study",
+        [
+            metric("漏掉的风险", prior["miss"], trial["miss"], old["R"], True),
+            metric("正确回答被误拦", prior["false"], trial["false"], old["A"], True),
+            metric(
+                "因果或条件漏检",
+                prior["by_kind"]["C"][0],
+                trial["by_kind"]["C"][0],
+                old["by_kind"]["C"][1],
+                True,
+            ),
+        ],
+        "1.62 默认",
+        "1.63 候选",
+    )
+    reader_study(story, "1.64", data, "link-evaluation", "link-study", data["release"])
+    second = load("cross-capacity")
+    third = load("owner-stress")["pairs"]["base.current"]["equal_capacity"]
+    fourth = load("link-stress")["pairs"]["base.current"]["equal_capacity"]
+    story(
+        "1.64",
+        "决策",
+        "相同名额能多找几条风险？",
+        "三批独立对照 · 分层匹配名额",
+        "每行在同一批、同一组疑点里比较。两种分配方式使用相同名额，条形越长表示其中命中的风险越多。",
+        f"按来源和模型固定名额，用引文少优先作对照。名额取自日常策略的实际选择，因此只比较这批的排序效果。第四批还穿插了 {retest['total']} 条不计入分母的重复题，同一 AI 前后有 {retest['same']} 次支持、风险或难判结论相同。",
+        "link-stress",
+        "link-study",
+        [
+            metric(title, s["fewest_first"].get("R", 0), s["candidate"].get("R", 0), s["quota"])
+            for title, s in (
+                ("第二批 · 混合题", second),
+                ("第三批 · 角色题", third),
+                ("第四批 · 措施题", fourth),
+            )
+            if s["quota"]
+        ],
+        "按引文少优先",
+        "日常自动选择",
+    )
+
+    busy = load("bullet-evaluation")["sets"]
+    total = busy["all"]
+    a, b = total["requests"]["base"], total["requests"]["release"]
+    story(
+        "1.64",
+        "核对",
+        "多条回答被整体退回会漏算什么？",
+        "补充诊断 · 全部 328 次原始请求",
+        "原评测只统计输出一条陈述的回答。这里另查所有回答，确认至少一条风险仍然可见的次数，也看能直接使用的回答。",
+        f"多条回答共 131 份。{b['whole_failed']} 次请求未通过格式或数值检查，连带少显示 {b['supported_lost_on_error']} 条正确陈述。安全可用要求至少一条实质回答，且所有可见陈述均有依据。补充样本不改变原准入。",
+        "bullet-evaluation",
+        "link-study",
+        [
+            metric("仍有风险的请求", a["risk_visible"], b["risk_visible"], a["requests"], True),
+            metric(
+                "全部可见内容有依据且回应",
+                a["only_supported_and_useful"],
+                b["only_supported_and_useful"],
+                a["requests"],
+            ),
+            metric("整份未通过前置检查", a["whole_failed"], b["whole_failed"], a["requests"], True),
+        ],
+        "1.56 默认",
+        "1.64 默认",
+    )
+
+
 def owner_cases(story):
     data = load("owner-evaluation")
     results, selected = data["scores"], data["release"]
@@ -870,6 +996,7 @@ def dataset():
             }
         )
 
+    link_cases(story)
     owner_cases(story)
     exchange_cases(story)
     relation_experiments(story)

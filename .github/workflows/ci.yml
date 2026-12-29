@@ -119,6 +119,10 @@ jobs:
           uv run --frozen --extra codex python -m scripts.public_eval.owner_controls
           uv run --frozen --extra codex python -m scripts.public_eval.owner_stress
           uv run --frozen --extra codex python -m scripts.public_eval.owner_retention
+      - name: Verify reviewer repetition, relationship gates and whole-response losses
+        run: |
+          uv run --frozen --extra codex python -m scripts.public_eval.link_report
+          uv run --frozen --extra codex python -m scripts.public_eval.bullet_report
       - name: Keep the version comparison in sync with the measured results
         run: uv run --extra codex python -m scripts.public_eval.field_scorecard
       - run: uv run --extra codex ruff check .
@@ -145,6 +149,8 @@ jobs:
         run: uv run --frozen --extra speech --group speech-eval pytest -q tests/studio/test_speech*.py
       - name: Refit the local verifier from historical numeric observations
         run: uv run --frozen --extra speech --group speech-eval python -m scripts.public_eval.cross_refit
+      - name: Check the joint support selection on archived numerical data
+        run: uv run --frozen --extra speech --group speech-eval python -m scripts.public_eval.link_fit
       - name: Preserve reports even on failure
         if: always()
         uses: actions/upload-artifact@v4
