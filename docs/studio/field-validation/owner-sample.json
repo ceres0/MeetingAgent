@@ -1,0 +1,52 @@
+{
+  "archive": "88a33371185e8adb5973571d15a8ef0ea8e5ba1b9a2958ba2f7b44a1b1411009",
+  "groups": 90,
+  "input": "7e59131368cd8cf423a3481cb1bd8c24fbee2dc437c72748f7274678a03f1d04",
+  "losses": {
+    "date": 8,
+    "forum_no_window": 3,
+    "identity": 4,
+    "no_eligible_pair": 61,
+    "previous": 6,
+    "visit_no_window": 3
+  },
+  "n": 126,
+  "sources": {
+    "forum": {
+      "causal_cue": 9,
+      "groups": 7,
+      "n": 10,
+      "participant_cue": 8,
+      "three_speakers": 6,
+      "turns": {
+        "4": 4,
+        "5": 6
+      },
+      "without_digits": 9
+    },
+    "record": {
+      "causal_cue": 14,
+      "groups": 40,
+      "n": 40,
+      "participant_cue": 30,
+      "three_speakers": 0,
+      "turns": {
+        "4": 40
+      },
+      "without_digits": 12
+    },
+    "visit": {
+      "causal_cue": 69,
+      "groups": 43,
+      "n": 76,
+      "participant_cue": 60,
+      "three_speakers": 36,
+      "turns": {
+        "4": 7,
+        "5": 69
+      },
+      "without_digits": 62
+    }
+  },
+  "visits": "af0b3e8fc4a96edb75d4b8520b913613f6ee08b01f868abdc19afcbf8b652142"
+}
