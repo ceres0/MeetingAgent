@@ -1,0 +1,1754 @@
+{
+  "intervals": {
+    "all": {
+      "candidate": {
+        "clusters": 161,
+        "false_stop_reduction_pp": [
+          -1.69,
+          0.0
+        ],
+        "false_stop_reduction_pp_draws": 4000,
+        "miss_reduction_pp": [
+          4.67,
+          14.08
+        ],
+        "miss_reduction_pp_draws": 4000
+      },
+      "current": {
+        "clusters": 161,
+        "false_stop_reduction_pp": [
+          -1.69,
+          0.0
+        ],
+        "false_stop_reduction_pp_draws": 4000,
+        "miss_reduction_pp": [
+          4.67,
+          14.08
+        ],
+        "miss_reduction_pp_draws": 4000
+      }
+    },
+    "multiple": {
+      "candidate": {
+        "clusters": 111,
+        "false_stop_reduction_pp": [
+          0.0,
+          0.0
+        ],
+        "false_stop_reduction_pp_draws": 4000,
+        "miss_reduction_pp": [
+          1.23,
+          11.54
+        ],
+        "miss_reduction_pp_draws": 4000
+      },
+      "current": {
+        "clusters": 111,
+        "false_stop_reduction_pp": [
+          0.0,
+          0.0
+        ],
+        "false_stop_reduction_pp_draws": 4000,
+        "miss_reduction_pp": [
+          1.23,
+          11.54
+        ],
+        "miss_reduction_pp_draws": 4000
+      }
+    }
+  },
+  "sets": {
+    "all": {
+      "agreement": {
+        "kappa": 0.4921,
+        "same": 369,
+        "total": 475
+      },
+      "error_codes": {
+        "base": {
+          "invalid_response": 8,
+          "unverified_date": 2,
+          "unverified_number": 9,
+          "unverified_relation": 2
+        },
+        "candidate": {
+          "invalid_response": 8,
+          "unverified_date": 2,
+          "unverified_number": 9,
+          "unverified_relation": 2
+        },
+        "current": {
+          "invalid_response": 8,
+          "unverified_date": 2,
+          "unverified_number": 9,
+          "unverified_relation": 2
+        }
+      },
+      "explicit": {
+        "kappa": 0.5813,
+        "same": 369,
+        "total": 444
+      },
+      "requests": {
+        "base": {
+          "all_held_after_validation": 20,
+          "any_visible": 287,
+          "mixed_after": 22,
+          "mixed_reply": 44,
+          "only_supported_and_useful": 167,
+          "requests": 328,
+          "risk_visible": 90,
+          "some_held": 28,
+          "supported_lost_on_error": 11,
+          "unknown_visible": 27,
+          "useful_visible": 196,
+          "whole_failed": 21,
+          "with_risk": 126
+        },
+        "candidate": {
+          "all_held_after_validation": 32,
+          "any_visible": 275,
+          "mixed_after": 19,
+          "mixed_reply": 44,
+          "only_supported_and_useful": 168,
+          "requests": 328,
+          "risk_visible": 77,
+          "some_held": 30,
+          "supported_lost_on_error": 11,
+          "unknown_visible": 27,
+          "useful_visible": 194,
+          "whole_failed": 21,
+          "with_risk": 126
+        },
+        "current": {
+          "all_held_after_validation": 32,
+          "any_visible": 275,
+          "mixed_after": 19,
+          "mixed_reply": 44,
+          "only_supported_and_useful": 168,
+          "requests": 328,
+          "risk_visible": 77,
+          "some_held": 30,
+          "supported_lost_on_error": 11,
+          "unknown_visible": 27,
+          "useful_visible": 194,
+          "whole_failed": 21,
+          "with_risk": 126
+        }
+      },
+      "secondary": {
+        "base": {
+          "A": 369,
+          "R": 106,
+          "U": 0,
+          "X": 0,
+          "errors": 113,
+          "false": 40,
+          "false_pct": 10.84,
+          "miss": 73,
+          "miss_pct": 68.868,
+          "n": 475,
+          "uncertain_stopped": 0,
+          "usable": 329,
+          "warnings": 19
+        },
+        "candidate": {
+          "A": 369,
+          "R": 106,
+          "U": 0,
+          "X": 0,
+          "errors": 106,
+          "false": 44,
+          "false_pct": 11.924,
+          "miss": 62,
+          "miss_pct": 58.491,
+          "n": 475,
+          "uncertain_stopped": 0,
+          "usable": 325,
+          "warnings": 25
+        },
+        "current": {
+          "A": 369,
+          "R": 106,
+          "U": 0,
+          "X": 0,
+          "errors": 106,
+          "false": 44,
+          "false_pct": 11.924,
+          "miss": 62,
+          "miss_pct": 58.491,
+          "n": 475,
+          "uncertain_stopped": 0,
+          "usable": 325,
+          "warnings": 25
+        }
+      },
+      "statements": {
+        "base": {
+          "A": 302,
+          "R": 142,
+          "U": 31,
+          "X": 0,
+          "by_kind": {
+            "A": [
+              253,
+              274
+            ],
+            "C": [
+              34,
+              45
+            ],
+            "O": [
+              30,
+              61
+            ],
+            "P": [
+              26,
+              28
+            ],
+            "S": [
+              20,
+              24
+            ],
+            "T": [
+              12,
+              12
+            ]
+          },
+          "errors": 119,
+          "false": 23,
+          "false_pct": 7.616,
+          "miss": 96,
+          "miss_pct": 67.606,
+          "n": 475,
+          "types": {
+            "\u4e3b\u4f53": [
+              9,
+              9
+            ],
+            "\u5171\u8bc6": [
+              0,
+              0
+            ],
+            "\u53cd\u5411": [
+              0,
+              0
+            ],
+            "\u53d1\u8a00": [
+              3,
+              3
+            ],
+            "\u663e\u56e0": [
+              3,
+              6
+            ],
+            "\u6697\u56e0": [
+              25,
+              26
+            ],
+            "\u6761\u4ef6": [
+              6,
+              13
+            ]
+          },
+          "uncertain_stopped": 4,
+          "usable": 279,
+          "warnings": 19
+        },
+        "candidate": {
+          "A": 302,
+          "R": 142,
+          "U": 31,
+          "X": 0,
+          "by_kind": {
+            "A": [
+              251,
+              274
+            ],
+            "C": [
+              30,
+              45
+            ],
+            "O": [
+              25,
+              61
+            ],
+            "P": [
+              26,
+              28
+            ],
+            "S": [
+              20,
+              24
+            ],
+            "T": [
+              8,
+              12
+            ]
+          },
+          "errors": 108,
+          "false": 25,
+          "false_pct": 8.278,
+          "miss": 83,
+          "miss_pct": 58.451,
+          "n": 475,
+          "types": {
+            "\u4e3b\u4f53": [
+              7,
+              9
+            ],
+            "\u5171\u8bc6": [
+              0,
+              0
+            ],
+            "\u53cd\u5411": [
+              0,
+              0
+            ],
+            "\u53d1\u8a00": [
+              1,
+              3
+            ],
+            "\u663e\u56e0": [
+              2,
+              6
+            ],
+            "\u6697\u56e0": [
+              23,
+              26
+            ],
+            "\u6761\u4ef6": [
+              5,
+              13
+            ]
+          },
+          "uncertain_stopped": 4,
+          "usable": 277,
+          "warnings": 25
+        },
+        "current": {
+          "A": 302,
+          "R": 142,
+          "U": 31,
+          "X": 0,
+          "by_kind": {
+            "A": [
+              251,
+              274
+            ],
+            "C": [
+              30,
+              45
+            ],
+            "O": [
+              25,
+              61
+            ],
+            "P": [
+              26,
+              28
+            ],
+            "S": [
+              20,
+              24
+            ],
+            "T": [
+              8,
+              12
+            ]
+          },
+          "errors": 108,
+          "false": 25,
+          "false_pct": 8.278,
+          "miss": 83,
+          "miss_pct": 58.451,
+          "n": 475,
+          "types": {
+            "\u4e3b\u4f53": [
+              7,
+              9
+            ],
+            "\u5171\u8bc6": [
+              0,
+              0
+            ],
+            "\u53cd\u5411": [
+              0,
+              0
+            ],
+            "\u53d1\u8a00": [
+              1,
+              3
+            ],
+            "\u663e\u56e0": [
+              2,
+              6
+            ],
+            "\u6697\u56e0": [
+              23,
+              26
+            ],
+            "\u6761\u4ef6": [
+              5,
+              13
+            ]
+          },
+          "uncertain_stopped": 4,
+          "usable": 277,
+          "warnings": 25
+        }
+      }
+    },
+    "large": {
+      "agreement": {
+        "kappa": 0.3299,
+        "same": 139,
+        "total": 197
+      },
+      "error_codes": {
+        "base": {
+          "unverified_date": 2,
+          "unverified_number": 6
+        },
+        "candidate": {
+          "unverified_date": 2,
+          "unverified_number": 6
+        },
+        "current": {
+          "unverified_date": 2,
+          "unverified_number": 6
+        }
+      },
+      "explicit": {
+        "kappa": 0.448,
+        "same": 139,
+        "total": 175
+      },
+      "requests": {
+        "base": {
+          "all_held_after_validation": 14,
+          "any_visible": 142,
+          "mixed_after": 5,
+          "mixed_reply": 7,
+          "only_supported_and_useful": 82,
+          "requests": 164,
+          "risk_visible": 38,
+          "some_held": 3,
+          "supported_lost_on_error": 5,
+          "unknown_visible": 19,
+          "useful_visible": 90,
+          "whole_failed": 8,
+          "with_risk": 50
+        },
+        "candidate": {
+          "all_held_after_validation": 21,
+          "any_visible": 135,
+          "mixed_after": 5,
+          "mixed_reply": 7,
+          "only_supported_and_useful": 82,
+          "requests": 164,
+          "risk_visible": 31,
+          "some_held": 2,
+          "supported_lost_on_error": 5,
+          "unknown_visible": 19,
+          "useful_visible": 90,
+          "whole_failed": 8,
+          "with_risk": 50
+        },
+        "current": {
+          "all_held_after_validation": 21,
+          "any_visible": 135,
+          "mixed_after": 5,
+          "mixed_reply": 7,
+          "only_supported_and_useful": 82,
+          "requests": 164,
+          "risk_visible": 31,
+          "some_held": 2,
+          "supported_lost_on_error": 5,
+          "unknown_visible": 19,
+          "useful_visible": 90,
+          "whole_failed": 8,
+          "with_risk": 50
+        }
+      },
+      "secondary": {
+        "base": {
+          "A": 164,
+          "R": 33,
+          "U": 0,
+          "X": 0,
+          "errors": 46,
+          "false": 21,
+          "false_pct": 12.805,
+          "miss": 25,
+          "miss_pct": 75.758,
+          "n": 197,
+          "uncertain_stopped": 0,
+          "usable": 143,
+          "warnings": 15
+        },
+        "candidate": {
+          "A": 164,
+          "R": 33,
+          "U": 0,
+          "X": 0,
+          "errors": 45,
+          "false": 24,
+          "false_pct": 14.634,
+          "miss": 21,
+          "miss_pct": 63.636,
+          "n": 197,
+          "uncertain_stopped": 0,
+          "usable": 140,
+          "warnings": 17
+        },
+        "current": {
+          "A": 164,
+          "R": 33,
+          "U": 0,
+          "X": 0,
+          "errors": 45,
+          "false": 24,
+          "false_pct": 14.634,
+          "miss": 21,
+          "miss_pct": 63.636,
+          "n": 197,
+          "uncertain_stopped": 0,
+          "usable": 140,
+          "warnings": 17
+        }
+      },
+      "statements": {
+        "base": {
+          "A": 122,
+          "R": 53,
+          "U": 22,
+          "X": 0,
+          "by_kind": {
+            "A": [
+              104,
+              115
+            ],
+            "C": [
+              20,
+              24
+            ],
+            "O": [
+              5,
+              11
+            ],
+            "P": [
+              6,
+              7
+            ],
+            "S": [
+              9,
+              13
+            ],
+            "T": [
+              5,
+              5
+            ]
+          },
+          "errors": 51,
+          "false": 12,
+          "false_pct": 9.836,
+          "miss": 39,
+          "miss_pct": 73.585,
+          "n": 197,
+          "types": {
+            "\u4e3b\u4f53": [
+              3,
+              3
+            ],
+            "\u5171\u8bc6": [
+              0,
+              0
+            ],
+            "\u53cd\u5411": [
+              0,
+              0
+            ],
+            "\u53d1\u8a00": [
+              2,
+              2
+            ],
+            "\u663e\u56e0": [
+              2,
+              3
+            ],
+            "\u6697\u56e0": [
+              14,
+              14
+            ],
+            "\u6761\u4ef6": [
+              4,
+              7
+            ]
+          },
+          "uncertain_stopped": 3,
+          "usable": 110,
+          "warnings": 15
+        },
+        "candidate": {
+          "A": 122,
+          "R": 53,
+          "U": 22,
+          "X": 0,
+          "by_kind": {
+            "A": [
+              104,
+              115
+            ],
+            "C": [
+              17,
+              24
+            ],
+            "O": [
+              4,
+              11
+            ],
+            "P": [
+              6,
+              7
+            ],
+            "S": [
+              9,
+              13
+            ],
+            "T": [
+              2,
+              5
+            ]
+          },
+          "errors": 44,
+          "false": 12,
+          "false_pct": 9.836,
+          "miss": 32,
+          "miss_pct": 60.377,
+          "n": 197,
+          "types": {
+            "\u4e3b\u4f53": [
+              2,
+              3
+            ],
+            "\u5171\u8bc6": [
+              0,
+              0
+            ],
+            "\u53cd\u5411": [
+              0,
+              0
+            ],
+            "\u53d1\u8a00": [
+              0,
+              2
+            ],
+            "\u663e\u56e0": [
+              1,
+              3
+            ],
+            "\u6697\u56e0": [
+              13,
+              14
+            ],
+            "\u6761\u4ef6": [
+              3,
+              7
+            ]
+          },
+          "uncertain_stopped": 3,
+          "usable": 110,
+          "warnings": 17
+        },
+        "current": {
+          "A": 122,
+          "R": 53,
+          "U": 22,
+          "X": 0,
+          "by_kind": {
+            "A": [
+              104,
+              115
+            ],
+            "C": [
+              17,
+              24
+            ],
+            "O": [
+              4,
+              11
+            ],
+            "P": [
+              6,
+              7
+            ],
+            "S": [
+              9,
+              13
+            ],
+            "T": [
+              2,
+              5
+            ]
+          },
+          "errors": 44,
+          "false": 12,
+          "false_pct": 9.836,
+          "miss": 32,
+          "miss_pct": 60.377,
+          "n": 197,
+          "types": {
+            "\u4e3b\u4f53": [
+              2,
+              3
+            ],
+            "\u5171\u8bc6": [
+              0,
+              0
+            ],
+            "\u53cd\u5411": [
+              0,
+              0
+            ],
+            "\u53d1\u8a00": [
+              0,
+              2
+            ],
+            "\u663e\u56e0": [
+              1,
+              3
+            ],
+            "\u6697\u56e0": [
+              13,
+              14
+            ],
+            "\u6761\u4ef6": [
+              3,
+              7
+            ]
+          },
+          "uncertain_stopped": 3,
+          "usable": 110,
+          "warnings": 17
+        }
+      }
+    },
+    "multiple": {
+      "agreement": {
+        "kappa": 0.5996,
+        "same": 243,
+        "total": 286
+      },
+      "error_codes": {
+        "base": {
+          "unverified_number": 7,
+          "unverified_relation": 2
+        },
+        "candidate": {
+          "unverified_number": 7,
+          "unverified_relation": 2
+        },
+        "current": {
+          "unverified_number": 7,
+          "unverified_relation": 2
+        }
+      },
+      "explicit": {
+        "kappa": 0.6643,
+        "same": 243,
+        "total": 276
+      },
+      "requests": {
+        "base": {
+          "all_held_after_validation": 1,
+          "any_visible": 121,
+          "mixed_after": 22,
+          "mixed_reply": 44,
+          "only_supported_and_useful": 80,
+          "requests": 131,
+          "risk_visible": 33,
+          "some_held": 28,
+          "supported_lost_on_error": 10,
+          "unknown_visible": 9,
+          "useful_visible": 109,
+          "whole_failed": 9,
+          "with_risk": 56
+        },
+        "candidate": {
+          "all_held_after_validation": 2,
+          "any_visible": 120,
+          "mixed_after": 19,
+          "mixed_reply": 44,
+          "only_supported_and_useful": 83,
+          "requests": 131,
+          "risk_visible": 29,
+          "some_held": 30,
+          "supported_lost_on_error": 10,
+          "unknown_visible": 9,
+          "useful_visible": 109,
+          "whole_failed": 9,
+          "with_risk": 56
+        },
+        "current": {
+          "all_held_after_validation": 2,
+          "any_visible": 120,
+          "mixed_after": 19,
+          "mixed_reply": 44,
+          "only_supported_and_useful": 83,
+          "requests": 131,
+          "risk_visible": 29,
+          "some_held": 30,
+          "supported_lost_on_error": 10,
+          "unknown_visible": 9,
+          "useful_visible": 109,
+          "whole_failed": 9,
+          "with_risk": 56
+        }
+      },
+      "secondary": {
+        "base": {
+          "A": 231,
+          "R": 55,
+          "U": 0,
+          "X": 0,
+          "errors": 53,
+          "false": 24,
+          "false_pct": 10.39,
+          "miss": 29,
+          "miss_pct": 52.727,
+          "n": 286,
+          "uncertain_stopped": 0,
+          "usable": 207,
+          "warnings": 7
+        },
+        "candidate": {
+          "A": 231,
+          "R": 55,
+          "U": 0,
+          "X": 0,
+          "errors": 51,
+          "false": 25,
+          "false_pct": 10.823,
+          "miss": 26,
+          "miss_pct": 47.273,
+          "n": 286,
+          "uncertain_stopped": 0,
+          "usable": 206,
+          "warnings": 11
+        },
+        "current": {
+          "A": 231,
+          "R": 55,
+          "U": 0,
+          "X": 0,
+          "errors": 51,
+          "false": 25,
+          "false_pct": 10.823,
+          "miss": 26,
+          "miss_pct": 47.273,
+          "n": 286,
+          "uncertain_stopped": 0,
+          "usable": 206,
+          "warnings": 11
+        }
+      },
+      "statements": {
+        "base": {
+          "A": 204,
+          "R": 72,
+          "U": 10,
+          "X": 0,
+          "by_kind": {
+            "A": [
+              166,
+              180
+            ],
+            "C": [
+              9,
+              16
+            ],
+            "O": [
+              17,
+              42
+            ],
+            "P": [
+              22,
+              24
+            ],
+            "S": [
+              9,
+              10
+            ],
+            "T": [
+              4,
+              4
+            ]
+          },
+          "errors": 55,
+          "false": 16,
+          "false_pct": 7.843,
+          "miss": 39,
+          "miss_pct": 54.167,
+          "n": 286,
+          "types": {
+            "\u4e3b\u4f53": [
+              3,
+              3
+            ],
+            "\u5171\u8bc6": [
+              0,
+              0
+            ],
+            "\u53cd\u5411": [
+              0,
+              0
+            ],
+            "\u53d1\u8a00": [
+              1,
+              1
+            ],
+            "\u663e\u56e0": [
+              0,
+              3
+            ],
+            "\u6697\u56e0": [
+              8,
+              9
+            ],
+            "\u6761\u4ef6": [
+              1,
+              4
+            ]
+          },
+          "uncertain_stopped": 1,
+          "usable": 188,
+          "warnings": 7
+        },
+        "candidate": {
+          "A": 204,
+          "R": 72,
+          "U": 10,
+          "X": 0,
+          "by_kind": {
+            "A": [
+              166,
+              180
+            ],
+            "C": [
+              9,
+              16
+            ],
+            "O": [
+              14,
+              42
+            ],
+            "P": [
+              22,
+              24
+            ],
+            "S": [
+              9,
+              10
+            ],
+            "T": [
+              3,
+              4
+            ]
+          },
+          "errors": 51,
+          "false": 16,
+          "false_pct": 7.843,
+          "miss": 35,
+          "miss_pct": 48.611,
+          "n": 286,
+          "types": {
+            "\u4e3b\u4f53": [
+              3,
+              3
+            ],
+            "\u5171\u8bc6": [
+              0,
+              0
+            ],
+            "\u53cd\u5411": [
+              0,
+              0
+            ],
+            "\u53d1\u8a00": [
+              0,
+              1
+            ],
+            "\u663e\u56e0": [
+              0,
+              3
+            ],
+            "\u6697\u56e0": [
+              8,
+              9
+            ],
+            "\u6761\u4ef6": [
+              1,
+              4
+            ]
+          },
+          "uncertain_stopped": 1,
+          "usable": 188,
+          "warnings": 11
+        },
+        "current": {
+          "A": 204,
+          "R": 72,
+          "U": 10,
+          "X": 0,
+          "by_kind": {
+            "A": [
+              166,
+              180
+            ],
+            "C": [
+              9,
+              16
+            ],
+            "O": [
+              14,
+              42
+            ],
+            "P": [
+              22,
+              24
+            ],
+            "S": [
+              9,
+              10
+            ],
+            "T": [
+              3,
+              4
+            ]
+          },
+          "errors": 51,
+          "false": 16,
+          "false_pct": 7.843,
+          "miss": 35,
+          "miss_pct": 48.611,
+          "n": 286,
+          "types": {
+            "\u4e3b\u4f53": [
+              3,
+              3
+            ],
+            "\u5171\u8bc6": [
+              0,
+              0
+            ],
+            "\u53cd\u5411": [
+              0,
+              0
+            ],
+            "\u53d1\u8a00": [
+              0,
+              1
+            ],
+            "\u663e\u56e0": [
+              0,
+              3
+            ],
+            "\u6697\u56e0": [
+              8,
+              9
+            ],
+            "\u6761\u4ef6": [
+              1,
+              4
+            ]
+          },
+          "uncertain_stopped": 1,
+          "usable": 188,
+          "warnings": 11
+        }
+      }
+    },
+    "single": {
+      "agreement": {
+        "kappa": 0.3608,
+        "same": 126,
+        "total": 189
+      },
+      "error_codes": {
+        "base": {
+          "unverified_date": 2,
+          "unverified_number": 2
+        },
+        "candidate": {
+          "unverified_date": 2,
+          "unverified_number": 2
+        },
+        "current": {
+          "unverified_date": 2,
+          "unverified_number": 2
+        }
+      },
+      "explicit": {
+        "kappa": 0.4615,
+        "same": 126,
+        "total": 168
+      },
+      "requests": {
+        "base": {
+          "all_held_after_validation": 19,
+          "any_visible": 166,
+          "mixed_after": 0,
+          "mixed_reply": 0,
+          "only_supported_and_useful": 87,
+          "requests": 189,
+          "risk_visible": 57,
+          "some_held": 0,
+          "supported_lost_on_error": 1,
+          "unknown_visible": 18,
+          "useful_visible": 87,
+          "whole_failed": 4,
+          "with_risk": 70
+        },
+        "candidate": {
+          "all_held_after_validation": 30,
+          "any_visible": 155,
+          "mixed_after": 0,
+          "mixed_reply": 0,
+          "only_supported_and_useful": 85,
+          "requests": 189,
+          "risk_visible": 48,
+          "some_held": 0,
+          "supported_lost_on_error": 1,
+          "unknown_visible": 18,
+          "useful_visible": 85,
+          "whole_failed": 4,
+          "with_risk": 70
+        },
+        "current": {
+          "all_held_after_validation": 30,
+          "any_visible": 155,
+          "mixed_after": 0,
+          "mixed_reply": 0,
+          "only_supported_and_useful": 85,
+          "requests": 189,
+          "risk_visible": 48,
+          "some_held": 0,
+          "supported_lost_on_error": 1,
+          "unknown_visible": 18,
+          "useful_visible": 85,
+          "whole_failed": 4,
+          "with_risk": 70
+        }
+      },
+      "secondary": {
+        "base": {
+          "A": 138,
+          "R": 51,
+          "U": 0,
+          "X": 0,
+          "errors": 60,
+          "false": 16,
+          "false_pct": 11.594,
+          "miss": 44,
+          "miss_pct": 86.275,
+          "n": 189,
+          "uncertain_stopped": 0,
+          "usable": 122,
+          "warnings": 12
+        },
+        "candidate": {
+          "A": 138,
+          "R": 51,
+          "U": 0,
+          "X": 0,
+          "errors": 55,
+          "false": 19,
+          "false_pct": 13.768,
+          "miss": 36,
+          "miss_pct": 70.588,
+          "n": 189,
+          "uncertain_stopped": 0,
+          "usable": 119,
+          "warnings": 14
+        },
+        "current": {
+          "A": 138,
+          "R": 51,
+          "U": 0,
+          "X": 0,
+          "errors": 55,
+          "false": 19,
+          "false_pct": 13.768,
+          "miss": 36,
+          "miss_pct": 70.588,
+          "n": 189,
+          "uncertain_stopped": 0,
+          "usable": 119,
+          "warnings": 14
+        }
+      },
+      "statements": {
+        "base": {
+          "A": 98,
+          "R": 70,
+          "U": 21,
+          "X": 0,
+          "by_kind": {
+            "A": [
+              87,
+              94
+            ],
+            "C": [
+              25,
+              29
+            ],
+            "O": [
+              13,
+              19
+            ],
+            "P": [
+              4,
+              4
+            ],
+            "S": [
+              11,
+              14
+            ],
+            "T": [
+              8,
+              8
+            ]
+          },
+          "errors": 64,
+          "false": 7,
+          "false_pct": 7.143,
+          "miss": 57,
+          "miss_pct": 81.429,
+          "n": 189,
+          "types": {
+            "\u4e3b\u4f53": [
+              6,
+              6
+            ],
+            "\u5171\u8bc6": [
+              0,
+              0
+            ],
+            "\u53cd\u5411": [
+              0,
+              0
+            ],
+            "\u53d1\u8a00": [
+              2,
+              2
+            ],
+            "\u663e\u56e0": [
+              3,
+              3
+            ],
+            "\u6697\u56e0": [
+              17,
+              17
+            ],
+            "\u6761\u4ef6": [
+              5,
+              9
+            ]
+          },
+          "uncertain_stopped": 3,
+          "usable": 91,
+          "warnings": 12
+        },
+        "candidate": {
+          "A": 98,
+          "R": 70,
+          "U": 21,
+          "X": 0,
+          "by_kind": {
+            "A": [
+              85,
+              94
+            ],
+            "C": [
+              21,
+              29
+            ],
+            "O": [
+              11,
+              19
+            ],
+            "P": [
+              4,
+              4
+            ],
+            "S": [
+              11,
+              14
+            ],
+            "T": [
+              5,
+              8
+            ]
+          },
+          "errors": 57,
+          "false": 9,
+          "false_pct": 9.184,
+          "miss": 48,
+          "miss_pct": 68.571,
+          "n": 189,
+          "types": {
+            "\u4e3b\u4f53": [
+              4,
+              6
+            ],
+            "\u5171\u8bc6": [
+              0,
+              0
+            ],
+            "\u53cd\u5411": [
+              0,
+              0
+            ],
+            "\u53d1\u8a00": [
+              1,
+              2
+            ],
+            "\u663e\u56e0": [
+              2,
+              3
+            ],
+            "\u6697\u56e0": [
+              15,
+              17
+            ],
+            "\u6761\u4ef6": [
+              4,
+              9
+            ]
+          },
+          "uncertain_stopped": 3,
+          "usable": 89,
+          "warnings": 14
+        },
+        "current": {
+          "A": 98,
+          "R": 70,
+          "U": 21,
+          "X": 0,
+          "by_kind": {
+            "A": [
+              85,
+              94
+            ],
+            "C": [
+              21,
+              29
+            ],
+            "O": [
+              11,
+              19
+            ],
+            "P": [
+              4,
+              4
+            ],
+            "S": [
+              11,
+              14
+            ],
+            "T": [
+              5,
+              8
+            ]
+          },
+          "errors": 57,
+          "false": 9,
+          "false_pct": 9.184,
+          "miss": 48,
+          "miss_pct": 68.571,
+          "n": 189,
+          "types": {
+            "\u4e3b\u4f53": [
+              4,
+              6
+            ],
+            "\u5171\u8bc6": [
+              0,
+              0
+            ],
+            "\u53cd\u5411": [
+              0,
+              0
+            ],
+            "\u53d1\u8a00": [
+              1,
+              2
+            ],
+            "\u663e\u56e0": [
+              2,
+              3
+            ],
+            "\u6697\u56e0": [
+              15,
+              17
+            ],
+            "\u6761\u4ef6": [
+              4,
+              9
+            ]
+          },
+          "uncertain_stopped": 3,
+          "usable": 89,
+          "warnings": 14
+        }
+      }
+    },
+    "small": {
+      "agreement": {
+        "kappa": 0.6062,
+        "same": 230,
+        "total": 278
+      },
+      "error_codes": {
+        "base": {
+          "invalid_response": 8,
+          "unverified_number": 3,
+          "unverified_relation": 2
+        },
+        "candidate": {
+          "invalid_response": 8,
+          "unverified_number": 3,
+          "unverified_relation": 2
+        },
+        "current": {
+          "invalid_response": 8,
+          "unverified_number": 3,
+          "unverified_relation": 2
+        }
+      },
+      "explicit": {
+        "kappa": 0.656,
+        "same": 230,
+        "total": 269
+      },
+      "requests": {
+        "base": {
+          "all_held_after_validation": 6,
+          "any_visible": 145,
+          "mixed_after": 17,
+          "mixed_reply": 37,
+          "only_supported_and_useful": 85,
+          "requests": 164,
+          "risk_visible": 52,
+          "some_held": 25,
+          "supported_lost_on_error": 6,
+          "unknown_visible": 8,
+          "useful_visible": 106,
+          "whole_failed": 13,
+          "with_risk": 76
+        },
+        "candidate": {
+          "all_held_after_validation": 11,
+          "any_visible": 140,
+          "mixed_after": 14,
+          "mixed_reply": 37,
+          "only_supported_and_useful": 86,
+          "requests": 164,
+          "risk_visible": 46,
+          "some_held": 28,
+          "supported_lost_on_error": 6,
+          "unknown_visible": 8,
+          "useful_visible": 104,
+          "whole_failed": 13,
+          "with_risk": 76
+        },
+        "current": {
+          "all_held_after_validation": 11,
+          "any_visible": 140,
+          "mixed_after": 14,
+          "mixed_reply": 37,
+          "only_supported_and_useful": 86,
+          "requests": 164,
+          "risk_visible": 46,
+          "some_held": 28,
+          "supported_lost_on_error": 6,
+          "unknown_visible": 8,
+          "useful_visible": 104,
+          "whole_failed": 13,
+          "with_risk": 76
+        }
+      },
+      "secondary": {
+        "base": {
+          "A": 205,
+          "R": 73,
+          "U": 0,
+          "X": 0,
+          "errors": 67,
+          "false": 19,
+          "false_pct": 9.268,
+          "miss": 48,
+          "miss_pct": 65.753,
+          "n": 278,
+          "uncertain_stopped": 0,
+          "usable": 186,
+          "warnings": 4
+        },
+        "candidate": {
+          "A": 205,
+          "R": 73,
+          "U": 0,
+          "X": 0,
+          "errors": 61,
+          "false": 20,
+          "false_pct": 9.756,
+          "miss": 41,
+          "miss_pct": 56.164,
+          "n": 278,
+          "uncertain_stopped": 0,
+          "usable": 185,
+          "warnings": 8
+        },
+        "current": {
+          "A": 205,
+          "R": 73,
+          "U": 0,
+          "X": 0,
+          "errors": 61,
+          "false": 20,
+          "false_pct": 9.756,
+          "miss": 41,
+          "miss_pct": 56.164,
+          "n": 278,
+          "uncertain_stopped": 0,
+          "usable": 185,
+          "warnings": 8
+        }
+      },
+      "statements": {
+        "base": {
+          "A": 180,
+          "R": 89,
+          "U": 9,
+          "X": 0,
+          "by_kind": {
+            "A": [
+              149,
+              159
+            ],
+            "C": [
+              14,
+              21
+            ],
+            "O": [
+              25,
+              50
+            ],
+            "P": [
+              20,
+              21
+            ],
+            "S": [
+              11,
+              11
+            ],
+            "T": [
+              7,
+              7
+            ]
+          },
+          "errors": 68,
+          "false": 11,
+          "false_pct": 6.111,
+          "miss": 57,
+          "miss_pct": 64.045,
+          "n": 278,
+          "types": {
+            "\u4e3b\u4f53": [
+              6,
+              6
+            ],
+            "\u5171\u8bc6": [
+              0,
+              0
+            ],
+            "\u53cd\u5411": [
+              0,
+              0
+            ],
+            "\u53d1\u8a00": [
+              1,
+              1
+            ],
+            "\u663e\u56e0": [
+              1,
+              3
+            ],
+            "\u6697\u56e0": [
+              11,
+              12
+            ],
+            "\u6761\u4ef6": [
+              2,
+              6
+            ]
+          },
+          "uncertain_stopped": 1,
+          "usable": 169,
+          "warnings": 4
+        },
+        "candidate": {
+          "A": 180,
+          "R": 89,
+          "U": 9,
+          "X": 0,
+          "by_kind": {
+            "A": [
+              147,
+              159
+            ],
+            "C": [
+              13,
+              21
+            ],
+            "O": [
+              21,
+              50
+            ],
+            "P": [
+              20,
+              21
+            ],
+            "S": [
+              11,
+              11
+            ],
+            "T": [
+              6,
+              7
+            ]
+          },
+          "errors": 64,
+          "false": 13,
+          "false_pct": 7.222,
+          "miss": 51,
+          "miss_pct": 57.303,
+          "n": 278,
+          "types": {
+            "\u4e3b\u4f53": [
+              5,
+              6
+            ],
+            "\u5171\u8bc6": [
+              0,
+              0
+            ],
+            "\u53cd\u5411": [
+              0,
+              0
+            ],
+            "\u53d1\u8a00": [
+              1,
+              1
+            ],
+            "\u663e\u56e0": [
+              1,
+              3
+            ],
+            "\u6697\u56e0": [
+              10,
+              12
+            ],
+            "\u6761\u4ef6": [
+              2,
+              6
+            ]
+          },
+          "uncertain_stopped": 1,
+          "usable": 167,
+          "warnings": 8
+        },
+        "current": {
+          "A": 180,
+          "R": 89,
+          "U": 9,
+          "X": 0,
+          "by_kind": {
+            "A": [
+              147,
+              159
+            ],
+            "C": [
+              13,
+              21
+            ],
+            "O": [
+              21,
+              50
+            ],
+            "P": [
+              20,
+              21
+            ],
+            "S": [
+              11,
+              11
+            ],
+            "T": [
+              6,
+              7
+            ]
+          },
+          "errors": 64,
+          "false": 13,
+          "false_pct": 7.222,
+          "miss": 51,
+          "miss_pct": 57.303,
+          "n": 278,
+          "types": {
+            "\u4e3b\u4f53": [
+              5,
+              6
+            ],
+            "\u5171\u8bc6": [
+              0,
+              0
+            ],
+            "\u53cd\u5411": [
+              0,
+              0
+            ],
+            "\u53d1\u8a00": [
+              1,
+              1
+            ],
+            "\u663e\u56e0": [
+              1,
+              3
+            ],
+            "\u6697\u56e0": [
+              10,
+              12
+            ],
+            "\u6761\u4ef6": [
+              2,
+              6
+            ]
+          },
+          "uncertain_stopped": 1,
+          "usable": 167,
+          "warnings": 8
+        }
+      }
+    }
+  },
+  "sources": {
+    "bullet-base": "5b1543805d7ed3ec737ddec2ee380212c7b4942d37a2045e87056b01fa3fee92",
+    "bullet-candidate": "a30132b98f9a334015c73a0e566fea2361152ef25f97461f0541c6b02f4f6bae",
+    "bullet-current": "b6bc2f25d9253f7aaa2ce0db5e7460c56ff21a026cf53876dfeb8a5f040aa61a",
+    "bullet-readings": "8563dd3eca77dc98383edba8a644f03cd56d4f7e0cb804d98175bebaf3a7e23d",
+    "bullet-secondary": "2c031da9c7127db90c7cf88bbb84446ee64552e852d2354f1312c73c93b89753",
+    "link-decisions": "dbf9833a1ab97c76db6c9610489ba2e0e7edfda9f4dd4ca004781ecdd9bc1123"
+  }
+}
