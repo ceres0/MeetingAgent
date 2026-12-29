@@ -398,7 +398,7 @@ try {
     });
     await p.setContent(source);
     const count = await p.locator("#choices button").count();
-    assert(count >= 77);
+    assert(count >= 83);
     const newest = JSON.parse(
       await readFile(
         resolve(dirname(file), "field-validation/link-evaluation.json"),
@@ -414,6 +414,37 @@ try {
     const ratios = () => p.locator("#focus .after .ratio").allTextContents();
     const choose = (name) =>
       p.locator("#choices button").filter({ hasText: name }).first().click();
+    assert.match(await p.locator("#focus h2").innerText(), /完整答复里/);
+    assert.deepEqual(await ratios(), ["58 / 84", "17 / 155", "67 / 164"]);
+    if (out)
+      await p.screenshot({
+        path: resolve(out, "witness-summary-" + width + ".png"),
+      });
+    await choose("名字相同");
+    assert.deepEqual(await ratios(), [
+      "16 / 21",
+      "7 / 11",
+      "9 / 10",
+      "19 / 23",
+    ]);
+    await choose("刻意改错");
+    assert.deepEqual(await ratios(), ["26 / 31", "5 / 23", "5 / 21"]);
+    await choose("统一严格");
+    assert.deepEqual(await ratios(), ["29 / 84", "39 / 155", "9 / 23"]);
+    await choose("逐条复核能");
+    assert.deepEqual(await ratios(), [
+      "14 / 58",
+      "6 / 19",
+      "3 / 16",
+      "15 / 138",
+    ]);
+    await choose("第五批对判读分歧");
+    await p
+      .getByRole("group", { name: "切换判读方式" })
+      .getByRole("button", { name: "共同确认", exact: true })
+      .click();
+    assert.deepEqual(await ratios(), ["32 / 50", "15 / 151"]);
+    await choose("措施和效果之间");
     assert.match(await p.locator("#focus h2").innerText(), /措施和效果之间/);
     assert.deepEqual(await ratios(), [
       live.miss + " / " + live.R,

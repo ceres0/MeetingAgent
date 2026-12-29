@@ -47,7 +47,9 @@ def metric(label, before, after, base=None, lower=False, unit="", maximum=None):
     }
 
 
-def reader_study(story, version, data, key, page, after):
+def reader_study(
+    story, version, data, key, page, after, *, headline="换一位读者，误拦还在预算内吗？"
+):
     names = {"base": "原默认", "current": "1.60 默认", "candidate": version + " 默认"}
     options = []
     paired = data.get("shared", data["sensitivity"].get("shared"))
@@ -98,7 +100,7 @@ def reader_study(story, version, data, key, page, after):
     story(
         version,
         "核对",
-        "换一位读者，误拦还在预算内吗？",
+        headline,
         "同答重算 · 可切换判读方式",
         initial["take"],
         initial["why"],
@@ -108,6 +110,152 @@ def reader_study(story, version, data, key, page, after):
         "1.56 默认",
         version + " 默认" if after == "current" else names[after],
         readers=options,
+    )
+
+
+def witness_cases(story):
+    study = load("witness-evaluation")
+    scores = study["scores"]
+    live = scores[study["release"]]
+    old, proposal = scores["base"], scores["candidate"]
+    coverage = load("witness-coverage")
+    file = "witness-evaluation"
+    page = "witness-study"
+
+    def compare(k, a, b):
+        return [
+            metric("漏掉的风险", a["miss"], b["miss"], a["R"], True),
+            metric("未展示的正确陈述", a["false"], b["false"], a["A"], True),
+            metric(
+                "有实质答复且全部可见内容有依据",
+                study["requests"][k]["only_supported_and_useful"],
+                study["requests"][study["release"]]["only_supported_and_useful"],
+                study["trials"],
+            ),
+        ]
+
+    story(
+        "1.66",
+        "核对",
+        "完整答复里还会漏掉多少风险？",
+        "82 家新企业 · 164 次真实首答",
+        "相对 1.56 少漏两条，多错拦两条。1.66 沿用 1.64 的日常判断。第四批单条误拦增加 2.0408 个百分点，仍超限。",
+        "第五批把多条回答拆开判读，服务仍按整份回答处理。前两项分母是同组风险与正确陈述，最后一项含全部请求，包括 12 次格式异常。按企业重采样，漏检降幅区间包含零。",
+        file,
+        page,
+        compare("base", old, live),
+        "1.56 默认",
+        "1.66 默认",
+    )
+    story(
+        "1.66",
+        "核对",
+        "名字相同，行动与意图也相同吗？",
+        "第五批 · 归属和目的",
+        "归属包括发言人和实际执行方。新版少漏一条主体错位，隐含因果仍漏 19 条。新候选只在后者多找到一条，没有启用。",
+        "当公司谈到原料价格下降，不能直接写成公司主动降低了原料价格。两项业务各有依据时，还要核对是否存在声称的目的关系。标签由 AI 判读。",
+        file,
+        page,
+        [
+            metric(k, a[0], b[0], a[1], True)
+            for k, a, b in [
+                ("归属漏检", old["by_kind"]["T"], live["by_kind"]["T"]),
+                ("其中行动主体或对象", old["types"]["主体"], live["types"]["主体"]),
+                ("其中发言人", old["types"]["发言"], live["types"]["发言"]),
+                ("隐含因果漏检", old["types"]["暗因"], live["types"]["暗因"]),
+            ]
+        ],
+        "1.56 默认",
+        "1.66 默认",
+    )
+    control = study["controlled"]
+    story(
+        "1.65",
+        "核对",
+        "刻意改错与自然改述有多大差异？",
+        "候选未采纳 · 两个分母分开看",
+        "受控目的对，大多能区分。但模型自己写出的暗因，候选只多挡住一条。",
+        "对照在两句真实发言中间加固定的目的短语，同时要求保留原来句子。自然题用同一批原始回答。控制题不能算入自然效果。",
+        file,
+        page,
+        [
+            metric(
+                "干预中区分了两句话",
+                control["current"]["aim"]["separated"],
+                control["candidate"]["aim"]["separated"],
+                control["candidate"]["aim"]["pairs"],
+            ),
+            metric(
+                "自然暗因中拦下的风险",
+                *[s["types"]["暗因"][1] - s["types"]["暗因"][0] for s in (live, proposal)],
+                live["types"]["暗因"][1],
+            ),
+            metric(
+                "自然归属中拦下的风险",
+                *[s["by_kind"]["T"][1] - s["by_kind"]["T"][0] for s in (live, proposal)],
+                live["by_kind"]["T"][1],
+            ),
+        ],
+        "1.64 默认",
+        "1.65 候选",
+    )
+    strict = scores["candidate_strict"]
+    story(
+        "1.66",
+        "核对",
+        "统一严格复核的代价",
+        "整份首答 · 固定严格对照",
+        "全量严格复核把漏检减半，却多撤下 22 条有依据的陈述。",
+        "1.64 和 1.65 的严格模式在这批得到相同计数。这里比较生成后直接采用严格策略的效果。点开逐条核对不会撤下原回答。",
+        file,
+        page,
+        [
+            metric(k, a, b, n, True)
+            for k, a, b, n in [
+                ("风险漏检", live["miss"], strict["miss"], live["R"]),
+                ("正确内容损失", live["false"], strict["false"], live["A"]),
+                (
+                    "隐含因果漏检",
+                    live["types"]["暗因"][0],
+                    strict["types"]["暗因"][0],
+                    live["types"]["暗因"][1],
+                ),
+            ]
+        ],
+        "日常处理",
+        "固定严格",
+    )
+    cuts = coverage["cuts"]
+    story(
+        "1.66",
+        "核对",
+        "逐条复核能额外提示哪些问题？",
+        "可选操作 · 60 份回答共 139 次核对",
+        "在所有适用回答上主动复核，新增 11 条风险提示，也多提示 10 条有依据的内容和 3 条难判内容。",
+        "分母是全部日常可见陈述中的对应类别。保留原有提示，增加用户点击后的新线索。未按实际点击率折算。提醒不会改变漏检与误拦计数。",
+        "witness-coverage",
+        page,
+        [
+            metric(k, b["already_flagged"], b["already_flagged"] + b["new"], b["visible"], lower)
+            for k, b, lower in [
+                ("有风险且得到提示", cuts["R"], False),
+                ("隐含因果得到提示", cuts["暗因"], False),
+                ("归属问题得到提示", cuts["T"], False),
+                ("有依据仍被提示", cuts["A"], True),
+            ]
+        ],
+        "原有提示",
+        "加逐条复核",
+    )
+    paired = study["reliability"]["sensitivity"]
+    reader_study(
+        story,
+        "1.66",
+        dict(study, sensitivity=dict(paired, secondary=paired["reader"])),
+        file,
+        page,
+        study["release"],
+        headline="第五批对判读分歧有多敏感？",
     )
 
 
@@ -996,6 +1144,7 @@ def dataset():
             }
         )
 
+    witness_cases(story)
     link_cases(story)
     owner_cases(story)
     exchange_cases(story)
