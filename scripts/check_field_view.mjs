@@ -482,7 +482,7 @@ try {
     });
     await p.setContent(source);
     const count = await p.locator("#choices button").count();
-    assert(count >= 95);
+    assert(count >= 103);
     const newest = JSON.parse(
       await readFile(
         resolve(dirname(file), "field-validation/link-evaluation.json"),
@@ -498,6 +498,51 @@ try {
     const ratios = () => p.locator("#focus .after .ratio").allTextContents();
     const choose = (name) =>
       p.locator("#choices button").filter({ hasText: name }).first().click();
+    assert.match(await p.locator("#focus h2").innerText(), /累计误拦仍超限/);
+    assert.deepEqual(await ratios(), [
+      "112 / 220",
+      "44 / 294",
+      "101 / 370",
+      "123 / 370",
+    ]);
+    if (out)
+      await p.screenshot({
+        path: resolve(out, "balance-summary-" + width + ".png"),
+      });
+    await choose("实际交付的累计变化");
+    assert.deepEqual(await ratios(), [
+      "124 / 220",
+      "41 / 294",
+      "113 / 370",
+      "123 / 370",
+    ]);
+    await choose("行动主体比隐含因果");
+    assert.deepEqual(await ratios(), [
+      "21 / 32",
+      "18 / 25",
+      "12 / 29",
+      "6 / 13",
+    ]);
+    await choose("多方论坛里");
+    assert.deepEqual(await ratios(), ["24 / 45", "9 / 41"]);
+    await choose("同样撤下 15");
+    assert.deepEqual(await ratios(), ["12 / 15", "3 / 15"]);
+    await choose("统一分界与自主");
+    assert.deepEqual(await ratios(), [
+      "112 / 220",
+      "44 / 294",
+      "101 / 370",
+      "123 / 370",
+    ]);
+    await choose("抽走一个会议系列");
+    assert.deepEqual(await ratios(), ["145 / 145", "145 / 145", "0 / 145"]);
+    await choose("第八批两位");
+    await p
+      .getByRole("group", { name: "切换判读方式" })
+      .getByRole("button", { name: "共同确认", exact: true })
+      .click();
+    assert.deepEqual(await ratios(), ["68 / 156", "37 / 258"]);
+    await choose("少漏 40 条");
     assert.match(await p.locator("#focus h2").innerText(), /少漏 40 条/);
     assert.deepEqual(await ratios(), [
       "90 / 235",

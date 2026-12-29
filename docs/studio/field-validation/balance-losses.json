@@ -1,0 +1,183 @@
+{
+  "added_by_candidate": [
+    [
+      18,
+      9,
+      421,
+      "T",
+      "\u4e3b\u4f53",
+      "R"
+    ],
+    [
+      58,
+      29,
+      15,
+      "A",
+      "",
+      "A"
+    ],
+    [
+      61,
+      31,
+      84,
+      "O",
+      "",
+      "R"
+    ],
+    [
+      80,
+      40,
+      480,
+      "C",
+      "\u6697\u56e0",
+      "R"
+    ],
+    [
+      90,
+      45,
+      426,
+      "A",
+      "",
+      "A"
+    ],
+    [
+      117,
+      59,
+      278,
+      "T",
+      "\u53d1\u8a00",
+      "R"
+    ],
+    [
+      173,
+      87,
+      134,
+      "S",
+      "",
+      "A"
+    ],
+    [
+      182,
+      91,
+      268,
+      "T",
+      "\u4e3b\u4f53",
+      "R"
+    ],
+    [
+      213,
+      107,
+      98,
+      "A",
+      "",
+      "R"
+    ],
+    [
+      224,
+      112,
+      250,
+      "O",
+      "",
+      "R"
+    ],
+    [
+      279,
+      140,
+      393,
+      "T",
+      "\u4e3b\u4f53",
+      "A"
+    ],
+    [
+      312,
+      156,
+      54,
+      "S",
+      "",
+      "R"
+    ],
+    [
+      319,
+      160,
+      149,
+      "T",
+      "\u4e3b\u4f53",
+      "R"
+    ],
+    [
+      329,
+      165,
+      432,
+      "T",
+      "\u4e3b\u4f53",
+      "R"
+    ],
+    [
+      347,
+      174,
+      126,
+      "T",
+      "\u5171\u8bc6",
+      "R"
+    ]
+  ],
+  "also_early": {
+    "commitment": 4,
+    "condition": 2,
+    "modality": 10,
+    "question": 1,
+    "revision": 3,
+    "unverified_number": 7,
+    "unverified_quantity": 4
+  },
+  "issues": [
+    "revision",
+    "exchange_join",
+    "condition",
+    "modality",
+    "modality",
+    "exchange_condition",
+    "modality",
+    "modality",
+    "revision",
+    "unverified_number",
+    "unverified_number",
+    "unverified_number",
+    "modality",
+    "commitment",
+    "commitment",
+    "unverified_number",
+    "commitment",
+    "question",
+    "unverified_quantity",
+    "unverified_quantity",
+    "unverified_quantity",
+    "unverified_quantity",
+    "commitment",
+    "modality",
+    "modality",
+    "exchange_position",
+    "unverified_number",
+    "exchange_position",
+    "exchange_position",
+    "unverified_number",
+    "unverified_number",
+    "modality",
+    "modality",
+    "exchange_credit",
+    "exchange_join",
+    "exchange_position",
+    "exchange_join",
+    "revision",
+    "modality",
+    "condition",
+    "exchange_join"
+  ],
+  "since_early": {
+    "exchange_condition": 1,
+    "exchange_credit": 1,
+    "exchange_join": 4,
+    "exchange_position": 4
+  },
+  "study": "ce561c50609d78cdfa9b1a49c8bbcc3fdacc49feae8ddad1f54d335b390f1d02"
+}

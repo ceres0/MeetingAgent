@@ -144,6 +144,18 @@ jobs:
           uv run --frozen --extra codex python -m scripts.public_eval.anchor_aliases
           uv run --frozen --extra codex python -m scripts.public_eval.anchor_diagnosis
           uv run --frozen --extra codex python -m scripts.public_eval.anchor_provenance
+      - name: Check role assignment, primary ballots, paired controls and series sensitivity
+        run: |
+          uv run --frozen --extra codex python -m scripts.public_eval.balance_boundaries
+          uv run --frozen --extra codex python -m scripts.public_eval.balance_regression
+          uv run --frozen --extra codex python -m scripts.public_eval.balance_report
+          uv run --frozen --extra codex python -m scripts.public_eval.balance_comparison
+          uv run --frozen --extra codex python -m scripts.public_eval.balance_aliases
+          uv run --frozen --extra codex python -m scripts.public_eval.balance_consistency
+          uv run --frozen --extra codex python -m scripts.public_eval.balance_provenance
+          uv run --frozen --extra codex python -m scripts.public_eval.balance_forums
+          uv run --frozen --extra codex python -m scripts.public_eval.balance_stability
+          uv run --frozen --extra codex python -m scripts.public_eval.balance_losses
       - name: Keep the version comparison in sync with the measured results
         run: uv run --extra codex python -m scripts.public_eval.field_scorecard
       - run: uv run --extra codex ruff check .
@@ -179,6 +191,11 @@ jobs:
           OPENBLAS_NUM_THREADS: "1"
           MKL_NUM_THREADS: "1"
         run: uv run --frozen --extra speech --group speech-eval python -m scripts.public_eval.anchor_fit
+      - name: Refit evidence selection under two validation budgets
+        env:
+          OPENBLAS_NUM_THREADS: "1"
+          MKL_NUM_THREADS: "1"
+        run: uv run --frozen --extra speech --group speech-eval python -m scripts.public_eval.balance_fit
       - name: Preserve reports even on failure
         if: always()
         uses: actions/upload-artifact@v4

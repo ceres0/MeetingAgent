@@ -53,7 +53,7 @@ def reader_study(
     names = {
         "base": "原默认",
         "current": "1.60 默认",
-        "candidate": version + (" 候选" if version == "1.69" else " 默认"),
+        "candidate": version + (" 候选" if version in ("1.69", "1.71") else " 默认"),
     }
     options = []
     paired = data.get("shared", data["sensitivity"].get("shared"))
@@ -114,6 +114,182 @@ def reader_study(
         "1.56 默认",
         version + " 默认" if after == "current" else names[after],
         readers=options,
+    )
+
+
+def balance_cases(story):
+    data = load("balance-evaluation")
+    delivered = load("balance-delivery")
+    forums = load("balance-forums")["bands"]["named_group"]["counts"]
+    panel = load("balance-readers")["readers"]
+    stable = load("balance-leave-one")["table"]["adaptive"]
+    cap = load("balance-comparison")["capacity"]["adaptive"]["all"]
+    page = "balance-study"
+    source = "balance-evaluation"
+    active = "1.72 默认"
+    trial = "1.71 候选"
+    scores = data["scores"]
+    current = delivered["scores"]
+    test = scores["adaptive"]
+
+    def pair(x, y):
+        return [
+            metric("漏掉的风险", x["miss"], y["miss"], x["R"], True),
+            metric("误拦的正确陈述", x["false"], y["false"], x["A"], True),
+        ]
+
+    def result(left, right):
+        x, y = data["requests"][left], data["requests"][right]
+        return [
+            *pair(scores[left], scores[right]),
+            metric("风险仍然可见的请求", x["risk_visible"], y["risk_visible"], x["requests"], True),
+            metric(
+                "全部有依据且有实质回答",
+                x["only_supported_and_useful"],
+                y["only_supported_and_useful"],
+                x["requests"],
+            ),
+        ]
+
+    story(
+        "1.72",
+        "核对",
+        "单次达标，累计误拦仍超限",
+        "第八批 · 98 份企业记录和 87 段公开对话",
+        "相对 1.70，候选少漏 12 条，多误拦 3 条。相对 1.56，多误拦 13 条，增加 4.42 个百分点。三个候选都未通过两组比较。",
+        "两种本机模型各回答一次，共 370 份首答、514 条陈述。按开发者 AI 盲读，提醒仍算可见。默认策略维持 1.70，支持取一条原话重新核验。",
+        source,
+        page,
+        result("previous", "adaptive"),
+        "1.70 默认",
+        trial,
+    )
+    story(
+        "1.72",
+        "核对",
+        "实际交付的累计变化",
+        "1.56 与 1.72 · 两端都重放同一批首答",
+        "日常策略避免 48 条风险继续展示，也多拦了 10 条正确回答，累计误拦高 3.40 个百分点。此前的决定不能保证在下一批仍达标。",
+        "从冻结版本回放 2,022 个历史位置，再将 370 个新位置与交付版逐项核对。每次只用原回答，未追加模型调用。",
+        "balance-delivery",
+        page,
+        result("old", delivered["selected"]),
+        "1.56 默认",
+        active,
+    )
+    story(
+        "1.71",
+        "核对",
+        "行动主体比隐含因果改善更多",
+        "同一句有多个问题时只计主要错误",
+        "主体和对象少漏 5 条，隐含因果只少漏 1 条。按 145 个系列重抽，后者的改善区间仍包含零。",
+        "比较日常判断与未启用的候选。单句引用片段不能证明其他人同意，也不能证明并列事项有因果关系。",
+        source,
+        page,
+        [
+            metric(
+                label, current["types"][key][0], test["types"][key][0], test["types"][key][1], True
+            )
+            for label, key in [
+                ("行动方或对象", "主体"),
+                ("隐含因果", "暗因"),
+                ("发言归属", "发言"),
+                ("虚构共识", "共识"),
+            ]
+        ],
+        active,
+        trial,
+    )
+    story(
+        "1.71",
+        "核对",
+        "多方论坛里，谁受影响？",
+        "36 段会议标题与至少三位发言标签同时出现",
+        "完整候选多发现 2 条风险，也多拦 3 条正确陈述。统一分界 2.0 同样发现这 2 条风险，没有增加误拦。",
+        "标题和发言标签仅是样本筛选线索。主持、报道旁白也可能带标签，结论不能直接推广到企业内部工作会。",
+        "balance-forums",
+        page,
+        pair(forums["previous"], forums["adaptive"]),
+        active,
+        trial,
+    )
+    story(
+        "1.71",
+        "核对",
+        "同样撤下 15 条，能多抓几条？",
+        "同来源、问题、生成器逐层匹配",
+        "在 107 条可选陈述中，按引用多优先命中 10 条，自主选择命中 12 条，随机期望 8.19 条。没有额外恢复的陈述。",
+        "只看新增的审核量。命中包含缺证和明确冲突，无法据此判断整个产品是否优于所有固定策略。",
+        "balance-comparison",
+        page,
+        [
+            metric(label, cap["most"][k], cap["choice"][k], cap["quota"], neg)
+            for label, k, neg in [("命中的风险", "R", False), ("误拦", "A", True)]
+        ],
+        "引文多优先",
+        "自主选择",
+    )
+    story(
+        "1.71",
+        "核对",
+        "统一分界与自主核对的代价",
+        "固定分界 2.0 · 使用相同特征和评分器",
+        "自主候选只多识别 1 条风险，误拦多 3 条。按系列统计等权总错误，1 组更好、3 组更差、141 组持平。",
+        "不同策略实际撤下量不同。15 组固定策略对比做多重校正，未能证明自适应稳定占优。",
+        source,
+        page,
+        result("uniform", "adaptive"),
+        "固定 2.0",
+        trial,
+    )
+    story(
+        "1.71",
+        "核对",
+        "抽走一个会议系列后还成立吗？",
+        "每次移除一个系列 · 共 145 次",
+        "相对上版，145 次都通过四个诊断条件。相对长程参照，145 次均因误拦超限失败。",
+        "每次对比完整的剩余请求，移除整个系列的所有模型回答。该检查不能代替聚类重抽区间和正式准入。",
+        "balance-leave-one",
+        page,
+        [
+            metric(
+                label,
+                stable["previous"]["kept"][k],
+                stable["old"]["kept"][k],
+                stable["old"]["groups"],
+            )
+            for label, k in [
+                ("漏检下降", "less_missed"),
+                ("主体与暗因合计改善", "fewer_focus"),
+                ("误拦增幅不超 2 个百分点", "budget"),
+            ]
+        ],
+        "对照 1.70",
+        "对照 1.56",
+    )
+
+    def compact(group):
+        return {"base": group["old"], "candidate": group["adaptive"]}
+
+    reader_study(
+        story,
+        "1.71",
+        {
+            "scores": compact(scores),
+            "shared": compact(data["shared"]),
+            "sensitivity": {
+                k: compact(panel["scores"][key])
+                for k, key in (
+                    ("secondary", "secondary"),
+                    ("stable", "raw_order"),
+                    ("direct", "direct"),
+                )
+            },
+        },
+        "balance-readers",
+        page,
+        "candidate",
+        headline="第八批两位 AI 读者分歧有多大？",
     )
 
 
@@ -1429,6 +1605,7 @@ def dataset():
             }
         )
 
+    balance_cases(story)
     anchor_cases(story)
     clause_cases(story)
     witness_cases(story)
