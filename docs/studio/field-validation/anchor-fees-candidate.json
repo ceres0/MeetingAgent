@@ -1,0 +1,34 @@
+{
+  "actions": "ac24ec96be23aac5463199c82503499d1e3a1e988f4e813e9b39e0a7fbce333b",
+  "counts": {
+    "aligned": {
+      "alignments": 480,
+      "requests": 424,
+      "tree_evaluations": 190
+    },
+    "guarded": {
+      "alignments": 480,
+      "requests": 424,
+      "tree_evaluations": 190
+    },
+    "new_strict": {
+      "alignments": 339,
+      "requests": 424,
+      "tree_evaluations": 92
+    },
+    "only_proofs": {
+      "alignments": 480,
+      "requests": 424
+    },
+    "uniform": {
+      "alignments": 480,
+      "requests": 424,
+      "tree_evaluations": 190
+    },
+    "uniform_high": {
+      "alignments": 480,
+      "requests": 424,
+      "tree_evaluations": 190
+    }
+  }
+}
