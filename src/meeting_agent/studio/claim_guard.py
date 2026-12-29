@@ -241,6 +241,20 @@ def _multi_turn(
         # This switch replays the earlier pair of mutually exclusive
         # controls. Neither arm includes a second selector.
         return existing
+    if clause_policy.routed():
+        if baseline:
+            return existing
+        from meeting_agent.studio import claim_resolution
+
+        return claim_resolution.review(
+            local,
+            cited,
+            statement,
+            existing,
+            mode=clause_policy.GUARD,
+            strict=strict,
+            permit_release=permit_release,
+        )
     if clause_policy.scoped():
         if baseline:
             return existing
@@ -334,10 +348,12 @@ def check_result(
                         proof,
                     )
         if (
-            risk == "modality"
-            and tool == "ask"
+            tool == "ask"
             and not decision
-            and clause_policy.scoped()
+            and (
+                (risk == "modality" and clause_policy.scoped())
+                or (risk in ("modality", "condition", "polarity") and clause_policy.routed())
+            )
             and not strict_evidence
             and not balanced_evidence
             and not verifier
@@ -362,7 +378,12 @@ def check_result(
                     baseline=True,
                 )
                 local = exchange_check.nearby(turns, positions, cited)
-                approved = predicate_review.modality(local, cited, statement, secondary)
+                if clause_policy.routed():
+                    from meeting_agent.studio import claim_resolution
+
+                    approved = claim_resolution.revisit(local, cited, statement, risk, secondary)
+                else:
+                    approved = predicate_review.modality(local, cited, statement, secondary)
                 if approved:
                     guard.advice, fields = approved
                     extra.update(fields)
@@ -472,7 +493,9 @@ def check_result(
         result["withheld"] = withheld
     result["claim_checks"] = guard.summary()
     result["claim_protocol"] = (
-        "routing-15"
+        "routing-16"
+        if clause_policy.routed()
+        else "routing-15"
         if clause_policy.scoped()
         else "routing-14"
         if clause_policy.uses_alignment()

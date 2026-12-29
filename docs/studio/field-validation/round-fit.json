@@ -1,0 +1,235 @@
+{
+  "changes": {
+    "cautious": {
+      "final": {
+        "actor": 31,
+        "correct": 0,
+        "implicit": 34,
+        "peak": 0,
+        "risk": 167
+      },
+      "grouped": {
+        "actor": 21,
+        "correct": 13,
+        "implicit": 15,
+        "peak": 4,
+        "risk": 103
+      },
+      "transfer": {
+        "actor": 22,
+        "correct": 10,
+        "implicit": 14,
+        "peak": 3,
+        "risk": 104
+      }
+    },
+    "responsive": {
+      "final": {
+        "actor": 36,
+        "correct": 0,
+        "implicit": 51,
+        "peak": 0,
+        "risk": 238
+      },
+      "grouped": {
+        "actor": 22,
+        "correct": 25,
+        "implicit": 22,
+        "peak": 6,
+        "risk": 152
+      },
+      "transfer": {
+        "actor": 23,
+        "correct": 22,
+        "implicit": 23,
+        "peak": 7,
+        "risk": 151
+      }
+    },
+    "restricted": {
+      "final": {
+        "actor": 12,
+        "correct": 0,
+        "implicit": 31,
+        "peak": 0,
+        "risk": 91
+      },
+      "grouped": {
+        "actor": 10,
+        "correct": 3,
+        "implicit": 14,
+        "peak": 2,
+        "risk": 58
+      },
+      "transfer": {
+        "actor": 9,
+        "correct": 4,
+        "implicit": 14,
+        "peak": 2,
+        "risk": 58
+      }
+    },
+    "uniform": {
+      "final": {
+        "actor": 50,
+        "correct": 2,
+        "implicit": 53,
+        "peak": 1,
+        "risk": 327
+      },
+      "grouped": {
+        "actor": 28,
+        "correct": 37,
+        "implicit": 25,
+        "peak": 11,
+        "risk": 217
+      },
+      "transfer": {
+        "actor": 28,
+        "correct": 40,
+        "implicit": 18,
+        "peak": 14,
+        "risk": 198
+      }
+    },
+    "uniform_high": {
+      "final": {
+        "actor": 38,
+        "correct": 1,
+        "implicit": 32,
+        "peak": 1,
+        "risk": 222
+      },
+      "grouped": {
+        "actor": 21,
+        "correct": 22,
+        "implicit": 9,
+        "peak": 8,
+        "risk": 139
+      },
+      "transfer": {
+        "actor": 21,
+        "correct": 20,
+        "implicit": 6,
+        "peak": 5,
+        "risk": 132
+      }
+    }
+  },
+  "columns": 518,
+  "cuts": {
+    "cautious": {
+      "edge": 3.0,
+      "fragment": 3.2,
+      "outside": 4.0,
+      "premise": 3.0,
+      "purpose": 1.8,
+      "role": 2.0,
+      "summary": 20.0,
+      "voice": 4.0
+    },
+    "responsive": {
+      "edge": 3.0,
+      "fragment": 3.2,
+      "outside": 2.6,
+      "premise": 3.0,
+      "purpose": 1.3,
+      "role": 2.0,
+      "summary": 20.0,
+      "voice": 2.2
+    },
+    "restricted": {
+      "edge": 20.0,
+      "fragment": 3.2,
+      "outside": 4.0,
+      "premise": 3.0,
+      "purpose": 1.8,
+      "role": 4.5,
+      "summary": 20.0,
+      "voice": 4.0
+    }
+  },
+  "input": "351c139851efe08803d7fbe38b28b6959dfb7c02bbb785a29fc7412677804495",
+  "levels": [
+    0.55,
+    0.65,
+    0.75,
+    0.85,
+    1.0,
+    1.1,
+    1.2,
+    1.3,
+    1.4,
+    1.5,
+    1.6,
+    1.7,
+    1.8,
+    1.9,
+    2.0,
+    2.1,
+    2.2,
+    2.3,
+    2.4,
+    2.5,
+    2.6,
+    2.8,
+    3.0,
+    3.2,
+    3.5,
+    3.8,
+    4.0,
+    4.5,
+    20.0
+  ],
+  "limits": [
+    [
+      25,
+      9
+    ],
+    [
+      14,
+      5
+    ],
+    [
+      5,
+      2
+    ]
+  ],
+  "recipes": {
+    "CHECK": [
+      10.0,
+      5,
+      110,
+      0.13,
+      2.5
+    ],
+    "RETAIN": [
+      4.0,
+      3,
+      70,
+      0.155,
+      2.3
+    ]
+  },
+  "score_only": {
+    "final": {
+      "actor": 0,
+      "correct": 72,
+      "implicit": 0,
+      "risk": 21
+    },
+    "grouped": {
+      "actor": 0,
+      "correct": 63,
+      "implicit": 1,
+      "risk": 33
+    },
+    "transfer": {
+      "actor": 0,
+      "correct": 62,
+      "implicit": 2,
+      "risk": 35
+    }
+  },
+  "training": 3048
+}

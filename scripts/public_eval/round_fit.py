@@ -1,0 +1,157 @@
+"""Allocate risk-specific thresholds with a total and a per-batch error constraint.
+
+Each setting is selected only from the earlier nine studies. A held-out statement
+is predicted once in each regime. The candidate hierarchy can only tighten, and
+no candidate may spend its whole budget on one historical cohort.
+"""
+
+import argparse
+from collections import Counter
+from pathlib import Path
+from pprint import pformat
+from unittest.mock import patch
+
+from meeting_agent.studio import predicate_review as policy
+from scripts.public_eval import round_features as features
+from scripts.public_eval import scope_fit as reference
+from scripts.public_eval.enterprise_archive import PUBLIC, load, sha
+from scripts.public_eval.enterprise_verify import require
+from scripts.public_eval.semantic_runner import save
+
+MODES = ("responsive", "cautious", "restricted")
+LIMITS = ((25, 9), (14, 5), (5, 2))
+
+
+def table(data, values):
+    groups = {k: [] for k in policy.FAMILIES}
+    for i, r in enumerate(data):
+        if r[6] or r[7]:
+            continue
+        group = policy.route(r[-1], r[-2])
+        if group:
+            groups[group].append(i)
+    options = {}
+    for family, ids in groups.items():
+        offers = []
+        for t in reference.LEVELS:
+            if any(data[i][3] in "AP" and values["final"][i] >= t for i in ids):
+                continue
+            costs = []
+            rewards = []
+            concentrated = []
+            for fold in ("transfer", "grouped"):
+                selected = [data[i] for i in ids if values[fold][i] >= t]
+                total = reference.changes(selected)
+                costs.append(total["correct"])
+                concentrated.append(
+                    max(Counter(r[1] for r in selected if r[3] in "AP").values(), default=0)
+                )
+                rewards.append(reference.value(total))
+            key = (*costs, max(concentrated))
+            offers.append((key, (sum(rewards) + 2 * min(rewards), t)))
+        options[family] = offers
+    return options
+
+
+def budgets(options):
+    cuts = {}
+    previous = {}
+    for mode, (cap, worst) in zip(MODES, LIMITS, strict=True):
+        frontier = {(0, 0, 0): (0, ())}
+        for kind in policy.FAMILIES:
+            future = {}
+            for (u, v, p), (gain, t) in options[kind]:
+                if t < previous.get(kind, 0.0):
+                    continue
+                for (i, j, c), (score, choices) in frontier.items():
+                    key = (i + u, j + v, c + p)
+                    if key[2] > worst or max(key[:2]) > cap:
+                        continue
+                    future[key] = max(
+                        future.get(key, (-(10**6), ())), (gain + score, (*choices, t))
+                    )
+            frontier = future
+        optimum = max(frontier, key=lambda q: (frontier[q][0], -q[2], -sum(q[:2]), frontier[q][1]))
+        previous = dict(zip(policy.FAMILIES, frontier[optimum][1], strict=True))
+        cuts[mode] = previous
+    return cuts
+
+
+def calculate(data, values):
+    cutoffs = budgets(table(data, values))
+    comparison = {}
+    for mode, bounds in (
+        cutoffs
+        | {
+            "uniform": dict.fromkeys(policy.FAMILIES, 2.0),
+            "uniform_high": dict.fromkeys(policy.FAMILIES, 2.5),
+        }
+    ).items():
+        comp = {}
+        for fold, z in values.items():
+            hits = []
+            for r, s in zip(data, z, strict=True):
+                if r[6]:
+                    continue
+                family = policy.route(r[-1], r[-2])
+                if r[7] or (family and s >= bounds[family]):
+                    hits.append(r)
+            by = Counter(r[1] for r in hits if r[3] in "AP")
+            comp[fold] = reference.changes(hits) | dict(peak=max(by.values(), default=0))
+        comparison[mode] = comp
+    return cutoffs, comparison
+
+
+OUTPUT = PUBLIC / "round-fit.json"
+TARGET = Path(policy.__file__).with_name("resolution_weights.py")
+RECIPES = {"RETAIN": (4.0, 3, 70, 0.155, 2.3), "CHECK": (10.0, 5, 110, 0.13, 2.5)}
+
+
+def build():
+    data = features.validate(features.decode(load(features.DATA)))
+    model = {}
+    with patch.object(reference, "RECIPES", RECIPES):
+        model["RETAIN"], restore, n = reference.fit_model(data, "RETAIN")
+        model["CHECK"], scores, width = reference.fit_model(data, "CHECK")
+    require(n == width, "feature mismatch")
+    model["CUTS"], report = calculate(data, scores)
+    diagnosis = {}
+    for f, values in restore.items():
+        diagnosis[f] = reference.changes(
+            [r for r, z in zip(data, values, strict=True) if r[6] and z < -0.5]
+        )
+    info = dict(
+        input=sha(features.DATA.read_bytes()),
+        columns=n,
+        training=len(data),
+        recipes={k: list(v) for k, v in RECIPES.items()},
+        score_only=diagnosis,
+        limits=[list(v) for v in LIMITS],
+        levels=list(reference.LEVELS),
+        cuts=model["CUTS"],
+        changes=report,
+    )
+    header = '"""Generated by scripts.public_eval.round_fit from nine closed studies."""'
+    source = (
+        "\n\n".join(
+            [header, *(k + " = " + pformat(v, width=96, sort_dicts=True) for k, v in model.items())]
+        )
+        + "\n"
+    )
+    return info, source
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--capture", action="store_true")
+    args = p.parse_args()
+    result, source = build()
+    if args.capture:
+        if not TARGET.exists():
+            with TARGET.open("x") as f:
+                f.write(source)
+        save(OUTPUT, result)
+    require(
+        source == TARGET.read_text() and result == load(OUTPUT), "different scores or selection"
+    )
+    print("verified", result["columns"], result["training"], result["cuts"])
