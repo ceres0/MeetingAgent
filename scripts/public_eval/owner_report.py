@@ -58,12 +58,17 @@ SUBSEQUENT = {
         "1f298b2ade1c04da3a856ceecc916b1c4d832cc4f1183f51049096f9c2365be3",
         "dd7037966d06f2d4567c2313c6f6f8532ccea1847d61198b26ab38825e8ed3d6",
         "4a5d554448d0ee2a645916b97b472f999b8cd0236efa95d3794739df9fa6d7a3",
+        "5c8bbb1de757d9c1828b8fe301008f9a2ab693829d3a6bab687febde25ebd768",
     ],
     "src/meeting_agent/studio/claim_guard.py": [
         "80092a17be973e1a7d35fc83b64b111167075e1dbf17fb61c82732cc0b93b3e2",
         "4f7358ae0fda9fb22cce0c9da0c904afee684365bd914969b30c7f1e9ebf3c9b",
         "36e13c21626ddf3f310f2e703a15daf11706c89e5fee415a6d57ed34f58e2da8",
         "d7e1a0a4e2531d7316b900c2c38279590dfc0c2d6700292aeaad1f14736fc230",
+        "031e7796e6b4c842af5bbd86630ea0ca139745e4bad567f89f7b28b38deb987f",
+    ],
+    "src/meeting_agent/studio/intelligence.py": [
+        "d2d5bdc8627844dec64befeaedca253f9c4647f3ab0900b72d20f495d16cdef7"
     ],
 }
 

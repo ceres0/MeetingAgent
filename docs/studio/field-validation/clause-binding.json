@@ -1,0 +1,17 @@
+{
+  "dev": {
+    "cut": 1.75,
+    "debias_match": 95,
+    "n": 109,
+    "offset": 2.25,
+    "raw_match": 51,
+    "sha": "368b67f23527ac25d5170fe5139fe08bf88a88b1e0ad6fa03ade5e83c8eb9427"
+  },
+  "input": "bd5e2e0279f926be9f8af75bb23f60e66f4a57a1c781d88ed4eabef0727a3400",
+  "pairs": 8,
+  "questions": [
+    "ed05ea7008a234ea57e45f44f7a63384dd17bcdf1006c42f7450fe2483d8adfb",
+    "c94965afeb48be5c8a3038816ce68f83f6ae527e83b194854fa66bd022f1b726"
+  ],
+  "repeat": 36
+}

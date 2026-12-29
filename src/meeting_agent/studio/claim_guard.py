@@ -8,10 +8,12 @@ from dataclasses import replace
 
 from meeting_agent.studio import (
     claim_witness,
+    clause_policy,
     exchange_check,
     joint_evidence,
     participant_evidence,
     path_review,
+    proposition,
 )
 from meeting_agent.studio.claim_context import LABELS
 from meeting_agent.studio.meaning import (
@@ -212,16 +214,24 @@ def _multi_turn(turns, positions, cited, statement, *, strict, balanced, earlier
         mode = "strict" if strict else "balanced" if balanced else "auto"
         participants = participant_evidence.observed(local, cited, statement)
         existing = _hint(local, cited, statement, participants, existing, earlier, mode)
-    if not strict and (balanced or not RECHECK_SUPPORT):
+    if balanced and not strict:
         return existing
-    return claim_witness.review(
-        local,
-        cited,
-        statement,
-        existing,
-        enforce=strict or REQUIRE_WITNESS,
-        strict=strict,
-        participants=participants,
+    if strict or RECHECK_SUPPORT:
+        existing = claim_witness.review(
+            local,
+            cited,
+            statement,
+            existing,
+            enforce=strict or REQUIRE_WITNESS,
+            strict=strict,
+            participants=participants,
+        )
+    if RECHECK_SUPPORT:
+        # This switch replays the earlier pair of mutually exclusive
+        # controls. Neither arm includes a second selector.
+        return existing
+    return clause_policy.decide(
+        local, cited, statement, existing, mode=clause_policy.GUARD, strict=strict
     )
 
 
@@ -250,6 +260,31 @@ def check_result(
             strict_evidence=strict_evidence,
             balanced_evidence=balanced_evidence,
         )
+        certified = None
+        if (
+            risk == "condition"
+            and tool == "ask"
+            and len(cited) == 1
+            and len(turns) >= 4
+            and not strict_evidence
+            and not balanced_evidence
+            and not verifier
+            and clause_policy.GUARD != "off"
+            and not RECHECK_SUPPORT
+        ):
+            source = catalog[cited[0]]
+            proof = proposition.independent_status(statement, [source])
+            if proof:
+                # Only the original conditional warning is eligible. Run
+                # the independent prefix through all mandatory claim checks.
+                prefix = source["text"][proof.start : proof.end]
+                if not guard.review(statement, [prefix], draft_answer=True):
+                    risk = None
+                    certified = clause_policy.warning(
+                        "condition",
+                        "本句能在前半段独立核对。后面的假设只适用于另一件事，请对照两处范围。",
+                        proof,
+                    )
         if risk == "revision" and tool == "ask" and not strict_evidence and not decision:
             shared = participant_evidence.parallel(turns, positions, cited, statement)
             if shared:
@@ -272,6 +307,7 @@ def check_result(
             balanced=balanced_evidence,
             earlier=guard.advice,
         )
+        finding = finding or certified
         if finding:
             code, fields = finding
             extra.update(fields)
@@ -352,4 +388,4 @@ def check_result(
     if withheld:
         result["withheld"] = withheld
     result["claim_checks"] = guard.summary()
-    result["claim_protocol"] = "routing-12"
+    result["claim_protocol"] = "routing-13"
