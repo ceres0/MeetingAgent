@@ -47,6 +47,22 @@ def metric(label, before, after, base=None, lower=False, unit="", maximum=None):
     }
 
 
+def reference_label(key, data):
+    """Read the version from the same control actually used in the reader panel."""
+    from scripts.public_eval.choice_lab import STUDIES
+
+    for name, _, _, previous, _ in STUDIES:
+        if key != name + "-readers":
+            continue
+        sides = load(name + "-evaluation")["scores"]
+        first = data["scores"]["base"]
+        if first == sides["previous"] and first != sides["old"]:
+            return previous + " 默认"
+        if first != sides["old"]:
+            raise ValueError("unrecognized baseline in reader card")
+    return "1.56 默认"
+
+
 def reader_study(
     story, version, data, key, page, after, *, headline="换一位读者，误拦还在预算内吗？"
 ):
@@ -56,7 +72,7 @@ def reader_study(
         "candidate": version
         + (
             " 候选"
-            if version in ("1.69", "1.71", "1.73", "1.75", "1.77", "1.79", "1.81", "1.83")
+            if version in ("1.69", "1.71", "1.73", "1.75", "1.77", "1.79", "1.81", "1.83", "1.85")
             else " 默认"
         ),
     }
@@ -116,7 +132,7 @@ def reader_study(
         key,
         page,
         initial["rows"],
-        "1.56 默认",
+        reference_label(key, data),
         version + " 默认" if after == "current" else names[after],
         readers=options,
     )
@@ -1999,10 +2015,12 @@ def dataset():
         )
 
     from scripts.public_eval.executive_cards import executive_cases
+    from scripts.public_eval.industry_cards import industry_cases
     from scripts.public_eval.summit_cards import summit_cases
     from scripts.public_eval.trio_cards import trio_cases
     from scripts.public_eval.turns_cards import turns_cases
 
+    industry_cases(story, load, metric, reader_study)
     summit_cases(story, load, metric, reader_study)
     executive_cases(story, load, metric, reader_study)
     trio_cases(story, load, metric, reader_study)

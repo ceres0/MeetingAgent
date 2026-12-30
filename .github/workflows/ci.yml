@@ -240,6 +240,18 @@ jobs:
           uv run --frozen --extra codex python -m scripts.public_eval.summit_slices
           uv run --frozen --extra codex python -m scripts.public_eval.summit_affiliation
           uv run --frozen --extra codex python -m scripts.public_eval.summit_cost
+      - name: Check industry speaker boundaries, both reader budgets and paired uncertainty
+        run: |
+          uv run --frozen --extra codex python -m scripts.public_eval.industry_panels
+          uv run --frozen --extra codex python -m scripts.public_eval.industry_boundaries
+          uv run --frozen --extra codex python -m scripts.public_eval.industry_pilot
+          uv run --frozen --extra codex python -m scripts.public_eval.industry_regression
+          uv run --frozen --extra codex python -m scripts.public_eval.industry_report
+          uv run --frozen --extra codex python -m scripts.public_eval.industry_checks
+          uv run --frozen --extra codex python -m scripts.public_eval.industry_slices
+          uv run --frozen --extra codex python -m scripts.public_eval.industry_reconstruction
+          uv run --frozen --extra codex python -m scripts.public_eval.industry_cost
+          uv run --frozen --extra codex python -m scripts.public_eval.industry_intervals
       - name: Keep the version comparison in sync with the measured results
         run: uv run --extra codex python -m scripts.public_eval.field_scorecard
       - run: uv run --extra codex ruff check .

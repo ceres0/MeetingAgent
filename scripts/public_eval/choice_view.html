@@ -81,6 +81,23 @@ input[type=range]{width:100%;margin:2px 0;accent-color:var(--accent);min-height:
 #trials #wins{font-size:15px;color:var(--ink);font-weight:600}
 @media(max-width:720px){.pair{grid-template-columns:1fr 1fr;gap:10px;padding:14px}.pair .pill{grid-column:2;grid-row:1;justify-self:end}.pair-stat b{font-size:14px}.pair-stat:last-of-type{grid-column:span 2;flex-direction:row;gap:10px;align-items:center}.pair-name button{font-size:13px}.pair-name small{font-size:12px}#trials label{display:flex;align-items:center;white-space:nowrap;max-width:100%}}
 @media print{#trials .pair-name button{display:inline-block;border:0;min-height:0;padding:0}#trials{break-before:page}}
+.sensitivity{padding:18px;margin:12px 0 26px}
+.sensitivity label{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:550;flex-wrap:wrap}
+.sensitivity select{font-size:14px;max-width:100%}
+.sensitivity p{margin-top:10px}
+.spread-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:15px 0}
+.spread{background:var(--bg);border-radius:12px;padding:15px;min-width:0;overflow-wrap:anywhere}
+.spread .fine+.fine{margin-top:5px}
+.spread-title{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+.spread-title strong{font-size:19px}
+.spread-title .better{color:var(--yes)}.spread-title .worse{color:var(--no)}
+.spread-track{position:relative;height:6px;border-radius:5px;margin:23px 0;background:var(--track)}
+.spread-track span{position:absolute}
+.spread-track .zero{height:27px;border-left:1px solid var(--sub);top:-11px}
+.spread-track .threshold{height:27px;top:-11px;border-left:2px dashed var(--no)}
+.spread-track .range{top:-1px;height:8px;background:var(--ring);border-radius:6px;min-width:2px}
+.spread-track .estimate{height:15px;width:15px;border-radius:50%;background:var(--ink);border:2px solid var(--sheet);top:-5px;transform:translateX(-50%)}
+@media(max-width:720px){.spread-row{grid-template-columns:minmax(0,1fr)}.sensitivity{padding:14px}.spread{padding:13px}.sensitivity label{width:100%;justify-content:space-between}}
 </style>
 </head>
 <body>
@@ -113,6 +130,13 @@ input[type=range]{width:100%;margin:2px 0;accent-color:var(--accent);min-height:
 </div>
 <div class="limit-box"><small>本次最多误拦</small><div id="limit"></div></div>
 </div>
+<section class="sheet sensitivity" id="resampling" hidden aria-labelledby="resampleTitle">
+<div class="wrap"><h2 id="resampleTitle">换一批活动，变化有多大？</h2>
+<div class="links"><label>候选方案<select id="variant" aria-label="候选方案"></select></label><label>比较基准<select id="reference" aria-label="比较基准"></select></label></div></div>
+<p class="fine">候选减去基准，左侧表示改善。圆点为本批实测，色带为按活动组重采样的区间，中线为零，虚线为相对所选基准的误拦上限。</p>
+<div id="uncertainty" role="status" aria-live="polite"></div>
+<p class="fine">这里只比较原始错误率。漏检代价和额外关注不改变区间。样本里没出现的风险也无法抽到，不能把区间当成未来表现的保证。</p>
+</section>
 <section aria-labelledby="tableTitle">
 <div class="wrap"><h2 id="tableTitle">相同首答，逐项对照</h2><div id="scale" class="fine"></div></div>
 <div class="sheet" id="sheet" role="list"></div>
@@ -205,6 +229,50 @@ function paired(){
  }
  el("wins").textContent=eligible?"双方都符合当前预算的 "+eligible+" 批中，自主完整方案的代价更低 "+less+" 批，更高 "+more+" 批，持平 "+(eligible-less-more)+" 批。":"没有双方都符合当前预算的批次。";
 }
+function comparisonBand(d,step){
+ const setting=d.interval,section=el("resampling");
+ section.hidden=!setting;
+ if(!setting)return;
+ const scope=el("basis").value==="main"?"scores":"shared";
+ const matrix=setting.paired[scope],method=el("variant"),ref=el("reference");
+ if(section.dataset.id!==d.key){
+   section.dataset.id=d.key;
+   const options=(control,keys,initial)=>{
+     control.replaceChildren(...keys.map(k=>new Option(d.methods[k],k)));
+     control.value=initial;
+   };
+   options(method,Object.keys(matrix),matrix[d.shipped]?d.shipped:d.full);
+   options(ref,Object.keys(matrix[d.full]),"previous");
+ }
+ const obj=matrix[method.value][ref.value], [r,a,dm,df]=obj.total;
+ const root=el("uncertainty");
+ root.replaceChildren();
+ if(!r||!a||!obj.eligible){root.textContent="两类分母不足，本组不显示区间。";return}
+ const label=x=>(x>0?"+":"")+x.toFixed(2);
+ const budget=step/10, risk=100*dm/r, falseRate=100*df/a;
+ const span=Math.max(5,...[risk,falseRate,budget,...obj.false_pp,...obj.miss_pp].map(Math.abs))*1.075;
+ const point=x=>50+50*x/span;
+ function add(title,value,range,limit){
+   const item=make("div","spread");
+   const head=make("div","spread-title");
+   head.append(make("b","",title),make("strong",value<0?"better":value>0?"worse":"",label(value)+" 个百分点"));
+   const track=make("div","spread-track");
+   track.setAttribute("aria-hidden","true");
+   const mark=(cls,x)=>{const el=make("span",cls);el.style.left=point(x)+"%";track.append(el);return el};
+   mark("zero",0);
+   if(limit)mark("threshold",budget);
+   mark("range",range[0]).style.width=(point(range[2])-point(range[0]))+"%";
+   mark("estimate",value);
+   const note=make("div","fine","中间 95% 的重采样结果从 "+label(range[0])+" 到 "+label(range[2])+" 个百分点。");
+   item.append(head,track,note);
+   if(limit)item.append(make("div","fine","本次误拦上限线为 +"+budget.toFixed(1)+" 个百分点，区间上端"+(range[2]>budget?"超出":"未超出")+"这条线。"));
+   else item.append(make("div","fine",range[2]<0?"区间全在零线左侧。":range[0]>0?"区间全在零线右侧。":"区间包含零，误差方向仍有不确定性。"));
+   return item;
+ }
+ const container=make("div","spread-row");
+ container.append(add("漏检率变化",risk,obj.miss_pp,false),add("误拦率变化",falseRate,obj.false_pp,true));
+ root.append(container,make("p","fine",d.title+" · "+(scope==="scores"?"主读判定":"两位同判")+" · "+r+" 条风险和 "+a+" 条有据陈述。以 "+setting.clusters+" 个活动组为单位重采样 "+setting.draws+" 次，"+obj.eligible+" 次分母有效。"));
+}
 function render(){
  const d=studies[Number(el("study").value)];
  const {p,weight,step,focus,name,allowance,ref,limit,rows}=estimate(d);
@@ -231,11 +299,12 @@ function render(){
  }
  el("math").textContent="上限取 1.56 和 "+d.previous+" 中较少的误拦数 "+ref+" 条，加上允许的 "+(step/10).toFixed(1)+" 个百分点，向下取整最多增加 "+allowance+" 条。代价为"+(focus==="all"?"漏检数":"（全部漏检数 + 重点漏检数）")+" × "+weight+" 加误拦数。先排符合上限的策略，再按代价与误拦数从低到高排。";
  el("decision").textContent="实际交付采用「"+deployed.name+"」的判断。本表只比较一批相同的回答。样本和模型会变化，优先查看每批结论中的区间与限制。";
+ comparisonBand(d,step);
  paired();
  el("report").href=d.key+"-study.md";el("data").href="field-validation/"+d.key+"-evaluation.json";
 }
-for(const id of ["cap","comparison","price","study","basis","priority"])el(id).addEventListener("input",render);
-el("reset").onclick=()=>{for(const id of ["price","study","basis","priority","comparison"])el(id).selectedIndex=0;el("cap").value="20";render()};
+for(const id of ["cap","comparison","price","study","basis","priority","variant","reference"])el(id).addEventListener("input",render);
+el("reset").onclick=()=>{for(const id of ["price","study","basis","priority","comparison"])el(id).selectedIndex=0;el("cap").value="20";delete el("resampling").dataset.id;render()};
 render();
 </script>
 </body></html>

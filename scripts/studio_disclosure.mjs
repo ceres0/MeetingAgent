@@ -1210,6 +1210,153 @@ try {
   }
 
   {
+    // A yes/no answer can be useless in isolation. The neighbouring
+    // question may be displayed but must never be preselected for review.
+    const q = "所以所有门店从今天开始都能申请延期吗？";
+    const a = "不，只开放试点门店，其他门店还在等通知。";
+    const passage = "其他门店还在等通知。";
+    const nearby = doc.turns.map((v, i) => ({
+      ...v,
+      text: [q, a, "好的，我来同步。"][i],
+    }));
+    const pending = {
+      ...result,
+      items: [{ text: passage, refs: ["t2"] }],
+      withheld: [
+        {
+          section: "items",
+          issue: "question",
+          reason: "这里引用的是一条提问。",
+          refs: ["t1"],
+          text: result.withheld[0].text,
+        },
+      ],
+      claim_advice: [
+        {
+          section: "items",
+          position: 1,
+          issue: "exchange_position",
+          reason: "请核对试点范围。",
+          refs: ["t2"],
+          review_evidence: [
+            {
+              ref: "t2",
+              kind: "anchor",
+              start: a.indexOf(passage),
+              end: a.length,
+              cited: true,
+            },
+          ],
+        },
+      ],
+    };
+    const box = page.locator("#ans-adjacent");
+    const earlier = box.getByRole("button", {
+      name: "回看前一问",
+      exact: true,
+    });
+    const later = box.getByRole("button", {
+      name: "回看紧接的发言",
+      exact: true,
+    });
+    async function adjacent(turns, data = pending) {
+      await page.route(
+        endpoint,
+        (r) =>
+          r.fulfill({
+            json: {
+              ...doc,
+              turns,
+              parts: [doc.parts[0], { ...doc.parts[0], name: "备忘" }],
+              recent_jobs: [{ ...job, job_id: "adjacent", result: data }],
+            },
+          }),
+        { times: 1 },
+      );
+      await page.reload();
+      await button("打开会议助手").click();
+      await box.waitFor();
+      const cautions = box.locator("details.claim-cautions");
+      if (!(await cautions.evaluate((e) => e.open))) {
+        await cautions.locator("summary").click();
+      }
+    }
+    await adjacent(nearby);
+    page.on("request", watchCompare);
+    await earlier.click();
+    await dialog.getByText("核对问题与相邻发言", { exact: true }).waitFor();
+    assert.deepEqual(
+      await dialog.locator(".contrast-card .flow-text").allTextContents(),
+      [q, a],
+    );
+    assert.equal(
+      await dialog.locator(".background-turn .flow-text").textContent(),
+      q,
+    );
+    assert.equal(
+      await dialog.locator(".contrast-card mark").textContent(),
+      passage,
+    );
+    noRejectedWording(await dialog.innerHTML());
+    assert(await dialog.evaluate((d) => d.scrollWidth <= d.clientWidth));
+    await page.locator("#toast").waitFor({ state: "hidden" });
+    await page.screenshot({ path: join(out, "adjacent-question-mobile.png") });
+    const audit = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+      .analyze();
+    assert.deepEqual(
+      audit.violations.map((v) => [v.id, v.nodes[0]?.failureSummary]),
+      [],
+    );
+    await button("核对本句副本").click();
+    assert.equal(await paste.inputValue(), passage);
+    assert.deepEqual(await checkedTurns(), ["小陈"]);
+    await button("关闭并清空").click();
+    await page.setViewportSize({ width: 1190, height: 850 });
+    await later.click();
+    assert.equal(
+      await dialog.locator(".background-turn .flow-text").textContent(),
+      a,
+    );
+    noRejectedWording(await dialog.innerHTML());
+    await page.screenshot({ path: join(out, "adjacent-reply-wide.png") });
+    await button("用原引用写一句").click();
+    assert.equal(await paste.inputValue(), "");
+    assert.deepEqual(await checkedTurns(), ["小林"]);
+    await button("关闭并清空").click();
+    assert.deepEqual(compareCalls, []);
+    page.off("request", watchCompare);
+    await page.setViewportSize({ width: 360, height: 790 });
+    for (const turns of [
+      nearby.map((v, i) => (i ? { ...v, part: 1 } : v)),
+      nearby.map((v, i) => (i === 0 ? { ...v, speaker: "小陈" } : v)),
+      nearby.map((v, i) => (i === 0 ? { ...v, text: "试点范围待定。" } : v)),
+      nearby.map((v, i) => (i === 1 ? { ...v, text: "你说哪几家？" } : v)),
+      nearby.map((v, i) => (i === 1 ? { ...v, text: "很长".repeat(501) } : v)),
+    ]) {
+      await adjacent(turns);
+      assert.equal(await earlier.count(), 0);
+      assert.equal(await later.count(), 0);
+    }
+    const ignored = {
+      ...pending,
+      withheld: [{ ...pending.withheld[0], issue: "revision" }],
+      claim_advice: [
+        {
+          ...pending.claim_advice[0],
+          review_evidence: [
+            { ref: "t2", start: 0, end: 999, kind: "anchor", cited: true },
+          ],
+        },
+      ],
+    };
+    await adjacent(nearby, ignored);
+    assert.equal(await earlier.count(), 0);
+    assert.equal(await later.count(), 0);
+    summary.adjacentQuestion = true;
+  }
+
+  {
     // Partial answers expose a *separate* source-only supplement for each
     // eligible omission. A context pointer, revision or neighbouring note
     // is never allowed to populate it.

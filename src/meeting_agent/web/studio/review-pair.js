@@ -254,6 +254,33 @@ export function comparisonCards(original, ids, marks, action, context) {
     : div("contrast-turns", cards);
 }
 
+// With only one cited turn, a short confirmation can lose its question.
+// An adjacent turn is a reading aid only. Never append it to note.refs,
+// the inspector's initial selections, or any rendered answer.
+function neighboringTurn(doc, reference) {
+  const i = doc.turns.indexOf(reference);
+  if (i < 0 || !reference.speaker?.trim()) return null;
+  const question = (t) => /[?？][」』）”"']?\s*$/u.test(t.text);
+  const first = question(reference);
+  const other = doc.turns[i + (first ? 1 : -1)];
+  if (
+    !other?.speaker?.trim() ||
+    !other.text?.trim() ||
+    other.part !== reference.part ||
+    other.speaker.trim() === reference.speaker.trim() ||
+    S.byId.get(other.id) !== other ||
+    question(other) === first
+  )
+    return null;
+  return {
+    turn: other,
+    label: first ? "回看紧接的发言" : "回看前一问",
+    explanation: first
+      ? "请确认下一段是在回答这个问题，还是转到了别的话题。"
+      : "请对照上一问，分清答复是肯定、否定，还是暂未表态。",
+  };
+}
+
 export function compareTurns(result, note, locate) {
   const doc = S.doc;
   const ids = note.refs;
@@ -280,14 +307,39 @@ export function compareTurns(result, note, locate) {
     !ids.length ||
     ids.length > 5 ||
     new Set(ids).size !== ids.length ||
-    (!marks.length && (ids.length < 2 || note.review_evidence?.length)) ||
+    (!marks.length && note.review_evidence?.length) ||
     !ids.every((id) => S.byId.has(id)) ||
     !marks.every((p) => p.loc.cited === ids.includes(p.turn.id))
   )
     return null;
   const related = new Set([...ids, ...marks.map((p) => p.turn.id)]);
   const local = related.size === 1 ? distinctPassages(marks) : [];
-  if ((!local.length && related.size < 2) || related.size > 9) return null;
+  let neighbor = null;
+  if (related.size === 1 && !local.length) {
+    if (
+      marks.length > 1 ||
+      (note.review_evidence &&
+        (!Array.isArray(note.review_evidence) ||
+          note.review_evidence.length !== marks.length)) ||
+      (note.source_span && !marks.length) ||
+      ![
+        "question",
+        "actor",
+        "polarity",
+        "modality",
+        "commitment",
+        "exchange_position",
+        "exchange_speaker",
+        "exchange_credit",
+        "exchange_join",
+      ].includes(note.issue)
+    )
+      return null;
+    neighbor = neighboringTurn(doc, S.byId.get(ids[0]));
+    if (!neighbor) return null;
+    related.add(neighbor.turn.id);
+  }
+  if (related.size > 9) return null;
   const original = doc.turns.filter((t) => related.has(t.id));
   if (
     original.length !== related.size ||
@@ -302,7 +354,9 @@ export function compareTurns(result, note, locate) {
     S.doc === doc &&
     doc.content_revision === snapshot &&
     doc.revision === rev &&
-    original.every((t) => S.byId.get(t.id) === t);
+    original.every((t) => S.byId.get(t.id) === t) &&
+    (!neighbor ||
+      neighboringTurn(doc, S.byId.get(ids[0]))?.turn === neighbor.turn);
   const stale = () => {
     if (dialog.open) closeModal();
     toast("会议已变化，请刷新后再对照。");
@@ -310,7 +364,7 @@ export function compareTurns(result, note, locate) {
   return btn(
     local.length
       ? "同段核对 " + local.length + " 处"
-      : "同屏对照 " + original.length + " 段发言",
+      : neighbor?.label || "同屏对照 " + original.length + " 段发言",
     () => {
       if (!current()) {
         stale();
@@ -333,20 +387,26 @@ export function compareTurns(result, note, locate) {
         sub(note.route?.detail || note.reason || "请对照发言。"),
       );
       modal(
-        local.length ? "核对同一段里的不同说法" : "按发言顺序对照",
+        neighbor
+          ? "核对问题与相邻发言"
+          : local.length
+            ? "核对同一段里的不同说法"
+            : "按发言顺序对照",
         summary,
         sub(
-          local.length
-            ? "按照原文顺序标出 " +
+          neighbor
+            ? neighbor.explanation + "核对时只带入原引用。"
+            : local.length
+              ? "按照原文顺序标出 " +
                 local.length +
                 " 处。请确认前提、行动和结果是否属于同一件事。"
-            : outside
-              ? "含 " +
-                ids.length +
-                " 段原引用和 " +
-                outside +
-                " 段未引用的背景。下一步只带入原引用。"
-              : "以下是原引用。高亮只用于定位，请结合完整发言判断。",
+              : outside
+                ? "含 " +
+                  ids.length +
+                  " 段原引用和 " +
+                  outside +
+                  " 段未引用的背景。下一步只带入原引用。"
+                : "以下是原引用。高亮只用于定位，请结合完整发言判断。",
         ),
         comparisonCards(
           original,

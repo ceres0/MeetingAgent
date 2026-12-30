@@ -482,10 +482,10 @@ async function checkTradeoffs(width, theme) {
       ),
     );
   await check();
-  assert.equal(await chosen.locator("option").count(), 8);
+  assert.equal(await chosen.locator("option").count(), 9);
   assert.equal(
     await chosen.locator("option").first().textContent(),
-    "第十四批 · 36 段",
+    "第十五批 · 60 段",
   );
   assert.equal(await page.locator("#sheet .live").count(), 1);
   if (out)
@@ -502,6 +502,56 @@ async function checkTradeoffs(width, theme) {
   );
   const focus = page.getByLabel("额外关注");
   const actual = page.locator("#sheet .live");
+  const latestBallot = JSON.parse(
+    await readFile(
+      resolve(dirname(file), "field-validation/industry-evaluation.json"),
+      "utf8",
+    ),
+  );
+  const pairedIntervals = JSON.parse(
+    await readFile(
+      resolve(dirname(file), "field-validation/industry-intervals.json"),
+      "utf8",
+    ),
+  );
+  const block = page.locator("#resampling");
+  const inspectBands = async (basis, variant, ref) => {
+    const expected = pairedIntervals.paired[basis][variant][ref];
+    const [r, a, m, f] = expected.total;
+    const text = (x) => (x > 0 ? "+" : "") + x.toFixed(2) + " 个百分点";
+    assert.deepEqual(
+      await block.locator(".spread-title strong").allTextContents(),
+      [text((100 * m) / r), text((100 * f) / a)],
+    );
+    assert((await block.innerText()).includes(expected.miss_pp[0].toFixed(2)));
+    assert((await block.innerText()).includes(expected.false_pp[2].toFixed(2)));
+    assert((await block.innerText()).includes("59 个活动组"));
+    assert.equal(await block.locator(".zero").count(), 2);
+    assert.equal(await block.locator(".threshold").count(), 1);
+    assert(
+      await block.evaluate((node) => node.scrollWidth <= node.clientWidth + 1),
+    );
+  };
+  assert.equal(await actual.getAttribute("data-key"), latestBallot.selected);
+  const activeVariant =
+    latestBallot.selected === "previous" ? "targeted" : latestBallot.selected;
+  await inspectBands("scores", activeVariant, "previous");
+  if (out)
+    await block.screenshot({
+      path: resolve(out, "paired-intervals-" + width + ".png"),
+    });
+  await page
+    .getByLabel("候选方案", { exact: true })
+    .selectOption("conservative_review");
+  await page.getByLabel("比较基准", { exact: true }).selectOption("flat");
+  await page.locator("#basis").selectOption("both");
+  await inspectBands("shared", "conservative_review", "flat");
+  await page.locator("#cap").press("Home");
+  assert((await block.innerText()).includes("+0.0 个百分点"));
+  await page.locator("#reset").click();
+  await inspectBands("scores", activeVariant, "previous");
+  await chosen.selectOption({ label: "第十四批 · 36 段" });
+  assert(await block.isHidden());
   assert.equal(await actual.getAttribute("data-key"), "previous");
   assert.equal(await page.locator("#limit").innerText(), "6 / 50");
   assert.equal(await actual.locator(".focus small").textContent(), "17 / 26");
@@ -704,6 +754,30 @@ try {
     const ratios = () => p.locator("#focus .after .ratio").allTextContents();
     const choose = (name) =>
       p.locator("#choices button").filter({ hasText: name }).first().click();
+    assert.match(await p.locator("#focus h2").innerText(), /企业多人答问/);
+    assert.deepEqual(await ratios(), [
+      "60 / 126",
+      "29 / 138",
+      "46 / 120",
+      "25 / 120",
+    ]);
+    if (out)
+      await p.screenshot({
+        path: resolve(out, "industry-summary-" + width + ".png"),
+      });
+    await choose("换了说话人");
+    assert.deepEqual(await ratios(), ["2 / 8", "6 / 11", "12 / 18"]);
+    await choose("企业座谈和网上说明会");
+    assert.deepEqual(await ratios(), [
+      "51 / 97",
+      "20 / 123",
+      "9 / 29",
+      "9 / 15",
+    ]);
+    await choose("第十五批的分歧");
+    await p.getByRole("button", { name: "共同确认", exact: true }).click();
+    assert.deepEqual(await ratios(), ["21 / 70", "24 / 131"]);
+    await choose("多家企业同场");
     assert.match(await p.locator("#focus h2").innerText(), /多家企业同场/);
     assert.deepEqual(await ratios(), [
       "31 / 70",

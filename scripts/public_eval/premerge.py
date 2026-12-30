@@ -155,6 +155,7 @@ GATES = {
         "Check management speakers, recovered claims, hidden citations and the shipped policy",
         "Verify joint company evidence, decision probes and the shipped product",
         "Refit local evidence probes on thirteen completed cohorts",
+        "Check industry speaker boundaries, both reader budgets and paired uncertainty",
         "Verify product journeys, correction, recovery and delivery receipts",
     ),
     "studio-browser": ("Check web formatting and lint", "Run the Studio browser suite"),

@@ -10,6 +10,7 @@ from scripts.public_eval.enterprise_verify import require
 VIEW = Path(__file__).with_name("choice_view.html")
 OUT = PUBLIC.parent / "review-lab.html"
 STUDIES = (
+    ("industry", "第十五批", "1.86", "1.84", ("targeted", "corroborated", "conservative_review")),
     ("summit", "第十四批", "1.84", "1.82", ("investigate", "corroborate", "precise_review")),
     ("executive", "第十三批", "1.82", "1.80", ("attributed", "deliberate", "limited")),
     ("trio", "第十二批", "1.80", "1.78", ("confirming", "tempered", "reserved")),
@@ -68,9 +69,16 @@ def summary(item):
             flat="固定 1.25",
         )
 
-    if key == "summit":
+    if key == "industry":
         methods.update(
-            attributed="复验 1.81 完整",
+            investigate="复验 1.83 完整",
+            no_organization="关闭执行机构核对",
+            no_qualifier="关闭保留范围复核",
+        )
+    if key == "summit":
+        methods["attributed"] = "复验 1.81 完整"
+    if key in ("summit", "industry"):
+        methods.update(
             flat="固定 1.25",
             no_probe="关闭分句复核",
             no_byline="关闭多方署名核对",
@@ -84,7 +92,7 @@ def summary(item):
         if key == "turns":
             require(scope.pop("exhaustive") == scope["linked"], "different forced execution")
 
-        if key in ("trio", "executive", "summit"):
+        if key in ("trio", "executive", "summit", "industry"):
             require(
                 scope.pop("current") == scope["previous"]
                 and scope.pop("exhaustive") == scope[arms[0]],
@@ -115,7 +123,29 @@ def summary(item):
             observed={m: [v["miss"], v["false"]] for m, v in scope.items()},
         )
 
+    interval = None
+    if key == "industry":
+        interval = load(PUBLIC / (key + "-intervals.json"))
+        require(
+            interval["study"] == sha(path.read_bytes())
+            and interval["selected"] == data["selected"],
+            "stale paired comparison",
+        )
+        for basis, candidates in interval["paired"].items():
+            require(
+                set(candidates) == set(arms) and basis in ("scores", "shared"), "unregistered study"
+            )
+            for arm, comparisons in candidates.items():
+                for reference, result in comparisons.items():
+                    a, b = data[basis][arm], data[basis][reference]
+                    require(
+                        result["total"]
+                        == [a["R"], a["A"], a["miss"] - b["miss"], a["false"] - b["false"]]
+                        and 0 <= result["joint"] <= result["eligible"] <= interval["draws"],
+                        "inconsistent comparison",
+                    )
     return dict(
+        interval=interval,
         key=key,
         title=title,
         edition=edition,

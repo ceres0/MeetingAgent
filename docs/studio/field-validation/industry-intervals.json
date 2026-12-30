@@ -1,0 +1,854 @@
+{
+  "clusters": 59,
+  "draws": 5000,
+  "paired": {
+    "scores": {
+      "conservative_review": {
+        "flat": {
+          "contributing": 9,
+          "eligible": 5000,
+          "false_pp": [
+            -2.5,
+            -0.6944,
+            0.0
+          ],
+          "fewer_misses": 0,
+          "joint": 0,
+          "miss_pp": [
+            2.8846,
+            7.0423,
+            12.0567
+          ],
+          "total": [
+            126,
+            138,
+            9,
+            -1
+          ],
+          "within_budget": 5000
+        },
+        "old": {
+          "contributing": 27,
+          "eligible": 5000,
+          "false_pp": [
+            -2.5424,
+            2.2556,
+            6.7961
+          ],
+          "fewer_misses": 5000,
+          "joint": 2248,
+          "miss_pp": [
+            -28.8136,
+            -20.6107,
+            -13.1148
+          ],
+          "total": [
+            126,
+            138,
+            -26,
+            3
+          ],
+          "within_budget": 2248
+        },
+        "previous": {
+          "contributing": 7,
+          "eligible": 5000,
+          "false_pp": [
+            -8.1633,
+            -3.4722,
+            0.0
+          ],
+          "fewer_misses": 4233,
+          "joint": 4233,
+          "miss_pp": [
+            -6.6667,
+            -2.2901,
+            0.9091
+          ],
+          "total": [
+            126,
+            138,
+            -3,
+            -5
+          ],
+          "within_budget": 5000
+        },
+        "recover_only": {
+          "contributing": 2,
+          "eligible": 5000,
+          "false_pp": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "fewer_misses": 4388,
+          "joint": 4388,
+          "miss_pp": [
+            -6.0606,
+            -2.2388,
+            0.0
+          ],
+          "total": [
+            126,
+            138,
+            -3,
+            0
+          ],
+          "within_budget": 5000
+        },
+        "uniform": {
+          "contributing": 3,
+          "eligible": 5000,
+          "false_pp": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "fewer_misses": 926,
+          "joint": 926,
+          "miss_pp": [
+            -1.7094,
+            0.7752,
+            3.4783
+          ],
+          "total": [
+            126,
+            138,
+            1,
+            0
+          ],
+          "within_budget": 5000
+        },
+        "uniform_high": {
+          "contributing": 3,
+          "eligible": 5000,
+          "false_pp": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "fewer_misses": 3102,
+          "joint": 3102,
+          "miss_pp": [
+            -3.4965,
+            -0.7937,
+            1.7094
+          ],
+          "total": [
+            126,
+            138,
+            -1,
+            0
+          ],
+          "within_budget": 5000
+        }
+      },
+      "corroborated": {
+        "flat": {
+          "contributing": 9,
+          "eligible": 5000,
+          "false_pp": [
+            -2.5,
+            -0.6944,
+            0.0
+          ],
+          "fewer_misses": 0,
+          "joint": 0,
+          "miss_pp": [
+            2.8846,
+            7.0423,
+            12.0567
+          ],
+          "total": [
+            126,
+            138,
+            9,
+            -1
+          ],
+          "within_budget": 5000
+        },
+        "old": {
+          "contributing": 27,
+          "eligible": 5000,
+          "false_pp": [
+            -2.5424,
+            2.2556,
+            6.7961
+          ],
+          "fewer_misses": 5000,
+          "joint": 2248,
+          "miss_pp": [
+            -28.8136,
+            -20.6107,
+            -13.1148
+          ],
+          "total": [
+            126,
+            138,
+            -26,
+            3
+          ],
+          "within_budget": 2248
+        },
+        "previous": {
+          "contributing": 7,
+          "eligible": 5000,
+          "false_pp": [
+            -8.1633,
+            -3.4722,
+            0.0
+          ],
+          "fewer_misses": 4233,
+          "joint": 4233,
+          "miss_pp": [
+            -6.6667,
+            -2.2901,
+            0.9091
+          ],
+          "total": [
+            126,
+            138,
+            -3,
+            -5
+          ],
+          "within_budget": 5000
+        },
+        "recover_only": {
+          "contributing": 2,
+          "eligible": 5000,
+          "false_pp": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "fewer_misses": 4388,
+          "joint": 4388,
+          "miss_pp": [
+            -6.0606,
+            -2.2388,
+            0.0
+          ],
+          "total": [
+            126,
+            138,
+            -3,
+            0
+          ],
+          "within_budget": 5000
+        },
+        "uniform": {
+          "contributing": 3,
+          "eligible": 5000,
+          "false_pp": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "fewer_misses": 926,
+          "joint": 926,
+          "miss_pp": [
+            -1.7094,
+            0.7752,
+            3.4783
+          ],
+          "total": [
+            126,
+            138,
+            1,
+            0
+          ],
+          "within_budget": 5000
+        },
+        "uniform_high": {
+          "contributing": 3,
+          "eligible": 5000,
+          "false_pp": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "fewer_misses": 3102,
+          "joint": 3102,
+          "miss_pp": [
+            -3.4965,
+            -0.7937,
+            1.7094
+          ],
+          "total": [
+            126,
+            138,
+            -1,
+            0
+          ],
+          "within_budget": 5000
+        }
+      },
+      "targeted": {
+        "flat": {
+          "contributing": 8,
+          "eligible": 5000,
+          "false_pp": [
+            -2.2727,
+            0.0,
+            2.0
+          ],
+          "fewer_misses": 0,
+          "joint": 0,
+          "miss_pp": [
+            2.4,
+            6.2016,
+            11.194
+          ],
+          "total": [
+            126,
+            138,
+            8,
+            0
+          ],
+          "within_budget": 4878
+        },
+        "old": {
+          "contributing": 26,
+          "eligible": 5000,
+          "false_pp": [
+            -2.0833,
+            3.0075,
+            7.6389
+          ],
+          "fewer_misses": 5000,
+          "joint": 1703,
+          "miss_pp": [
+            -29.1667,
+            -21.3675,
+            -14.1844
+          ],
+          "total": [
+            126,
+            138,
+            -27,
+            4
+          ],
+          "within_budget": 1703
+        },
+        "previous": {
+          "contributing": 6,
+          "eligible": 5000,
+          "false_pp": [
+            -7.8014,
+            -2.7778,
+            0.9259
+          ],
+          "fewer_misses": 4797,
+          "joint": 4771,
+          "miss_pp": [
+            -7.1429,
+            -3.0075,
+            0.0
+          ],
+          "total": [
+            126,
+            138,
+            -4,
+            -4
+          ],
+          "within_budget": 4974
+        },
+        "recover_only": {
+          "contributing": 3,
+          "eligible": 5000,
+          "false_pp": [
+            0.0,
+            0.7042,
+            2.2727
+          ],
+          "fewer_misses": 4783,
+          "joint": 4519,
+          "miss_pp": [
+            -6.9767,
+            -3.0303,
+            0.0
+          ],
+          "total": [
+            126,
+            138,
+            -4,
+            1
+          ],
+          "within_budget": 4736
+        },
+        "uniform": {
+          "contributing": 3,
+          "eligible": 5000,
+          "false_pp": [
+            0.0,
+            0.7042,
+            2.2727
+          ],
+          "fewer_misses": 1769,
+          "joint": 1681,
+          "miss_pp": [
+            -2.2388,
+            0.0,
+            2.3256
+          ],
+          "total": [
+            126,
+            138,
+            0,
+            1
+          ],
+          "within_budget": 4736
+        },
+        "uniform_high": {
+          "contributing": 2,
+          "eligible": 5000,
+          "false_pp": [
+            0.0,
+            0.7042,
+            2.2727
+          ],
+          "fewer_misses": 4388,
+          "joint": 4124,
+          "miss_pp": [
+            -3.876,
+            -1.5504,
+            0.0
+          ],
+          "total": [
+            126,
+            138,
+            -2,
+            1
+          ],
+          "within_budget": 4736
+        }
+      }
+    },
+    "shared": {
+      "conservative_review": {
+        "flat": {
+          "contributing": 8,
+          "eligible": 5000,
+          "false_pp": [
+            -2.6549,
+            -0.7299,
+            0.0
+          ],
+          "fewer_misses": 0,
+          "joint": 0,
+          "miss_pp": [
+            3.7736,
+            9.8592,
+            17.3913
+          ],
+          "total": [
+            70,
+            131,
+            7,
+            -1
+          ],
+          "within_budget": 5000
+        },
+        "old": {
+          "contributing": 22,
+          "eligible": 5000,
+          "false_pp": [
+            -3.2258,
+            1.5748,
+            6.2992
+          ],
+          "fewer_misses": 5000,
+          "joint": 2786,
+          "miss_pp": [
+            -38.4615,
+            -27.1429,
+            -16.9014
+          ],
+          "total": [
+            70,
+            131,
+            -19,
+            2
+          ],
+          "within_budget": 2786
+        },
+        "previous": {
+          "contributing": 5,
+          "eligible": 5000,
+          "false_pp": [
+            -8.5271,
+            -3.6496,
+            0.0
+          ],
+          "fewer_misses": 4388,
+          "joint": 4388,
+          "miss_pp": [
+            -7.5472,
+            -2.7397,
+            0.0
+          ],
+          "total": [
+            70,
+            131,
+            -2,
+            -5
+          ],
+          "within_budget": 5000
+        },
+        "recover_only": {
+          "contributing": 2,
+          "eligible": 5000,
+          "false_pp": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "fewer_misses": 4388,
+          "joint": 4388,
+          "miss_pp": [
+            -7.5472,
+            -2.7397,
+            0.0
+          ],
+          "total": [
+            70,
+            131,
+            -2,
+            0
+          ],
+          "within_budget": 5000
+        },
+        "uniform": {
+          "contributing": 2,
+          "eligible": 5000,
+          "false_pp": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "fewer_misses": 1784,
+          "joint": 1784,
+          "miss_pp": [
+            -4.1096,
+            0.0,
+            3.8462
+          ],
+          "total": [
+            70,
+            131,
+            0,
+            0
+          ],
+          "within_budget": 5000
+        },
+        "uniform_high": {
+          "contributing": 2,
+          "eligible": 5000,
+          "false_pp": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "fewer_misses": 1784,
+          "joint": 1784,
+          "miss_pp": [
+            -4.1096,
+            0.0,
+            3.8462
+          ],
+          "total": [
+            70,
+            131,
+            0,
+            0
+          ],
+          "within_budget": 5000
+        }
+      },
+      "corroborated": {
+        "flat": {
+          "contributing": 8,
+          "eligible": 5000,
+          "false_pp": [
+            -2.6549,
+            -0.7299,
+            0.0
+          ],
+          "fewer_misses": 0,
+          "joint": 0,
+          "miss_pp": [
+            3.7736,
+            9.8592,
+            17.3913
+          ],
+          "total": [
+            70,
+            131,
+            7,
+            -1
+          ],
+          "within_budget": 5000
+        },
+        "old": {
+          "contributing": 22,
+          "eligible": 5000,
+          "false_pp": [
+            -3.2258,
+            1.5748,
+            6.2992
+          ],
+          "fewer_misses": 5000,
+          "joint": 2786,
+          "miss_pp": [
+            -38.4615,
+            -27.1429,
+            -16.9014
+          ],
+          "total": [
+            70,
+            131,
+            -19,
+            2
+          ],
+          "within_budget": 2786
+        },
+        "previous": {
+          "contributing": 5,
+          "eligible": 5000,
+          "false_pp": [
+            -8.5271,
+            -3.6496,
+            0.0
+          ],
+          "fewer_misses": 4388,
+          "joint": 4388,
+          "miss_pp": [
+            -7.5472,
+            -2.7397,
+            0.0
+          ],
+          "total": [
+            70,
+            131,
+            -2,
+            -5
+          ],
+          "within_budget": 5000
+        },
+        "recover_only": {
+          "contributing": 2,
+          "eligible": 5000,
+          "false_pp": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "fewer_misses": 4388,
+          "joint": 4388,
+          "miss_pp": [
+            -7.5472,
+            -2.7397,
+            0.0
+          ],
+          "total": [
+            70,
+            131,
+            -2,
+            0
+          ],
+          "within_budget": 5000
+        },
+        "uniform": {
+          "contributing": 2,
+          "eligible": 5000,
+          "false_pp": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "fewer_misses": 1784,
+          "joint": 1784,
+          "miss_pp": [
+            -4.1096,
+            0.0,
+            3.8462
+          ],
+          "total": [
+            70,
+            131,
+            0,
+            0
+          ],
+          "within_budget": 5000
+        },
+        "uniform_high": {
+          "contributing": 2,
+          "eligible": 5000,
+          "false_pp": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "fewer_misses": 1784,
+          "joint": 1784,
+          "miss_pp": [
+            -4.1096,
+            0.0,
+            3.8462
+          ],
+          "total": [
+            70,
+            131,
+            0,
+            0
+          ],
+          "within_budget": 5000
+        }
+      },
+      "targeted": {
+        "flat": {
+          "contributing": 8,
+          "eligible": 5000,
+          "false_pp": [
+            -2.3622,
+            0.0,
+            2.1127
+          ],
+          "fewer_misses": 0,
+          "joint": 0,
+          "miss_pp": [
+            2.8571,
+            8.4507,
+            15.6863
+          ],
+          "total": [
+            70,
+            131,
+            6,
+            0
+          ],
+          "within_budget": 4853
+        },
+        "old": {
+          "contributing": 23,
+          "eligible": 5000,
+          "false_pp": [
+            -2.7397,
+            2.381,
+            7.2072
+          ],
+          "fewer_misses": 5000,
+          "joint": 2167,
+          "miss_pp": [
+            -39.3939,
+            -28.5714,
+            -18.2927
+          ],
+          "total": [
+            70,
+            131,
+            -20,
+            3
+          ],
+          "within_budget": 2167
+        },
+        "previous": {
+          "contributing": 6,
+          "eligible": 5000,
+          "false_pp": [
+            -8.209,
+            -2.9197,
+            1.0
+          ],
+          "fewer_misses": 4783,
+          "joint": 4755,
+          "miss_pp": [
+            -9.6154,
+            -4.1096,
+            0.0
+          ],
+          "total": [
+            70,
+            131,
+            -3,
+            -4
+          ],
+          "within_budget": 4972
+        },
+        "recover_only": {
+          "contributing": 3,
+          "eligible": 5000,
+          "false_pp": [
+            0.0,
+            0.7407,
+            2.3952
+          ],
+          "fewer_misses": 4783,
+          "joint": 4460,
+          "miss_pp": [
+            -9.6154,
+            -4.1096,
+            0.0
+          ],
+          "total": [
+            70,
+            131,
+            -3,
+            1
+          ],
+          "within_budget": 4677
+        },
+        "uniform": {
+          "contributing": 2,
+          "eligible": 5000,
+          "false_pp": [
+            0.0,
+            0.7407,
+            2.3952
+          ],
+          "fewer_misses": 3226,
+          "joint": 3018,
+          "miss_pp": [
+            -4.918,
+            -1.3889,
+            0.0
+          ],
+          "total": [
+            70,
+            131,
+            -1,
+            1
+          ],
+          "within_budget": 4677
+        },
+        "uniform_high": {
+          "contributing": 2,
+          "eligible": 5000,
+          "false_pp": [
+            0.0,
+            0.7407,
+            2.3952
+          ],
+          "fewer_misses": 3226,
+          "joint": 3018,
+          "miss_pp": [
+            -4.918,
+            -1.3889,
+            0.0
+          ],
+          "total": [
+            70,
+            131,
+            -1,
+            1
+          ],
+          "within_budget": 4677
+        }
+      }
+    }
+  },
+  "plan": "f06e89e5a0148209b625bfb4e5752b3959c0515ecf3ce9ffa92df784db9c08c6",
+  "seed": 769173,
+  "selected": "previous",
+  "study": "355e445bc06d11dd87f1c1571e5a1a8450851fdd96b201b578f6d89c557a7d80"
+}
