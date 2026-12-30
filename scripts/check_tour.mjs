@@ -312,10 +312,100 @@ try {
   assert.match(await edit(3).inputValue(), /旨在/);
   assert(!(await thirdDraft.locator(".excerpt-binding").isVisible()));
   assert(await include(3).isDisabled());
+  const split = await p.evaluate(async () => {
+    const { sentenceRanges, excerptSource } =
+      await import("/web/studio/review-source.js");
+    const value =
+      "记录了「延期？还没定。」这句。 😊成本 8.5 元。\n第二方案（仅现场！）可行吗？可以！";
+    const positions = sentenceRanges(value);
+    const pieces = positions.map((r) =>
+      Array.from(value).slice(r.start, r.end).join(""),
+    );
+    const text = "这".repeat(791) + "。 😊客户再次核对，收到货物后才支付。";
+    let picked;
+    const container = document.createElement("div");
+    container.append(
+      ...excerptSource({ text, id: "t4" }, 1, (_, v) => {
+        picked = v;
+      }),
+    );
+    container.querySelector(".quote-toggle").click();
+    const lines = container.querySelectorAll(".quote-line");
+    lines[0].click();
+    lines[1].click();
+    const button = container.querySelector(".quote-choice .primary");
+    const blocked = button.disabled;
+    lines[1].click();
+    button.click();
+    return [pieces, blocked, picked?.text];
+  });
+  assert.deepEqual(split, [
+    [
+      "记录了「延期？还没定。」这句。",
+      "😊成本 8.5 元。",
+      "第二方案（仅现场！）可行吗？",
+      "可以！",
+    ],
+    true,
+    "😊客户再次核对，收到货物后才支付。",
+  ]);
+  const scopeLabel = "第 3 条 · 第 8 段 · ";
+  await thirdDraft.getByText("引用的原话 · 2 段", { exact: true }).click();
+  await click(scopeLabel + "按句选取");
+  const qlines = thirdDraft.locator(".quote-line");
+  assert.equal(await qlines.count(), 3);
+  const quoteBtn = thirdDraft.getByRole("button", {
+    name: scopeLabel + "摘用所选原句",
+  });
+  assert(await quoteBtn.isDisabled());
+  await qlines.last().click();
+  await qlines.first().click();
+  assert.equal(
+    await thirdDraft.locator('.quote-line[aria-pressed="true"]').count(),
+    3,
+  );
+  await click(scopeLabel + "清除选择");
+  assert(await quoteBtn.isDisabled());
+  await qlines.nth(1).press("Enter");
+  await qlines.last().press("Space");
+  await thirdDraft.locator(".quote-actions").scrollIntoViewIfNeeded();
+  await check("continuous quote, phone");
+  await shot("sentence-range-phone");
+  await p.setViewportSize({ width: 1240, height: 860 });
+  await thirdDraft.locator(".quote-choice").scrollIntoViewIfNeeded();
+  await shot("sentence-range");
+  assert.equal(practiceCalls.length, 7);
+  await quoteBtn.click();
+  const exactWords = "店员记录了当时的排队情况。具体原因还要核实。";
+  assert.equal(await edit(3).inputValue(), exactWords);
+  assert(await include(3).isDisabled());
+  await click("重新核对第 3 条");
+  await include(3).check({ timeout: 5000 });
+  assert.deepEqual(practiceCalls[7].refs, ["t8"]);
+  assert.equal(practiceCalls[7].text, exactWords);
+  await click("预览所选");
+  assert(
+    (await exportView.inputValue()).includes(
+      "原话节选 · 温岚「" + exactWords + "」",
+    ),
+  );
+  assert.match(await exportView.inputValue(), /第 8 段 · 第 2 至 3 句/);
+  assert.doesNotMatch(await exportView.inputValue(), /付款码/);
+  await edit(3).fill("店员记录了当时的排队情况。");
+  assert.equal(await exportView.count(), 0);
+  await click("重新核对第 3 条");
+  await include(3).check({ timeout: 5000 });
+  await click("预览所选");
+  assert.match(await exportView.inputValue(), /经编辑 · 店员/);
+  assert.doesNotMatch(await exportView.inputValue(), /原话节选|第 2 至 3 句/);
+  await click("撤销第 3 条摘用");
+  assert.match(await edit(3).inputValue(), /旨在/);
+  assert.equal(await exportView.count(), 0);
+  await p.setViewportSize({ width: 360, height: 810 });
   await tray.locator("summary").first().click();
   await tray.locator("textarea").first().waitFor({ state: "detached" });
   assert.equal(await tray.locator("input:checked").count(), 0);
-  assert.equal(practiceCalls.length, 7);
+  assert.equal(practiceCalls.length, 9);
   assert.deepEqual(practiceCalls[3].refs, ["t10"]);
   await click("单独核对第 3 条");
   const wording = window.getByLabel("待核对的纪要");
@@ -324,7 +414,7 @@ try {
   await wording.fill("终端版本已经更新。晚高峰仍会有人误扫付款码。");
   await click("核对这一句");
   await window.getByText("未见明确冲突", { exact: true }).waitFor();
-  assert.deepEqual(practiceCalls[7].refs, ["t3", "t8"]);
+  assert.deepEqual(practiceCalls[9].refs, ["t3", "t8"]);
   await click("关闭并清空");
   await p.setViewportSize({ width: 1440, height: 960 });
   await home();

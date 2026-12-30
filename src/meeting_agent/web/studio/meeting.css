@@ -2083,6 +2083,71 @@
 .excerpt-binding .tiny {
   flex: 1 1 150px;
 }
+.quote-actions,
+.quote-count {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+.quote-count {
+  justify-content: space-between;
+}
+.quote-choice:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.quote-choice > button {
+  justify-self: start;
+}
+.quote-lines {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  max-height: min(320px, 40vh);
+  overflow: auto;
+  padding: 3px;
+  gap: 5px;
+  scrollbar-gutter: stable;
+}
+.quote-line {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  gap: 7px;
+  align-items: start;
+  padding: 9px 8px;
+  line-height: 1.6;
+  font-size: 13px;
+  background: var(--card, white);
+  color: var(--body);
+  text-align: left;
+  border-radius: 8px;
+  border: 1px solid var(--stroke);
+  overflow-wrap: anywhere;
+}
+.quote-line:hover {
+  border-color: var(--accent);
+}
+.quote-index {
+  border-radius: 6px;
+  background: var(--light);
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.quote-line[aria-pressed="true"] {
+  background: var(--tint);
+  border-color: var(--accent);
+  color: var(--ink);
+}
+.quote-line[aria-pressed="true"] .quote-index {
+  background: var(--accent-strong);
+  color: white;
+}
+.quote-toggle {
+  margin-top: 5px;
+}
 .excerpt-part .sentence-proof .btn {
   margin-top: 6px;
 }

@@ -52,21 +52,136 @@ export function partialNotice(result) {
     " 条未通过数值、单位或日期检查。请对照完整原话。"
   );
 }
+function inspector(doc, revision, snapshot, check) {
+  return async function inspect(row, text, signal) {
+    check();
+    const info = await api(
+      path("/review-sentence", doc),
+      {
+        ...snapshot,
+        text,
+        refs: row.refs,
+        strict_evidence: true,
+      },
+      "POST",
+      signal,
+    );
+    check();
+    if (
+      !info.read_only ||
+      info.requests !== 0 ||
+      info.strict_evidence !== true ||
+      info.content_revision !== revision ||
+      !Object.hasOwn(names, info.state) ||
+      info.state === "skipped" ||
+      !Array.isArray(info.refs) ||
+      info.refs.length !== row.refs.length ||
+      !row.refs.every((ref) => info.refs.includes(ref))
+    ) {
+      throw Object.assign(Error("核对结果与当前回答不一致，已清除。"), {
+        name: "Outdated",
+      });
+    }
+    return info;
+  };
+}
+
+// A completely withdrawn response has no text that can be offered as a
+// starting point. Use only the declared citations, never review_evidence
+// (which may include context) or any text reflected on a warning.
+function sourceDraft(result, doc) {
+  const notes = result.withheld;
+  if (
+    !Array.isArray(notes) ||
+    notes.length < 1 ||
+    notes.length > 8 ||
+    result.items.length ||
+    result.intent === "different_meeting"
+  )
+    return null;
+  const refs = new Set();
+  for (const note of notes) {
+    if (
+      note?.section !== "items" ||
+      note.issue === "revision" ||
+      !Array.isArray(note.refs) ||
+      !note.refs.length ||
+      note.refs.length > 5
+    )
+      return null;
+    for (const id of note.refs) {
+      if (
+        typeof id !== "string" ||
+        !S.byId.has(id) ||
+        (Array.isArray(note.review_evidence) &&
+          note.review_evidence.some((x) => x.ref === id && x.cited === false))
+      )
+        return null;
+      refs.add(id);
+    }
+  }
+  const sources = doc.turns.filter((t) => refs.has(t.id));
+  if (
+    !sources.length ||
+    sources.length !== refs.size ||
+    sources.length > 8 ||
+    sources.some(
+      (t) => Array.from(t.text).length > 1000 || t !== S.byId.get(t.id),
+    )
+  )
+    return null;
+  const rows = sources.map((t, i) => ({
+    number: i + 1,
+    text: "",
+    source: [t],
+    refs: [t.id],
+  }));
+  const revision = doc.content_revision;
+  const snapshot = version(doc);
+  const current = () =>
+    S.doc === doc &&
+    doc.content_revision === revision &&
+    doc.revision === snapshot.base_revision &&
+    doc.source_revision === snapshot.source_revision &&
+    sources.every((t) => t === S.byId.get(t.id));
+  const check = () => {
+    if (!current())
+      throw Object.assign(Error("会议已变化，请重新查看原话。"), {
+        name: "Outdated",
+      });
+  };
+  const writer = reviewDraft(
+    rows,
+    rows.map(() => ({ state: "empty", reason: "先选原话，再核对。" })),
+    {
+      quotationsOnly: true,
+      partial: "原回答已全部撤下。本次仅摘录勾选的原话，请结合上下文核实。",
+      inspect: inspector(doc, revision, snapshot, check),
+      valid: () => current() && writer.box.isConnected,
+      stale: () => {
+        writer.clear();
+        writer.box.replaceWith(hint("来源已变化，请刷新后重新查看。", "alert"));
+      },
+    },
+  );
+  return writer.box;
+}
+
 export function reviewAnswer(result) {
   const doc = S.doc;
   if (
     !result?.model ||
     !result.claim_checks ||
-    result.insufficient ||
     result.content_revision !== doc.content_revision ||
     !Array.isArray(result.items) ||
-    !result.items.length ||
     result.items.length > 8 ||
     doc.turns.length < 2 ||
     result.intent === "dialogue" ||
     result.intent === "clarify"
   )
     return null;
+  if (result.insufficient === true) return sourceDraft(result, doc);
+  if (!result.items.length || result.insufficient) return null;
   if (
     result.items.some(
       (v) => typeof v?.text !== "string" || !Array.isArray(v.refs),
@@ -286,37 +401,7 @@ function reviewRows(items, practice = false, partial = "") {
             name: "Outdated",
           });
       };
-      async function inspect(row, text, signal) {
-        check();
-        const info = await api(
-          path("/review-sentence", doc),
-          {
-            ...snapshot,
-            text,
-            refs: row.refs,
-            strict_evidence: true,
-          },
-          "POST",
-          signal,
-        );
-        check();
-        if (
-          !info.read_only ||
-          info.requests !== 0 ||
-          info.strict_evidence !== true ||
-          info.content_revision !== revision ||
-          !Object.hasOwn(names, info.state) ||
-          info.state === "skipped" ||
-          !Array.isArray(info.refs) ||
-          info.refs.length !== row.refs.length ||
-          !row.refs.every((ref) => info.refs.includes(ref))
-        ) {
-          throw Object.assign(Error("核对结果与当前回答不一致，已清除。"), {
-            name: "Outdated",
-          });
-        }
-        return info;
-      }
+      const inspect = inspector(doc, revision, snapshot, check);
       const done = [];
       receipts.replaceChildren();
       try {

@@ -1152,6 +1152,78 @@ try {
   assert(!initialWording.includes("摘用原话"));
   summary.singleQuote = true;
 
+  // A fully withheld response can lead only to an exact original quote.
+  // The note contains deliberately bogus text and a separate context pointer.
+  const removed = {
+    ...single,
+    claim_advice: [],
+    items: [],
+    total: 0,
+    insufficient: true,
+    withheld: [result.withheld[1]],
+  };
+  const refused = { ...job, job_id: "held-only", result: removed };
+  await page.route(
+    endpoint,
+    (r) => r.fulfill({ json: { ...doc, recent_jobs: [refused] } }),
+    { times: 1 },
+  );
+  await page.reload();
+  await button("打开会议助手").click();
+  const blank = page.locator("#ans-held-only");
+  await blank.waitFor();
+  noRejectedWording(await blank.innerHTML());
+  const grab = blank.locator(".review-excerpt");
+  const summaryAction = grab.getByText(/从原话重新整理/);
+  await summaryAction.click();
+  assert.equal(
+    await blank.getByRole("button", { name: "复制回答" }).count(),
+    0,
+  );
+  assert(!(await grab.innerText()).includes(sources[0]));
+  assert((await grab.innerText()).includes(sources[1]));
+  const quotePreview = grab.getByLabel("第 1 条核对副本");
+  assert.equal(await quotePreview.inputValue(), "");
+  assert(await quotePreview.evaluate((t) => t.readOnly));
+  const recheck = grab.getByRole("button", { name: "重新核对第 1 条" });
+  assert(await recheck.isDisabled());
+  page.on("request", inspectReply);
+  const n = lookups.length;
+  await grab.getByRole("button", { name: "第 1 条摘用第 2 段原话" }).click();
+  assert.equal(lookups.length, n);
+  assert.equal(await quotePreview.inputValue(), sources[1]);
+  const include = grab.getByRole("checkbox", { name: "加入第 1 条" });
+  assert(await include.isDisabled());
+  await recheck.click();
+  await include.check({ timeout: 6500 });
+  assert.equal(lookups.length, n + 1);
+  assert.deepEqual(lookups.at(-1).refs, ["t2"]);
+  assert.equal(lookups.at(-1).text, sources[1]);
+  assert.equal(lookups.at(-1).strict_evidence, true);
+  await grab.getByRole("button", { name: "预览所选" }).click();
+  const quoteResult = await grab.getByLabel("复制前预览").inputValue();
+  assert.match(quoteResult, /原回答已全部撤下/);
+  assert(quoteResult.includes("摘用原话 · 小陈「" + sources[1] + "」"));
+  noRejectedWording(quoteResult);
+  assert(!quoteResult.includes(sources[0]));
+  await page.setViewportSize({ width: 360, height: 810 });
+  await grab.getByLabel("复制前预览").scrollIntoViewIfNeeded();
+  assert(
+    await grab.evaluate((node) => node.scrollWidth <= node.clientWidth + 1),
+  );
+  await page.screenshot({ path: join(out, "held-quote.png") });
+  await grab.getByRole("button", { name: "清空第 1 条摘录" }).click();
+  assert.equal(await quotePreview.inputValue(), "");
+  assert.equal(await grab.getByLabel("复制前预览").count(), 0);
+  assert(await include.isDisabled());
+  await summaryAction.click();
+  await quotePreview.waitFor({ state: "detached" });
+  page.off("request", inspectReply);
+  assert.equal(summary.confirmed, 3);
+  assert.equal(calls, 3);
+  summary.rejectedAnswerKeptHidden = true;
+  await page.setViewportSize({ width: 1280, height: 840 });
+
   const many = {
     title: "多段依据回看演练",
     parts: [
