@@ -172,11 +172,28 @@ jobs:
           uv run --frozen --extra codex python -m scripts.public_eval.scope_losses
           uv run --frozen --extra codex python -m scripts.public_eval.scope_queue
           uv run --frozen --extra codex python -m scripts.public_eval.scope_uncertainty
+      - name: Verify the multi-publisher roundtable holdout and paired decisions
+        run: |
+          uv run --frozen --extra codex python -m scripts.public_eval.round_boundaries
+          uv run --frozen --extra codex python -m scripts.public_eval.round_regression
+          uv run --frozen --extra codex python -m scripts.public_eval.round_report
+          uv run --frozen --extra codex python -m scripts.public_eval.round_comparison
+          uv run --frozen --extra codex python -m scripts.public_eval.round_queue
+          uv run --frozen --extra codex python -m scripts.public_eval.round_aliases
+          uv run --frozen --extra codex python -m scripts.public_eval.round_provenance
+          uv run --frozen --extra codex python -m scripts.public_eval.round_slices
+          uv run --frozen --extra codex python -m scripts.public_eval.round_stability
+          uv run --frozen --extra codex python -m scripts.public_eval.round_uncertainty
+          uv run --frozen --extra codex python -m scripts.public_eval.round_overlap
+          uv run --frozen --extra codex python -m scripts.public_eval.round_agreement
+          uv run --frozen --extra codex python -m scripts.public_eval.round_losses
+          uv run --frozen --extra codex python -m scripts.public_eval.round_cost
           uv run --frozen --extra codex python -m scripts.public_eval.choice_lab
       - name: Keep the version comparison in sync with the measured results
         run: uv run --extra codex python -m scripts.public_eval.field_scorecard
       - run: uv run --extra codex ruff check .
-      - run: uv run --extra codex pytest -q --junitxml=reports/ci/pytest.xml
+      - name: Run the Python regression suite
+        run: uv run --extra codex pytest -q --junitxml=reports/ci/pytest.xml
       - name: Evaluate fixed synthetic meeting locally
         run: uv run --extra codex python scripts/evaluate_studio.py --output reports/ci/studio-eval.json
       - name: Enforce turn correction and action scenario baseline
@@ -218,6 +235,11 @@ jobs:
           OPENBLAS_NUM_THREADS: "1"
           MKL_NUM_THREADS: "1"
         run: uv run --frozen --extra speech --group speech-eval python -m scripts.public_eval.scope_fit
+      - name: Refit the clause and scope decision models using the sparse observations
+        env:
+          OPENBLAS_NUM_THREADS: "1"
+          MKL_NUM_THREADS: "1"
+        run: uv run --frozen --extra speech --group speech-eval python -m scripts.public_eval.round_fit
       - name: Preserve reports even on failure
         if: always()
         uses: actions/upload-artifact@v4
@@ -240,9 +262,11 @@ jobs:
           cache: npm
       - run: uv sync --frozen
       - run: npm ci --ignore-scripts
-      - run: npm run lint && npm run format:check
+      - name: Check web formatting and lint
+        run: npm run lint && npm run format:check
       - run: npx playwright install --with-deps chromium
-      - run: npm test
+      - name: Run the Studio browser suite
+        run: npm test
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -8,7 +8,6 @@ The report contains no commit messages, local paths, meeting data or credentials
 import argparse
 import io
 import json
-import re
 import subprocess
 import sys
 import tarfile
@@ -144,29 +143,65 @@ def validate_legacy(data, version):
     }
 
 
+GATES = {
+    "offline": (
+        "Verify Studio version, wheel contents and offline integration settings",
+        "Run the Python regression suite",
+        "Verify the multi-publisher roundtable holdout and paired decisions",
+        "Refit the clause and scope decision models using the sparse observations",
+        "Verify product journeys, correction, recovery and delivery receipts",
+    ),
+    "studio-browser": ("Check web formatting and lint", "Run the Studio browser suite"),
+}
+
+
 def ci_proof(receipt, head):
+    """Check the exported run and individual steps, not just the overall conclusion."""
+    run = receipt.get("databaseId")
     require(
-        receipt["headSha"] == head
-        and receipt["headBranch"] == REF
-        and receipt["status"] == "completed"
-        and receipt["conclusion"] == "success"
-        and receipt["event"] == "push",
-        "CI head or workflow not successful",
-    )
-    require(
-        re.fullmatch(r"https://github\.com/ceres0/MeetingAgent/actions/runs/\d+", receipt["url"]),
+        receipt.get("workflowName") == "checks"
+        and type(run) is int
+        and run > 0
+        and receipt.get("url") == f"https://github.com/ceres0/MeetingAgent/actions/runs/{run}",
         "unrecognized run",
     )
-    jobs = {j["name"]: j["conclusion"] for j in receipt["jobs"]}
+
+    def passed(item):
+        return item.get("status") == "completed" and item.get("conclusion") == "success"
+
     require(
-        set(jobs) >= {"offline", "studio-browser"}
-        and all(j["conclusion"] == "success" for j in receipt["jobs"]),
-        "missing CI job",
+        receipt.get("headSha") == head
+        and receipt.get("headBranch") == REF
+        and receipt.get("event") == "push"
+        and passed(receipt),
+        "CI head or workflow not successful",
     )
+    tasks = receipt.get("jobs", [])
+    jobs = {j["name"]: j for j in tasks}
+    require(
+        jobs.keys() >= GATES.keys()
+        and len(jobs) == len(tasks) == len({j.get("databaseId") for j in tasks})
+        and all(passed(j) for j in tasks),
+        "missing, duplicate or failed CI job",
+    )
+    checked = {}
+    for name, expected in GATES.items():
+        j = jobs[name]
+        key = j.get("databaseId")
+        require(
+            type(key) is int and key > 0 and j.get("url") == f"{receipt['url']}/job/{key}",
+            "job belongs to a different run",
+        )
+        checked[name] = {}
+        for label in expected:
+            hits = [s for s in j.get("steps", []) if s.get("name") == label]
+            require(len(hits) == 1 and passed(hits[0]), f"verify CI step: {label}")
+            checked[name][label] = "success"
     return {
         "url": receipt["url"],
         "head": head,
-        "jobs": {k: jobs[k] for k in ("offline", "studio-browser")},
+        "jobs": {k: jobs[k]["conclusion"] for k in GATES},
+        "steps": checked,
     }
 
 

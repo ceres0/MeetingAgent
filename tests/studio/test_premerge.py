@@ -30,12 +30,26 @@ def test_release_path_screen_covers_intermediate_names(path):
 def proof():
     return {
         "url": "https://github.com/ceres0/MeetingAgent/actions/runs/123",
+        "workflowName": "checks",
+        "databaseId": 123,
         "headSha": "a" * 40,
         "headBranch": "release/meeting-studio",
         "status": "completed",
         "event": "push",
         "conclusion": "success",
-        "jobs": [{"name": n, "conclusion": "success"} for n in ("offline", "studio-browser")],
+        "jobs": [
+            {
+                "name": name,
+                "conclusion": "success",
+                "status": "completed",
+                "databaseId": k,
+                "url": f"https://github.com/ceres0/MeetingAgent/actions/runs/123/job/{k}",
+                "steps": [
+                    {"name": s, "conclusion": "success", "status": "completed"} for s in steps
+                ],
+            }
+            for k, (name, steps) in enumerate(premerge.GATES.items(), 1)
+        ],
     }
 
 
@@ -45,6 +59,8 @@ def test_release_receipt_binds_the_head_and_both_jobs():
     for change in (
         {"headSha": "b" * 40},
         {"headBranch": "main"},
+        {"workflowName": "auxiliary"},
+        {"databaseId": 456},
         {"status": "in_progress"},
         {"url": "https://other.invalid/work"},
         {"event": "pull_request"},
@@ -55,6 +71,46 @@ def test_release_receipt_binds_the_head_and_both_jobs():
     candidate["jobs"][-1]["conclusion"] = "skipped"
     with pytest.raises(ValueError):
         premerge.ci_proof(candidate, "a" * 40)
+
+
+@pytest.mark.parametrize("index", [0, 1])
+@pytest.mark.parametrize(
+    "issue", ["other_run", "absent", "skipped", "repeated", "duplicate_job", "unfinished"]
+)
+def test_green_ci_without_the_actual_required_step_is_not_sufficient(index, issue):
+    run = proof()
+    job = run["jobs"][index]
+    steps = job["steps"]
+    if issue == "other_run":
+        job["url"] = job["url"].replace("/123/", "/124/")
+    elif issue == "absent":
+        steps.pop()
+    elif issue == "skipped":
+        steps[-1]["conclusion"] = "skipped"
+    elif issue == "repeated":
+        steps.append(steps[-1])
+    elif issue == "duplicate_job":
+        run["jobs"].append(job)
+    elif issue == "unfinished":
+        job["status"] = "in_progress"
+    with pytest.raises(ValueError):
+        premerge.ci_proof(run, run["headSha"])
+
+
+def test_required_steps_exist_once_in_the_checked_workflow():
+    lines = (premerge.ROOT / ".github" / "workflows" / "ci.yml").read_text().splitlines()
+    for job, labels in premerge.GATES.items():
+        start = lines.index("  " + job + ":") + 1
+        end = next(
+            (
+                i
+                for i in range(start, len(lines))
+                if lines[i].strip() and not lines[i].startswith("    ")
+            ),
+            len(lines),
+        )
+        for label in labels:
+            assert lines[start:end].count("      - name: " + label) == 1
 
 
 def test_commit_archive_only_accepts_selected_regular_files(monkeypatch, tmp_path):
