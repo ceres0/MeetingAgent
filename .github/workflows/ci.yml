@@ -175,6 +175,7 @@ jobs:
       - name: Verify the multi-publisher roundtable holdout and paired decisions
         run: |
           uv run --frozen --extra codex python -m scripts.public_eval.round_boundaries
+          uv run --frozen --extra codex python -m scripts.public_eval.round_formats
           uv run --frozen --extra codex python -m scripts.public_eval.round_regression
           uv run --frozen --extra codex python -m scripts.public_eval.round_report
           uv run --frozen --extra codex python -m scripts.public_eval.round_comparison

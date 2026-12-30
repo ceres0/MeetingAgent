@@ -1,0 +1,53 @@
+{
+  "actions": "d67f6f98e5bf4d5a26561a4f8420a50f1ef2eaa957dbf39fa4c2cec37a6d72be",
+  "counts": {
+    "cautious": {
+      "alignments": 214,
+      "prior_scores": 1,
+      "requests": 320,
+      "scores": 158,
+      "sequences": 168
+    },
+    "new_strict": {
+      "alignments": 104,
+      "requests": 320,
+      "scores": 89,
+      "sequences": 94
+    },
+    "recover_only": {
+      "alignments": 214,
+      "prior_scores": 1,
+      "requests": 320,
+      "scores": 158,
+      "sequences": 168
+    },
+    "responsive": {
+      "alignments": 214,
+      "prior_scores": 1,
+      "requests": 320,
+      "scores": 158,
+      "sequences": 168
+    },
+    "restricted": {
+      "alignments": 214,
+      "prior_scores": 1,
+      "requests": 320,
+      "scores": 158,
+      "sequences": 168
+    },
+    "uniform": {
+      "alignments": 214,
+      "prior_scores": 1,
+      "requests": 320,
+      "scores": 158,
+      "sequences": 168
+    },
+    "uniform_high": {
+      "alignments": 214,
+      "prior_scores": 1,
+      "requests": 320,
+      "scores": 158,
+      "sequences": 168
+    }
+  }
+}
