@@ -1,0 +1,258 @@
+{
+  "actions": {
+    "candidate": "88d387129f438ade51e1443ebfa3f3b6a229c4a897b1ea4e416f7ed7b9840f63",
+    "previous": "97e4dcd404aaa990386d7ee5aff31aba7f5337a64f70e14de4cb3d4c8b783caf"
+  },
+  "changes": {
+    "cautious": {
+      "by_reason": {
+        "removed.A": {
+          "exchange_speaker": 1
+        },
+        "removed.R": {
+          "exchange_credit": 2,
+          "exchange_join": 5,
+          "exchange_speaker": 1
+        }
+      },
+      "transitions": {
+        "removed.A": 1,
+        "removed.R": 8
+      }
+    },
+    "responsive": {
+      "by_reason": {
+        "removed.A": {
+          "exchange_credit": 1,
+          "exchange_speaker": 2
+        },
+        "removed.R": {
+          "exchange_credit": 5,
+          "exchange_join": 6,
+          "exchange_speaker": 4
+        }
+      },
+      "transitions": {
+        "removed.A": 3,
+        "removed.R": 15
+      }
+    },
+    "restricted": {
+      "by_reason": {
+        "removed.R": {
+          "exchange_credit": 2,
+          "exchange_join": 4
+        }
+      },
+      "transitions": {
+        "removed.R": 6
+      }
+    }
+  },
+  "counts": {
+    "cautious": {
+      "also_early": {
+        "commitment": 3,
+        "condition": 5,
+        "modality": 7,
+        "polarity": 2,
+        "question": 5,
+        "revision": 1
+      },
+      "false": {
+        "commitment": 3,
+        "condition": 5,
+        "exchange_join": 1,
+        "exchange_position": 6,
+        "exchange_speaker": 1,
+        "modality": 7,
+        "polarity": 2,
+        "question": 5,
+        "revision": 1
+      },
+      "new_since_early": {
+        "exchange_join": 1,
+        "exchange_position": 6,
+        "exchange_speaker": 1
+      },
+      "risk": {
+        "commitment": 5,
+        "condition": 5,
+        "exchange_credit": 14,
+        "exchange_join": 12,
+        "exchange_position": 13,
+        "exchange_speaker": 5,
+        "modality": 13,
+        "polarity": 2,
+        "question": 7,
+        "revision": 4,
+        "unverified_number": 2
+      },
+      "shared_false": {
+        "commitment": 3,
+        "condition": 3,
+        "exchange_position": 5,
+        "modality": 6,
+        "polarity": 2,
+        "question": 4
+      },
+      "unresolved": {
+        "condition": 1,
+        "exchange_join": 1
+      }
+    },
+    "previous": {
+      "also_early": {
+        "commitment": 3,
+        "condition": 5,
+        "modality": 7,
+        "polarity": 2,
+        "question": 5,
+        "revision": 1
+      },
+      "false": {
+        "commitment": 3,
+        "condition": 5,
+        "exchange_join": 1,
+        "exchange_position": 6,
+        "modality": 7,
+        "polarity": 2,
+        "question": 5,
+        "revision": 1
+      },
+      "new_since_early": {
+        "exchange_join": 1,
+        "exchange_position": 6
+      },
+      "risk": {
+        "commitment": 5,
+        "condition": 5,
+        "exchange_credit": 12,
+        "exchange_join": 7,
+        "exchange_position": 13,
+        "exchange_speaker": 4,
+        "modality": 13,
+        "polarity": 2,
+        "question": 7,
+        "revision": 4,
+        "unverified_number": 2
+      },
+      "shared_false": {
+        "commitment": 3,
+        "condition": 3,
+        "exchange_position": 5,
+        "modality": 6,
+        "polarity": 2,
+        "question": 4
+      },
+      "unresolved": {
+        "condition": 1,
+        "exchange_join": 1
+      }
+    },
+    "responsive": {
+      "also_early": {
+        "commitment": 3,
+        "condition": 5,
+        "modality": 7,
+        "polarity": 2,
+        "question": 5,
+        "revision": 1
+      },
+      "false": {
+        "commitment": 3,
+        "condition": 5,
+        "exchange_credit": 1,
+        "exchange_join": 1,
+        "exchange_position": 6,
+        "exchange_speaker": 2,
+        "modality": 7,
+        "polarity": 2,
+        "question": 5,
+        "revision": 1
+      },
+      "new_since_early": {
+        "exchange_credit": 1,
+        "exchange_join": 1,
+        "exchange_position": 6,
+        "exchange_speaker": 2
+      },
+      "risk": {
+        "commitment": 5,
+        "condition": 5,
+        "exchange_credit": 17,
+        "exchange_join": 13,
+        "exchange_position": 13,
+        "exchange_speaker": 8,
+        "modality": 13,
+        "polarity": 2,
+        "question": 7,
+        "revision": 4,
+        "unverified_number": 2
+      },
+      "shared_false": {
+        "commitment": 3,
+        "condition": 3,
+        "exchange_position": 5,
+        "exchange_speaker": 1,
+        "modality": 6,
+        "polarity": 2,
+        "question": 4
+      },
+      "unresolved": {
+        "condition": 1,
+        "exchange_join": 1
+      }
+    },
+    "restricted": {
+      "also_early": {
+        "commitment": 3,
+        "condition": 5,
+        "modality": 7,
+        "polarity": 2,
+        "question": 5,
+        "revision": 1
+      },
+      "false": {
+        "commitment": 3,
+        "condition": 5,
+        "exchange_join": 1,
+        "exchange_position": 6,
+        "modality": 7,
+        "polarity": 2,
+        "question": 5,
+        "revision": 1
+      },
+      "new_since_early": {
+        "exchange_join": 1,
+        "exchange_position": 6
+      },
+      "risk": {
+        "commitment": 5,
+        "condition": 5,
+        "exchange_credit": 14,
+        "exchange_join": 11,
+        "exchange_position": 13,
+        "exchange_speaker": 4,
+        "modality": 13,
+        "polarity": 2,
+        "question": 7,
+        "revision": 4,
+        "unverified_number": 2
+      },
+      "shared_false": {
+        "commitment": 3,
+        "condition": 3,
+        "exchange_position": 5,
+        "modality": 6,
+        "polarity": 2,
+        "question": 4
+      },
+      "unresolved": {
+        "condition": 1,
+        "exchange_join": 1
+      }
+    }
+  },
+  "study": "9f37f669d91d1a818fb2aa93892e1ac3d0620776e318e467c4c9aac66a6bed58"
+}

@@ -1,0 +1,1088 @@
+{
+  "exposure": {
+    "balanced": {
+      "all": {
+        "reminded": 26,
+        "uncited": 22,
+        "unmarked": 62,
+        "visible": 88
+      },
+      "\u4e3b\u4f53": {
+        "reminded": 5,
+        "uncited": 3,
+        "unmarked": 10,
+        "visible": 15
+      },
+      "\u5171\u8bc6": {
+        "reminded": 0,
+        "uncited": 0,
+        "unmarked": 1,
+        "visible": 1
+      },
+      "\u53d1\u8a00": {
+        "reminded": 7,
+        "uncited": 5,
+        "unmarked": 7,
+        "visible": 14
+      },
+      "\u6697\u56e0": {
+        "reminded": 2,
+        "uncited": 1,
+        "unmarked": 16,
+        "visible": 18
+      }
+    },
+    "cautious": {
+      "all": {
+        "reminded": 29,
+        "uncited": 19,
+        "unmarked": 54,
+        "visible": 83
+      },
+      "\u4e3b\u4f53": {
+        "reminded": 5,
+        "uncited": 3,
+        "unmarked": 10,
+        "visible": 15
+      },
+      "\u5171\u8bc6": {
+        "reminded": 0,
+        "uncited": 0,
+        "unmarked": 1,
+        "visible": 1
+      },
+      "\u53d1\u8a00": {
+        "reminded": 7,
+        "uncited": 4,
+        "unmarked": 6,
+        "visible": 13
+      },
+      "\u6697\u56e0": {
+        "reminded": 2,
+        "uncited": 0,
+        "unmarked": 13,
+        "visible": 15
+      }
+    },
+    "new_strict": {
+      "all": {
+        "reminded": 3,
+        "uncited": 6,
+        "unmarked": 33,
+        "visible": 36
+      },
+      "\u4e3b\u4f53": {
+        "reminded": 0,
+        "uncited": 2,
+        "unmarked": 6,
+        "visible": 6
+      },
+      "\u5171\u8bc6": {
+        "reminded": 0,
+        "uncited": 0,
+        "unmarked": 0,
+        "visible": 0
+      },
+      "\u53d1\u8a00": {
+        "reminded": 1,
+        "uncited": 1,
+        "unmarked": 3,
+        "visible": 4
+      },
+      "\u6697\u56e0": {
+        "reminded": 0,
+        "uncited": 0,
+        "unmarked": 10,
+        "visible": 10
+      }
+    },
+    "old": {
+      "all": {
+        "reminded": 5,
+        "uncited": 39,
+        "unmarked": 122,
+        "visible": 127
+      },
+      "\u4e3b\u4f53": {
+        "reminded": 2,
+        "uncited": 5,
+        "unmarked": 20,
+        "visible": 22
+      },
+      "\u5171\u8bc6": {
+        "reminded": 0,
+        "uncited": 1,
+        "unmarked": 4,
+        "visible": 4
+      },
+      "\u53d1\u8a00": {
+        "reminded": 0,
+        "uncited": 12,
+        "unmarked": 26,
+        "visible": 26
+      },
+      "\u6697\u56e0": {
+        "reminded": 0,
+        "uncited": 1,
+        "unmarked": 21,
+        "visible": 21
+      }
+    },
+    "previous": {
+      "all": {
+        "reminded": 28,
+        "uncited": 22,
+        "unmarked": 63,
+        "visible": 91
+      },
+      "\u4e3b\u4f53": {
+        "reminded": 5,
+        "uncited": 3,
+        "unmarked": 11,
+        "visible": 16
+      },
+      "\u5171\u8bc6": {
+        "reminded": 0,
+        "uncited": 0,
+        "unmarked": 1,
+        "visible": 1
+      },
+      "\u53d1\u8a00": {
+        "reminded": 7,
+        "uncited": 5,
+        "unmarked": 7,
+        "visible": 14
+      },
+      "\u6697\u56e0": {
+        "reminded": 2,
+        "uncited": 1,
+        "unmarked": 16,
+        "visible": 18
+      }
+    },
+    "recover_only": {
+      "all": {
+        "reminded": 28,
+        "uncited": 22,
+        "unmarked": 63,
+        "visible": 91
+      },
+      "\u4e3b\u4f53": {
+        "reminded": 5,
+        "uncited": 3,
+        "unmarked": 11,
+        "visible": 16
+      },
+      "\u5171\u8bc6": {
+        "reminded": 0,
+        "uncited": 0,
+        "unmarked": 1,
+        "visible": 1
+      },
+      "\u53d1\u8a00": {
+        "reminded": 7,
+        "uncited": 5,
+        "unmarked": 7,
+        "visible": 14
+      },
+      "\u6697\u56e0": {
+        "reminded": 2,
+        "uncited": 1,
+        "unmarked": 16,
+        "visible": 18
+      }
+    },
+    "responsive": {
+      "all": {
+        "reminded": 26,
+        "uncited": 15,
+        "unmarked": 50,
+        "visible": 76
+      },
+      "\u4e3b\u4f53": {
+        "reminded": 5,
+        "uncited": 3,
+        "unmarked": 10,
+        "visible": 15
+      },
+      "\u5171\u8bc6": {
+        "reminded": 1,
+        "uncited": 0,
+        "unmarked": 0,
+        "visible": 1
+      },
+      "\u53d1\u8a00": {
+        "reminded": 5,
+        "uncited": 2,
+        "unmarked": 5,
+        "visible": 10
+      },
+      "\u6697\u56e0": {
+        "reminded": 1,
+        "uncited": 0,
+        "unmarked": 13,
+        "visible": 14
+      }
+    },
+    "restricted": {
+      "all": {
+        "reminded": 27,
+        "uncited": 19,
+        "unmarked": 58,
+        "visible": 85
+      },
+      "\u4e3b\u4f53": {
+        "reminded": 5,
+        "uncited": 3,
+        "unmarked": 11,
+        "visible": 16
+      },
+      "\u5171\u8bc6": {
+        "reminded": 0,
+        "uncited": 0,
+        "unmarked": 1,
+        "visible": 1
+      },
+      "\u53d1\u8a00": {
+        "reminded": 7,
+        "uncited": 4,
+        "unmarked": 6,
+        "visible": 13
+      },
+      "\u6697\u56e0": {
+        "reminded": 2,
+        "uncited": 0,
+        "unmarked": 13,
+        "visible": 15
+      }
+    },
+    "strict": {
+      "all": {
+        "reminded": 0,
+        "uncited": 7,
+        "unmarked": 42,
+        "visible": 42
+      },
+      "\u4e3b\u4f53": {
+        "reminded": 0,
+        "uncited": 2,
+        "unmarked": 7,
+        "visible": 7
+      },
+      "\u5171\u8bc6": {
+        "reminded": 0,
+        "uncited": 0,
+        "unmarked": 0,
+        "visible": 0
+      },
+      "\u53d1\u8a00": {
+        "reminded": 0,
+        "uncited": 1,
+        "unmarked": 4,
+        "visible": 4
+      },
+      "\u6697\u56e0": {
+        "reminded": 0,
+        "uncited": 1,
+        "unmarked": 12,
+        "visible": 12
+      }
+    },
+    "uniform": {
+      "all": {
+        "reminded": 26,
+        "uncited": 14,
+        "unmarked": 44,
+        "visible": 70
+      },
+      "\u4e3b\u4f53": {
+        "reminded": 5,
+        "uncited": 3,
+        "unmarked": 8,
+        "visible": 13
+      },
+      "\u5171\u8bc6": {
+        "reminded": 0,
+        "uncited": 0,
+        "unmarked": 0,
+        "visible": 0
+      },
+      "\u53d1\u8a00": {
+        "reminded": 4,
+        "uncited": 1,
+        "unmarked": 3,
+        "visible": 7
+      },
+      "\u6697\u56e0": {
+        "reminded": 4,
+        "uncited": 1,
+        "unmarked": 12,
+        "visible": 16
+      }
+    },
+    "uniform_high": {
+      "all": {
+        "reminded": 27,
+        "uncited": 15,
+        "unmarked": 52,
+        "visible": 79
+      },
+      "\u4e3b\u4f53": {
+        "reminded": 6,
+        "uncited": 3,
+        "unmarked": 9,
+        "visible": 15
+      },
+      "\u5171\u8bc6": {
+        "reminded": 1,
+        "uncited": 0,
+        "unmarked": 0,
+        "visible": 1
+      },
+      "\u53d1\u8a00": {
+        "reminded": 4,
+        "uncited": 2,
+        "unmarked": 5,
+        "visible": 9
+      },
+      "\u6697\u56e0": {
+        "reminded": 3,
+        "uncited": 1,
+        "unmarked": 14,
+        "visible": 17
+      }
+    }
+  },
+  "plan": "d5d4fafe3acbf3b6c0c4437e509ad11e7d44216d560202f5e90b010b007be631",
+  "ranges": {
+    "cautious": {
+      "old": {
+        "extra_wrong": {
+          "disputed": 105,
+          "extremes": [
+            [
+              5,
+              177
+            ],
+            [
+              19,
+              100
+            ]
+          ],
+          "fixed": [
+            5,
+            86
+          ],
+          "guaranteed": false,
+          "percentage_points": [
+            2.8249,
+            19.0
+          ],
+          "positions": 105
+        },
+        "fewer_missed": {
+          "disputed": 105,
+          "extremes": [
+            [
+              17,
+              92
+            ],
+            [
+              48,
+              107
+            ]
+          ],
+          "fixed": [
+            34,
+            93
+          ],
+          "guaranteed": true,
+          "percentage_points": [
+            18.4783,
+            44.8598
+          ],
+          "positions": 105
+        }
+      },
+      "previous": {
+        "extra_wrong": {
+          "disputed": 105,
+          "extremes": [
+            [
+              0,
+              1
+            ],
+            [
+              3,
+              89
+            ]
+          ],
+          "fixed": [
+            0,
+            86
+          ],
+          "guaranteed": false,
+          "percentage_points": [
+            0.0,
+            3.3708
+          ],
+          "positions": 105
+        },
+        "fewer_missed": {
+          "disputed": 105,
+          "extremes": [
+            [
+              2,
+              65
+            ],
+            [
+              3,
+              32
+            ]
+          ],
+          "fixed": [
+            6,
+            93
+          ],
+          "guaranteed": true,
+          "percentage_points": [
+            3.0769,
+            9.375
+          ],
+          "positions": 105
+        }
+      },
+      "uniform": {
+        "extra_wrong": {
+          "disputed": 105,
+          "extremes": [
+            [
+              -16,
+              99
+            ],
+            [
+              -3,
+              178
+            ]
+          ],
+          "fixed": [
+            -3,
+            86
+          ],
+          "guaranteed": true,
+          "percentage_points": [
+            -16.1616,
+            -1.6854
+          ],
+          "positions": 105
+        },
+        "fewer_missed": {
+          "disputed": 105,
+          "extremes": [
+            [
+              -9,
+              53
+            ],
+            [
+              -1,
+              37
+            ]
+          ],
+          "fixed": [
+            -5,
+            93
+          ],
+          "guaranteed": false,
+          "percentage_points": [
+            -16.9811,
+            -2.7027
+          ],
+          "positions": 105
+        }
+      },
+      "uniform_high": {
+        "extra_wrong": {
+          "disputed": 105,
+          "extremes": [
+            [
+              -1,
+              13
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "fixed": [
+            -2,
+            86
+          ],
+          "guaranteed": true,
+          "percentage_points": [
+            -7.6923,
+            0.0
+          ],
+          "positions": 105
+        },
+        "fewer_missed": {
+          "disputed": 105,
+          "extremes": [
+            [
+              -3,
+              49
+            ],
+            [
+              1,
+              95
+            ]
+          ],
+          "fixed": [
+            -1,
+            93
+          ],
+          "guaranteed": false,
+          "percentage_points": [
+            -6.1224,
+            1.0526
+          ],
+          "positions": 105
+        }
+      }
+    },
+    "previous": {
+      "old": {
+        "extra_wrong": {
+          "disputed": 105,
+          "extremes": [
+            [
+              1,
+              36
+            ],
+            [
+              16,
+              97
+            ]
+          ],
+          "fixed": [
+            5,
+            86
+          ],
+          "guaranteed": false,
+          "percentage_points": [
+            2.7778,
+            16.4948
+          ],
+          "positions": 105
+        },
+        "fewer_missed": {
+          "disputed": 105,
+          "extremes": [
+            [
+              28,
+              187
+            ],
+            [
+              3,
+              8
+            ]
+          ],
+          "fixed": [
+            28,
+            93
+          ],
+          "guaranteed": true,
+          "percentage_points": [
+            14.9733,
+            37.5
+          ],
+          "positions": 105
+        }
+      },
+      "uniform": {
+        "extra_wrong": {
+          "disputed": 105,
+          "extremes": [
+            [
+              -19,
+              102
+            ],
+            [
+              -3,
+              175
+            ]
+          ],
+          "fixed": [
+            -3,
+            86
+          ],
+          "guaranteed": true,
+          "percentage_points": [
+            -18.6275,
+            -1.7143
+          ],
+          "positions": 105
+        },
+        "fewer_missed": {
+          "disputed": 105,
+          "extremes": [
+            [
+              -27,
+              109
+            ],
+            [
+              -11,
+              182
+            ]
+          ],
+          "fixed": [
+            -11,
+            93
+          ],
+          "guaranteed": false,
+          "percentage_points": [
+            -24.7706,
+            -6.044
+          ],
+          "positions": 105
+        }
+      },
+      "uniform_high": {
+        "extra_wrong": {
+          "disputed": 105,
+          "extremes": [
+            [
+              -2,
+              23
+            ],
+            [
+              -2,
+              185
+            ]
+          ],
+          "fixed": [
+            -2,
+            86
+          ],
+          "guaranteed": true,
+          "percentage_points": [
+            -8.6957,
+            -1.0811
+          ],
+          "positions": 105
+        },
+        "fewer_missed": {
+          "disputed": 105,
+          "extremes": [
+            [
+              -13,
+              99
+            ],
+            [
+              -7,
+              192
+            ]
+          ],
+          "fixed": [
+            -7,
+            93
+          ],
+          "guaranteed": false,
+          "percentage_points": [
+            -13.1313,
+            -3.6458
+          ],
+          "positions": 105
+        }
+      }
+    },
+    "responsive": {
+      "old": {
+        "extra_wrong": {
+          "disputed": 105,
+          "extremes": [
+            [
+              6,
+              173
+            ],
+            [
+              3,
+              13
+            ]
+          ],
+          "fixed": [
+            6,
+            86
+          ],
+          "guaranteed": false,
+          "percentage_points": [
+            3.4682,
+            23.0769
+          ],
+          "positions": 105
+        },
+        "fewer_missed": {
+          "disputed": 105,
+          "extremes": [
+            [
+              19,
+              90
+            ],
+            [
+              56,
+              111
+            ]
+          ],
+          "fixed": [
+            38,
+            93
+          ],
+          "guaranteed": true,
+          "percentage_points": [
+            21.1111,
+            50.4505
+          ],
+          "positions": 105
+        }
+      },
+      "previous": {
+        "extra_wrong": {
+          "disputed": 105,
+          "extremes": [
+            [
+              1,
+              184
+            ],
+            [
+              8,
+              93
+            ]
+          ],
+          "fixed": [
+            1,
+            86
+          ],
+          "guaranteed": false,
+          "percentage_points": [
+            0.5435,
+            8.6022
+          ],
+          "positions": 105
+        },
+        "fewer_missed": {
+          "disputed": 105,
+          "extremes": [
+            [
+              10,
+              191
+            ],
+            [
+              17,
+              100
+            ]
+          ],
+          "fixed": [
+            10,
+            93
+          ],
+          "guaranteed": true,
+          "percentage_points": [
+            5.2356,
+            17.0
+          ],
+          "positions": 105
+        }
+      },
+      "uniform": {
+        "extra_wrong": {
+          "disputed": 105,
+          "extremes": [
+            [
+              -1,
+              8
+            ],
+            [
+              -1,
+              181
+            ]
+          ],
+          "fixed": [
+            -2,
+            86
+          ],
+          "guaranteed": true,
+          "percentage_points": [
+            -12.5,
+            -0.5525
+          ],
+          "positions": 105
+        },
+        "fewer_missed": {
+          "disputed": 105,
+          "extremes": [
+            [
+              -11,
+              103
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "fixed": [
+            -1,
+            93
+          ],
+          "guaranteed": false,
+          "percentage_points": [
+            -10.6796,
+            0.0
+          ],
+          "positions": 105
+        }
+      },
+      "uniform_high": {
+        "extra_wrong": {
+          "disputed": 105,
+          "extremes": [
+            [
+              -3,
+              88
+            ],
+            [
+              2,
+              89
+            ]
+          ],
+          "fixed": [
+            -1,
+            86
+          ],
+          "guaranteed": false,
+          "percentage_points": [
+            -3.4091,
+            2.2472
+          ],
+          "positions": 105
+        },
+        "fewer_missed": {
+          "disputed": 105,
+          "extremes": [
+            [
+              1,
+              195
+            ],
+            [
+              1,
+              16
+            ]
+          ],
+          "fixed": [
+            3,
+            93
+          ],
+          "guaranteed": true,
+          "percentage_points": [
+            0.5128,
+            6.25
+          ],
+          "positions": 105
+        }
+      }
+    },
+    "restricted": {
+      "old": {
+        "extra_wrong": {
+          "disputed": 105,
+          "extremes": [
+            [
+              5,
+              178
+            ],
+            [
+              2,
+              11
+            ]
+          ],
+          "fixed": [
+            5,
+            86
+          ],
+          "guaranteed": false,
+          "percentage_points": [
+            2.809,
+            18.1818
+          ],
+          "positions": 105
+        },
+        "fewer_missed": {
+          "disputed": 105,
+          "extremes": [
+            [
+              32,
+              185
+            ],
+            [
+              45,
+              106
+            ]
+          ],
+          "fixed": [
+            32,
+            93
+          ],
+          "guaranteed": true,
+          "percentage_points": [
+            17.2973,
+            42.4528
+          ],
+          "positions": 105
+        }
+      },
+      "previous": {
+        "extra_wrong": {
+          "disputed": 105,
+          "extremes": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              44
+            ]
+          ],
+          "fixed": [
+            0,
+            86
+          ],
+          "guaranteed": false,
+          "percentage_points": [
+            0.0,
+            2.2727
+          ],
+          "positions": 105
+        },
+        "fewer_missed": {
+          "disputed": 105,
+          "extremes": [
+            [
+              1,
+              49
+            ],
+            [
+              6,
+              95
+            ]
+          ],
+          "fixed": [
+            4,
+            93
+          ],
+          "guaranteed": true,
+          "percentage_points": [
+            2.0408,
+            6.3158
+          ],
+          "positions": 105
+        }
+      },
+      "uniform": {
+        "extra_wrong": {
+          "disputed": 105,
+          "extremes": [
+            [
+              -17,
+              100
+            ],
+            [
+              -1,
+              59
+            ]
+          ],
+          "fixed": [
+            -3,
+            86
+          ],
+          "guaranteed": true,
+          "percentage_points": [
+            -17.0,
+            -1.6949
+          ],
+          "positions": 105
+        },
+        "fewer_missed": {
+          "disputed": 105,
+          "extremes": [
+            [
+              -21,
+              107
+            ],
+            [
+              -7,
+              184
+            ]
+          ],
+          "fixed": [
+            -7,
+            93
+          ],
+          "guaranteed": false,
+          "percentage_points": [
+            -19.6262,
+            -3.8043
+          ],
+          "positions": 105
+        }
+      },
+      "uniform_high": {
+        "extra_wrong": {
+          "disputed": 105,
+          "extremes": [
+            [
+              -1,
+              13
+            ],
+            [
+              -1,
+              186
+            ]
+          ],
+          "fixed": [
+            -2,
+            86
+          ],
+          "guaranteed": true,
+          "percentage_points": [
+            -7.6923,
+            -0.5376
+          ],
+          "positions": 105
+        },
+        "fewer_missed": {
+          "disputed": 105,
+          "extremes": [
+            [
+              -4,
+              49
+            ],
+            [
+              -2,
+              193
+            ]
+          ],
+          "fixed": [
+            -3,
+            93
+          ],
+          "guaranteed": false,
+          "percentage_points": [
+            -8.1633,
+            -1.0363
+          ],
+          "positions": 105
+        }
+      }
+    }
+  },
+  "study": "9f37f669d91d1a818fb2aa93892e1ac3d0620776e318e467c4c9aac66a6bed58"
+}

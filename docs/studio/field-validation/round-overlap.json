@@ -1,0 +1,298 @@
+{
+  "comparisons": {
+    "cautious": {
+      "old": {
+        "counted": {
+          "actor": 256,
+          "better_total": 256,
+          "both_targets": 256,
+          "budget": 0,
+          "implicit": 256,
+          "less_missed": 256,
+          "targets": 256
+        },
+        "extra": [
+          3.8462,
+          8.1357,
+          16.6667
+        ],
+        "joint": 0,
+        "miss": [
+          21.1268,
+          28.7671,
+          38.4615
+        ]
+      },
+      "previous": {
+        "counted": {
+          "actor": 256,
+          "better_total": 256,
+          "both_targets": 256,
+          "budget": 236,
+          "implicit": 256,
+          "less_missed": 256,
+          "targets": 256
+        },
+        "extra": [
+          0.0,
+          0.0,
+          2.7027
+        ],
+        "joint": 236,
+        "miss": [
+          3.4884,
+          6.25,
+          10.2941
+        ]
+      },
+      "uniform": {
+        "counted": {
+          "actor": 0,
+          "better_total": 4,
+          "both_targets": 0,
+          "budget": 256,
+          "implicit": 150,
+          "less_missed": 0,
+          "targets": 0
+        },
+        "extra": [
+          -12.9032,
+          -6.1224,
+          -3.2258
+        ],
+        "joint": 0,
+        "miss": [
+          -16.9014,
+          -9.3333,
+          -2.8169
+        ]
+      },
+      "uniform_high": {
+        "counted": {
+          "actor": 0,
+          "better_total": 89,
+          "both_targets": 0,
+          "budget": 256,
+          "implicit": 175,
+          "less_missed": 20,
+          "targets": 175
+        },
+        "extra": [
+          -7.6923,
+          -3.3616,
+          0.0
+        ],
+        "joint": 18,
+        "miss": [
+          -7.8947,
+          -2.4243,
+          3.7037
+        ]
+      }
+    },
+    "responsive": {
+      "old": {
+        "counted": {
+          "actor": 256,
+          "better_total": 256,
+          "both_targets": 256,
+          "budget": 0,
+          "implicit": 256,
+          "less_missed": 256,
+          "targets": 256
+        },
+        "extra": [
+          6.0,
+          11.3208,
+          19.0476
+        ],
+        "joint": 0,
+        "miss": [
+          23.6111,
+          33.3333,
+          42.1053
+        ]
+      },
+      "previous": {
+        "counted": {
+          "actor": 256,
+          "better_total": 256,
+          "both_targets": 256,
+          "budget": 48,
+          "implicit": 256,
+          "less_missed": 256,
+          "targets": 256
+        },
+        "extra": [
+          1.6129,
+          3.4483,
+          6.8182
+        ],
+        "joint": 48,
+        "miss": [
+          3.4884,
+          10.3896,
+          17.4603
+        ]
+      },
+      "uniform": {
+        "counted": {
+          "actor": 0,
+          "better_total": 16,
+          "both_targets": 0,
+          "budget": 256,
+          "implicit": 197,
+          "less_missed": 0,
+          "targets": 0
+        },
+        "extra": [
+          -10.0,
+          -3.4191,
+          -1.5385
+        ],
+        "joint": 0,
+        "miss": [
+          -9.8765,
+          -5.2632,
+          0.0
+        ]
+      },
+      "uniform_high": {
+        "counted": {
+          "actor": 0,
+          "better_total": 183,
+          "both_targets": 0,
+          "budget": 243,
+          "implicit": 218,
+          "less_missed": 184,
+          "targets": 218
+        },
+        "extra": [
+          -3.2258,
+          0.0,
+          2.7027
+        ],
+        "joint": 160,
+        "miss": [
+          -3.0303,
+          1.4085,
+          7.2464
+        ]
+      }
+    },
+    "restricted": {
+      "old": {
+        "counted": {
+          "actor": 211,
+          "better_total": 256,
+          "both_targets": 211,
+          "budget": 0,
+          "implicit": 256,
+          "less_missed": 256,
+          "targets": 256
+        },
+        "extra": [
+          3.8462,
+          7.9474,
+          14.2857
+        ],
+        "joint": 0,
+        "miss": [
+          19.7183,
+          27.3973,
+          36.9231
+        ]
+      },
+      "previous": {
+        "counted": {
+          "actor": 0,
+          "better_total": 256,
+          "both_targets": 0,
+          "budget": 256,
+          "implicit": 256,
+          "less_missed": 256,
+          "targets": 256
+        },
+        "extra": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "joint": 256,
+        "miss": [
+          2.3256,
+          4.9383,
+          8.8235
+        ]
+      },
+      "uniform": {
+        "counted": {
+          "actor": 0,
+          "better_total": 2,
+          "both_targets": 0,
+          "budget": 256,
+          "implicit": 150,
+          "less_missed": 0,
+          "targets": 0
+        },
+        "extra": [
+          -13.0435,
+          -6.25,
+          -3.2258
+        ],
+        "joint": 0,
+        "miss": [
+          -18.3099,
+          -10.8108,
+          -4.2254
+        ]
+      },
+      "uniform_high": {
+        "counted": {
+          "actor": 0,
+          "better_total": 38,
+          "both_targets": 0,
+          "budget": 256,
+          "implicit": 175,
+          "less_missed": 4,
+          "targets": 0
+        },
+        "extra": [
+          -7.6923,
+          -3.5088,
+          -1.6129
+        ],
+        "joint": 0,
+        "miss": [
+          -9.2105,
+          -3.7737,
+          1.4085
+        ]
+      }
+    }
+  },
+  "coverage": [
+    20,
+    98.0,
+    256
+  ],
+  "draws": 256,
+  "graph": "7782f2ec5d25f0f144dd422ed88b3eed4fabd42db8963d4c0bdf57e73bbe3f17",
+  "risks": [
+    61,
+    77.0,
+    88
+  ],
+  "sizes": [
+    68,
+    73.0,
+    78
+  ],
+  "study": "9f37f669d91d1a818fb2aa93892e1ac3d0620776e318e467c4c9aac66a6bed58",
+  "supported": [
+    31,
+    49.0,
+    65
+  ],
+  "unique": 256
+}

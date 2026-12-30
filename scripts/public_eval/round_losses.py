@@ -6,8 +6,6 @@ from collections import Counter
 from meeting_agent import __version__
 from meeting_agent.studio import claim_guard
 from scripts.public_eval import balance_losses as earlier
-from scripts.public_eval import round_ledger as ledger
-from scripts.public_eval import round_report as report
 from scripts.public_eval import round_service as service
 from scripts.public_eval import round_wire as wire
 from scripts.public_eval.enterprise_archive import PUBLIC, canonical, load, sha
@@ -22,13 +20,16 @@ def target(side):
     return PUBLIC / ("round-reasons-" + side + ".json")
 
 
-def codes(replies, mode, archive):
-    for q, record in zip(replies, archive, strict=True):
-        for j, row in enumerate(q["statements"]):
-            if row[mode] == "stop":
-                yield earlier.cause({"previous": q[mode]}, record, j)
-            else:
-                yield None
+def codes(actions, archive):
+    """Use only this release's receipts while running on its original tree.
+
+    Importing the full study ledger during 1.74 capture would import the
+    1.75 feature extractor, which did not exist at the time.
+    """
+    for (status, decisions), record in zip(actions, archive, strict=True):
+        for j, action in enumerate(decisions):
+            require(action in (0, 1, 2), "unknown action")
+            yield earlier.cause({"previous": status}, record, j) if action == 1 else None
 
 
 def capture():
@@ -37,11 +38,17 @@ def capture():
     service.check(side)
     archive = load(wire.PACK)
     require(sha(canonical(archive)) == load(wire.GRADE)["pack"], "different answer set")
-    replies = ledger.load_results()[0]
+    replay = load(service.target(side))
+    require(
+        replay["readings"] == sha(wire.GRADE.read_bytes())
+        and replay["pack"] == sha(canonical(archive))
+        and replay["version"] == __version__,
+        "unexpected original receipt",
+    )
     values = {}
     for mode in MODES[side]:
         with service.arm(mode):
-            values[mode] = list(codes(replies, mode, archive["rows"]))
+            values[mode] = list(codes(replay["results"][mode]["actions"], archive["rows"]))
     save(target(side), dict(actions=sha(service.target(side).read_bytes()), reasons=values))
 
 
@@ -89,6 +96,9 @@ def comparison(rows, info):
 
 
 def calculate():
+    from scripts.public_eval import round_ledger as ledger
+    from scripts.public_eval import round_report as report
+
     runs = ledger.load_results()[0]
     rows = [r | {"state": q["previous"]} for q in runs for r in q["statements"]]
     report_ = load(report.OUT)
