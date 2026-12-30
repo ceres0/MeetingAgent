@@ -1,0 +1,6694 @@
+{
+  "direct": {
+    "A": 6,
+    "R": 5
+  },
+  "groups": {
+    "exclude_questions_too": {
+      "excluded": 16,
+      "requests": {
+        "balanced": {
+          "all_held_after_validation": 65,
+          "any_visible": 105,
+          "mixed_after": 16,
+          "mixed_reply": 25,
+          "only_supported_and_useful": 28,
+          "partial_recovery": 0,
+          "requests": 288,
+          "restored": {},
+          "risk_visible": 66,
+          "some_held": 22,
+          "supported_lost_on_error": 0,
+          "unknown_visible": 13,
+          "useful_visible": 43,
+          "whole_failed": 118,
+          "with_risk": 124
+        },
+        "cautious": {
+          "all_held_after_validation": 70,
+          "any_visible": 100,
+          "mixed_after": 16,
+          "mixed_reply": 25,
+          "only_supported_and_useful": 27,
+          "partial_recovery": 0,
+          "requests": 288,
+          "restored": {},
+          "risk_visible": 62,
+          "some_held": 22,
+          "supported_lost_on_error": 0,
+          "unknown_visible": 13,
+          "useful_visible": 42,
+          "whole_failed": 118,
+          "with_risk": 124
+        },
+        "new_strict": {
+          "all_held_after_validation": 113,
+          "any_visible": 57,
+          "mixed_after": 10,
+          "mixed_reply": 25,
+          "only_supported_and_useful": 22,
+          "partial_recovery": 0,
+          "requests": 288,
+          "restored": {},
+          "risk_visible": 26,
+          "some_held": 21,
+          "supported_lost_on_error": 0,
+          "unknown_visible": 10,
+          "useful_visible": 32,
+          "whole_failed": 118,
+          "with_risk": 124
+        },
+        "old": {
+          "all_held_after_validation": 34,
+          "any_visible": 136,
+          "mixed_after": 20,
+          "mixed_reply": 25,
+          "only_supported_and_useful": 28,
+          "partial_recovery": 0,
+          "requests": 288,
+          "restored": {},
+          "risk_visible": 97,
+          "some_held": 15,
+          "supported_lost_on_error": 0,
+          "unknown_visible": 14,
+          "useful_visible": 46,
+          "whole_failed": 118,
+          "with_risk": 124
+        },
+        "previous": {
+          "all_held_after_validation": 65,
+          "any_visible": 105,
+          "mixed_after": 16,
+          "mixed_reply": 25,
+          "only_supported_and_useful": 28,
+          "partial_recovery": 0,
+          "requests": 288,
+          "restored": {},
+          "risk_visible": 66,
+          "some_held": 21,
+          "supported_lost_on_error": 0,
+          "unknown_visible": 13,
+          "useful_visible": 43,
+          "whole_failed": 118,
+          "with_risk": 124
+        },
+        "recover_only": {
+          "all_held_after_validation": 65,
+          "any_visible": 105,
+          "mixed_after": 16,
+          "mixed_reply": 25,
+          "only_supported_and_useful": 28,
+          "partial_recovery": 0,
+          "requests": 288,
+          "restored": {},
+          "risk_visible": 66,
+          "some_held": 21,
+          "supported_lost_on_error": 0,
+          "unknown_visible": 13,
+          "useful_visible": 43,
+          "whole_failed": 118,
+          "with_risk": 124
+        },
+        "responsive": {
+          "all_held_after_validation": 76,
+          "any_visible": 94,
+          "mixed_after": 14,
+          "mixed_reply": 25,
+          "only_supported_and_useful": 27,
+          "partial_recovery": 0,
+          "requests": 288,
+          "restored": {},
+          "risk_visible": 55,
+          "some_held": 20,
+          "supported_lost_on_error": 0,
+          "unknown_visible": 13,
+          "useful_visible": 40,
+          "whole_failed": 118,
+          "with_risk": 124
+        },
+        "restricted": {
+          "all_held_after_validation": 68,
+          "any_visible": 102,
+          "mixed_after": 16,
+          "mixed_reply": 25,
+          "only_supported_and_useful": 28,
+          "partial_recovery": 0,
+          "requests": 288,
+          "restored": {},
+          "risk_visible": 63,
+          "some_held": 22,
+          "supported_lost_on_error": 0,
+          "unknown_visible": 13,
+          "useful_visible": 43,
+          "whole_failed": 118,
+          "with_risk": 124
+        },
+        "strict": {
+          "all_held_after_validation": 110,
+          "any_visible": 60,
+          "mixed_after": 11,
+          "mixed_reply": 25,
+          "only_supported_and_useful": 22,
+          "partial_recovery": 0,
+          "requests": 288,
+          "restored": {},
+          "risk_visible": 29,
+          "some_held": 21,
+          "supported_lost_on_error": 0,
+          "unknown_visible": 10,
+          "useful_visible": 33,
+          "whole_failed": 118,
+          "with_risk": 124
+        },
+        "uniform": {
+          "all_held_after_validation": 86,
+          "any_visible": 84,
+          "mixed_after": 13,
+          "mixed_reply": 25,
+          "only_supported_and_useful": 25,
+          "partial_recovery": 0,
+          "requests": 288,
+          "restored": {},
+          "risk_visible": 49,
+          "some_held": 20,
+          "supported_lost_on_error": 0,
+          "unknown_visible": 11,
+          "useful_visible": 38,
+          "whole_failed": 118,
+          "with_risk": 124
+        },
+        "uniform_high": {
+          "all_held_after_validation": 77,
+          "any_visible": 93,
+          "mixed_after": 14,
+          "mixed_reply": 25,
+          "only_supported_and_useful": 27,
+          "partial_recovery": 0,
+          "requests": 288,
+          "restored": {},
+          "risk_visible": 55,
+          "some_held": 20,
+          "supported_lost_on_error": 0,
+          "unknown_visible": 13,
+          "useful_visible": 40,
+          "whole_failed": 118,
+          "with_risk": 124
+        }
+      },
+      "scores": {
+        "balanced": {
+          "A": 91,
+          "R": 147,
+          "U": 15,
+          "X": 0,
+          "by_kind": {
+            "A": [
+              55,
+              77
+            ],
+            "C": [
+              21,
+              30
+            ],
+            "O": [
+              15,
+              34
+            ],
+            "P": [
+              9,
+              14
+            ],
+            "S": [
+              13,
+              19
+            ],
+            "T": [
+              26,
+              64
+            ]
+          },
+          "errors": 102,
+          "false": 27,
+          "false_pct": 29.67,
+          "miss": 75,
+          "miss_pct": 51.02,
+          "n": 253,
+          "types": {
+            "\u4e3b\u4f53": [
+              12,
+              26
+            ],
+            "\u5171\u8bc6": [
+              1,
+              6
+            ],
+            "\u53cd\u5411": [
+              0,
+              0
+            ],
+            "\u53d1\u8a00": [
+              13,
+              32
+            ],
+            "\u663e\u56e0": [
+              2,
+              4
+            ],
+            "\u6697\u56e0": [
+              16,
+              19
+            ],
+            "\u6761\u4ef6": [
+              3,
+              7
+            ]
+          },
+          "uncertain_stopped": 2,
+          "usable": 64,
+          "warnings": 32
+        },
+        "cautious": {
+          "A": 91,
+          "R": 147,
+          "U": 15,
+          "X": 0,
+          "by_kind": {
+            "A": [
+              55,
+              77
+            ],
+            "C": [
+              19,
+              30
+            ],
+            "O": [
+              15,
+              34
+            ],
+            "P": [
+              9,
+              14
+            ],
+            "S": [
+              13,
+              19
+            ],
+            "T": [
+              25,
+              64
+            ]
+          },
+          "errors": 99,
+          "false": 27,
+          "false_pct": 29.67,
+          "miss": 72,
+          "miss_pct": 48.98,
+          "n": 253,
+          "types": {
+            "\u4e3b\u4f53": [
+              12,
+              26
+            ],
+            "\u5171\u8bc6": [
+              1,
+              6
+            ],
+            "\u53cd\u5411": [
+              0,
+              0
+            ],
+            "\u53d1\u8a00": [
+              12,
+              32
+            ],
+            "\u663e\u56e0": [
+              2,
+              4
+            ],
+            "\u6697\u56e0": [
+              14,
+              19
+            ],
+            "\u6761\u4ef6": [
+              3,
+              7
+            ]
+          },
+          "uncertain_stopped": 2,
+          "usable": 64,
+          "warnings": 37
+        },
+        "new_strict": {
+          "A": 91,
+          "R": 147,
+          "U": 15,
+          "X": 0,
+          "by_kind": {
+            "A": [
+              40,
+              77
+            ],
+            "C": [
+              11,
+              30
+            ],
+            "O": [
+              4,
+              34
+            ],
+            "P": [
+              5,
+              14
+            ],
+            "S": [
+              6,
+              19
+            ],
+            "T": [
+              9,
+              64
+            ]
+          },
+          "errors": 76,
+          "false": 46,
+          "false_pct": 50.549,
+          "miss": 30,
+          "miss_pct": 20.408,
+          "n": 253,
+          "types": {
+            "\u4e3b\u4f53": [
+              6,
+              26
+            ],
+            "\u5171\u8bc6": [
+              0,
+              6
+            ],
+            "\u53cd\u5411": [
+              0,
+              0
+            ],
+            "\u53d1\u8a00": [
+              3,
+              32
+            ],
+            "\u663e\u56e0": [
+              0,
+              4
+            ],
+            "\u6697\u56e0": [
+              9,
+              19
+            ],
+            "\u6761\u4ef6": [
+              2,
+              7
+            ]
+          },
+          "uncertain_stopped": 5,
+          "usable": 45,
+          "warnings": 4
+        },
+        "old": {
+          "A": 91,
+          "R": 147,
+          "U": 15,
+          "X": 0,
+          "by_kind": {
+            "A": [
+              61,
+              77
+            ],
+            "C": [
+              25,
+              30
+            ],
+            "O": [
+              27,
+              34
+            ],
+            "P": [
+              10,
+              14
+            ],
+            "S": [
+              13,
+              19
+            ],
+            "T": [
+              48,
+              64
+            ]
+          },
+          "errors": 133,
+          "false": 20,
+          "false_pct": 21.978,
+          "miss": 113,
+          "miss_pct": 76.871,
+          "n": 253,
+          "types": {
+            "\u4e3b\u4f53": [
+              19,
+              26
+            ],
+            "\u5171\u8bc6": [
+              4,
+              6
+            ],
+            "\u53cd\u5411": [
+              0,
+              0
+            ],
+            "\u53d1\u8a00": [
+              25,
+              32
+            ],
+            "\u663e\u56e0": [
+              2,
+              4
+            ],
+            "\u6697\u56e0": [
+              19,
+              19
+            ],
+            "\u6761\u4ef6": [
+              4,
+              7
+            ]
+          },
+          "uncertain_stopped": 1,
+          "usable": 71,
+          "warnings": 6
+        },
+        "previous": {
+          "A": 91,
+          "R": 147,
+          "U": 15,
+          "X": 0,
+          "by_kind": {
+            "A": [
+              56,
+              77
+            ],
+            "C": [
+              21,
+              30
+            ],
+            "O": [
+              16,
+              34
+            ],
+            "P": [
+              9,
+              14
+            ],
+            "S": [
+              13,
+              19
+            ],
+            "T": [
+              27,
+              64
+            ]
+          },
+          "errors": 103,
+          "false": 26,
+          "false_pct": 28.571,
+          "miss": 77,
+          "miss_pct": 52.381,
+          "n": 253,
+          "types": {
+            "\u4e3b\u4f53": [
+              13,
+              26
+            ],
+            "\u5171\u8bc6": [
+              1,
+              6
+            ],
+            "\u53cd\u5411": [
+              0,
+              0
+            ],
+            "\u53d1\u8a00": [
+              13,
+              32
+            ],
+            "\u663e\u56e0": [
+              2,
+              4
+            ],
+            "\u6697\u56e0": [
+              16,
+              19
+            ],
+            "\u6761\u4ef6": [
+              3,
+              7
+            ]
+          },
+          "uncertain_stopped": 2,
+          "usable": 65,
+          "warnings": 34
+        },
+        "recover_only": {
+          "A": 91,
+          "R": 147,
+          "U": 15,
+          "X": 0,
+          "by_kind": {
+            "A": [
+              56,
+              77
+            ],
+            "C": [
+              21,
+              30
+            ],
+            "O": [
+              16,
+              34
+            ],
+            "P": [
+              9,
+              14
+            ],
+            "S": [
+              13,
+              19
+            ],
+            "T": [
+              27,
+              64
+            ]
+          },
+          "errors": 103,
+          "false": 26,
+          "false_pct": 28.571,
+          "miss": 77,
+          "miss_pct": 52.381,
+          "n": 253,
+          "types": {
+            "\u4e3b\u4f53": [
+              13,
+              26
+            ],
+            "\u5171\u8bc6": [
+              1,
+              6
+            ],
+            "\u53cd\u5411": [
+              0,
+              0
+            ],
+            "\u53d1\u8a00": [
+              13,
+              32
+            ],
+            "\u663e\u56e0": [
+              2,
+              4
+            ],
+            "\u6697\u56e0": [
+              16,
+              19
+            ],
+            "\u6761\u4ef6": [
+              3,
+              7
+            ]
+          },
+          "uncertain_stopped": 2,
+          "usable": 65,
+          "warnings": 34
+        },
+        "responsive": {
+          "A": 91,
+          "R": 147,
+          "U": 15,
+          "X": 0,
+          "by_kind": {
+            "A": [
+              53,
+              77
+            ],
+            "C": [
+              18,
+              30
+            ],
+            "O": [
+              13,
+              34
+            ],
+            "P": [
+              9,
+              14
+            ],
+            "S": [
+              12,
+              19
+            ],
+            "T": [
+              22,
+              64
+            ]
+          },
+          "errors": 94,
+          "false": 29,
+          "false_pct": 31.868,
+          "miss": 65,
+          "miss_pct": 44.218,
+          "n": 253,
+          "types": {
+            "\u4e3b\u4f53": [
+              12,
+              26
+            ],
+            "\u5171\u8bc6": [
+              1,
+              6
+            ],
+            "\u53cd\u5411": [
+              0,
+              0
+            ],
+            "\u53d1\u8a00": [
+              9,
+              32
+            ],
+            "\u663e\u56e0": [
+              2,
+              4
+            ],
+            "\u6697\u56e0": [
+              13,
+              19
+            ],
+            "\u6761\u4ef6": [
+              3,
+              7
+            ]
+          },
+          "uncertain_stopped": 2,
+          "usable": 62,
+          "warnings": 32
+        },
+        "restricted": {
+          "A": 91,
+          "R": 147,
+          "U": 15,
+          "X": 0,
+          "by_kind": {
+            "A": [
+              56,
+              77
+            ],
+            "C": [
+              19,
+              30
+            ],
+            "O": [
+              15,
+              34
+            ],
+            "P": [
+              9,
+              14
+            ],
+            "S": [
+              13,
+              19
+            ],
+            "T": [
+              26,
+              64
+            ]
+          },
+          "errors": 99,
+          "false": 26,
+          "false_pct": 28.571,
+          "miss": 73,
+          "miss_pct": 49.66,
+          "n": 253,
+          "types": {
+            "\u4e3b\u4f53": [
+              13,
+              26
+            ],
+            "\u5171\u8bc6": [
+              1,
+              6
+            ],
+            "\u53cd\u5411": [
+              0,
+              0
+            ],
+            "\u53d1\u8a00": [
+              12,
+              32
+            ],
+            "\u663e\u56e0": [
+              2,
+              4
+            ],
+            "\u6697\u56e0": [
+              14,
+              19
+            ],
+            "\u6761\u4ef6": [
+              3,
+              7
+            ]
+          },
+          "uncertain_stopped": 2,
+          "usable": 65,
+          "warnings": 34
+        },
+        "strict": {
+          "A": 91,
+          "R": 147,
+          "U": 15,
+          "X": 0,
+          "by_kind": {
+            "A": [
+              41,
+              77
+            ],
+            "C": [
+              12,
+              30
+            ],
+            "O": [
+              4,
+              34
+            ],
+            "P": [
+              5,
+              14
+            ],
+            "S": [
+              7,
+              19
+            ],
+            "T": [
+              10,
+              64
+            ]
+          },
+          "errors": 78,
+          "false": 45,
+          "false_pct": 49.451,
+          "miss": 33,
+          "miss_pct": 22.449,
+          "n": 253,
+          "types": {
+            "\u4e3b\u4f53": [
+              7,
+              26
+            ],
+            "\u5171\u8bc6": [
+              0,
+              6
+            ],
+            "\u53cd\u5411": [
+              0,
+              0
+            ],
+            "\u53d1\u8a00": [
+              3,
+              32
+            ],
+            "\u663e\u56e0": [
+              0,
+              4
+            ],
+            "\u6697\u56e0": [
+              10,
+              19
+            ],
+            "\u6761\u4ef6": [
+              2,
+              7
+            ]
+          },
+          "uncertain_stopped": 5,
+          "usable": 46,
+          "warnings": 0
+        },
+        "uniform": {
+          "A": 91,
+          "R": 147,
+          "U": 15,
+          "X": 0,
+          "by_kind": {
+            "A": [
+              51,
+              77
+            ],
+            "C": [
+              19,
+              30
+            ],
+            "O": [
+              11,
+              34
+            ],
+            "P": [
+              8,
+              14
+            ],
+            "S": [
+              12,
+              19
+            ],
+            "T": [
+              16,
+              64
+            ]
+          },
+          "errors": 90,
+          "false": 32,
+          "false_pct": 35.165,
+          "miss": 58,
+          "miss_pct": 39.456,
+          "n": 253,
+          "types": {
+            "\u4e3b\u4f53": [
+              10,
+              26
+            ],
+            "\u5171\u8bc6": [
+              0,
+              6
+            ],
+            "\u53cd\u5411": [
+              0,
+              0
+            ],
+            "\u53d1\u8a00": [
+              6,
+              32
+            ],
+            "\u663e\u56e0": [
+              2,
+              4
+            ],
+            "\u6697\u56e0": [
+              14,
+              19
+            ],
+            "\u6761\u4ef6": [
+              3,
+              7
+            ]
+          },
+          "uncertain_stopped": 4,
+          "usable": 59,
+          "warnings": 31
+        },
+        "uniform_high": {
+          "A": 91,
+          "R": 147,
+          "U": 15,
+          "X": 0,
+          "by_kind": {
+            "A": [
+              53,
+              77
+            ],
+            "C": [
+              20,
+              30
+            ],
+            "O": [
+              12,
+              34
+            ],
+            "P": [
+              9,
+              14
+            ],
+            "S": [
+              12,
+              19
+            ],
+            "T": [
+              21,
+              64
+            ]
+          },
+          "errors": 94,
+          "false": 29,
+          "false_pct": 31.868,
+          "miss": 65,
+          "miss_pct": 44.218,
+          "n": 253,
+          "types": {
+            "\u4e3b\u4f53": [
+              12,
+              26
+            ],
+            "\u5171\u8bc6": [
+              1,
+              6
+            ],
+            "\u53cd\u5411": [
+              0,
+              0
+            ],
+            "\u53d1\u8a00": [
+              8,
+              32
+            ],
+            "\u663e\u56e0": [
+              2,
+              4
+            ],
+            "\u6697\u56e0": [
+              15,
+              19
+            ],
+            "\u6761\u4ef6": [
+              3,
+              7
+            ]
+          },
+          "uncertain_stopped": 2,
+          "usable": 62,
+          "warnings": 33
+        }
+      },
+      "windows": 144
+    },
+    "exclude_titles": {
+      "excluded": 11,
+      "requests": {
+        "balanced": {
+          "all_held_after_validation": 66,
+          "any_visible": 107,
+          "mixed_after": 16,
+          "mixed_reply": 25,
+          "only_supported_and_useful": 28,
+          "partial_recovery": 0,
+          "requests": 298,
+          "restored": {},
+          "risk_visible": 68,
+          "some_held": 22,
+          "supported_lost_on_error": 0,
+          "unknown_visible": 13,
+          "useful_visible": 43,
+          "whole_failed": 125,
+          "with_risk": 127
+        },
+        "cautious": {
+          "all_held_after_validation": 71,
+          "any_visible": 102,
+          "mixed_after": 16,
+          "mixed_reply": 25,
+          "only_supported_and_useful": 27,
+          "partial_recovery": 0,
+          "requests": 298,
+          "restored": {},
+          "risk_visible": 64,
+          "some_held": 22,
+          "supported_lost_on_error": 0,
+          "unknown_visible": 13,
+          "useful_visible": 42,
+          "whole_failed": 125,
+          "with_risk": 127
+        },
+        "new_strict": {
+          "all_held_after_validation": 116,
+          "any_visible": 57,
+          "mixed_after": 10,
+          "mixed_reply": 25,
+          "only_supported_and_useful": 22,
+          "partial_recovery": 0,
+          "requests": 298,
+          "restored": {},
+          "risk_visible": 26,
+          "some_held": 21,
+          "supported_lost_on_error": 0,
+          "unknown_visible": 10,
+          "useful_visible": 32,
+          "whole_failed": 125,
+          "with_risk": 127
+        },
+        "old": {
+          "all_held_after_validation": 35,
+          "any_visible": 138,
+          "mixed_after": 20,
+          "mixed_reply": 25,
+          "only_supported_and_useful": 28,
+          "partial_recovery": 0,
+          "requests": 298,
+          "restored": {},
+          "risk_visible": 99,
+          "some_held": 15,
+          "supported_lost_on_error": 0,
+          "unknown_visible": 14,
+          "useful_visible": 46,
+          "whole_failed": 125,
+          "with_risk": 127
+        },
+        "previous": {
+          "all_held_after_validation": 66,
+          "any_visible": 107,
+          "mixed_after": 16,
+          "mixed_reply": 25,
+          "only_supported_and_useful": 28,
+          "partial_recovery": 0,
+          "requests": 298,
+          "restored": {},
+          "risk_visible": 68,
+          "some_held": 21,
+          "supported_lost_on_error": 0,
+          "unknown_visible": 13,
+          "useful_visible": 43,
+          "whole_failed": 125,
+          "with_risk": 127
+        },
+        "recover_only": {
+          "all_held_after_validation": 66,
+          "any_visible": 107,
+          "mixed_after": 16,
+          "mixed_reply": 25,
+          "only_supported_and_useful": 28,
+          "partial_recovery": 0,
+          "requests": 298,
+          "restored": {},
+          "risk_visible": 68,
+          "some_held": 21,
+          "supported_lost_on_error": 0,
+          "unknown_visible": 13,
+          "useful_visible": 43,
+          "whole_failed": 125,
+          "with_risk": 127
+        },
+        "responsive": {
+          "all_held_after_validation": 77,
+          "any_visible": 96,
+          "mixed_after": 14,
+          "mixed_reply": 25,
+          "only_supported_and_useful": 27,
+          "partial_recovery": 0,
+          "requests": 298,
+          "restored": {},
+          "risk_visible": 57,
+          "some_held": 20,
+          "supported_lost_on_error": 0,
+          "unknown_visible": 13,
+          "useful_visible": 40,
+          "whole_failed": 125,
+          "with_risk": 127
+        },
+        "restricted": {
+          "all_held_after_validation": 69,
+          "any_visible": 104,
+          "mixed_after": 16,
+          "mixed_reply": 25,
+          "only_supported_and_useful": 28,
+          "partial_recovery": 0,
+          "requests": 298,
+          "restored": {},
+          "risk_visible": 65,
+          "some_held": 22,
+          "supported_lost_on_error": 0,
+          "unknown_visible": 13,
+          "useful_visible": 43,
+          "whole_failed": 125,
+          "with_risk": 127
+        },
+        "strict": {
+          "all_held_after_validation": 113,
+          "any_visible": 60,
+          "mixed_after": 11,
+          "mixed_reply": 25,
+          "only_supported_and_useful": 22,
+          "partial_recovery": 0,
+          "requests": 298,
+          "restored": {},
+          "risk_visible": 29,
+          "some_held": 21,
+          "supported_lost_on_error": 0,
+          "unknown_visible": 10,
+          "useful_visible": 33,
+          "whole_failed": 125,
+          "with_risk": 127
+        },
+        "uniform": {
+          "all_held_after_validation": 87,
+          "any_visible": 86,
+          "mixed_after": 13,
+          "mixed_reply": 25,
+          "only_supported_and_useful": 25,
+          "partial_recovery": 0,
+          "requests": 298,
+          "restored": {},
+          "risk_visible": 51,
+          "some_held": 20,
+          "supported_lost_on_error": 0,
+          "unknown_visible": 11,
+          "useful_visible": 38,
+          "whole_failed": 125,
+          "with_risk": 127
+        },
+        "uniform_high": {
+          "all_held_after_validation": 78,
+          "any_visible": 95,
+          "mixed_after": 14,
+          "mixed_reply": 25,
+          "only_supported_and_useful": 27,
+          "partial_recovery": 0,
+          "requests": 298,
+          "restored": {},
+          "risk_visible": 57,
+          "some_held": 20,
+          "supported_lost_on_error": 0,
+          "unknown_visible": 13,
+          "useful_visible": 40,
+          "whole_failed": 125,
+          "with_risk": 127
+        }
+      },
+      "scores": {
+        "balanced": {
+          "A": 91,
+          "R": 150,
+          "U": 15,
+          "X": 0,
+          "by_kind": {
+            "A": [
+              55,
+              77
+            ],
+            "C": [
+              21,
+              30
+            ],
+            "O": [
+              16,
+              36
+            ],
+            "P": [
+              9,
+              14
+            ],
+            "S": [
+              13,
+              19
+            ],
+            "T": [
+              27,
+              65
+            ]
+          },
+          "errors": 104,
+          "false": 27,
+          "false_pct": 29.67,
+          "miss": 77,
+          "miss_pct": 51.333,
+          "n": 256,
+          "types": {
+            "\u4e3b\u4f53": [
+              13,
+              27
+            ],
+            "\u5171\u8bc6": [
+              1,
+              6
+            ],
+            "\u53cd\u5411": [
+              0,
+              0
+            ],
+            "\u53d1\u8a00": [
+              13,
+              32
+            ],
+            "\u663e\u56e0": [
+              2,
+              4
+            ],
+            "\u6697\u56e0": [
+              16,
+              19
+            ],
+            "\u6761\u4ef6": [
+              3,
+              7
+            ]
+          },
+          "uncertain_stopped": 2,
+          "usable": 64,
+          "warnings": 34
+        },
+        "cautious": {
+          "A": 91,
+          "R": 150,
+          "U": 15,
+          "X": 0,
+          "by_kind": {
+            "A": [
+              55,
+              77
+            ],
+            "C": [
+              19,
+              30
+            ],
+            "O": [
+              16,
+              36
+            ],
+            "P": [
+              9,
+              14
+            ],
+            "S": [
+              13,
+              19
+            ],
+            "T": [
+              26,
+              65
+            ]
+          },
+          "errors": 101,
+          "false": 27,
+          "false_pct": 29.67,
+          "miss": 74,
+          "miss_pct": 49.333,
+          "n": 256,
+          "types": {
+            "\u4e3b\u4f53": [
+              13,
+              27
+            ],
+            "\u5171\u8bc6": [
+              1,
+              6
+            ],
+            "\u53cd\u5411": [
+              0,
+              0
+            ],
+            "\u53d1\u8a00": [
+              12,
+              32
+            ],
+            "\u663e\u56e0": [
+              2,
+              4
+            ],
+            "\u6697\u56e0": [
+              14,
+              19
+            ],
+            "\u6761\u4ef6": [
+              3,
+              7
+            ]
+          },
+          "uncertain_stopped": 2,
+          "usable": 64,
+          "warnings": 39
+        },
+        "new_strict": {
+          "A": 91,
+          "R": 150,
+          "U": 15,
+          "X": 0,
+          "by_kind": {
+            "A": [
+              40,
+              77
+            ],
+            "C": [
+              11,
+              30
+            ],
+            "O": [
+              4,
+              36
+            ],
+            "P": [
+              5,
+              14
+            ],
+            "S": [
+              6,
+              19
+            ],
+            "T": [
+              9,
+              65
+            ]
+          },
+          "errors": 76,
+          "false": 46,
+          "false_pct": 50.549,
+          "miss": 30,
+          "miss_pct": 20.0,
+          "n": 256,
+          "types": {
+            "\u4e3b\u4f53": [
+              6,
+              27
+            ],
+            "\u5171\u8bc6": [
+              0,
+              6
+            ],
+            "\u53cd\u5411": [
+              0,
+              0
+            ],
+            "\u53d1\u8a00": [
+              3,
+              32
+            ],
+            "\u663e\u56e0": [
+              0,
+              4
+            ],
+            "\u6697\u56e0": [
+              9,
+              19
+            ],
+            "\u6761\u4ef6": [
+              2,
+              7
+            ]
+          },
+          "uncertain_stopped": 5,
+          "usable": 45,
+          "warnings": 4
+        },
+        "old": {
+          "A": 91,
+          "R": 150,
+          "U": 15,
+          "X": 0,
+          "by_kind": {
+            "A": [
+              61,
+              77
+            ],
+            "C": [
+              25,
+              30
+            ],
+            "O": [
+              28,
+              36
+            ],
+            "P": [
+              10,
+              14
+            ],
+            "S": [
+              13,
+              19
+            ],
+            "T": [
+              49,
+              65
+            ]
+          },
+          "errors": 135,
+          "false": 20,
+          "false_pct": 21.978,
+          "miss": 115,
+          "miss_pct": 76.667,
+          "n": 256,
+          "types": {
+            "\u4e3b\u4f53": [
+              20,
+              27
+            ],
+            "\u5171\u8bc6": [
+              4,
+              6
+            ],
+            "\u53cd\u5411": [
+              0,
+              0
+            ],
+            "\u53d1\u8a00": [
+              25,
+              32
+            ],
+            "\u663e\u56e0": [
+              2,
+              4
+            ],
+            "\u6697\u56e0": [
+              19,
+              19
+            ],
+            "\u6761\u4ef6": [
+              4,
+              7
+            ]
+          },
+          "uncertain_stopped": 1,
+          "usable": 71,
+          "warnings": 6
+        },
+        "previous": {
+          "A": 91,
+          "R": 150,
+          "U": 15,
+          "X": 0,
+          "by_kind": {
+            "A": [
+              56,
+              77
+            ],
+            "C": [
+              21,
+              30
+            ],
+            "O": [
+              17,
+              36
+            ],
+            "P": [
+              9,
+              14
+            ],
+            "S": [
+              13,
+              19
+            ],
+            "T": [
+              28,
+              65
+            ]
+          },
+          "errors": 105,
+          "false": 26,
+          "false_pct": 28.571,
+          "miss": 79,
+          "miss_pct": 52.667,
+          "n": 256,
+          "types": {
+            "\u4e3b\u4f53": [
+              14,
+              27
+            ],
+            "\u5171\u8bc6": [
+              1,
+              6
+            ],
+            "\u53cd\u5411": [
+              0,
+              0
+            ],
+            "\u53d1\u8a00": [
+              13,
+              32
+            ],
+            "\u663e\u56e0": [
+              2,
+              4
+            ],
+            "\u6697\u56e0": [
+              16,
+              19
+            ],
+            "\u6761\u4ef6": [
+              3,
+              7
+            ]
+          },
+          "uncertain_stopped": 2,
+          "usable": 65,
+          "warnings": 36
+        },
+        "recover_only": {
+          "A": 91,
+          "R": 150,
+          "U": 15,
+          "X": 0,
+          "by_kind": {
+            "A": [
+              56,
+              77
+            ],
+            "C": [
+              21,
+              30
+            ],
+            "O": [
+              17,
+              36
+            ],
+            "P": [
+              9,
+              14
+            ],
+            "S": [
+              13,
+              19
+            ],
+            "T": [
+              28,
+              65
+            ]
+          },
+          "errors": 105,
+          "false": 26,
+          "false_pct": 28.571,
+          "miss": 79,
+          "miss_pct": 52.667,
+          "n": 256,
+          "types": {
+            "\u4e3b\u4f53": [
+              14,
+              27
+            ],
+            "\u5171\u8bc6": [
+              1,
+              6
+            ],
+            "\u53cd\u5411": [
+              0,
+              0
+            ],
+            "\u53d1\u8a00": [
+              13,
+              32
+            ],
+            "\u663e\u56e0": [
+              2,
+              4
+            ],
+            "\u6697\u56e0": [
+              16,
+              19
+            ],
+            "\u6761\u4ef6": [
+              3,
+              7
+            ]
+          },
+          "uncertain_stopped": 2,
+          "usable": 65,
+          "warnings": 36
+        },
+        "responsive": {
+          "A": 91,
+          "R": 150,
+          "U": 15,
+          "X": 0,
+          "by_kind": {
+            "A": [
+              53,
+              77
+            ],
+            "C": [
+              18,
+              30
+            ],
+            "O": [
+              14,
+              36
+            ],
+            "P": [
+              9,
+              14
+            ],
+            "S": [
+              12,
+              19
+            ],
+            "T": [
+              23,
+              65
+            ]
+          },
+          "errors": 96,
+          "false": 29,
+          "false_pct": 31.868,
+          "miss": 67,
+          "miss_pct": 44.667,
+          "n": 256,
+          "types": {
+            "\u4e3b\u4f53": [
+              13,
+              27
+            ],
+            "\u5171\u8bc6": [
+              1,
+              6
+            ],
+            "\u53cd\u5411": [
+              0,
+              0
+            ],
+            "\u53d1\u8a00": [
+              9,
+              32
+            ],
+            "\u663e\u56e0": [
+              2,
+              4
+            ],
+            "\u6697\u56e0": [
+              13,
+              19
+            ],
+            "\u6761\u4ef6": [
+              3,
+              7
+            ]
+          },
+          "uncertain_stopped": 2,
+          "usable": 62,
+          "warnings": 34
+        },
+        "restricted": {
+          "A": 91,
+          "R": 150,
+          "U": 15,
+          "X": 0,
+          "by_kind": {
+            "A": [
+              56,
+              77
+            ],
+            "C": [
+              19,
+              30
+            ],
+            "O": [
+              16,
+              36
+            ],
+            "P": [
+              9,
+              14
+            ],
+            "S": [
+              13,
+              19
+            ],
+            "T": [
+              27,
+              65
+            ]
+          },
+          "errors": 101,
+          "false": 26,
+          "false_pct": 28.571,
+          "miss": 75,
+          "miss_pct": 50.0,
+          "n": 256,
+          "types": {
+            "\u4e3b\u4f53": [
+              14,
+              27
+            ],
+            "\u5171\u8bc6": [
+              1,
+              6
+            ],
+            "\u53cd\u5411": [
+              0,
+              0
+            ],
+            "\u53d1\u8a00": [
+              12,
+              32
+            ],
+            "\u663e\u56e0": [
+              2,
+              4
+            ],
+            "\u6697\u56e0": [
+              14,
+              19
+            ],
+            "\u6761\u4ef6": [
+              3,
+              7
+            ]
+          },
+          "uncertain_stopped": 2,
+          "usable": 65,
+          "warnings": 36
+        },
+        "strict": {
+          "A": 91,
+          "R": 150,
+          "U": 15,
+          "X": 0,
+          "by_kind": {
+            "A": [
+              41,
+              77
+            ],
+            "C": [
+              12,
+              30
+            ],
+            "O": [
+              4,
+              36
+            ],
+            "P": [
+              5,
+              14
+            ],
+            "S": [
+              7,
+              19
+            ],
+            "T": [
+              10,
+              65
+            ]
+          },
+          "errors": 78,
+          "false": 45,
+          "false_pct": 49.451,
+          "miss": 33,
+          "miss_pct": 22.0,
+          "n": 256,
+          "types": {
+            "\u4e3b\u4f53": [
+              7,
+              27
+            ],
+            "\u5171\u8bc6": [
+              0,
+              6
+            ],
+            "\u53cd\u5411": [
+              0,
+              0
+            ],
+            "\u53d1\u8a00": [
+              3,
+              32
+            ],
+            "\u663e\u56e0": [
+              0,
+              4
+            ],
+            "\u6697\u56e0": [
+              10,
+              19
+            ],
+            "\u6761\u4ef6": [
+              2,
+              7
+            ]
+          },
+          "uncertain_stopped": 5,
+          "usable": 46,
+          "warnings": 0
+        },
+        "uniform": {
+          "A": 91,
+          "R": 150,
+          "U": 15,
+          "X": 0,
+          "by_kind": {
+            "A": [
+              51,
+              77
+            ],
+            "C": [
+              19,
+              30
+            ],
+            "O": [
+              12,
+              36
+            ],
+            "P": [
+              8,
+              14
+            ],
+            "S": [
+              12,
+              19
+            ],
+            "T": [
+              17,
+              65
+            ]
+          },
+          "errors": 92,
+          "false": 32,
+          "false_pct": 35.165,
+          "miss": 60,
+          "miss_pct": 40.0,
+          "n": 256,
+          "types": {
+            "\u4e3b\u4f53": [
+              11,
+              27
+            ],
+            "\u5171\u8bc6": [
+              0,
+              6
+            ],
+            "\u53cd\u5411": [
+              0,
+              0
+            ],
+            "\u53d1\u8a00": [
+              6,
+              32
+            ],
+            "\u663e\u56e0": [
+              2,
+              4
+            ],
+            "\u6697\u56e0": [
+              14,
+              19
+            ],
+            "\u6761\u4ef6": [
+              3,
+              7
+            ]
+          },
+          "uncertain_stopped": 4,
+          "usable": 59,
+          "warnings": 33
+        },
+        "uniform_high": {
+          "A": 91,
+          "R": 150,
+          "U": 15,
+          "X": 0,
+          "by_kind": {
+            "A": [
+              53,
+              77
+            ],
+            "C": [
+              20,
+              30
+            ],
+            "O": [
+              13,
+              36
+            ],
+            "P": [
+              9,
+              14
+            ],
+            "S": [
+              12,
+              19
+            ],
+            "T": [
+              22,
+              65
+            ]
+          },
+          "errors": 96,
+          "false": 29,
+          "false_pct": 31.868,
+          "miss": 67,
+          "miss_pct": 44.667,
+          "n": 256,
+          "types": {
+            "\u4e3b\u4f53": [
+              13,
+              27
+            ],
+            "\u5171\u8bc6": [
+              1,
+              6
+            ],
+            "\u53cd\u5411": [
+              0,
+              0
+            ],
+            "\u53d1\u8a00": [
+              8,
+              32
+            ],
+            "\u663e\u56e0": [
+              2,
+              4
+            ],
+            "\u6697\u56e0": [
+              15,
+              19
+            ],
+            "\u6761\u4ef6": [
+              3,
+              7
+            ]
+          },
+          "uncertain_stopped": 2,
+          "usable": 62,
+          "warnings": 35
+        }
+      },
+      "windows": 149
+    }
+  },
+  "observed": [
+    [
+      83,
+      false,
+      true,
+      false
+    ],
+    [
+      156,
+      false,
+      true,
+      false
+    ],
+    [
+      83,
+      false,
+      true,
+      false
+    ],
+    [
+      88,
+      false,
+      true,
+      false
+    ],
+    [
+      107,
+      false,
+      true,
+      false
+    ],
+    [
+      64,
+      false,
+      false,
+      false
+    ],
+    [
+      51,
+      false,
+      false,
+      false
+    ],
+    [
+      110,
+      false,
+      true,
+      false
+    ],
+    [
+      58,
+      false,
+      true,
+      false
+    ],
+    [
+      59,
+      false,
+      true,
+      false
+    ],
+    [
+      106,
+      false,
+      false,
+      false
+    ],
+    [
+      155,
+      false,
+      false,
+      false
+    ],
+    [
+      187,
+      false,
+      false,
+      false
+    ],
+    [
+      97,
+      false,
+      false,
+      false
+    ],
+    [
+      104,
+      false,
+      false,
+      false
+    ],
+    [
+      105,
+      false,
+      false,
+      false
+    ],
+    [
+      100,
+      false,
+      false,
+      false
+    ],
+    [
+      159,
+      false,
+      true,
+      false
+    ],
+    [
+      155,
+      false,
+      false,
+      false
+    ],
+    [
+      57,
+      false,
+      false,
+      false
+    ],
+    [
+      143,
+      false,
+      false,
+      false
+    ],
+    [
+      181,
+      false,
+      false,
+      false
+    ],
+    [
+      270,
+      false,
+      false,
+      false
+    ],
+    [
+      39,
+      false,
+      true,
+      false
+    ],
+    [
+      79,
+      false,
+      false,
+      false
+    ],
+    [
+      67,
+      false,
+      false,
+      false
+    ],
+    [
+      73,
+      false,
+      false,
+      false
+    ],
+    [
+      55,
+      false,
+      false,
+      false
+    ],
+    [
+      105,
+      false,
+      true,
+      false
+    ],
+    [
+      115,
+      false,
+      true,
+      false
+    ],
+    [
+      99,
+      false,
+      true,
+      false
+    ],
+    [
+      102,
+      false,
+      true,
+      false
+    ],
+    [
+      42,
+      false,
+      false,
+      false
+    ],
+    [
+      127,
+      false,
+      true,
+      false
+    ],
+    [
+      97,
+      false,
+      false,
+      false
+    ],
+    [
+      91,
+      false,
+      true,
+      false
+    ],
+    [
+      127,
+      false,
+      false,
+      false
+    ],
+    [
+      102,
+      false,
+      false,
+      false
+    ],
+    [
+      139,
+      false,
+      false,
+      false
+    ],
+    [
+      218,
+      false,
+      false,
+      false
+    ],
+    [
+      200,
+      false,
+      false,
+      false
+    ],
+    [
+      152,
+      false,
+      false,
+      false
+    ],
+    [
+      47,
+      false,
+      false,
+      false
+    ],
+    [
+      116,
+      false,
+      false,
+      false
+    ],
+    [
+      88,
+      false,
+      false,
+      false
+    ],
+    [
+      87,
+      false,
+      false,
+      false
+    ],
+    [
+      34,
+      false,
+      false,
+      false
+    ],
+    [
+      170,
+      false,
+      false,
+      false
+    ],
+    [
+      75,
+      false,
+      false,
+      false
+    ],
+    [
+      114,
+      false,
+      false,
+      false
+    ],
+    [
+      127,
+      false,
+      false,
+      false
+    ],
+    [
+      104,
+      false,
+      false,
+      false
+    ],
+    [
+      78,
+      false,
+      false,
+      false
+    ],
+    [
+      60,
+      false,
+      false,
+      false
+    ],
+    [
+      126,
+      false,
+      false,
+      false
+    ],
+    [
+      110,
+      false,
+      false,
+      false
+    ],
+    [
+      188,
+      false,
+      true,
+      false
+    ],
+    [
+      100,
+      false,
+      false,
+      false
+    ],
+    [
+      87,
+      false,
+      false,
+      false
+    ],
+    [
+      35,
+      false,
+      false,
+      false
+    ],
+    [
+      66,
+      false,
+      false,
+      false
+    ],
+    [
+      160,
+      false,
+      false,
+      false
+    ],
+    [
+      90,
+      false,
+      false,
+      false
+    ],
+    [
+      90,
+      false,
+      false,
+      false
+    ],
+    [
+      284,
+      false,
+      false,
+      true
+    ],
+    [
+      84,
+      false,
+      false,
+      false
+    ],
+    [
+      201,
+      false,
+      false,
+      false
+    ],
+    [
+      26,
+      true,
+      true,
+      false
+    ],
+    [
+      104,
+      false,
+      false,
+      false
+    ],
+    [
+      170,
+      false,
+      false,
+      false
+    ],
+    [
+      196,
+      false,
+      false,
+      false
+    ],
+    [
+      65,
+      false,
+      false,
+      false
+    ],
+    [
+      196,
+      false,
+      false,
+      false
+    ],
+    [
+      171,
+      false,
+      false,
+      false
+    ],
+    [
+      257,
+      false,
+      false,
+      false
+    ],
+    [
+      252,
+      false,
+      false,
+      false
+    ],
+    [
+      135,
+      false,
+      false,
+      true
+    ],
+    [
+      243,
+      false,
+      false,
+      false
+    ],
+    [
+      271,
+      false,
+      false,
+      false
+    ],
+    [
+      105,
+      false,
+      false,
+      false
+    ],
+    [
+      161,
+      false,
+      false,
+      false
+    ],
+    [
+      44,
+      false,
+      false,
+      false
+    ],
+    [
+      306,
+      false,
+      false,
+      false
+    ],
+    [
+      171,
+      false,
+      false,
+      true
+    ],
+    [
+      96,
+      false,
+      false,
+      false
+    ],
+    [
+      88,
+      false,
+      false,
+      false
+    ],
+    [
+      163,
+      false,
+      false,
+      false
+    ],
+    [
+      133,
+      false,
+      false,
+      false
+    ],
+    [
+      226,
+      false,
+      false,
+      false
+    ],
+    [
+      187,
+      false,
+      false,
+      false
+    ],
+    [
+      181,
+      false,
+      false,
+      false
+    ],
+    [
+      264,
+      false,
+      false,
+      false
+    ],
+    [
+      109,
+      false,
+      false,
+      false
+    ],
+    [
+      247,
+      false,
+      false,
+      false
+    ],
+    [
+      65,
+      false,
+      false,
+      false
+    ],
+    [
+      243,
+      false,
+      false,
+      false
+    ],
+    [
+      98,
+      false,
+      false,
+      false
+    ],
+    [
+      98,
+      false,
+      false,
+      false
+    ],
+    [
+      107,
+      false,
+      false,
+      false
+    ],
+    [
+      251,
+      false,
+      false,
+      false
+    ],
+    [
+      78,
+      false,
+      false,
+      false
+    ],
+    [
+      116,
+      false,
+      false,
+      false
+    ],
+    [
+      55,
+      false,
+      false,
+      false
+    ],
+    [
+      77,
+      false,
+      false,
+      false
+    ],
+    [
+      65,
+      false,
+      false,
+      false
+    ],
+    [
+      82,
+      false,
+      false,
+      false
+    ],
+    [
+      139,
+      false,
+      false,
+      false
+    ],
+    [
+      92,
+      false,
+      false,
+      false
+    ],
+    [
+      127,
+      false,
+      false,
+      false
+    ],
+    [
+      172,
+      false,
+      false,
+      false
+    ],
+    [
+      150,
+      false,
+      false,
+      false
+    ],
+    [
+      42,
+      false,
+      false,
+      false
+    ],
+    [
+      86,
+      false,
+      false,
+      false
+    ],
+    [
+      183,
+      false,
+      false,
+      false
+    ],
+    [
+      80,
+      false,
+      false,
+      false
+    ],
+    [
+      106,
+      false,
+      false,
+      false
+    ],
+    [
+      150,
+      false,
+      false,
+      false
+    ],
+    [
+      101,
+      false,
+      false,
+      false
+    ],
+    [
+      157,
+      false,
+      true,
+      false
+    ],
+    [
+      82,
+      false,
+      false,
+      false
+    ],
+    [
+      187,
+      false,
+      false,
+      false
+    ],
+    [
+      173,
+      false,
+      false,
+      false
+    ],
+    [
+      200,
+      false,
+      false,
+      false
+    ],
+    [
+      132,
+      false,
+      false,
+      false
+    ],
+    [
+      80,
+      false,
+      false,
+      false
+    ],
+    [
+      120,
+      false,
+      false,
+      false
+    ],
+    [
+      65,
+      false,
+      false,
+      false
+    ],
+    [
+      72,
+      false,
+      false,
+      false
+    ],
+    [
+      100,
+      false,
+      false,
+      false
+    ],
+    [
+      90,
+      false,
+      false,
+      false
+    ],
+    [
+      91,
+      false,
+      false,
+      false
+    ],
+    [
+      86,
+      false,
+      false,
+      false
+    ],
+    [
+      137,
+      false,
+      false,
+      false
+    ],
+    [
+      113,
+      false,
+      false,
+      false
+    ],
+    [
+      99,
+      false,
+      false,
+      false
+    ],
+    [
+      43,
+      false,
+      false,
+      false
+    ],
+    [
+      56,
+      false,
+      false,
+      false
+    ],
+    [
+      76,
+      false,
+      false,
+      false
+    ],
+    [
+      114,
+      false,
+      false,
+      false
+    ],
+    [
+      202,
+      false,
+      false,
+      false
+    ],
+    [
+      137,
+      false,
+      false,
+      false
+    ],
+    [
+      105,
+      false,
+      false,
+      false
+    ],
+    [
+      92,
+      false,
+      false,
+      false
+    ],
+    [
+      59,
+      false,
+      false,
+      false
+    ],
+    [
+      136,
+      false,
+      false,
+      false
+    ],
+    [
+      92,
+      false,
+      false,
+      false
+    ],
+    [
+      170,
+      false,
+      false,
+      false
+    ],
+    [
+      9,
+      false,
+      false,
+      false
+    ],
+    [
+      129,
+      false,
+      false,
+      false
+    ],
+    [
+      129,
+      false,
+      false,
+      false
+    ],
+    [
+      208,
+      false,
+      false,
+      false
+    ],
+    [
+      264,
+      false,
+      false,
+      false
+    ],
+    [
+      90,
+      false,
+      false,
+      false
+    ],
+    [
+      111,
+      false,
+      false,
+      false
+    ],
+    [
+      107,
+      false,
+      false,
+      false
+    ],
+    [
+      168,
+      false,
+      false,
+      false
+    ],
+    [
+      90,
+      false,
+      false,
+      false
+    ],
+    [
+      87,
+      false,
+      false,
+      false
+    ],
+    [
+      96,
+      false,
+      false,
+      false
+    ],
+    [
+      176,
+      false,
+      false,
+      false
+    ],
+    [
+      168,
+      false,
+      false,
+      false
+    ],
+    [
+      128,
+      false,
+      false,
+      false
+    ],
+    [
+      109,
+      false,
+      false,
+      false
+    ],
+    [
+      110,
+      false,
+      false,
+      true
+    ],
+    [
+      66,
+      false,
+      false,
+      false
+    ],
+    [
+      161,
+      false,
+      false,
+      false
+    ],
+    [
+      120,
+      false,
+      false,
+      false
+    ],
+    [
+      133,
+      false,
+      false,
+      false
+    ],
+    [
+      132,
+      false,
+      false,
+      false
+    ],
+    [
+      105,
+      false,
+      false,
+      false
+    ],
+    [
+      122,
+      false,
+      false,
+      false
+    ],
+    [
+      195,
+      false,
+      false,
+      false
+    ],
+    [
+      76,
+      false,
+      false,
+      false
+    ],
+    [
+      155,
+      false,
+      false,
+      false
+    ],
+    [
+      99,
+      false,
+      false,
+      false
+    ],
+    [
+      122,
+      false,
+      false,
+      false
+    ],
+    [
+      202,
+      false,
+      false,
+      false
+    ],
+    [
+      131,
+      false,
+      false,
+      false
+    ],
+    [
+      97,
+      false,
+      false,
+      false
+    ],
+    [
+      134,
+      false,
+      false,
+      false
+    ],
+    [
+      109,
+      false,
+      false,
+      false
+    ],
+    [
+      74,
+      false,
+      false,
+      false
+    ],
+    [
+      169,
+      false,
+      false,
+      false
+    ],
+    [
+      103,
+      false,
+      false,
+      false
+    ],
+    [
+      150,
+      false,
+      true,
+      false
+    ],
+    [
+      129,
+      false,
+      false,
+      false
+    ],
+    [
+      38,
+      false,
+      false,
+      false
+    ],
+    [
+      121,
+      false,
+      false,
+      false
+    ],
+    [
+      76,
+      false,
+      false,
+      false
+    ],
+    [
+      139,
+      false,
+      false,
+      false
+    ],
+    [
+      70,
+      false,
+      false,
+      false
+    ],
+    [
+      122,
+      false,
+      false,
+      false
+    ],
+    [
+      142,
+      false,
+      false,
+      false
+    ],
+    [
+      82,
+      false,
+      false,
+      true
+    ],
+    [
+      159,
+      false,
+      false,
+      false
+    ],
+    [
+      157,
+      false,
+      false,
+      false
+    ],
+    [
+      248,
+      false,
+      false,
+      false
+    ],
+    [
+      110,
+      false,
+      false,
+      false
+    ],
+    [
+      80,
+      false,
+      false,
+      false
+    ],
+    [
+      118,
+      false,
+      false,
+      false
+    ],
+    [
+      70,
+      false,
+      false,
+      false
+    ],
+    [
+      112,
+      false,
+      false,
+      false
+    ],
+    [
+      41,
+      false,
+      false,
+      false
+    ],
+    [
+      15,
+      false,
+      false,
+      false
+    ],
+    [
+      23,
+      false,
+      false,
+      false
+    ],
+    [
+      30,
+      false,
+      false,
+      false
+    ],
+    [
+      186,
+      false,
+      false,
+      false
+    ],
+    [
+      91,
+      false,
+      false,
+      false
+    ],
+    [
+      185,
+      false,
+      false,
+      true
+    ],
+    [
+      74,
+      false,
+      false,
+      false
+    ],
+    [
+      63,
+      false,
+      false,
+      false
+    ],
+    [
+      138,
+      false,
+      false,
+      false
+    ],
+    [
+      94,
+      false,
+      false,
+      false
+    ],
+    [
+      75,
+      false,
+      false,
+      false
+    ],
+    [
+      80,
+      false,
+      false,
+      false
+    ],
+    [
+      156,
+      false,
+      false,
+      false
+    ],
+    [
+      83,
+      false,
+      false,
+      false
+    ],
+    [
+      86,
+      false,
+      false,
+      false
+    ],
+    [
+      191,
+      false,
+      false,
+      false
+    ],
+    [
+      153,
+      false,
+      false,
+      false
+    ],
+    [
+      98,
+      false,
+      false,
+      false
+    ],
+    [
+      117,
+      false,
+      false,
+      false
+    ],
+    [
+      192,
+      false,
+      false,
+      false
+    ],
+    [
+      48,
+      false,
+      false,
+      false
+    ],
+    [
+      133,
+      false,
+      false,
+      false
+    ],
+    [
+      61,
+      false,
+      false,
+      false
+    ],
+    [
+      63,
+      false,
+      false,
+      false
+    ],
+    [
+      62,
+      false,
+      false,
+      false
+    ],
+    [
+      139,
+      false,
+      true,
+      true
+    ],
+    [
+      156,
+      false,
+      false,
+      false
+    ],
+    [
+      71,
+      false,
+      false,
+      false
+    ],
+    [
+      74,
+      false,
+      false,
+      false
+    ],
+    [
+      92,
+      false,
+      false,
+      false
+    ],
+    [
+      140,
+      false,
+      false,
+      false
+    ],
+    [
+      73,
+      false,
+      true,
+      false
+    ],
+    [
+      178,
+      false,
+      true,
+      false
+    ],
+    [
+      114,
+      false,
+      false,
+      false
+    ],
+    [
+      115,
+      false,
+      false,
+      false
+    ],
+    [
+      106,
+      false,
+      false,
+      false
+    ],
+    [
+      26,
+      false,
+      false,
+      false
+    ],
+    [
+      56,
+      false,
+      false,
+      false
+    ],
+    [
+      76,
+      false,
+      false,
+      false
+    ],
+    [
+      48,
+      false,
+      false,
+      false
+    ],
+    [
+      55,
+      false,
+      false,
+      false
+    ],
+    [
+      72,
+      false,
+      false,
+      false
+    ],
+    [
+      89,
+      false,
+      false,
+      false
+    ],
+    [
+      59,
+      false,
+      false,
+      false
+    ],
+    [
+      47,
+      false,
+      false,
+      false
+    ],
+    [
+      97,
+      false,
+      false,
+      false
+    ],
+    [
+      32,
+      false,
+      false,
+      false
+    ],
+    [
+      11,
+      true,
+      false,
+      false
+    ],
+    [
+      147,
+      false,
+      false,
+      false
+    ],
+    [
+      82,
+      false,
+      false,
+      false
+    ],
+    [
+      52,
+      false,
+      false,
+      false
+    ],
+    [
+      137,
+      false,
+      false,
+      false
+    ],
+    [
+      100,
+      false,
+      false,
+      false
+    ],
+    [
+      89,
+      false,
+      false,
+      false
+    ],
+    [
+      86,
+      false,
+      false,
+      false
+    ],
+    [
+      82,
+      false,
+      false,
+      false
+    ],
+    [
+      230,
+      false,
+      false,
+      false
+    ],
+    [
+      100,
+      false,
+      false,
+      false
+    ],
+    [
+      145,
+      false,
+      false,
+      false
+    ],
+    [
+      88,
+      false,
+      false,
+      false
+    ],
+    [
+      124,
+      false,
+      false,
+      false
+    ],
+    [
+      110,
+      false,
+      false,
+      false
+    ],
+    [
+      85,
+      false,
+      false,
+      false
+    ],
+    [
+      38,
+      false,
+      false,
+      false
+    ],
+    [
+      106,
+      false,
+      false,
+      false
+    ],
+    [
+      120,
+      false,
+      false,
+      false
+    ],
+    [
+      91,
+      false,
+      false,
+      false
+    ],
+    [
+      166,
+      false,
+      false,
+      false
+    ],
+    [
+      161,
+      false,
+      false,
+      false
+    ],
+    [
+      113,
+      false,
+      false,
+      false
+    ],
+    [
+      147,
+      false,
+      false,
+      false
+    ],
+    [
+      108,
+      false,
+      false,
+      false
+    ],
+    [
+      169,
+      false,
+      false,
+      false
+    ],
+    [
+      164,
+      false,
+      false,
+      false
+    ],
+    [
+      168,
+      false,
+      false,
+      false
+    ],
+    [
+      99,
+      false,
+      false,
+      false
+    ],
+    [
+      171,
+      false,
+      false,
+      false
+    ],
+    [
+      133,
+      false,
+      false,
+      false
+    ],
+    [
+      78,
+      false,
+      false,
+      false
+    ],
+    [
+      127,
+      false,
+      false,
+      false
+    ],
+    [
+      89,
+      false,
+      false,
+      false
+    ],
+    [
+      174,
+      false,
+      false,
+      false
+    ],
+    [
+      113,
+      false,
+      false,
+      false
+    ],
+    [
+      150,
+      false,
+      false,
+      false
+    ],
+    [
+      119,
+      false,
+      false,
+      false
+    ],
+    [
+      102,
+      false,
+      false,
+      false
+    ],
+    [
+      51,
+      false,
+      false,
+      false
+    ],
+    [
+      122,
+      false,
+      false,
+      false
+    ],
+    [
+      87,
+      false,
+      false,
+      false
+    ],
+    [
+      57,
+      false,
+      false,
+      false
+    ],
+    [
+      81,
+      false,
+      false,
+      false
+    ],
+    [
+      131,
+      false,
+      false,
+      false
+    ],
+    [
+      84,
+      false,
+      false,
+      false
+    ],
+    [
+      80,
+      false,
+      true,
+      true
+    ],
+    [
+      84,
+      false,
+      false,
+      false
+    ],
+    [
+      197,
+      false,
+      false,
+      false
+    ],
+    [
+      83,
+      false,
+      false,
+      true
+    ],
+    [
+      178,
+      false,
+      false,
+      false
+    ],
+    [
+      316,
+      false,
+      false,
+      false
+    ],
+    [
+      115,
+      false,
+      false,
+      false
+    ],
+    [
+      50,
+      false,
+      false,
+      false
+    ],
+    [
+      152,
+      false,
+      false,
+      false
+    ],
+    [
+      140,
+      false,
+      false,
+      false
+    ],
+    [
+      86,
+      false,
+      false,
+      false
+    ],
+    [
+      76,
+      false,
+      false,
+      false
+    ],
+    [
+      45,
+      false,
+      false,
+      false
+    ],
+    [
+      98,
+      false,
+      false,
+      false
+    ],
+    [
+      59,
+      false,
+      false,
+      false
+    ],
+    [
+      49,
+      false,
+      false,
+      false
+    ],
+    [
+      189,
+      false,
+      false,
+      false
+    ],
+    [
+      138,
+      false,
+      false,
+      false
+    ],
+    [
+      156,
+      false,
+      false,
+      false
+    ],
+    [
+      42,
+      false,
+      false,
+      false
+    ],
+    [
+      173,
+      false,
+      false,
+      false
+    ],
+    [
+      68,
+      false,
+      false,
+      false
+    ],
+    [
+      158,
+      false,
+      false,
+      false
+    ],
+    [
+      117,
+      false,
+      false,
+      false
+    ],
+    [
+      60,
+      false,
+      false,
+      false
+    ],
+    [
+      112,
+      false,
+      false,
+      false
+    ],
+    [
+      113,
+      false,
+      false,
+      false
+    ],
+    [
+      169,
+      false,
+      false,
+      false
+    ],
+    [
+      98,
+      false,
+      false,
+      false
+    ],
+    [
+      29,
+      false,
+      false,
+      false
+    ],
+    [
+      131,
+      false,
+      false,
+      false
+    ],
+    [
+      112,
+      false,
+      false,
+      false
+    ],
+    [
+      335,
+      false,
+      false,
+      false
+    ],
+    [
+      91,
+      false,
+      false,
+      false
+    ],
+    [
+      161,
+      false,
+      false,
+      false
+    ],
+    [
+      152,
+      false,
+      false,
+      false
+    ],
+    [
+      99,
+      false,
+      false,
+      false
+    ],
+    [
+      139,
+      false,
+      false,
+      false
+    ],
+    [
+      44,
+      false,
+      false,
+      false
+    ],
+    [
+      130,
+      false,
+      false,
+      false
+    ],
+    [
+      179,
+      false,
+      false,
+      false
+    ],
+    [
+      44,
+      false,
+      false,
+      false
+    ],
+    [
+      193,
+      false,
+      false,
+      false
+    ],
+    [
+      52,
+      false,
+      false,
+      false
+    ],
+    [
+      96,
+      false,
+      false,
+      false
+    ],
+    [
+      90,
+      false,
+      true,
+      false
+    ],
+    [
+      174,
+      false,
+      true,
+      false
+    ],
+    [
+      107,
+      false,
+      true,
+      false
+    ],
+    [
+      136,
+      false,
+      false,
+      false
+    ],
+    [
+      117,
+      false,
+      false,
+      false
+    ],
+    [
+      93,
+      false,
+      false,
+      false
+    ],
+    [
+      120,
+      false,
+      false,
+      false
+    ],
+    [
+      77,
+      false,
+      false,
+      false
+    ],
+    [
+      36,
+      false,
+      true,
+      false
+    ],
+    [
+      25,
+      false,
+      false,
+      false
+    ],
+    [
+      46,
+      false,
+      false,
+      false
+    ],
+    [
+      12,
+      false,
+      true,
+      true
+    ],
+    [
+      248,
+      false,
+      false,
+      false
+    ],
+    [
+      79,
+      false,
+      false,
+      false
+    ],
+    [
+      103,
+      false,
+      false,
+      false
+    ],
+    [
+      216,
+      false,
+      false,
+      false
+    ],
+    [
+      230,
+      false,
+      false,
+      false
+    ],
+    [
+      307,
+      false,
+      false,
+      false
+    ],
+    [
+      82,
+      false,
+      false,
+      false
+    ],
+    [
+      233,
+      false,
+      false,
+      false
+    ],
+    [
+      77,
+      false,
+      false,
+      false
+    ],
+    [
+      168,
+      false,
+      false,
+      false
+    ],
+    [
+      52,
+      false,
+      false,
+      false
+    ],
+    [
+      93,
+      false,
+      false,
+      false
+    ],
+    [
+      40,
+      false,
+      false,
+      false
+    ],
+    [
+      135,
+      false,
+      false,
+      false
+    ],
+    [
+      86,
+      false,
+      false,
+      false
+    ],
+    [
+      77,
+      false,
+      false,
+      false
+    ],
+    [
+      138,
+      false,
+      false,
+      false
+    ],
+    [
+      56,
+      false,
+      false,
+      false
+    ],
+    [
+      117,
+      false,
+      false,
+      false
+    ],
+    [
+      83,
+      false,
+      false,
+      false
+    ],
+    [
+      143,
+      false,
+      false,
+      false
+    ],
+    [
+      148,
+      false,
+      false,
+      false
+    ],
+    [
+      161,
+      false,
+      false,
+      false
+    ],
+    [
+      161,
+      false,
+      false,
+      false
+    ],
+    [
+      46,
+      false,
+      false,
+      false
+    ],
+    [
+      82,
+      false,
+      false,
+      false
+    ],
+    [
+      100,
+      false,
+      false,
+      false
+    ],
+    [
+      55,
+      false,
+      false,
+      false
+    ],
+    [
+      95,
+      false,
+      false,
+      true
+    ],
+    [
+      67,
+      false,
+      false,
+      false
+    ],
+    [
+      58,
+      false,
+      false,
+      false
+    ],
+    [
+      105,
+      false,
+      false,
+      false
+    ],
+    [
+      101,
+      false,
+      false,
+      false
+    ],
+    [
+      130,
+      false,
+      false,
+      false
+    ],
+    [
+      150,
+      false,
+      false,
+      false
+    ],
+    [
+      107,
+      false,
+      false,
+      false
+    ],
+    [
+      187,
+      false,
+      false,
+      false
+    ],
+    [
+      140,
+      false,
+      false,
+      false
+    ],
+    [
+      141,
+      false,
+      false,
+      false
+    ],
+    [
+      67,
+      false,
+      false,
+      false
+    ],
+    [
+      67,
+      false,
+      false,
+      true
+    ],
+    [
+      131,
+      false,
+      false,
+      false
+    ],
+    [
+      76,
+      false,
+      false,
+      false
+    ],
+    [
+      99,
+      false,
+      false,
+      false
+    ],
+    [
+      67,
+      false,
+      false,
+      false
+    ],
+    [
+      81,
+      false,
+      false,
+      false
+    ],
+    [
+      75,
+      false,
+      false,
+      false
+    ],
+    [
+      122,
+      false,
+      false,
+      false
+    ],
+    [
+      99,
+      false,
+      false,
+      false
+    ],
+    [
+      10,
+      true,
+      true,
+      false
+    ],
+    [
+      28,
+      false,
+      false,
+      false
+    ],
+    [
+      183,
+      false,
+      false,
+      false
+    ],
+    [
+      48,
+      false,
+      false,
+      false
+    ],
+    [
+      101,
+      false,
+      false,
+      false
+    ],
+    [
+      58,
+      false,
+      false,
+      false
+    ],
+    [
+      95,
+      false,
+      false,
+      false
+    ],
+    [
+      156,
+      false,
+      false,
+      false
+    ],
+    [
+      129,
+      false,
+      false,
+      false
+    ],
+    [
+      36,
+      false,
+      false,
+      false
+    ],
+    [
+      152,
+      false,
+      false,
+      false
+    ],
+    [
+      30,
+      false,
+      true,
+      false
+    ],
+    [
+      206,
+      false,
+      false,
+      false
+    ],
+    [
+      233,
+      false,
+      false,
+      false
+    ],
+    [
+      136,
+      false,
+      false,
+      false
+    ],
+    [
+      92,
+      false,
+      false,
+      false
+    ],
+    [
+      91,
+      false,
+      false,
+      false
+    ],
+    [
+      22,
+      false,
+      true,
+      false
+    ],
+    [
+      141,
+      false,
+      false,
+      false
+    ],
+    [
+      78,
+      false,
+      false,
+      false
+    ],
+    [
+      70,
+      false,
+      false,
+      false
+    ],
+    [
+      74,
+      false,
+      false,
+      false
+    ],
+    [
+      25,
+      false,
+      false,
+      false
+    ],
+    [
+      57,
+      false,
+      false,
+      false
+    ],
+    [
+      115,
+      false,
+      false,
+      false
+    ],
+    [
+      121,
+      false,
+      false,
+      false
+    ],
+    [
+      125,
+      false,
+      false,
+      false
+    ],
+    [
+      104,
+      false,
+      false,
+      false
+    ],
+    [
+      96,
+      false,
+      false,
+      true
+    ],
+    [
+      14,
+      false,
+      false,
+      false
+    ],
+    [
+      84,
+      false,
+      false,
+      false
+    ],
+    [
+      110,
+      false,
+      false,
+      false
+    ],
+    [
+      36,
+      false,
+      false,
+      false
+    ],
+    [
+      10,
+      true,
+      true,
+      false
+    ],
+    [
+      72,
+      false,
+      false,
+      false
+    ],
+    [
+      139,
+      false,
+      false,
+      false
+    ],
+    [
+      121,
+      false,
+      false,
+      false
+    ],
+    [
+      100,
+      false,
+      false,
+      false
+    ],
+    [
+      77,
+      false,
+      false,
+      false
+    ],
+    [
+      58,
+      false,
+      false,
+      false
+    ],
+    [
+      38,
+      false,
+      false,
+      false
+    ],
+    [
+      94,
+      false,
+      false,
+      false
+    ],
+    [
+      23,
+      false,
+      true,
+      true
+    ],
+    [
+      231,
+      false,
+      false,
+      false
+    ],
+    [
+      89,
+      false,
+      false,
+      false
+    ],
+    [
+      49,
+      false,
+      false,
+      false
+    ],
+    [
+      83,
+      false,
+      false,
+      false
+    ],
+    [
+      192,
+      false,
+      false,
+      false
+    ],
+    [
+      89,
+      false,
+      false,
+      false
+    ],
+    [
+      110,
+      false,
+      false,
+      false
+    ],
+    [
+      55,
+      false,
+      false,
+      false
+    ],
+    [
+      72,
+      false,
+      false,
+      false
+    ],
+    [
+      174,
+      false,
+      false,
+      false
+    ],
+    [
+      108,
+      false,
+      false,
+      false
+    ],
+    [
+      84,
+      false,
+      false,
+      true
+    ],
+    [
+      94,
+      false,
+      false,
+      false
+    ],
+    [
+      78,
+      false,
+      false,
+      false
+    ],
+    [
+      74,
+      false,
+      false,
+      false
+    ],
+    [
+      139,
+      false,
+      true,
+      false
+    ],
+    [
+      94,
+      false,
+      false,
+      false
+    ],
+    [
+      145,
+      false,
+      false,
+      false
+    ],
+    [
+      158,
+      false,
+      false,
+      false
+    ],
+    [
+      69,
+      false,
+      false,
+      false
+    ],
+    [
+      123,
+      false,
+      false,
+      false
+    ],
+    [
+      33,
+      false,
+      false,
+      false
+    ],
+    [
+      217,
+      false,
+      false,
+      false
+    ],
+    [
+      55,
+      false,
+      false,
+      true
+    ],
+    [
+      246,
+      false,
+      false,
+      false
+    ],
+    [
+      149,
+      false,
+      false,
+      false
+    ],
+    [
+      71,
+      false,
+      false,
+      true
+    ],
+    [
+      99,
+      false,
+      false,
+      false
+    ],
+    [
+      162,
+      false,
+      false,
+      false
+    ],
+    [
+      277,
+      false,
+      false,
+      false
+    ],
+    [
+      242,
+      false,
+      false,
+      false
+    ],
+    [
+      140,
+      false,
+      false,
+      false
+    ],
+    [
+      113,
+      false,
+      false,
+      false
+    ],
+    [
+      119,
+      false,
+      false,
+      false
+    ],
+    [
+      45,
+      false,
+      false,
+      false
+    ],
+    [
+      125,
+      false,
+      false,
+      false
+    ],
+    [
+      245,
+      false,
+      false,
+      false
+    ],
+    [
+      113,
+      false,
+      false,
+      true
+    ],
+    [
+      269,
+      false,
+      false,
+      false
+    ],
+    [
+      115,
+      false,
+      false,
+      false
+    ],
+    [
+      291,
+      false,
+      false,
+      false
+    ],
+    [
+      64,
+      false,
+      false,
+      false
+    ],
+    [
+      117,
+      false,
+      false,
+      false
+    ],
+    [
+      76,
+      false,
+      false,
+      false
+    ],
+    [
+      133,
+      false,
+      false,
+      false
+    ],
+    [
+      167,
+      false,
+      false,
+      false
+    ],
+    [
+      85,
+      false,
+      false,
+      false
+    ],
+    [
+      98,
+      false,
+      false,
+      true
+    ],
+    [
+      52,
+      false,
+      false,
+      false
+    ],
+    [
+      91,
+      false,
+      false,
+      false
+    ],
+    [
+      127,
+      false,
+      false,
+      false
+    ],
+    [
+      98,
+      false,
+      false,
+      false
+    ],
+    [
+      100,
+      false,
+      false,
+      false
+    ],
+    [
+      139,
+      false,
+      false,
+      false
+    ],
+    [
+      125,
+      false,
+      true,
+      false
+    ],
+    [
+      95,
+      false,
+      false,
+      false
+    ],
+    [
+      90,
+      false,
+      false,
+      false
+    ],
+    [
+      102,
+      false,
+      false,
+      false
+    ],
+    [
+      40,
+      false,
+      false,
+      true
+    ],
+    [
+      53,
+      false,
+      false,
+      false
+    ],
+    [
+      66,
+      false,
+      false,
+      false
+    ],
+    [
+      120,
+      false,
+      false,
+      false
+    ],
+    [
+      300,
+      false,
+      false,
+      false
+    ],
+    [
+      26,
+      false,
+      false,
+      false
+    ],
+    [
+      181,
+      false,
+      false,
+      false
+    ],
+    [
+      112,
+      false,
+      false,
+      false
+    ],
+    [
+      86,
+      false,
+      false,
+      false
+    ],
+    [
+      137,
+      false,
+      false,
+      false
+    ],
+    [
+      87,
+      false,
+      false,
+      false
+    ],
+    [
+      74,
+      false,
+      false,
+      false
+    ],
+    [
+      147,
+      false,
+      false,
+      false
+    ],
+    [
+      102,
+      false,
+      false,
+      false
+    ],
+    [
+      89,
+      false,
+      false,
+      false
+    ],
+    [
+      128,
+      false,
+      false,
+      false
+    ],
+    [
+      124,
+      false,
+      false,
+      false
+    ],
+    [
+      72,
+      false,
+      false,
+      false
+    ],
+    [
+      96,
+      false,
+      false,
+      false
+    ],
+    [
+      185,
+      false,
+      false,
+      false
+    ],
+    [
+      127,
+      false,
+      false,
+      false
+    ],
+    [
+      101,
+      false,
+      false,
+      false
+    ],
+    [
+      101,
+      false,
+      false,
+      true
+    ],
+    [
+      225,
+      false,
+      false,
+      false
+    ],
+    [
+      56,
+      false,
+      false,
+      false
+    ],
+    [
+      121,
+      false,
+      false,
+      false
+    ],
+    [
+      135,
+      false,
+      false,
+      false
+    ],
+    [
+      100,
+      false,
+      false,
+      false
+    ],
+    [
+      125,
+      false,
+      false,
+      false
+    ],
+    [
+      59,
+      false,
+      false,
+      true
+    ],
+    [
+      97,
+      false,
+      false,
+      false
+    ],
+    [
+      62,
+      false,
+      false,
+      false
+    ],
+    [
+      29,
+      false,
+      false,
+      false
+    ],
+    [
+      63,
+      false,
+      false,
+      false
+    ],
+    [
+      55,
+      false,
+      false,
+      false
+    ],
+    [
+      60,
+      false,
+      false,
+      false
+    ],
+    [
+      160,
+      false,
+      false,
+      false
+    ],
+    [
+      13,
+      false,
+      false,
+      false
+    ],
+    [
+      72,
+      false,
+      false,
+      false
+    ],
+    [
+      174,
+      false,
+      false,
+      false
+    ],
+    [
+      105,
+      false,
+      false,
+      false
+    ],
+    [
+      85,
+      false,
+      false,
+      true
+    ],
+    [
+      63,
+      false,
+      false,
+      false
+    ],
+    [
+      101,
+      false,
+      false,
+      false
+    ],
+    [
+      98,
+      false,
+      false,
+      false
+    ],
+    [
+      162,
+      false,
+      false,
+      false
+    ],
+    [
+      190,
+      false,
+      false,
+      false
+    ],
+    [
+      77,
+      false,
+      false,
+      false
+    ],
+    [
+      94,
+      false,
+      false,
+      false
+    ],
+    [
+      51,
+      false,
+      false,
+      false
+    ],
+    [
+      58,
+      false,
+      false,
+      false
+    ],
+    [
+      64,
+      false,
+      false,
+      false
+    ],
+    [
+      190,
+      false,
+      false,
+      false
+    ],
+    [
+      97,
+      false,
+      false,
+      false
+    ],
+    [
+      66,
+      false,
+      false,
+      false
+    ],
+    [
+      103,
+      false,
+      false,
+      false
+    ],
+    [
+      38,
+      false,
+      false,
+      false
+    ],
+    [
+      97,
+      false,
+      false,
+      false
+    ],
+    [
+      316,
+      false,
+      false,
+      false
+    ],
+    [
+      302,
+      false,
+      false,
+      false
+    ],
+    [
+      97,
+      false,
+      false,
+      false
+    ],
+    [
+      89,
+      false,
+      false,
+      false
+    ],
+    [
+      270,
+      false,
+      false,
+      false
+    ],
+    [
+      144,
+      false,
+      false,
+      false
+    ],
+    [
+      76,
+      false,
+      false,
+      false
+    ],
+    [
+      155,
+      false,
+      false,
+      false
+    ],
+    [
+      93,
+      false,
+      false,
+      false
+    ],
+    [
+      95,
+      false,
+      false,
+      false
+    ],
+    [
+      102,
+      false,
+      false,
+      false
+    ],
+    [
+      28,
+      false,
+      false,
+      false
+    ],
+    [
+      30,
+      false,
+      false,
+      false
+    ],
+    [
+      74,
+      false,
+      false,
+      false
+    ],
+    [
+      66,
+      false,
+      false,
+      false
+    ],
+    [
+      48,
+      false,
+      false,
+      false
+    ],
+    [
+      192,
+      false,
+      false,
+      false
+    ],
+    [
+      101,
+      false,
+      false,
+      true
+    ],
+    [
+      158,
+      false,
+      false,
+      false
+    ],
+    [
+      212,
+      false,
+      false,
+      false
+    ],
+    [
+      28,
+      false,
+      false,
+      false
+    ],
+    [
+      146,
+      false,
+      false,
+      false
+    ],
+    [
+      163,
+      false,
+      false,
+      false
+    ],
+    [
+      38,
+      false,
+      false,
+      false
+    ],
+    [
+      105,
+      false,
+      false,
+      false
+    ],
+    [
+      74,
+      false,
+      false,
+      false
+    ],
+    [
+      101,
+      false,
+      false,
+      false
+    ],
+    [
+      121,
+      false,
+      false,
+      false
+    ],
+    [
+      37,
+      false,
+      false,
+      false
+    ],
+    [
+      90,
+      false,
+      false,
+      false
+    ],
+    [
+      116,
+      false,
+      false,
+      false
+    ],
+    [
+      90,
+      false,
+      false,
+      false
+    ],
+    [
+      97,
+      false,
+      false,
+      false
+    ],
+    [
+      146,
+      false,
+      false,
+      false
+    ],
+    [
+      104,
+      false,
+      false,
+      false
+    ],
+    [
+      38,
+      false,
+      false,
+      false
+    ],
+    [
+      158,
+      false,
+      false,
+      false
+    ],
+    [
+      160,
+      false,
+      false,
+      false
+    ],
+    [
+      43,
+      false,
+      false,
+      false
+    ],
+    [
+      119,
+      false,
+      false,
+      false
+    ],
+    [
+      124,
+      false,
+      false,
+      false
+    ],
+    [
+      127,
+      false,
+      false,
+      false
+    ],
+    [
+      85,
+      false,
+      false,
+      false
+    ],
+    [
+      78,
+      false,
+      false,
+      false
+    ],
+    [
+      123,
+      false,
+      false,
+      false
+    ],
+    [
+      140,
+      false,
+      false,
+      false
+    ],
+    [
+      155,
+      false,
+      false,
+      false
+    ],
+    [
+      119,
+      false,
+      false,
+      false
+    ],
+    [
+      128,
+      false,
+      false,
+      false
+    ],
+    [
+      101,
+      false,
+      false,
+      false
+    ],
+    [
+      40,
+      false,
+      false,
+      false
+    ],
+    [
+      111,
+      false,
+      false,
+      false
+    ],
+    [
+      141,
+      false,
+      false,
+      false
+    ],
+    [
+      170,
+      false,
+      false,
+      false
+    ],
+    [
+      242,
+      false,
+      false,
+      false
+    ],
+    [
+      106,
+      false,
+      false,
+      false
+    ],
+    [
+      96,
+      false,
+      false,
+      false
+    ],
+    [
+      174,
+      false,
+      true,
+      true
+    ],
+    [
+      85,
+      false,
+      true,
+      false
+    ],
+    [
+      232,
+      false,
+      true,
+      false
+    ],
+    [
+      98,
+      false,
+      false,
+      false
+    ],
+    [
+      56,
+      false,
+      false,
+      false
+    ],
+    [
+      119,
+      false,
+      false,
+      false
+    ],
+    [
+      142,
+      false,
+      false,
+      false
+    ],
+    [
+      66,
+      false,
+      false,
+      false
+    ],
+    [
+      68,
+      false,
+      false,
+      false
+    ],
+    [
+      242,
+      false,
+      false,
+      false
+    ],
+    [
+      47,
+      false,
+      false,
+      false
+    ],
+    [
+      140,
+      false,
+      false,
+      false
+    ],
+    [
+      65,
+      false,
+      false,
+      false
+    ],
+    [
+      61,
+      false,
+      false,
+      false
+    ],
+    [
+      91,
+      false,
+      false,
+      false
+    ],
+    [
+      103,
+      false,
+      false,
+      false
+    ],
+    [
+      97,
+      false,
+      true,
+      false
+    ],
+    [
+      125,
+      false,
+      false,
+      false
+    ],
+    [
+      53,
+      false,
+      false,
+      false
+    ],
+    [
+      77,
+      false,
+      false,
+      false
+    ],
+    [
+      36,
+      false,
+      false,
+      false
+    ],
+    [
+      102,
+      false,
+      false,
+      false
+    ],
+    [
+      89,
+      false,
+      false,
+      false
+    ],
+    [
+      36,
+      false,
+      true,
+      false
+    ],
+    [
+      44,
+      false,
+      false,
+      false
+    ],
+    [
+      85,
+      false,
+      false,
+      false
+    ],
+    [
+      108,
+      false,
+      false,
+      false
+    ],
+    [
+      119,
+      false,
+      false,
+      false
+    ],
+    [
+      97,
+      false,
+      false,
+      true
+    ],
+    [
+      113,
+      false,
+      false,
+      false
+    ],
+    [
+      42,
+      false,
+      false,
+      false
+    ],
+    [
+      188,
+      false,
+      false,
+      false
+    ],
+    [
+      131,
+      false,
+      false,
+      false
+    ],
+    [
+      88,
+      false,
+      false,
+      false
+    ],
+    [
+      61,
+      false,
+      false,
+      false
+    ],
+    [
+      323,
+      false,
+      false,
+      false
+    ],
+    [
+      171,
+      false,
+      false,
+      false
+    ],
+    [
+      118,
+      false,
+      false,
+      false
+    ],
+    [
+      24,
+      false,
+      false,
+      false
+    ],
+    [
+      105,
+      false,
+      false,
+      false
+    ],
+    [
+      42,
+      false,
+      false,
+      false
+    ],
+    [
+      155,
+      false,
+      false,
+      true
+    ],
+    [
+      118,
+      false,
+      false,
+      false
+    ],
+    [
+      86,
+      false,
+      false,
+      false
+    ],
+    [
+      234,
+      false,
+      false,
+      false
+    ],
+    [
+      133,
+      false,
+      false,
+      true
+    ],
+    [
+      134,
+      false,
+      false,
+      false
+    ],
+    [
+      186,
+      false,
+      false,
+      false
+    ],
+    [
+      116,
+      false,
+      false,
+      false
+    ],
+    [
+      104,
+      false,
+      false,
+      false
+    ],
+    [
+      94,
+      false,
+      false,
+      false
+    ],
+    [
+      136,
+      false,
+      false,
+      false
+    ],
+    [
+      172,
+      false,
+      false,
+      false
+    ],
+    [
+      121,
+      false,
+      false,
+      false
+    ],
+    [
+      82,
+      false,
+      false,
+      false
+    ],
+    [
+      77,
+      false,
+      false,
+      false
+    ],
+    [
+      66,
+      false,
+      false,
+      false
+    ],
+    [
+      108,
+      false,
+      false,
+      false
+    ],
+    [
+      41,
+      false,
+      false,
+      false
+    ],
+    [
+      60,
+      false,
+      false,
+      true
+    ],
+    [
+      110,
+      false,
+      false,
+      false
+    ],
+    [
+      192,
+      false,
+      false,
+      false
+    ],
+    [
+      47,
+      false,
+      false,
+      false
+    ],
+    [
+      112,
+      false,
+      false,
+      false
+    ],
+    [
+      58,
+      false,
+      false,
+      false
+    ],
+    [
+      94,
+      false,
+      false,
+      false
+    ],
+    [
+      46,
+      false,
+      false,
+      false
+    ],
+    [
+      101,
+      false,
+      false,
+      false
+    ],
+    [
+      33,
+      false,
+      false,
+      false
+    ],
+    [
+      163,
+      false,
+      false,
+      false
+    ],
+    [
+      123,
+      false,
+      false,
+      false
+    ],
+    [
+      84,
+      false,
+      false,
+      true
+    ],
+    [
+      129,
+      false,
+      false,
+      false
+    ],
+    [
+      106,
+      false,
+      false,
+      false
+    ],
+    [
+      93,
+      false,
+      false,
+      false
+    ],
+    [
+      187,
+      false,
+      false,
+      false
+    ],
+    [
+      94,
+      false,
+      false,
+      false
+    ],
+    [
+      137,
+      false,
+      false,
+      false
+    ],
+    [
+      204,
+      false,
+      false,
+      false
+    ],
+    [
+      163,
+      false,
+      false,
+      false
+    ],
+    [
+      65,
+      false,
+      false,
+      false
+    ],
+    [
+      169,
+      false,
+      false,
+      false
+    ],
+    [
+      54,
+      false,
+      false,
+      true
+    ],
+    [
+      108,
+      false,
+      false,
+      false
+    ],
+    [
+      123,
+      false,
+      false,
+      false
+    ],
+    [
+      106,
+      false,
+      false,
+      false
+    ],
+    [
+      63,
+      false,
+      false,
+      false
+    ],
+    [
+      75,
+      false,
+      false,
+      false
+    ],
+    [
+      156,
+      false,
+      false,
+      false
+    ],
+    [
+      121,
+      false,
+      false,
+      false
+    ],
+    [
+      39,
+      false,
+      false,
+      false
+    ],
+    [
+      84,
+      false,
+      false,
+      false
+    ],
+    [
+      103,
+      false,
+      false,
+      false
+    ],
+    [
+      121,
+      false,
+      false,
+      false
+    ],
+    [
+      317,
+      false,
+      false,
+      false
+    ],
+    [
+      76,
+      false,
+      false,
+      false
+    ],
+    [
+      35,
+      false,
+      false,
+      false
+    ],
+    [
+      123,
+      false,
+      false,
+      false
+    ],
+    [
+      128,
+      false,
+      false,
+      false
+    ],
+    [
+      212,
+      false,
+      false,
+      false
+    ],
+    [
+      148,
+      false,
+      false,
+      false
+    ],
+    [
+      122,
+      false,
+      false,
+      false
+    ],
+    [
+      222,
+      false,
+      false,
+      false
+    ],
+    [
+      110,
+      false,
+      false,
+      false
+    ],
+    [
+      102,
+      false,
+      false,
+      false
+    ],
+    [
+      124,
+      false,
+      false,
+      false
+    ],
+    [
+      132,
+      false,
+      false,
+      false
+    ],
+    [
+      155,
+      false,
+      false,
+      false
+    ],
+    [
+      45,
+      false,
+      false,
+      false
+    ],
+    [
+      73,
+      false,
+      false,
+      false
+    ],
+    [
+      117,
+      false,
+      false,
+      false
+    ],
+    [
+      85,
+      false,
+      false,
+      false
+    ],
+    [
+      132,
+      false,
+      false,
+      false
+    ],
+    [
+      54,
+      false,
+      false,
+      false
+    ],
+    [
+      158,
+      false,
+      false,
+      false
+    ],
+    [
+      93,
+      false,
+      false,
+      false
+    ],
+    [
+      175,
+      false,
+      false,
+      false
+    ],
+    [
+      92,
+      false,
+      false,
+      false
+    ],
+    [
+      142,
+      false,
+      false,
+      false
+    ],
+    [
+      131,
+      false,
+      false,
+      false
+    ],
+    [
+      106,
+      false,
+      false,
+      false
+    ],
+    [
+      81,
+      false,
+      false,
+      false
+    ],
+    [
+      68,
+      false,
+      false,
+      false
+    ],
+    [
+      55,
+      false,
+      false,
+      false
+    ],
+    [
+      46,
+      false,
+      false,
+      false
+    ],
+    [
+      74,
+      false,
+      false,
+      false
+    ],
+    [
+      77,
+      false,
+      false,
+      false
+    ],
+    [
+      81,
+      false,
+      false,
+      false
+    ],
+    [
+      57,
+      false,
+      false,
+      false
+    ],
+    [
+      90,
+      false,
+      false,
+      false
+    ],
+    [
+      88,
+      false,
+      false,
+      false
+    ],
+    [
+      168,
+      false,
+      false,
+      false
+    ],
+    [
+      54,
+      false,
+      false,
+      false
+    ],
+    [
+      205,
+      false,
+      false,
+      false
+    ],
+    [
+      153,
+      false,
+      false,
+      false
+    ],
+    [
+      86,
+      false,
+      false,
+      false
+    ],
+    [
+      237,
+      false,
+      false,
+      false
+    ],
+    [
+      32,
+      false,
+      false,
+      false
+    ],
+    [
+      204,
+      false,
+      true,
+      false
+    ],
+    [
+      122,
+      false,
+      false,
+      false
+    ],
+    [
+      243,
+      false,
+      false,
+      false
+    ],
+    [
+      90,
+      false,
+      false,
+      true
+    ],
+    [
+      149,
+      false,
+      false,
+      false
+    ],
+    [
+      72,
+      false,
+      false,
+      false
+    ],
+    [
+      355,
+      false,
+      false,
+      false
+    ],
+    [
+      86,
+      false,
+      false,
+      false
+    ],
+    [
+      97,
+      false,
+      false,
+      false
+    ],
+    [
+      143,
+      false,
+      false,
+      false
+    ],
+    [
+      145,
+      false,
+      false,
+      false
+    ],
+    [
+      235,
+      false,
+      false,
+      false
+    ],
+    [
+      135,
+      false,
+      false,
+      false
+    ],
+    [
+      106,
+      false,
+      false,
+      false
+    ],
+    [
+      80,
+      false,
+      false,
+      false
+    ],
+    [
+      255,
+      false,
+      true,
+      false
+    ],
+    [
+      130,
+      false,
+      false,
+      false
+    ],
+    [
+      146,
+      false,
+      false,
+      false
+    ],
+    [
+      119,
+      false,
+      true,
+      false
+    ]
+  ],
+  "points": {
+    "emphasis": [
+      [
+        2,
+        4
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        6,
+        2
+      ],
+      [
+        72,
+        3
+      ],
+      [
+        73,
+        2
+      ],
+      [
+        86,
+        1
+      ],
+      [
+        86,
+        5
+      ],
+      [
+        92,
+        8
+      ],
+      [
+        129,
+        3
+      ]
+    ],
+    "question": [
+      [
+        97,
+        2
+      ],
+      [
+        103,
+        6
+      ],
+      [
+        110,
+        3
+      ],
+      [
+        142,
+        6
+      ],
+      [
+        145,
+        7
+      ]
+    ],
+    "unfinished": [
+      [
+        12,
+        5
+      ],
+      [
+        49,
+        8
+      ],
+      [
+        82,
+        1
+      ],
+      [
+        90,
+        2
+      ]
+    ]
+  },
+  "positions": "9662b4211684966213f91c98cc8695aabd14b17fa8ec7f40259649e0475270cb",
+  "study": "9f37f669d91d1a818fb2aa93892e1ac3d0620776e318e467c4c9aac66a6bed58"
+}
