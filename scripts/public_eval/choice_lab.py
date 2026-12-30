@@ -10,6 +10,7 @@ from scripts.public_eval.enterprise_verify import require
 VIEW = Path(__file__).with_name("choice_view.html")
 OUT = PUBLIC.parent / "review-lab.html"
 STUDIES = (
+    ("roundtables", "第十七批", "1.90", "1.88", ("traced", "careful_trace", "narrow_trace")),
     ("dialogues", "第十六批", "1.88", "1.86", ("grounded", "corroborated_topic", "cautious_topic")),
     ("industry", "第十五批", "1.86", "1.84", ("targeted", "corroborated", "conservative_review")),
     ("summit", "第十四批", "1.84", "1.82", ("investigate", "corroborate", "precise_review")),
@@ -76,7 +77,7 @@ def summary(item):
             no_organization="关闭执行机构核对",
             no_qualifier="关闭保留范围复核",
         )
-    if key == "dialogues":
+    if key in ("dialogues", "roundtables"):
         methods.update(
             targeted="复验 1.85 完整",
             fixed_both="双分数固定 1.25",
@@ -87,9 +88,20 @@ def summary(item):
             no_organization="关闭执行机构核对",
             no_qualifier="关闭保留范围复核",
         )
+    if key == "roundtables":
+        del methods["targeted"]
+        methods.update(
+            grounded="复验 1.87 完整",
+            no_router="关闭分项判断",
+            no_discourse="关闭对话关系检查",
+            no_second="关闭第二次对齐",
+            joint_low="新分数固定 1.5",
+            joint="新分数固定 2.0",
+            joint_high="新分数固定 2.5",
+        )
     if key == "summit":
         methods["attributed"] = "复验 1.81 完整"
-    if key in ("summit", "industry", "dialogues"):
+    if key in ("summit", "industry", "dialogues", "roundtables"):
         methods.update(
             flat="固定 1.25",
             no_probe="关闭分句复核",
@@ -104,7 +116,7 @@ def summary(item):
         if key == "turns":
             require(scope.pop("exhaustive") == scope["linked"], "different forced execution")
 
-        if key in ("trio", "executive", "summit", "industry", "dialogues"):
+        if key in ("trio", "executive", "summit", "industry", "dialogues", "roundtables"):
             require(
                 scope.pop("current") == scope["previous"]
                 and scope.pop("exhaustive") == scope[arms[0]],
@@ -136,7 +148,7 @@ def summary(item):
         )
 
     interval = None
-    if key in ("industry", "dialogues"):
+    if key in ("industry", "dialogues", "roundtables"):
         interval = load(PUBLIC / (key + "-intervals.json"))
         require(
             interval["study"] == sha(path.read_bytes())

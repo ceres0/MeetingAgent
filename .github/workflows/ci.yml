@@ -265,6 +265,22 @@ jobs:
           uv run --frozen --extra codex python -m scripts.public_eval.dialogues_reliability
           uv run --frozen --extra codex python -m scripts.public_eval.dialogues_cost
           uv run --frozen --extra codex python -m scripts.public_eval.dialogues_intervals
+      - name: Verify recurring speakers, masked citations and original quote lookup
+        run: |
+          uv run --frozen --extra codex python -m scripts.public_eval.roundtables_panels
+          uv run --frozen --extra codex python -m scripts.public_eval.roundtables_boundaries
+          uv run --frozen --extra codex python -m scripts.public_eval.roundtables_pilot
+          uv run --frozen --extra codex python -m scripts.public_eval.roundtables_observations
+          uv run --frozen --extra codex python -m scripts.public_eval.roundtables_aliases
+          uv run --frozen --extra codex python -m scripts.public_eval.roundtables_regression
+          uv run --frozen --extra codex python -m scripts.public_eval.roundtables_report
+          uv run --frozen --extra codex python -m scripts.public_eval.roundtables_checks
+          uv run --frozen --extra codex python -m scripts.public_eval.roundtables_slices
+          uv run --frozen --extra codex python -m scripts.public_eval.roundtables_reconstruction
+          uv run --frozen --extra codex python -m scripts.public_eval.roundtables_reliability
+          uv run --frozen --extra codex python -m scripts.public_eval.roundtables_cost
+          uv run --frozen --extra codex python -m scripts.public_eval.roundtables_intervals
+          uv run --frozen --extra codex python -m scripts.public_eval.roundtables_lookup
       - name: Keep the version comparison in sync with the measured results
         run: uv run --extra codex python -m scripts.public_eval.field_scorecard
       - run: uv run --extra codex ruff check .
@@ -331,6 +347,11 @@ jobs:
           OPENBLAS_NUM_THREADS: "1"
           MKL_NUM_THREADS: "1"
         run: uv run --frozen --extra speech --group speech-eval python -m scripts.public_eval.dialogues_fit
+      - name: Refit local slot coordinates on sixteen closed studies
+        env:
+          OPENBLAS_NUM_THREADS: "1"
+          MKL_NUM_THREADS: "1"
+        run: uv run --frozen --extra speech --group speech-eval python -m scripts.public_eval.roundtables_fit
       - name: Preserve reports even on failure
         if: always()
         uses: actions/upload-artifact@v4

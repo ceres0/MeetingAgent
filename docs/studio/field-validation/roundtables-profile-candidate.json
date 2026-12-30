@@ -1,0 +1,141 @@
+{
+  "counts": {
+    "base_only": {
+      "discourse": 8
+    },
+    "careful_trace": {
+      "confirm": 2,
+      "discourse": 8,
+      "frames": 20,
+      "joint": 20
+    },
+    "exhaustive": {
+      "confirm": 39,
+      "discourse": 8,
+      "frames": 39,
+      "joint": 39
+    },
+    "fixed_both": {
+      "discourse": 8
+    },
+    "flat": {
+      "discourse": 8
+    },
+    "joint": {
+      "discourse": 8,
+      "frames": 39,
+      "joint": 23
+    },
+    "joint_high": {
+      "discourse": 8,
+      "frames": 39,
+      "joint": 23
+    },
+    "joint_low": {
+      "discourse": 8,
+      "frames": 39,
+      "joint": 23
+    },
+    "narrow_trace": {
+      "confirm": 1,
+      "discourse": 8,
+      "frames": 20,
+      "joint": 20
+    },
+    "new_strict": {
+      "confirm": 1,
+      "frames": 9,
+      "joint": 9
+    },
+    "no_byline": {
+      "confirm": 3,
+      "discourse": 8,
+      "frames": 20,
+      "joint": 20
+    },
+    "no_context": {
+      "confirm": 3,
+      "discourse": 8,
+      "frames": 20,
+      "joint": 20
+    },
+    "no_discourse": {
+      "confirm": 3,
+      "discourse": 8,
+      "frames": 20,
+      "joint": 20
+    },
+    "no_limit": {
+      "confirm": 3,
+      "discourse": 8,
+      "frames": 20,
+      "joint": 20
+    },
+    "no_numeric": {
+      "confirm": 3,
+      "discourse": 8,
+      "frames": 20,
+      "joint": 20
+    },
+    "no_organization": {
+      "confirm": 3,
+      "discourse": 8,
+      "frames": 20,
+      "joint": 20
+    },
+    "no_probe": {
+      "confirm": 3,
+      "discourse": 8,
+      "frames": 20,
+      "joint": 20
+    },
+    "no_proof": {
+      "confirm": 3,
+      "discourse": 8,
+      "frames": 20,
+      "joint": 20
+    },
+    "no_qualifier": {
+      "confirm": 3,
+      "discourse": 8,
+      "frames": 20,
+      "joint": 20
+    },
+    "no_recovery": {
+      "confirm": 3,
+      "discourse": 8,
+      "frames": 20,
+      "joint": 20
+    },
+    "no_router": {
+      "discourse": 8
+    },
+    "no_second": {
+      "discourse": 8,
+      "frames": 20,
+      "joint": 20
+    },
+    "old_numeric": {
+      "confirm": 3,
+      "discourse": 8,
+      "frames": 20,
+      "joint": 20
+    },
+    "recover_only": {
+      "discourse": 8
+    },
+    "traced": {
+      "confirm": 3,
+      "discourse": 8,
+      "frames": 20,
+      "joint": 20
+    },
+    "uniform": {
+      "discourse": 8
+    },
+    "uniform_high": {
+      "discourse": 8
+    }
+  },
+  "input": "13dd8d4a5f4d56ddd5ba2c4c06c209255d2ceca83c8469de451c90aca5bb5d9e"
+}

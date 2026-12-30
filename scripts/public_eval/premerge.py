@@ -158,6 +158,8 @@ GATES = {
         "Check industry speaker boundaries, both reader budgets and paired uncertainty",
         "Validate dialogue reconstruction, paired scores and release cost",
         "Refit the constrained alignment model on fifteen historical studies",
+        "Verify recurring speakers, masked citations and original quote lookup",
+        "Refit local slot coordinates on sixteen closed studies",
         "Verify product journeys, correction, recovery and delivery receipts",
     ),
     "studio-browser": ("Check web formatting and lint", "Run the Studio browser suite"),

@@ -99,6 +99,7 @@ def main():
         "audio.js",
         "rewriting.js",
         "wording.js",
+        "quote-search.js",
         "selection.js",
         "speakers.js",
         "terms.js",

@@ -1,0 +1,438 @@
+{
+  "groups": {
+    "all": {
+      "changes": 6,
+      "complete": {
+        "invalid_at_cap": 1,
+        "long_refs": 8,
+        "multiple": 12,
+        "ok": 23
+      },
+      "input": 46464,
+      "lost": 0,
+      "new": 5,
+      "output": 5510,
+      "prefix": {
+        "invalid_at_cap": 6,
+        "long_refs": 8,
+        "multiple": 7,
+        "ok": 23
+      },
+      "requests": 44,
+      "short_budget": 4951,
+      "transitions": {
+        "invalid_at_cap_invalid_at_cap": 1,
+        "invalid_at_cap_multiple": 5,
+        "long_refs_long_refs": 8,
+        "multiple_multiple": 7,
+        "ok_ok": 23
+      }
+    },
+    "large": {
+      "changes": 5,
+      "complete": {
+        "multiple": 9,
+        "ok": 13
+      },
+      "input": 23188,
+      "lost": 0,
+      "new": 5,
+      "output": 3081,
+      "prefix": {
+        "invalid_at_cap": 5,
+        "multiple": 4,
+        "ok": 13
+      },
+      "requests": 22,
+      "short_budget": 2732,
+      "transitions": {
+        "invalid_at_cap_multiple": 5,
+        "multiple_multiple": 4,
+        "ok_ok": 13
+      }
+    },
+    "small": {
+      "changes": 1,
+      "complete": {
+        "invalid_at_cap": 1,
+        "long_refs": 8,
+        "multiple": 3,
+        "ok": 10
+      },
+      "input": 23276,
+      "lost": 0,
+      "new": 0,
+      "output": 2429,
+      "prefix": {
+        "invalid_at_cap": 1,
+        "long_refs": 8,
+        "multiple": 3,
+        "ok": 10
+      },
+      "requests": 22,
+      "short_budget": 2219,
+      "transitions": {
+        "invalid_at_cap_invalid_at_cap": 1,
+        "long_refs_long_refs": 8,
+        "multiple_multiple": 3,
+        "ok_ok": 10
+      }
+    }
+  },
+  "input": "01a8c12e3a1d62282546aa42401774a112c5f3ad8d0f7a8356518deee14ebca1",
+  "pairs": "31fe5df73635aca07ab0eb340512fb5ea67203cfa1d4cee6517379a422f12c2a",
+  "records": [
+    [
+      "large",
+      827,
+      64,
+      "ok",
+      "ok",
+      true
+    ],
+    [
+      "small",
+      831,
+      68,
+      "ok",
+      "ok",
+      true
+    ],
+    [
+      "large",
+      971,
+      87,
+      "ok",
+      "ok",
+      true
+    ],
+    [
+      "small",
+      975,
+      79,
+      "ok",
+      "ok",
+      true
+    ],
+    [
+      "large",
+      1325,
+      123,
+      "multiple",
+      "multiple",
+      true
+    ],
+    [
+      "small",
+      1329,
+      80,
+      "ok",
+      "ok",
+      true
+    ],
+    [
+      "small",
+      1290,
+      144,
+      "multiple",
+      "multiple",
+      true
+    ],
+    [
+      "large",
+      1286,
+      69,
+      "ok",
+      "ok",
+      true
+    ],
+    [
+      "large",
+      947,
+      221,
+      "invalid_at_cap",
+      "multiple",
+      false
+    ],
+    [
+      "small",
+      951,
+      85,
+      "long_refs",
+      "long_refs",
+      true
+    ],
+    [
+      "small",
+      1319,
+      68,
+      "ok",
+      "ok",
+      true
+    ],
+    [
+      "large",
+      1315,
+      49,
+      "ok",
+      "ok",
+      true
+    ],
+    [
+      "large",
+      1106,
+      239,
+      "invalid_at_cap",
+      "multiple",
+      false
+    ],
+    [
+      "small",
+      1110,
+      151,
+      "ok",
+      "ok",
+      true
+    ],
+    [
+      "large",
+      623,
+      68,
+      "ok",
+      "ok",
+      true
+    ],
+    [
+      "small",
+      627,
+      90,
+      "long_refs",
+      "long_refs",
+      true
+    ],
+    [
+      "large",
+      1039,
+      193,
+      "ok",
+      "ok",
+      true
+    ],
+    [
+      "small",
+      1043,
+      110,
+      "long_refs",
+      "long_refs",
+      true
+    ],
+    [
+      "large",
+      1038,
+      128,
+      "ok",
+      "ok",
+      true
+    ],
+    [
+      "small",
+      1042,
+      71,
+      "long_refs",
+      "long_refs",
+      true
+    ],
+    [
+      "large",
+      835,
+      69,
+      "ok",
+      "ok",
+      true
+    ],
+    [
+      "small",
+      839,
+      83,
+      "ok",
+      "ok",
+      true
+    ],
+    [
+      "large",
+      1274,
+      89,
+      "ok",
+      "ok",
+      true
+    ],
+    [
+      "small",
+      1278,
+      112,
+      "ok",
+      "ok",
+      true
+    ],
+    [
+      "small",
+      927,
+      106,
+      "ok",
+      "ok",
+      true
+    ],
+    [
+      "large",
+      923,
+      150,
+      "multiple",
+      "multiple",
+      true
+    ],
+    [
+      "large",
+      890,
+      66,
+      "ok",
+      "ok",
+      true
+    ],
+    [
+      "small",
+      894,
+      61,
+      "ok",
+      "ok",
+      true
+    ],
+    [
+      "large",
+      1338,
+      389,
+      "invalid_at_cap",
+      "multiple",
+      false
+    ],
+    [
+      "small",
+      1342,
+      98,
+      "long_refs",
+      "long_refs",
+      true
+    ],
+    [
+      "small",
+      1125,
+      70,
+      "long_refs",
+      "long_refs",
+      true
+    ],
+    [
+      "large",
+      1121,
+      107,
+      "ok",
+      "ok",
+      true
+    ],
+    [
+      "small",
+      1252,
+      80,
+      "long_refs",
+      "long_refs",
+      true
+    ],
+    [
+      "large",
+      1248,
+      267,
+      "invalid_at_cap",
+      "multiple",
+      false
+    ],
+    [
+      "large",
+      1131,
+      138,
+      "multiple",
+      "multiple",
+      true
+    ],
+    [
+      "small",
+      1135,
+      420,
+      "invalid_at_cap",
+      "invalid_at_cap",
+      false
+    ],
+    [
+      "small",
+      733,
+      96,
+      "ok",
+      "ok",
+      true
+    ],
+    [
+      "large",
+      729,
+      63,
+      "ok",
+      "ok",
+      true
+    ],
+    [
+      "small",
+      1336,
+      168,
+      "multiple",
+      "multiple",
+      true
+    ],
+    [
+      "large",
+      1332,
+      96,
+      "ok",
+      "ok",
+      true
+    ],
+    [
+      "small",
+      770,
+      105,
+      "multiple",
+      "multiple",
+      true
+    ],
+    [
+      "large",
+      766,
+      123,
+      "multiple",
+      "multiple",
+      true
+    ],
+    [
+      "small",
+      1128,
+      84,
+      "long_refs",
+      "long_refs",
+      true
+    ],
+    [
+      "large",
+      1124,
+      283,
+      "invalid_at_cap",
+      "multiple",
+      false
+    ]
+  ]
+}

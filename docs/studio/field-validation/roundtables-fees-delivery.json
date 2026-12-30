@@ -1,0 +1,11 @@
+{
+  "actions": "2d27bcc70b528e5802361858f89da7bc9b3d6f38491baa8f97d3c6186b4c8ff9",
+  "comparisons": {
+    "delivery": {}
+  },
+  "counts": {
+    "delivery": {
+      "requests": 44
+    }
+  }
+}

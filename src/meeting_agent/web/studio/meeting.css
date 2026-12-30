@@ -697,6 +697,32 @@
   white-space: pre-wrap;
 }
 
+.answer-source .more-quotes {
+  margin: 10px 0;
+  border-block: 1px solid var(--stroke);
+  padding: 9px 2px;
+  text-align: left;
+}
+.more-quotes > .muted {
+  margin: 7px 0;
+  font-size: 12px;
+}
+.more-quotes .extra-passage {
+  border-left: 3px dashed #d5a548;
+  padding: 9px;
+  background: #fffcf4;
+  border-radius: 4px 8px 8px 4px;
+}
+.more-quotes .extra-passage p {
+  margin: 7px 0;
+  line-height: 1.65;
+  white-space: pre-wrap;
+}
+.more-quotes .extra-passage mark {
+  background: #ffedb2;
+  color: #44310b;
+  border-radius: 3px;
+}
 .quote-index:not(:empty) {
   margin: 12px 0;
   padding: 12px;

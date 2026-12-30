@@ -16,6 +16,7 @@ import {
 } from "./ui.js";
 import { wordingChanges, phraseMatches } from "./wording.js";
 import { sentenceDialog } from "./review-sentence.js";
+import { searchOtherTurns } from "./quote-search.js";
 
 export function strictEvidenceOption(tool, active = false, balanced = false) {
   const { node, view } = choice("本次严格复核", active);
@@ -325,6 +326,118 @@ function locatePhrases(item, turns, bodies, current) {
   };
 }
 
+function beyondQuotes(item, turns, doc, current) {
+  const part = turns[0].part;
+  if (
+    !Number.isInteger(part) ||
+    part < 0 ||
+    new Set(item.refs).size !== turns.length ||
+    !doc.turns.some((t) => t.part === part && !item.refs.includes(t.id))
+  )
+    return null;
+  const list = div("stack-tight");
+  const update = h("p", { class: "tiny muted", role: "status" });
+  const box = h(
+    "details",
+    "details more-quotes",
+    h("summary", {}, "在同一文件找未引用的原话"),
+    sub(
+      "先找原引用没有的连续五字，再找含多组相同短词的发言。相似用词不能证明观点或因果，查找不会改变原回答。",
+    ),
+    update,
+    list,
+  );
+  let generation = 0;
+  box.addEventListener("toggle", async () => {
+    const run = ++generation;
+    list.replaceChildren();
+    update.textContent = "";
+    if (!box.open) return;
+    const valid = () =>
+      current() && box.open && box.isConnected && run === generation;
+    const outdated = () => {
+      list.replaceChildren();
+      update.textContent = "引用或原话已更新，请重新打开回答。";
+    };
+    if (!valid()) {
+      outdated();
+      return;
+    }
+    update.textContent = "正在本机查找…";
+    const results = await searchOtherTurns(
+      item.text,
+      turns,
+      doc.turns,
+      valid,
+      () => new Promise((res) => setTimeout(res, 0)),
+    );
+    if (run !== generation || !box.open) return;
+    if (!results || !valid()) {
+      outdated();
+      return;
+    }
+    const { matches, total, skipped } = results;
+    update.textContent =
+      (total
+        ? "共 " +
+          total +
+          " 处，" +
+          (total > 3 ? "仅列最匹配的三处。" : "请先核对说话人和上下文。")
+        : "没有发现连续五字或足够的短词线索，同义改写仍需人工核对。") +
+      (skipped ? " 已略过 " + skipped + " 段超长或不可用的发言。" : "");
+    for (const { turn, points, start, end, pieces, kind } of matches) {
+      const now = () =>
+        valid() && S.byId.get(turn.id) === turn && turn.part === part;
+      if (!now()) {
+        outdated();
+        return;
+      }
+      const label = (turn.speaker || "未标注发言人") + " · " + stamp(turn);
+      const mark = h("mark", {}, points.slice(start, end).join(""));
+      const preview = h(
+        "p",
+        "flow-text",
+        start > 16 ? "…" : "",
+        points.slice(Math.max(0, start - 16), start).join(""),
+        mark,
+        points.slice(end, end + 19).join(""),
+        end + 19 < points.length ? "…" : "",
+      );
+      const open = btn(
+        "对照这一段",
+        () => {
+          if (!now()) {
+            outdated();
+            return;
+          }
+          sentenceDialog(turn, item.refs, item.text, false, true);
+        },
+        "btn sm",
+        "search",
+        { "aria-label": "对照这一段，" + label },
+      );
+      list.append(
+        div(
+          "extra-passage",
+          div("row wrap", badge("未引用", "gold"), h("strong", {}, label)),
+          kind
+            ? sub(
+                kind +
+                  " · 仅短词相似（" +
+                  pieces.join("、") +
+                  "）" +
+                  (kind === "上一问" ? "。请区分提问和答复。" : "。"),
+              )
+            : null,
+          preview,
+          open,
+        ),
+      );
+    }
+  });
+  return box;
+}
+
 export function compareQuote(result, item) {
   if (
     !result.claim_checks ||
@@ -366,6 +479,7 @@ export function compareQuote(result, item) {
     },
     h("summary", {}, "对照原话 · " + turns.length + " 段"),
     index?.host,
+    canReview && beyondQuotes(item, turns, doc, onScreen),
     turns.map((turn, i) =>
       h(
         "blockquote",

@@ -15,6 +15,115 @@ import {
   phraseMatches,
 } from "../src/meeting_agent/web/studio/wording.js";
 
+import { searchOtherTurns } from "../src/meeting_agent/web/studio/quote-search.js";
+const roster = [
+  { id: "t1", part: 0, text: "北区已完成首轮验收。" },
+  { id: "t2", part: 1, text: "🔐设备须在周五前调试完成。" },
+  { id: "t3", part: 0, text: "🌿设备须在周五前调试完成，联系工程部。" },
+  { id: "t4", part: 0, text: "北区已完成首轮验收。" },
+  { id: "t5", part: 0, text: "设备须在，周五前调。" },
+  { id: "t6", part: 0, text: "超".repeat(1001) },
+];
+const query = "北区已完成首轮验收，设备须在周五前调试完成。";
+const phraseResult = await searchOtherTurns(
+  query,
+  roster.slice(0, 1),
+  roster,
+  () => true,
+  async () => {},
+  false,
+);
+assert.equal(phraseResult.total, 1);
+assert.equal(phraseResult.skipped, 1);
+assert.equal(phraseResult.matches[0].start, 1);
+assert.equal(phraseResult.matches[0].turn.id, "t3");
+const transient = { live: true };
+const transcript = [
+  ...roster,
+  ...Array.from({ length: 30 }, (_, i) => ({
+    id: "long" + i,
+    part: 0,
+    text: "试".repeat(900),
+  })),
+];
+assert.equal(
+  await searchOtherTurns(
+    query,
+    [roster[0]],
+    transcript,
+    () => transient.live,
+    async () => {
+      transient.live = false;
+    },
+  ),
+  null,
+);
+assert.equal(
+  await searchOtherTurns(
+    query,
+    roster.slice(0, 2),
+    roster,
+    () => true,
+    async () => {},
+  ),
+  null,
+);
+assert.equal(
+  (
+    await searchOtherTurns(
+      "1200000",
+      roster.slice(0, 1),
+      roster,
+      () => true,
+      async () => {},
+    )
+  ).total,
+  0,
+);
+
+const prompts = [
+  { id: "q", part: 0, speaker: "梁", text: "巡检需要几个人，班次如何安排？" },
+  { id: "a", part: 0, speaker: "徐", text: "小组自行协调。" },
+  {
+    id: "b",
+    part: 0,
+    speaker: "徐",
+    text: "巡检、排班、协调还有安排留到下周。",
+  },
+  { id: "c", part: 1, speaker: "梁", text: "巡检排班由小组自行协调。" },
+  { id: "d", part: 0, speaker: "董事", text: "第一波巡检排班由小组决定。" },
+];
+const inspect = async (lines, precise) =>
+  searchOtherTurns(
+    "巡检排班由小组自行协调，安排另议。",
+    [lines[1]],
+    lines,
+    () => true,
+    async () => {},
+    !precise,
+  );
+const ranked = await inspect(prompts);
+assert.equal((await inspect(prompts, true)).total, 1);
+assert.equal(ranked.total, 3);
+assert.deepEqual(
+  ranked.matches.map((m) => m.turn.id),
+  ["d", "b", "q"],
+);
+assert.deepEqual(ranked.matches[1].pieces, ["巡检", "排班", "安排"]);
+assert.equal(ranked.matches[1].kind, "同名发言");
+assert.equal(ranked.matches[2].kind, "上一问");
+assert.equal(
+  (await inspect(prompts.map((t) => ({ ...t, speaker: "" })))).total,
+  1,
+);
+assert.equal(
+  (
+    await inspect(
+      prompts.map((t) => (t.id === "q" ? { ...t, text: "巡检和巡检？" } : t)),
+    )
+  ).total,
+  2,
+);
 const words = [
   "🌧原料价格上涨导致二期项目延期。",
   "设备组负责与供应商确认到货时间。",
@@ -369,7 +478,7 @@ try {
   assert.equal(await dialog.locator(".contrast-card mark").count(), 0);
   await dialog.getByRole("button", { name: "返回", exact: true }).click();
   assert.equal(await original.count(), 2);
-  await original.last().locator("summary").click();
+  await original.last().locator(":scope > summary").click();
   assert.equal(await original.last().locator("blockquote").count(), 2);
   assert.match(await original.last().innerText(), /采购价格下降/);
   assert.match(await original.last().innerText(), /项目组选择年度订购/);
@@ -1473,13 +1582,69 @@ try {
     assert.equal(await block.locator('[aria-pressed="true"]').count(), 0);
     noRejectedWording(await block.innerHTML());
     assert.deepEqual(compareCalls, []);
-    page.off("request", watchCompare);
+    const more = block.locator(".more-quotes");
+    await more.locator("summary").click();
+    await more.getByText(/没有发现连续五字/).waitFor();
     await page.setViewportSize({ width: 360, height: 790 });
+    page.off("request", watchCompare);
+    await mount({
+      turns: doc.turns.map((t, i) =>
+        i === 2
+          ? { ...t, text: "🧭交接后，安装流程也需要调整，等设备组补充。" }
+          : t,
+      ),
+    });
+    page.on("request", watchCompare);
+    await more.locator("summary").click();
+    const openCandidate = more.getByRole("button", { name: /对照这一段/ });
+    await openCandidate.waitFor();
+    assert.equal(await more.locator("mark").innerText(), "安装流程也需要调整");
+    assert.equal(await more.getByText("未引用", { exact: true }).count(), 1);
+    assert(await block.evaluate((e) => e.scrollWidth <= e.clientWidth + 1));
+    await page.locator("#toast").waitFor({ state: "hidden" });
+    await more.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: join(out, "other-source-mobile.png") });
+    await openCandidate.click();
+    await dialog.getByText(/当前查看的发言没有被这句话引用/).waitFor();
+    assert.deepEqual(await checkedTurns(), ["小林", "小陈"]);
+    const highlighted = dialog.locator(".evidence-pick.located input");
+    assert.equal(await highlighted.isChecked(), false);
+    assert.equal(await paste.inputValue(), retained.items[0].text);
+    await highlighted.check();
+    assert.deepEqual(await checkedTurns(), ["小林", "小陈", "小徐"]);
+    await button("关闭并清空").click();
+    await openCandidate.click();
+    assert.deepEqual(await checkedTurns(), ["小林", "小陈"]);
+    await button("关闭并清空").click();
+    assert.deepEqual(compareCalls, []);
+    page.off("request", watchCompare);
+    summary.outsideReference = true;
+    await mount({
+      turns: doc.turns.map((t, i) =>
+        i === 2
+          ? {
+              ...t,
+              speaker: doc.turns[0].speaker,
+              text: "安装完毕以后，流程得重新调整。",
+            }
+          : t,
+      ),
+    });
+    page.on("request", watchCompare);
+    await more.locator("summary").click();
+    await more.getByText(/同名发言 · 仅短词相似/).waitFor();
+    assert.equal(await more.locator("mark").textContent(), "安装");
+    assert.equal(await more.getByRole("button").count(), 1);
+    assert(await block.evaluate((e) => e.scrollWidth <= e.clientWidth + 1));
+    assert.deepEqual(compareCalls, []);
+    page.off("request", watchCompare);
+    summary.shortContext = true;
     await mount({
       parts: [doc.parts[0], { ...doc.parts[0], name: "另一个文件" }],
       turns: doc.turns.map((t, i) => (i === 1 ? { ...t, part: 1 } : t)),
     });
     assert.equal(await switches.count(), 0);
+    assert.equal(await more.count(), 0);
     await page.setViewportSize({ width: 360, height: 790 });
     summary.byPhrase = true;
   }

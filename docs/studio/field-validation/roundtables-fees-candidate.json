@@ -1,0 +1,575 @@
+{
+  "actions": "13dd8d4a5f4d56ddd5ba2c4c06c209255d2ceca83c8469de451c90aca5bb5d9e",
+  "comparisons": {
+    "base_only": {
+      "declarations": 14
+    },
+    "careful_trace": {
+      "declarations": 14,
+      "topics": 20,
+      "topics_hit": 18
+    },
+    "exhaustive": {
+      "declarations": 14,
+      "topics": 39,
+      "topics_hit": 35
+    },
+    "fixed_both": {
+      "declarations": 14,
+      "topics": 39,
+      "topics_hit": 35
+    },
+    "flat": {
+      "declarations": 14
+    },
+    "joint": {
+      "declarations": 14,
+      "topics": 39,
+      "topics_hit": 35
+    },
+    "joint_high": {
+      "declarations": 14,
+      "topics": 39,
+      "topics_hit": 35
+    },
+    "joint_low": {
+      "declarations": 14,
+      "topics": 39,
+      "topics_hit": 35
+    },
+    "narrow_trace": {
+      "declarations": 14,
+      "topics": 20,
+      "topics_hit": 18
+    },
+    "new_strict": {
+      "topics": 9,
+      "topics_hit": 7
+    },
+    "no_byline": {
+      "declarations": 14,
+      "topics": 20,
+      "topics_hit": 18
+    },
+    "no_context": {
+      "declarations": 14,
+      "topics": 20,
+      "topics_hit": 18
+    },
+    "no_discourse": {
+      "declarations": 14,
+      "topics": 20,
+      "topics_hit": 18
+    },
+    "no_limit": {
+      "declarations": 14,
+      "topics": 20,
+      "topics_hit": 18
+    },
+    "no_numeric": {
+      "declarations": 14,
+      "topics": 20,
+      "topics_hit": 18
+    },
+    "no_organization": {
+      "declarations": 14,
+      "topics": 20,
+      "topics_hit": 18
+    },
+    "no_probe": {
+      "declarations": 14,
+      "topics": 20,
+      "topics_hit": 18
+    },
+    "no_proof": {
+      "declarations": 14,
+      "topics": 20,
+      "topics_hit": 18
+    },
+    "no_qualifier": {
+      "declarations": 14,
+      "topics": 20,
+      "topics_hit": 18
+    },
+    "no_recovery": {
+      "declarations": 14,
+      "topics": 20,
+      "topics_hit": 18
+    },
+    "no_router": {
+      "declarations": 14,
+      "topics": 16,
+      "topics_hit": 14
+    },
+    "no_second": {
+      "declarations": 14,
+      "topics": 20,
+      "topics_hit": 18
+    },
+    "old_numeric": {
+      "declarations": 14,
+      "topics": 20,
+      "topics_hit": 18
+    },
+    "recover_only": {
+      "declarations": 14
+    },
+    "traced": {
+      "declarations": 14,
+      "topics": 20,
+      "topics_hit": 18
+    },
+    "uniform": {
+      "declarations": 14
+    },
+    "uniform_high": {
+      "declarations": 14
+    }
+  },
+  "counts": {
+    "base_only": {
+      "alignments": 50,
+      "appeals": 14,
+      "blocks": 14,
+      "bylines": 61,
+      "forced": 0,
+      "graphs": 61,
+      "paths": 50,
+      "probes": 4,
+      "ranks": 39,
+      "requests": 44,
+      "routes": 39,
+      "routes_hit": 29,
+      "scores": 62,
+      "sequences": 23,
+      "structural": 61
+    },
+    "careful_trace": {
+      "alignments": 50,
+      "appeals": 14,
+      "blocks": 14,
+      "bylines": 61,
+      "forced": 0,
+      "graphs": 61,
+      "paths": 50,
+      "probes": 4,
+      "ranks": 39,
+      "requests": 44,
+      "routes": 39,
+      "routes_hit": 29,
+      "scores": 62,
+      "sequences": 23,
+      "structural": 61
+    },
+    "exhaustive": {
+      "alignments": 50,
+      "appeals": 14,
+      "blocks": 14,
+      "bylines": 61,
+      "forced": 39,
+      "graphs": 61,
+      "paths": 50,
+      "probes": 29,
+      "probes_hit": 2,
+      "ranks": 39,
+      "requests": 44,
+      "routes": 39,
+      "routes_hit": 29,
+      "scores": 78,
+      "sequences": 39,
+      "structural": 61
+    },
+    "fixed_both": {
+      "alignments": 50,
+      "appeals": 14,
+      "blocks": 14,
+      "bylines": 61,
+      "forced": 0,
+      "graphs": 61,
+      "paths": 50,
+      "ranks": 39,
+      "requests": 44,
+      "routes": 39,
+      "scores": 62,
+      "sequences": 23,
+      "structural": 61
+    },
+    "flat": {
+      "alignments": 50,
+      "appeals": 14,
+      "blocks": 14,
+      "bylines": 61,
+      "forced": 0,
+      "graphs": 61,
+      "paths": 50,
+      "ranks": 39,
+      "requests": 44,
+      "routes": 39,
+      "scores": 62,
+      "sequences": 23,
+      "structural": 61
+    },
+    "joint": {
+      "alignments": 50,
+      "appeals": 14,
+      "blocks": 14,
+      "bylines": 61,
+      "forced": 0,
+      "graphs": 61,
+      "paths": 50,
+      "probes": 4,
+      "ranks": 39,
+      "requests": 44,
+      "routes": 39,
+      "routes_hit": 29,
+      "scores": 62,
+      "sequences": 23,
+      "structural": 61
+    },
+    "joint_high": {
+      "alignments": 50,
+      "appeals": 14,
+      "blocks": 14,
+      "bylines": 61,
+      "forced": 0,
+      "graphs": 61,
+      "paths": 50,
+      "probes": 4,
+      "ranks": 39,
+      "requests": 44,
+      "routes": 39,
+      "routes_hit": 29,
+      "scores": 62,
+      "sequences": 23,
+      "structural": 61
+    },
+    "joint_low": {
+      "alignments": 50,
+      "appeals": 14,
+      "blocks": 14,
+      "bylines": 61,
+      "forced": 0,
+      "graphs": 61,
+      "paths": 50,
+      "probes": 4,
+      "ranks": 39,
+      "requests": 44,
+      "routes": 39,
+      "routes_hit": 29,
+      "scores": 62,
+      "sequences": 23,
+      "structural": 61
+    },
+    "narrow_trace": {
+      "alignments": 50,
+      "appeals": 14,
+      "blocks": 14,
+      "bylines": 61,
+      "forced": 0,
+      "graphs": 61,
+      "paths": 50,
+      "probes": 4,
+      "ranks": 39,
+      "requests": 44,
+      "routes": 39,
+      "routes_hit": 29,
+      "scores": 62,
+      "sequences": 23,
+      "structural": 61
+    },
+    "new_strict": {
+      "alignments": 17,
+      "bylines": 17,
+      "forced": 0,
+      "graphs": 17,
+      "paths": 17,
+      "probes": 2,
+      "ranks": 17,
+      "requests": 44,
+      "routes": 17,
+      "routes_hit": 11,
+      "scores": 28,
+      "sequences": 11,
+      "structural": 17
+    },
+    "no_byline": {
+      "alignments": 50,
+      "appeals": 14,
+      "blocks": 14,
+      "forced": 0,
+      "graphs": 61,
+      "paths": 50,
+      "probes": 4,
+      "ranks": 39,
+      "requests": 44,
+      "routes": 39,
+      "routes_hit": 29,
+      "scores": 62,
+      "sequences": 23,
+      "structural": 61
+    },
+    "no_context": {
+      "alignments": 50,
+      "appeals": 14,
+      "blocks": 14,
+      "bylines": 61,
+      "forced": 0,
+      "graphs": 61,
+      "paths": 50,
+      "probes": 4,
+      "ranks": 39,
+      "requests": 44,
+      "routes": 39,
+      "routes_hit": 29,
+      "scores": 62,
+      "sequences": 23,
+      "structural": 61
+    },
+    "no_discourse": {
+      "alignments": 50,
+      "appeals": 14,
+      "blocks": 14,
+      "bylines": 61,
+      "forced": 0,
+      "graphs": 61,
+      "paths": 50,
+      "probes": 4,
+      "ranks": 39,
+      "requests": 44,
+      "routes": 39,
+      "routes_hit": 29,
+      "scores": 62,
+      "sequences": 23,
+      "structural": 61
+    },
+    "no_limit": {
+      "alignments": 50,
+      "appeals": 14,
+      "blocks": 14,
+      "bylines": 61,
+      "forced": 0,
+      "graphs": 61,
+      "paths": 50,
+      "probes": 4,
+      "ranks": 39,
+      "requests": 44,
+      "routes": 39,
+      "routes_hit": 29,
+      "scores": 62,
+      "sequences": 23,
+      "structural": 61
+    },
+    "no_numeric": {
+      "alignments": 50,
+      "appeals": 14,
+      "blocks": 14,
+      "bylines": 61,
+      "forced": 0,
+      "graphs": 61,
+      "paths": 50,
+      "probes": 4,
+      "ranks": 39,
+      "requests": 44,
+      "routes": 39,
+      "routes_hit": 29,
+      "scores": 62,
+      "sequences": 23,
+      "structural": 61
+    },
+    "no_organization": {
+      "alignments": 50,
+      "appeals": 14,
+      "blocks": 14,
+      "bylines": 61,
+      "forced": 0,
+      "graphs": 61,
+      "paths": 50,
+      "probes": 4,
+      "ranks": 39,
+      "requests": 44,
+      "routes": 39,
+      "routes_hit": 29,
+      "scores": 62,
+      "sequences": 23,
+      "structural": 61
+    },
+    "no_probe": {
+      "alignments": 50,
+      "appeals": 14,
+      "blocks": 14,
+      "bylines": 61,
+      "forced": 0,
+      "graphs": 61,
+      "paths": 50,
+      "ranks": 39,
+      "requests": 44,
+      "routes": 39,
+      "scores": 62,
+      "sequences": 23,
+      "structural": 61
+    },
+    "no_proof": {
+      "alignments": 50,
+      "appeals": 14,
+      "blocks": 14,
+      "bylines": 61,
+      "forced": 0,
+      "graphs": 61,
+      "paths": 50,
+      "probes": 4,
+      "ranks": 39,
+      "requests": 44,
+      "routes": 39,
+      "routes_hit": 29,
+      "scores": 62,
+      "sequences": 23,
+      "structural": 61
+    },
+    "no_qualifier": {
+      "alignments": 50,
+      "appeals": 14,
+      "blocks": 14,
+      "bylines": 61,
+      "forced": 0,
+      "graphs": 61,
+      "paths": 50,
+      "probes": 4,
+      "ranks": 39,
+      "requests": 44,
+      "routes": 39,
+      "routes_hit": 29,
+      "scores": 62,
+      "sequences": 23,
+      "structural": 61
+    },
+    "no_recovery": {
+      "alignments": 50,
+      "appeals": 14,
+      "bylines": 61,
+      "forced": 0,
+      "graphs": 61,
+      "paths": 50,
+      "probes": 4,
+      "ranks": 39,
+      "requests": 44,
+      "routes": 39,
+      "routes_hit": 29,
+      "scores": 62,
+      "sequences": 23,
+      "structural": 61
+    },
+    "no_router": {
+      "alignments": 50,
+      "appeals": 14,
+      "blocks": 14,
+      "bylines": 61,
+      "forced": 0,
+      "graphs": 61,
+      "paths": 50,
+      "probes": 4,
+      "ranks": 39,
+      "requests": 44,
+      "routes": 39,
+      "routes_hit": 29,
+      "scores": 62,
+      "sequences": 23,
+      "structural": 61
+    },
+    "no_second": {
+      "alignments": 50,
+      "appeals": 14,
+      "blocks": 14,
+      "bylines": 61,
+      "forced": 0,
+      "graphs": 61,
+      "paths": 50,
+      "probes": 4,
+      "ranks": 39,
+      "requests": 44,
+      "routes": 39,
+      "routes_hit": 29,
+      "scores": 62,
+      "sequences": 23,
+      "structural": 61
+    },
+    "old_numeric": {
+      "alignments": 50,
+      "appeals": 14,
+      "blocks": 14,
+      "bylines": 61,
+      "forced": 0,
+      "graphs": 61,
+      "paths": 50,
+      "probes": 4,
+      "ranks": 39,
+      "requests": 44,
+      "routes": 39,
+      "routes_hit": 29,
+      "scores": 62,
+      "sequences": 23,
+      "structural": 61
+    },
+    "recover_only": {
+      "alignments": 50,
+      "appeals": 14,
+      "blocks": 14,
+      "bylines": 61,
+      "forced": 0,
+      "graphs": 61,
+      "paths": 50,
+      "ranks": 39,
+      "requests": 44,
+      "routes": 39,
+      "scores": 62,
+      "sequences": 23,
+      "structural": 61
+    },
+    "traced": {
+      "alignments": 50,
+      "appeals": 14,
+      "blocks": 14,
+      "bylines": 61,
+      "forced": 0,
+      "graphs": 61,
+      "paths": 50,
+      "probes": 4,
+      "ranks": 39,
+      "requests": 44,
+      "routes": 39,
+      "routes_hit": 29,
+      "scores": 62,
+      "sequences": 23,
+      "structural": 61
+    },
+    "uniform": {
+      "alignments": 50,
+      "appeals": 14,
+      "blocks": 14,
+      "bylines": 61,
+      "forced": 0,
+      "graphs": 61,
+      "paths": 50,
+      "ranks": 39,
+      "requests": 44,
+      "routes": 39,
+      "scores": 62,
+      "sequences": 23,
+      "structural": 61
+    },
+    "uniform_high": {
+      "alignments": 50,
+      "appeals": 14,
+      "blocks": 14,
+      "bylines": 61,
+      "forced": 0,
+      "graphs": 61,
+      "paths": 50,
+      "ranks": 39,
+      "requests": 44,
+      "routes": 39,
+      "scores": 62,
+      "sequences": 23,
+      "structural": 61
+    }
+  }
+}

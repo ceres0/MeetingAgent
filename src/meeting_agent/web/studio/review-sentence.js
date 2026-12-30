@@ -138,7 +138,13 @@ export function snippet(turn, loc) {
   );
 }
 
-export function sentenceDialog(turn, refs = [], draft = "", expanded = false) {
+export function sentenceDialog(
+  turn,
+  refs = [],
+  draft = "",
+  expanded = false,
+  locateExtra = false,
+) {
   const doc = S.doc;
   const revision = doc.content_revision;
   const current = doc.turns.findIndex((t) => t.id === turn.id);
@@ -585,6 +591,10 @@ export function sentenceDialog(turn, refs = [], draft = "", expanded = false) {
   const selected = picks.querySelector("input:checked");
   if (selected)
     picks.scrollTop = Math.max(0, selected.closest("label").offsetTop - 32);
+  if (locateExtra && !initial.has(turn.id)) {
+    const extra = checkboxes[near.indexOf(turn)];
+    if (extra) reveal(extra);
+  }
   const cleanup = () => {
     if (dialog.open && box.isConnected) return;
     invalidate();
