@@ -1,0 +1,53 @@
+{
+  "codes": [
+    "AAAA",
+    "RRAR",
+    "AAAA",
+    "RRAR",
+    "AAAA",
+    "RRAR",
+    "AAAA",
+    "RRAR",
+    "AAAA",
+    "RRAR",
+    "AAAA",
+    "ARAR",
+    "AAAA",
+    "RRAR",
+    "AAAA",
+    "RRAR",
+    "AAAA",
+    "RRAR",
+    "AAAA",
+    "RRAR",
+    "AAAA",
+    "RRAR",
+    "AAAA",
+    "RRAR",
+    "AAAA",
+    "RRAR",
+    "AAAA",
+    "RRAR",
+    "AAAA",
+    "RRAR",
+    "AAAA",
+    "ARAR",
+    "AAAA",
+    "RRAR"
+  ],
+  "cost": {
+    "after_cache": 13104,
+    "calls": 68,
+    "input": "06db8b93d346bb0f60ceaa35232d42883c5da428a9a7822cd40e3516bc06ad5a",
+    "ms": 59774.94,
+    "tokens": 35900
+  },
+  "cut": 1.75,
+  "form": "9c358a4f3486deb53af568a829eb9166cfe6881267324dd32a2546d35fdc97ca",
+  "summary": {
+    "changed": 17,
+    "n": 17,
+    "pairs": 17,
+    "preserved": 17
+  }
+}

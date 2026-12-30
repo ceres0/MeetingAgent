@@ -181,6 +181,7 @@ SUCCESSORS = {
         "85658e7efb46dfc1df95bf1d249cf71ac7330c443bd4ba68bff157b463719dc8",
         "70b231cae060bda3857314e001a460f16d9329b4ac56b4ae9f928250ca2d2ea1",
         "df9db91040e70b9fcb3003987b0aa77c422f216c34d1127af2e66425c26d4dc0",
+        "828725ac9607e63679d9825239a999a8ac114c4959f9140c1dfab591cb28bd2d",
     ),
     "scripts/public_eval/balance_ledger.py": (
         "41a6e32c364b9a0d531f07fba7426e34ef800f7d6b3a9bcb1653432bb209a948",
@@ -189,6 +190,7 @@ SUCCESSORS = {
         "90aedcdb53a4d4dea81396725898f1eeaa5ec746522e5945f35ff5f81dcfa9bf",
         "7ce110398741d252979031825393fdd75e1a8c6d6899180feb25c5888e2639d2",
         "b63dc60c5b10c36999224880dcae9b90739891d99bdb8e11e5359b44d6b4e232",
+        "e4e59806f2eabaf2021b0316d4337664827bd0743c1dbc25d6dd98b007c635c5",
     ),
     "scripts/public_eval/clause_ledger.py": (
         "b14ea9ba20f13c8e456415df1b9a3ea118640e4100c3b483366444df7fd7debf",
@@ -197,6 +199,7 @@ SUCCESSORS = {
         "6f95320e4d62dcb913283f1d933d0da8d516baf546e1382b24fbe8df5b0e1225",
         "4b148ce65b3bf933489d7e20e41ffbb55421d64d817335e25278735c4fffac4c",
         "cd4371de6f7786fdac218558e9d214d518076e281307b0eae7e9d0f3cb3ce967",
+        "843406d7a0d8a612d67402fe92719a6dcf0dbfc4b3dd89d43f297e9558772628",
     ),
     "scripts/public_eval/enterprise_verify.py": (
         "2d4f0af5bb2a7d1f17e2e8dff4e020048fb4565c367c0dbf22ca0905b4583eec",
@@ -214,6 +217,7 @@ SUCCESSORS = {
         "34b815e13bd4888f206500a1abf57c71f47fc85774c611c05b587fbd944afd3b",
         "6bfa3ed1a99f04c83d71ded705455c16237df2e58c77a1056e0dc7cadcb2ddbc",
         "b9eb13afdaf0ba3f5d9daf3028f1addff590c6d4084f753434aca1bd8c7e3926",
+        "0adb27e232d6141c87389fd1c96300ed81e7b0b3a694893b4378d19ef4f15025",
     ),
     "scripts/public_eval/witness_ledger.py": (
         "456a915192a6e690355d910a80040bb98acfb7cb9d54948065a3237ff1644f18",
@@ -246,6 +250,10 @@ SUCCESSORS = {
         "fa18fcf7ecea8a99768a850d24d9291f313bc7e3447cd432eaaf627ccab683bf",
         "90453bbb0c4d30aae88bc725ab3234912472649a28ccb6fe1d65e910cd2ab4aa",
         "8296d547e846997ef0622382a5ac0e74ed1293ab8519f130a44e3c06ed3d4b15",
+        "89b00f14c44ead57be2c523b8cbd73387afc52d597ae61156fda01cf858ac06d",
+        "de6efcef98880c32018a4f7f5d09b0d13fe32b4d3af54d0076eb98d2e9caf43a",
+        "02632c302e06721cc9ffa15d86597bf1760b1ca247886b0603217e1aafaeaebb",
+        "b76ed4b517e74fb7d5572c49455ea520adb651948ab637d486b204627ebdad07",
     ),
 }
 

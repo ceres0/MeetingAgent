@@ -52,6 +52,11 @@ def revisit(local, refs, text, issue, secondary):
         return None
     from meeting_agent.studio import clause_policy, ownership_review
 
+    if clause_policy.traced():
+        from meeting_agent.studio import responsibility_table
+
+        if responsibility_table.check(local, refs, text, False):
+            return None
     if clause_policy.guided():
         from meeting_agent.studio import quantity_limit
 
@@ -85,6 +90,11 @@ def revisit(local, refs, text, issue, secondary):
 
         if proof := qualification_review.revisit(local, refs, text, issue, secondary):
             return proof
+    if clause_policy.traced():
+        from meeting_agent.studio import speech_scope
+
+        if extra := speech_scope.reconsider(local, refs, text, issue, secondary):
+            return extra
     if issue in ("modality", "condition", "polarity"):
         restored = previous.revisit(local, refs, text, issue, secondary)
         if restored:
@@ -115,6 +125,14 @@ def rank(local, refs, text, assessment, threshold):
 
 
 def review(local, refs, text, existing, *, mode, strict, permit_release=True):
+    from meeting_agent.studio import slot_router
+
+    traced = mode in slot_router.PROFILE
+    if traced:
+        from meeting_agent.studio import responsibility_table
+
+        if proof := responsibility_table.check(local, refs, text, strict):
+            return existing if existing and existing[1]["route"]["action"] == "withhold" else proof
     if not evidence.bounded(local, refs, text):
         return existing
     held = existing and existing[1]["route"]["action"] == "withhold"
@@ -125,14 +143,16 @@ def review(local, refs, text, existing, *, mode, strict, permit_release=True):
         context_route,
         ownership_review,
         probe_policy,
+        speech_scope,
         topic_router,
     )
 
-    guided = mode in topic_router.PROFILE
+    guided = traced or mode in topic_router.PROFILE
     if guided:
         from meeting_agent.studio import quantity_limit
 
-        if amount := quantity_limit.assess(local, refs, text, strict):
+        limits = speech_scope.amount_policy if traced else quantity_limit.assess
+        if amount := limits(local, refs, text, strict):
             return existing if held else amount
     targeted = guided or mode in context_route.PROFILE
     investigate = targeted or mode in probe_policy.PROFILE
@@ -146,7 +166,26 @@ def review(local, refs, text, existing, *, mode, strict, permit_release=True):
     if investigate and (conflict := byline_check.direct(local, refs, text, strict)):
         return existing if held else conflict
     if extended and (conflict := ownership_review.additional(local, refs, text, strict)):
-        return existing if held else conflict
+        if (
+            held
+            or strict
+            or not permit_release
+            or not traced
+            or not speech_scope.collaborative(local, refs, text, conflict)
+        ):
+            return existing if held else conflict
+        code, note = conflict
+        existing = existing or (
+            code,
+            {
+                **note,
+                "route": {
+                    **note["route"],
+                    "action": "remind",
+                    "detail": "相邻答复提到相同产品或版本，可能在介绍同一机构。请按署名核对每项能力属于哪一方。",
+                },
+            },
+        )
     if found := event_check.contrast(local, refs, text):
         return existing if held else event_check.mark(found, strict)
     if held:
@@ -183,7 +222,8 @@ def review(local, refs, text, existing, *, mode, strict, permit_release=True):
     if not kind:
         return existing
     if guided:
-        return topic_router.review(
+        router = slot_router if traced else topic_router
+        return router.review(
             local,
             refs,
             text,
