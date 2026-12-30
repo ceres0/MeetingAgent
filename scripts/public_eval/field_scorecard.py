@@ -54,7 +54,7 @@ def reader_study(
         "base": "原默认",
         "current": "1.60 默认",
         "candidate": version
-        + (" 候选" if version in ("1.69", "1.71", "1.73", "1.75", "1.77") else " 默认"),
+        + (" 候选" if version in ("1.69", "1.71", "1.73", "1.75", "1.77", "1.79") else " 默认"),
     }
     options = []
     paired = data.get("shared", data["sensitivity"].get("shared"))
@@ -1994,8 +1994,10 @@ def dataset():
             }
         )
 
+    from scripts.public_eval.trio_cards import trio_cases
     from scripts.public_eval.turns_cards import turns_cases
 
+    trio_cases(story, load, metric, reader_study)
     turns_cases(story, load, metric, reader_study)
     round_cases(story)
     scope_cases(story)

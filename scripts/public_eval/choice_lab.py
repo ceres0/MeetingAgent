@@ -10,6 +10,7 @@ from scripts.public_eval.enterprise_verify import require
 VIEW = Path(__file__).with_name("choice_view.html")
 OUT = PUBLIC.parent / "review-lab.html"
 STUDIES = (
+    ("trio", "第十二批", "1.80", "1.78", ("confirming", "tempered", "reserved")),
     ("turns", "第十一批", "1.78", "1.76", ("linked", "guarded", "sparse")),
     ("round", "第十批", "1.76", "1.74", ("responsive", "cautious", "restricted")),
     ("scope", "第九批", "1.74", "1.72", ("contextual", "careful", "narrow")),
@@ -48,11 +49,25 @@ def summary(item):
     if key != "anchor":
         methods["recover_only"] = "恢复与硬检查"
 
+    if key == "trio":
+        methods.update(
+            screen_only="不做署名复查",
+            linked="复验 1.77 完整",
+            guarded="复验 1.77 谨慎",
+            sparse="复验 1.77 保守",
+        )
+
     def part(basis):
         scope = data[basis].copy()
         if key == "turns":
             require(scope.pop("exhaustive") == scope["linked"], "different forced execution")
 
+        if key == "trio":
+            require(
+                scope.pop("current") == scope["previous"]
+                and scope.pop("exhaustive") == scope[arms[0]],
+                "inconsistent deployed or exhaustive result",
+            )
         ref = scope["previous"]
         require(set(methods) == set(scope), "missing method")
         require(

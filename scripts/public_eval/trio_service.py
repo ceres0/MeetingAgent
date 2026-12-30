@@ -194,18 +194,20 @@ def meter(side, counts):
 def run(controls):
     side = PANELS[__version__]
     counts = {k: Counter() for k in MODES[side]}
-    with patch.multiple(
-        engine,
-        HOME=HOME,
-        LOCK=LOCK,
-        GRADE=GRADE,
-        PANELS=PANELS,
-        MODES=MODES,
-        RAW=RAW,
-        INDEX=INDEX,
-        verify=check,
-        arm=arm,
-        target=target,
+    with (
+        patch.object(engine, "target", target),
+        patch.multiple(
+            engine,
+            HOME=HOME,
+            LOCK=LOCK,
+            GRADE=GRADE,
+            PANELS=PANELS,
+            MODES=MODES,
+            RAW=RAW,
+            INDEX=INDEX,
+            verify=check,
+            arm=arm,
+        ),
     ):
         if controls:
             from scripts.public_eval import trio_wire as wire

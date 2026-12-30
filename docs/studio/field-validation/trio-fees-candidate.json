@@ -1,0 +1,109 @@
+{
+  "actions": "7864ba70fa19a0e6019ee162e794e6d33f67340dde7d5b243d6644979cea36be",
+  "counts": {
+    "confirming": {
+      "alignments": 103,
+      "appeals": 12,
+      "forced": 0,
+      "paths": 101,
+      "prior_scores": 2,
+      "ranks": 90,
+      "requests": 80,
+      "scores": 112,
+      "sequences": 22,
+      "structural": 115
+    },
+    "exhaustive": {
+      "alignments": 103,
+      "appeals": 12,
+      "forced": 90,
+      "paths": 101,
+      "prior_scores": 2,
+      "ranks": 90,
+      "requests": 80,
+      "scores": 180,
+      "sequences": 90,
+      "structural": 115
+    },
+    "new_strict": {
+      "alignments": 47,
+      "forced": 0,
+      "paths": 46,
+      "ranks": 46,
+      "requests": 80,
+      "scores": 55,
+      "sequences": 9,
+      "structural": 47
+    },
+    "recover_only": {
+      "alignments": 103,
+      "appeals": 12,
+      "forced": 0,
+      "paths": 101,
+      "prior_scores": 2,
+      "ranks": 90,
+      "requests": 80,
+      "scores": 90,
+      "structural": 115
+    },
+    "reserved": {
+      "alignments": 103,
+      "appeals": 12,
+      "forced": 0,
+      "paths": 101,
+      "prior_scores": 2,
+      "ranks": 90,
+      "requests": 80,
+      "scores": 103,
+      "sequences": 13,
+      "structural": 115
+    },
+    "screen_only": {
+      "alignments": 100,
+      "forced": 0,
+      "paths": 98,
+      "prior_scores": 2,
+      "ranks": 90,
+      "requests": 80,
+      "scores": 112,
+      "sequences": 22,
+      "structural": 115
+    },
+    "tempered": {
+      "alignments": 103,
+      "appeals": 12,
+      "forced": 0,
+      "paths": 101,
+      "prior_scores": 2,
+      "ranks": 90,
+      "requests": 80,
+      "scores": 109,
+      "sequences": 19,
+      "structural": 115
+    },
+    "uniform": {
+      "alignments": 103,
+      "appeals": 12,
+      "forced": 0,
+      "paths": 101,
+      "prior_scores": 2,
+      "ranks": 90,
+      "requests": 80,
+      "scores": 99,
+      "sequences": 9,
+      "structural": 115
+    },
+    "uniform_high": {
+      "alignments": 103,
+      "appeals": 12,
+      "forced": 0,
+      "paths": 101,
+      "prior_scores": 2,
+      "ranks": 90,
+      "requests": 80,
+      "scores": 95,
+      "sequences": 5,
+      "structural": 115
+    }
+  }
+}

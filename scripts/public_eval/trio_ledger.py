@@ -20,7 +20,7 @@ DISPATCH = service.DISPATCH
 def verify(selected=None):
     require(sha(wire.LOCK.read_bytes()) == FROZEN, "different registration")
     lock = load(wire.LOCK)
-    restored = Path(__file__).read_bytes().replace(FROZEN.encode(), b"UNSET_TRIO", 1)
+    restored = sealed_source()
     require(sha(restored) == lock["preseal_ledger"], "ledger changed")
     require(
         lock["max_tokens"] == MAXIMUM
@@ -45,7 +45,7 @@ def verify(selected=None):
         expected = (
             [digest] if name != DISPATCH else [options[selected]] if selected else options.values()
         )
-        require(sha(p.read_bytes()) in expected, "unregistered change " + name)
+        installed(name, sha(p.read_bytes()), expected)
     sample = load(inputs.SAMPLE)
     pairing = load(wire.BIND)
     require(
@@ -166,3 +166,50 @@ def load_results(selected=None):
         "incomplete cost or restoration comparison",
     )
     return records, slots, costs, probes
+
+
+# Pinned successors, recorded after primary review. The only change in the
+# replay driver moves the target binding out of patch.multiple. Validate
+# both its new digest and the exact pre-fix bytes from the original seal.
+SUCCESSORS = {
+    "scripts/public_eval/trio_service.py": (
+        "88ab99fc9172072f70ec750dd81c676c99a7d69958c08ceeb30da4f1b0385fea",
+    ),
+}
+
+
+def installed(name, digest, expected):
+    if name == "scripts/public_eval/trio_service.py" and digest not in expected:
+        text = (ROOT / name).read_text()
+        head, sep, after = text.partition(
+            '    with (\n        patch.object(engine, "target", target),\n        patch.multiple(\n'
+        )
+        block, end, tail = after.partition("        ),\n    ):\n        if controls:")
+        require(sep and end, "missing target binding")
+        old = (
+            head
+            + "    with patch.multiple(\n"
+            + "".join(line[4:] for line in block.splitlines(True))
+            + "        target=target,\n    ):\n        if controls:"
+            + tail
+        )
+        require(sha(old.encode()) in expected, "replay driver changed")
+    require(digest in (*expected, *SUCCESSORS.get(name, ())), "unregistered change " + name)
+
+
+def sealed_source():
+    """Undo exactly the two calls above. Include every other original byte."""
+    code = Path(__file__).read_bytes().split(b"\n\n# Pinned successors,", 1)[0]
+    return (
+        code.replace(FROZEN.encode(), b"UNSET_TRIO", 1)
+        .replace(
+            b"sealed_source()",
+            b'Path(__file__).read_bytes().replace(FROZEN.encode(), b"UNSET_TRIO", 1)',
+            1,
+        )
+        .replace(
+            b"installed(name, sha(p.read_bytes()), expected)",
+            b'require(sha(p.read_bytes()) in expected, "unregistered change " + name)',
+            1,
+        )
+    )

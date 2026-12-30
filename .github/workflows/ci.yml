@@ -205,6 +205,16 @@ jobs:
           uv run --frozen --extra codex python -m scripts.public_eval.turns_exhaustive
           uv run --frozen --extra codex python -m scripts.public_eval.turns_cost
           uv run --frozen --extra codex python -m scripts.public_eval.turns_diagnostics
+      - name: Verify three-party dialogues, byline counterfactuals and unchanged release actions
+        run: |
+          uv run --frozen --extra codex python -m scripts.public_eval.trio_panels
+          uv run --frozen --extra codex python -m scripts.public_eval.trio_boundaries
+          uv run --frozen --extra codex python -m scripts.public_eval.trio_regression
+          uv run --frozen --extra codex python -m scripts.public_eval.trio_report
+          uv run --frozen --extra codex python -m scripts.public_eval.trio_checks
+          uv run --frozen --extra codex python -m scripts.public_eval.trio_voice
+          uv run --frozen --extra codex python -m scripts.public_eval.trio_slices
+          uv run --frozen --extra codex python -m scripts.public_eval.trio_cost
       - name: Keep the version comparison in sync with the measured results
         run: uv run --extra codex python -m scripts.public_eval.field_scorecard
       - run: uv run --extra codex ruff check .
