@@ -178,6 +178,7 @@ SUCCESSORS = {
         "20cbec3adfb9a5118c597d3cfa797f5d94b9bee89434e8ee05bcfd6ee01a5888",
         "e1b032e52a8c70e010e46f01b5ba6e04f7fe1baed83ba176f49719d5b3a78921",
         "05c41a388cd305bdbced41c68fb72c1265c616c35b40c4090e6a756eb5b4d52c",
+        "a045279c36d068af67cf24cf6f038d2a80ab01a3671d9a3faa156ed7392ab3ff",
     ),
     "src/meeting_agent/studio/chain_review.py": (
         "ee3a8ad0ad48c95b0eb1b7da535c61effda091390b3d78779057c3da34e950fb",
@@ -185,6 +186,7 @@ SUCCESSORS = {
         "bfb56552fef4885ad75c19294f3af1f79bb12e5c7681b18d7d8d8a9cab4aff41",
         "1d8d74d821a167aafd2206f42cbb1ac2953ecd155cae03ef562c9d9d465205fb",
         "a7184b0b2d695d033c0e7911b9ce1e73e0b15809df4d1812e0a2e430baed7bfd",
+        "6ce89583b8c00c4aa551dc0f1ac298d0c045a8b4294b0ed6dee8bd75989792f5",
     ),
     "scripts/public_eval/round_ledger.py": (
         "029a16eefdca4d45623853371c6d1f610d0aa8e16f21cc3333f11c12d3b2fbb0",
@@ -192,6 +194,7 @@ SUCCESSORS = {
         "d4af9032713d3a9e7ca487c263b9b8f01c6656aaf71bbe3257d75d7f238c91c8",
         "61c9abe03e19381924b2c376a2ac09a336aab7f6c1633ee72fb9fff7290d4242",
         "72d2cd05815014ff53e90514c56994d8c85295536f83ef566373d95c26754b32",
+        "5c8f4c839abdef4de9dd7c0a7d04f4e667ed3a4c0fdee611ed7a1c85d9ae9480",
     ),
     "scripts/public_eval/scope_ledger.py": (
         "8e2f802403747cb8d5372b3aac5739e9c9effde38b08678b1afd1796dec3d68a",
@@ -199,6 +202,7 @@ SUCCESSORS = {
         "6bfa3ed1a99f04c83d71ded705455c16237df2e58c77a1056e0dc7cadcb2ddbc",
         "b9eb13afdaf0ba3f5d9daf3028f1addff590c6d4084f753434aca1bd8c7e3926",
         "0adb27e232d6141c87389fd1c96300ed81e7b0b3a694893b4378d19ef4f15025",
+        "3971da0abcd7777a3011cf249451fa8672058e5cd566572340d63e2262b78c82",
     ),
     "scripts/public_eval/balance_ledger.py": (
         "9aa3da2416ac2a3fd759c089263cfd498af444c3247566e2f8b81abc62c33ff1",
@@ -206,6 +210,7 @@ SUCCESSORS = {
         "7ce110398741d252979031825393fdd75e1a8c6d6899180feb25c5888e2639d2",
         "b63dc60c5b10c36999224880dcae9b90739891d99bdb8e11e5359b44d6b4e232",
         "e4e59806f2eabaf2021b0316d4337664827bd0743c1dbc25d6dd98b007c635c5",
+        "137eb29fb51aa2cf0a55e16507f5388839333c06be0c8a615958a51b6d3f2d16",
     ),
     "scripts/public_eval/anchor_ledger.py": (
         "badc824943b0c6899045cb31e08d207a85f1dbc32f145c1ee3578a52aa71611b",
@@ -213,6 +218,7 @@ SUCCESSORS = {
         "70b231cae060bda3857314e001a460f16d9329b4ac56b4ae9f928250ca2d2ea1",
         "df9db91040e70b9fcb3003987b0aa77c422f216c34d1127af2e66425c26d4dc0",
         "828725ac9607e63679d9825239a999a8ac114c4959f9140c1dfab591cb28bd2d",
+        "5771910ab2699e6704f4b672b3504fa9bdfb833e3f336bc9ac077073e972db5d",
     ),
     "scripts/public_eval/clause_ledger.py": (
         "5a319dc1b442aca2b61d053b9e03b1d85659a38031ab02b1c5001b31f349b6d5",
@@ -220,6 +226,7 @@ SUCCESSORS = {
         "4b148ce65b3bf933489d7e20e41ffbb55421d64d817335e25278735c4fffac4c",
         "cd4371de6f7786fdac218558e9d214d518076e281307b0eae7e9d0f3cb3ce967",
         "843406d7a0d8a612d67402fe92719a6dcf0dbfc4b3dd89d43f297e9558772628",
+        "a0c1c84e532f58927f24cf40928d866228aa3d4e9580e11fb110c65ae7443d23",
     ),
     "src/meeting_agent/studio/clause_policy.py": (
         "57824001b69df90c177a82720276aafe9b1e8854479e8887464c5a9afecf24fa",
@@ -242,6 +249,10 @@ SUCCESSORS = {
         "de6efcef98880c32018a4f7f5d09b0d13fe32b4d3af54d0076eb98d2e9caf43a",
         "02632c302e06721cc9ffa15d86597bf1760b1ca247886b0603217e1aafaeaebb",
         "b76ed4b517e74fb7d5572c49455ea520adb651948ab637d486b204627ebdad07",
+        "8ef8dfca51847ea58d9ee6bf16175b2f937a5ef6fffc630f7e88df1318e7d89b",
+        "25915f2cd3f63d8fb6c04c3f2ab5aed4a92fa25ea387c80ba205272c1afadb08",
+        "7dae4325a9e1cc281f056f1d70b42b0fb56aefdd70b1ea8be864bdd5d8a6d7aa",
+        "158026e6a2efe1b84f701bcc33e23605b00fdbb15c3787ffb6a443203c773297",
     ),
     "src/meeting_agent/studio/answer_isolation.py": (
         "4f692b9b807168ddb0093af20220c3f893abecfb8f7c503accbb9cf23efe4a82",

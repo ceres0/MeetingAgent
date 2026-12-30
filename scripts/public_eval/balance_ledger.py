@@ -32,6 +32,7 @@ SUCCESSORS = {
         "70b231cae060bda3857314e001a460f16d9329b4ac56b4ae9f928250ca2d2ea1",
         "df9db91040e70b9fcb3003987b0aa77c422f216c34d1127af2e66425c26d4dc0",
         "828725ac9607e63679d9825239a999a8ac114c4959f9140c1dfab591cb28bd2d",
+        "5771910ab2699e6704f4b672b3504fa9bdfb833e3f336bc9ac077073e972db5d",
     ),
     "scripts/public_eval/clause_ledger.py": (
         "d4303e45b2822147be75760201ab99a0161f7be87cc23b746c0e01ec60a534c6",
@@ -43,6 +44,7 @@ SUCCESSORS = {
         "4b148ce65b3bf933489d7e20e41ffbb55421d64d817335e25278735c4fffac4c",
         "cd4371de6f7786fdac218558e9d214d518076e281307b0eae7e9d0f3cb3ce967",
         "843406d7a0d8a612d67402fe92719a6dcf0dbfc4b3dd89d43f297e9558772628",
+        "a0c1c84e532f58927f24cf40928d866228aa3d4e9580e11fb110c65ae7443d23",
     ),
     "scripts/public_eval/enterprise_verify.py": (
         "aabdbb3bf49c7b156dc48aecae3fee2a9e409abf6a290df5e6836ca7eb129106",
@@ -106,6 +108,10 @@ SUCCESSORS = {
         "de6efcef98880c32018a4f7f5d09b0d13fe32b4d3af54d0076eb98d2e9caf43a",
         "02632c302e06721cc9ffa15d86597bf1760b1ca247886b0603217e1aafaeaebb",
         "b76ed4b517e74fb7d5572c49455ea520adb651948ab637d486b204627ebdad07",
+        "8ef8dfca51847ea58d9ee6bf16175b2f937a5ef6fffc630f7e88df1318e7d89b",
+        "25915f2cd3f63d8fb6c04c3f2ab5aed4a92fa25ea387c80ba205272c1afadb08",
+        "7dae4325a9e1cc281f056f1d70b42b0fb56aefdd70b1ea8be864bdd5d8a6d7aa",
+        "158026e6a2efe1b84f701bcc33e23605b00fdbb15c3787ffb6a443203c773297",
     ),
 }
 

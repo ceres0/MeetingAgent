@@ -105,7 +105,12 @@ def revisit(local, refs, text, issue, secondary):
         and not (issue == "question" and secondary[0] == "exchange_position")
     ):
         return None
-    return recover(local, refs, text, issue)
+    result = recover(local, refs, text, issue)
+    if result or not clause_policy.paired():
+        return result
+    from meeting_agent.studio import premise_policy
+
+    return premise_policy.reconsider(local, refs, text, issue, secondary)
 
 
 def rank(local, refs, text, assessment, threshold):
@@ -125,6 +130,27 @@ def rank(local, refs, text, assessment, threshold):
 
 
 def review(local, refs, text, existing, *, mode, strict, permit_release=True):
+    from meeting_agent.studio import premise_policy
+
+    paired = mode in premise_policy.VARIANTS
+    result = _assess(
+        local,
+        refs,
+        text,
+        existing,
+        mode=premise_policy.VARIANTS.get(mode, mode),
+        strict=strict,
+        permit_release=permit_release,
+        paired=paired and not strict and permit_release,
+    )
+    # Keep every previous hard stop. The narrowly scoped reconsideration
+    # below has its own checks. Do not challenge a released item twice.
+    if not paired or (existing and existing[1]["route"]["action"] == "withhold"):
+        return result
+    return premise_policy.review(local, refs, text, result, mode, strict=strict)
+
+
+def _assess(local, refs, text, existing, *, mode, strict, permit_release, paired):
     from meeting_agent.studio import slot_router
 
     traced = mode in slot_router.PROFILE
@@ -207,7 +233,12 @@ def review(local, refs, text, existing, *, mode, strict, permit_release=True):
         if mode in RECHECK or extended:
             from meeting_agent.studio import evidence_appeal
 
-            return evidence_appeal.reconsider(local, refs, text, existing) or existing
+            result = evidence_appeal.reconsider(local, refs, text, existing)
+            if paired and result is None and existing[0] == "exchange_condition":
+                from meeting_agent.studio import premise_policy
+
+                result = premise_policy.reconsider(local, refs, text, existing[0], None)
+            return result or existing
         return existing
     hint = previous.direct(local, refs, text, strict)
     if hint and hint[1]["route"]["action"] == "withhold":
