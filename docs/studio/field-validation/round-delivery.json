@@ -1,0 +1,131 @@
+{
+  "actions": "6ba8668d9077ed97d5eaf1cacb762b0fc501595558ec4a2d90a63791e9e57850",
+  "controls": {
+    "aim": {
+      "pairs": 124,
+      "separated": 0,
+      "stopped_edited": 1,
+      "stopped_plain": 23
+    },
+    "citation": {
+      "pairs": 125,
+      "separated": 117,
+      "stopped_edited": 117,
+      "stopped_plain": 0
+    },
+    "voice": {
+      "pairs": 160,
+      "separated": 160,
+      "stopped_edited": 160,
+      "stopped_plain": 0
+    }
+  },
+  "cost": {
+    "additional": 0,
+    "alignments": 0,
+    "calls": 320,
+    "inferences": 0,
+    "ms": {
+      "p50": 8.496,
+      "p95": 99.671
+    },
+    "prior_scores": 0,
+    "scores": 0,
+    "sequences": 0
+  },
+  "cost_ledger": "8fa4b2819cf05c6848d37f93a6571ffbacb28440a01b548c68aedb48fdcc550b",
+  "count": 320,
+  "history": "dc0705b5c86546513f91b3478213d275d0795d75828d9e04b1f30f50854e33eb",
+  "history_count": 2642,
+  "requests": {
+    "all_held_after_validation": 68,
+    "any_visible": 119,
+    "mixed_after": 20,
+    "mixed_reply": 29,
+    "only_supported_and_useful": 31,
+    "partial_recovery": 0,
+    "requests": 320,
+    "restored": {},
+    "risk_visible": 77,
+    "some_held": 24,
+    "supported_lost_on_error": 0,
+    "unknown_visible": 14,
+    "useful_visible": 48,
+    "whole_failed": 133,
+    "with_risk": 137
+  },
+  "scores": {
+    "A": 103,
+    "R": 165,
+    "U": 16,
+    "X": 0,
+    "by_kind": {
+      "A": [
+        62,
+        84
+      ],
+      "C": [
+        23,
+        32
+      ],
+      "O": [
+        20,
+        39
+      ],
+      "P": [
+        11,
+        19
+      ],
+      "S": [
+        17,
+        23
+      ],
+      "T": [
+        31,
+        71
+      ]
+    },
+    "errors": 121,
+    "false": 30,
+    "false_pct": 29.126,
+    "miss": 91,
+    "miss_pct": 55.152,
+    "n": 284,
+    "types": {
+      "\u4e3b\u4f53": [
+        16,
+        32
+      ],
+      "\u5171\u8bc6": [
+        1,
+        6
+      ],
+      "\u53cd\u5411": [
+        0,
+        0
+      ],
+      "\u53d1\u8a00": [
+        14,
+        33
+      ],
+      "\u663e\u56e0": [
+        2,
+        4
+      ],
+      "\u6697\u56e0": [
+        18,
+        21
+      ],
+      "\u6761\u4ef6": [
+        3,
+        7
+      ]
+    },
+    "uncertain_stopped": 2,
+    "usable": 73,
+    "warnings": 40
+  },
+  "selected": "previous",
+  "study": "9f37f669d91d1a818fb2aa93892e1ac3d0620776e318e467c4c9aac66a6bed58",
+  "version": "1.76.0"
+}
