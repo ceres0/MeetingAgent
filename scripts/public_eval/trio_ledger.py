@@ -175,30 +175,37 @@ SUCCESSORS = {
     "scripts/public_eval/turns_ledger.py": (
         "493b9002a3f9d742c4dd0353e1b913bdbf1c4ce0801cd9567c979e5f475a3403",
         "12c6ac8886cfbc17b43ede5c32ebd1840a931ae2a70fce6bc7d341774574fabd",
+        "20cbec3adfb9a5118c597d3cfa797f5d94b9bee89434e8ee05bcfd6ee01a5888",
     ),
     "src/meeting_agent/studio/chain_review.py": (
         "ee3a8ad0ad48c95b0eb1b7da535c61effda091390b3d78779057c3da34e950fb",
         "0ccb13c48918ac19960b7dfcb14d82f8178870e56d126db9614c121c30c5c956",
+        "bfb56552fef4885ad75c19294f3af1f79bb12e5c7681b18d7d8d8a9cab4aff41",
     ),
     "scripts/public_eval/round_ledger.py": (
         "029a16eefdca4d45623853371c6d1f610d0aa8e16f21cc3333f11c12d3b2fbb0",
         "c5f2e6b56d7ac92015e0c9681cc91afbb8d170f4507a2f7a6b10330162bd615f",
+        "d4af9032713d3a9e7ca487c263b9b8f01c6656aaf71bbe3257d75d7f238c91c8",
     ),
     "scripts/public_eval/scope_ledger.py": (
         "8e2f802403747cb8d5372b3aac5739e9c9effde38b08678b1afd1796dec3d68a",
         "34b815e13bd4888f206500a1abf57c71f47fc85774c611c05b587fbd944afd3b",
+        "6bfa3ed1a99f04c83d71ded705455c16237df2e58c77a1056e0dc7cadcb2ddbc",
     ),
     "scripts/public_eval/balance_ledger.py": (
         "9aa3da2416ac2a3fd759c089263cfd498af444c3247566e2f8b81abc62c33ff1",
         "90aedcdb53a4d4dea81396725898f1eeaa5ec746522e5945f35ff5f81dcfa9bf",
+        "7ce110398741d252979031825393fdd75e1a8c6d6899180feb25c5888e2639d2",
     ),
     "scripts/public_eval/anchor_ledger.py": (
         "badc824943b0c6899045cb31e08d207a85f1dbc32f145c1ee3578a52aa71611b",
         "85658e7efb46dfc1df95bf1d249cf71ac7330c443bd4ba68bff157b463719dc8",
+        "70b231cae060bda3857314e001a460f16d9329b4ac56b4ae9f928250ca2d2ea1",
     ),
     "scripts/public_eval/clause_ledger.py": (
         "5a319dc1b442aca2b61d053b9e03b1d85659a38031ab02b1c5001b31f349b6d5",
         "6f95320e4d62dcb913283f1d933d0da8d516baf546e1382b24fbe8df5b0e1225",
+        "4b148ce65b3bf933489d7e20e41ffbb55421d64d817335e25278735c4fffac4c",
     ),
     "src/meeting_agent/studio/clause_policy.py": (
         "57824001b69df90c177a82720276aafe9b1e8854479e8887464c5a9afecf24fa",
@@ -209,6 +216,10 @@ SUCCESSORS = {
         "d58fff75469c8fa2c7211234456707b08f189ad02e29f15531e0a4663ea9095e",
         "4a8da575db7b31d6c92d8255403fe9a6af0dedc9cdd2372f810c2ca151009ab2",
         "ab7cfb127643c68fd9299110ce7e65806348a5a26afea4949e5806d2c8b88943",
+        "d9add011f7e26b92ad26d66f4e0ca50498d89566e786f3462608817d23917098",
+        "8db6dc39c7c1e2f68623ce1741e148f338bb62da0247b79a13a44bd417e301e9",
+        "3bd10ca23ac827bde6beb3d44d8169d5708758c8cac55562ab206ef7aacce02d",
+        "7a5f068b60f49d25315fa7dce58c825f082a5a07f01f3b85a7032dd3f87004f4",
     ),
     "src/meeting_agent/studio/answer_isolation.py": (
         "4f692b9b807168ddb0093af20220c3f893abecfb8f7c503accbb9cf23efe4a82",

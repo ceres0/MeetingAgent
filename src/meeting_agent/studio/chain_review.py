@@ -59,6 +59,11 @@ def revisit(local, refs, text, issue, secondary):
             return None
     if clause_policy.ownership() and ownership_review.additional(local, refs, text, False):
         return None
+    if clause_policy.contextual():
+        from meeting_agent.studio import organization_check
+
+        if organization_check.conflict(local, refs, text, False):
+            return None
     if issue == "actor":
         if secondary and secondary[1]["route"]["action"] == "withhold":
             return None
@@ -70,6 +75,11 @@ def revisit(local, refs, text, issue, secondary):
         return warning(issue, "句子调整了委托方和受托方的语序。请按原话核对双方及委托内容。", point)
     if event_check.contrast(local, refs, text):
         return None
+    if clause_policy.contextual():
+        from meeting_agent.studio import qualification_review
+
+        if proof := qualification_review.revisit(local, refs, text, issue, secondary):
+            return proof
     if issue in ("modality", "condition", "polarity"):
         restored = previous.revisit(local, refs, text, issue, secondary)
         if restored:
@@ -105,11 +115,17 @@ def review(local, refs, text, existing, *, mode, strict, permit_release=True):
     held = existing and existing[1]["route"]["action"] == "withhold"
     if held and (strict or not permit_release):
         return existing
-    from meeting_agent.studio import byline_check, ownership_review, probe_policy
+    from meeting_agent.studio import byline_check, context_route, ownership_review, probe_policy
 
-    investigate = mode in probe_policy.PROFILE
+    targeted = mode in context_route.PROFILE
+    investigate = targeted or mode in probe_policy.PROFILE
     base = probe_policy.PROFILE.get(mode, mode)
-    extended = base in ownership_review.PROFILE
+    extended = targeted or base in ownership_review.PROFILE
+    if targeted:
+        from meeting_agent.studio import organization_check
+
+        if conflict := organization_check.conflict(local, refs, text, strict):
+            return existing if held else conflict
     if investigate and (conflict := byline_check.direct(local, refs, text, strict)):
         return existing if held else conflict
     if extended and (conflict := ownership_review.additional(local, refs, text, strict)):
@@ -117,6 +133,11 @@ def review(local, refs, text, existing, *, mode, strict, permit_release=True):
     if found := event_check.contrast(local, refs, text):
         return existing if held else event_check.mark(found, strict)
     if held:
+        if targeted:
+            from meeting_agent.studio import qualification_review
+
+            if notice := qualification_review.deferred(local, refs, text, existing):
+                return notice
         result = previous.review(local, refs, text, existing, mode="responsive", strict=False)
         if result and result[1]["route"]["action"] == "remind":
             return result
@@ -144,7 +165,9 @@ def review(local, refs, text, existing, *, mode, strict, permit_release=True):
         return existing
     from meeting_agent.studio.chain_weights import CUTS
 
-    if extended:
+    if targeted:
+        threshold = context_route.cut(mode, kind, text, refs, assessment.values)
+    elif extended:
         threshold = ownership_review.cut(base, kind, text, refs, assessment.values)
     else:
         threshold = RECHECK[mode] if mode in RECHECK else CUTS[mode][kind]

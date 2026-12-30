@@ -226,6 +226,39 @@ def load_results(selected=None):
 
 # Pinned successors, including the single corrected four-character vote index.
 SUCCESSORS = {
+    "scripts/public_eval/executive_ledger.py": (
+        "16ed5b8a398b5d48108c4072913377b62863b56eec4f66af15c7063859a84ff4",
+    ),
+    "scripts/public_eval/trio_ledger.py": (
+        "82020f3537df60cf8060a38ee25765ce7b90e7710faaf5df4d64844879b8e051",
+    ),
+    "scripts/public_eval/turns_ledger.py": (
+        "20cbec3adfb9a5118c597d3cfa797f5d94b9bee89434e8ee05bcfd6ee01a5888",
+    ),
+    "src/meeting_agent/studio/chain_review.py": (
+        "bfb56552fef4885ad75c19294f3af1f79bb12e5c7681b18d7d8d8a9cab4aff41",
+    ),
+    "scripts/public_eval/round_ledger.py": (
+        "d4af9032713d3a9e7ca487c263b9b8f01c6656aaf71bbe3257d75d7f238c91c8",
+    ),
+    "scripts/public_eval/scope_ledger.py": (
+        "6bfa3ed1a99f04c83d71ded705455c16237df2e58c77a1056e0dc7cadcb2ddbc",
+    ),
+    "scripts/public_eval/balance_ledger.py": (
+        "7ce110398741d252979031825393fdd75e1a8c6d6899180feb25c5888e2639d2",
+    ),
+    "scripts/public_eval/anchor_ledger.py": (
+        "70b231cae060bda3857314e001a460f16d9329b4ac56b4ae9f928250ca2d2ea1",
+    ),
+    "scripts/public_eval/clause_ledger.py": (
+        "4b148ce65b3bf933489d7e20e41ffbb55421d64d817335e25278735c4fffac4c",
+    ),
+    "src/meeting_agent/studio/clause_policy.py": (
+        "d9add011f7e26b92ad26d66f4e0ca50498d89566e786f3462608817d23917098",
+        "8db6dc39c7c1e2f68623ce1741e148f338bb62da0247b79a13a44bd417e301e9",
+        "3bd10ca23ac827bde6beb3d44d8169d5708758c8cac55562ab206ef7aacce02d",
+        "7a5f068b60f49d25315fa7dce58c825f082a5a07f01f3b85a7032dd3f87004f4",
+    ),
     "scripts/public_eval/summit_slices.py": (
         "097396686880f38b171b5ef2777e5188be18c2f571b5d1468381cc29871e3896",
     ),
