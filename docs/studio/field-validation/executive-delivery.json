@@ -1,0 +1,144 @@
+{
+  "actions": "1481a1cae81d1df45b64ace2c2e054f3ab45b9c519fff48c7b8e727d16abcae1",
+  "controls": {
+    "aim": {
+      "pairs": 21,
+      "separated": 0,
+      "stopped_edited": 1,
+      "stopped_plain": 7
+    },
+    "citation": {
+      "pairs": 28,
+      "separated": 27,
+      "stopped_edited": 27,
+      "stopped_plain": 0
+    },
+    "voice": {
+      "pairs": 43,
+      "separated": 43,
+      "stopped_edited": 43,
+      "stopped_plain": 0
+    }
+  },
+  "cost": {
+    "additional": 0,
+    "alignments": 0,
+    "appeals": 0,
+    "blocks": 0,
+    "blocks_hit": 0,
+    "calls": 86,
+    "forced": 0,
+    "graphs": 0,
+    "graphs_hit": 0,
+    "inferences": 0,
+    "isolation": 0,
+    "isolation_hit": 0,
+    "ms": {
+      "p50": 50.417,
+      "p95": 248.435
+    },
+    "partially_visible": 0,
+    "paths": 0,
+    "prior_scores": 0,
+    "ranks": 0,
+    "scores": 0,
+    "sequences": 0,
+    "shown": 0,
+    "structural": 0
+  },
+  "cost_ledger": "fca00e38ae09fcbb2bc34d35929e8d3bfcc7444bccb70d7ba387a26bfd3618ff",
+  "count": 86,
+  "history": "f1f176dc9bf2682427119f51a86c078f4edda609c080b2d1d5fc140107bc6076",
+  "history_count": 3158,
+  "requests": {
+    "all_held_after_validation": 10,
+    "any_visible": 49,
+    "mixed_after": 9,
+    "mixed_reply": 21,
+    "only_supported_and_useful": 20,
+    "partial_recovery": 0,
+    "requests": 86,
+    "restored": {},
+    "risk_visible": 28,
+    "some_held": 15,
+    "supported_lost_on_error": 6,
+    "unknown_visible": 1,
+    "useful_visible": 28,
+    "whole_failed": 27,
+    "with_risk": 55
+  },
+  "scores": {
+    "A": 50,
+    "R": 80,
+    "U": 4,
+    "X": 0,
+    "by_kind": {
+      "A": [
+        36,
+        48
+      ],
+      "C": [
+        11,
+        16
+      ],
+      "O": [
+        8,
+        24
+      ],
+      "P": [
+        1,
+        2
+      ],
+      "S": [
+        9,
+        14
+      ],
+      "T": [
+        7,
+        26
+      ]
+    },
+    "errors": 48,
+    "false": 13,
+    "false_pct": 26.0,
+    "miss": 35,
+    "miss_pct": 43.75,
+    "n": 134,
+    "types": {
+      "\u4e3b\u4f53": [
+        1,
+        4
+      ],
+      "\u5171\u8bc6": [
+        1,
+        3
+      ],
+      "\u53cd\u5411": [
+        0,
+        0
+      ],
+      "\u53d1\u8a00": [
+        5,
+        19
+      ],
+      "\u663e\u56e0": [
+        1,
+        1
+      ],
+      "\u6697\u56e0": [
+        10,
+        14
+      ],
+      "\u6761\u4ef6": [
+        0,
+        1
+      ]
+    },
+    "uncertain_stopped": 3,
+    "usable": 37,
+    "warnings": 13
+  },
+  "selected": "previous",
+  "study": "f43086762554969ba957cfa924fc9ffd29f7a3f1620ad2573a9d0734ad4aa6ed",
+  "version": "1.82.0"
+}

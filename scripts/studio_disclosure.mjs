@@ -1072,6 +1072,171 @@ try {
   assert.equal(calls, 3);
   summary.semanticSpanFixture = true;
 
+  {
+    // Partial answers expose a *separate* source-only supplement for each
+    // eligible omission. A context pointer, revision or neighbouring note
+    // is never allowed to populate it.
+    const mixResult = {
+      ...result,
+      claim_checks: {
+        attempts: 0,
+        local_model: false,
+        not_scored: 0,
+        failed: false,
+      },
+      withheld: [
+        ...result.withheld,
+        { ...subject, issue: "revision", refs: ["t1"] },
+        {
+          ...cause,
+          review_evidence: [
+            { ref: "t1", start: 1, end: 5, kind: "context", cited: false },
+          ],
+        },
+      ],
+    };
+    const mixedJob = { ...job, job_id: "supplement", result: mixResult };
+    // Attach a source location to an otherwise identical transcript.
+    // The parser is tested separately; this fixture exercises presentation
+    // of evidence after a refreshed chat, including multi-file coordinates.
+    const mixedDoc = {
+      ...doc,
+      parts: [
+        doc.parts[0],
+        { ...doc.parts[0], name: "不应复制的文件名称.docx" },
+      ],
+      turns: doc.turns.map((t, i) =>
+        i === 1
+          ? { ...t, part: 1, word: { paragraph: 12 }, source_line: null }
+          : i === 0
+            ? { ...t, source_line: 20 }
+            : t,
+      ),
+      recent_jobs: [mixedJob],
+    };
+    await page.route(endpoint, (r) => r.fulfill({ json: mixedDoc }), {
+      times: 1,
+    });
+    await page.reload();
+    await button("打开会议助手").click();
+    const mixed = page.locator("#ans-supplement");
+    await mixed.waitFor();
+    await page.setViewportSize({ width: 360, height: 810 });
+    const summaries = mixed.locator(".omitted-sources");
+    assert.equal(await summaries.count(), 2);
+    const supplemental = summaries.nth(1);
+    const opening = supplemental.getByText("补查第 2 处撤下内容 · 1 段原话", {
+      exact: true,
+    });
+    const used = [];
+    const onSourceOnly = (r) => {
+      if (r.url().endsWith("/review-sentence")) used.push(r.postDataJSON());
+    };
+    page.on("request", onSourceOnly);
+    await opening.click();
+    const spare = supplemental.getByLabel("第 1 条核对副本");
+    await spare.waitFor();
+    assert.equal(await spare.inputValue(), "");
+    assert(await spare.evaluate((n) => n.readOnly));
+    const viewText = await supplemental.innerText();
+    assert(viewText.includes(sources[1]));
+    assert.match(viewText, /文件 2 · 第 2 段 · 小陈 · Word 第 12 段/);
+    assert(!viewText.includes(sources[0]) && !viewText.includes(sources[2]));
+    noRejectedWording(await mixed.innerHTML());
+    const pickExtra = supplemental.getByRole("checkbox", {
+      name: "加入第 1 条",
+    });
+    assert(await pickExtra.isDisabled());
+    await supplemental.evaluate((x) =>
+      x.scrollIntoView({ block: "start", behavior: "instant" }),
+    );
+    await page.screenshot({ path: join(out, "supplement-source-mobile.png") });
+    await supplemental
+      .getByRole("button", { name: "第 1 条摘用第 2 段原话" })
+      .click();
+    assert.equal(await spare.inputValue(), sources[1]);
+    assert.equal(used.length, 0);
+    await supplemental.getByRole("button", { name: "重新核对第 1 条" }).click();
+    await pickExtra.check();
+    assert.equal(used.length, 1);
+    assert.deepEqual(used[0].refs, ["t2"]);
+    assert.equal(used[0].strict_evidence, true);
+    await supplemental.getByRole("button", { name: "预览所选" }).click();
+    const extraText = await supplemental.getByLabel("复制前预览").inputValue();
+    assert.match(extraText, /补查不会改动原回答/);
+    assert.match(extraText, /文件 2 · 第 2 段 · Word 第 12 段/);
+    assert.doesNotMatch(extraText, /不应复制的文件名称/);
+    assert(
+      extraText.includes(sources[1]) &&
+        !extraText.includes(result.items[0].text),
+    );
+    noRejectedWording(extraText);
+    await page.evaluate(() =>
+      Object.defineProperty(navigator, "clipboard", {
+        configurable: true,
+        value: {
+          writeText: async (v) => {
+            document.documentElement.dataset.copied = v;
+          },
+        },
+      }),
+    );
+    await supplemental.getByRole("button", { name: "复制所选摘录" }).click();
+    assert.equal(
+      await page.evaluate(() => document.documentElement.dataset.copied),
+      extraText,
+    );
+    await mixed.getByRole("button", { name: "复制回答", exact: true }).click();
+    const originalCopy = await page.evaluate(
+      () => document.documentElement.dataset.copied,
+    );
+    assert(
+      originalCopy.includes(result.items[0].text) &&
+        !originalCopy.includes(sources[1]),
+    );
+    noRejectedWording(originalCopy);
+    assert(
+      await supplemental.evaluate(
+        (node) => node.scrollWidth <= node.clientWidth + 1,
+      ),
+    );
+    await page.locator("#toast").waitFor({ state: "hidden" });
+    await supplemental.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: join(out, "supplement-quote-mobile.png") });
+    const auditExtra = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+      .analyze();
+    assert.deepEqual(
+      auditExtra.violations.map((x) => [x.id, x.nodes[0]?.failureSummary]),
+      [],
+    );
+    await opening.click();
+    await spare.waitFor({ state: "detached" });
+    await opening.click();
+    assert.equal(await spare.inputValue(), "");
+    assert.equal(await supplemental.getByLabel("复制前预览").count(), 0);
+    await page.route(
+      "**/review-sentence",
+      (r) => r.fulfill({ status: 409, json: { code: "conflict" } }),
+      { times: 1 },
+    );
+    await supplemental
+      .getByRole("button", { name: "第 1 条摘用第 2 段原话" })
+      .click();
+    await supplemental.getByRole("button", { name: "重新核对第 1 条" }).click();
+    await mixed.getByText("来源已变化，请刷新后重新查看。").waitFor();
+    assert.equal(await summaries.count(), 1);
+    assert.equal(await opening.count(), 0);
+    assert.equal(
+      await supplemental.locator("input,textarea,button").count(),
+      0,
+    );
+    page.off("request", onSourceOnly);
+    assert.equal(used.length, 2);
+    assert.equal(summary.confirmed, 3);
+    summary.omissionsIsolated = true;
+    await page.setViewportSize({ width: 360, height: 790 });
+  }
   // An ordinary one-item answer with no numeric recovery still needs a
   // route to the excerpt. Background turns must never be offered as sources.
   const single = {
@@ -1183,6 +1348,7 @@ try {
   );
   assert(!(await grab.innerText()).includes(sources[0]));
   assert((await grab.innerText()).includes(sources[1]));
+  assert.doesNotMatch(await grab.innerText(), /第 2 段 · 小陈 · 第 2 段/);
   const quotePreview = grab.getByLabel("第 1 条核对副本");
   assert.equal(await quotePreview.inputValue(), "");
   assert(await quotePreview.evaluate((t) => t.readOnly));
@@ -1596,6 +1762,21 @@ try {
     summary.staleReceipt = true;
   } else {
     await reduced.waitFor();
+    const fromNumbers = remaining.locator(".omitted-sources");
+    assert.equal(await fromNumbers.count(), 2);
+    assert.match(await fromNumbers.first().innerText(), /补查原回答第 1 条/);
+    assert.match(await fromNumbers.last().innerText(), /补查原回答第 3 条/);
+    await fromNumbers.first().locator("summary").first().click();
+    const recoverNumber = fromNumbers.first().getByLabel("第 1 条核对副本");
+    await recoverNumber.waitFor();
+    assert.equal(await recoverNumber.inputValue(), "");
+    assert.match(await fromNumbers.first().innerText(), /收到结算清单/);
+    assert.doesNotMatch(
+      await fromNumbers.first().innerText(),
+      /714081|产品检验|待定的金额不会写入/,
+    );
+    await fromNumbers.first().locator("summary").first().click();
+    await recoverNumber.waitFor({ state: "detached" });
     assert.match(await reduced.innerText(), /仅保留 1 \/ 3 条/);
     assert.equal(await remaining.locator(".answer-text").count(), 1);
     assert.match(

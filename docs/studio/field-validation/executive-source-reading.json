@@ -1,0 +1,184 @@
+{
+  "actions": {
+    "attributed": {
+      "covered.pass": 12,
+      "covered.stop": 1,
+      "missing.stop": 1,
+      "unclear.pass": 1,
+      "unclear.stop": 3,
+      "unsupported.pass": 9,
+      "unsupported.stop": 16
+    },
+    "balanced": {
+      "covered.pass": 11,
+      "covered.stop": 2,
+      "missing.stop": 1,
+      "unclear.pass": 1,
+      "unclear.stop": 3,
+      "unsupported.pass": 12,
+      "unsupported.stop": 13
+    },
+    "confirming": {
+      "covered.pass": 12,
+      "covered.stop": 1,
+      "missing.stop": 1,
+      "unclear.pass": 1,
+      "unclear.stop": 3,
+      "unsupported.pass": 9,
+      "unsupported.stop": 16
+    },
+    "current": {
+      "covered.pass": 12,
+      "covered.stop": 1,
+      "missing.stop": 1,
+      "unclear.pass": 1,
+      "unclear.stop": 3,
+      "unsupported.pass": 12,
+      "unsupported.stop": 13
+    },
+    "deliberate": {
+      "covered.pass": 12,
+      "covered.stop": 1,
+      "missing.stop": 1,
+      "unclear.pass": 1,
+      "unclear.stop": 3,
+      "unsupported.pass": 10,
+      "unsupported.stop": 15
+    },
+    "exhaustive": {
+      "covered.pass": 12,
+      "covered.stop": 1,
+      "missing.stop": 1,
+      "unclear.pass": 1,
+      "unclear.stop": 3,
+      "unsupported.pass": 9,
+      "unsupported.stop": 16
+    },
+    "flat": {
+      "covered.pass": 12,
+      "covered.stop": 1,
+      "missing.stop": 1,
+      "unclear.pass": 1,
+      "unclear.stop": 3,
+      "unsupported.pass": 9,
+      "unsupported.stop": 16
+    },
+    "limited": {
+      "covered.pass": 12,
+      "covered.stop": 1,
+      "missing.stop": 1,
+      "unclear.pass": 1,
+      "unclear.stop": 3,
+      "unsupported.pass": 11,
+      "unsupported.stop": 14
+    },
+    "new_strict": {
+      "covered.pass": 8,
+      "covered.stop": 5,
+      "missing.stop": 1,
+      "unclear.stop": 4,
+      "unsupported.pass": 3,
+      "unsupported.stop": 22
+    },
+    "no_contrast": {
+      "covered.pass": 12,
+      "covered.stop": 1,
+      "missing.stop": 1,
+      "unclear.pass": 1,
+      "unclear.stop": 3,
+      "unsupported.pass": 9,
+      "unsupported.stop": 16
+    },
+    "no_numeric": {
+      "covered.pass": 12,
+      "covered.stop": 1,
+      "missing.stop": 1,
+      "unclear.pass": 1,
+      "unclear.stop": 3,
+      "unsupported.pass": 9,
+      "unsupported.stop": 16
+    },
+    "no_recovery": {
+      "covered.pass": 12,
+      "covered.stop": 1,
+      "missing.stop": 1,
+      "unclear.pass": 1,
+      "unclear.stop": 3,
+      "unsupported.pass": 9,
+      "unsupported.stop": 16
+    },
+    "old": {
+      "covered.pass": 13,
+      "missing.pass": 1,
+      "unclear.pass": 3,
+      "unclear.stop": 1,
+      "unsupported.pass": 15,
+      "unsupported.stop": 10
+    },
+    "previous": {
+      "covered.pass": 12,
+      "covered.stop": 1,
+      "missing.stop": 1,
+      "unclear.pass": 1,
+      "unclear.stop": 3,
+      "unsupported.pass": 12,
+      "unsupported.stop": 13
+    },
+    "recover_only": {
+      "covered.pass": 12,
+      "covered.stop": 1,
+      "missing.stop": 1,
+      "unclear.pass": 1,
+      "unclear.stop": 3,
+      "unsupported.pass": 11,
+      "unsupported.stop": 14
+    },
+    "strict": {
+      "covered.pass": 8,
+      "covered.stop": 5,
+      "missing.stop": 1,
+      "unclear.stop": 4,
+      "unsupported.pass": 3,
+      "unsupported.stop": 22
+    },
+    "uniform": {
+      "covered.pass": 12,
+      "covered.stop": 1,
+      "missing.stop": 1,
+      "unclear.pass": 1,
+      "unclear.stop": 3,
+      "unsupported.pass": 11,
+      "unsupported.stop": 14
+    },
+    "uniform_high": {
+      "covered.pass": 12,
+      "covered.stop": 1,
+      "missing.stop": 1,
+      "unclear.pass": 1,
+      "unclear.stop": 3,
+      "unsupported.pass": 11,
+      "unsupported.stop": 14
+    }
+  },
+  "ballot": "19f376ad53dce2ac4bc56104ac9aee57d31c8ab005e8ae59f56aa9cdb1bc850c",
+  "labels": "03e8917b3b18e5b6643a2a9d08c03e4e13daf152be609c4e38dae70c394ae6bc",
+  "n": 43,
+  "readers": {
+    "covered.AA": 11,
+    "covered.AR": 1,
+    "covered.UA": 1,
+    "missing.RR": 1,
+    "unclear.RA": 1,
+    "unclear.RR": 1,
+    "unclear.UA": 2,
+    "unsupported.RA": 10,
+    "unsupported.RR": 15
+  },
+  "source": {
+    "covered": 13,
+    "missing": 1,
+    "unclear": 4,
+    "unsupported": 25
+  },
+  "windows": 43
+}

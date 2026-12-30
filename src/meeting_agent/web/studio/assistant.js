@@ -1,4 +1,9 @@
-import { partialNotice, reviewAnswer, rejectedDraft } from "./review-answer.js";
+import {
+  partialNotice,
+  reviewAnswer,
+  rejectedDraft,
+  reviewOmission,
+} from "./review-answer.js";
 import { proofLinks, sentenceDialog } from "./review-sentence.js";
 import { compareTurns } from "./review-pair.js";
 import {
@@ -1310,12 +1315,13 @@ export function claimNotice(result) {
             ? "自动复核 · 已撤下 " + notes.length + " 条"
             : "已撤下 " + notes.length + " 条待核对的说法",
         ),
-        notes.map((note) =>
+        notes.map((note, index) =>
           div(
             "stack-tight",
             note.original_position &&
               span("muted tiny", "原回答第 " + note.original_position + " 条"),
             reviewExplanation(note, result),
+            reviewOmission(result, note, index + 1),
           ),
         ),
         result.state !== "source_only" &&

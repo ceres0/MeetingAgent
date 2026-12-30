@@ -5,7 +5,7 @@ from math import fsum
 from meeting_agent.studio import clause_trace, proposition
 
 # Immutable module constants for an offline ablation, not request fields.
-GUARD = "attributed"
+GUARD = "off"
 
 
 def ownership():

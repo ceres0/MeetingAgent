@@ -114,7 +114,71 @@ export function rejectedDraft(doc, ids) {
   return writer.box;
 }
 
-function sourceWriter(doc, refs, rejected = false) {
+// Do not prefill a new draft with text from an omitted statement. In
+// particular, a pointer to an uncited neighbouring turn is not a citation.
+// Use a separate workspace per omission so details from two rejected
+// statements cannot be combined into one apparent source.
+export function reviewOmission(result, note, number) {
+  const doc = S.doc;
+  const links = note?.refs;
+  if (
+    !doc ||
+    !result?.model ||
+    !result.claim_checks ||
+    result.content_revision !== doc.content_revision ||
+    result.insufficient ||
+    !Array.isArray(result.items) ||
+    !result.items.length ||
+    !Array.isArray(result.withheld) ||
+    result.withheld.length + result.items.length > 8 ||
+    !Number.isInteger(number) ||
+    number < 1 ||
+    result.withheld[number - 1] !== note ||
+    result.intent === "dialogue" ||
+    result.intent === "clarify" ||
+    result.intent === "different_meeting" ||
+    note?.section !== "items" ||
+    note.issue === "revision" ||
+    !Array.isArray(links) ||
+    !links.length ||
+    links.length > 5 ||
+    new Set(links).size !== links.length ||
+    links.some(
+      (id) =>
+        typeof id !== "string" ||
+        !S.byId.has(id) ||
+        (Array.isArray(note.review_evidence) &&
+          note.review_evidence.some((m) => m?.ref === id && m.cited === false)),
+    )
+  )
+    return null;
+  const count = result.partial_validation;
+  if (
+    count &&
+    (count.visible !== result.items.length ||
+      count.original !== result.items.length + result.withheld.length)
+  )
+    return null;
+  const position = note.original_position;
+  const label =
+    count &&
+    Number.isSafeInteger(position) &&
+    position > 0 &&
+    position <= count.original
+      ? "补查原回答第 " + position + " 条"
+      : "补查第 " + number + " 处撤下内容";
+  const title = label + " · " + links.length + " 段原话";
+  const writer = sourceWriter(doc, new Set(links), false, {
+    title,
+    warning:
+      "原回答已有内容撤下。本次只摘录未显示条目的原话，请核对实际主体、前提、时间和数值。补查不会改动原回答。",
+  });
+  if (!writer) return null;
+  writer.box.classList.add("omitted-sources");
+  return writer.box;
+}
+
+function sourceWriter(doc, refs, rejected = false, omission = null) {
   const sources = doc.turns.filter((t) => refs.has(t.id));
   if (
     !sources.length ||
@@ -151,10 +215,13 @@ function sourceWriter(doc, refs, rejected = false) {
     rows.map(() => ({ state: "empty", reason: "先选原话，再核对。" })),
     {
       quotationsOnly: true,
+      quotationTitle: omission?.title,
       rejected,
-      partial: rejected
-        ? "模型回答未采用。以下为自行选择的原话，仅供核实，不代表已回答问题。"
-        : "原回答已全部撤下。本次仅摘录勾选的原话，请结合上下文核实。",
+      partial: omission
+        ? omission.warning
+        : rejected
+          ? "模型回答未采用。以下为自行选择的原话，仅供核实，不代表已回答问题。"
+          : "原回答已全部撤下。本次仅摘录勾选的原话，请结合上下文核实。",
       inspect: sentenceInspector(doc, revision, snapshot, check),
       valid: () => current() && writer.box.isConnected,
       stale: () => {

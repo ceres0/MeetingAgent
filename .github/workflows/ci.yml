@@ -215,6 +215,18 @@ jobs:
           uv run --frozen --extra codex python -m scripts.public_eval.trio_voice
           uv run --frozen --extra codex python -m scripts.public_eval.trio_slices
           uv run --frozen --extra codex python -m scripts.public_eval.trio_cost
+      - name: Check management speakers, recovered claims, hidden citations and the shipped policy
+        run: |
+          uv run --frozen --extra codex python -m scripts.public_eval.executive_panels
+          uv run --frozen --extra codex python -m scripts.public_eval.executive_boundaries
+          uv run --frozen --extra codex python -m scripts.public_eval.executive_questions
+          uv run --frozen --extra codex python -m scripts.public_eval.executive_development
+          uv run --frozen --extra codex python -m scripts.public_eval.executive_regression
+          uv run --frozen --extra codex python -m scripts.public_eval.executive_report
+          uv run --frozen --extra codex python -m scripts.public_eval.executive_checks
+          uv run --frozen --extra codex python -m scripts.public_eval.executive_reconstruction
+          uv run --frozen --extra codex python -m scripts.public_eval.executive_slices
+          uv run --frozen --extra codex python -m scripts.public_eval.executive_cost
       - name: Keep the version comparison in sync with the measured results
         run: uv run --extra codex python -m scripts.public_eval.field_scorecard
       - run: uv run --extra codex ruff check .

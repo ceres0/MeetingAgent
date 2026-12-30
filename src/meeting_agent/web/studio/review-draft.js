@@ -1,6 +1,17 @@
 import { quoteBatch } from "./review-batch.js";
 import { excerptSource } from "./review-source.js";
-import { h, div, btn, sub, badge, label, choice, copy, stamp } from "./ui.js";
+import {
+  S,
+  h,
+  div,
+  btn,
+  sub,
+  badge,
+  label,
+  choice,
+  copy,
+  stamp,
+} from "./ui.js";
 
 // Bound to a single open review. Checks refer to an exact string, revision
 // and set of turn IDs, never to the card number alone.
@@ -14,10 +25,24 @@ export function reviewDraft(
     practice,
     partial,
     quotationsOnly = false,
+    quotationTitle = "",
     rejected = false,
   },
 ) {
   const drafts = [];
+  // Share source coordinates with the clipboard, without filenames or paths.
+  const multipleFiles = S.doc?.parts?.length > 1;
+  function reference(t, annotation = "") {
+    const marker = "第 " + t.id.slice(1) + " 段";
+    const where = stamp(t);
+    const file =
+      multipleFiles && Number.isSafeInteger(t.part) && t.part >= 0
+        ? "文件 " + (t.part + 1)
+        : "";
+    return [file, marker, annotation, where && where !== marker ? where : ""]
+      .filter(Boolean)
+      .join(" · ");
+  }
   let batch = null;
   const output = h("div", { class: "review-excerpt-output", hidden: true });
   const progress = h("div", {
@@ -77,16 +102,7 @@ export function reviewDraft(
       r.source.map((t) =>
         div(
           "sentence-proof",
-          h(
-            "strong",
-            {},
-            "第 " +
-              t.id.slice(1) +
-              " 段 · " +
-              (t.speaker || "未标注") +
-              " · " +
-              stamp(t),
-          ),
+          h("strong", {}, reference(t, t.speaker || "未标注")),
           excerptSource(t, r.number, use),
         ),
       ),
@@ -366,14 +382,7 @@ export function reviewDraft(
       const exactRange =
         d.excerpt && d.excerpt.text === d.verified && quoteOf(d) === d.verified;
       const citations = d.source
-        .map(
-          (t) =>
-            "第 " +
-            t.id.slice(1) +
-            " 段" +
-            (exactRange ? " · " + d.excerpt.label : "") +
-            (t.start != null || t.clock || t.page ? " · " + stamp(t) : ""),
-        )
+        .map((t) => reference(t, exactRange ? d.excerpt.label : ""))
         .join("、");
       if (d.original.caution && d.original.text.trim() === d.verified)
         result.push("原回答提醒 · " + d.original.caution);
@@ -456,7 +465,9 @@ export function reviewDraft(
     h(
       "summary",
       {},
-      quotationsOnly ? "从原话重新整理 · " + rows.length + " 段" : "整理核对稿",
+      quotationsOnly
+        ? quotationTitle || "从原话重新整理 · " + rows.length + " 段"
+        : "整理核对稿",
     ),
     sub(
       rejected

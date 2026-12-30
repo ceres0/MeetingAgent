@@ -10,6 +10,7 @@ from scripts.public_eval.enterprise_verify import require
 VIEW = Path(__file__).with_name("choice_view.html")
 OUT = PUBLIC.parent / "review-lab.html"
 STUDIES = (
+    ("executive", "第十三批", "1.82", "1.80", ("attributed", "deliberate", "limited")),
     ("trio", "第十二批", "1.80", "1.78", ("confirming", "tempered", "reserved")),
     ("turns", "第十一批", "1.78", "1.76", ("linked", "guarded", "sparse")),
     ("round", "第十批", "1.76", "1.74", ("responsive", "cautious", "restricted")),
@@ -57,12 +58,21 @@ def summary(item):
             sparse="复验 1.77 保守",
         )
 
+    if key == "executive":
+        methods.update(
+            confirming="复验 1.79 完整",
+            no_contrast="关闭主体和关联检查",
+            no_recovery="关闭署名复查",
+            no_numeric="关闭数字拆分",
+            flat="固定 1.25",
+        )
+
     def part(basis):
         scope = data[basis].copy()
         if key == "turns":
             require(scope.pop("exhaustive") == scope["linked"], "different forced execution")
 
-        if key == "trio":
+        if key in ("trio", "executive"):
             require(
                 scope.pop("current") == scope["previous"]
                 and scope.pop("exhaustive") == scope[arms[0]],

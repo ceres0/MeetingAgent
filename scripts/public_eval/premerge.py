@@ -152,6 +152,7 @@ GATES = {
         "Verify dated dialogues, frozen controls and alternative readings",
         "Refit the two evidence views across ten completed cohorts",
         "Verify three-party dialogues, byline counterfactuals and unchanged release actions",
+        "Check management speakers, recovered claims, hidden citations and the shipped policy",
         "Verify product journeys, correction, recovery and delivery receipts",
     ),
     "studio-browser": ("Check web formatting and lint", "Run the Studio browser suite"),
