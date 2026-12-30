@@ -10,6 +10,7 @@ from scripts.public_eval.enterprise_verify import require
 VIEW = Path(__file__).with_name("choice_view.html")
 OUT = PUBLIC.parent / "review-lab.html"
 STUDIES = (
+    ("round", "第十批", "1.76", "1.74", ("responsive", "cautious", "restricted")),
     ("scope", "第九批", "1.74", "1.72", ("contextual", "careful", "narrow")),
     ("balance", "第八批", "1.72", "1.70", ("adaptive", "prudent", "precise")),
     ("anchor", "第七批", "1.70", "1.68", ("aligned", "guarded", "only_proofs")),
@@ -57,7 +58,17 @@ def summary(item):
             ),
             "unequal denominators",
         )
+        extra = {}
+        for name, v in scope.items():
+            by_kind = {k: v["types"][k] for k in ("主体", "暗因", "发言", "共识")}
+            require(
+                all(0 <= miss <= n == ref["types"][k][1] for k, (miss, n) in by_kind.items())
+                and sum(miss for miss, n in by_kind.values()) <= v["miss"],
+                "invalid subcategory",
+            )
+            extra[name] = by_kind
         return dict(
+            extra=extra,
             harm=ref["R"],
             safe=ref["A"],
             observed={m: [v["miss"], v["false"]] for m, v in scope.items()},
@@ -69,6 +80,7 @@ def summary(item):
         edition=edition,
         previous=previous,
         methods=methods,
+        full=arms[0],
         shipped=data["selected"],
         windows=data["windows"],
         requests=data["requests_total"],

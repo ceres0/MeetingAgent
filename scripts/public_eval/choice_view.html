@@ -10,7 +10,7 @@
 @media(prefers-color-scheme:dark){:root{--bg:#111422;--sheet:#1a2032;--ink:#eff2ff;--sub:#bbc5e3;--line:#363e57;--ring:#a999fb;--accent:#cebeff;--soft:#302c50;--yes:#8de6c3;--green:#0c4239;--no:#ffc5ae;--rose:#4c2a28;--track:#353c54}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,"PingFang SC","Microsoft Yahei",sans-serif;font-variant-numeric:tabular-nums}
-main{max-width:1090px;margin:auto;padding:28px clamp(14px,4vw,40px) 56px}
+main{max-width:1160px;margin:auto;padding:28px clamp(14px,4vw,40px) 56px}
 header,.links,.wrap,.setting,.count,.cell{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
 header,.wrap,.setting,.count{justify-content:space-between}
 .brand{font-size:19px;font-weight:720;display:flex;align-items:center;gap:10px}
@@ -38,7 +38,11 @@ input[type=range]{width:100%;margin:2px 0;accent-color:var(--accent);min-height:
 .limit-box{text-align:right;align-self:center}
 #tip{margin-top:5px;font-size:14px}
 .sheet{border:1px solid var(--line);border-radius:16px;background:var(--sheet);overflow:hidden;margin-top:10px}
-.row{display:grid;grid-template-columns:minmax(125px,1.1fr) repeat(2,minmax(0,1fr)) 76px 92px;gap:22px;align-items:center;padding:12px 18px}
+.weight{margin:12px 0 0;display:flex;justify-content:space-between;gap:8px 20px;flex-wrap:wrap;align-items:center}
+.weight label{display:inline-flex;align-items:center;gap:10px;font-size:14px;font-weight:600}
+.weight select{font-size:14px;padding:6px 10px}
+.weight .fine{max-width:590px}
+.row{display:grid;grid-template-columns:minmax(125px,1.05fr) repeat(3,minmax(0,1fr)) 58px 84px;gap:16px;align-items:center;padding:12px 18px}
 .row+.row{border-top:1px solid var(--line)}
 .row:first-child{font-size:13px;color:var(--sub);padding-block:10px}
 .row.live{background:var(--soft);box-shadow:inset 3px 0 var(--accent)}
@@ -46,6 +50,9 @@ input[type=range]{width:100%;margin:2px 0;accent-color:var(--accent);min-height:
 .track{margin-top:5px;background:var(--track);height:5px;border-radius:5px;overflow:hidden}
 .bar{background:var(--ring);height:100%;border-radius:5px}
 .wrong .bar{background:#c77342}
+.focus .bar{background:#178576}
+.count small{white-space:nowrap}
+@media(max-width:960px){.count{display:grid;gap:0}.row .track{margin-top:4px}}
 .count{gap:4px;font-size:14px}
 .cell{gap:6px}
 .pill{font-size:12px;font-weight:550;padding:3px 7px;display:inline-flex;border-radius:6px;background:var(--green);color:var(--yes);justify-self:start}
@@ -55,21 +62,31 @@ input[type=range]{width:100%;margin:2px 0;accent-color:var(--accent);min-height:
 .mobile{display:none}
 .foot{font-size:14px;padding:14px 0;border-block-end:1px solid var(--line);margin-bottom:15px}
 .foot p+p{margin-top:6px}
-@media(max-width:810px){.settings{grid-template-columns:1fr 1fr}.row{gap:12px;grid-template-columns:minmax(114px,1.1fr) repeat(2,1fr) 54px 78px}.actual{display:block}}
+@media(max-width:810px){.settings{grid-template-columns:1fr 1fr}.row{gap:12px;grid-template-columns:minmax(103px,1.1fr) repeat(3,1fr) 35px 72px}.actual{display:block}}
 @media(max-width:650px){main{padding-top:15px}.brand{font-size:17px}.links{font-size:13px}.settings{gap:12px;padding:13px}select{max-width:100%;width:100%;font-size:14px}
 .summary{padding:14px;grid-template-columns:1fr}.limit-box{text-align:left;display:flex;flex-wrap:wrap;align-items:center;gap:8px}#limit{font-size:20px}
 .row:first-child{display:none}.row{padding:15px;gap:10px 14px;grid-template-columns:1fr 1fr}.row:nth-child(2){border-top:0}
 .cell{grid-column:1;grid-row:1}.pill{grid-column:2;grid-row:1;justify-self:end}
-.money{grid-column:1/-1;text-align:left;font-size:14px}.mobile{display:inline;color:var(--sub);font-weight:420;font-size:13px}
+.money{align-self:end;grid-column:2;text-align:right;font-size:15px}.focus{grid-column:1}.weight{align-items:flex-start}.weight label{width:100%;justify-content:space-between}.mobile{display:inline;color:var(--sub);font-weight:420;font-size:13px}
 .actual{display:inline}.count{font-size:13px}
 }
 @media print{body{font-size:11px}.links,button,footer,.settings{display:none}main{padding:0}.row{padding-block:7px;break-inside:avoid}.summary{margin-top:12px}section{margin-top:10px}h1{font-size:22px;margin-top:9px}.sheet{overflow:visible}*{print-color-adjust:exact}}
+.pair{display:grid;grid-template-columns:minmax(145px,1.2fr) repeat(3,minmax(0,1fr)) 84px;padding:14px 18px;align-items:center;gap:12px}
+.pair+.pair{border-top:1px solid var(--line)}
+.pair-name,.pair-stat{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.pair-name button{padding:4px 8px;min-height:34px;font-size:14px;color:var(--accent)}
+#trials p{margin:8px 0;font-size:14px}
+#trials label{font-weight:550;font-size:14px}
+#trials select{margin-left:8px;font-size:14px}
+#trials #wins{font-size:15px;color:var(--ink);font-weight:600}
+@media(max-width:720px){.pair{grid-template-columns:1fr 1fr;gap:10px;padding:14px}.pair .pill{grid-column:2;grid-row:1;justify-self:end}.pair-stat b{font-size:14px}.pair-stat:last-of-type{grid-column:span 2;flex-direction:row;gap:10px;align-items:center}.pair-name button{font-size:13px}.pair-name small{font-size:12px}#trials label{display:flex;align-items:center;white-space:nowrap;max-width:100%}}
+@media print{#trials .pair-name button{display:inline-block;border:0;min-height:0;padding:0}#trials{break-before:page}}
 </style>
 </head>
 <body>
 <main>
 <header><div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>会迹 <span class="fine">/ 策略比较</span></div>
-<div class="links"><a href="field-scorecard.html">历次实测</a><button id="reset" type="button">恢复初始设置</button></div></header>
+<div class="links"><a href="field-scorecard.html">历次实测</a><a href="#trials">跨批对照</a><button id="reset" type="button">恢复初始设置</button></div></header>
 <h1>少漏一条，代价是多少？</h1>
 <p>在同一批真实发言和首答上，比较不同复核方式。更改设置仅在本页重算，产品配置保持不变。</p>
 <section class="settings" aria-label="重算设置">
@@ -79,6 +96,17 @@ input[type=range]{width:100%;margin:2px 0;accent-color:var(--accent);min-height:
 <label><span class="setting">误拦增幅 <output id="budget" for="cap"></output></span>
 <input id="cap" aria-label="允许的误拦增幅，单位为百分点" type="range" min="0" max="60" step="1" value="20"></label>
 </section>
+<div class="weight">
+<label>额外关注<select id="priority">
+<option value="all">全部等权</option>
+<option value="relevant">主体与隐含因果</option>
+<option value="owner">主体或对象</option>
+<option value="implied">隐含因果</option>
+<option value="attribution">谁说了什么</option>
+<option value="agreement">虚构共识</option>
+</select></label>
+<p class="fine" id="explain"></p>
+</div>
 <div class="summary" role="status" aria-live="polite">
 <div>
 <h2 id="headline"></h2><p id="tip"></p>
@@ -95,6 +123,21 @@ input[type=range]{width:100%;margin:2px 0;accent-color:var(--accent);min-height:
 </div>
 <footer class="links"><a id="report">查看本批结论</a><a id="data">原始统计</a><a href="iterations.md">产品迭代记录</a></footer>
 </section>
+<section id="trials" aria-labelledby="compareHead">
+<div class="wrap">
+<h2 id="compareHead">自主选择在几批里有收益？</h2>
+<label>对照策略<select id="comparison">
+<option value="uniform">固定 2.0</option>
+<option value="uniform_high">较高的固定分界</option>
+<option value="strict">原严格</option>
+<option value="new_strict">候选严格</option>
+<option value="previous">上版默认</option>
+</select></label></div>
+<p>逐批对照各自的自主完整方案与所选策略，左边是自主，右边是对照。沿用上方的判读范围、误拦增幅、漏检代价和关注项。点批次可返回上方查看全部策略。</p>
+<p id="wins" role="status"></p>
+<div id="paired" class="sheet" role="list"></div>
+<p>各批的评分器、样本与版本不同，完整方案未必正式交付。两种固定分界均复用当批的评分器，较高分界第七批为 2.6，其余为 2.5。此处统计按条加权的错误代价，未配平撤下量，也未计入运行时间。单批符合误拦预算不能替代发布检查。</p>
+</section>
 </main>
 <script>
 const studies=COUNTS_HERE;
@@ -104,6 +147,7 @@ for(const [i,d]of studies.entries())el("study").add(new Option(d.title+" · "+d.
 function bar(label,n,total,cls){
  const box=make("div",cls);
  box.append(make("span","mobile",label));
+ if(!total){box.append(make("span","fine","没有样本"));return box}
  const count=make("div","count");
  count.append(make("b","",(100*n/total).toFixed(2)+"%"),make("small","",n+" / "+total));
  const track=make("div","track");
@@ -113,39 +157,85 @@ function bar(label,n,total,cls){
  box.setAttribute("aria-label",label+" "+n+" / "+total);box.setAttribute("role","group");
  return box;
 }
-function render(){
- const d=studies[Number(el("study").value)],p=d[el("basis").value],weight=Number(el("price").value),step=Number(el("cap").value);
+function estimate(d){
+ const p=d[el("basis").value],weight=Number(el("price").value),step=Number(el("cap").value);
+ const focus=el("priority").value;
+ const keys={all:["主体","暗因"],relevant:["主体","暗因"],owner:["主体"],implied:["暗因"],attribution:["发言"],agreement:["共识"]}[focus];
+ const name=focus==="all"?"主体与隐含因果":el("priority").selectedOptions[0].textContent;
+ const compare=(key)=>keys.reduce(([m,n],k)=>[m+p.extra[key][k][0],n+p.extra[key][k][1]],[0,0]);
  const allowance=Math.floor(step*p.safe/1000);
  const ref=Math.min(p.observed.old[1],p.observed.previous[1]);
  const limit=ref+allowance;
  const rows=Object.entries(d.methods).map(([key,name],idx)=>{
-  const [miss,wrong]=p.observed[key];return {key,name,idx,miss,wrong,loss:miss*weight+wrong,ok:wrong<=limit,control:idx<2};
+  const [miss,wrong]=p.observed[key],partial=compare(key);
+  return {key,name,idx,miss,wrong,partial,loss:(miss+(focus==="all"?0:partial[0]))*weight+wrong,ok:wrong<=limit,control:idx<2};
  }).sort((a,b)=>Number(b.ok)-Number(a.ok)||a.loss-b.loss||a.wrong-b.wrong||a.idx-b.idx);
+ return {p,weight,step,focus,name,allowance,ref,limit,rows};
+}
+function paired(){
+ const root=el("paired"),fixed=el("comparison").value;
+ const diff=(a,b,kind)=>a===b?(kind==="漏"?"漏检":"误拦")+"数相同":(a<b?"少":"多")+kind+" "+Math.abs(a-b)+" 条";
+ const fee=(a,b)=>a===b?"代价相同":"代价"+(a<b?"低 ":"高 ")+Math.abs(a-b);
+ let eligible=0,less=0,more=0;
+ root.replaceChildren();
+ for(const [i,d] of studies.entries()){
+  const {rows,limit}=estimate(d),route=rows.find(r=>r.key===d.full),other=rows.find(r=>r.key===fixed);
+  const line=make("div","pair"),open=make("button","",d.title+" · "+d.windows+" 段");
+  line.setAttribute("role","listitem");
+  line.dataset.study=d.key;
+  open.type="button";
+  open.setAttribute("aria-label",open.textContent+"，查看同批所有策略");
+  open.onclick=()=>{el("study").value=String(i);render();el("study").focus()};
+  const first=make("div","pair-name");
+  first.append(open,make("small","","对照 "+other.name));
+  const ok=route.ok&&other.ok;
+  if(ok){eligible++;less+=Number(route.loss<other.loss);more+=Number(route.loss>other.loss)}
+  const stat=(text,detail)=>{
+    const n=make("div","pair-stat");n.append(make("b","",text),make("small","",detail));return n;
+  };
+  const pairNumbers=(a,b)=>a+" 对 "+b;
+  line.append(first,
+    stat(diff(route.miss,other.miss,"漏"),pairNumbers(route.miss,other.miss)),
+    stat(diff(route.wrong,other.wrong,"误拦"),pairNumbers(route.wrong,other.wrong)),
+    stat(fee(route.loss,other.loss),pairNumbers(route.loss,other.loss)),
+    make("span","pill"+(ok?"":" over"),ok?"都符合":!route.ok&&!other.ok?"都超限":!route.ok?"自主超限":"对照超限"));
+  line.lastChild.title="本批最多误拦 "+limit+" 条";
+  line.lastChild.setAttribute("aria-description",line.lastChild.title);
+  root.append(line);
+ }
+ el("wins").textContent=eligible?"双方都符合当前预算的 "+eligible+" 批中，自主完整方案的代价更低 "+less+" 批，更高 "+more+" 批，持平 "+(eligible-less-more)+" 批。":"没有双方都符合当前预算的批次。";
+}
+function render(){
+ const d=studies[Number(el("study").value)];
+ const {p,weight,step,focus,name,allowance,ref,limit,rows}=estimate(d);
+ el("explain").textContent=focus==="all"?"另列主体与隐含因果的漏检情况。选择关注项后，这类漏检的代价会加倍。":"本次将「"+name+"」的漏检代价加倍，其余漏检和误拦仍计入总数。";
  const available=rows.filter(r=>r.ok&&!r.control);
  const best=available[0],deployed=rows.find(r=>r.key===d.shipped);
  el("budget").textContent=(step/10).toFixed(1)+" 个百分点";
  el("cap").setAttribute("aria-valuetext",el("budget").textContent);
- el("headline").textContent=best?"预算内最低代价的备选为「"+best.name+"」":"除两组参照外，没有策略满足当前预算";
+ const ties=best?available.filter(v=>v.loss===best.loss).length:0;
+ el("headline").textContent=ties>1?"预算内有 "+ties+" 种策略并列最低代价 "+best.loss:best?"预算内最低代价的备选为「"+best.name+"」":"除两组参照外，没有策略满足当前预算";
  el("tip").textContent=d.title+" · "+(el("basis").value==="main"?"主读判定":"两位同判")+" · "+available.length+" 个备选在预算内。实际交付 "+d.edition+" 漏检 "+deployed.miss+" 条，误拦 "+deployed.wrong+" 条"+(deployed.ok?"。":"，超出当前上限 "+(deployed.wrong-limit)+" 条。");
- el("scale").textContent=p.harm+" 条风险 · "+p.safe+" 条有据陈述 · 漏检代价 "+weight+" 倍";
+ el("scale").textContent=p.harm+" 条风险 · "+p.safe+" 条有据陈述 · 漏检代价 "+weight+" 倍"+(focus==="all"?"":"，重点 "+(2*weight)+" 倍");
  el("limit").textContent=limit+" / "+p.safe;
  const header=make("div","row");header.setAttribute("aria-hidden","true");header.setAttribute("role","presentation");
- for(const key of ["复核方式","漏检率","误拦率","代价","预算"])header.append(make("span",key==="代价"?"money":"",key));
+ for(const key of ["复核方式","漏检率","误拦率",name+"漏检","代价","预算"])header.append(make("span",key==="代价"?"money":"",key));
  const sheet=el("sheet");sheet.replaceChildren(header);
  for(const r of rows){
   const item=make("div","row"+(r.key===d.shipped?" live":""));item.setAttribute("role","listitem");item.dataset.key=r.key;
   const title=make("div","cell");title.append(make("b","",r.name));
   if(r.key===d.shipped)title.append(make("span","actual",d.edition+" 交付"));
   const loss=make("div","money");loss.append(make("span","mobile","代价 "),document.createTextNode(String(r.loss)));
-  item.append(title,bar("漏检",r.miss,p.harm,"miss"),bar("误拦",r.wrong,p.safe,"wrong"),loss,make("span","pill"+(r.ok?"":" over"),r.ok?"符合":"超过 "+(r.wrong-limit)+" 条"));
+  item.append(title,bar("漏检",r.miss,p.harm,"miss"),bar("误拦",r.wrong,p.safe,"wrong"),bar(name+"漏检",...r.partial,"focus"),loss,make("span","pill"+(r.ok?"":" over"),r.ok?"符合":"超过 "+(r.wrong-limit)+" 条"));
   sheet.append(item);
  }
- el("math").textContent="上限取 1.56 和 "+d.previous+" 中较少的误拦数 "+ref+" 条，加上允许的 "+(step/10).toFixed(1)+" 个百分点，向下取整最多增加 "+allowance+" 条。代价为漏检数 × "+weight+" 加误拦数。先排符合上限的策略，再按代价与误拦数从低到高排。";
- el("decision").textContent="实际交付沿用「"+deployed.name+"」的判断。此处只计算所选范围的权衡，不跨批次汇总赢家。样本和模型会变化，优先查看每批结论中的区间与限制。";
+ el("math").textContent="上限取 1.56 和 "+d.previous+" 中较少的误拦数 "+ref+" 条，加上允许的 "+(step/10).toFixed(1)+" 个百分点，向下取整最多增加 "+allowance+" 条。代价为"+(focus==="all"?"漏检数":"（全部漏检数 + 重点漏检数）")+" × "+weight+" 加误拦数。先排符合上限的策略，再按代价与误拦数从低到高排。";
+ el("decision").textContent="实际交付采用「"+deployed.name+"」的判断。本表只比较一批相同的回答。样本和模型会变化，优先查看每批结论中的区间与限制。";
+ paired();
  el("report").href=d.key+"-study.md";el("data").href="field-validation/"+d.key+"-evaluation.json";
 }
-for(const id of ["cap","price","study","basis"])el(id).addEventListener("input",render);
-el("reset").onclick=()=>{for(const id of ["price","study","basis"])el(id).selectedIndex=0;el("cap").value="20";render()};
+for(const id of ["cap","comparison","price","study","basis","priority"])el(id).addEventListener("input",render);
+el("reset").onclick=()=>{for(const id of ["price","study","basis","priority","comparison"])el(id).selectedIndex=0;el("cap").value="20";render()};
 render();
 </script>
 </body></html>

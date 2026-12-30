@@ -482,7 +482,11 @@ async function checkTradeoffs(width, theme) {
       ),
     );
   await check();
-  assert.equal(await chosen.locator("option").count(), 3);
+  assert.equal(await chosen.locator("option").count(), 4);
+  assert.equal(
+    await chosen.locator("option").first().textContent(),
+    "第十批 · 160 段",
+  );
   assert.equal(await page.locator("#sheet .live").count(), 1);
   if (out)
     await page.screenshot({
@@ -496,6 +500,68 @@ async function checkTradeoffs(width, theme) {
     audit.violations.map((v) => [v.id, v.nodes[0]?.failureSummary]),
     [],
   );
+  const focus = page.getByLabel("额外关注");
+  const actual = page.locator("#sheet .live");
+  assert.equal(await actual.getAttribute("data-key"), "previous");
+  assert.equal(await page.locator("#limit").innerText(), "25 / 103");
+  assert.equal(await actual.locator(".focus small").textContent(), "34 / 53");
+  assert.equal(await actual.locator(".pill").textContent(), "超过 5 条");
+  assert.match(await page.locator("#headline").textContent(), /没有策略/);
+  await page.locator("#basis").selectOption("both");
+  assert.equal(await page.locator("#limit").innerText(), "19 / 86");
+  await focus.selectOption("implied");
+  assert.equal(await actual.locator(".focus small").textContent(), "10 / 10");
+  await page.locator("#reset").click();
+  const paired = page.locator("#paired");
+  assert.equal(
+    await paired.getByRole("listitem").count(),
+    await chosen.locator("option").count(),
+  );
+  const versus = page.getByLabel("对照策略");
+  const ninth = paired.locator('[data-study="scope"]');
+  const seventh = paired.locator('[data-study="anchor"]');
+  assert.deepEqual(await ninth.locator("b").allTextContents(), [
+    "多漏 1 条",
+    "多误拦 1 条",
+    "代价高 2",
+  ]);
+  assert.equal(await ninth.locator(".pill").textContent(), "都超限");
+  await versus.selectOption("uniform_high");
+  assert.deepEqual(await seventh.locator("b").allTextContents(), [
+    "少漏 24 条",
+    "多误拦 8 条",
+    "代价低 16",
+  ]);
+  assert.match(await seventh.textContent(), /固定 2.6/);
+  assert.match(await ninth.textContent(), /固定 2.5/);
+  await page.locator("#basis").selectOption("both");
+  await page.locator("#price").selectOption("5");
+  await versus.selectOption("previous");
+  assert.deepEqual(await ninth.locator("b").allTextContents(), [
+    "少漏 6 条",
+    "多误拦 2 条",
+    "代价低 28",
+  ]);
+  await seventh.locator("button").click();
+  assert(await chosen.evaluate((n) => n === document.activeElement));
+  assert.equal(
+    await chosen.locator("option:checked").textContent(),
+    "第七批 · 212 段",
+  );
+  await page.locator("#reset").click();
+  assert.equal(await versus.inputValue(), "uniform");
+  await chosen.selectOption({ label: "第九批 · 125 段" });
+  assert.equal(await actual.locator(".focus small").textContent(), "18 / 28");
+  await focus.selectOption("owner");
+  assert.equal(await actual.locator(".focus small").textContent(), "8 / 16");
+  assert.match(await actual.locator(".money").textContent(), /133$/);
+  await focus.selectOption("implied");
+  assert.equal(await actual.locator(".focus small").textContent(), "10 / 12");
+  assert.match(await actual.locator(".money").textContent(), /135$/);
+  await focus.selectOption("relevant");
+  assert.match(await actual.locator(".money").textContent(), /143$/);
+  await check();
+  await focus.selectOption("all");
   assert.equal(await page.locator("#limit").innerText(), "29 / 184");
   assert.match(await page.locator("#headline").innerText(), /恢复与硬检查/);
   await chosen.selectOption({ label: "第八批 · 185 段" });
@@ -530,6 +596,7 @@ async function checkTradeoffs(width, theme) {
   assert.equal(await page.locator("#limit").innerText(), "44 / 258");
   await cap.press("Home");
   assert.equal(await page.locator("#limit").innerText(), "29 / 258");
+  await focus.selectOption("attribution");
   await chosen.selectOption({ label: "第七批 · 212 段" });
   assert.equal(await page.locator("#sheet [role=listitem]").count(), 10);
   await check();
@@ -538,6 +605,7 @@ async function checkTradeoffs(width, theme) {
   assert.equal(await page.locator("#basis").inputValue(), "main");
   assert.equal(await page.locator("#price").inputValue(), "1");
   assert.equal(await cap.inputValue(), "20");
+  assert.equal(await focus.inputValue(), "all");
   assert.deepEqual(errors, []);
   await ctx.close();
   console.log(
@@ -580,7 +648,7 @@ try {
       "review-lab.html",
     );
     const count = await p.locator("#choices button").count();
-    assert(count >= 111);
+    assert(count >= 120);
     const newest = JSON.parse(
       await readFile(
         resolve(dirname(file), "field-validation/link-evaluation.json"),
@@ -596,6 +664,45 @@ try {
     const ratios = () => p.locator("#focus .after .ratio").allTextContents();
     const choose = (name) =>
       p.locator("#choices button").filter({ hasText: name }).first().click();
+    assert.match(await p.locator("#focus h2").innerText(), /少漏 15 条/);
+    assert.deepEqual(await ratios(), [
+      "76 / 165",
+      "33 / 103",
+      "64 / 320",
+      "30 / 320",
+    ]);
+    if (out)
+      await p.screenshot({
+        path: resolve(out, "round-summary-" + width + ".png"),
+      });
+    await choose("两组参照下");
+    assert.deepEqual(await ratios(), [
+      "91 / 165",
+      "30 / 103",
+      "77 / 320",
+      "31 / 320",
+    ]);
+    await choose("这句话到底");
+    assert.deepEqual(await ratios(), [
+      "10 / 33",
+      "15 / 32",
+      "14 / 21",
+      "3 / 7",
+    ]);
+    await choose("同一评分器，选");
+    assert.deepEqual((await ratios()).slice(0, 2), ["76 / 165", "33 / 103"]);
+    await choose("一条引文与多条");
+    assert.deepEqual(await ratios(), ["53 / 126", "13 / 47"]);
+    await choose("更严格的多人");
+    assert.deepEqual(await ratios(), ["47 / 105", "21 / 61"]);
+    await choose("相同的 18 个");
+    assert.deepEqual(await ratios(), ["15 / 18", "3 / 18", "0 / 18"]);
+    await choose("有多少首答能");
+    assert.deepEqual(await ratios(), ["53 / 132", "9 / 66"]);
+    await choose("第十批两位读者");
+    await p.getByRole("button", { name: "共同确认", exact: true }).click();
+    assert.deepEqual(await ratios(), ["33 / 93", "24 / 86"]);
+    await choose("少漏 6 条");
     assert.match(await p.locator("#focus h2").innerText(), /少漏 6 条/);
     assert.deepEqual(await ratios(), [
       "88 / 166",

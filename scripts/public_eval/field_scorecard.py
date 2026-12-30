@@ -53,7 +53,8 @@ def reader_study(
     names = {
         "base": "原默认",
         "current": "1.60 默认",
-        "candidate": version + (" 候选" if version in ("1.69", "1.71", "1.73") else " 默认"),
+        "candidate": version
+        + (" 候选" if version in ("1.69", "1.71", "1.73", "1.75") else " 默认"),
     }
     options = []
     paired = data.get("shared", data["sensitivity"].get("shared"))
@@ -114,6 +115,219 @@ def reader_study(
         "1.56 默认",
         version + " 默认" if after == "current" else names[after],
         readers=options,
+    )
+
+
+def round_cases(story):
+    data = load("round-evaluation")
+    release = load("round-delivery")
+    panel = load("round-readers")["readers"]
+    page = "round-study"
+    key = "round-evaluation"
+    active = "1.76 默认"
+    trial = "1.75 完整"
+    scores = data["scores"]
+    prior = "previous"
+    daily = release["selected"]
+    test = "responsive"
+
+    def compare(table, a=prior, b=test):
+        x, y = table[a], table[b]
+        return [
+            metric("漏掉的风险", x["miss"], y["miss"], x["R"], True),
+            metric("误拦的正确陈述", x["false"], y["false"], x["A"], True),
+        ]
+
+    def whole(a, b):
+        q = data["requests"]
+        return [
+            *compare(scores, a, b),
+            metric(
+                "仍显示风险的请求",
+                q[a]["risk_visible"],
+                q[b]["risk_visible"],
+                q[a]["requests"],
+                True,
+            ),
+            metric(
+                "全部有据且有实质回答",
+                q[a]["only_supported_and_useful"],
+                q[b]["only_supported_and_useful"],
+                q[a]["requests"],
+            ),
+        ]
+
+    def subtypes(a, b):
+        return [
+            metric(
+                label,
+                scores[a]["types"][k][0],
+                scores[b]["types"][k][0],
+                scores[a]["types"][k][1],
+                True,
+            )
+            for label, k in [
+                ("发言归属", "发言"),
+                ("执行主体或对象", "主体"),
+                ("隐含因果", "暗因"),
+                ("条件", "条件"),
+            ]
+            if scores[a]["types"][k][1]
+        ]
+
+    story(
+        "1.76",
+        "核对",
+        "少漏 15 条，为什么没换日常策略？",
+        "第十批 · 160 段企业对话，320 份首答",
+        "本次没有更换日常判断。完整候选少漏 15 条，却多误拦 3 条。有依据的陈述只有 103 条，增幅 2.91 个百分点。",
+        "日常版重放 2,642 份既有请求和 320 份新首答。提醒后仍可见也算漏检。可以核对同一句在两种检查范围下的差别，也可以重新选取连续原句。",
+        key,
+        page,
+        whole(prior, test),
+        "1.74 默认",
+        trial,
+    )
+    story(
+        "1.76",
+        "核对",
+        "两组参照下的累计误拦",
+        "对照 1.56 · 保留整答失败与提醒",
+        "和 1.56 相比少漏 36 条，多误拦 7 条。按 2 个百分点上限，最多可多拦 2 条。当前策略的累计误拦在这批仍然超限。",
+        "30 条误拦中，23 条在早期就已被拦。新增 7 条里有 6 条涉及原始发言是否表达了这个立场。",
+        "round-delivery",
+        page,
+        whole("old", daily),
+        "1.56 默认",
+        active,
+    )
+    story(
+        "1.75",
+        "核对",
+        "这句话到底是谁在做？",
+        "完整候选 · 同一项风险只取最主要的错误",
+        "发言归属少漏 4 条，执行方或对象只少漏 1 条。隐含因果少漏 4 条，仍有三分之二可见。",
+        "发言人说对了也可能写错执行人、受益人或公司。另一位 AI 只复核整句是否有依据，未独立验证每种错误。",
+        key,
+        page,
+        subtypes(prior, test),
+        "1.74 默认",
+        trial,
+    )
+    story(
+        "1.75",
+        "核对",
+        "同一评分器，选统一分界还是分类选择？",
+        "第十批 · 每种方案只读取同一份首答",
+        "完整候选相对固定 2.0 多漏 6 条，少拦 4 条正确内容。换成固定 2.5 则少漏 3 条，两者误拦相同。",
+        "相同首答、特征与打分器。两种固定分界的撤下数量不同。严格对齐数量的结果可另选“相同的 18 个撤下名额”。",
+        key,
+        page,
+        whole("uniform", test),
+        "固定 2.0",
+        trial,
+    )
+    story(
+        "1.75",
+        "核对",
+        "一条引文与多条引文的差别",
+        "第十批 · 185 条同时引用多处原话的陈述",
+        "全部 15 条净改善都在多引文回答里。只引一处的 39 条风险，两个版本都漏 23 条。两者也都误拦 20/56 条单出处的正确内容。",
+        "分组按每条改述引用的段数。同个回答可以同时包含这两种陈述。仅凭多处命中仍无法说明是谁提出了两件事间的关系。",
+        key,
+        page,
+        compare(data["cuts"]["many_refs"]),
+        "1.74 默认",
+        trial,
+    )
+    subset = load("round-slices")["groups"]["precise"]
+    story(
+        "1.75",
+        "核对",
+        "更严格的多人讨论条件",
+        "116 段至少三个发言标签、含活动线索且已剔除署名疑点的整理稿",
+        "完整候选少漏 9 条，多误拦 1 条。主体与隐含因果各少漏 1 条。后者仍漏 6/8。",
+        "在生成前复核了所有署名，仍不能确认每个标签都对应一位独立的企业代表。两种生成器的回答均计入。",
+        "round-slices",
+        page,
+        compare(subset["scores"]),
+        "1.74 默认",
+        trial,
+    )
+    allocation = load("round-ranking")["modes"][test]["all"]
+    story(
+        "1.75",
+        "核对",
+        "相同的 18 个撤下名额",
+        "第十批 · 同一评分器、问题与生成器分层",
+        "两种方式都抓到 15 条风险。统一按分数排的方案多撤 1 条未决内容，分类选择多撤 1 条有据内容。两组只重合 12 条。",
+        "只在候选新增复核的可评分位置比较。其余内容、整答失败和原有拦截都不参与争抢这些名额。",
+        "round-ranking",
+        page,
+        [
+            metric(
+                label, allocation["fixed"][k], allocation["routed"][k], allocation["quota"], lower
+            )
+            for label, k, lower in [
+                ("命中的风险", "R", False),
+                ("误拦", "A", True),
+                ("未决", "U", None),
+            ]
+        ],
+        "按分数排序",
+        "分类选择",
+    )
+    sizes = load("round-formats")["parts"]
+    short, long = sizes["turns_4"], sizes["turns_8"]
+    story(
+        "1.76",
+        "核对",
+        "有多少首答能进入逐句核对？",
+        "4 轮与 8 轮的不同对话 · 输入不同，不能作因果解释",
+        "8 轮组中，50 份单条引用超过 5 段，29 份到输出上限时格式不完整。全批 35 个窗口里两台生成器都没有可判读的回答。",
+        "首答限 210 个输出词元，日常模型问答上限更高。没有重试或截短引文。能看回原话也不算模型已答对。",
+        "round-formats",
+        page,
+        [
+            metric(
+                "符合格式且非空",
+                (short["parsed"], short["requests"]),
+                (long["parsed"], long["requests"]),
+                True,
+            ),
+            metric(
+                "两台都有可读回答",
+                (short["two"], short["windows"]),
+                (long["two"], long["windows"]),
+                True,
+            ),
+        ],
+        "4 轮",
+        "8 轮",
+    )
+
+    def compact(d):
+        return {"base": d["old"], "candidate": d[test]}
+
+    reader_study(
+        story,
+        "1.75",
+        {
+            "scores": compact(scores),
+            "shared": compact(data["shared"]),
+            "sensitivity": {
+                k: compact(panel["scores"][v])
+                for k, v in [
+                    ("secondary", "secondary"),
+                    ("stable", "raw_order"),
+                    ("direct", "direct"),
+                ]
+            },
+        },
+        "round-readers",
+        page,
+        "candidate",
+        headline="第十批两位读者有多大分歧？",
     )
 
 
@@ -1780,6 +1994,7 @@ def dataset():
             }
         )
 
+    round_cases(story)
     scope_cases(story)
     balance_cases(story)
     anchor_cases(story)
