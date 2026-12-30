@@ -19,33 +19,45 @@ DISPATCH = service.DISPATCH
 SUCCESSORS = {
     "scripts/public_eval/anchor_ledger.py": (
         "4a8f2e8cdf460be92a34362ff454206ccaf91ecb95ced1ff9451f7a9eee7d807",
+        "baeb74fc7025b05e05c38c17c695edba708c26b660d49ad6fa7c5c397931705a",
     ),
     "scripts/public_eval/balance_ledger.py": (
         "89c32a6710c4f61b9426c07bbbe2f291aa44c03c0531a78baf9dd2837b30441c",
+        "41a6e32c364b9a0d531f07fba7426e34ef800f7d6b3a9bcb1653432bb209a948",
     ),
     "scripts/public_eval/clause_ledger.py": (
         "d1947663c02cb5ff44fc0af5cc3e9e1053c7ae575a40a61dc74d9d561590e29d",
+        "b14ea9ba20f13c8e456415df1b9a3ea118640e4100c3b483366444df7fd7debf",
     ),
     "scripts/public_eval/enterprise_verify.py": (
         "5c3e7562269144f51c7c572c4b95b1e3a7c6988926b4472fb739dbb0374f1fd6",
+        "2d4f0af5bb2a7d1f17e2e8dff4e020048fb4565c367c0dbf22ca0905b4583eec",
     ),
     "scripts/public_eval/link_ledger.py": (
         "37d6f24a7c0ff98b4432badb731811c08feccc3becd1ab40973f4d6932ae39cf",
+        "bbaebbe79cb7aa7e3c41a05b9f5ad1a0c5d8986bea05ba5cfcc8e27b29718163",
     ),
     "scripts/public_eval/owner_report.py": (
         "930afc84d416d6173c14eaf3122620a16bbbb24d87a9e2add23ca4ab94afc721",
+        "f999fa3c3216c9457cff34ac9d892f28fe7fc3522b927dea8ed5ee93089f746b",
     ),
     "scripts/public_eval/witness_ledger.py": (
         "5a8c782a804d82b5de5d299582c982b7a43effb368aec55685d926fdf0b927df",
+        "456a915192a6e690355d910a80040bb98acfb7cb9d54948065a3237ff1644f18",
     ),
     "src/meeting_agent/studio/claim_guard.py": (
         "1fa27ee7ff11b76a7a88a35db05a7e452f8cbed9dad1d05f796ef3cbc1694ddb",
+        "be8643c045e71556f03d702283ce07df014a4e32e68268973a52f36957a4d1d3",
     ),
     "src/meeting_agent/studio/clause_policy.py": (
         "498e5eb25955f4462ac9c4df514cc478aff58b88781842dc37b5ae1dbe06a34e",
         "a5f75c751e73563f7b691075e3fe0b6a3ad35244e5c0faccadd3f7581d1aeeae",
         "933ef7f553fe3b436c29e9463313a35c565e991273b666d64ada83549b48b684",
         "ee4f23e965ee86ed368d95f1f8639bd5f8a650f126a26d0345ef98239d67f36f",
+        "8b4da645ef137e6bae246fce021d1bb12abffc023fd05eac46dcec1aae3d2a8f",
+        "5fad972ff0876abb6f67be265a0a54a9bc032bde5fd895d18caf0fcfd417cb9a",
+        "75f9f225487810b88eaa7b1bad20c1ffc96e1e7568f7ab6ffe0b23c323fd7182",
+        "562cdaab1acfe40f7ca67fdd61a1a25af97f85a8951c16ed423f2f96533d8426",
     ),
 }
 

@@ -1,0 +1,577 @@
+{
+  "changes": {
+    "guarded": {
+      "final": {
+        "actor": 23,
+        "correct": 0,
+        "implicit": 44,
+        "peak": 0,
+        "risk": 170
+      },
+      "grouped": {
+        "actor": 20,
+        "correct": 8,
+        "implicit": 28,
+        "peak": 2,
+        "risk": 125
+      },
+      "transfer": {
+        "actor": 19,
+        "correct": 7,
+        "implicit": 29,
+        "peak": 2,
+        "risk": 125
+      }
+    },
+    "linked": {
+      "final": {
+        "actor": 24,
+        "correct": 0,
+        "implicit": 47,
+        "peak": 0,
+        "risk": 216
+      },
+      "grouped": {
+        "actor": 20,
+        "correct": 13,
+        "implicit": 29,
+        "peak": 4,
+        "risk": 160
+      },
+      "transfer": {
+        "actor": 19,
+        "correct": 13,
+        "implicit": 31,
+        "peak": 4,
+        "risk": 159
+      }
+    },
+    "sparse": {
+      "final": {
+        "actor": 21,
+        "correct": 0,
+        "implicit": 36,
+        "peak": 0,
+        "risk": 148
+      },
+      "grouped": {
+        "actor": 16,
+        "correct": 4,
+        "implicit": 21,
+        "peak": 2,
+        "risk": 107
+      },
+      "transfer": {
+        "actor": 16,
+        "correct": 2,
+        "implicit": 22,
+        "peak": 1,
+        "risk": 102
+      }
+    },
+    "uniform": {
+      "final": {
+        "actor": 19,
+        "correct": 0,
+        "implicit": 12,
+        "peak": 0,
+        "risk": 102
+      },
+      "grouped": {
+        "actor": 13,
+        "correct": 9,
+        "implicit": 1,
+        "peak": 2,
+        "risk": 70
+      },
+      "transfer": {
+        "actor": 12,
+        "correct": 9,
+        "implicit": 3,
+        "peak": 3,
+        "risk": 67
+      }
+    },
+    "uniform_high": {
+      "final": {
+        "actor": 9,
+        "correct": 0,
+        "implicit": 1,
+        "peak": 0,
+        "risk": 42
+      },
+      "grouped": {
+        "actor": 8,
+        "correct": 3,
+        "implicit": 0,
+        "peak": 1,
+        "risk": 33
+      },
+      "transfer": {
+        "actor": 7,
+        "correct": 2,
+        "implicit": 0,
+        "peak": 1,
+        "risk": 30
+      }
+    }
+  },
+  "columns": {
+    "CHAIN": 101,
+    "CLAUSES": 518
+  },
+  "cuts": {
+    "guarded": {
+      "edge": 0.85,
+      "fragment": 20.0,
+      "outside": 2.5,
+      "premise": 1.3,
+      "purpose": 1.0,
+      "role": 1.8,
+      "summary": 2.6,
+      "voice": 20.0
+    },
+    "linked": {
+      "edge": 0.85,
+      "fragment": 20.0,
+      "outside": 1.4,
+      "premise": 1.3,
+      "purpose": 1.0,
+      "role": 1.8,
+      "summary": 2.6,
+      "voice": 2.2
+    },
+    "sparse": {
+      "edge": 1.0,
+      "fragment": 20.0,
+      "outside": 2.5,
+      "premise": 1.3,
+      "purpose": 1.3,
+      "role": 2.2,
+      "summary": 2.6,
+      "voice": 20.0
+    }
+  },
+  "input": "4fb3e70d2e648c9de9c153dc04aa01f3768fe7d178c4a130425a5c8a7dc059ba",
+  "levels": [
+    0.55,
+    0.65,
+    0.75,
+    0.85,
+    1.0,
+    1.1,
+    1.2,
+    1.3,
+    1.4,
+    1.5,
+    1.6,
+    1.7,
+    1.8,
+    1.9,
+    2.0,
+    2.1,
+    2.2,
+    2.3,
+    2.4,
+    2.5,
+    2.6,
+    2.8,
+    3.0,
+    3.2,
+    3.5,
+    3.8,
+    4.0,
+    4.5,
+    20.0
+  ],
+  "limits": [
+    [
+      28,
+      7
+    ],
+    [
+      13,
+      4
+    ],
+    [
+      4,
+      2
+    ]
+  ],
+  "ranking": {
+    "CHAIN": {
+      "grouped": {
+        "held": {
+          "auc": 0.86433,
+          "n": 714
+        },
+        "low_false": {
+          "0": {
+            "actor": 0,
+            "correct": 0,
+            "implicit": 0,
+            "risk": 4
+          },
+          "10": {
+            "actor": 7,
+            "correct": 10,
+            "implicit": 6,
+            "risk": 61
+          },
+          "15": {
+            "actor": 13,
+            "correct": 15,
+            "implicit": 10,
+            "risk": 92
+          },
+          "20": {
+            "actor": 16,
+            "correct": 20,
+            "implicit": 10,
+            "risk": 109
+          },
+          "25": {
+            "actor": 18,
+            "correct": 25,
+            "implicit": 14,
+            "risk": 131
+          },
+          "30": {
+            "actor": 20,
+            "correct": 30,
+            "implicit": 17,
+            "risk": 142
+          },
+          "40": {
+            "actor": 21,
+            "correct": 40,
+            "implicit": 25,
+            "risk": 182
+          },
+          "5": {
+            "actor": 4,
+            "correct": 5,
+            "implicit": 2,
+            "risk": 43
+          }
+        },
+        "visible": {
+          "auc": 0.84332,
+          "n": 2571
+        }
+      },
+      "transfer": {
+        "held": {
+          "auc": 0.86448,
+          "n": 714
+        },
+        "low_false": {
+          "0": {
+            "actor": 0,
+            "correct": 0,
+            "implicit": 0,
+            "risk": 7
+          },
+          "10": {
+            "actor": 5,
+            "correct": 10,
+            "implicit": 3,
+            "risk": 55
+          },
+          "15": {
+            "actor": 8,
+            "correct": 15,
+            "implicit": 7,
+            "risk": 75
+          },
+          "20": {
+            "actor": 10,
+            "correct": 20,
+            "implicit": 10,
+            "risk": 94
+          },
+          "25": {
+            "actor": 14,
+            "correct": 25,
+            "implicit": 12,
+            "risk": 117
+          },
+          "30": {
+            "actor": 15,
+            "correct": 30,
+            "implicit": 14,
+            "risk": 126
+          },
+          "40": {
+            "actor": 21,
+            "correct": 40,
+            "implicit": 22,
+            "risk": 169
+          },
+          "5": {
+            "actor": 1,
+            "correct": 5,
+            "implicit": 1,
+            "risk": 23
+          }
+        },
+        "visible": {
+          "auc": 0.83868,
+          "n": 2571
+        }
+      }
+    },
+    "CLAUSES": {
+      "grouped": {
+        "held": {
+          "auc": 0.85969,
+          "n": 714
+        },
+        "low_false": {
+          "0": {
+            "actor": 0,
+            "correct": 0,
+            "implicit": 1,
+            "risk": 12
+          },
+          "10": {
+            "actor": 10,
+            "correct": 10,
+            "implicit": 3,
+            "risk": 79
+          },
+          "15": {
+            "actor": 13,
+            "correct": 15,
+            "implicit": 6,
+            "risk": 104
+          },
+          "20": {
+            "actor": 14,
+            "correct": 20,
+            "implicit": 7,
+            "risk": 126
+          },
+          "25": {
+            "actor": 15,
+            "correct": 25,
+            "implicit": 11,
+            "risk": 150
+          },
+          "30": {
+            "actor": 16,
+            "correct": 30,
+            "implicit": 14,
+            "risk": 163
+          },
+          "40": {
+            "actor": 22,
+            "correct": 40,
+            "implicit": 21,
+            "risk": 198
+          },
+          "5": {
+            "actor": 7,
+            "correct": 5,
+            "implicit": 1,
+            "risk": 52
+          }
+        },
+        "visible": {
+          "auc": 0.84717,
+          "n": 2571
+        }
+      },
+      "transfer": {
+        "held": {
+          "auc": 0.85752,
+          "n": 714
+        },
+        "low_false": {
+          "0": {
+            "actor": 1,
+            "correct": 0,
+            "implicit": 1,
+            "risk": 16
+          },
+          "10": {
+            "actor": 9,
+            "correct": 10,
+            "implicit": 3,
+            "risk": 81
+          },
+          "15": {
+            "actor": 11,
+            "correct": 15,
+            "implicit": 6,
+            "risk": 116
+          },
+          "20": {
+            "actor": 15,
+            "correct": 20,
+            "implicit": 9,
+            "risk": 135
+          },
+          "25": {
+            "actor": 17,
+            "correct": 25,
+            "implicit": 10,
+            "risk": 148
+          },
+          "30": {
+            "actor": 18,
+            "correct": 30,
+            "implicit": 12,
+            "risk": 162
+          },
+          "40": {
+            "actor": 21,
+            "correct": 40,
+            "implicit": 17,
+            "risk": 197
+          },
+          "5": {
+            "actor": 6,
+            "correct": 5,
+            "implicit": 3,
+            "risk": 55
+          }
+        },
+        "visible": {
+          "auc": 0.84624,
+          "n": 2571
+        }
+      }
+    },
+    "paired": {
+      "grouped": {
+        "held": {
+          "auc": 0.87221,
+          "n": 714
+        },
+        "low_false": {
+          "0": {
+            "actor": 0,
+            "correct": 0,
+            "implicit": 0,
+            "risk": 3
+          },
+          "10": {
+            "actor": 10,
+            "correct": 10,
+            "implicit": 2,
+            "risk": 78
+          },
+          "15": {
+            "actor": 12,
+            "correct": 15,
+            "implicit": 5,
+            "risk": 87
+          },
+          "20": {
+            "actor": 13,
+            "correct": 20,
+            "implicit": 8,
+            "risk": 107
+          },
+          "25": {
+            "actor": 18,
+            "correct": 25,
+            "implicit": 19,
+            "risk": 163
+          },
+          "30": {
+            "actor": 20,
+            "correct": 30,
+            "implicit": 20,
+            "risk": 176
+          },
+          "40": {
+            "actor": 27,
+            "correct": 40,
+            "implicit": 27,
+            "risk": 227
+          },
+          "5": {
+            "actor": 6,
+            "correct": 5,
+            "implicit": 0,
+            "risk": 45
+          }
+        },
+        "visible": {
+          "auc": 0.85028,
+          "n": 2571
+        }
+      },
+      "transfer": {
+        "held": {
+          "auc": 0.8649,
+          "n": 714
+        },
+        "low_false": {
+          "0": {
+            "actor": 1,
+            "correct": 0,
+            "implicit": 0,
+            "risk": 12
+          },
+          "10": {
+            "actor": 11,
+            "correct": 10,
+            "implicit": 6,
+            "risk": 84
+          },
+          "15": {
+            "actor": 16,
+            "correct": 15,
+            "implicit": 10,
+            "risk": 117
+          },
+          "20": {
+            "actor": 18,
+            "correct": 20,
+            "implicit": 17,
+            "risk": 151
+          },
+          "25": {
+            "actor": 18,
+            "correct": 25,
+            "implicit": 20,
+            "risk": 166
+          },
+          "30": {
+            "actor": 22,
+            "correct": 30,
+            "implicit": 22,
+            "risk": 190
+          },
+          "40": {
+            "actor": 29,
+            "correct": 40,
+            "implicit": 27,
+            "risk": 227
+          },
+          "5": {
+            "actor": 6,
+            "correct": 5,
+            "implicit": 3,
+            "risk": 49
+          }
+        },
+        "visible": {
+          "auc": 0.84769,
+          "n": 2571
+        }
+      }
+    }
+  },
+  "recipe": [
+    2.0,
+    4,
+    86,
+    0.13,
+    2.0
+  ],
+  "training": 3285
+}

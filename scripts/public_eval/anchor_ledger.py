@@ -20,31 +20,37 @@ SUCCESSORS = {
         "136598df47bf08b59bde51e1d41fbd0e2845be676a2cecdad09ce951a9acb432",
         "d4303e45b2822147be75760201ab99a0161f7be87cc23b746c0e01ec60a534c6",
         "d1947663c02cb5ff44fc0af5cc3e9e1053c7ae575a40a61dc74d9d561590e29d",
+        "b14ea9ba20f13c8e456415df1b9a3ea118640e4100c3b483366444df7fd7debf",
     ),
     "scripts/public_eval/enterprise_verify.py": (
         "93347f240895530b45fea3112eb6ff22daaff30b8e5e1009bb0c7261edc7fd70",
         "aabdbb3bf49c7b156dc48aecae3fee2a9e409abf6a290df5e6836ca7eb129106",
         "5c3e7562269144f51c7c572c4b95b1e3a7c6988926b4472fb739dbb0374f1fd6",
+        "2d4f0af5bb2a7d1f17e2e8dff4e020048fb4565c367c0dbf22ca0905b4583eec",
     ),
     "scripts/public_eval/link_ledger.py": (
         "ae2c348f9abbc6285060ee6537b9c2150c6fd5c5d2f12b9f061a7406fdf24f67",
         "3f949edad0d8c476f03e799cf279afbf70b2e09be789b3e90fa74a6735d2a83e",
         "37d6f24a7c0ff98b4432badb731811c08feccc3becd1ab40973f4d6932ae39cf",
+        "bbaebbe79cb7aa7e3c41a05b9f5ad1a0c5d8986bea05ba5cfcc8e27b29718163",
     ),
     "scripts/public_eval/owner_report.py": (
         "4f8fc3158ceef68af73d546059aa796cefa7bed368341a6570be9a90d6edcf60",
         "2065f041b0171ebf8d456a1ed7f2500477a0d3336b1a95a46ca8ffe0d378d6cc",
         "930afc84d416d6173c14eaf3122620a16bbbb24d87a9e2add23ca4ab94afc721",
+        "f999fa3c3216c9457cff34ac9d892f28fe7fc3522b927dea8ed5ee93089f746b",
     ),
     "scripts/public_eval/witness_ledger.py": (
         "f8844364c17b2052f7ddcf1704f06d0e2641874a8f590e74a5fc26a41008d140",
         "0a94979cc0b44873ba9c0f7e799e5cb221c66b6757a8940b85842d73cbb2e6ed",
         "5a8c782a804d82b5de5d299582c982b7a43effb368aec55685d926fdf0b927df",
+        "456a915192a6e690355d910a80040bb98acfb7cb9d54948065a3237ff1644f18",
     ),
     "src/meeting_agent/studio/claim_guard.py": (
         "61a199da3fae2e866c6af6a83b1b8c4e36ee3718bcfef5ee937bc16cc531014e",
         "b3906b9e0bb27e635176d14b6fac07dcacdee423aaa5b3c6791c888c7c9f2d0a",
         "1fa27ee7ff11b76a7a88a35db05a7e452f8cbed9dad1d05f796ef3cbc1694ddb",
+        "be8643c045e71556f03d702283ce07df014a4e32e68268973a52f36957a4d1d3",
     ),
     "src/meeting_agent/studio/clause_policy.py": (
         "19bc4eff4f846480a657a7f23a58ae69ccbd5f3c2df4dfe92befaaf642db281b",
@@ -59,6 +65,10 @@ SUCCESSORS = {
         "a5f75c751e73563f7b691075e3fe0b6a3ad35244e5c0faccadd3f7581d1aeeae",
         "933ef7f553fe3b436c29e9463313a35c565e991273b666d64ada83549b48b684",
         "ee4f23e965ee86ed368d95f1f8639bd5f8a650f126a26d0345ef98239d67f36f",
+        "8b4da645ef137e6bae246fce021d1bb12abffc023fd05eac46dcec1aae3d2a8f",
+        "5fad972ff0876abb6f67be265a0a54a9bc032bde5fd895d18caf0fcfd417cb9a",
+        "75f9f225487810b88eaa7b1bad20c1ffc96e1e7568f7ab6ffe0b23c323fd7182",
+        "562cdaab1acfe40f7ca67fdd61a1a25af97f85a8951c16ed423f2f96533d8426",
     ),
 }
 

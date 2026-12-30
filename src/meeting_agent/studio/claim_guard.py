@@ -241,6 +241,20 @@ def _multi_turn(
         # This switch replays the earlier pair of mutually exclusive
         # controls. Neither arm includes a second selector.
         return existing
+    if clause_policy.chained():
+        if baseline:
+            return existing
+        from meeting_agent.studio import chain_review
+
+        return chain_review.review(
+            local,
+            cited,
+            statement,
+            existing,
+            mode=clause_policy.GUARD,
+            strict=strict,
+            permit_release=permit_release,
+        )
     if clause_policy.routed():
         if baseline:
             return existing
@@ -353,6 +367,10 @@ def check_result(
             and (
                 (risk == "modality" and clause_policy.scoped())
                 or (risk in ("modality", "condition", "polarity") and clause_policy.routed())
+                or (
+                    risk in ("modality", "condition", "polarity", "question", "commitment", "actor")
+                    and clause_policy.chained()
+                )
             )
             and not strict_evidence
             and not balanced_evidence
@@ -378,7 +396,11 @@ def check_result(
                     baseline=True,
                 )
                 local = exchange_check.nearby(turns, positions, cited)
-                if clause_policy.routed():
+                if clause_policy.chained():
+                    from meeting_agent.studio import chain_review
+
+                    approved = chain_review.revisit(local, cited, statement, risk, secondary)
+                elif clause_policy.routed():
                     from meeting_agent.studio import claim_resolution
 
                     approved = claim_resolution.revisit(local, cited, statement, risk, secondary)
@@ -493,7 +515,9 @@ def check_result(
         result["withheld"] = withheld
     result["claim_checks"] = guard.summary()
     result["claim_protocol"] = (
-        "routing-16"
+        "routing-17"
+        if clause_policy.chained()
+        else "routing-16"
         if clause_policy.routed()
         else "routing-15"
         if clause_policy.scoped()

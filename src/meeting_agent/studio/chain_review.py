@@ -1,0 +1,129 @@
+"""Adaptive verification on two views of exactly the same cited utterances."""
+
+from meeting_agent.studio import (
+    assertion_router,
+    chain_relief,
+    claim_chain,
+    claim_sequence,
+    event_check,
+    event_roles,
+)
+from meeting_agent.studio import (
+    claim_resolution as previous,
+)
+from meeting_agent.studio import (
+    predicate_review as evidence,
+)
+
+MODES = ("linked", "guarded", "sparse")
+NOTICE_GAP = 0.35
+
+
+def score(values, *, path):
+    from meeting_agent.studio import chain_weights
+
+    weights = chain_weights.CHAIN if path else chain_weights.CLAUSES
+    linear, trees = assertion_router.evaluate(values, *weights)
+    return 0.24 * linear + 0.76 * trees
+
+
+def recover(local, refs, text, issue):
+    """Narrow evidence is necessary but not sufficient. Never lift a hard stop by rank."""
+    if issue not in ("modality", "exchange_position", "polarity", "question", "commitment"):
+        return None
+    if not evidence.bounded(local, refs, text):
+        return None
+    analysis = claim_chain.measure(local, refs, text)
+    proof = chain_relief.permit(local, refs, text, issue, analysis)
+    if not proof:
+        return None
+    values = analysis[0] | {"flag_" + issue: 1.0}
+    if score(values, path=True) >= 0:
+        return None
+    name, point = proof
+    from meeting_agent.studio.clause_policy import warning
+
+    return warning(issue, chain_relief.REASONS[name], point)
+
+
+def revisit(local, refs, text, issue, secondary):
+    if not evidence.bounded(local, refs, text):
+        return None
+    if issue == "actor":
+        if secondary and secondary[1]["route"]["action"] == "withhold":
+            return None
+        point = event_roles.passive(local, refs, text)
+        if not point:
+            return None
+        from meeting_agent.studio.clause_policy import warning
+
+        return warning(issue, "句子调整了委托方和受托方的语序。请按原话核对双方及委托内容。", point)
+    if event_check.contrast(local, refs, text):
+        return None
+    if issue in ("modality", "condition", "polarity"):
+        restored = previous.revisit(local, refs, text, issue, secondary)
+        if restored:
+            return restored
+    if (
+        secondary
+        and secondary[1]["route"]["action"] == "withhold"
+        and not (issue == "question" and secondary[0] == "exchange_position")
+    ):
+        return None
+    return recover(local, refs, text, issue)
+
+
+def rank(local, refs, text, assessment, threshold):
+    first = claim_chain.measure(local, refs, text)
+    if not first:
+        return None
+    upper = score(first[0], path=True)
+    # A second view cannot improve the minimum. Skip it only when it
+    # cannot change either a removal or a notice.
+    if upper < threshold - NOTICE_GAP:
+        return None
+    matrix = claim_sequence.compare(local, refs, text)
+    if not matrix:
+        return None
+    second = score(assessment.values | previous.pool(matrix), path=False)
+    return min(upper, second)
+
+
+def review(local, refs, text, existing, *, mode, strict, permit_release=True):
+    if not evidence.bounded(local, refs, text):
+        return existing
+    held = existing and existing[1]["route"]["action"] == "withhold"
+    if held and (strict or not permit_release):
+        return existing
+    if found := event_check.contrast(local, refs, text):
+        return existing if held else event_check.mark(found, strict)
+    if held:
+        result = previous.review(local, refs, text, existing, mode="responsive", strict=False)
+        if result and result[1]["route"]["action"] == "remind":
+            return result
+        if existing[0] == "exchange_position":
+            return recover(local, refs, text, existing[0]) or existing
+        return existing
+    hint = previous.direct(local, refs, text, strict)
+    if hint and hint[1]["route"]["action"] == "withhold":
+        return hint
+    existing = existing or hint
+    assessment = evidence.extract(local, refs, text)
+    if not assessment:
+        return existing
+    if assessment.values.get("two_sources"):
+        return evidence.locating("edge", assessment.points, strict, "withhold")
+    kind = evidence.route(assessment.values, assessment.topic)
+    if not kind:
+        return existing
+    from meeting_agent.studio.chain_weights import CUTS
+
+    threshold = CUTS[mode][kind]
+    support = rank(local, refs, text, assessment, threshold)
+    if support is None:
+        return existing
+    if support >= threshold:
+        return evidence.locating(kind, assessment.points, strict, "withhold")
+    if support >= threshold - NOTICE_GAP and not existing:
+        return evidence.locating(kind, assessment.points, strict, "remind")
+    return existing

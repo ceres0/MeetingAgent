@@ -6,7 +6,11 @@ from meeting_agent.studio import clause_trace, proposition
 
 # Immutable module constants for an offline ablation, not request fields.
 RECOVER = False
-GUARD = "off"
+GUARD = "linked"
+
+
+def chained():
+    return GUARD in ("linked", "guarded", "sparse")
 
 
 def routed():
