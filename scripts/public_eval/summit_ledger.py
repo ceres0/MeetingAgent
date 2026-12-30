@@ -226,38 +226,54 @@ def load_results(selected=None):
 
 # Pinned successors, including the single corrected four-character vote index.
 SUCCESSORS = {
+    "src/meeting_agent/studio/answer_isolation.py": (
+        "ea5d69120f586ec7705ff00fd0eecba1a486893718fd81f5a8a370aaac20d1dd",
+    ),
     "scripts/public_eval/executive_ledger.py": (
         "16ed5b8a398b5d48108c4072913377b62863b56eec4f66af15c7063859a84ff4",
+        "2bfe2644dacab8b16614a6801c622a3939d229ceb6453bbf1d21e5e8e2e5f826",
     ),
     "scripts/public_eval/trio_ledger.py": (
         "82020f3537df60cf8060a38ee25765ce7b90e7710faaf5df4d64844879b8e051",
+        "d8be69cb35269737ccd928f6236dd3190b1e1d5902d3499803bf1634ee2420f9",
     ),
     "scripts/public_eval/turns_ledger.py": (
         "20cbec3adfb9a5118c597d3cfa797f5d94b9bee89434e8ee05bcfd6ee01a5888",
+        "e1b032e52a8c70e010e46f01b5ba6e04f7fe1baed83ba176f49719d5b3a78921",
     ),
     "src/meeting_agent/studio/chain_review.py": (
         "bfb56552fef4885ad75c19294f3af1f79bb12e5c7681b18d7d8d8a9cab4aff41",
+        "1d8d74d821a167aafd2206f42cbb1ac2953ecd155cae03ef562c9d9d465205fb",
     ),
     "scripts/public_eval/round_ledger.py": (
         "d4af9032713d3a9e7ca487c263b9b8f01c6656aaf71bbe3257d75d7f238c91c8",
+        "61c9abe03e19381924b2c376a2ac09a336aab7f6c1633ee72fb9fff7290d4242",
     ),
     "scripts/public_eval/scope_ledger.py": (
         "6bfa3ed1a99f04c83d71ded705455c16237df2e58c77a1056e0dc7cadcb2ddbc",
+        "b9eb13afdaf0ba3f5d9daf3028f1addff590c6d4084f753434aca1bd8c7e3926",
     ),
     "scripts/public_eval/balance_ledger.py": (
         "7ce110398741d252979031825393fdd75e1a8c6d6899180feb25c5888e2639d2",
+        "b63dc60c5b10c36999224880dcae9b90739891d99bdb8e11e5359b44d6b4e232",
     ),
     "scripts/public_eval/anchor_ledger.py": (
         "70b231cae060bda3857314e001a460f16d9329b4ac56b4ae9f928250ca2d2ea1",
+        "df9db91040e70b9fcb3003987b0aa77c422f216c34d1127af2e66425c26d4dc0",
     ),
     "scripts/public_eval/clause_ledger.py": (
         "4b148ce65b3bf933489d7e20e41ffbb55421d64d817335e25278735c4fffac4c",
+        "cd4371de6f7786fdac218558e9d214d518076e281307b0eae7e9d0f3cb3ce967",
     ),
     "src/meeting_agent/studio/clause_policy.py": (
         "d9add011f7e26b92ad26d66f4e0ca50498d89566e786f3462608817d23917098",
         "8db6dc39c7c1e2f68623ce1741e148f338bb62da0247b79a13a44bd417e301e9",
         "3bd10ca23ac827bde6beb3d44d8169d5708758c8cac55562ab206ef7aacce02d",
         "7a5f068b60f49d25315fa7dce58c825f082a5a07f01f3b85a7032dd3f87004f4",
+        "fe8ab759522cff5a3d9975031b9670315405cba00735543f6b809e0920761c61",
+        "fa18fcf7ecea8a99768a850d24d9291f313bc7e3447cd432eaaf627ccab683bf",
+        "90453bbb0c4d30aae88bc725ab3234912472649a28ccb6fe1d65e910cd2ab4aa",
+        "8296d547e846997ef0622382a5ac0e74ed1293ab8519f130a44e3c06ed3d4b15",
     ),
     "scripts/public_eval/summit_slices.py": (
         "097396686880f38b171b5ef2777e5188be18c2f571b5d1468381cc29871e3896",

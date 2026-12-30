@@ -20,6 +20,7 @@ SUCCESSORS = {
     "src/meeting_agent/studio/answer_isolation.py": (
         "4f692b9b807168ddb0093af20220c3f893abecfb8f7c503accbb9cf23efe4a82",
         "a6c263f3eeec15c8be39f5f5f5cfaeb0d2be8a12bbd4a6c173f8d4bc221b873d",
+        "ea5d69120f586ec7705ff00fd0eecba1a486893718fd81f5a8a370aaac20d1dd",
     ),
     "scripts/public_eval/anchor_ledger.py": (
         "ed3387969f8527e2db73d90830cbbcff5b73ca41dd433bf0352dbd3a95af4096",
@@ -29,6 +30,7 @@ SUCCESSORS = {
         "badc824943b0c6899045cb31e08d207a85f1dbc32f145c1ee3578a52aa71611b",
         "85658e7efb46dfc1df95bf1d249cf71ac7330c443bd4ba68bff157b463719dc8",
         "70b231cae060bda3857314e001a460f16d9329b4ac56b4ae9f928250ca2d2ea1",
+        "df9db91040e70b9fcb3003987b0aa77c422f216c34d1127af2e66425c26d4dc0",
     ),
     "scripts/public_eval/clause_ledger.py": (
         "d4303e45b2822147be75760201ab99a0161f7be87cc23b746c0e01ec60a534c6",
@@ -38,6 +40,7 @@ SUCCESSORS = {
         "5a319dc1b442aca2b61d053b9e03b1d85659a38031ab02b1c5001b31f349b6d5",
         "6f95320e4d62dcb913283f1d933d0da8d516baf546e1382b24fbe8df5b0e1225",
         "4b148ce65b3bf933489d7e20e41ffbb55421d64d817335e25278735c4fffac4c",
+        "cd4371de6f7786fdac218558e9d214d518076e281307b0eae7e9d0f3cb3ce967",
     ),
     "scripts/public_eval/enterprise_verify.py": (
         "aabdbb3bf49c7b156dc48aecae3fee2a9e409abf6a290df5e6836ca7eb129106",
@@ -93,6 +96,10 @@ SUCCESSORS = {
         "8db6dc39c7c1e2f68623ce1741e148f338bb62da0247b79a13a44bd417e301e9",
         "3bd10ca23ac827bde6beb3d44d8169d5708758c8cac55562ab206ef7aacce02d",
         "7a5f068b60f49d25315fa7dce58c825f082a5a07f01f3b85a7032dd3f87004f4",
+        "fe8ab759522cff5a3d9975031b9670315405cba00735543f6b809e0920761c61",
+        "fa18fcf7ecea8a99768a850d24d9291f313bc7e3447cd432eaaf627ccab683bf",
+        "90453bbb0c4d30aae88bc725ab3234912472649a28ccb6fe1d65e910cd2ab4aa",
+        "8296d547e846997ef0622382a5ac0e74ed1293ab8519f130a44e3c06ed3d4b15",
     ),
 }
 

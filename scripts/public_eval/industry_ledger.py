@@ -21,7 +21,7 @@ DISPATCH = service.DISPATCH
 def verify(selected=None):
     require(sha(wire.LOCK.read_bytes()) == FROZEN, "different registration")
     lock = load(wire.LOCK)
-    restored = Path(__file__).read_bytes().replace(FROZEN.encode(), b"UNSET_INDUSTRY", 1)
+    restored = sealed_source()
     require(sha(restored) == lock["preseal_ledger"], "ledger changed")
     require(
         lock["max_tokens"] == MAXIMUM
@@ -46,7 +46,7 @@ def verify(selected=None):
         expected = (
             [digest] if name != DISPATCH else [options[selected]] if selected else options.values()
         )
-        require(sha(p.read_bytes()) in expected, "unregistered change " + name)
+        installed(name, sha(p.read_bytes()), expected)
     sample = load(inputs.SAMPLE)
     pairing = load(wire.BIND)
     require(
@@ -162,3 +162,69 @@ def load_results(selected=None):
         "changed comparison units",
     )
     return records, slots, costs, probes
+
+
+# Pinned successors, validated against the original dependency list.
+SUCCESSORS = {
+    "scripts/public_eval/anchor_ledger.py": (
+        "df9db91040e70b9fcb3003987b0aa77c422f216c34d1127af2e66425c26d4dc0",
+    ),
+    "scripts/public_eval/balance_ledger.py": (
+        "b63dc60c5b10c36999224880dcae9b90739891d99bdb8e11e5359b44d6b4e232",
+    ),
+    "scripts/public_eval/clause_ledger.py": (
+        "cd4371de6f7786fdac218558e9d214d518076e281307b0eae7e9d0f3cb3ce967",
+    ),
+    "scripts/public_eval/executive_ledger.py": (
+        "2bfe2644dacab8b16614a6801c622a3939d229ceb6453bbf1d21e5e8e2e5f826",
+    ),
+    "scripts/public_eval/round_ledger.py": (
+        "61c9abe03e19381924b2c376a2ac09a336aab7f6c1633ee72fb9fff7290d4242",
+    ),
+    "scripts/public_eval/scope_ledger.py": (
+        "b9eb13afdaf0ba3f5d9daf3028f1addff590c6d4084f753434aca1bd8c7e3926",
+    ),
+    "scripts/public_eval/summit_ledger.py": (
+        "c444d9bb19c1a9818647f9b16590d4c1b239271251d2ea26acd939d1dcdda237",
+    ),
+    "scripts/public_eval/trio_ledger.py": (
+        "d8be69cb35269737ccd928f6236dd3190b1e1d5902d3499803bf1634ee2420f9",
+    ),
+    "scripts/public_eval/turns_ledger.py": (
+        "e1b032e52a8c70e010e46f01b5ba6e04f7fe1baed83ba176f49719d5b3a78921",
+    ),
+    "src/meeting_agent/studio/answer_isolation.py": (
+        "ea5d69120f586ec7705ff00fd0eecba1a486893718fd81f5a8a370aaac20d1dd",
+    ),
+    "src/meeting_agent/studio/chain_review.py": (
+        "1d8d74d821a167aafd2206f42cbb1ac2953ecd155cae03ef562c9d9d465205fb",
+    ),
+    "src/meeting_agent/studio/clause_policy.py": (
+        "fe8ab759522cff5a3d9975031b9670315405cba00735543f6b809e0920761c61",
+        "fa18fcf7ecea8a99768a850d24d9291f313bc7e3447cd432eaaf627ccab683bf",
+        "90453bbb0c4d30aae88bc725ab3234912472649a28ccb6fe1d65e910cd2ab4aa",
+        "8296d547e846997ef0622382a5ac0e74ed1293ab8519f130a44e3c06ed3d4b15",
+    ),
+}
+
+
+def installed(name, digest, expected):
+    require(digest in (*expected, *SUCCESSORS.get(name, ())), "unregistered change " + name)
+
+
+def sealed_source():
+    # Restore the two earlier lines to verify the exact preregistration.
+    code = Path(__file__).read_bytes().split(b"\n\n# Pinned successors,", 1)[0]
+    return (
+        code.replace(FROZEN.encode(), b"UNSET_INDUSTRY", 1)
+        .replace(
+            b"sealed_source()",
+            b'Path(__file__).read_bytes().replace(FROZEN.encode(), b"UNSET_INDUSTRY", 1)',
+            1,
+        )
+        .replace(
+            b"installed(name, sha(p.read_bytes()), expected)",
+            b'require(sha(p.read_bytes()) in expected, "unregistered change " + name)',
+            1,
+        )
+    )

@@ -1,0 +1,177 @@
+{
+  "columns": 78,
+  "eligible": 3070,
+  "input": "43523c295488ddb4d0b5b3b216758596fc29cac015aabc5093b5897d9c174dd9",
+  "readable": 4014,
+  "recipe": [
+    4.0,
+    3,
+    38,
+    0.16,
+    3.0
+  ],
+  "scores": {
+    "fitted": {
+      "auc": 0.85944,
+      "conditional": {
+        "causes": 13,
+        "entity": 5,
+        "implied": 11,
+        "new": 34,
+        "owners": 8,
+        "wrong": 6
+      },
+      "prior_visible": 3070,
+      "score_only": {
+        "1.0": {
+          "causes": 45,
+          "entity": 30,
+          "implied": 30,
+          "new": 232,
+          "owners": 72,
+          "wrong": 70
+        },
+        "1.25": {
+          "causes": 29,
+          "entity": 18,
+          "implied": 21,
+          "new": 144,
+          "owners": 41,
+          "wrong": 32
+        },
+        "1.5": {
+          "causes": 18,
+          "entity": 10,
+          "implied": 13,
+          "new": 86,
+          "owners": 25,
+          "wrong": 10
+        },
+        "1.75": {
+          "causes": 9,
+          "entity": 7,
+          "implied": 7,
+          "new": 44,
+          "owners": 14,
+          "wrong": 4
+        },
+        "2.0": {
+          "causes": 4,
+          "entity": 3,
+          "implied": 4,
+          "new": 17,
+          "owners": 7,
+          "wrong": 1
+        }
+      }
+    },
+    "held_group": {
+      "auc": 0.8333,
+      "conditional": {
+        "causes": 14,
+        "entity": 4,
+        "implied": 12,
+        "new": 32,
+        "owners": 8,
+        "wrong": 14
+      },
+      "prior_visible": 3070,
+      "score_only": {
+        "1.0": {
+          "causes": 42,
+          "entity": 27,
+          "implied": 29,
+          "new": 213,
+          "owners": 64,
+          "wrong": 102
+        },
+        "1.25": {
+          "causes": 31,
+          "entity": 16,
+          "implied": 21,
+          "new": 147,
+          "owners": 43,
+          "wrong": 61
+        },
+        "1.5": {
+          "causes": 16,
+          "entity": 10,
+          "implied": 11,
+          "new": 81,
+          "owners": 26,
+          "wrong": 33
+        },
+        "1.75": {
+          "causes": 7,
+          "entity": 7,
+          "implied": 5,
+          "new": 40,
+          "owners": 16,
+          "wrong": 11
+        },
+        "2.0": {
+          "causes": 3,
+          "entity": 3,
+          "implied": 3,
+          "new": 15,
+          "owners": 6,
+          "wrong": 3
+        }
+      }
+    },
+    "held_study": {
+      "auc": 0.83144,
+      "conditional": {
+        "causes": 12,
+        "entity": 5,
+        "implied": 10,
+        "new": 33,
+        "owners": 9,
+        "wrong": 15
+      },
+      "prior_visible": 3070,
+      "score_only": {
+        "1.0": {
+          "causes": 41,
+          "entity": 25,
+          "implied": 27,
+          "new": 210,
+          "owners": 61,
+          "wrong": 111
+        },
+        "1.25": {
+          "causes": 29,
+          "entity": 15,
+          "implied": 20,
+          "new": 140,
+          "owners": 41,
+          "wrong": 59
+        },
+        "1.5": {
+          "causes": 14,
+          "entity": 9,
+          "implied": 10,
+          "new": 78,
+          "owners": 24,
+          "wrong": 32
+        },
+        "1.75": {
+          "causes": 7,
+          "entity": 6,
+          "implied": 5,
+          "new": 37,
+          "owners": 12,
+          "wrong": 11
+        },
+        "2.0": {
+          "causes": 3,
+          "entity": 1,
+          "implied": 2,
+          "new": 13,
+          "owners": 3,
+          "wrong": 4
+        }
+      }
+    }
+  }
+}

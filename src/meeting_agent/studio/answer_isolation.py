@@ -51,7 +51,22 @@ def isolate(items, catalog, *, verifier=False):
     for i, row in enumerate(items):
         code = rejected.get(i)
         if not code:
-            evidence = cited_rows([catalog[k] for k in row["refs"]], row["refs"])
+            sources = [catalog[k] for k in row["refs"]]
+            if expanded and clause_policy.guided():
+                from meeting_agent.studio import quantity_limit
+
+                if quantity_limit.changed(sources, row["text"]):
+                    removed.append(
+                        dict(
+                            section="items",
+                            refs=row["refs"][:],
+                            issue="unverified_relation",
+                            reason=MESSAGES["unverified_relation"],
+                            original_position=i + 1,
+                        )
+                    )
+                    continue
+            evidence = cited_rows(sources, row["refs"])
             # A role-only reference to a question may accompany the answer.
             # If an optional model is enabled, match only one unmodified turn.
             if independent_item(row["text"], evidence) and (
@@ -66,6 +81,12 @@ def isolate(items, catalog, *, verifier=False):
                 from meeting_agent.studio import separate_evidence
 
                 if separate_evidence.independent(items, catalog, i):
+                    keep.append(row)
+                    continue
+            if expanded and clause_policy.guided():
+                from meeting_agent.studio import isolated_proof
+
+                if isolated_proof.proves(items, catalog, i, rejected):
                     keep.append(row)
                     continue
             code = "related_statement"

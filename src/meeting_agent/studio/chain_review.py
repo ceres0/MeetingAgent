@@ -52,6 +52,11 @@ def revisit(local, refs, text, issue, secondary):
         return None
     from meeting_agent.studio import clause_policy, ownership_review
 
+    if clause_policy.guided():
+        from meeting_agent.studio import quantity_limit
+
+        if quantity_limit.assess(local, refs, text, False):
+            return None
     if clause_policy.probed():
         from meeting_agent.studio import byline_check
 
@@ -115,9 +120,21 @@ def review(local, refs, text, existing, *, mode, strict, permit_release=True):
     held = existing and existing[1]["route"]["action"] == "withhold"
     if held and (strict or not permit_release):
         return existing
-    from meeting_agent.studio import byline_check, context_route, ownership_review, probe_policy
+    from meeting_agent.studio import (
+        byline_check,
+        context_route,
+        ownership_review,
+        probe_policy,
+        topic_router,
+    )
 
-    targeted = mode in context_route.PROFILE
+    guided = mode in topic_router.PROFILE
+    if guided:
+        from meeting_agent.studio import quantity_limit
+
+        if amount := quantity_limit.assess(local, refs, text, strict):
+            return existing if held else amount
+    targeted = guided or mode in context_route.PROFILE
     investigate = targeted or mode in probe_policy.PROFILE
     base = probe_policy.PROFILE.get(mode, mode)
     extended = targeted or base in ownership_review.PROFILE
@@ -134,8 +151,10 @@ def review(local, refs, text, existing, *, mode, strict, permit_release=True):
         return existing if held else event_check.mark(found, strict)
     if held:
         if targeted:
-            from meeting_agent.studio import qualification_review
+            from meeting_agent.studio import qualification_review, speaker_context
 
+            if guided and (reviewed := speaker_context.reconsider(local, refs, text, existing)):
+                return reviewed
             if notice := qualification_review.deferred(local, refs, text, existing):
                 return notice
         result = previous.review(local, refs, text, existing, mode="responsive", strict=False)
@@ -163,6 +182,20 @@ def review(local, refs, text, existing, *, mode, strict, permit_release=True):
     kind = evidence.route(assessment.values, assessment.topic)
     if not kind:
         return existing
+    if guided:
+        return topic_router.review(
+            local,
+            refs,
+            text,
+            existing,
+            mode=mode,
+            strict=strict,
+            kind=kind,
+            assessment=assessment,
+            rank=rank,
+            gap=NOTICE_GAP,
+        )
+
     from meeting_agent.studio.chain_weights import CUTS
 
     if targeted:
