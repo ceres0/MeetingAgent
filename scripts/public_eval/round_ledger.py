@@ -171,21 +171,25 @@ def load_results(selected=None):
 SUCCESSORS = {
     "src/meeting_agent/studio/answer_isolation.py": (
         "4f692b9b807168ddb0093af20220c3f893abecfb8f7c503accbb9cf23efe4a82",
+        "a6c263f3eeec15c8be39f5f5f5cfaeb0d2be8a12bbd4a6c173f8d4bc221b873d",
     ),
     "scripts/public_eval/anchor_ledger.py": (
         "baeb74fc7025b05e05c38c17c695edba708c26b660d49ad6fa7c5c397931705a",
         "c50b8d4f7c98cb85317288dd06d2de4ec4f3cf7e8d0416a6c6bd5a4120782753",
         "badc824943b0c6899045cb31e08d207a85f1dbc32f145c1ee3578a52aa71611b",
+        "85658e7efb46dfc1df95bf1d249cf71ac7330c443bd4ba68bff157b463719dc8",
     ),
     "scripts/public_eval/balance_ledger.py": (
         "41a6e32c364b9a0d531f07fba7426e34ef800f7d6b3a9bcb1653432bb209a948",
         "efa7d337006545a7ffdb3ebe69764ab6a6883ec858be42e3e7faf950e89b1d07",
         "9aa3da2416ac2a3fd759c089263cfd498af444c3247566e2f8b81abc62c33ff1",
+        "90aedcdb53a4d4dea81396725898f1eeaa5ec746522e5945f35ff5f81dcfa9bf",
     ),
     "scripts/public_eval/clause_ledger.py": (
         "b14ea9ba20f13c8e456415df1b9a3ea118640e4100c3b483366444df7fd7debf",
         "46155a8e974323df452ce05ba8a71d1346eec5f85a5d9becc91dcc1e5204afc5",
         "5a319dc1b442aca2b61d053b9e03b1d85659a38031ab02b1c5001b31f349b6d5",
+        "6f95320e4d62dcb913283f1d933d0da8d516baf546e1382b24fbe8df5b0e1225",
     ),
     "scripts/public_eval/enterprise_verify.py": (
         "2d4f0af5bb2a7d1f17e2e8dff4e020048fb4565c367c0dbf22ca0905b4583eec",
@@ -200,6 +204,7 @@ SUCCESSORS = {
         "f6294a5d12d33968f8fe880740f2488f19ab8491737b1b40afc58b0c309492ed",
         "24114a537e45be1655e4a8920074b8ded49605a46f9e6a45824488bd5166889f",
         "8e2f802403747cb8d5372b3aac5739e9c9effde38b08678b1afd1796dec3d68a",
+        "34b815e13bd4888f206500a1abf57c71f47fc85774c611c05b587fbd944afd3b",
     ),
     "scripts/public_eval/witness_ledger.py": (
         "456a915192a6e690355d910a80040bb98acfb7cb9d54948065a3237ff1644f18",
@@ -220,6 +225,10 @@ SUCCESSORS = {
         "b6c523da7b6e494e269f26be98e9730370b08b3a50be1e5eb67c1ebb149ba513",
         "3a58c69e8567b4fa754c7289b84275b2c22c687ca77b6724ef4a8959f7ad2e70",
         "0a19a8532a33ba8fd22448cae8442a3a3f34fe8f39c031d199d7b88d43e9400a",
+        "5316fda95d53cf4665dc365bfe3fa203285246f9b54b07c1eab0951eb45ecdf6",
+        "d58fff75469c8fa2c7211234456707b08f189ad02e29f15531e0a4663ea9095e",
+        "4a8da575db7b31d6c92d8255403fe9a6af0dedc9cdd2372f810c2ca151009ab2",
+        "ab7cfb127643c68fd9299110ce7e65806348a5a26afea4949e5806d2c8b88943",
     ),
 }
 

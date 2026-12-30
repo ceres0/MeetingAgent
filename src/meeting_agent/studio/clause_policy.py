@@ -5,11 +5,15 @@ from math import fsum
 from meeting_agent.studio import clause_trace, proposition
 
 # Immutable module constants for an offline ablation, not request fields.
-GUARD = "off"
+GUARD = "investigate"
+
+
+def probed():
+    return GUARD in ("investigate", "corroborate", "precise_review")
 
 
 def ownership():
-    return GUARD in ("attributed", "deliberate", "limited")
+    return probed() or GUARD in ("attributed", "deliberate", "limited")
 
 
 # Set once in the packaged build. Never accept a mode in the user payload.

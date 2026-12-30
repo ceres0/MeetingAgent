@@ -174,33 +174,45 @@ def load_results(selected=None):
 SUCCESSORS = {
     "scripts/public_eval/turns_ledger.py": (
         "493b9002a3f9d742c4dd0353e1b913bdbf1c4ce0801cd9567c979e5f475a3403",
+        "12c6ac8886cfbc17b43ede5c32ebd1840a931ae2a70fce6bc7d341774574fabd",
     ),
     "src/meeting_agent/studio/chain_review.py": (
         "ee3a8ad0ad48c95b0eb1b7da535c61effda091390b3d78779057c3da34e950fb",
+        "0ccb13c48918ac19960b7dfcb14d82f8178870e56d126db9614c121c30c5c956",
     ),
     "scripts/public_eval/round_ledger.py": (
         "029a16eefdca4d45623853371c6d1f610d0aa8e16f21cc3333f11c12d3b2fbb0",
+        "c5f2e6b56d7ac92015e0c9681cc91afbb8d170f4507a2f7a6b10330162bd615f",
     ),
     "scripts/public_eval/scope_ledger.py": (
         "8e2f802403747cb8d5372b3aac5739e9c9effde38b08678b1afd1796dec3d68a",
+        "34b815e13bd4888f206500a1abf57c71f47fc85774c611c05b587fbd944afd3b",
     ),
     "scripts/public_eval/balance_ledger.py": (
         "9aa3da2416ac2a3fd759c089263cfd498af444c3247566e2f8b81abc62c33ff1",
+        "90aedcdb53a4d4dea81396725898f1eeaa5ec746522e5945f35ff5f81dcfa9bf",
     ),
     "scripts/public_eval/anchor_ledger.py": (
         "badc824943b0c6899045cb31e08d207a85f1dbc32f145c1ee3578a52aa71611b",
+        "85658e7efb46dfc1df95bf1d249cf71ac7330c443bd4ba68bff157b463719dc8",
     ),
     "scripts/public_eval/clause_ledger.py": (
         "5a319dc1b442aca2b61d053b9e03b1d85659a38031ab02b1c5001b31f349b6d5",
+        "6f95320e4d62dcb913283f1d933d0da8d516baf546e1382b24fbe8df5b0e1225",
     ),
     "src/meeting_agent/studio/clause_policy.py": (
         "57824001b69df90c177a82720276aafe9b1e8854479e8887464c5a9afecf24fa",
         "b6c523da7b6e494e269f26be98e9730370b08b3a50be1e5eb67c1ebb149ba513",
         "3a58c69e8567b4fa754c7289b84275b2c22c687ca77b6724ef4a8959f7ad2e70",
         "0a19a8532a33ba8fd22448cae8442a3a3f34fe8f39c031d199d7b88d43e9400a",
+        "5316fda95d53cf4665dc365bfe3fa203285246f9b54b07c1eab0951eb45ecdf6",
+        "d58fff75469c8fa2c7211234456707b08f189ad02e29f15531e0a4663ea9095e",
+        "4a8da575db7b31d6c92d8255403fe9a6af0dedc9cdd2372f810c2ca151009ab2",
+        "ab7cfb127643c68fd9299110ce7e65806348a5a26afea4949e5806d2c8b88943",
     ),
     "src/meeting_agent/studio/answer_isolation.py": (
         "4f692b9b807168ddb0093af20220c3f893abecfb8f7c503accbb9cf23efe4a82",
+        "a6c263f3eeec15c8be39f5f5f5cfaeb0d2be8a12bbd4a6c173f8d4bc221b873d",
     ),
     "scripts/public_eval/trio_service.py": (
         "88ab99fc9172072f70ec750dd81c676c99a7d69958c08ceeb30da4f1b0385fea",

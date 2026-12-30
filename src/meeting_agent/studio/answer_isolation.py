@@ -62,6 +62,12 @@ def isolate(items, catalog, *, verifier=False):
             if expanded and ownership_review.independent(items, catalog, i):
                 keep.append(row)
                 continue
+            if expanded and clause_policy.probed():
+                from meeting_agent.studio import separate_evidence
+
+                if separate_evidence.independent(items, catalog, i):
+                    keep.append(row)
+                    continue
             code = "related_statement"
         removed.append(
             {

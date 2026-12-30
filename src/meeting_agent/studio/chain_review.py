@@ -52,6 +52,11 @@ def revisit(local, refs, text, issue, secondary):
         return None
     from meeting_agent.studio import clause_policy, ownership_review
 
+    if clause_policy.probed():
+        from meeting_agent.studio import byline_check
+
+        if byline_check.direct(local, refs, text, False):
+            return None
     if clause_policy.ownership() and ownership_review.additional(local, refs, text, False):
         return None
     if issue == "actor":
@@ -100,9 +105,13 @@ def review(local, refs, text, existing, *, mode, strict, permit_release=True):
     held = existing and existing[1]["route"]["action"] == "withhold"
     if held and (strict or not permit_release):
         return existing
-    from meeting_agent.studio import ownership_review
+    from meeting_agent.studio import byline_check, ownership_review, probe_policy
 
-    extended = mode in ownership_review.PROFILE
+    investigate = mode in probe_policy.PROFILE
+    base = probe_policy.PROFILE.get(mode, mode)
+    extended = base in ownership_review.PROFILE
+    if investigate and (conflict := byline_check.direct(local, refs, text, strict)):
+        return existing if held else conflict
     if extended and (conflict := ownership_review.additional(local, refs, text, strict)):
         return existing if held else conflict
     if found := event_check.contrast(local, refs, text):
@@ -136,14 +145,24 @@ def review(local, refs, text, existing, *, mode, strict, permit_release=True):
     from meeting_agent.studio.chain_weights import CUTS
 
     if extended:
-        threshold = ownership_review.cut(mode, kind, text, refs, assessment.values)
+        threshold = ownership_review.cut(base, kind, text, refs, assessment.values)
     else:
         threshold = RECHECK[mode] if mode in RECHECK else CUTS[mode][kind]
-    support = rank(local, refs, text, assessment, threshold)
+    report = None
+    if investigate:
+        support, threshold, report = probe_policy.choose(
+            local, refs, text, assessment, kind, threshold, rank, NOTICE_GAP
+        )
+    else:
+        support = rank(local, refs, text, assessment, threshold)
     if support is None:
         return existing
     if support >= threshold:
-        return evidence.locating(kind, assessment.points, strict, "withhold")
+        return probe_policy.explain(
+            evidence.locating(kind, assessment.points, strict, "withhold"), report
+        )
     if support >= threshold - NOTICE_GAP and not existing:
-        return evidence.locating(kind, assessment.points, strict, "remind")
+        return probe_policy.explain(
+            evidence.locating(kind, assessment.points, strict, "remind"), report
+        )
     return existing

@@ -18,6 +18,7 @@ DISPATCH = "src/meeting_agent/studio/clause_policy.py"
 SUCCESSORS = {
     "src/meeting_agent/studio/answer_isolation.py": (
         "4f692b9b807168ddb0093af20220c3f893abecfb8f7c503accbb9cf23efe4a82",
+        "a6c263f3eeec15c8be39f5f5f5cfaeb0d2be8a12bbd4a6c173f8d4bc221b873d",
     ),
     "scripts/public_eval/clause_ledger.py": (
         "136598df47bf08b59bde51e1d41fbd0e2845be676a2cecdad09ce951a9acb432",
@@ -26,6 +27,7 @@ SUCCESSORS = {
         "b14ea9ba20f13c8e456415df1b9a3ea118640e4100c3b483366444df7fd7debf",
         "46155a8e974323df452ce05ba8a71d1346eec5f85a5d9becc91dcc1e5204afc5",
         "5a319dc1b442aca2b61d053b9e03b1d85659a38031ab02b1c5001b31f349b6d5",
+        "6f95320e4d62dcb913283f1d933d0da8d516baf546e1382b24fbe8df5b0e1225",
     ),
     "scripts/public_eval/enterprise_verify.py": (
         "93347f240895530b45fea3112eb6ff22daaff30b8e5e1009bb0c7261edc7fd70",
@@ -82,6 +84,10 @@ SUCCESSORS = {
         "b6c523da7b6e494e269f26be98e9730370b08b3a50be1e5eb67c1ebb149ba513",
         "3a58c69e8567b4fa754c7289b84275b2c22c687ca77b6724ef4a8959f7ad2e70",
         "0a19a8532a33ba8fd22448cae8442a3a3f34fe8f39c031d199d7b88d43e9400a",
+        "5316fda95d53cf4665dc365bfe3fa203285246f9b54b07c1eab0951eb45ecdf6",
+        "d58fff75469c8fa2c7211234456707b08f189ad02e29f15531e0a4663ea9095e",
+        "4a8da575db7b31d6c92d8255403fe9a6af0dedc9cdd2372f810c2ca151009ab2",
+        "ab7cfb127643c68fd9299110ce7e65806348a5a26afea4949e5806d2c8b88943",
     ),
 }
 

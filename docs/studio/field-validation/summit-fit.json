@@ -1,0 +1,165 @@
+{
+  "columns": 103,
+  "input": "bbdeebef8d7f67284049b78e504a5723907d93e7f0572031f21594d782fc8581",
+  "recipe": [
+    2.0,
+    3,
+    48,
+    0.18,
+    2.0
+  ],
+  "reference": "48e2d0336d084ffd7107b6843a8b2dddae7f052e0ebd58ba55b7b949968ae160",
+  "scores": {
+    "fitted": {
+      "auc": 0.88947,
+      "changes": {
+        "alone": {
+          "causes": 8,
+          "entity": 2,
+          "implied": 7,
+          "new": 36,
+          "owners": 9,
+          "wrong": 14
+        },
+        "conditioned": {
+          "causes": 7,
+          "entity": 2,
+          "implied": 6,
+          "new": 13,
+          "owners": 6,
+          "wrong": 0
+        },
+        "fixed_reduction": {
+          "causes": 45,
+          "entity": 21,
+          "implied": 33,
+          "new": 155,
+          "owners": 44,
+          "wrong": 22
+        },
+        "uncertain_only": {
+          "causes": 1,
+          "entity": 1,
+          "implied": 1,
+          "new": 4,
+          "owners": 3,
+          "wrong": 0
+        },
+        "unconditional_skip": {
+          "causes": 0,
+          "entity": 0,
+          "implied": 0,
+          "new": 0,
+          "owners": 0,
+          "wrong": 0
+        }
+      },
+      "counts": {
+        "need_probe": 212,
+        "provisional_skip": 426,
+        "ranked": 2264
+      }
+    },
+    "held_group": {
+      "auc": 0.86142,
+      "changes": {
+        "alone": {
+          "causes": 8,
+          "entity": 2,
+          "implied": 5,
+          "new": 36,
+          "owners": 10,
+          "wrong": 33
+        },
+        "conditioned": {
+          "causes": 5,
+          "entity": 1,
+          "implied": 3,
+          "new": 11,
+          "owners": 5,
+          "wrong": 2
+        },
+        "fixed_reduction": {
+          "causes": 45,
+          "entity": 21,
+          "implied": 33,
+          "new": 155,
+          "owners": 44,
+          "wrong": 22
+        },
+        "uncertain_only": {
+          "causes": 1,
+          "entity": 1,
+          "implied": 1,
+          "new": 4,
+          "owners": 3,
+          "wrong": 1
+        },
+        "unconditional_skip": {
+          "causes": 0,
+          "entity": 0,
+          "implied": 0,
+          "new": 0,
+          "owners": 0,
+          "wrong": 0
+        }
+      },
+      "counts": {
+        "need_probe": 212,
+        "provisional_skip": 410,
+        "ranked": 2264
+      }
+    },
+    "held_study": {
+      "auc": 0.85622,
+      "changes": {
+        "alone": {
+          "causes": 6,
+          "entity": 2,
+          "implied": 5,
+          "new": 29,
+          "owners": 7,
+          "wrong": 35
+        },
+        "conditioned": {
+          "causes": 4,
+          "entity": 1,
+          "implied": 3,
+          "new": 9,
+          "owners": 5,
+          "wrong": 1
+        },
+        "fixed_reduction": {
+          "causes": 45,
+          "entity": 21,
+          "implied": 33,
+          "new": 155,
+          "owners": 44,
+          "wrong": 22
+        },
+        "uncertain_only": {
+          "causes": 1,
+          "entity": 1,
+          "implied": 1,
+          "new": 4,
+          "owners": 3,
+          "wrong": 0
+        },
+        "unconditional_skip": {
+          "causes": 0,
+          "entity": 0,
+          "implied": 0,
+          "new": 0,
+          "owners": 0,
+          "wrong": 0
+        }
+      },
+      "counts": {
+        "need_probe": 212,
+        "provisional_skip": 399,
+        "ranked": 2264
+      }
+    }
+  },
+  "training": 3762
+}
