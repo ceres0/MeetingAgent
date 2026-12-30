@@ -6,15 +6,18 @@ import {
   sub,
   badge,
   hint,
-  api,
-  path,
   version,
   stamp,
   dialog,
 } from "./ui.js";
 import { reviewDraft } from "./review-draft.js";
 import { comparisonCards, distinctPassages } from "./review-pair.js";
-import { pointers, sentenceDialog, snippet } from "./review-sentence.js";
+import {
+  pointers,
+  sentenceDialog,
+  snippet,
+  sentenceInspector,
+} from "./review-sentence.js";
 
 // Keep the earlier answer immutable. Work one item at a time so a closed
 // review does not queue the remaining items or any hidden model outputs.
@@ -52,40 +55,6 @@ export function partialNotice(result) {
     " 条未通过数值、单位或日期检查。请对照完整原话。"
   );
 }
-function inspector(doc, revision, snapshot, check) {
-  return async function inspect(row, text, signal) {
-    check();
-    const info = await api(
-      path("/review-sentence", doc),
-      {
-        ...snapshot,
-        text,
-        refs: row.refs,
-        strict_evidence: true,
-      },
-      "POST",
-      signal,
-    );
-    check();
-    if (
-      !info.read_only ||
-      info.requests !== 0 ||
-      info.strict_evidence !== true ||
-      info.content_revision !== revision ||
-      !Object.hasOwn(names, info.state) ||
-      info.state === "skipped" ||
-      !Array.isArray(info.refs) ||
-      info.refs.length !== row.refs.length ||
-      !row.refs.every((ref) => info.refs.includes(ref))
-    ) {
-      throw Object.assign(Error("核对结果与当前回答不一致，已清除。"), {
-        name: "Outdated",
-      });
-    }
-    return info;
-  };
-}
-
 // A completely withdrawn response has no text that can be offered as a
 // starting point. Use only the declared citations, never review_evidence
 // (which may include context) or any text reflected on a warning.
@@ -156,7 +125,7 @@ function sourceDraft(result, doc) {
     {
       quotationsOnly: true,
       partial: "原回答已全部撤下。本次仅摘录勾选的原话，请结合上下文核实。",
-      inspect: inspector(doc, revision, snapshot, check),
+      inspect: sentenceInspector(doc, revision, snapshot, check),
       valid: () => current() && writer.box.isConnected,
       stale: () => {
         writer.clear();
@@ -401,7 +370,7 @@ function reviewRows(items, practice = false, partial = "") {
             name: "Outdated",
           });
       };
-      const inspect = inspector(doc, revision, snapshot, check);
+      const inspect = sentenceInspector(doc, revision, snapshot, check);
       const done = [];
       receipts.replaceChildren();
       try {

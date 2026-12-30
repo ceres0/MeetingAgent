@@ -415,6 +415,87 @@ try {
   await click("核对这一句");
   await window.getByText("未见明确冲突", { exact: true }).waitFor();
   assert.deepEqual(practiceCalls[9].refs, ["t3", "t8"]);
+  assert.equal(practiceCalls[9].strict_evidence, true);
+  await click("对照日常核对");
+  const methods = window.getByRole("group", { name: "查看同句核对结果" });
+  await methods.waitFor();
+  assert.equal(practiceCalls.length, 11);
+  assert.deepEqual(practiceCalls[10], {
+    ...practiceCalls[9],
+    strict_evidence: false,
+  });
+  const expandedMode = methods.getByRole("button", { name: /扩大范围/ });
+  const usualMode = methods.getByRole("button", { name: /日常核对/ });
+  assert.equal(await usualMode.getAttribute("aria-pressed"), "true");
+  await expandedMode.click();
+  assert.equal(await expandedMode.getAttribute("aria-pressed"), "true");
+  await usualMode.click();
+  assert.equal(practiceCalls.length, 11);
+  await check("one statement both readings");
+  await shot("side-by-side-review-phone");
+  await p.setViewportSize({ width: 1240, height: 870 });
+  await shot("side-by-side-review");
+  await wording.fill("另一句待核实的说法。");
+  assert.equal(await methods.count(), 0);
+  assert.equal(await window.locator(".sentence-outcome").textContent(), "");
+  // Reject a receipt that refers to different evidence, even if the
+  // same revision and word-for-word input would otherwise be present.
+  const wider = window.getByRole("checkbox", { name: "扩大检查范围" });
+  await wider.uncheck();
+  await wording.fill("终端版本已经更新，旨在减少晚高峰误扫付款码的风险。");
+  await click("核对这一句");
+  const challenge = window.getByRole("button", { name: "对照扩大范围" });
+  await challenge.waitFor({ state: "visible" });
+  await challenge.click();
+  await methods.waitFor();
+  assert.deepEqual(practiceCalls.at(-1), {
+    ...practiceCalls.at(-2),
+    strict_evidence: true,
+  });
+  await expandedMode.click();
+  assert.match(await expandedMode.innerText(), /建议回看|需留意/);
+  assert.equal(await wider.isChecked(), false);
+  await check("two reviews on conflicting goal");
+  await shot("scope-contrast");
+  await click("核对这一句");
+  await challenge.waitFor({ state: "visible" });
+  await p.route(
+    gate,
+    async (r) => {
+      const res = await r.fetch();
+      const body = await res.json();
+      await r.fulfill({
+        response: res,
+        json: { ...body, refs: ["t1"], reason: "不应出现的错位说明" },
+      });
+    },
+    { times: 1 },
+  );
+  await challenge.click();
+  await window.getByText(/上下文已变化/).waitFor();
+  assert.equal(await methods.count(), 0);
+  assert(!(await window.innerText()).includes("不应出现的错位说明"));
+  await click("核对这一句");
+  await challenge.waitFor({ state: "visible" });
+  let answerLater;
+  const untilEdit = new Promise((resolve) => {
+    answerLater = resolve;
+  });
+  await p.route(
+    gate,
+    async (r) => {
+      await untilEdit;
+      await r.abort().catch(() => {});
+    },
+    { times: 1 },
+  );
+  const sentCompare = p.waitForRequest(gate);
+  await challenge.click();
+  await sentCompare;
+  await wording.fill("已修改，旧的对照不再有效。");
+  answerLater();
+  assert.equal(await methods.count(), 0);
+  assert.equal(await window.locator(".sentence-outcome").textContent(), "");
   await click("关闭并清空");
   await p.setViewportSize({ width: 1440, height: 960 });
   await home();

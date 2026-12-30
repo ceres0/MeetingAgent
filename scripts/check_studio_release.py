@@ -90,6 +90,10 @@ def main():
         "index.html",
         "assistant.js",
         "review-sentence.js",
+        "review-answer.js",
+        "review-draft.js",
+        "review-pair.js",
+        "review-source.js",
         "mark.svg",
         "main.js",
         "audio.js",
@@ -121,7 +125,18 @@ def main():
         reached = reachable_files(web)
     except ValueError as exc:
         parser.error(str(exc))
-    if not {"main.js", "assistant.js", "review-sentence.js"} <= reached:
+    if (
+        not {
+            "main.js",
+            "assistant.js",
+            "review-sentence.js",
+            "review-answer.js",
+            "review-draft.js",
+            "review-pair.js",
+            "review-source.js",
+        }
+        <= reached
+    ):
         parser.error("Multi-turn review not imported from Studio")
     for name in sorted(required | reached):
         if not (web / name).is_file():

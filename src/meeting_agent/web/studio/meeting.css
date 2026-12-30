@@ -1972,6 +1972,58 @@
   background: #ffe0ae;
   color: #402d16;
 }
+.compare-action {
+  display: flex;
+  gap: 6px 14px;
+  flex-wrap: wrap;
+  align-items: center;
+  border-top: 1px solid var(--stroke);
+  padding-top: 8px;
+}
+.compare-action .tiny {
+  flex: 1 1 180px;
+  line-height: 1.6;
+}
+.check-scope-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+.check-scope {
+  text-align: left;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 8px;
+  padding: 11px 13px;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--card, white);
+  color: var(--body);
+  line-height: 1.5;
+  border: 1px solid var(--stroke);
+  border-radius: 10px;
+}
+.check-scope .tiny {
+  color: inherit;
+}
+.check-scope:hover {
+  border-color: var(--accent);
+}
+.check-scope[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--tint);
+  color: var(--accent-strong);
+}
+@media (max-width: 470px) {
+  .check-scope {
+    font-size: 13px;
+    padding: 9px 11px;
+  }
+  .compare-action {
+    align-items: flex-start;
+  }
+}
 .sentence-outcome:empty {
   display: none;
 }

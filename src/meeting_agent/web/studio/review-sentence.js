@@ -20,6 +20,49 @@ import {
   buttons,
 } from "./ui.js";
 
+const states = {
+  check: "建议回看原话",
+  notice: "有一处需留意",
+  uncertain: "未能对齐",
+  unconfirmed: "未见明确冲突",
+};
+
+export function sentenceInspector(doc, revision, snapshot, check) {
+  return async function inspect(row, text, signal, strict = true) {
+    check();
+    const info = await api(
+      path("/review-sentence", doc),
+      {
+        ...snapshot,
+        text,
+        refs: row.refs,
+        strict_evidence: strict,
+      },
+      "POST",
+      signal,
+    );
+    check();
+    if (
+      info?.read_only !== true ||
+      info.requests !== 0 ||
+      info.strict_evidence !== strict ||
+      info.content_revision !== revision ||
+      !Object.hasOwn(states, info.state) ||
+      !Number.isSafeInteger(info.context_count) ||
+      info.context_count < 0 ||
+      info.context_count > 24 ||
+      !Array.isArray(info.refs) ||
+      info.refs.length !== row.refs.length ||
+      !row.refs.every((ref) => info.refs.includes(ref))
+    ) {
+      throw Object.assign(Error("核对结果与当前回答不一致，已清除。"), {
+        name: "Outdated",
+      });
+    }
+    return info;
+  };
+}
+
 const highlights = {
   voice: "表态来源",
   contrast: "对照发言",
@@ -133,6 +176,7 @@ export function sentenceDialog(turn, refs = [], draft = "", expanded = false) {
   });
   text.value = draft;
   const strict = choice("扩大检查范围", expanded, changed);
+  const nextMode = span("muted tiny", "");
   const checkboxes = [];
   let generation = 0;
   const picks = div("evidence-picks");
@@ -221,96 +265,194 @@ export function sentenceDialog(turn, refs = [], draft = "", expanded = false) {
     picks,
     sub("每段最多 1,000 字。邻近发言只供对照，不会自动补进引用。"),
   );
+  let pending = null;
+  function invalidate() {
+    generation++;
+    nextMode.textContent = "";
+    pending?.abort();
+    pending = null;
+  }
+  function renderReading(response, body) {
+    const nodes = pointers(response.review_evidence);
+    const later = response.later_ref && S.byId.get(response.later_ref);
+    body.replaceChildren(
+      row(
+        badge(
+          states[response.state] || "请复核",
+          response.state === "unconfirmed" ? "sea" : "gold",
+        ),
+        span(
+          "muted tiny",
+          "已选 " +
+            response.refs.length +
+            " 段，另查 " +
+            response.context_count +
+            " 段上下文",
+        ),
+      ),
+      h("p", "flow-text", response.reason),
+      ...(response.detail && response.reason !== response.detail
+        ? [sub(response.detail)]
+        : []),
+      ...nodes.map(({ turn: source, loc, title, outside }) =>
+        div(
+          "sentence-proof",
+          row(
+            h("strong", {}, title),
+            span(
+              "muted tiny",
+              (source.speaker || "未标注") + " · " + stamp(source),
+            ),
+            outside && badge("未引用", "gold"),
+          ),
+          snippet(source, loc),
+          outside && addToReview(source),
+        ),
+      ),
+      ...(later
+        ? [
+            div(
+              "sentence-proof",
+              h("strong", {}, "后续更正 · " + stamp(later)),
+              h("p", "flow-text", later.text),
+              addToReview(later),
+            ),
+          ]
+        : []),
+    );
+  }
+  function showBoth(a, b) {
+    const sorted = a.strict_evidence ? [b, a] : [a, b];
+    const body = div("stack-tight");
+    const buttons = [];
+    const active = sorted.indexOf(b);
+    const same =
+      a.state === b.state && a.issue === b.issue && a.detail === b.detail;
+    nextMode.textContent = "此项只影响下次核对。";
+    function select(index) {
+      buttons.forEach((element, j) =>
+        element.setAttribute("aria-pressed", String(index === j)),
+      );
+      renderReading(sorted[index], body);
+    }
+    for (const [i, answer] of sorted.entries()) {
+      const mode = i ? "扩大范围" : "日常核对";
+      buttons.push(
+        btn(
+          [h("strong", {}, mode), span("tiny", states[answer.state])],
+          () => select(i),
+          "check-scope",
+          null,
+          { "aria-pressed": String(i === active) },
+        ),
+      );
+    }
+    const toggle = h(
+      "div",
+      {
+        class: "check-scope-options",
+        role: "group",
+        "aria-label": "查看同句核对结果",
+      },
+      buttons,
+    );
+    result.replaceChildren(
+      h(
+        "strong",
+        {},
+        a.state !== b.state
+          ? "两种核对结果不同"
+          : same
+            ? "两种核对结果相同"
+            : "处理相同，核对理由不同",
+      ),
+      toggle,
+      sub("同一句话、相同引文。点选查看各自依据，切换时不发出请求。"),
+      body,
+    );
+    select(active);
+    buttons[active].focus({ preventScroll: true });
+    result.scrollIntoView({ block: "center", behavior: "instant" });
+  }
   const action = btn(
     "核对这一句",
     async () => {
-      const selection = near.filter((v) => chosen.has(v.id)).map((v) => v.id);
-      const id = ++generation;
+      invalidate();
+      const id = generation;
+      const strictFirst = strict.node.checked;
+      const selection = near.filter((v) => chosen.has(v.id));
+      const refs = selection.map((v) => v.id);
+      const snapshot = version(doc);
+      const statement = text.value.trim();
+      const controller = new AbortController();
+      pending = controller;
+      const visible = () =>
+        dialog.open && result.isConnected && generation === id;
+      function check() {
+        if (
+          !visible() ||
+          doc !== S.doc ||
+          revision !== doc.content_revision ||
+          snapshot.source_revision !== doc.source_revision ||
+          snapshot.base_revision !== doc.revision ||
+          statement !== text.value.trim() ||
+          strict.node.checked !== strictFirst ||
+          refs.length !== chosen.size ||
+          selection.some((t) => S.byId.get(t.id) !== t || !chosen.has(t.id))
+        ) {
+          throw Object.assign(Error("发言或选择已变化，请重新核对。"), {
+            name: "Outdated",
+          });
+        }
+      }
+      const inspect = sentenceInspector(doc, revision, snapshot, check);
+      const read = (kind) =>
+        inspect({ refs }, statement, controller.signal, kind);
       result.replaceChildren(sub("正在核对出处…"));
       try {
-        const response = await api(path("/review-sentence", doc), {
-          ...version(doc),
-          text: text.value.trim(),
-          refs: selection,
-          strict_evidence: strict.node.checked,
-        });
-        if (!dialog.open || !result.isConnected || generation !== id) return;
-        if (
-          S.doc !== doc ||
-          revision !== doc.content_revision ||
-          response.content_revision !== revision
-        ) {
-          result.replaceChildren(
-            hint("发言已经更新，请关闭后重新选择。", "alert"),
-          );
-          return;
-        }
-        const nodes = pointers(response.review_evidence);
-        const later = response.later_ref && S.byId.get(response.later_ref);
-        const status = {
-          check: "建议回看原话",
-          notice: "有一处需留意",
-          uncertain: "未能对齐",
-          unconfirmed: "未见明确冲突",
-        };
-        result.replaceChildren(
-          row(
-            badge(
-              status[response.state] || "请复核",
-              response.state === "unconfirmed" ? "sea" : "gold",
-            ),
-            span(
-              "muted tiny",
-              "已选 " +
-                selection.length +
-                " 段，另查 " +
-                response.context_count +
-                " 段上下文",
-            ),
-          ),
-          h("p", "flow-text", response.reason),
-          ...(response.detail && response.reason !== response.detail
-            ? [sub(response.detail)]
-            : []),
-          ...nodes.map(({ turn: source, loc, title, outside }) =>
-            div(
-              "sentence-proof",
-              row(
-                h("strong", {}, title),
-                span(
-                  "muted tiny",
-                  (source.speaker || "未标注") + " · " + stamp(source),
-                ),
-                outside && badge("未引用", "gold"),
-              ),
-              snippet(source, loc),
-              outside && addToReview(source),
-            ),
-          ),
-          ...(later
-            ? [
-                div(
-                  "sentence-proof",
-                  h("strong", {}, "后续更正 · " + stamp(later)),
-                  h("p", "flow-text", later.text),
-                  addToReview(later),
-                ),
-              ]
-            : []),
+        const first = await read(strictFirst);
+        if (!visible()) return;
+        const body = div("stack-tight");
+        renderReading(first, body);
+        const message = span(
+          "muted tiny",
+          "只在当前工作台再核对一次，不请求生成模型。",
         );
+        const compare = btn(
+          strictFirst ? "对照日常核对" : "对照扩大范围",
+          async () => {
+            if (!visible()) return;
+            message.textContent = "正在使用相同引文核对…";
+            try {
+              const second = await read(!strictFirst);
+              if (visible()) showBoth(first, second);
+            } catch (error) {
+              if (!visible()) return;
+              if (error.name === "Outdated" || error.status === 409) {
+                result.replaceChildren(
+                  hint("上下文已变化，请重新打开核对窗口。", "alert"),
+                );
+                return;
+              }
+              message.textContent =
+                "未完成对照，已保留首次结果。" + error.message;
+            }
+          },
+          "plain link sm",
+        );
+        result.replaceChildren(body, div("compare-action", compare, message));
         sources.open = false;
         result.focus({ preventScroll: true });
         result.scrollIntoView({ block: "center", behavior: "instant" });
-      } catch (e) {
-        if (dialog.open && result.isConnected && generation === id)
-          result.replaceChildren(hint(e.message, "alert"));
+      } catch (err) {
+        if (visible()) result.replaceChildren(hint(err.message, "alert"));
       }
     },
     "btn primary",
     "search",
   );
   function changed() {
-    generation++;
+    invalidate();
     result.replaceChildren();
     syncChoices();
   }
@@ -434,7 +576,7 @@ export function sentenceDialog(turn, refs = [], draft = "", expanded = false) {
       "最多 800 字。并列两件事时，也请检查是否有因果依据。",
     ),
     sources,
-    strict.view,
+    div("row wrap", strict.view, nextMode),
     result,
     buttons(btn("关闭并清空", closeModal, "plain"), action),
   );
@@ -445,7 +587,7 @@ export function sentenceDialog(turn, refs = [], draft = "", expanded = false) {
     picks.scrollTop = Math.max(0, selected.closest("label").offsetTop - 32);
   const cleanup = () => {
     if (dialog.open && box.isConnected) return;
-    generation++;
+    invalidate();
     text.value = "";
     lookup.value = "";
     matches.replaceChildren();
