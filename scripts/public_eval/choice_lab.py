@@ -10,6 +10,7 @@ from scripts.public_eval.enterprise_verify import require
 VIEW = Path(__file__).with_name("choice_view.html")
 OUT = PUBLIC.parent / "review-lab.html"
 STUDIES = (
+    ("turns", "第十一批", "1.78", "1.76", ("linked", "guarded", "sparse")),
     ("round", "第十批", "1.76", "1.74", ("responsive", "cautious", "restricted")),
     ("scope", "第九批", "1.74", "1.72", ("contextual", "careful", "narrow")),
     ("balance", "第八批", "1.72", "1.70", ("adaptive", "prudent", "precise")),
@@ -48,7 +49,10 @@ def summary(item):
         methods["recover_only"] = "恢复与硬检查"
 
     def part(basis):
-        scope = data[basis]
+        scope = data[basis].copy()
+        if key == "turns":
+            require(scope.pop("exhaustive") == scope["linked"], "different forced execution")
+
         ref = scope["previous"]
         require(set(methods) == set(scope), "missing method")
         require(

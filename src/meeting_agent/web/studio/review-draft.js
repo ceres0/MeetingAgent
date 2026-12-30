@@ -1,3 +1,4 @@
+import { quoteBatch } from "./review-batch.js";
 import { excerptSource } from "./review-source.js";
 import { h, div, btn, sub, badge, label, choice, copy, stamp } from "./ui.js";
 
@@ -17,6 +18,7 @@ export function reviewDraft(
   },
 ) {
   const drafts = [];
+  let batch = null;
   const output = h("div", { class: "review-excerpt-output", hidden: true });
   const progress = h("div", {
     class: "tiny muted",
@@ -51,6 +53,7 @@ export function reviewDraft(
     progress.textContent =
       "已选 " + chosen().length + " / " + rows.length + " 条";
     preview.disabled = !chosen().length;
+    batch?.refresh();
   }
 
   function source(r, use) {
@@ -125,7 +128,10 @@ export function reviewDraft(
     drafts.push(d);
     const active = () => valid() && box.open && text.isConnected;
     function input() {
+      batch?.changed();
       d.controller?.abort();
+      d.controller = null;
+      d.reviewed = false;
       d.version++;
       d.verified = null;
       d.verifiedSource = null;
@@ -180,7 +186,7 @@ export function reviewDraft(
         ),
       );
     }
-    function use(turn, range = null) {
+    function use(turn, range = null, focus = true) {
       if (!active()) {
         stale();
         return;
@@ -196,63 +202,71 @@ export function reviewDraft(
       citations.open = false;
       input();
       updateScope();
-      text.focus();
+      if (focus) text.focus();
     }
-    const check = btn(
-      "重新核对",
-      async () => {
-        if (!active()) {
-          stale();
-          return;
-        }
-        const current = ++d.version;
-        const value = text.value.trim();
+    async function verify(automatic = false) {
+      if (!automatic) batch?.stop();
+      if (d.controller || check.disabled) return false;
+      if (!active()) {
+        stale();
+        return;
+      }
+      const current = ++d.version;
+      const value = text.value.trim();
+      if (
+        quotationsOnly &&
+        (d.source === r.source || !value || value !== quoteOf(d))
+      ) {
+        stale();
+        return;
+      }
+      const controller = new AbortController();
+      d.controller = controller;
+      check.disabled = true;
+      batch?.refresh();
+      note.textContent = "核对中…";
+      try {
+        const selected = d.source;
+        const response = await inspect(
+          { refs: selected.map((t) => t.id) },
+          value,
+          controller.signal,
+        );
         if (
-          quotationsOnly &&
-          (d.source === r.source || !value || value !== quoteOf(d))
-        ) {
+          current !== d.version ||
+          d.source !== selected ||
+          text.value.trim() !== value
+        )
+          return;
+        if (!active()) {
+          if (text.isConnected && box.open) stale();
+          return;
+        }
+        reflect(response);
+        reset();
+        return true;
+      } catch (err) {
+        if (current !== d.version || !box.open || !text.isConnected) return;
+        if (!valid() || err.status === 409 || err.name === "Outdated") {
           stale();
           return;
         }
-        const controller = new AbortController();
-        d.controller = controller;
-        note.textContent = "核对中…";
-        try {
-          const selected = d.source;
-          const response = await inspect(
-            { refs: selected.map((t) => t.id) },
-            value,
-            controller.signal,
-          );
-          if (
-            current !== d.version ||
-            d.source !== selected ||
-            text.value.trim() !== value
-          )
-            return;
-          if (!active()) {
-            if (text.isConnected && box.open) stale();
-            return;
-          }
-          reflect(response);
-          reset();
-        } catch (err) {
-          if (current !== d.version || !box.open || !text.isConnected) return;
-          if (!valid() || err.status === 409 || err.name === "Outdated") {
-            stale();
-            return;
-          }
-          note.textContent = err.message;
-        } finally {
-          if (d.controller === controller) d.controller = null;
+        note.textContent = err.message;
+      } finally {
+        if (d.controller === controller) {
+          d.controller = null;
+          if (current === d.version && !d.verified) check.disabled = false;
+          batch?.refresh();
         }
-      },
-      "btn sm",
-      "search",
-      { "aria-label": "重新核对第 " + r.number + " 条" },
-    );
+      }
+      return false;
+    }
+    const check = btn("重新核对", () => verify(), "btn sm", "search", {
+      "aria-label": "重新核对第 " + r.number + " 条",
+    });
     function reflect(v) {
       const matched = v.state === "unconfirmed";
+      d.reviewed = v.state !== "empty";
       d.verified = matched ? text.value.trim() : null;
       d.verifiedSource = matched ? d.source : null;
       pick.node.checked = false;
@@ -270,6 +284,37 @@ export function reviewDraft(
         " ",
         matched ? "对照原话后手动勾选。" : v.detail || v.reason,
       );
+    }
+    if (quotationsOnly) {
+      const turn = r.source[0];
+      const size = Array.from(turn.text.trim()).length;
+      d.open = () => {
+        citations.open = true;
+        citations.querySelector("summary").focus();
+        citations.scrollIntoView({ block: "nearest", behavior: "instant" });
+      };
+      d.fillable = () =>
+        !d.text.value &&
+        size >= 2 &&
+        size <= 800 &&
+        !citations.querySelector('.quote-toggle[aria-expanded="true"]');
+      d.fill = () => use(turn, null, false);
+      d.ready = () =>
+        !d.reviewed &&
+        !d.controller &&
+        !check.disabled &&
+        d.source !== r.source &&
+        text.value.trim() === quoteOf(d);
+      d.cancel = () => {
+        if (!d.controller) return;
+        d.version++;
+        d.controller.abort();
+        d.controller = null;
+        note.textContent = "已停止，可重新核对。";
+        check.disabled = false;
+      };
+      d.verify = verify;
+      citations.addEventListener("click", () => batch?.refresh());
     }
     reflect(info);
     text.addEventListener("input", input);
@@ -387,6 +432,8 @@ export function reviewDraft(
     body.focus();
   }
   function clear() {
+    batch?.stop();
+    batch = null;
     for (const d of drafts) {
       d.version++;
       d.controller?.abort();
@@ -432,7 +479,16 @@ export function reviewDraft(
       return;
     }
     if (!drafts.length) {
-      editor.replaceChildren(...rows.map((r, i) => card(r, reviews[i])));
+      const parts = rows.map((r, i) => card(r, reviews[i]));
+      if (quotationsOnly && drafts.length > 1) {
+        batch = quoteBatch(
+          drafts,
+          () => valid() && box.open && box.isConnected,
+          stale,
+        );
+        parts.unshift(batch.panel);
+      }
+      editor.replaceChildren(...parts);
       box.scrollIntoView({ block: "start", behavior: "instant" });
       reset();
     }

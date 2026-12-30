@@ -1400,6 +1400,90 @@ try {
   assert.equal(await repair.locator("input:checked").count(), 0);
   assert.equal(await previewOnly.count(), 0);
   assert.equal(await repair.getByLabel("第 8 条核对副本").inputValue(), "");
+  {
+    // One check at a time, over the original words only. Pausing must
+    // preserve completed reviews and never preselect text for copying.
+    const batch = repair.locator(".quote-batch");
+    const atBatch = queries.length;
+    await batch.getByText("按署名找原话", { exact: true }).click();
+    await batch.getByRole("button", { name: "财务部 · 到第 8 段核对" }).click();
+    assert(
+      await repair
+        .getByRole("button", { name: "第 8 条摘用第 8 段原话", exact: true })
+        .isVisible(),
+    );
+    await repair
+      .getByRole("button", { name: "第 8 条摘用第 8 段原话", exact: true })
+      .click();
+    await batch.getByRole("button", { name: "补入整段原话" }).click();
+    await batch.getByText(/已补入 7 段/).waitFor();
+    const readings = await repair
+      .locator("textarea")
+      .evaluateAll((ns) => ns.map((n) => n.value));
+    assert.equal(readings.length, 8);
+    assert(readings.every((s) => s && !s.includes("超限改述")));
+    assert.equal(queries.length, atBatch);
+    assert.equal(await repair.locator("input:checked").count(), 0);
+    let releaseReview;
+    const gateReview = new Promise((resolve) => {
+      releaseReview = resolve;
+    });
+    const waitSecond = (route) =>
+      route.request().postDataJSON().refs[0] === "t2"
+        ? gateReview.then(() => route.abort())
+        : route.continue();
+    await page.route("**/review-sentence", waitSecond);
+    const secondSeen = page.waitForRequest(
+      (r) =>
+        r.url().endsWith("/review-sentence") &&
+        r.postDataJSON().refs[0] === "t2",
+    );
+    const doBatch = batch.getByRole("button", { name: "依次严格核对" });
+    await doBatch.click();
+    await secondSeen;
+    await batch.getByRole("button", { name: "停止核对" }).click();
+    await batch.getByText(/已停止。已完成/).waitFor();
+    await page.unroute("**/review-sentence", waitSecond);
+    releaseReview();
+    await batch.getByText(/已核对 1 \/ 8/).waitFor();
+    assert.deepEqual(
+      queries.slice(atBatch).map((x) => x.refs),
+      [["t1"], ["t2"]],
+    );
+    assert.equal(await repair.locator("input:checked").count(), 0);
+    await doBatch.click();
+    await batch.getByText(/本次核对 7 段/).waitFor({ timeout: 20000 });
+    const checked = queries.slice(atBatch);
+    assert.deepEqual(
+      checked.map((x) => x.refs),
+      ["t1", "t2", "t2", "t3", "t4", "t5", "t6", "t7", "t8"].map((k) => [k]),
+    );
+    assert(
+      checked.every(
+        (q) =>
+          q.strict_evidence === true &&
+          q.text === readings[Number(q.refs[0].slice(1)) - 1],
+      ),
+    );
+    assert(await doBatch.isDisabled());
+    assert.equal(await repair.locator("input:checked").count(), 0);
+    assert(await repair.getByRole("button", { name: "预览所选" }).isDisabled());
+    await page.setViewportSize({ width: 360, height: 800 });
+    await batch.scrollIntoViewIfNeeded();
+    assert(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth + 1));
+    await page.screenshot({ path: join(out, "source-batch-phone.png") });
+    await page.setViewportSize({ width: 1280, height: 860 });
+    await repair
+      .getByRole("button", { name: "撤销第 8 条摘用", exact: true })
+      .click();
+    assert.equal(await repair.getByLabel("第 8 条核对副本").inputValue(), "");
+    assert(
+      await repair
+        .getByRole("checkbox", { name: "加入第 8 条", exact: true })
+        .isDisabled(),
+    );
+    summary.serialSourceCheck = true;
+  }
   await button("清空摘录并返回列表").click();
   await repair.getByLabel("第 8 条核对副本").waitFor({ state: "detached" });
   page.off("request", onReview);

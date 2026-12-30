@@ -191,6 +191,20 @@ jobs:
           uv run --frozen --extra codex python -m scripts.public_eval.round_losses
           uv run --frozen --extra codex python -m scripts.public_eval.round_cost
           uv run --frozen --extra codex python -m scripts.public_eval.choice_lab
+      - name: Verify dated dialogues, frozen controls and alternative readings
+        run: |
+          uv run --frozen --extra codex python -m scripts.public_eval.turns_panels
+          uv run --frozen --extra codex python -m scripts.public_eval.turns_boundaries
+          uv run --frozen --extra codex python -m scripts.public_eval.turns_features
+          uv run --frozen --extra codex python -m scripts.public_eval.turns_encoder
+          uv run --frozen --extra codex python -m scripts.public_eval.turns_regression
+          uv run --frozen --extra codex python -m scripts.public_eval.turns_report
+          uv run --frozen --extra codex python -m scripts.public_eval.turns_queue
+          uv run --frozen --extra codex python -m scripts.public_eval.turns_slices
+          uv run --frozen --extra codex python -m scripts.public_eval.turns_length
+          uv run --frozen --extra codex python -m scripts.public_eval.turns_exhaustive
+          uv run --frozen --extra codex python -m scripts.public_eval.turns_cost
+          uv run --frozen --extra codex python -m scripts.public_eval.turns_diagnostics
       - name: Keep the version comparison in sync with the measured results
         run: uv run --extra codex python -m scripts.public_eval.field_scorecard
       - run: uv run --extra codex ruff check .
@@ -242,6 +256,11 @@ jobs:
           OPENBLAS_NUM_THREADS: "1"
           MKL_NUM_THREADS: "1"
         run: uv run --frozen --extra speech --group speech-eval python -m scripts.public_eval.round_fit
+      - name: Refit the two evidence views across ten completed cohorts
+        env:
+          OPENBLAS_NUM_THREADS: "1"
+          MKL_NUM_THREADS: "1"
+        run: uv run --frozen --extra speech --group speech-eval python -m scripts.public_eval.turns_fit
       - name: Preserve reports even on failure
         if: always()
         uses: actions/upload-artifact@v4

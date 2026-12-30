@@ -1,0 +1,83 @@
+{
+  "actions": "919aef8ab3bace98c460545524b1a60dd7a9518703dcc503f3bc9437337969ae",
+  "counts": {
+    "exhaustive": {
+      "alignments": 150,
+      "paths": 132,
+      "prior_scores": 1,
+      "ranks": 115,
+      "requests": 116,
+      "scores": 150,
+      "sequences": 33,
+      "structural": 172
+    },
+    "guarded": {
+      "alignments": 150,
+      "paths": 132,
+      "prior_scores": 1,
+      "ranks": 115,
+      "requests": 116,
+      "scores": 144,
+      "sequences": 27,
+      "structural": 172
+    },
+    "linked": {
+      "alignments": 150,
+      "paths": 132,
+      "prior_scores": 1,
+      "ranks": 115,
+      "requests": 116,
+      "scores": 150,
+      "sequences": 33,
+      "structural": 172
+    },
+    "new_strict": {
+      "alignments": 83,
+      "paths": 68,
+      "ranks": 68,
+      "requests": 116,
+      "scores": 77,
+      "sequences": 9,
+      "structural": 83
+    },
+    "recover_only": {
+      "alignments": 150,
+      "paths": 132,
+      "prior_scores": 1,
+      "ranks": 115,
+      "requests": 116,
+      "scores": 117,
+      "structural": 172
+    },
+    "sparse": {
+      "alignments": 150,
+      "paths": 132,
+      "prior_scores": 1,
+      "ranks": 115,
+      "requests": 116,
+      "scores": 141,
+      "sequences": 24,
+      "structural": 172
+    },
+    "uniform": {
+      "alignments": 150,
+      "paths": 132,
+      "prior_scores": 1,
+      "ranks": 115,
+      "requests": 116,
+      "scores": 132,
+      "sequences": 15,
+      "structural": 172
+    },
+    "uniform_high": {
+      "alignments": 150,
+      "paths": 132,
+      "prior_scores": 1,
+      "ranks": 115,
+      "requests": 116,
+      "scores": 126,
+      "sequences": 9,
+      "structural": 172
+    }
+  }
+}

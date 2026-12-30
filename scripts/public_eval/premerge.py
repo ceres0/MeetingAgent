@@ -149,6 +149,8 @@ GATES = {
         "Run the Python regression suite",
         "Verify the multi-publisher roundtable holdout and paired decisions",
         "Refit the clause and scope decision models using the sparse observations",
+        "Verify dated dialogues, frozen controls and alternative readings",
+        "Refit the two evidence views across ten completed cohorts",
         "Verify product journeys, correction, recovery and delivery receipts",
     ),
     "studio-browser": ("Check web formatting and lint", "Run the Studio browser suite"),

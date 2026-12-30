@@ -14,6 +14,9 @@
 
 ## 本次分支的判定
 
+- [1.78](turns-study.md)在 2,962 份旧请求和 116 份新请求上保留 1.76 的判断。候选比 1.76 有改善，但相对 1.56 误拦多 8/97，无法满足 2 个百分点约束。工程检查通过不足以证明可以无人复核地信任结论。建议保留发布分支，单独验收被撤下回答的原文核对、离线安装和数据恢复。
+- [1.76.0 的 CI](https://github.com/ceres0/MeetingAgent/actions/runs/52654679171)对应 [78fbcf0](https://github.com/ceres0/MeetingAgent/commit/78fbcf011715960f7b357569e37acc7586a542ac)。主线 9f767c4 与候选的合入预演得到相同文件树，六种状态的升级和回退、25 个原版测试通过。这个记录只覆盖上述提交。
+
 - [1.76](round-study.md)在同一组新回答上保留 1.74 的日常动作。完整候选误拦相对 1.74 多 2.91 个百分点，未启用。工程合入时要区分“可追溯、可回退”与“业务质量达标”。若要求交付策略在每批新材料上都不超过累计误拦上限，当前证据不满足。应另核对[失败回答的处理](guide.md#怎样核对跨轮改述)、[标签分歧](field-validation/round-readers.json)和[格式损失](field-validation/round-formats.json)。
 - [1.74.0 的 CI](https://github.com/ceres0/MeetingAgent/actions/runs/52631601099)对应 [7f46a22](https://github.com/ceres0/MeetingAgent/commit/7f46a22a6e2437b7b165d2812ba8b04bac41b73e)，两项成功。与主线 9f767c4 隔离预演得到相同文件树，六种状态的升级和回退、25 个原版测试通过。后续提交单独复验。
 - [1.74 实际交付](scope-study.md)沿用 1.72 的判断。第九批旧策略误拦相对 1.56 高 2.72 个百分点，完整候选高 4.35 个百分点。未启用该候选。合入前可复核[分歧界限](field-validation/scope-uncertainty.json)和[转写疑点](field-validation/scope-audit.json)。
@@ -51,7 +54,7 @@ printf 'Report %s/check.json\n' "$work"
 
 - 核对最后的两个远端提交与报告中的 `git.base`、`git.head`。只接受主线是候选祖先、`git merge-tree --write-tree` 结果与候选文件树相同的路径。并行提交需要先重建候选。工作树有受跟踪修改时不运行。
 - 脚本检查历史路径和净差异里的本地资料目录、数据库、环境配置及部分密钥扩展名。仍需逐次筛查新增内容、提交元数据、会议原文和密钥。文件名检查无法证明内容安全。
-- `--ci` 从 1.76 开始要求在上述导出命令里包含运行编号和工作流名。验证本次推送来自目标仓库的 `checks`、分支和提交。两项作业必须完成并成功，链接中的运行和作业编号需吻合。还核对 7 个必要步骤，覆盖版本、Python 回归、最近的盲测复算、模型重拟合、产品场景、前端规范和浏览器测试。缺失、跳过或重复均不能通过。如果工作流改名，请一并核对[验收脚本](../../scripts/public_eval/premerge.py)的清单及[测试](../../tests/studio/test_premerge.py)。旧版通过记录仍对应旧版条件。导出文件本身没有签名，接受前应打开链接复核。当前提交的回执放在工作树外，避免为提交自身结果而改变候选版本。
+- `--ci` 从 1.76 开始要求在上述导出命令里包含运行编号和工作流名。验证本次推送来自目标仓库的 `checks`、分支和提交。两项作业必须完成并成功，链接中的运行和作业编号需吻合。从 1.78 起核对 9 个必要步骤，覆盖版本、Python 回归、最近的盲测复算、模型重拟合、产品场景、前端规范和浏览器测试。缺失、跳过或重复均不能通过。如果工作流改名，请一并核对[验收脚本](../../scripts/public_eval/premerge.py)的清单及[测试](../../tests/studio/test_premerge.py)。旧版通过记录仍对应旧版条件。导出文件本身没有签名，接受前应打开链接复核。当前提交的回执放在工作树外，避免为提交自身结果而改变候选版本。
 - 随后验收从两个 Git 对象解出的新旧程序、下表中的六步升级以及启动选项。部署还应在实际网关做 Host、Origin、鉴权和协议检查。另有临时本机 TLS 代理回归 `.venv/bin/python -B -m scripts.public_eval.check_studio_proxy`，需可用的本机 Apache 和 OpenSSL。脚本只试验本机回环，不修改真实代理。
 
 [1.60.0 的双作业结果](https://github.com/ceres0/MeetingAgent/actions/runs/52446409159)对应 [4c15bf7](https://github.com/ceres0/MeetingAgent/commit/4c15bf7e1aa801b95e0977bd3e8f1c1d71d04042)。每个后续构建仍须独立通过上述流程。
