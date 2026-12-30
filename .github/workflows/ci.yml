@@ -298,6 +298,22 @@ jobs:
           uv run --frozen --extra codex python -m scripts.public_eval.briefings_cost
           uv run --frozen --extra codex python -m scripts.public_eval.briefings_intervals
           uv run --frozen --extra codex python -m scripts.public_eval.briefings_lookup
+      - name: Verify industrial discussion evidence, blocked claims and label sensitivity
+        run: |
+          uv run --frozen --extra codex python -m scripts.public_eval.operators_panels
+          uv run --frozen --extra codex python -m scripts.public_eval.operators_boundaries
+          uv run --frozen --extra codex python -m scripts.public_eval.operators_features
+          uv run --frozen --extra codex python -m scripts.public_eval.operators_aliases
+          uv run --frozen --extra codex python -m scripts.public_eval.operators_regression
+          uv run --frozen --extra codex python -m scripts.public_eval.operators_report
+          uv run --frozen --extra codex python -m scripts.public_eval.operators_checks
+          uv run --frozen --extra codex python -m scripts.public_eval.operators_slices
+          uv run --frozen --extra codex python -m scripts.public_eval.operators_reconstruction
+          uv run --frozen --extra codex python -m scripts.public_eval.operators_reliability
+          uv run --frozen --extra codex python -m scripts.public_eval.operators_cost
+          uv run --frozen --extra codex python -m scripts.public_eval.operators_intervals
+          uv run --frozen --extra codex python -m scripts.public_eval.operators_lookup
+          uv run --frozen --extra codex python -m scripts.public_eval.operators_fragility
       - name: Keep the version comparison in sync with the measured results
         run: uv run --extra codex python -m scripts.public_eval.field_scorecard
       - run: uv run --extra codex ruff check .
@@ -374,6 +390,11 @@ jobs:
           OPENBLAS_NUM_THREADS: "1"
           MKL_NUM_THREADS: "1"
         run: uv run --frozen --extra speech --group speech-eval python -m scripts.public_eval.briefings_fit
+      - name: Refit the local reconsideration model on eighteen closed studies
+        env:
+          OPENBLAS_NUM_THREADS: "1"
+          MKL_NUM_THREADS: "1"
+        run: uv run --frozen --extra speech --group speech-eval python -m scripts.public_eval.operators_fit
       - name: Preserve reports even on failure
         if: always()
         uses: actions/upload-artifact@v4

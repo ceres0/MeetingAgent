@@ -162,6 +162,8 @@ GATES = {
         "Refit local slot coordinates on sixteen closed studies",
         "Check repeated company speakers, two reading passes and quote comparisons",
         "Refit evidence comparisons on seventeen completed studies",
+        "Verify industrial discussion evidence, blocked claims and label sensitivity",
+        "Refit the local reconsideration model on eighteen closed studies",
         "Verify product journeys, correction, recovery and delivery receipts",
     ),
     "studio-browser": ("Check web formatting and lint", "Run the Studio browser suite"),

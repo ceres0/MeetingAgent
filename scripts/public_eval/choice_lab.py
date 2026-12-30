@@ -10,6 +10,7 @@ from scripts.public_eval.enterprise_verify import require
 VIEW = Path(__file__).with_name("choice_view.html")
 OUT = PUBLIC.parent / "review-lab.html"
 STUDIES = (
+    ("operators", "第十九批", "1.94", "1.92", ("reconciled", "considered", "guarded_review")),
     ("briefings", "第十八批", "1.92", "1.90", ("compared", "measured", "reserved_pair")),
     ("roundtables", "第十七批", "1.90", "1.88", ("traced", "careful_trace", "narrow_trace")),
     ("dialogues", "第十六批", "1.88", "1.86", ("grounded", "corroborated_topic", "cautious_topic")),
@@ -78,7 +79,7 @@ def summary(item):
             no_organization="关闭执行机构核对",
             no_qualifier="关闭保留范围复核",
         )
-    if key in ("dialogues", "roundtables", "briefings"):
+    if key in ("dialogues", "roundtables", "briefings", "operators"):
         methods.update(
             targeted="复验 1.85 完整",
             fixed_both="双分数固定 1.25",
@@ -89,7 +90,7 @@ def summary(item):
             no_organization="关闭执行机构核对",
             no_qualifier="关闭保留范围复核",
         )
-    if key in ("roundtables", "briefings"):
+    if key in ("roundtables", "briefings", "operators"):
         del methods["targeted"]
         methods.update(
             grounded="复验 1.87 完整",
@@ -100,7 +101,7 @@ def summary(item):
             joint="新分数固定 2.0",
             joint_high="新分数固定 2.5",
         )
-    if key == "briefings":
+    if key in ("briefings", "operators"):
         del methods["grounded"]
         methods.update(
             traced="复验 1.89 完整",
@@ -111,9 +112,22 @@ def summary(item):
             no_appeal="关闭反向核对",
             no_witness="关闭补充证据",
         )
+    if key == "operators":
+        for k in ("traced", "no_further", "no_appeal", "no_witness"):
+            del methods[k]
+        methods.update(
+            compared="复验 1.91 首选",
+            cautious_fixed="复议固定 0",
+            mid_fixed="复议固定 0.5",
+            wide_fixed="复议固定 1.0",
+            no_context_gate="复议固定 1.5",
+            keep_stops="关闭新增放回",
+            no_direct="关闭角色与目的检查",
+            no_grammar="关闭语法歧义复议",
+        )
     if key == "summit":
         methods["attributed"] = "复验 1.81 完整"
-    if key in ("summit", "industry", "dialogues", "roundtables", "briefings"):
+    if key in ("summit", "industry", "dialogues", "roundtables", "briefings", "operators"):
         methods.update(
             flat="固定 1.25",
             no_probe="关闭分句复核",
@@ -136,6 +150,7 @@ def summary(item):
             "dialogues",
             "roundtables",
             "briefings",
+            "operators",
         ):
             require(
                 scope.pop("current") == scope["previous"]
@@ -168,7 +183,7 @@ def summary(item):
         )
 
     interval = None
-    if key in ("industry", "dialogues", "roundtables", "briefings"):
+    if key in ("industry", "dialogues", "roundtables", "briefings", "operators"):
         interval = load(PUBLIC / (key + "-intervals.json"))
         require(
             interval["study"] == sha(path.read_bytes())

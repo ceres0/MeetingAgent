@@ -1,0 +1,337 @@
+{
+  "analyses": {
+    "considered": {
+      "compared": {
+        "disputed": 41,
+        "distinct": 129,
+        "fp": {
+          "best": -364,
+          "current": -200,
+          "minimum": null,
+          "passes": true,
+          "worst": -190
+        },
+        "miss": {
+          "best": 2,
+          "current": 3,
+          "minimum": null,
+          "passes": false,
+          "worst": 3
+        }
+      },
+      "joint": {
+        "disputed": 41,
+        "distinct": 129,
+        "fp": {
+          "best": -664,
+          "current": -500,
+          "minimum": null,
+          "passes": true,
+          "worst": -390
+        },
+        "miss": {
+          "best": 3,
+          "current": 4,
+          "minimum": null,
+          "passes": false,
+          "worst": 6
+        }
+      },
+      "mid_fixed": {
+        "disputed": 41,
+        "distinct": 129,
+        "fp": {
+          "best": -264,
+          "current": -100,
+          "minimum": null,
+          "passes": true,
+          "worst": -90
+        },
+        "miss": {
+          "best": 2,
+          "current": 3,
+          "minimum": null,
+          "passes": false,
+          "worst": 3
+        }
+      },
+      "old": {
+        "disputed": 41,
+        "distinct": 129,
+        "fp": {
+          "best": -54,
+          "current": 100,
+          "minimum": 2,
+          "passes": false,
+          "worst": 500
+        },
+        "miss": {
+          "best": -21,
+          "current": -19,
+          "minimum": null,
+          "passes": true,
+          "worst": -15
+        }
+      },
+      "previous": {
+        "disputed": 41,
+        "distinct": 129,
+        "fp": {
+          "best": -264,
+          "current": -200,
+          "minimum": null,
+          "passes": true,
+          "worst": -190
+        },
+        "miss": {
+          "best": -3,
+          "current": -3,
+          "minimum": null,
+          "passes": true,
+          "worst": -3
+        }
+      },
+      "uniform": {
+        "disputed": 41,
+        "distinct": 129,
+        "fp": {
+          "best": -164,
+          "current": -100,
+          "minimum": null,
+          "passes": true,
+          "worst": -90
+        },
+        "miss": {
+          "best": -1,
+          "current": -1,
+          "minimum": null,
+          "passes": true,
+          "worst": -1
+        }
+      }
+    },
+    "guarded_review": {
+      "compared": {
+        "disputed": 41,
+        "distinct": 129,
+        "fp": {
+          "best": -364,
+          "current": -200,
+          "minimum": null,
+          "passes": true,
+          "worst": -190
+        },
+        "miss": {
+          "best": 4,
+          "current": 5,
+          "minimum": null,
+          "passes": false,
+          "worst": 5
+        }
+      },
+      "joint": {
+        "disputed": 41,
+        "distinct": 129,
+        "fp": {
+          "best": -664,
+          "current": -500,
+          "minimum": null,
+          "passes": true,
+          "worst": -390
+        },
+        "miss": {
+          "best": 5,
+          "current": 6,
+          "minimum": null,
+          "passes": false,
+          "worst": 8
+        }
+      },
+      "mid_fixed": {
+        "disputed": 41,
+        "distinct": 129,
+        "fp": {
+          "best": -264,
+          "current": -100,
+          "minimum": null,
+          "passes": true,
+          "worst": -90
+        },
+        "miss": {
+          "best": 4,
+          "current": 5,
+          "minimum": null,
+          "passes": false,
+          "worst": 5
+        }
+      },
+      "old": {
+        "disputed": 41,
+        "distinct": 129,
+        "fp": {
+          "best": -54,
+          "current": 100,
+          "minimum": 2,
+          "passes": false,
+          "worst": 500
+        },
+        "miss": {
+          "best": -19,
+          "current": -17,
+          "minimum": null,
+          "passes": true,
+          "worst": -13
+        }
+      },
+      "previous": {
+        "disputed": 41,
+        "distinct": 129,
+        "fp": {
+          "best": -264,
+          "current": -200,
+          "minimum": null,
+          "passes": true,
+          "worst": -190
+        },
+        "miss": {
+          "best": -1,
+          "current": -1,
+          "minimum": null,
+          "passes": true,
+          "worst": -1
+        }
+      },
+      "uniform": {
+        "disputed": 41,
+        "distinct": 129,
+        "fp": {
+          "best": -164,
+          "current": -100,
+          "minimum": null,
+          "passes": true,
+          "worst": -90
+        },
+        "miss": {
+          "best": 1,
+          "current": 1,
+          "minimum": null,
+          "passes": false,
+          "worst": 1
+        }
+      }
+    },
+    "reconciled": {
+      "compared": {
+        "disputed": 41,
+        "distinct": 129,
+        "fp": {
+          "best": -264,
+          "current": -200,
+          "minimum": null,
+          "passes": true,
+          "worst": -190
+        },
+        "miss": {
+          "best": 1,
+          "current": 1,
+          "minimum": null,
+          "passes": false,
+          "worst": 1
+        }
+      },
+      "joint": {
+        "disputed": 41,
+        "distinct": 129,
+        "fp": {
+          "best": -564,
+          "current": -500,
+          "minimum": null,
+          "passes": true,
+          "worst": -390
+        },
+        "miss": {
+          "best": 2,
+          "current": 2,
+          "minimum": null,
+          "passes": false,
+          "worst": 4
+        }
+      },
+      "mid_fixed": {
+        "disputed": 41,
+        "distinct": 129,
+        "fp": {
+          "best": -164,
+          "current": -100,
+          "minimum": null,
+          "passes": true,
+          "worst": -90
+        },
+        "miss": {
+          "best": 1,
+          "current": 1,
+          "minimum": null,
+          "passes": false,
+          "worst": 1
+        }
+      },
+      "old": {
+        "disputed": 41,
+        "distinct": 129,
+        "fp": {
+          "best": -52,
+          "current": 100,
+          "minimum": 2,
+          "passes": false,
+          "worst": 598
+        },
+        "miss": {
+          "best": -23,
+          "current": -21,
+          "minimum": null,
+          "passes": true,
+          "worst": -16
+        }
+      },
+      "previous": {
+        "disputed": 41,
+        "distinct": 129,
+        "fp": {
+          "best": -262,
+          "current": -200,
+          "minimum": null,
+          "passes": true,
+          "worst": -92
+        },
+        "miss": {
+          "best": -5,
+          "current": -5,
+          "minimum": null,
+          "passes": true,
+          "worst": -4
+        }
+      },
+      "uniform": {
+        "disputed": 41,
+        "distinct": 129,
+        "fp": {
+          "best": -162,
+          "current": -100,
+          "minimum": 3,
+          "passes": true,
+          "worst": 8
+        },
+        "miss": {
+          "best": -3,
+          "current": -3,
+          "minimum": null,
+          "passes": true,
+          "worst": -2
+        }
+      }
+    }
+  },
+  "reader": "9fd8c02aa62201519241a2e1d93a40d46cc88c42e5b79f6d3b157ebe31088f69",
+  "reference": "aa62c4318c3cd1d93c5a0bfced8d08e90216f1a8667c05bb4ba77d75d925e5d3",
+  "study": "0677323e913fe2596078f315b472cb62356216d9bc0ca57daddc1dddf1756f7a"
+}

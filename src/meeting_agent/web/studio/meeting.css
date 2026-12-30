@@ -2044,6 +2044,32 @@
   white-space: normal;
   overflow-wrap: anywhere;
 }
+.turn-search-index,
+.turn-search-pager {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.turn-search-index:not(:empty),
+.turn-search-pager:not(:empty) {
+  margin: 8px 0;
+}
+.turn-search-index .btn {
+  color: var(--accent-strong);
+  background: var(--tint);
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.turn-search-pager {
+  justify-content: space-between;
+}
+.turn-search-pager .btn {
+  font-size: 13px;
+  padding: 6px 10px;
+}
 .sentence-sources input[type="search"] {
   margin-block: 8px;
   width: 100%;

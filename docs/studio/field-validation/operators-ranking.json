@@ -1,0 +1,233 @@
+{
+  "modes": {
+    "considered": {
+      "all": {
+        "better": 0,
+        "by_stratum": [
+          {
+            "available": 1,
+            "fixed": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "routed": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "stratum": [
+              "two",
+              "effect",
+              "large"
+            ]
+          }
+        ],
+        "common": 1,
+        "fixed": {
+          "A": 1,
+          "R": 0,
+          "U": 0
+        },
+        "quota": 1,
+        "routed": {
+          "A": 1,
+          "R": 0,
+          "U": 0
+        },
+        "size": 1,
+        "worse": 0
+      },
+      "both": {
+        "better": 0,
+        "by_stratum": [
+          {
+            "available": 1,
+            "fixed": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "routed": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "stratum": [
+              "two",
+              "effect",
+              "large"
+            ]
+          }
+        ],
+        "common": 1,
+        "fixed": {
+          "A": 1,
+          "R": 0,
+          "U": 0
+        },
+        "quota": 1,
+        "routed": {
+          "A": 1,
+          "R": 0,
+          "U": 0
+        },
+        "size": 1,
+        "worse": 0
+      }
+    },
+    "guarded_review": {
+      "all": {
+        "better": 0,
+        "by_stratum": [
+          {
+            "available": 1,
+            "fixed": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "routed": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "stratum": [
+              "two",
+              "effect",
+              "large"
+            ]
+          }
+        ],
+        "common": 1,
+        "fixed": {
+          "A": 1,
+          "R": 0,
+          "U": 0
+        },
+        "quota": 1,
+        "routed": {
+          "A": 1,
+          "R": 0,
+          "U": 0
+        },
+        "size": 1,
+        "worse": 0
+      },
+      "both": {
+        "better": 0,
+        "by_stratum": [
+          {
+            "available": 1,
+            "fixed": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "routed": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "stratum": [
+              "two",
+              "effect",
+              "large"
+            ]
+          }
+        ],
+        "common": 1,
+        "fixed": {
+          "A": 1,
+          "R": 0,
+          "U": 0
+        },
+        "quota": 1,
+        "routed": {
+          "A": 1,
+          "R": 0,
+          "U": 0
+        },
+        "size": 1,
+        "worse": 0
+      }
+    },
+    "reconciled": {
+      "all": {
+        "better": 0,
+        "by_stratum": [
+          {
+            "available": 1,
+            "fixed": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "routed": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "stratum": [
+              "two",
+              "effect",
+              "large"
+            ]
+          }
+        ],
+        "common": 1,
+        "fixed": {
+          "A": 1,
+          "R": 0,
+          "U": 0
+        },
+        "quota": 1,
+        "routed": {
+          "A": 1,
+          "R": 0,
+          "U": 0
+        },
+        "size": 1,
+        "worse": 0
+      },
+      "both": {
+        "better": 0,
+        "by_stratum": [
+          {
+            "available": 1,
+            "fixed": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "routed": {
+              "A": 1,
+              "R": 0,
+              "U": 0
+            },
+            "stratum": [
+              "two",
+              "effect",
+              "large"
+            ]
+          }
+        ],
+        "common": 1,
+        "fixed": {
+          "A": 1,
+          "R": 0,
+          "U": 0
+        },
+        "quota": 1,
+        "routed": {
+          "A": 1,
+          "R": 0,
+          "U": 0
+        },
+        "size": 1,
+        "worse": 0
+      }
+    }
+  },
+  "ranking": "4f3ab0d51f73e402bf102b2479ed974ca2f109b61217f79648ff77e10e24f9bc"
+}

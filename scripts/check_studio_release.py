@@ -100,6 +100,7 @@ def main():
         "rewriting.js",
         "wording.js",
         "quote-search.js",
+        "speaker-search.js",
         "selection.js",
         "speakers.js",
         "terms.js",

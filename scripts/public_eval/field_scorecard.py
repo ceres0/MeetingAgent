@@ -86,6 +86,7 @@ def reader_study(
                 "1.87",
                 "1.89",
                 "1.91",
+                "1.93",
             )
             else " 默认"
         ),
@@ -2032,11 +2033,13 @@ def dataset():
     from scripts.public_eval.dialogues_cards import dialogues_cases
     from scripts.public_eval.executive_cards import executive_cases
     from scripts.public_eval.industry_cards import industry_cases
+    from scripts.public_eval.operators_cards import operators_cases
     from scripts.public_eval.roundtables_cards import roundtables_cases
     from scripts.public_eval.summit_cards import summit_cases
     from scripts.public_eval.trio_cards import trio_cases
     from scripts.public_eval.turns_cards import turns_cases
 
+    operators_cases(story, load, metric, reader_study)
     briefings_cases(story, load, metric, reader_study)
     roundtables_cases(story, load, metric, reader_study)
     dialogues_cases(story, load, metric, reader_study)

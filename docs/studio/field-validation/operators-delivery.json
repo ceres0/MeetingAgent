@@ -1,0 +1,173 @@
+{
+  "actions": "37bc9af2a000d698f05eee79e2b398f29d362de9e6ba91a8565d711b6dfa7038",
+  "controls": {
+    "aim": {
+      "pairs": 15,
+      "separated": 0,
+      "stopped_edited": 0,
+      "stopped_plain": 0
+    },
+    "citation": {
+      "pairs": 29,
+      "separated": 26,
+      "stopped_edited": 26,
+      "stopped_plain": 0
+    },
+    "voice": {
+      "pairs": 39,
+      "separated": 34,
+      "stopped_edited": 34,
+      "stopped_plain": 0
+    }
+  },
+  "cost": {
+    "additional": 0,
+    "alignments": 0,
+    "appeal_tests": 0,
+    "appeals": 0,
+    "asked_scores": 0,
+    "bindings": 0,
+    "blocks": 0,
+    "blocks_hit": 0,
+    "bylines": 0,
+    "bylines_hit": 0,
+    "calls": 78,
+    "confirm": 0,
+    "declarations": 0,
+    "declarations_hit": 0,
+    "discourse": 0,
+    "eligible": 0,
+    "forced": 0,
+    "frames": 0,
+    "graphs": 0,
+    "graphs_hit": 0,
+    "inferences": 0,
+    "inspected": 0,
+    "isolation": 0,
+    "isolation_hit": 0,
+    "joint": 0,
+    "joint_speaker": 0,
+    "maps": 0,
+    "ms": {
+      "p50": 7.803,
+      "p95": 29.405
+    },
+    "new_scores": 0,
+    "partially_visible": 0,
+    "paths": 0,
+    "prior_scores": 0,
+    "probes": 0,
+    "probes_hit": 0,
+    "proofs": 0,
+    "proofs_hit": 0,
+    "ranks": 0,
+    "reopened": 0,
+    "routes": 0,
+    "routes_hit": 0,
+    "scored": 0,
+    "scores": 0,
+    "sequences": 0,
+    "shown": 0,
+    "single": 0,
+    "single_hit": 0,
+    "structural": 0,
+    "topics": 0,
+    "topics_hit": 0
+  },
+  "cost_ledger": "318bedf09069b8be0538329a75f9772e4de2d030b16d1c2f7cc60499e6d6de2c",
+  "count": 78,
+  "history": "3c2205f32d1e975764c0907fe1d50a154de33ac788f5b6c2528b95e0c4c8d72a",
+  "history_count": 3642,
+  "profile": "9526bf7f9c8ceb637893d89387316f446d07a190ca4ee110ba7d4000672c284f",
+  "requests": {
+    "all_held_after_validation": 12,
+    "any_visible": 52,
+    "mixed_after": 9,
+    "mixed_reply": 12,
+    "only_supported_and_useful": 13,
+    "partial_recovery": 0,
+    "requests": 78,
+    "restored": {},
+    "risk_visible": 32,
+    "some_held": 13,
+    "supported_lost_on_error": 0,
+    "unknown_visible": 8,
+    "useful_visible": 25,
+    "whole_failed": 14,
+    "with_risk": 51
+  },
+  "scores": {
+    "A": 50,
+    "R": 72,
+    "U": 12,
+    "X": 0,
+    "by_kind": {
+      "A": [
+        39,
+        46
+      ],
+      "C": [
+        10,
+        13
+      ],
+      "O": [
+        14,
+        32
+      ],
+      "P": [
+        4,
+        4
+      ],
+      "S": [
+        6,
+        10
+      ],
+      "T": [
+        9,
+        17
+      ]
+    },
+    "errors": 46,
+    "false": 7,
+    "false_pct": 14.0,
+    "miss": 39,
+    "miss_pct": 54.167,
+    "n": 134,
+    "types": {
+      "\u4e3b\u4f53": [
+        5,
+        9
+      ],
+      "\u5171\u8bc6": [
+        0,
+        1
+      ],
+      "\u53cd\u5411": [
+        0,
+        0
+      ],
+      "\u53d1\u8a00": [
+        4,
+        7
+      ],
+      "\u663e\u56e0": [
+        2,
+        3
+      ],
+      "\u6697\u56e0": [
+        8,
+        9
+      ],
+      "\u6761\u4ef6": [
+        0,
+        1
+      ]
+    },
+    "uncertain_stopped": 4,
+    "usable": 43,
+    "warnings": 16
+  },
+  "selected": "previous",
+  "study": "0677323e913fe2596078f315b472cb62356216d9bc0ca57daddc1dddf1756f7a",
+  "version": "1.94.0"
+}

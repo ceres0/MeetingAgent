@@ -16,6 +16,48 @@ import {
 } from "../src/meeting_agent/web/studio/wording.js";
 
 import { searchOtherTurns } from "../src/meeting_agent/web/studio/quote-search.js";
+import {
+  findSpeech,
+  resultPage,
+  sourcePreview,
+} from "../src/meeting_agent/web/studio/speaker-search.js";
+{
+  const batch = Array.from({ length: 47 }, (_, i) => ({
+    id: "t" + (i + 1),
+    part: i === 23 ? 2 : 1,
+    speaker: i % 2 ? "南桥" : "南桥二组",
+    text: "南桥提交的纪要第" + i + "处",
+  }));
+  const found = findSpeech(batch, 1, "南桥", true);
+  assert.equal(found.length, 22);
+  assert.equal(findSpeech(batch, 1, "南桥").length, 46);
+  assert.equal(findSpeech(batch, 2, "南桥", true).length, 1);
+  assert.equal(findSpeech(batch, 2, "南", true).length, 0);
+  assert.equal(findSpeech(batch, 1, "  ").length, 0);
+  assert.equal(findSpeech(batch, 1, "南桥二组", true).length, 24);
+  assert.deepEqual(
+    [0, 1, 2, 3].flatMap((k) => resultPage(found, k).items),
+    found,
+  );
+  assert.equal(resultPage(found, 1000).cursor, 3);
+  assert.equal(resultPage(found, -1).cursor, 0);
+  assert.deepEqual(resultPage([]).items, []);
+  for (const shift of [0, 1, 2, 13, 14, 15, 16, 36, 89]) {
+    const row = {
+      text: "🔸".repeat(shift) + "研发组原话" + "🧩".repeat(50),
+      speaker: "徐工",
+      part: 1,
+    };
+    const label = sourcePreview(findSpeech([row], 1, "研发组")[0]);
+    assert(label.includes("研发组原话"));
+    assert.equal(
+      Array.from(label).filter(
+        (c) => c.length === 1 && /[\uD800-\uDFFF]/.test(c),
+      ).length,
+      0,
+    );
+  }
+}
 const roster = [
   { id: "t1", part: 0, text: "北区已完成首轮验收。" },
   { id: "t2", part: 1, text: "🔐设备须在周五前调试完成。" },
@@ -686,7 +728,7 @@ try {
   assert.equal(await dialog.locator(".sentence-proof").count(), 0);
   await inspect.click();
   await dialog.getByText("未见明确冲突", { exact: true }).waitFor();
-  await dialog.locator(".sentence-sources summary").click();
+  await dialog.locator(".sentence-sources > summary").click();
   await evidencePicks.nth(2).uncheck();
   await inspect.click();
   await dialog.getByText("未引用", { exact: true }).first().waitFor();
@@ -2180,6 +2222,73 @@ try {
   const lookup = dialog.getByRole("searchbox", {
     name: "查找同一文件的其他发言",
   });
+  const queryLog = [];
+  const watchLocal = (request) => {
+    if (
+      request.url().endsWith("/review-sentence") ||
+      request.url().includes("/intelligence")
+    )
+      queryLog.push(request.method());
+  };
+  page.on("request", watchLocal);
+  const searchResult = dialog.locator(".sentence-match");
+  const filterSpeaker = dialog.getByRole("checkbox", { name: "只查完整署名" });
+  const longLabel = "𠮷".repeat(100);
+  await lookup.fill(longLabel);
+  assert.equal(await lookup.inputValue(), longLabel);
+  assert.equal(
+    findSpeech([{ part: 1, text: "", speaker: longLabel }], 1, longLabel, true)
+      .length,
+    1,
+  );
+  await lookup.fill("。");
+  await dialog.getByText("1–6 / 8 段", { exact: true }).waitFor();
+  assert.equal(await searchResult.count(), 6);
+  assert(
+    await lookup.evaluate((el) =>
+      [{ isComposing: true }, { keyCode: 229 }].every((evt) => {
+        const enter = new KeyboardEvent("keydown", {
+          key: "Enter",
+          bubbles: true,
+          cancelable: true,
+          ...evt,
+        });
+        return el.dispatchEvent(enter) && el === document.activeElement;
+      }),
+    ),
+  );
+  await lookup.press("Enter");
+  assert(
+    await searchResult.first().evaluate((el) => el === document.activeElement),
+  );
+  await dialog.getByRole("button", { name: "发言查找下一页" }).press("Enter");
+  await dialog.getByText("7–8 / 8 段", { exact: true }).waitFor();
+  assert.deepEqual(
+    await searchResult.evaluateAll((rows) => rows.map((v) => v.dataset.ref)),
+    ["t7", "t8"],
+  );
+  assert(
+    await searchResult.first().evaluate((e) => e === document.activeElement),
+  );
+  assert(await dialog.evaluate((e) => e.scrollWidth <= e.clientWidth + 1));
+  await dialog.locator(".turn-search-pager").scrollIntoViewIfNeeded();
+  await page.screenshot({ path: join(out, "search-page-two.png") });
+  await dialog.getByRole("button", { name: "发言查找上一页" }).click();
+  assert.equal(await searchResult.first().getAttribute("data-ref"), "t1");
+  await dialog.getByRole("button", { name: "只看署名为财务部的发言" }).click();
+  assert.equal(await lookup.inputValue(), "财务部");
+  assert(await filterSpeaker.isChecked());
+  assert.equal(await searchResult.count(), 1);
+  assert.equal(await searchResult.first().getAttribute("data-ref"), "t8");
+  await lookup.fill("部");
+  await dialog.getByText("没有这个署名，请核对全名。").waitFor();
+  assert.equal(await searchResult.count(), 0);
+  await filterSpeaker.uncheck();
+  assert((await searchResult.count()) > 1);
+  assert.deepEqual(await checkedTurns(), beforeSearch);
+  assert.equal(await paste.inputValue(), "");
+  assert.deepEqual(queryLog, []);
+  page.off("request", watchLocal);
   await lookup.fill("供应商已报价");
   const early = dialog.locator(".sentence-match");
   assert.equal(await early.count(), 1);

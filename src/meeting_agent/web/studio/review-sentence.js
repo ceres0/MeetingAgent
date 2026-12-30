@@ -20,6 +20,8 @@ import {
   buttons,
 } from "./ui.js";
 
+import { findSpeech, resultPage, sourcePreview } from "./speaker-search.js";
+
 const states = {
   check: "建议回看原话",
   notice: "有一处需留意",
@@ -203,69 +205,177 @@ export function sentenceDialog(
     type: "search",
     placeholder: "按发言人或原话查找",
     autocomplete: "off",
-    maxlength: 72,
+    // A 100-character speaker label may use two UTF-16 units per character.
+    maxlength: 200,
     spellcheck: "false",
     "aria-label": "查找同一文件的其他发言",
   });
+  const exact = choice("只查完整署名", false, find);
+  const summary = h("span", {
+    class: "tiny muted",
+    role: "status",
+    "aria-live": "polite",
+  });
+  const paging = div("turn-search-pager");
+  const index = div("turn-search-index");
   const more =
-    doc.turns.some((v) => v.part === turn.part && !near.includes(v)) &&
+    doc.turns.some((v) => v.part === turn.part && v !== turn) &&
     h(
       "details",
       "details",
       h("summary", {}, "查找更早或更晚的发言"),
       lookup,
+      div("row wrap", exact.view, summary),
+      index,
+      paging,
       matches,
-      sub("只搜索当前文件。点选发言可定位原文，勾选后才用作依据。"),
+      sub(
+        "只搜索当前文件。同名不一定是同一人。点选只定位原文，勾选后才用作依据。",
+      ),
     );
-  function find() {
-    const term = lookup.value.trim().toLocaleLowerCase();
+
+  function fresh() {
+    if (!dialog.open || !matches.isConnected) return false;
+    if (
+      S.doc === doc &&
+      revision === doc.content_revision &&
+      S.byId.get(turn.id) === turn
+    )
+      return true;
+    paging.replaceChildren();
+    index.replaceChildren();
     matches.replaceChildren();
-    if (!term) return;
-    let n = 0;
-    for (const v of doc.turns) {
-      if (v.part !== turn.part) continue;
-      const at = v.text.toLocaleLowerCase().indexOf(term);
-      if (at < 0 && !(v.speaker || "").toLocaleLowerCase().includes(term))
-        continue;
-      if (++n > 6) break;
-      const start = Math.max(0, at - 12);
-      matches.append(
+    summary.textContent = "会议内容已更新，请重新打开核对窗口。";
+    return false;
+  }
+
+  function find() {
+    if (!fresh()) return;
+    const q = lookup.value.trim();
+    const wanted = exact.node.checked;
+    const found = findSpeech(doc.turns, turn.part, q, wanted);
+    function show(page, navigate = false) {
+      if (
+        !fresh() ||
+        lookup.value.trim() !== q ||
+        exact.node.checked !== wanted
+      )
+        return;
+      const { cursor, pages, items, start } = resultPage(found, page);
+      const visible = items.every(
+        ({ turn: v }) => S.byId.get(v.id) === v && v.part === turn.part,
+      );
+      matches.replaceChildren();
+      paging.replaceChildren();
+      if (!visible) {
+        summary.textContent = "发言位置已变化，请重新查找。";
+        return;
+      }
+      summary.textContent = !q
+        ? ""
+        : !items.length
+          ? wanted
+            ? "没有这个署名，请核对全名。"
+            : "没有匹配的发言。"
+          : start +
+            1 +
+            "–" +
+            (start + items.length) +
+            " / " +
+            found.length +
+            " 段";
+      for (const hit of items) {
+        const v = hit.turn;
+        matches.append(
+          btn(
+            [
+              h("strong", {}, (v.speaker || "未标注") + " · " + stamp(v)),
+              v.id === turn.id
+                ? span(
+                    "tiny muted",
+                    hasBaseline && initial.has(v.id)
+                      ? "当前发言 · 原引用"
+                      : "当前发言",
+                  )
+                : hasBaseline &&
+                  span(
+                    "tiny muted",
+                    initial.has(v.id) ? "原引用" : "原引用之外",
+                  ),
+              span("muted flow-text", sourcePreview(hit)),
+            ],
+            () => {
+              if (
+                !fresh() ||
+                S.byId.get(v.id) !== v ||
+                v.part !== turn.part ||
+                lookup.value.trim() !== q ||
+                exact.node.checked !== wanted
+              )
+                return;
+              const input = include(v);
+              if (!input) return;
+              more.open = false;
+              reveal(input);
+            },
+            "quick-prompt sentence-match",
+            null,
+            { "data-ref": v.id },
+          ),
+        );
+      }
+      if (pages > 1) {
+        const move = (name, n) =>
+          btn(name, () => show(n, true), "btn sm", null, {
+            "aria-label": "发言查找" + name,
+            disabled: n < 0 || n >= pages || cursor === n,
+          });
+        paging.append(
+          move("上一页", cursor - 1),
+          span("tiny muted", "第 " + (cursor + 1) + " / " + pages + " 页"),
+          move("下一页", cursor + 1),
+        );
+        if (pages > 2)
+          paging.append(
+            cursor === pages - 1 ? move("首页", 0) : move("末页", pages - 1),
+          );
+      }
+      if (navigate) matches.querySelector("button")?.focus();
+    }
+    show(0);
+  }
+  if (more) {
+    const labels = [
+      ...new Set(
+        [turn, ...incoming]
+          .map((t) => t.speaker?.trim())
+          .filter((v) => v && v.length <= lookup.maxLength),
+      ),
+    ];
+    if (labels.length) index.append(span("tiny muted", "按署名查找"));
+    for (const name of labels)
+      index.append(
         btn(
-          [
-            (v.speaker || "未标注") + " · " + stamp(v),
-            span(
-              "muted flow-text",
-              (start ? "…" : "") +
-                v.text.slice(start, start + 58) +
-                (v.text.length > start + 58 ? "…" : ""),
-            ),
-          ],
+          name,
           () => {
-            if (
-              !dialog.open ||
-              !matches.isConnected ||
-              S.doc !== doc ||
-              revision !== S.doc.content_revision ||
-              S.byId.get(v.id) !== v
-            )
-              return;
-            const input = include(v);
-            if (!input) return;
-            more.open = false;
-            reveal(input);
+            if (!fresh()) return;
+            lookup.value = name;
+            exact.node.checked = true;
+            find();
+            lookup.focus();
           },
-          "quick-prompt sentence-match",
+          "btn sm",
           null,
-          { "data-ref": v.id },
+          { "aria-label": "只看署名为" + name + "的发言" },
         ),
       );
-    }
-    if (!n) matches.append(sub("没有匹配的发言。"));
-    if (n > 6) matches.append(sub("仅显示前六处，输入更多文字可缩小范围。"));
   }
   lookup.addEventListener("input", find);
   lookup.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") e.preventDefault();
+    // A composing Enter commits the selected Chinese candidate.
+    if (e.key !== "Enter" || e.isComposing || e.keyCode === 229) return;
+    e.preventDefault();
+    matches.querySelector("button")?.focus();
   });
   const sources = h(
     "details",
@@ -787,6 +897,9 @@ export function sentenceDialog(
     invalidate();
     text.value = "";
     lookup.value = "";
+    paging.replaceChildren();
+    index.replaceChildren();
+    summary.textContent = "";
     matches.replaceChildren();
     chosen.clear();
     changes.replaceChildren();
