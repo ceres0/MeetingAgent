@@ -52,7 +52,7 @@ do
 done
 ~~~
 
-`modelpy` 是包含本机 MLX 模型运行库的 Python 路径，`reader_dir` 下存放[复读器文件](field-validation/exchange-readers.json)。新试验须先锁定程序和门槛，再用 `turns_wire --display` 导出乱序材料，提交主读后使用 `turns_wire --seal` 封存。此后才查看模型票和产品动作。两种答案顺序都读一次，额外用可逆代号变化重读。中文编码器以 CPU 批量 8 条执行，使用[登记模型](../../../scripts/public_eval/enterprise_nli.py)和 Torch 2.8.0、Transformers 4.57.6、Tokenizers 0.22.2、Safetensors 0.8.0。独立采集时间不能代替已有记录。归档复查优先使用前面的无正文步骤。
+`modelpy` 是包含本机 MLX 模型运行库的 Python 路径，`reader_dir` 下存放[复读器文件](field-validation/exchange-readers.json)。新试验须先锁定程序和门槛，再用 `turns_wire --display` 导出乱序材料，提交主读后使用 `turns_wire --seal` 封存。此后才查看模型票和产品动作。两种答案顺序都读一次，额外用可逆代号变化重读。中文编码器以 CPU 批量 8 条执行，使用[登记模型](../../scripts/public_eval/enterprise_nli.py)和 Torch 2.8.0、Transformers 4.57.6、Tokenizers 0.22.2、Safetensors 0.8.0。独立采集时间不能代替已有记录。归档复查优先使用前面的无正文步骤。
 
 ~~~sh
 "$modelpy" -B -m scripts.public_eval.turns_wire --reader "$reader_dir"
