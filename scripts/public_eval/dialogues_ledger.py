@@ -207,46 +207,57 @@ SUCCESSORS = {
     "scripts/public_eval/anchor_ledger.py": (
         "828725ac9607e63679d9825239a999a8ac114c4959f9140c1dfab591cb28bd2d",
         "5771910ab2699e6704f4b672b3504fa9bdfb833e3f336bc9ac077073e972db5d",
+        "000fd0a503d4d8699c4e843e00bf418def1cfe6e23711f833e89286849d47ce6",
     ),
     "scripts/public_eval/balance_ledger.py": (
         "e4e59806f2eabaf2021b0316d4337664827bd0743c1dbc25d6dd98b007c635c5",
         "137eb29fb51aa2cf0a55e16507f5388839333c06be0c8a615958a51b6d3f2d16",
+        "24f106fb12ce5c4c13b5e5a29d49acda2001461f2b9a86d3f2c8922241d6b763",
     ),
     "scripts/public_eval/clause_ledger.py": (
         "843406d7a0d8a612d67402fe92719a6dcf0dbfc4b3dd89d43f297e9558772628",
         "a0c1c84e532f58927f24cf40928d866228aa3d4e9580e11fb110c65ae7443d23",
+        "8619f0f4d907436d280c3bd976a5d4b0db43e0ed8dd7656f54feb0f270d959aa",
     ),
     "scripts/public_eval/executive_ledger.py": (
         "da3d1575d46cd016db6b754f758f45a5b59ce89f46542102c1cd533976aa951b",
         "f5dc02be7ab5dcee4dd43b1b3b40f5bc4b4c6cb6e3153072cc7d434270404fb8",
+        "ecd8f46266b8d5a4aa725b62465c473208a164b6d1ecd34affeedb483f649ff5",
     ),
     "scripts/public_eval/industry_ledger.py": (
         "0161e39a2f6218c48a495e6a6e81fded243a7c81e6c8f89282edf03ac0f56673",
         "fe6b5463887ec2f5f3c7c89f425d7ad6727545681579b6d4d748c1182cb23086",
+        "9dccc5f295062c4e5e34aeb469d7d8430666e9226ef59c63a5d0a9a4bb1d5d86",
     ),
     "scripts/public_eval/round_ledger.py": (
         "72d2cd05815014ff53e90514c56994d8c85295536f83ef566373d95c26754b32",
         "5c8f4c839abdef4de9dd7c0a7d04f4e667ed3a4c0fdee611ed7a1c85d9ae9480",
+        "124449f3216cc902c9b5b2a5799ecf355e724201def70b20fccd25931df8fee1",
     ),
     "scripts/public_eval/scope_ledger.py": (
         "0adb27e232d6141c87389fd1c96300ed81e7b0b3a694893b4378d19ef4f15025",
         "3971da0abcd7777a3011cf249451fa8672058e5cd566572340d63e2262b78c82",
+        "928a0a022366601b8b7e31c503c82cee333960912ea2fe06b585c3cca1e78951",
     ),
     "scripts/public_eval/summit_ledger.py": (
         "e1b998d8d3399ef61b2937c697715af4ac0e742bdf5d1ba9570dc32d4e38470a",
         "6e12a496318f3c1728cb1d4651d1c96a5e6eef9dbcb234336866196c1d312409",
+        "fdb58bd3ae5e911f0746837ce3682928ef8a81a35d5f7a221f4a3438d9bb435e",
     ),
     "scripts/public_eval/trio_ledger.py": (
         "282cfe82878e7e2bb474d0514c12384b23927449cd1684547617e779c9a07f8b",
         "2e52a7bec975a87b3804786f6ddae3deb063502989eb2c46d3a2f1b05cdf684e",
+        "905a0e90fd90c9db7616b831a6d57d7c5437bcc6dfef8511903dadf58614bd45",
     ),
     "scripts/public_eval/turns_ledger.py": (
         "05c41a388cd305bdbced41c68fb72c1265c616c35b40c4090e6a756eb5b4d52c",
         "a045279c36d068af67cf24cf6f038d2a80ab01a3671d9a3faa156ed7392ab3ff",
+        "29e605f525200894022550e3c369b1d7c797cba2bd2770cb33885e5293f496fc",
     ),
     "src/meeting_agent/studio/chain_review.py": (
         "a7184b0b2d695d033c0e7911b9ce1e73e0b15809df4d1812e0a2e430baed7bfd",
         "6ce89583b8c00c4aa551dc0f1ac298d0c045a8b4294b0ed6dee8bd75989792f5",
+        "644745ab202d4e336bd87f823e58320816effcc9aae78a18224fd96c6a26e0ad",
     ),
     "src/meeting_agent/studio/clause_policy.py": (
         "89b00f14c44ead57be2c523b8cbd73387afc52d597ae61156fda01cf858ac06d",
@@ -257,6 +268,10 @@ SUCCESSORS = {
         "25915f2cd3f63d8fb6c04c3f2ab5aed4a92fa25ea387c80ba205272c1afadb08",
         "7dae4325a9e1cc281f056f1d70b42b0fb56aefdd70b1ea8be864bdd5d8a6d7aa",
         "158026e6a2efe1b84f701bcc33e23605b00fdbb15c3787ffb6a443203c773297",
+        "842aeb19ee4d0dbf4d3cce54883522a3a8a019b605c0f95b656ba2a41636880a",
+        "60be6a504e7a2d9c7492141ea9fe64d98a54df7b54aa7b70696fb16be10b204c",
+        "8e92396078b1d4df643a2cccc65dc255a6654965a01403f12fc9c7373c7fa72d",
+        "b2957aa86a684ff4e34e1abc8c9aec9233c9cb2caf337983f317202e684c4ce9",
     ),
 }
 

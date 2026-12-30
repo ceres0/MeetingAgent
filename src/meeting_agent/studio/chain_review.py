@@ -99,18 +99,26 @@ def revisit(local, refs, text, issue, secondary):
         restored = previous.revisit(local, refs, text, issue, secondary)
         if restored:
             return restored
-    if (
+    blocked = bool(
         secondary
         and secondary[1]["route"]["action"] == "withhold"
         and not (issue == "question" and secondary[0] == "exchange_position")
-    ):
-        return None
-    result = recover(local, refs, text, issue)
-    if result or not clause_policy.paired():
-        return result
-    from meeting_agent.studio import premise_policy
+    )
+    if not blocked:
+        result = recover(local, refs, text, issue)
+        if result or not clause_policy.paired():
+            return result
+        from meeting_agent.studio import premise_policy
 
-    return premise_policy.reconsider(local, refs, text, issue, secondary)
+        if former := premise_policy.reconsider(local, refs, text, issue, secondary):
+            return former
+
+    # Only revisit a veto that survived all previously authorized checks.
+    if clause_policy.adjudicated():
+        from meeting_agent.studio import dispute_review
+
+        return dispute_review.revisit(local, refs, text, issue, secondary, clause_policy.GUARD)
+    return None
 
 
 def rank(local, refs, text, assessment, threshold):
@@ -130,8 +138,21 @@ def rank(local, refs, text, assessment, threshold):
 
 
 def review(local, refs, text, existing, *, mode, strict, permit_release=True):
-    from meeting_agent.studio import premise_policy
+    from meeting_agent.studio import dispute_review, premise_policy
 
+    if mode in dispute_review.LEVELS:
+        action = review(
+            local,
+            refs,
+            text,
+            existing,
+            mode=dispute_review.PREVIOUS[mode],
+            strict=strict,
+            permit_release=permit_release,
+        )
+        return dispute_review.resolve(
+            local, refs, text, action, mode, strict=strict, permit_release=permit_release
+        )
     paired = mode in premise_policy.VARIANTS
     result = _assess(
         local,

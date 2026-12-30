@@ -5,11 +5,15 @@ from math import fsum
 from meeting_agent.studio import clause_trace, proposition
 
 # Immutable module constants for an offline ablation, not request fields.
-GUARD = "off"
+GUARD = "reconciled"
+
+
+def adjudicated():
+    return GUARD in ("reconciled", "considered", "guarded_review")
 
 
 def paired():
-    return GUARD in ("compared", "measured", "reserved_pair")
+    return adjudicated() or GUARD in ("compared", "measured", "reserved_pair")
 
 
 def traced():
