@@ -1,4 +1,4 @@
-import { partialNotice, reviewAnswer } from "./review-answer.js";
+import { partialNotice, reviewAnswer, rejectedDraft } from "./review-answer.js";
 import { proofLinks, sentenceDialog } from "./review-sentence.js";
 import { compareTurns } from "./review-pair.js";
 import {
@@ -120,7 +120,7 @@ export async function cloud(
     if (tool === "ask" && S.unsent?.trim() === packet.question) S.unsent = "";
     S.activeJob = job;
     paint();
-    watch(job, doc);
+    watch(job, doc, tool === "ask" ? packet.question : null);
   };
   const selector = modelPicker();
   const masked = choice(
@@ -307,7 +307,10 @@ export function restoreJobs(doc) {
     }
   }
 }
-async function watch(job, doc) {
+// The original question is local to this page. The model response, the
+// masked prompt and credentials never enter the recovery state.
+const retryInput = new WeakMap();
+async function watch(job, doc, question = null) {
   const token = job.job_id + ":" + S.loading;
   if (inFlight.has(token)) return;
   inFlight.add(token);
@@ -324,6 +327,15 @@ async function watch(job, doc) {
     if (S.doc !== doc) return;
     if (job.status !== "completed") {
       S.activeJob = job;
+      if (
+        question &&
+        job.tool === "ask" &&
+        job.meeting_id === doc.meeting_id &&
+        job.content_revision === doc.content_revision &&
+        job.source_revision === doc.source_revision
+      ) {
+        retryInput.set(job, { doc, question });
+      }
       if (
         (job.error === "review_extra_sources" ||
           (valueRejections.has(job.error) && job.review_refs?.length)) &&
@@ -499,14 +511,20 @@ function rejectedSources(job) {
           job.source_revision === doc.source_revision &&
           job.content_revision === doc.content_revision,
       );
-      modal(
-        "回看未采用回答的来源",
-        hint(
-          numeric
-            ? "数值、单位或日期未通过核验，整份回答未采用。以下是本次回答涉及的原话，请对照对象和时间核实。没有保留模型改述或自动重试。"
-            : "单条回答最多引用 5 段。以下发言来自本次发送的内容，尚未核实与问题的关系。模型改述未保存，也没有自动重试。",
-          "alert",
-        ),
+      const sourceOnly = rejectedDraft(doc, ids);
+      const back = btn(
+        "清空摘录并返回列表",
+        () => {
+          if (sourceOnly?.open) {
+            sourceOnly.open = false;
+            sourceOnly.querySelector("summary")?.focus();
+          }
+        },
+        "btn sm",
+      );
+      back.hidden = true;
+      const listing = div(
+        "stack-tight",
         manual.tools &&
           sub(
             "可从同一文件选 1 到 5 段原话，自己写一句纪要核对。勾选不会提交内容，也不调用模型。",
@@ -540,10 +558,75 @@ function rejectedSources(job) {
             ),
           );
         }),
-        buttons(btn("关闭", closeModal, "btn"), manual.tools),
+      );
+      // A single sentence can have up to five sources. The separate
+      // quote tray has one row per turn, with no shared selection.
+      sourceOnly?.addEventListener("toggle", () => {
+        listing.hidden = sourceOnly.open;
+        back.hidden = !sourceOnly.open;
+        if (manual.tools)
+          for (const node of manual.tools) node.hidden = sourceOnly.open;
+      });
+      modal(
+        "回看未采用回答的来源",
+        hint(
+          numeric
+            ? "数值、单位或日期未通过核验，整份回答未采用。以下是本次回答涉及的原话，请对照对象和时间核实。没有保留模型改述或自动重试。"
+            : "单条回答最多引用 5 段。以下发言来自本次发送的内容，尚未核实与问题的关系。模型改述未保存，也没有自动重试。",
+          "alert",
+        ),
+        sourceOnly,
+        listing,
+        buttons(btn("关闭", closeModal, "btn"), back, manual.tools),
       );
     },
     "btn sm",
+  );
+}
+
+function useQuestion(doc, question, revision, job = null) {
+  if (
+    typeof question !== "string" ||
+    !question.trim() ||
+    S.doc !== doc ||
+    revision !== doc.content_revision
+  )
+    return null;
+  const source = doc.source_revision;
+  return btn(
+    "带回本地问答",
+    () => {
+      if (
+        S.doc !== doc ||
+        doc.source_revision !== source ||
+        doc.content_revision !== revision ||
+        (job && (S.activeJob !== job || !retryInput.has(job)))
+      ) {
+        toast("会议或任务已变化，请重新输入问题。", true);
+        return;
+      }
+      if (S.unsent?.trim() && S.unsent.trim() !== question.trim()) {
+        toast("输入框里还有其他草稿，已为你保留。清空后可带回原问题。", true);
+        return;
+      }
+      if (job) {
+        retryInput.delete(job);
+        S.activeJob = null;
+      }
+      S.assistant = true;
+      S.rail = "ask";
+      S.askMode = "local";
+      S.chapterStart = null;
+      S.unsent = question;
+      paint();
+      $("#question-form textarea")?.focus();
+      toast(
+        "已填入原问题，范围为本场会议。编辑后可用本地问答查找，不调用模型。",
+      );
+    },
+    "btn sm",
+    null,
+    { title: "填回本场会议的输入框，不自动查询" },
   );
 }
 
@@ -551,6 +634,7 @@ export function jobBanner() {
   const job = S.activeJob;
   if (!job) return null;
   const failed = ["failed", "interrupted"].includes(job.status);
+  const original = failed && retryInput.get(job);
   return div(
     "job-banner " + (failed ? "failed" : ""),
     failed ? icon("alert", 16) : span("spinner"),
@@ -561,9 +645,12 @@ export function jobBanner() {
         : statusText(job),
     ),
     failed && rejectedSources(job),
+    original &&
+      useQuestion(original.doc, original.question, job.content_revision, job),
     spacer(),
     failed &&
       ib("close", "收起错误", () => {
+        retryInput.delete(job);
         S.activeJob = null;
         paint();
       }),
@@ -1597,6 +1684,10 @@ function chat() {
                         ),
                         compareQuote(result, item),
                       ]),
+          result.model &&
+            result.insufficient &&
+            !result.items?.length &&
+            useQuestion(doc, m.question, result.content_revision),
           reviewAnswer(result),
           row(
             span(

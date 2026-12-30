@@ -1176,6 +1176,7 @@ try {
   const grab = blank.locator(".review-excerpt");
   const summaryAction = grab.getByText(/从原话重新整理/);
   await summaryAction.click();
+  await grab.getByLabel("第 1 条核对副本").waitFor();
   assert.equal(
     await blank.getByRole("button", { name: "复制回答" }).count(),
     0,
@@ -1335,6 +1336,76 @@ try {
   assert.equal(summary.confirmed, 4);
   assert.equal(calls, 3);
   summary.citationOverflow = true;
+  // Source navigation is not a recovered answer. Start with no selected
+  // words, and retain a reference to each verified quotation only.
+  const repair = dialog.locator(".review-excerpt");
+  const unfold = repair.getByText("从原话重新整理 · 8 段", { exact: true });
+  page.on("request", onReview);
+  const quotedAt = queries.length;
+  await unfold.click();
+  await repair.getByLabel("第 8 条核对副本").waitFor();
+  assert.equal(await repair.locator("textarea").count(), 8);
+  assert(
+    await repair
+      .locator("textarea")
+      .evaluateAll((ns) => ns.every((t) => t.readOnly && !t.value)),
+  );
+  assert.equal(await repair.locator("input:checked").count(), 0);
+  await repair.getByText(/查看第 8 段/).click();
+  for (const n of [8, 1]) {
+    await repair
+      .getByRole("button", {
+        name: "第 " + n + " 条摘用第 " + n + " 段原话",
+        exact: true,
+      })
+      .click();
+    const selected = repair.getByRole("checkbox", {
+      name: "加入第 " + n + " 条",
+      exact: true,
+    });
+    assert(await selected.isDisabled());
+    await repair
+      .getByRole("button", { name: "重新核对第 " + n + " 条", exact: true })
+      .click();
+    await selected.check({ timeout: 7500 });
+  }
+  assert.deepEqual(
+    queries.slice(quotedAt).map((x) => x.refs),
+    [["t8"], ["t1"]],
+  );
+  assert(queries.slice(quotedAt).every((q) => q.strict_evidence));
+  await repair.getByRole("button", { name: "预览所选" }).click();
+  const previewOnly = repair.getByLabel("复制前预览");
+  const recoveredText = await previewOnly.inputValue();
+  assert.match(recoveredText, /模型回答未采用.*不代表已回答问题/);
+  assert.match(recoveredText, /供应商已报价.*第 1 段/su);
+  assert.match(recoveredText, /收到结算清单.*第 8 段/su);
+  assert.doesNotMatch(recoveredText, /超限改述|第 2 段|对账/);
+  assert(recoveredText.indexOf("供应商") < recoveredText.indexOf("结算"));
+  await page.setViewportSize({ width: 360, height: 810 });
+  await previewOnly.scrollIntoViewIfNeeded();
+  assert.equal(await dialog.locator(".small-card:visible").count(), 0);
+  assert.equal(await button("用所选原话核对一句").count(), 0);
+  assert(await button("清空摘录并返回列表").isVisible());
+  assert(await dialog.evaluate((n) => n.scrollWidth <= n.clientWidth + 1));
+  await page.screenshot({ path: join(out, "refused-quotation.png") });
+  await page.keyboard.press("Escape");
+  await previewOnly.waitFor({ state: "detached" });
+  assert.equal(await repair.locator("textarea").count(), 0);
+  await page.setViewportSize({ width: 1280, height: 860 });
+  await button("模型调用记录").click();
+  await originButton.click();
+  await unfold.click();
+  await repair.getByLabel("第 8 条核对副本").waitFor();
+  assert.equal(await repair.locator("input:checked").count(), 0);
+  assert.equal(await previewOnly.count(), 0);
+  assert.equal(await repair.getByLabel("第 8 条核对副本").inputValue(), "");
+  await button("清空摘录并返回列表").click();
+  await repair.getByLabel("第 8 条核对副本").waitFor({ state: "detached" });
+  page.off("request", onReview);
+  assert.equal(calls, 3);
+  assert.equal(summary.confirmed, 4);
+  summary.refusedQuotation = true;
   const selectOriginal = (n) =>
     dialog.getByRole("checkbox", { name: "选第 " + n + " 段", exact: true });
   const ownSentence = button("用所选原话核对一句");
@@ -1422,6 +1493,23 @@ try {
       /714081|待定的金额不会写入/,
     );
     summary.wholeRejection = true;
+    await repair.getByText("从原话重新整理 · 3 段", { exact: true }).click();
+    await repair
+      .getByRole("button", { name: "第 1 条摘用第 2 段原话", exact: true })
+      .click();
+    await page.route(
+      "**/review-sentence",
+      (r) => r.fulfill({ status: 409, json: { code: "conflict" } }),
+      { times: 1 },
+    );
+    await repair
+      .getByRole("button", { name: "重新核对第 1 条", exact: true })
+      .click();
+    await dialog.getByText("原话需要更新", { exact: true }).waitFor();
+    assert.equal(await dialog.locator("textarea,input,.small-card").count(), 0);
+    assert.equal(await button("清空摘录并返回列表").count(), 0);
+    assert.equal(await button("复制所选摘录").count(), 0);
+    summary.staleReceipt = true;
   } else {
     await reduced.waitFor();
     assert.match(await reduced.innerText(), /仅保留 1 \/ 3 条/);
@@ -1479,6 +1567,65 @@ try {
     summary.independentItem = true;
   }
 
+  // Never submit on recovery, and don't replace a question the person
+  // started writing while the model was working.
+  if (await dialog.isVisible()) await page.keyboard.press("Escape");
+  const localDraft = page.getByLabel("输入会议问题");
+  const askMode = page.getByLabel("问答方式");
+  const rescue = button("带回本地问答");
+  const localCalls = [];
+  page.on("request", (req) => {
+    if (req.url().endsWith("/ask")) localCalls.push(req.postDataJSON());
+  });
+  const questionForFailure = "格式失败演练，供应商已报价吗？";
+  await askMode.selectOption("model");
+  await localDraft.fill(questionForFailure);
+  await button("发送问题").click();
+  await button("确认发送并分析").click();
+  await page
+    .locator(".job-banner.failed")
+    .getByText(/没有按约定返回/)
+    .waitFor();
+  await rescue.waitFor();
+  assert.doesNotMatch(await page.locator("body").innerText(), /不可作为答案/);
+  assert.equal(await localDraft.inputValue(), "");
+  assert.equal(summary.confirmed, 7);
+  await localDraft.fill("保留正在编辑的问题");
+  await rescue.click();
+  assert.equal(await localDraft.inputValue(), "保留正在编辑的问题");
+  assert.equal(await askMode.inputValue(), "model");
+  await localDraft.fill("");
+  await rescue.click();
+  assert.equal(await askMode.inputValue(), "local");
+  assert.equal(await localDraft.inputValue(), questionForFailure);
+  assert(await localDraft.evaluate((el) => el === document.activeElement));
+  assert.equal(summary.confirmed, 7);
+  assert.deepEqual(localCalls, []);
+  await localDraft.fill("供应商已报价吗？");
+  await button("发送问题").click();
+  await remaining.getByText("供应商已报价吗？", { exact: true }).waitFor();
+  assert.equal(localCalls.length, 1);
+  assert.equal(localCalls[0].question, "供应商已报价吗？");
+  assert.equal(localCalls[0].semantic, false);
+  assert.equal(summary.confirmed, 7);
+  await page.reload();
+  await askMode.waitFor();
+  assert.equal(await rescue.count(), 0);
+  assert.equal(await localDraft.inputValue(), "");
+  const emptyQuestion = "空回答演练，供应商已报价吗？";
+  await askMode.selectOption("model");
+  await localDraft.fill(emptyQuestion);
+  await button("发送问题").click();
+  await button("确认发送并分析").click();
+  await remaining.getByRole("button", { name: "带回本地问答" }).waitFor();
+  assert.equal(await localDraft.inputValue(), "");
+  await rescue.click();
+  assert.equal(await localDraft.inputValue(), emptyQuestion);
+  assert.equal(await askMode.inputValue(), "local");
+  assert.equal(summary.confirmed, 8);
+  assert.equal(localCalls.length, 1);
+  assert.equal(calls, 3);
+  summary.explicitLocalRecovery = true;
   assert.equal(summary.external, 0);
   assert.deepEqual(errors, []);
   assert.deepEqual(summary.violations, []);

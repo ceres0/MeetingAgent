@@ -9,6 +9,7 @@ import {
   version,
   stamp,
   dialog,
+  modal,
 } from "./ui.js";
 import { reviewDraft } from "./review-draft.js";
 import { comparisonCards, distinctPassages } from "./review-pair.js";
@@ -89,6 +90,31 @@ function sourceDraft(result, doc) {
       refs.add(id);
     }
   }
+  return sourceWriter(doc, refs)?.box ?? null;
+}
+
+// The browser must never construct drafts from a rejected payload. Use
+// only original rows, looked up by a bounded set of navigation IDs.
+export function rejectedDraft(doc, ids) {
+  if (
+    S.doc !== doc ||
+    !Array.isArray(ids) ||
+    ids.length > 8 ||
+    new Set(ids).size !== ids.length
+  )
+    return null;
+  const writer = sourceWriter(doc, new Set(ids), true);
+  if (!writer) return null;
+  const close = () => {
+    if (dialog.open && writer.box.isConnected) return;
+    writer.clear();
+    dialog.removeEventListener("close", close);
+  };
+  dialog.addEventListener("close", close);
+  return writer.box;
+}
+
+function sourceWriter(doc, refs, rejected = false) {
   const sources = doc.turns.filter((t) => refs.has(t.id));
   if (
     !sources.length ||
@@ -108,6 +134,7 @@ function sourceDraft(result, doc) {
   const revision = doc.content_revision;
   const snapshot = version(doc);
   const current = () =>
+    (!rejected || dialog.open) &&
     S.doc === doc &&
     doc.content_revision === revision &&
     doc.revision === snapshot.base_revision &&
@@ -124,16 +151,22 @@ function sourceDraft(result, doc) {
     rows.map(() => ({ state: "empty", reason: "先选原话，再核对。" })),
     {
       quotationsOnly: true,
-      partial: "原回答已全部撤下。本次仅摘录勾选的原话，请结合上下文核实。",
+      rejected,
+      partial: rejected
+        ? "模型回答未采用。以下为自行选择的原话，仅供核实，不代表已回答问题。"
+        : "原回答已全部撤下。本次仅摘录勾选的原话，请结合上下文核实。",
       inspect: sentenceInspector(doc, revision, snapshot, check),
       valid: () => current() && writer.box.isConnected,
       stale: () => {
         writer.clear();
-        writer.box.replaceWith(hint("来源已变化，请刷新后重新查看。", "alert"));
+        const warning = hint("来源已变化，请刷新后重新查看。", "alert");
+        if (rejected && dialog.open && writer.box.isConnected)
+          modal("原话需要更新", warning);
+        else writer.box.replaceWith(warning);
       },
     },
   );
-  return writer.box;
+  return writer;
 }
 
 export function reviewAnswer(result) {

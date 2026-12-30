@@ -6,7 +6,15 @@ import { h, div, btn, sub, badge, label, choice, copy, stamp } from "./ui.js";
 export function reviewDraft(
   rows,
   reviews,
-  { valid, inspect, stale, practice, partial, quotationsOnly = false },
+  {
+    valid,
+    inspect,
+    stale,
+    practice,
+    partial,
+    quotationsOnly = false,
+    rejected = false,
+  },
 ) {
   const drafts = [];
   const output = h("div", { class: "review-excerpt-output", hidden: true });
@@ -404,9 +412,11 @@ export function reviewDraft(
       quotationsOnly ? "从原话重新整理 · " + rows.length + " 段" : "整理核对稿",
     ),
     sub(
-      quotationsOnly
-        ? "这里只能摘用本次引用的原话。每段需单独核对并手动勾选。不会恢复撤下的说法，也不调用生成模型。请留意原话中的敏感信息。"
-        : "可修改副本、摘用整段或选取连续原句。点击重新核对才会提交到当前工作台，不调用模型。请对照原话后手动勾选。收起会清空副本和选择。",
+      rejected
+        ? "这里只提供来源位置，不表示原话能回答问题。可选连续原句或整段，需逐条核对和勾选。仅在工作台内核对，不调用生成模型。请检查敏感信息。收起或关闭会清空摘录。"
+        : quotationsOnly
+          ? "这里只能摘用本次引用的原话。每段需单独核对并手动勾选。不会恢复撤下的说法，也不调用生成模型。请留意原话中的敏感信息。"
+          : "可修改副本、摘用整段或选取连续原句。点击重新核对才会提交到当前工作台，不调用模型。请对照原话后手动勾选。收起会清空副本和选择。",
     ),
     editor,
     controls,

@@ -45,6 +45,10 @@ class LocalFixture:
             s not in raw for s in ("林悦", "周航", "拾光", "example.test", "13800123456", "项目甲")
         )
         ref, alias, _ = payload["turns"][0]
+        if "格式失败演练" in (payload.get("question") or ""):
+            return {"fragment": "不可作为答案的半行内容"}, 20
+        if "空回答演练" in (payload.get("question") or ""):
+            return {"items": []}, 8
         if "分开看检验与预算" in (payload.get("question") or ""):
             return {
                 "items": [
