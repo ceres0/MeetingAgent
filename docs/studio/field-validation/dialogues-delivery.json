@@ -1,0 +1,158 @@
+{
+  "actions": "492089f4261bb401c90194ca3b816fe79e0288e0d427fa791d42bdf5f2609d05",
+  "controls": {
+    "aim": {
+      "pairs": 10,
+      "separated": 0,
+      "stopped_edited": 0,
+      "stopped_plain": 1
+    },
+    "citation": {
+      "pairs": 27,
+      "separated": 26,
+      "stopped_edited": 26,
+      "stopped_plain": 0
+    },
+    "voice": {
+      "pairs": 29,
+      "separated": 27,
+      "stopped_edited": 27,
+      "stopped_plain": 0
+    }
+  },
+  "cost": {
+    "additional": 0,
+    "alignments": 0,
+    "appeals": 0,
+    "blocks": 0,
+    "blocks_hit": 0,
+    "bylines": 0,
+    "bylines_hit": 0,
+    "calls": 58,
+    "declarations": 0,
+    "declarations_hit": 0,
+    "forced": 0,
+    "graphs": 0,
+    "graphs_hit": 0,
+    "inferences": 0,
+    "isolation": 0,
+    "isolation_hit": 0,
+    "ms": {
+      "p50": 5.601,
+      "p95": 25.128
+    },
+    "partially_visible": 0,
+    "paths": 0,
+    "prior_scores": 0,
+    "probes": 0,
+    "probes_hit": 0,
+    "proofs": 0,
+    "proofs_hit": 0,
+    "ranks": 0,
+    "routes": 0,
+    "routes_hit": 0,
+    "scores": 0,
+    "sequences": 0,
+    "shown": 0,
+    "single": 0,
+    "single_hit": 0,
+    "structural": 0,
+    "topics": 0,
+    "topics_hit": 0
+  },
+  "cost_ledger": "c7c2924f73d4df8de68818787c7def4b72cb135ecbc897df35a7a6f4abc51393",
+  "count": 58,
+  "history": "bc196b4c657f5d12159efe0e0ec2e84a604ece1482b05bdecac5da6084707e8f",
+  "history_count": 3436,
+  "requests": {
+    "all_held_after_validation": 16,
+    "any_visible": 31,
+    "mixed_after": 5,
+    "mixed_reply": 10,
+    "only_supported_and_useful": 11,
+    "partial_recovery": 0,
+    "requests": 58,
+    "restored": {},
+    "risk_visible": 17,
+    "some_held": 10,
+    "supported_lost_on_error": 1,
+    "unknown_visible": 3,
+    "useful_visible": 17,
+    "whole_failed": 11,
+    "with_risk": 33
+  },
+  "scores": {
+    "A": 42,
+    "R": 39,
+    "U": 6,
+    "X": 0,
+    "by_kind": {
+      "A": [
+        32,
+        41
+      ],
+      "C": [
+        2,
+        5
+      ],
+      "O": [
+        7,
+        18
+      ],
+      "P": [
+        0,
+        1
+      ],
+      "S": [
+        2,
+        6
+      ],
+      "T": [
+        6,
+        10
+      ]
+    },
+    "errors": 27,
+    "false": 10,
+    "false_pct": 23.81,
+    "miss": 17,
+    "miss_pct": 43.59,
+    "n": 87,
+    "types": {
+      "\u4e3b\u4f53": [
+        5,
+        6
+      ],
+      "\u5171\u8bc6": [
+        0,
+        1
+      ],
+      "\u53cd\u5411": [
+        0,
+        0
+      ],
+      "\u53d1\u8a00": [
+        1,
+        3
+      ],
+      "\u663e\u56e0": [
+        0,
+        0
+      ],
+      "\u6697\u56e0": [
+        2,
+        4
+      ],
+      "\u6761\u4ef6": [
+        0,
+        1
+      ]
+    },
+    "uncertain_stopped": 3,
+    "usable": 32,
+    "warnings": 9
+  },
+  "selected": "previous",
+  "study": "bd4d7f8d1401095c71f7189a9b98598736d0bbf66d7a669740ca6ea37a9dbd76",
+  "version": "1.88.0"
+}

@@ -482,10 +482,10 @@ async function checkTradeoffs(width, theme) {
       ),
     );
   await check();
-  assert.equal(await chosen.locator("option").count(), 9);
+  assert.equal(await chosen.locator("option").count(), 10);
   assert.equal(
     await chosen.locator("option").first().textContent(),
-    "第十五批 · 60 段",
+    "第十六批 · 29 段",
   );
   assert.equal(await page.locator("#sheet .live").count(), 1);
   if (out)
@@ -504,13 +504,13 @@ async function checkTradeoffs(width, theme) {
   const actual = page.locator("#sheet .live");
   const latestBallot = JSON.parse(
     await readFile(
-      resolve(dirname(file), "field-validation/industry-evaluation.json"),
+      resolve(dirname(file), "field-validation/dialogues-evaluation.json"),
       "utf8",
     ),
   );
   const pairedIntervals = JSON.parse(
     await readFile(
-      resolve(dirname(file), "field-validation/industry-intervals.json"),
+      resolve(dirname(file), "field-validation/dialogues-intervals.json"),
       "utf8",
     ),
   );
@@ -525,7 +525,7 @@ async function checkTradeoffs(width, theme) {
     );
     assert((await block.innerText()).includes(expected.miss_pp[0].toFixed(2)));
     assert((await block.innerText()).includes(expected.false_pp[2].toFixed(2)));
-    assert((await block.innerText()).includes("59 个活动组"));
+    assert((await block.innerText()).includes("28 个活动组"));
     assert.equal(await block.locator(".zero").count(), 2);
     assert.equal(await block.locator(".threshold").count(), 1);
     assert(
@@ -534,7 +534,7 @@ async function checkTradeoffs(width, theme) {
   };
   assert.equal(await actual.getAttribute("data-key"), latestBallot.selected);
   const activeVariant =
-    latestBallot.selected === "previous" ? "targeted" : latestBallot.selected;
+    latestBallot.selected === "previous" ? "grounded" : latestBallot.selected;
   await inspectBands("scores", activeVariant, "previous");
   if (out)
     await block.screenshot({
@@ -542,14 +542,21 @@ async function checkTradeoffs(width, theme) {
     });
   await page
     .getByLabel("候选方案", { exact: true })
-    .selectOption("conservative_review");
+    .selectOption("cautious_topic");
   await page.getByLabel("比较基准", { exact: true }).selectOption("flat");
   await page.locator("#basis").selectOption("both");
-  await inspectBands("shared", "conservative_review", "flat");
+  await inspectBands("shared", "cautious_topic", "flat");
+  await page.getByLabel("比较基准", { exact: true }).selectOption("fixed_both");
+  await inspectBands("shared", "cautious_topic", "fixed_both");
   await page.locator("#cap").press("Home");
   assert((await block.innerText()).includes("+0.0 个百分点"));
   await page.locator("#reset").click();
   await inspectBands("scores", activeVariant, "previous");
+  assert.equal(await page.locator("#limit").innerText(), "8 / 42");
+  assert.equal(await actual.locator(".pill").textContent(), "超过 2 条");
+  await chosen.selectOption({ label: "第十五批 · 60 段" });
+  assert((await block.innerText()).includes("59 个活动组"));
+  assert.equal(await page.locator("#limit").innerText(), "27 / 138");
   await chosen.selectOption({ label: "第十四批 · 36 段" });
   assert(await block.isHidden());
   assert.equal(await actual.getAttribute("data-key"), "previous");
@@ -754,6 +761,25 @@ try {
     const ratios = () => p.locator("#focus .after .ratio").allTextContents();
     const choose = (name) =>
       p.locator("#choices button").filter({ hasText: name }).first().click();
+    assert.match(await p.locator("#focus h2").innerText(), /同一议题里/);
+    assert.deepEqual(await ratios(), [
+      "13 / 39",
+      "14 / 42",
+      "13 / 58",
+      "9 / 58",
+    ]);
+    if (out)
+      await p.screenshot({
+        path: resolve(out, "dialogues-summary-" + width + ".png"),
+      });
+    await choose("说话人判对");
+    assert.deepEqual(await ratios(), ["0 / 3", "5 / 6", "2 / 4"]);
+    await choose("没有数字的对话");
+    assert.deepEqual(await ratios(), ["7 / 24", "5 / 20", "6 / 15", "9 / 22"]);
+    await choose("第十六批的分歧");
+    await p.getByRole("button", { name: "共同确认", exact: true }).click();
+    assert.deepEqual(await ratios(), ["6 / 26", "10 / 33"]);
+    await choose("企业多人答问");
     assert.match(await p.locator("#focus h2").innerText(), /企业多人答问/);
     assert.deepEqual(await ratios(), [
       "60 / 126",

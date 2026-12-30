@@ -1,0 +1,299 @@
+{
+  "actions": {
+    "balanced": {
+      "covered.pass": 29,
+      "covered.stop": 9,
+      "missing.pass": 3,
+      "missing.stop": 6,
+      "unclear.pass": 2,
+      "unclear.stop": 4,
+      "unsupported.pass": 17,
+      "unsupported.stop": 16
+    },
+    "base_only": {
+      "covered.pass": 27,
+      "covered.stop": 11,
+      "missing.pass": 3,
+      "missing.stop": 6,
+      "unclear.pass": 2,
+      "unclear.stop": 4,
+      "unsupported.pass": 18,
+      "unsupported.stop": 15
+    },
+    "cautious_topic": {
+      "covered.pass": 27,
+      "covered.stop": 11,
+      "missing.pass": 3,
+      "missing.stop": 6,
+      "unclear.pass": 2,
+      "unclear.stop": 4,
+      "unsupported.pass": 16,
+      "unsupported.stop": 17
+    },
+    "corroborated_topic": {
+      "covered.pass": 26,
+      "covered.stop": 12,
+      "missing.pass": 3,
+      "missing.stop": 6,
+      "unclear.pass": 2,
+      "unclear.stop": 4,
+      "unsupported.pass": 15,
+      "unsupported.stop": 18
+    },
+    "current": {
+      "covered.pass": 29,
+      "covered.stop": 9,
+      "missing.pass": 3,
+      "missing.stop": 6,
+      "unclear.pass": 2,
+      "unclear.stop": 4,
+      "unsupported.pass": 17,
+      "unsupported.stop": 16
+    },
+    "exhaustive": {
+      "covered.pass": 25,
+      "covered.stop": 13,
+      "missing.pass": 3,
+      "missing.stop": 6,
+      "unclear.pass": 2,
+      "unclear.stop": 4,
+      "unsupported.pass": 14,
+      "unsupported.stop": 19
+    },
+    "fixed_both": {
+      "covered.pass": 23,
+      "covered.stop": 15,
+      "missing.pass": 3,
+      "missing.stop": 6,
+      "unclear.pass": 2,
+      "unclear.stop": 4,
+      "unsupported.pass": 11,
+      "unsupported.stop": 22
+    },
+    "flat": {
+      "covered.pass": 25,
+      "covered.stop": 13,
+      "missing.pass": 3,
+      "missing.stop": 6,
+      "unclear.pass": 2,
+      "unclear.stop": 4,
+      "unsupported.pass": 16,
+      "unsupported.stop": 17
+    },
+    "grounded": {
+      "covered.pass": 25,
+      "covered.stop": 13,
+      "missing.pass": 3,
+      "missing.stop": 6,
+      "unclear.pass": 2,
+      "unclear.stop": 4,
+      "unsupported.pass": 14,
+      "unsupported.stop": 19
+    },
+    "new_strict": {
+      "covered.pass": 19,
+      "covered.stop": 19,
+      "missing.pass": 2,
+      "missing.stop": 7,
+      "unclear.pass": 1,
+      "unclear.stop": 5,
+      "unsupported.pass": 9,
+      "unsupported.stop": 24
+    },
+    "no_byline": {
+      "covered.pass": 25,
+      "covered.stop": 13,
+      "missing.pass": 3,
+      "missing.stop": 6,
+      "unclear.pass": 2,
+      "unclear.stop": 4,
+      "unsupported.pass": 14,
+      "unsupported.stop": 19
+    },
+    "no_context": {
+      "covered.pass": 25,
+      "covered.stop": 13,
+      "missing.pass": 3,
+      "missing.stop": 6,
+      "unclear.pass": 2,
+      "unclear.stop": 4,
+      "unsupported.pass": 14,
+      "unsupported.stop": 19
+    },
+    "no_limit": {
+      "covered.pass": 25,
+      "covered.stop": 13,
+      "missing.pass": 3,
+      "missing.stop": 6,
+      "unclear.pass": 2,
+      "unclear.stop": 4,
+      "unsupported.pass": 14,
+      "unsupported.stop": 19
+    },
+    "no_numeric": {
+      "covered.pass": 25,
+      "covered.stop": 13,
+      "missing.pass": 3,
+      "missing.stop": 6,
+      "unclear.pass": 2,
+      "unclear.stop": 4,
+      "unsupported.pass": 13,
+      "unsupported.stop": 20
+    },
+    "no_organization": {
+      "covered.pass": 25,
+      "covered.stop": 13,
+      "missing.pass": 3,
+      "missing.stop": 6,
+      "unclear.pass": 2,
+      "unclear.stop": 4,
+      "unsupported.pass": 14,
+      "unsupported.stop": 19
+    },
+    "no_probe": {
+      "covered.pass": 25,
+      "covered.stop": 13,
+      "missing.pass": 3,
+      "missing.stop": 6,
+      "unclear.pass": 2,
+      "unclear.stop": 4,
+      "unsupported.pass": 14,
+      "unsupported.stop": 19
+    },
+    "no_proof": {
+      "covered.pass": 25,
+      "covered.stop": 13,
+      "missing.pass": 3,
+      "missing.stop": 6,
+      "unclear.pass": 2,
+      "unclear.stop": 4,
+      "unsupported.pass": 14,
+      "unsupported.stop": 19
+    },
+    "no_qualifier": {
+      "covered.pass": 25,
+      "covered.stop": 13,
+      "missing.pass": 3,
+      "missing.stop": 6,
+      "unclear.pass": 2,
+      "unclear.stop": 4,
+      "unsupported.pass": 14,
+      "unsupported.stop": 19
+    },
+    "no_recovery": {
+      "covered.pass": 25,
+      "covered.stop": 13,
+      "missing.pass": 3,
+      "missing.stop": 6,
+      "unclear.pass": 2,
+      "unclear.stop": 4,
+      "unsupported.pass": 14,
+      "unsupported.stop": 19
+    },
+    "old": {
+      "covered.pass": 30,
+      "covered.stop": 8,
+      "missing.pass": 5,
+      "missing.stop": 4,
+      "unclear.pass": 2,
+      "unclear.stop": 4,
+      "unsupported.pass": 28,
+      "unsupported.stop": 5
+    },
+    "old_numeric": {
+      "covered.pass": 25,
+      "covered.stop": 13,
+      "missing.pass": 3,
+      "missing.stop": 6,
+      "unclear.pass": 2,
+      "unclear.stop": 4,
+      "unsupported.pass": 14,
+      "unsupported.stop": 19
+    },
+    "previous": {
+      "covered.pass": 29,
+      "covered.stop": 9,
+      "missing.pass": 3,
+      "missing.stop": 6,
+      "unclear.pass": 2,
+      "unclear.stop": 4,
+      "unsupported.pass": 17,
+      "unsupported.stop": 16
+    },
+    "recover_only": {
+      "covered.pass": 28,
+      "covered.stop": 10,
+      "missing.pass": 3,
+      "missing.stop": 6,
+      "unclear.pass": 2,
+      "unclear.stop": 4,
+      "unsupported.pass": 18,
+      "unsupported.stop": 15
+    },
+    "strict": {
+      "covered.pass": 21,
+      "covered.stop": 17,
+      "missing.pass": 2,
+      "missing.stop": 7,
+      "unclear.pass": 1,
+      "unclear.stop": 5,
+      "unsupported.pass": 12,
+      "unsupported.stop": 21
+    },
+    "targeted": {
+      "covered.pass": 27,
+      "covered.stop": 11,
+      "missing.pass": 3,
+      "missing.stop": 6,
+      "unclear.pass": 2,
+      "unclear.stop": 4,
+      "unsupported.pass": 18,
+      "unsupported.stop": 15
+    },
+    "uniform": {
+      "covered.pass": 28,
+      "covered.stop": 10,
+      "missing.pass": 3,
+      "missing.stop": 6,
+      "unclear.pass": 2,
+      "unclear.stop": 4,
+      "unsupported.pass": 17,
+      "unsupported.stop": 16
+    },
+    "uniform_high": {
+      "covered.pass": 28,
+      "covered.stop": 10,
+      "missing.pass": 3,
+      "missing.stop": 6,
+      "unclear.pass": 2,
+      "unclear.stop": 4,
+      "unsupported.pass": 18,
+      "unsupported.stop": 15
+    }
+  },
+  "ballot": "781d915a5e3536b415fbe4baffdb78e6fe223313192566a1d7670b920804e251",
+  "labels": "7c94d6452a82e9eb2266242cf9ffc3ca9efd44ea3a5e015e8982dccd2923af52",
+  "n": 86,
+  "readers": {
+    "covered.AA": 31,
+    "covered.AR": 7,
+    "missing.AA": 1,
+    "missing.AR": 2,
+    "missing.RR": 4,
+    "missing.UR": 2,
+    "unclear.RA": 2,
+    "unclear.RR": 1,
+    "unclear.UA": 2,
+    "unclear.UR": 1,
+    "unsupported.RA": 11,
+    "unsupported.RR": 21,
+    "unsupported.UA": 1
+  },
+  "source": {
+    "covered": 38,
+    "missing": 9,
+    "unclear": 6,
+    "unsupported": 33
+  },
+  "windows": 29
+}

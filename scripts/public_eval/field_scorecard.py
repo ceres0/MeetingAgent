@@ -72,7 +72,8 @@ def reader_study(
         "candidate": version
         + (
             " 候选"
-            if version in ("1.69", "1.71", "1.73", "1.75", "1.77", "1.79", "1.81", "1.83", "1.85")
+            if version
+            in ("1.69", "1.71", "1.73", "1.75", "1.77", "1.79", "1.81", "1.83", "1.85", "1.87")
             else " 默认"
         ),
     }
@@ -2014,12 +2015,14 @@ def dataset():
             }
         )
 
+    from scripts.public_eval.dialogues_cards import dialogues_cases
     from scripts.public_eval.executive_cards import executive_cases
     from scripts.public_eval.industry_cards import industry_cases
     from scripts.public_eval.summit_cards import summit_cases
     from scripts.public_eval.trio_cards import trio_cases
     from scripts.public_eval.turns_cards import turns_cases
 
+    dialogues_cases(story, load, metric, reader_study)
     industry_cases(story, load, metric, reader_study)
     summit_cases(story, load, metric, reader_study)
     executive_cases(story, load, metric, reader_study)

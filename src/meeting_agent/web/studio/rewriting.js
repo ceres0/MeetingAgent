@@ -14,7 +14,7 @@ import {
   sub,
   version,
 } from "./ui.js";
-import { wordingChanges } from "./wording.js";
+import { wordingChanges, phraseMatches } from "./wording.js";
 import { sentenceDialog } from "./review-sentence.js";
 
 export function strictEvidenceOption(tool, active = false, balanced = false) {
@@ -208,6 +208,123 @@ export function localRewrite(turn, claimNotice, copyAnswer) {
   return div("quote-rewrite", controls, body);
 }
 
+function locatePhrases(item, turns, bodies, current) {
+  const host = div("quote-index");
+  let prepared = false;
+  const status = h("p", { class: "muted tiny", role: "status" });
+  const controls = div("quote-picker");
+  let active = -1;
+  function clear() {
+    bodies.forEach((p, i) => {
+      p.textContent = turns[i].text;
+    });
+    controls
+      .querySelectorAll("button")
+      .forEach((b) => b.setAttribute("aria-pressed", "false"));
+    status.replaceChildren();
+  }
+  function select(button, index, entry) {
+    clear();
+    if (!current()) {
+      host.replaceChildren(sub("原话已更新，请重新打开本次回答。"));
+      return;
+    }
+    if (active === index) {
+      active = -1;
+      return;
+    }
+    active = index;
+    button.setAttribute("aria-pressed", "true");
+    const hits = [];
+    entry.hits.forEach((match, i) => {
+      if (!match) return;
+      const turn = turns[i];
+      const text = Array.from(turn.text);
+      const mark = h("mark", { tabindex: "-1" }, match.excerpt);
+      bodies[i].replaceChildren(
+        text.slice(0, match.start).join(""),
+        mark,
+        text.slice(match.end).join(""),
+      );
+      const jump = btn(
+        (turn.speaker || "未标注发言人") +
+          " · " +
+          stamp(turn) +
+          "「" +
+          text
+            .slice(match.start, Math.min(match.end, match.start + 20))
+            .join("") +
+          (match.end - match.start > 20 ? "…" : "") +
+          "」",
+        () => {
+          if (!current()) {
+            clear();
+            host.replaceChildren(sub("原话已更新，请重新打开本次回答。"));
+            return;
+          }
+          mark.focus({ preventScroll: true });
+          mark.scrollIntoView({ block: "center" });
+        },
+        "plain link sm quote-jump",
+        null,
+      );
+      jump.setAttribute(
+        "aria-label",
+        "定位第 " + (i + 1) + " 份引用中的相同字词，" + jump.textContent,
+      );
+      hits.push(jump);
+    });
+    status.append(
+      hits.length
+        ? "找到相同字词，可定位到原话。"
+        : "没找到连续四字相同的地方。请对照下方原话，检查是否为同义改写。",
+      ...hits,
+    );
+  }
+  return {
+    host,
+    prepare() {
+      if (prepared || !current()) return;
+      prepared = true;
+      const matches = phraseMatches(
+        item.text,
+        turns.map((t) => t.text),
+      );
+      if (!matches.length) return;
+      for (const [i, entry] of matches.entries()) {
+        const labels = entry.hits.flatMap((v, j) =>
+          v ? [turns[j].speaker || "未标注发言人"] : [],
+        );
+        controls.append(
+          btn(
+            [
+              span("", entry.phrase),
+              span(
+                "tiny",
+                labels.length
+                  ? [...new Set(labels)].join("、")
+                  : "未找到相同字词",
+              ),
+            ],
+            (button) => select(button, i, entry),
+            "quote-pick",
+            null,
+            { "aria-pressed": "false" },
+          ),
+        );
+      }
+      host.append(
+        h("strong", {}, "按改述片段找原话"),
+        sub(
+          "点选片段，查看各段原话中最长的相同字词（至少四字）。说过这句话的人不一定是执行者，请另行核对因果。",
+        ),
+        controls,
+        status,
+      );
+    },
+  };
+}
+
 export function compareQuote(result, item) {
   if (
     !result.claim_checks ||
@@ -228,7 +345,16 @@ export function compareQuote(result, item) {
     turns.every(
       (t) => t.part === turns[0].part && Array.from(t.text).length <= 1000,
     );
-  return h(
+  const messages = turns.map((t) => h("p", {}, t.text));
+  const onScreen = () =>
+    S.doc === doc &&
+    revision === doc.content_revision &&
+    turns.every((t) => S.byId.get(t.id) === t);
+  const index =
+    canReview && turns.length > 1 && new Set(item.refs).size === turns.length
+      ? locatePhrases(item, turns, messages, onScreen)
+      : null;
+  const box = h(
     "details",
     {
       class: "details answer-source",
@@ -239,12 +365,13 @@ export function compareQuote(result, item) {
         turns[0].text.length <= 320,
     },
     h("summary", {}, "对照原话 · " + turns.length + " 段"),
-    turns.map((turn) =>
+    index?.host,
+    turns.map((turn, i) =>
       h(
         "blockquote",
         {},
         h("strong", {}, (turn.speaker || "未标注发言人") + " · " + stamp(turn)),
-        h("p", {}, turn.text),
+        messages[i],
       ),
     ),
     turns.length === 1 && changes(turns[0].text, item.text),
@@ -252,16 +379,16 @@ export function compareQuote(result, item) {
       btn(
         "带入本句核对",
         () => {
-          if (
-            S.doc === doc &&
-            revision === doc.content_revision &&
-            turns.every((t) => S.byId.get(t.id) === t)
-          )
-            sentenceDialog(turns[0], item.refs, item.text);
+          if (onScreen()) sentenceDialog(turns[0], item.refs, item.text);
         },
         "plain link sm",
         "search",
       ),
     sub("此处展示当前原话。点击回答后的引用可查看上下文。"),
   );
+  if (index)
+    box.addEventListener("toggle", () => {
+      if (box.open) index.prepare();
+    });
+  return box;
 }

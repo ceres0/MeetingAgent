@@ -696,6 +696,88 @@
 .answer-source blockquote p {
   white-space: pre-wrap;
 }
+
+.quote-index:not(:empty) {
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid var(--stroke);
+  border-radius: 10px;
+  background: #f8faf9;
+  text-align: left;
+}
+.quote-index > .muted {
+  margin: 5px 0 9px;
+  line-height: 1.55;
+}
+.quote-index p[role="status"]:empty {
+  display: none;
+}
+.quote-index p[role="status"] {
+  margin: 9px 0 0;
+}
+.quote-picker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+.quote-pick {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 38px;
+  background: #fff;
+  border: 1px solid #dbe2de;
+  border-radius: 8px;
+  color: var(--body);
+  text-align: left;
+  padding: 8px 10px;
+  line-height: 1.5;
+}
+.quote-pick > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.quote-pick .tiny {
+  flex: none;
+  max-width: 40%;
+  text-align: right;
+  color: #466167;
+}
+.quote-index .quote-pick[aria-pressed="true"] {
+  box-shadow: inset 3px 0 #197857;
+  background: #e4f5ef;
+  border-color: #197857;
+}
+.quote-pick:hover {
+  border-color: #197857;
+}
+.quote-index .quote-jump {
+  display: block;
+  white-space: normal;
+  text-align: left;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  height: auto;
+  line-height: 1.55;
+  padding-block: 5px;
+}
+.answer-source blockquote mark {
+  background: #ffedb2;
+  color: #44310b;
+  border-radius: 3px;
+}
+@media (max-width: 480px) {
+  .quote-pick {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .quote-pick .tiny {
+    max-width: none;
+    text-align: left;
+  }
+}
 .question-parts {
   border: 1px solid var(--stroke);
   border-radius: 12px;

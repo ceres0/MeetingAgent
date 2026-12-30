@@ -10,6 +10,7 @@ from scripts.public_eval.enterprise_verify import require
 VIEW = Path(__file__).with_name("choice_view.html")
 OUT = PUBLIC.parent / "review-lab.html"
 STUDIES = (
+    ("dialogues", "第十六批", "1.88", "1.86", ("grounded", "corroborated_topic", "cautious_topic")),
     ("industry", "第十五批", "1.86", "1.84", ("targeted", "corroborated", "conservative_review")),
     ("summit", "第十四批", "1.84", "1.82", ("investigate", "corroborate", "precise_review")),
     ("executive", "第十三批", "1.82", "1.80", ("attributed", "deliberate", "limited")),
@@ -75,9 +76,20 @@ def summary(item):
             no_organization="关闭执行机构核对",
             no_qualifier="关闭保留范围复核",
         )
+    if key == "dialogues":
+        methods.update(
+            targeted="复验 1.85 完整",
+            fixed_both="双分数固定 1.25",
+            base_only="关闭议题对齐",
+            no_context="关闭问句拆分",
+            no_proof="关闭独立来源复查",
+            no_limit="关闭约数限制",
+            no_organization="关闭执行机构核对",
+            no_qualifier="关闭保留范围复核",
+        )
     if key == "summit":
         methods["attributed"] = "复验 1.81 完整"
-    if key in ("summit", "industry"):
+    if key in ("summit", "industry", "dialogues"):
         methods.update(
             flat="固定 1.25",
             no_probe="关闭分句复核",
@@ -92,7 +104,7 @@ def summary(item):
         if key == "turns":
             require(scope.pop("exhaustive") == scope["linked"], "different forced execution")
 
-        if key in ("trio", "executive", "summit", "industry"):
+        if key in ("trio", "executive", "summit", "industry", "dialogues"):
             require(
                 scope.pop("current") == scope["previous"]
                 and scope.pop("exhaustive") == scope[arms[0]],
@@ -124,7 +136,7 @@ def summary(item):
         )
 
     interval = None
-    if key == "industry":
+    if key in ("industry", "dialogues"):
         interval = load(PUBLIC / (key + "-intervals.json"))
         require(
             interval["study"] == sha(path.read_bytes())

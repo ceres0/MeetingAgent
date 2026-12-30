@@ -156,6 +156,8 @@ GATES = {
         "Verify joint company evidence, decision probes and the shipped product",
         "Refit local evidence probes on thirteen completed cohorts",
         "Check industry speaker boundaries, both reader budgets and paired uncertainty",
+        "Validate dialogue reconstruction, paired scores and release cost",
+        "Refit the constrained alignment model on fifteen historical studies",
         "Verify product journeys, correction, recovery and delivery receipts",
     ),
     "studio-browser": ("Check web formatting and lint", "Run the Studio browser suite"),

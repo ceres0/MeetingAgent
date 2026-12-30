@@ -10,7 +10,38 @@ import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { AxeBuilder } from "@axe-core/playwright";
-import { wordingChanges } from "../src/meeting_agent/web/studio/wording.js";
+import {
+  wordingChanges,
+  phraseMatches,
+} from "../src/meeting_agent/web/studio/wording.js";
+
+const words = [
+  "🌧原料价格上涨导致二期项目延期。",
+  "设备组负责与供应商确认到货时间。",
+];
+const phrases = phraseMatches(
+  "原料价格上涨，设备组负责与供应商确认到货时间。",
+  words,
+);
+assert.deepEqual(phrases[0].hits, [
+  { start: 1, end: 7, excerpt: "原料价格上涨" },
+  null,
+]);
+assert.equal(phrases[1].hits[1].excerpt, "设备组负责与供应商确认到货时间");
+assert.equal(
+  phraseMatches("发言人A提出，2026年计划。", [
+    "发言人A改了。",
+    "2026名客户。",
+  ])[0].hits[0],
+  null,
+);
+assert.equal(phraseMatches("新项目5,312吨，三天后上线。", words).length, 2);
+assert.deepEqual(phraseMatches("第一项复议，第二项完成。", ["单段"]), []);
+assert.deepEqual(
+  phraseMatches("无效行，超出范围。", ["长".repeat(1001), "第二段"]),
+  [],
+);
+assert.deepEqual(phraseMatches("超出片段，".repeat(13), words), []);
 
 const beforeText = "🌱新仓可能延期，尚未批复。";
 const afterText = "🌱新仓将延期，已经批复。";
@@ -1354,6 +1385,103 @@ try {
     assert.equal(await earlier.count(), 0);
     assert.equal(await later.count(), 0);
     summary.adjacentQuestion = true;
+  }
+
+  {
+    const retained = {
+      ...result,
+      claim_checks: {
+        attempts: 0,
+        local_model: false,
+        not_scored: 0,
+        failed: false,
+      },
+      withheld: [],
+      claim_advice: [],
+      items: [
+        {
+          text: "原料价格上涨导致二期项目延期，设备组负责与供应商确认到货时间，安装流程也需要调整。",
+          refs: ["t2", "t1"],
+        },
+      ],
+    };
+    const block = page.locator("#ans-fragments .answer-source");
+    const switches = block.locator(".quote-pick");
+    async function mount(saved) {
+      await page.route(
+        endpoint,
+        (r) =>
+          r.fulfill({
+            json: {
+              ...doc,
+              ...saved,
+              recent_jobs: [{ ...job, job_id: "fragments", result: retained }],
+            },
+          }),
+        { times: 1 },
+      );
+      await page.reload();
+      await button("打开会议助手").click();
+      await block.locator("summary").first().click();
+    }
+    await mount({});
+    await switches.first().waitFor();
+    page.on("request", watchCompare);
+    assert.equal(await switches.count(), 3);
+    assert.deepEqual(await block.locator("blockquote p").allTextContents(), [
+      sources[1],
+      sources[0],
+    ]);
+    await switches.first().click();
+    assert.equal(
+      await block.locator("blockquote mark").textContent(),
+      cases[0].quote,
+    );
+    await block
+      .getByRole("button", { name: "定位第 2 份引用中的相同字词" })
+      .click();
+    assert(
+      await block
+        .locator("blockquote mark")
+        .evaluate((e) => document.activeElement === e),
+    );
+    await switches.nth(1).click();
+    assert.equal(
+      await block.locator("blockquote mark").textContent(),
+      cases[1].quote,
+    );
+    assert.equal(await block.locator('[aria-pressed="true"]').count(), 1);
+    assert(await block.evaluate((e) => e.scrollWidth <= e.clientWidth));
+    await page.locator("#toast").waitFor({ state: "hidden" });
+    await block.locator(".quote-index").scrollIntoViewIfNeeded();
+    await page.screenshot({ path: join(out, "fragments-mobile.png") });
+    const proofAudit = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+      .analyze();
+    assert.deepEqual(
+      proofAudit.violations.map((x) => [x.id, x.nodes[0]?.failureSummary]),
+      [],
+    );
+    await page.setViewportSize({ width: 1260, height: 875 });
+    await switches.first().click();
+    assert.equal(await block.locator("blockquote mark").count(), 1);
+    await page.screenshot({ path: join(out, "fragments-wide.png") });
+    await switches.last().click();
+    assert.equal(await block.locator("mark").count(), 0);
+    assert.match(await block.getByRole("status").innerText(), /同义改写/);
+    await switches.last().click();
+    assert.equal(await block.locator('[aria-pressed="true"]').count(), 0);
+    noRejectedWording(await block.innerHTML());
+    assert.deepEqual(compareCalls, []);
+    page.off("request", watchCompare);
+    await page.setViewportSize({ width: 360, height: 790 });
+    await mount({
+      parts: [doc.parts[0], { ...doc.parts[0], name: "另一个文件" }],
+      turns: doc.turns.map((t, i) => (i === 1 ? { ...t, part: 1 } : t)),
+    });
+    assert.equal(await switches.count(), 0);
+    await page.setViewportSize({ width: 360, height: 790 });
+    summary.byPhrase = true;
   }
 
   {

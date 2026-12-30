@@ -60,3 +60,61 @@ export function wordingChanges(source, draft) {
     revised: segments(newChars, b, keptB),
   };
 }
+
+// A locator for retained multi-source answers. No score, token remapping,
+// inferred attribution, or new citation. Compare original code points only.
+function longestPassage(source, fragment) {
+  const width = fragment.length;
+  const suffixes = new Uint16Array(width + 1);
+  let end = 0,
+    size = 3,
+    lastLetter = -1;
+  for (let i = 0; i < source.length; i++) {
+    const ch = source[i];
+    if (/\p{L}/u.test(ch)) lastLetter = i;
+    if (!content.test(ch)) {
+      suffixes.fill(0);
+      continue;
+    }
+    // Backwards to retain the suffix ending on the preceding source letter.
+    for (let j = width; j > 0; j--) {
+      const n = fragment[j - 1] === ch ? suffixes[j - 1] + 1 : 0;
+      suffixes[j] = n;
+      if (n > size && lastLetter > i - n) {
+        size = n;
+        end = i + 1;
+      }
+    }
+  }
+  if (!end) return null;
+  const excerpt = source.slice(end - size, end).join("");
+  if (/^(?:发言人|提问人|参会者|发言方)[A-Za-z]$/.test(excerpt)) return null;
+  return { start: end - size, end, excerpt };
+}
+
+export function phraseMatches(text, originals) {
+  if (
+    typeof text !== "string" ||
+    text.length > 1600 ||
+    Array.from(text).length > 800 ||
+    !Array.isArray(originals) ||
+    originals.length < 2 ||
+    originals.length > 5 ||
+    originals.some(
+      (s) =>
+        typeof s !== "string" || s.length > 2000 || Array.from(s).length > 1000,
+    )
+  )
+    return [];
+  const sources = originals.map((t) => Array.from(t));
+  // Do not cut through thousands separators or decimal points.
+  const parts = text
+    .split(/[，。！？!?；;\n]+|,(?!\d{3}(?:[^0-9]|$))/u)
+    .map((t) => t.trim())
+    .filter((t) => Array.from(t).length >= 4);
+  if (parts.length < 2 || parts.length > 12) return [];
+  return parts.map((phrase) => {
+    const fragment = Array.from(phrase);
+    return { phrase, hits: sources.map((s) => longestPassage(s, fragment)) };
+  });
+}

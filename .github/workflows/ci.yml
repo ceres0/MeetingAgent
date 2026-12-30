@@ -252,6 +252,19 @@ jobs:
           uv run --frozen --extra codex python -m scripts.public_eval.industry_reconstruction
           uv run --frozen --extra codex python -m scripts.public_eval.industry_cost
           uv run --frozen --extra codex python -m scripts.public_eval.industry_intervals
+      - name: Validate dialogue reconstruction, paired scores and release cost
+        run: |
+          uv run --frozen --extra codex python -m scripts.public_eval.dialogues_panels
+          uv run --frozen --extra codex python -m scripts.public_eval.dialogues_boundaries
+          uv run --frozen --extra codex python -m scripts.public_eval.dialogues_observations
+          uv run --frozen --extra codex python -m scripts.public_eval.dialogues_regression
+          uv run --frozen --extra codex python -m scripts.public_eval.dialogues_report
+          uv run --frozen --extra codex python -m scripts.public_eval.dialogues_checks
+          uv run --frozen --extra codex python -m scripts.public_eval.dialogues_slices
+          uv run --frozen --extra codex python -m scripts.public_eval.dialogues_reconstruction
+          uv run --frozen --extra codex python -m scripts.public_eval.dialogues_reliability
+          uv run --frozen --extra codex python -m scripts.public_eval.dialogues_cost
+          uv run --frozen --extra codex python -m scripts.public_eval.dialogues_intervals
       - name: Keep the version comparison in sync with the measured results
         run: uv run --extra codex python -m scripts.public_eval.field_scorecard
       - run: uv run --extra codex ruff check .
@@ -313,6 +326,11 @@ jobs:
           OPENBLAS_NUM_THREADS: "1"
           MKL_NUM_THREADS: "1"
         run: uv run --frozen --extra speech --group speech-eval python -m scripts.public_eval.summit_fit
+      - name: Refit the constrained alignment model on fifteen historical studies
+        env:
+          OPENBLAS_NUM_THREADS: "1"
+          MKL_NUM_THREADS: "1"
+        run: uv run --frozen --extra speech --group speech-eval python -m scripts.public_eval.dialogues_fit
       - name: Preserve reports even on failure
         if: always()
         uses: actions/upload-artifact@v4
