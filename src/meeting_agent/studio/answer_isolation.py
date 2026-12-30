@@ -1,4 +1,4 @@
-"""Bound recovery to intact, independent sentences already provided to the model.
+"""Isolate independent, original answer items after an unsupported quantity.
 
 The numeric validator still checks every item, including anything ultimately
 discarded. A reference failure invalidates the entire payload. No retry,
@@ -25,7 +25,10 @@ BIND = re.compile(
 
 
 def isolate(items, catalog, *, verifier=False):
-    """Return exact source items only. Keep original ordering and references."""
+    """Retain only a verbatim proof or a disjoint, attributed item with two supporting views."""
+    from meeting_agent.studio import clause_policy, ownership_review
+
+    expanded = clause_policy.ownership() and not verifier
     if len(items) < 2:
         return None
     refs = {r for item in items for r in item["refs"]}
@@ -54,6 +57,9 @@ def isolate(items, catalog, *, verifier=False):
             if independent_item(row["text"], evidence) and (
                 not verifier or (len(row["refs"]) == 1 and row["text"] == evidence[0]["text"])
             ):
+                keep.append(row)
+                continue
+            if expanded and ownership_review.independent(items, catalog, i):
                 keep.append(row)
                 continue
             code = "related_statement"

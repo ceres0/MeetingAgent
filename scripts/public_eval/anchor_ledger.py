@@ -16,12 +16,16 @@ DISPATCH = "src/meeting_agent/studio/clause_policy.py"
 # Later implementations are individually pinned. The recorded runs still
 # have to match the original candidate and the exact deployment switch.
 SUCCESSORS = {
+    "src/meeting_agent/studio/answer_isolation.py": (
+        "4f692b9b807168ddb0093af20220c3f893abecfb8f7c503accbb9cf23efe4a82",
+    ),
     "scripts/public_eval/clause_ledger.py": (
         "136598df47bf08b59bde51e1d41fbd0e2845be676a2cecdad09ce951a9acb432",
         "d4303e45b2822147be75760201ab99a0161f7be87cc23b746c0e01ec60a534c6",
         "d1947663c02cb5ff44fc0af5cc3e9e1053c7ae575a40a61dc74d9d561590e29d",
         "b14ea9ba20f13c8e456415df1b9a3ea118640e4100c3b483366444df7fd7debf",
         "46155a8e974323df452ce05ba8a71d1346eec5f85a5d9becc91dcc1e5204afc5",
+        "5a319dc1b442aca2b61d053b9e03b1d85659a38031ab02b1c5001b31f349b6d5",
     ),
     "scripts/public_eval/enterprise_verify.py": (
         "93347f240895530b45fea3112eb6ff22daaff30b8e5e1009bb0c7261edc7fd70",
@@ -74,6 +78,10 @@ SUCCESSORS = {
         "e00a2398cf351299e7f0d63686c747bed7a640462d7d99f0e6ec4a4d2ddbffb3",
         "c5a302e7abb90b68a3f3e0b40f150cae7be6082c6697c7fe640d03130fd72fc9",
         "8ec0abbd4a3a4c9131c96856c0c47f4de2985842436d0982cf1c9c4dadd7c325",
+        "57824001b69df90c177a82720276aafe9b1e8854479e8887464c5a9afecf24fa",
+        "b6c523da7b6e494e269f26be98e9730370b08b3a50be1e5eb67c1ebb149ba513",
+        "3a58c69e8567b4fa754c7289b84275b2c22c687ca77b6724ef4a8959f7ad2e70",
+        "0a19a8532a33ba8fd22448cae8442a3a3f34fe8f39c031d199d7b88d43e9400a",
     ),
 }
 

@@ -18,6 +18,9 @@ SHIPPED = {
 # Successor builds are diagnosed against their own frozen ledgers. Archived
 # candidate and release measurements keep their original identities.
 SUBSEQUENT = {
+    "src/meeting_agent/studio/answer_isolation.py": (
+        "4f692b9b807168ddb0093af20220c3f893abecfb8f7c503accbb9cf23efe4a82",
+    ),
     "scripts/public_eval/enterprise_verify.py": (
         "93347f240895530b45fea3112eb6ff22daaff30b8e5e1009bb0c7261edc7fd70",
         "aabdbb3bf49c7b156dc48aecae3fee2a9e409abf6a290df5e6836ca7eb129106",
@@ -73,6 +76,10 @@ SUBSEQUENT = {
         "e00a2398cf351299e7f0d63686c747bed7a640462d7d99f0e6ec4a4d2ddbffb3",
         "c5a302e7abb90b68a3f3e0b40f150cae7be6082c6697c7fe640d03130fd72fc9",
         "8ec0abbd4a3a4c9131c96856c0c47f4de2985842436d0982cf1c9c4dadd7c325",
+        "57824001b69df90c177a82720276aafe9b1e8854479e8887464c5a9afecf24fa",
+        "b6c523da7b6e494e269f26be98e9730370b08b3a50be1e5eb67c1ebb149ba513",
+        "3a58c69e8567b4fa754c7289b84275b2c22c687ca77b6724ef4a8959f7ad2e70",
+        "0a19a8532a33ba8fd22448cae8442a3a3f34fe8f39c031d199d7b88d43e9400a",
     ),
 }
 

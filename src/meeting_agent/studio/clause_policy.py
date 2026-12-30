@@ -5,12 +5,26 @@ from math import fsum
 from meeting_agent.studio import clause_trace, proposition
 
 # Immutable module constants for an offline ablation, not request fields.
-RECOVER = False
-GUARD = "off"
+GUARD = "attributed"
+
+
+def ownership():
+    return GUARD in ("attributed", "deliberate", "limited")
+
+
+# Set once in the packaged build. Never accept a mode in the user payload.
+RECOVER = ownership()
 
 
 def chained():
-    return GUARD in ("linked", "guarded", "sparse", "confirming", "tempered", "reserved")
+    return ownership() or GUARD in (
+        "linked",
+        "guarded",
+        "sparse",
+        "confirming",
+        "tempered",
+        "reserved",
+    )
 
 
 def routed():

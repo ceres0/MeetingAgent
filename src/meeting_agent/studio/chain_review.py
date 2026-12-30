@@ -50,6 +50,10 @@ def recover(local, refs, text, issue):
 def revisit(local, refs, text, issue, secondary):
     if not evidence.bounded(local, refs, text):
         return None
+    from meeting_agent.studio import clause_policy, ownership_review
+
+    if clause_policy.ownership() and ownership_review.additional(local, refs, text, False):
+        return None
     if issue == "actor":
         if secondary and secondary[1]["route"]["action"] == "withhold":
             return None
@@ -96,6 +100,11 @@ def review(local, refs, text, existing, *, mode, strict, permit_release=True):
     held = existing and existing[1]["route"]["action"] == "withhold"
     if held and (strict or not permit_release):
         return existing
+    from meeting_agent.studio import ownership_review
+
+    extended = mode in ownership_review.PROFILE
+    if extended and (conflict := ownership_review.additional(local, refs, text, strict)):
+        return existing if held else conflict
     if found := event_check.contrast(local, refs, text):
         return existing if held else event_check.mark(found, strict)
     if held:
@@ -105,7 +114,9 @@ def review(local, refs, text, existing, *, mode, strict, permit_release=True):
         if existing[0] == "exchange_position":
             if approved := recover(local, refs, text, existing[0]):
                 return approved
-        if mode in RECHECK:
+        if extended and (confirmed := ownership_review.restore(local, refs, text, existing)):
+            return confirmed
+        if mode in RECHECK or extended:
             from meeting_agent.studio import evidence_appeal
 
             return evidence_appeal.reconsider(local, refs, text, existing) or existing
@@ -124,7 +135,10 @@ def review(local, refs, text, existing, *, mode, strict, permit_release=True):
         return existing
     from meeting_agent.studio.chain_weights import CUTS
 
-    threshold = RECHECK[mode] if mode in RECHECK else CUTS[mode][kind]
+    if extended:
+        threshold = ownership_review.cut(mode, kind, text, refs, assessment.values)
+    else:
+        threshold = RECHECK[mode] if mode in RECHECK else CUTS[mode][kind]
     support = rank(local, refs, text, assessment, threshold)
     if support is None:
         return existing

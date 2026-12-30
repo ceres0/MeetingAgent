@@ -172,6 +172,36 @@ def load_results(selected=None):
 # replay driver moves the target binding out of patch.multiple. Validate
 # both its new digest and the exact pre-fix bytes from the original seal.
 SUCCESSORS = {
+    "scripts/public_eval/turns_ledger.py": (
+        "493b9002a3f9d742c4dd0353e1b913bdbf1c4ce0801cd9567c979e5f475a3403",
+    ),
+    "src/meeting_agent/studio/chain_review.py": (
+        "ee3a8ad0ad48c95b0eb1b7da535c61effda091390b3d78779057c3da34e950fb",
+    ),
+    "scripts/public_eval/round_ledger.py": (
+        "029a16eefdca4d45623853371c6d1f610d0aa8e16f21cc3333f11c12d3b2fbb0",
+    ),
+    "scripts/public_eval/scope_ledger.py": (
+        "8e2f802403747cb8d5372b3aac5739e9c9effde38b08678b1afd1796dec3d68a",
+    ),
+    "scripts/public_eval/balance_ledger.py": (
+        "9aa3da2416ac2a3fd759c089263cfd498af444c3247566e2f8b81abc62c33ff1",
+    ),
+    "scripts/public_eval/anchor_ledger.py": (
+        "badc824943b0c6899045cb31e08d207a85f1dbc32f145c1ee3578a52aa71611b",
+    ),
+    "scripts/public_eval/clause_ledger.py": (
+        "5a319dc1b442aca2b61d053b9e03b1d85659a38031ab02b1c5001b31f349b6d5",
+    ),
+    "src/meeting_agent/studio/clause_policy.py": (
+        "57824001b69df90c177a82720276aafe9b1e8854479e8887464c5a9afecf24fa",
+        "b6c523da7b6e494e269f26be98e9730370b08b3a50be1e5eb67c1ebb149ba513",
+        "3a58c69e8567b4fa754c7289b84275b2c22c687ca77b6724ef4a8959f7ad2e70",
+        "0a19a8532a33ba8fd22448cae8442a3a3f34fe8f39c031d199d7b88d43e9400a",
+    ),
+    "src/meeting_agent/studio/answer_isolation.py": (
+        "4f692b9b807168ddb0093af20220c3f893abecfb8f7c503accbb9cf23efe4a82",
+    ),
     "scripts/public_eval/trio_service.py": (
         "88ab99fc9172072f70ec750dd81c676c99a7d69958c08ceeb30da4f1b0385fea",
     ),

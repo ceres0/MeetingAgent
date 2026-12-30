@@ -269,29 +269,42 @@ def load_results(selected=None):
 # Pinned successors, added after the eleventh study. The original verifier
 # and every result and ballot are still checked against the old seal.
 SUCCESSORS = {
+    "src/meeting_agent/studio/answer_isolation.py": (
+        "4f692b9b807168ddb0093af20220c3f893abecfb8f7c503accbb9cf23efe4a82",
+    ),
     "scripts/public_eval/anchor_ledger.py": (
         "c50b8d4f7c98cb85317288dd06d2de4ec4f3cf7e8d0416a6c6bd5a4120782753",
+        "badc824943b0c6899045cb31e08d207a85f1dbc32f145c1ee3578a52aa71611b",
     ),
     "scripts/public_eval/balance_ledger.py": (
         "efa7d337006545a7ffdb3ebe69764ab6a6883ec858be42e3e7faf950e89b1d07",
+        "9aa3da2416ac2a3fd759c089263cfd498af444c3247566e2f8b81abc62c33ff1",
     ),
     "scripts/public_eval/clause_ledger.py": (
         "46155a8e974323df452ce05ba8a71d1346eec5f85a5d9becc91dcc1e5204afc5",
+        "5a319dc1b442aca2b61d053b9e03b1d85659a38031ab02b1c5001b31f349b6d5",
     ),
     "scripts/public_eval/round_ledger.py": (
         "a2d4943d8432a353dc1b7c15c5c561b00687293c68474c73d751de927be34231",
+        "029a16eefdca4d45623853371c6d1f610d0aa8e16f21cc3333f11c12d3b2fbb0",
     ),
     "scripts/public_eval/scope_ledger.py": (
         "24114a537e45be1655e4a8920074b8ded49605a46f9e6a45824488bd5166889f",
+        "8e2f802403747cb8d5372b3aac5739e9c9effde38b08678b1afd1796dec3d68a",
     ),
     "src/meeting_agent/studio/chain_review.py": (
         "232b088e834d24246aee04deb30b19cdfd9febd98e7eaa098a742c0594803695",
+        "ee3a8ad0ad48c95b0eb1b7da535c61effda091390b3d78779057c3da34e950fb",
     ),
     "src/meeting_agent/studio/clause_policy.py": (
         "b9070abfbf21c887f8192abc83f90ea60fe75ddc09d14ee29e641c3799abf592",
         "e00a2398cf351299e7f0d63686c747bed7a640462d7d99f0e6ec4a4d2ddbffb3",
         "c5a302e7abb90b68a3f3e0b40f150cae7be6082c6697c7fe640d03130fd72fc9",
         "8ec0abbd4a3a4c9131c96856c0c47f4de2985842436d0982cf1c9c4dadd7c325",
+        "57824001b69df90c177a82720276aafe9b1e8854479e8887464c5a9afecf24fa",
+        "b6c523da7b6e494e269f26be98e9730370b08b3a50be1e5eb67c1ebb149ba513",
+        "3a58c69e8567b4fa754c7289b84275b2c22c687ca77b6724ef4a8959f7ad2e70",
+        "0a19a8532a33ba8fd22448cae8442a3a3f34fe8f39c031d199d7b88d43e9400a",
     ),
 }
 

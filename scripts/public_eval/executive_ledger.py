@@ -1,0 +1,207 @@
+"""Reconcile claims, receipts and counters against the locked thirteenth study."""
+
+from pathlib import Path
+from unittest.mock import patch
+
+from meeting_agent.studio.source_receipt import VALUE_ERRORS
+from scripts.public_eval import executive_boundaries as boundaries
+from scripts.public_eval import executive_gate as gate
+from scripts.public_eval import executive_inputs as inputs
+from scripts.public_eval import executive_service as service
+from scripts.public_eval import executive_wire as wire
+from scripts.public_eval import turns_ledger as prior
+from scripts.public_eval.enterprise_archive import ROOT, load, sha
+from scripts.public_eval.enterprise_verify import require
+from scripts.public_eval.turns_generate import MAXIMUM, SHORT
+
+FROZEN = "f9fd853f7609738d2239943e9bbbcd60afbf5848ca86159f6d53d0e9723e80b4"
+DISPATCH = service.DISPATCH
+
+
+def verify(selected=None):
+    require(sha(wire.LOCK.read_bytes()) == FROZEN, "different registration")
+    lock = load(wire.LOCK)
+    restored = Path(__file__).read_bytes().replace(FROZEN.encode(), b"UNSET_EXECUTIVE", 1)
+    require(sha(restored) == lock["preseal_ledger"], "ledger changed")
+    require(
+        lock["max_tokens"] == MAXIMUM
+        and lock["short"] == SHORT
+        and lock["batch"] == 8
+        and lock["reader_batch"] == 4,
+        "cap or batch changed",
+    )
+    options = lock["profiles"]
+    require(
+        set(options) == {*gate.ARMS, "previous"}
+        and len(set(options.values())) == len(options)
+        and tuple(lock["order"]) == gate.ARMS
+        and options[gate.ARMS[0]] == lock["files"][DISPATCH]
+        and lock["modes"] == {k: list(v) for k, v in service.MODES.items()}
+        and (selected is None or selected in options),
+        "changed choices",
+    )
+    for name, digest in lock["files"].items():
+        p = (ROOT / name).resolve()
+        require(p.is_file() and p.is_relative_to(ROOT), "missing frozen dependency")
+        expected = (
+            [digest] if name != DISPATCH else [options[selected]] if selected else options.values()
+        )
+        require(sha(p.read_bytes()) in expected, "unregistered change " + name)
+    sample = load(inputs.SAMPLE)
+    pairing = load(wire.BIND)
+    require(
+        sample["material"] == pairing["input"] == lock["cohort"]
+        and pairing == lock["pairing"]
+        and pairing["questions"]
+        == [sha(v.encode()) for v in (inputs.QUESTION_ROLE, inputs.QUESTION_EFFECT)]
+        and pairing["pairs"] == wire.PAIRS
+        and pairing["repeat"] == wire.REPEATS,
+        "incorrect pairing",
+    )
+    boundaries.verify()
+    return sample
+
+
+def receipt(side, run, selected):
+    lock = load(wire.LOCK)
+    versions = lock["versions"]
+    expected = (
+        versions[side]
+        if side != "delivery"
+        else versions["candidate"] | {"dispatch": lock["profiles"][selected]}
+    )
+    require(run["code"] == expected, "different service or default")
+
+
+def counts(side, key, block, records):
+    timing = {k: block[k] for k in ("ms", "calls", "additional", "inferences")}
+    names = (
+        "alignments",
+        "sequences",
+        "scores",
+        "prior_scores",
+        "structural",
+        "paths",
+        "ranks",
+        "forced",
+        "appeals",
+        "shown",
+        "graphs",
+        "graphs_hit",
+        "blocks",
+        "blocks_hit",
+        "isolation",
+        "isolation_hit",
+        "partially_visible",
+    )
+    if side not in ("candidate", "delivery"):
+        return timing | dict.fromkeys(names, 0)
+    meter = load(service.fees(side))
+    require(
+        meter["actions"] == sha(service.target(side).read_bytes())
+        and set(meter["counts"]) == set(service.MODES[side]),
+        "changed meter",
+    )
+    raw = meter["counts"][key]
+    n = {k: raw.get(k, 0) for k in names}
+    limit = sum(len(r["statements"]) for r in records)
+    require(
+        raw["requests"] == timing["calls"] == len(records)
+        and set(raw) <= {"requests", *names}
+        and all(type(v) is int and 0 <= v <= 10 * limit for v in n.values())
+        and n["forced"] == (n["ranks"] if key == "exhaustive" else 0)
+        and n["ranks"] <= min(limit, n["paths"], n["alignments"])
+        and n["prior_scores"] <= n["alignments"]
+        and n["shown"] <= n["appeals"] <= limit
+        and n["graphs_hit"] <= n["graphs"] <= 2 * limit
+        and n["blocks_hit"] <= n["blocks"] <= limit
+        and n["isolation_hit"] <= n["isolation"] <= limit
+        and n["partially_visible"] == sum(q[key] == "partial" for q in records)
+        and n["sequences"] <= n["scores"] <= n["sequences"] + n["paths"]
+        and (key != "no_contrast" or n["graphs"] == 0)
+        and (key != "no_recovery" or n["blocks"] == 0)
+        and (key != "no_numeric" or n["isolation"] == n["partially_visible"] == 0),
+        "impossible number of comparisons",
+    )
+    return timing | n
+
+
+def decisions(records, selected):
+    first = gate.ARMS[0]
+    for q in records:
+        require(
+            q["previous"] == q["current"] == q["no_numeric"] and q[first] == q["exhaustive"],
+            "incomparable original or forced response",
+        )
+        for mode in gate.METHODS:
+            if q[mode] != q["previous"]:
+                require(
+                    q[mode] in ("partial", "invalid_citation")
+                    and q["previous"] in VALUE_ERRORS
+                    and mode in service.MODES["candidate"],
+                    "unregistered recovery",
+                )
+        for row in q["statements"]:
+            for a, b in (("current", "previous"), (first, "exhaustive")):
+                require(all(row[a + s] == row[b + s] for s in ("", "_notice")), "reference changed")
+            for a, b in (
+                (first, gate.ARMS[1]),
+                (gate.ARMS[1], gate.ARMS[2]),
+                ("flat", "uniform"),
+                ("uniform", "uniform_high"),
+            ):
+                require(not (row[a] == "pass" and row[b] == "stop"), "inconsistent scoring")
+            if q["previous"] == "ok":
+                require(
+                    all(row[first + s] == row["no_numeric" + s] for s in ("", "_notice")),
+                    "isolation changed a valid reply",
+                )
+                if row["recover_only"] == "stop":
+                    require(
+                        all(
+                            row[k] == "stop"
+                            for k in (*gate.ARMS, "uniform", "flat", "uniform_high")
+                        ),
+                        "fixed conflict lost",
+                    )
+            if row[first] == "stop":
+                require(row["no_recovery"] == "stop", "release added an unexplained stop")
+            elif row["no_recovery"] == "stop":
+                require(row[first + "_notice"], "unmarked restored item")
+            if selected:
+                require(
+                    all(row[selected + s] == row["delivery" + s] for s in ("", "_notice")),
+                    "release disagrees",
+                )
+        if selected:
+            require(q["delivery"] == q[selected], "delivery status mismatch")
+
+
+def load_results(selected=None):
+    # The older roster decoder checks reference position, request order,
+    # statement count, the actual service receipt and the exact probe pairs.
+    with patch.multiple(
+        prior,
+        verify=verify,
+        wire=wire,
+        service=service,
+        FROZEN=FROZEN,
+        gate=gate,
+        receipt=receipt,
+        counts=counts,
+        decisions=decisions,
+    ):
+        records, slots, costs, probes = prior.load_results(selected)
+    first = gate.ARMS[0]
+    require(
+        costs[first]["ranks"] == costs["exhaustive"]["ranks"]
+        and probes["current"] == probes["previous"]
+        and costs[first]["blocks_hit"]
+        == sum(
+            r["no_recovery"] == "stop" and r[first] != "stop"
+            for q in records
+            for r in q["statements"]
+        ),
+        "changed comparison units",
+    )
+    return records, slots, costs, probes
