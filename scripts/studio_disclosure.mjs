@@ -1612,6 +1612,114 @@ try {
     assert.equal(await paste.inputValue(), retained.items[0].text);
     await highlighted.check();
     assert.deepEqual(await checkedTurns(), ["小林", "小陈", "小徐"]);
+    await dialog.getByText("临时调整 · 加入 1 段").click();
+    await dialog.locator(".source-diff").getByText(/小徐/).waitFor();
+    await dialog.getByText("临时调整 · 加入 1 段").click();
+    assert.deepEqual(compareCalls, []);
+    page.off("request", watchCompare);
+    const posted = [];
+    const captureReview = (req) => {
+      if (req.url().endsWith("/review-sentence"))
+        posted.push(req.postDataJSON());
+      if (/\/(?:assist|rewrite)$/.test(req.url()))
+        throw Error("unexpected external request");
+    };
+    page.on("request", captureReview);
+    const referenceButton = button("与本句原引用对照");
+    const restoreButton = button("还原本句引用");
+    const switched = dialog.getByRole("group", { name: "按引用查看核对结果" });
+    async function replyToReview(route) {
+      const body = route.request().postDataJSON();
+      const added = body.refs.includes("t3");
+      await route.fulfill({
+        json: {
+          read_only: true,
+          requests: 0,
+          refs: body.refs,
+          content_revision: doc.content_revision,
+          context_count: 1,
+          strict_evidence: body.strict_evidence,
+          state: added ? "unconfirmed" : "check",
+          reason: added
+            ? "请对照本次新增的发言。"
+            : "请检查原引用能否单独支持这句话。",
+        },
+      });
+    }
+    await page.route("**/review-sentence", replyToReview, { times: 2 });
+    await button("核对这一句").click();
+    await referenceButton.waitFor();
+    await dialog.getByText(/引用已调整。未见冲突不代表证据充分/).waitFor();
+    assert.equal(posted.length, 1);
+    await referenceButton.press("Enter");
+    await dialog.getByText("引用不同，核对结果不同").waitFor();
+    assert.equal(posted.length, 2);
+    assert.deepEqual(
+      posted.map((p) => p.refs),
+      [
+        ["t1", "t2", "t3"],
+        ["t1", "t2"],
+      ],
+    );
+    assert.equal(posted[0].text, retained.items[0].text);
+    assert.equal(posted[0].strict_evidence, posted[1].strict_evidence);
+    assert.deepEqual({ ...posted[0], refs: posted[1].refs }, posted[1]);
+    assert.equal(
+      await switched
+        .locator("[aria-pressed=true]")
+        .evaluate((e) => document.activeElement === e),
+      true,
+    );
+    await dialog.getByText("请检查原引用能否单独支持这句话。").waitFor();
+    await switched.getByRole("button", { name: /当前勾选/ }).click();
+    await dialog.getByText("请对照本次新增的发言。").waitFor();
+    await dialog.getByText("原引用仍有疑点").waitFor();
+    assert.match(
+      await dialog.locator(".source-caution").innerText(),
+      /请检查原引用能否单独支持这句话。/,
+    );
+    await dialog.getByText(/查看这组依据 · 3 段/).click();
+    await dialog.locator(".sentence-outcome").getByText("本次加入").waitFor();
+    assert.deepEqual(await checkedTurns(), ["小林", "小陈", "小徐"]);
+    assert.equal(posted.length, 2);
+    assert(await dialog.evaluate((e) => e.scrollWidth <= e.clientWidth + 1));
+    await switched.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: join(out, "changed-sources-mobile.png") });
+    await restoreButton.press("Enter");
+    assert.equal(await dialog.locator(".source-caution").count(), 0);
+    assert.equal(await switched.count(), 0);
+    assert.deepEqual(await checkedTurns(), ["小林", "小陈"]);
+    const firstPicker = dialog.locator(".evidence-pick input").first();
+    await firstPicker.uncheck();
+    await dialog.getByText("临时调整 · 取消 1 段").waitFor();
+    await paste.fill("交接后请再核对安装流程，原话仍需确认。");
+    await restoreButton.click();
+    assert.equal(
+      await paste.inputValue(),
+      "交接后请再核对安装流程，原话仍需确认。",
+    );
+    assert.deepEqual(await checkedTurns(), ["小林", "小陈"]);
+    assert.equal(posted.length, 2);
+    await firstPicker.uncheck();
+    await page.route("**/review-sentence", replyToReview, { times: 1 });
+    await button("核对这一句").click();
+    await referenceButton.waitFor();
+    await page.route(
+      "**/review-sentence",
+      (r) => r.fulfill({ status: 409, json: { code: "conflict" } }),
+      { times: 1 },
+    );
+    await referenceButton.click();
+    await dialog.getByText(/上下文已变化，请重新打开核对窗口/).waitFor();
+    assert.equal(await switched.count(), 0);
+    assert.equal(posted.length, 4);
+    assert.deepEqual(
+      posted.slice(2).map((p) => p.refs),
+      [["t2"], ["t1", "t2"]],
+    );
+    page.off("request", captureReview);
+    page.on("request", watchCompare);
+    summary.citationChange = true;
     await button("关闭并清空").click();
     await openCandidate.click();
     assert.deepEqual(await checkedTurns(), ["小林", "小陈"]);
@@ -1619,6 +1727,46 @@ try {
     assert.deepEqual(compareCalls, []);
     page.off("request", watchCompare);
     summary.outsideReference = true;
+    // A complete round trip against the read-only local API (no response
+    // stubs). Changing citations is the only changed request field.
+    await mount({});
+    await block.getByRole("button", { name: "带入本句核对" }).click();
+    assert.equal(await restoreButton.count(), 0);
+    await dialog.getByLabel("扩大检查范围").check();
+    await dialog.locator(".evidence-pick input").nth(2).check();
+    page.on("request", captureReview);
+    const observed = page.waitForResponse((r) =>
+      r.url().endsWith("/review-sentence"),
+    );
+    await button("核对这一句").click();
+    const real = await (await observed).json();
+    assert(real.read_only && real.strict_evidence && real.requests === 0);
+    await referenceButton.waitFor();
+    const again = page.waitForResponse((r) =>
+      r.url().endsWith("/review-sentence"),
+    );
+    await referenceButton.click();
+    const baseline = await (await again).json();
+    assert(
+      baseline.read_only && baseline.strict_evidence && baseline.requests === 0,
+    );
+    await switched.waitFor();
+    assert.deepEqual(
+      posted.slice(-2).map((p) => p.refs),
+      [
+        ["t1", "t2", "t3"],
+        ["t1", "t2"],
+      ],
+    );
+    assert.equal(posted.length, 6);
+    assert.deepEqual({ ...posted[4], refs: posted[5].refs }, posted[5]);
+    await paste.fill("手动更新句子后清除两种对照结果。");
+    assert.equal(await switched.count(), 0);
+    assert.equal(await dialog.locator(".sentence-outcome").innerText(), "");
+    await button("关闭并清空").click();
+    page.off("request", captureReview);
+    summary.realComparison = true;
+
     await mount({
       turns: doc.turns.map((t, i) =>
         i === 2

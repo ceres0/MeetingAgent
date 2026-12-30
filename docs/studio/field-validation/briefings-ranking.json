@@ -1,0 +1,893 @@
+{
+  "modes": {
+    "compared": {
+      "all": {
+        "better": 0,
+        "by_stratum": [
+          {
+            "available": 10,
+            "fixed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "routed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "stratum": [
+              "multi",
+              "effect",
+              "large"
+            ]
+          },
+          {
+            "available": 2,
+            "fixed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "routed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "stratum": [
+              "multi",
+              "effect",
+              "small"
+            ]
+          },
+          {
+            "available": 10,
+            "fixed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "routed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "stratum": [
+              "multi",
+              "role",
+              "large"
+            ]
+          },
+          {
+            "available": 3,
+            "fixed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "routed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "stratum": [
+              "multi",
+              "role",
+              "small"
+            ]
+          },
+          {
+            "available": 15,
+            "fixed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "routed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "stratum": [
+              "two",
+              "effect",
+              "large"
+            ]
+          },
+          {
+            "available": 10,
+            "fixed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "routed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "stratum": [
+              "two",
+              "effect",
+              "small"
+            ]
+          },
+          {
+            "available": 6,
+            "fixed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "routed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "stratum": [
+              "two",
+              "role",
+              "large"
+            ]
+          },
+          {
+            "available": 1,
+            "fixed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "routed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "stratum": [
+              "two",
+              "role",
+              "small"
+            ]
+          }
+        ],
+        "common": 0,
+        "eligible": 57,
+        "fixed": {
+          "A": 0,
+          "R": 0,
+          "U": 0
+        },
+        "overlap_mandatory": 0,
+        "quota": 0,
+        "routed": {
+          "A": 0,
+          "R": 0,
+          "U": 0
+        },
+        "size": 57,
+        "worse": 0
+      },
+      "both": {
+        "better": 0,
+        "by_stratum": [
+          {
+            "available": 3,
+            "fixed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "routed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "stratum": [
+              "multi",
+              "effect",
+              "large"
+            ]
+          },
+          {
+            "available": 8,
+            "fixed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "routed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "stratum": [
+              "multi",
+              "role",
+              "large"
+            ]
+          },
+          {
+            "available": 1,
+            "fixed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "routed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "stratum": [
+              "multi",
+              "role",
+              "small"
+            ]
+          },
+          {
+            "available": 6,
+            "fixed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "routed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "stratum": [
+              "two",
+              "effect",
+              "large"
+            ]
+          },
+          {
+            "available": 7,
+            "fixed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "routed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "stratum": [
+              "two",
+              "effect",
+              "small"
+            ]
+          },
+          {
+            "available": 4,
+            "fixed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "routed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "stratum": [
+              "two",
+              "role",
+              "large"
+            ]
+          }
+        ],
+        "common": 0,
+        "eligible": 29,
+        "fixed": {
+          "A": 0,
+          "R": 0,
+          "U": 0
+        },
+        "overlap_mandatory": 0,
+        "quota": 0,
+        "routed": {
+          "A": 0,
+          "R": 0,
+          "U": 0
+        },
+        "size": 29,
+        "worse": 0
+      }
+    },
+    "measured": {
+      "all": {
+        "better": 0,
+        "by_stratum": [
+          {
+            "available": 10,
+            "fixed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "routed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "stratum": [
+              "multi",
+              "effect",
+              "large"
+            ]
+          },
+          {
+            "available": 2,
+            "fixed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "routed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "stratum": [
+              "multi",
+              "effect",
+              "small"
+            ]
+          },
+          {
+            "available": 10,
+            "fixed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "routed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "stratum": [
+              "multi",
+              "role",
+              "large"
+            ]
+          },
+          {
+            "available": 4,
+            "fixed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "routed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "stratum": [
+              "multi",
+              "role",
+              "small"
+            ]
+          },
+          {
+            "available": 16,
+            "fixed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "routed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "stratum": [
+              "two",
+              "effect",
+              "large"
+            ]
+          },
+          {
+            "available": 11,
+            "fixed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "routed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "stratum": [
+              "two",
+              "effect",
+              "small"
+            ]
+          },
+          {
+            "available": 7,
+            "fixed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "routed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "stratum": [
+              "two",
+              "role",
+              "large"
+            ]
+          },
+          {
+            "available": 1,
+            "fixed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "routed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "stratum": [
+              "two",
+              "role",
+              "small"
+            ]
+          }
+        ],
+        "common": 0,
+        "eligible": 61,
+        "fixed": {
+          "A": 0,
+          "R": 0,
+          "U": 0
+        },
+        "overlap_mandatory": 0,
+        "quota": 0,
+        "routed": {
+          "A": 0,
+          "R": 0,
+          "U": 0
+        },
+        "size": 61,
+        "worse": 0
+      },
+      "both": {
+        "better": 0,
+        "by_stratum": [
+          {
+            "available": 3,
+            "fixed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "routed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "stratum": [
+              "multi",
+              "effect",
+              "large"
+            ]
+          },
+          {
+            "available": 8,
+            "fixed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "routed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "stratum": [
+              "multi",
+              "role",
+              "large"
+            ]
+          },
+          {
+            "available": 1,
+            "fixed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "routed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "stratum": [
+              "multi",
+              "role",
+              "small"
+            ]
+          },
+          {
+            "available": 7,
+            "fixed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "routed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "stratum": [
+              "two",
+              "effect",
+              "large"
+            ]
+          },
+          {
+            "available": 7,
+            "fixed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "routed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "stratum": [
+              "two",
+              "effect",
+              "small"
+            ]
+          },
+          {
+            "available": 4,
+            "fixed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "routed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "stratum": [
+              "two",
+              "role",
+              "large"
+            ]
+          }
+        ],
+        "common": 0,
+        "eligible": 30,
+        "fixed": {
+          "A": 0,
+          "R": 0,
+          "U": 0
+        },
+        "overlap_mandatory": 0,
+        "quota": 0,
+        "routed": {
+          "A": 0,
+          "R": 0,
+          "U": 0
+        },
+        "size": 30,
+        "worse": 0
+      }
+    },
+    "reserved_pair": {
+      "all": {
+        "better": 0,
+        "by_stratum": [
+          {
+            "available": 11,
+            "fixed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "routed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "stratum": [
+              "multi",
+              "effect",
+              "large"
+            ]
+          },
+          {
+            "available": 2,
+            "fixed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "routed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "stratum": [
+              "multi",
+              "effect",
+              "small"
+            ]
+          },
+          {
+            "available": 10,
+            "fixed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "routed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "stratum": [
+              "multi",
+              "role",
+              "large"
+            ]
+          },
+          {
+            "available": 4,
+            "fixed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "routed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "stratum": [
+              "multi",
+              "role",
+              "small"
+            ]
+          },
+          {
+            "available": 16,
+            "fixed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "routed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "stratum": [
+              "two",
+              "effect",
+              "large"
+            ]
+          },
+          {
+            "available": 11,
+            "fixed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "routed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "stratum": [
+              "two",
+              "effect",
+              "small"
+            ]
+          },
+          {
+            "available": 7,
+            "fixed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "routed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "stratum": [
+              "two",
+              "role",
+              "large"
+            ]
+          },
+          {
+            "available": 1,
+            "fixed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "routed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "stratum": [
+              "two",
+              "role",
+              "small"
+            ]
+          }
+        ],
+        "common": 0,
+        "eligible": 62,
+        "fixed": {
+          "A": 0,
+          "R": 0,
+          "U": 0
+        },
+        "overlap_mandatory": 0,
+        "quota": 0,
+        "routed": {
+          "A": 0,
+          "R": 0,
+          "U": 0
+        },
+        "size": 62,
+        "worse": 0
+      },
+      "both": {
+        "better": 0,
+        "by_stratum": [
+          {
+            "available": 3,
+            "fixed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "routed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "stratum": [
+              "multi",
+              "effect",
+              "large"
+            ]
+          },
+          {
+            "available": 8,
+            "fixed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "routed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "stratum": [
+              "multi",
+              "role",
+              "large"
+            ]
+          },
+          {
+            "available": 1,
+            "fixed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "routed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "stratum": [
+              "multi",
+              "role",
+              "small"
+            ]
+          },
+          {
+            "available": 7,
+            "fixed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "routed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "stratum": [
+              "two",
+              "effect",
+              "large"
+            ]
+          },
+          {
+            "available": 7,
+            "fixed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "routed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "stratum": [
+              "two",
+              "effect",
+              "small"
+            ]
+          },
+          {
+            "available": 4,
+            "fixed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "routed": {
+              "A": 0,
+              "R": 0,
+              "U": 0
+            },
+            "stratum": [
+              "two",
+              "role",
+              "large"
+            ]
+          }
+        ],
+        "common": 0,
+        "eligible": 30,
+        "fixed": {
+          "A": 0,
+          "R": 0,
+          "U": 0
+        },
+        "overlap_mandatory": 0,
+        "quota": 0,
+        "routed": {
+          "A": 0,
+          "R": 0,
+          "U": 0
+        },
+        "size": 30,
+        "worse": 0
+      }
+    }
+  },
+  "ranking": "7f24dd04bb98e4069a3cd379231a1486188a491f957eaa8b8cc6789a6a8806ed"
+}

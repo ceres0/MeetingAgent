@@ -482,10 +482,10 @@ async function checkTradeoffs(width, theme) {
       ),
     );
   await check();
-  assert.equal(await chosen.locator("option").count(), 11);
+  assert.equal(await chosen.locator("option").count(), 12);
   assert.equal(
     await chosen.locator("option").first().textContent(),
-    "第十七批 · 22 段",
+    "第十八批 · 52 段",
   );
   assert.equal(await page.locator("#sheet .live").count(), 1);
   if (out)
@@ -504,13 +504,13 @@ async function checkTradeoffs(width, theme) {
   const actual = page.locator("#sheet .live");
   const latestBallot = JSON.parse(
     await readFile(
-      resolve(dirname(file), "field-validation/roundtables-evaluation.json"),
+      resolve(dirname(file), "field-validation/briefings-evaluation.json"),
       "utf8",
     ),
   );
   const pairedIntervals = JSON.parse(
     await readFile(
-      resolve(dirname(file), "field-validation/roundtables-intervals.json"),
+      resolve(dirname(file), "field-validation/briefings-intervals.json"),
       "utf8",
     ),
   );
@@ -525,7 +525,7 @@ async function checkTradeoffs(width, theme) {
     );
     assert((await block.innerText()).includes(expected.miss_pp[0].toFixed(2)));
     assert((await block.innerText()).includes(expected.false_pp[2].toFixed(2)));
-    assert((await block.innerText()).includes("20 个活动组"));
+    assert((await block.innerText()).includes("40 个活动组"));
     assert.equal(await block.locator(".zero").count(), 2);
     assert.equal(await block.locator(".threshold").count(), 1);
     assert(
@@ -534,7 +534,7 @@ async function checkTradeoffs(width, theme) {
   };
   assert.equal(await actual.getAttribute("data-key"), latestBallot.selected);
   const activeVariant =
-    latestBallot.selected === "previous" ? "traced" : latestBallot.selected;
+    latestBallot.selected === "previous" ? "compared" : latestBallot.selected;
   await inspectBands("scores", activeVariant, "previous");
   if (out)
     await block.screenshot({
@@ -542,16 +542,40 @@ async function checkTradeoffs(width, theme) {
     });
   await page
     .getByLabel("候选方案", { exact: true })
-    .selectOption("narrow_trace");
+    .selectOption("reserved_pair");
   await page.getByLabel("比较基准", { exact: true }).selectOption("flat");
   await page.locator("#basis").selectOption("both");
-  await inspectBands("shared", "narrow_trace", "flat");
-  await page.getByLabel("比较基准", { exact: true }).selectOption("joint");
-  await inspectBands("shared", "narrow_trace", "joint");
+  await inspectBands("shared", "reserved_pair", "flat");
+  await page.getByLabel("比较基准", { exact: true }).selectOption("single");
+  await inspectBands("shared", "reserved_pair", "single");
+  assert.match(
+    await page.locator("#vsRecent").innerText(),
+    /17 → 20 条，\+4\.05 个百分点/,
+  );
+  assert.match(
+    await page.locator("#vsFirst").innerText(),
+    /至多 11 条，还需少拦 9 条/,
+  );
   await page.locator("#cap").press("Home");
   assert((await block.innerText()).includes("+0.0 个百分点"));
   await page.locator("#reset").click();
   await inspectBands("scores", activeVariant, "previous");
+  assert.equal(await page.locator("#limit").innerText(), "19 / 99");
+  assert.match(
+    await page.locator("#vsRecent").innerText(),
+    /28 → 33 条，\+5\.05 个百分点/,
+  );
+  assert.match(
+    await page.locator("#vsRecent small").innerText(),
+    /至多 29 条，还需少拦 4 条/,
+  );
+  assert.match(
+    await page.locator("#vsFirst small").innerText(),
+    /至多 19 条，还需少拦 14 条/,
+  );
+  assert.equal(await actual.locator(".pill").textContent(), "超过 9 条");
+  await chosen.selectOption({ label: "第十七批 · 22 段" });
+  assert((await block.innerText()).includes("20 个活动组"));
   assert.equal(await page.locator("#limit").innerText(), "5 / 21");
   assert.equal(await actual.locator(".pill").textContent(), "超过 2 条");
   await chosen.selectOption({ label: "第十六批 · 29 段" });
@@ -765,6 +789,37 @@ try {
     const ratios = () => p.locator("#focus .after .ratio").allTextContents();
     const choose = (name) =>
       p.locator("#choices button").filter({ hasText: name }).first().click();
+    assert.match(await p.locator("#focus h2").innerText(), /少漏十八条/);
+    assert.deepEqual(await ratios(), [
+      "40 / 92",
+      "33 / 99",
+      "31 / 104",
+      "18 / 104",
+    ]);
+    if (out)
+      await p.screenshot({
+        path: resolve(out, "briefings-summary-" + width + ".png"),
+      });
+    await choose("谁说的，谁做的");
+    assert.deepEqual(await ratios(), ["2 / 10", "7 / 12", "7 / 13", "0 / 1"]);
+    await choose("新增误拦主要");
+    assert.deepEqual(await ratios(), [
+      "25 / 58",
+      "26 / 58",
+      "15 / 34",
+      "7 / 41",
+    ]);
+    await choose("补上一段相似原话");
+    assert.deepEqual(await ratios(), [
+      "18 / 26",
+      "11 / 17",
+      "36 / 75",
+      "19 / 49",
+    ]);
+    await choose("第十八批的分歧");
+    await p.getByRole("button", { name: "共同确认", exact: true }).click();
+    assert.deepEqual(await ratios(), ["13 / 56", "20 / 74"]);
+    await choose("少漏六条");
     assert.match(await p.locator("#focus h2").innerText(), /少漏六条/);
     assert.deepEqual(await ratios(), [
       "13 / 34",

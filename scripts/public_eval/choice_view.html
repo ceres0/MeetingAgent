@@ -37,6 +37,10 @@ input[type=range]{width:100%;margin:2px 0;accent-color:var(--accent);min-height:
 #limit{color:var(--accent);font-size:30px;line-height:1.2}
 .limit-box{text-align:right;align-self:center}
 #tip{margin-top:5px;font-size:14px}
+.comparators{border-top:1px solid var(--line);padding-top:10px;grid-column:1/-1;display:flex;gap:8px 24px;flex-wrap:wrap;align-items:center;font-size:14px}
+.comparators p{flex:1 1 280px;display:grid;gap:1px;min-width:0}
+.comparators b{color:var(--ink)}
+.comparators>strong{font-weight:600}
 .sheet{border:1px solid var(--line);border-radius:16px;background:var(--sheet);overflow:hidden;margin-top:10px}
 .weight{margin:12px 0 0;display:flex;justify-content:space-between;gap:8px 20px;flex-wrap:wrap;align-items:center}
 .weight label{display:inline-flex;align-items:center;gap:10px;font-size:14px;font-weight:600}
@@ -128,7 +132,8 @@ input[type=range]{width:100%;margin:2px 0;accent-color:var(--accent);min-height:
 <div>
 <h2 id="headline"></h2><p id="tip"></p>
 </div>
-<div class="limit-box"><small>本次最多误拦</small><div id="limit"></div></div>
+<div class="limit-box"><small>两项都通过最多误拦</small><div id="limit"></div></div>
+<div class="comparators"><strong>首选候选的误拦变化</strong><p id="vsRecent"></p><p id="vsFirst"></p></div>
 </div>
 <section class="sheet sensitivity" id="resampling" hidden aria-labelledby="resampleTitle">
 <div class="wrap"><h2 id="resampleTitle">换一批活动，变化有多大？</h2>
@@ -286,6 +291,21 @@ function render(){
  el("tip").textContent=d.title+" · "+(el("basis").value==="main"?"主读判定":"两位同判")+" · "+available.length+" 个备选在预算内。实际交付 "+d.edition+" 漏检 "+deployed.miss+" 条，误拦 "+deployed.wrong+" 条"+(deployed.ok?"。":"，超出当前上限 "+(deployed.wrong-limit)+" 条。");
  el("scale").textContent=p.harm+" 条风险 · "+p.safe+" 条有据陈述 · 漏检代价 "+weight+" 倍"+(focus==="all"?"":"，重点 "+(2*weight)+" 倍");
  el("limit").textContent=limit+" / "+p.safe;
+ const proposed=rows.find(r=>r.key===d.full);
+ function budgetCard(node,label,refKey){
+  const oldCount=p.observed[refKey][1],upper=Math.min(p.safe,oldCount+allowance);
+  const delta=proposed.wrong-oldCount;
+  const sign=delta>0?"+":"";
+  const change=p.safe?sign+(100*delta/p.safe).toFixed(2)+" 个百分点":"样本不足";
+  const difference=proposed.wrong-upper;
+  el(node).replaceChildren(
+   make("b","",label+" "+d.methods[refKey].replace(" 参照","")),
+   make("span","",oldCount+" → "+proposed.wrong+" 条，"+change),
+   make("small","", "允许至多 "+upper+" 条，"+(difference>0?"还需少拦 "+difference+" 条":"符合此项"))
+  );
+ }
+ budgetCard("vsRecent","相对上版","previous");
+ budgetCard("vsFirst","相对长期参照","old");
  const header=make("div","row");header.setAttribute("aria-hidden","true");header.setAttribute("role","presentation");
  for(const key of ["复核方式","漏检率","误拦率",name+"漏检","代价","预算"])header.append(make("span",key==="代价"?"money":"",key));
  const sheet=el("sheet");sheet.replaceChildren(header);
