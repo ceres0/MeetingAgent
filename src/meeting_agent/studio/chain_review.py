@@ -17,6 +17,7 @@ from meeting_agent.studio import (
 
 MODES = ("linked", "guarded", "sparse")
 NOTICE_GAP = 0.35
+RECHECK = {"confirming": 1.25, "tempered": 1.5, "reserved": 1.75}
 
 
 def score(values, *, path):
@@ -102,7 +103,12 @@ def review(local, refs, text, existing, *, mode, strict, permit_release=True):
         if result and result[1]["route"]["action"] == "remind":
             return result
         if existing[0] == "exchange_position":
-            return recover(local, refs, text, existing[0]) or existing
+            if approved := recover(local, refs, text, existing[0]):
+                return approved
+        if mode in RECHECK:
+            from meeting_agent.studio import evidence_appeal
+
+            return evidence_appeal.reconsider(local, refs, text, existing) or existing
         return existing
     hint = previous.direct(local, refs, text, strict)
     if hint and hint[1]["route"]["action"] == "withhold":
@@ -118,7 +124,7 @@ def review(local, refs, text, existing, *, mode, strict, permit_release=True):
         return existing
     from meeting_agent.studio.chain_weights import CUTS
 
-    threshold = CUTS[mode][kind]
+    threshold = RECHECK[mode] if mode in RECHECK else CUTS[mode][kind]
     support = rank(local, refs, text, assessment, threshold)
     if support is None:
         return existing

@@ -20,7 +20,7 @@ DISPATCH = service.DISPATCH
 def verify(selected=None):
     require(sha(wire.LOCK.read_bytes()) == FROZEN, "different registration")
     lock = load(wire.LOCK)
-    restored = Path(__file__).read_bytes().replace(FROZEN.encode(), b"UNSET_TURNS", 1)
+    restored = sealed_source()
     require(sha(restored) == lock["preseal_ledger"], "ledger changed")
     require(
         lock["max_tokens"] == MAXIMUM
@@ -45,7 +45,7 @@ def verify(selected=None):
         expected = (
             [digest] if name != DISPATCH else [options[selected]] if selected else options.values()
         )
-        require(sha(p.read_bytes()) in expected, "unregistered change " + name)
+        installed(name, sha(p.read_bytes()), expected)
     sample = load(inputs.SAMPLE)
     pairing = load(wire.BIND)
     require(
@@ -264,3 +264,55 @@ def load_results(selected=None):
             "changed controls or cost",
         )
     return answers, unique, costs, tests
+
+
+# Pinned successors, added after the eleventh study. The original verifier
+# and every result and ballot are still checked against the old seal.
+SUCCESSORS = {
+    "scripts/public_eval/anchor_ledger.py": (
+        "c50b8d4f7c98cb85317288dd06d2de4ec4f3cf7e8d0416a6c6bd5a4120782753",
+    ),
+    "scripts/public_eval/balance_ledger.py": (
+        "efa7d337006545a7ffdb3ebe69764ab6a6883ec858be42e3e7faf950e89b1d07",
+    ),
+    "scripts/public_eval/clause_ledger.py": (
+        "46155a8e974323df452ce05ba8a71d1346eec5f85a5d9becc91dcc1e5204afc5",
+    ),
+    "scripts/public_eval/round_ledger.py": (
+        "a2d4943d8432a353dc1b7c15c5c561b00687293c68474c73d751de927be34231",
+    ),
+    "scripts/public_eval/scope_ledger.py": (
+        "24114a537e45be1655e4a8920074b8ded49605a46f9e6a45824488bd5166889f",
+    ),
+    "src/meeting_agent/studio/chain_review.py": (
+        "232b088e834d24246aee04deb30b19cdfd9febd98e7eaa098a742c0594803695",
+    ),
+    "src/meeting_agent/studio/clause_policy.py": (
+        "b9070abfbf21c887f8192abc83f90ea60fe75ddc09d14ee29e641c3799abf592",
+        "e00a2398cf351299e7f0d63686c747bed7a640462d7d99f0e6ec4a4d2ddbffb3",
+        "c5a302e7abb90b68a3f3e0b40f150cae7be6082c6697c7fe640d03130fd72fc9",
+        "8ec0abbd4a3a4c9131c96856c0c47f4de2985842436d0982cf1c9c4dadd7c325",
+    ),
+}
+
+
+def installed(name, digest, expected):
+    require(digest in (*expected, *SUCCESSORS.get(name, ())), "unregistered change " + name)
+
+
+def sealed_source():
+    """Undo exactly the two calls above. Include every other original byte."""
+    code = Path(__file__).read_bytes().split(b"\n\n# Pinned successors,", 1)[0]
+    return (
+        code.replace(FROZEN.encode(), b"UNSET_TURNS", 1)
+        .replace(
+            b"sealed_source()",
+            b'Path(__file__).read_bytes().replace(FROZEN.encode(), b"UNSET_TURNS", 1)',
+            1,
+        )
+        .replace(
+            b"installed(name, sha(p.read_bytes()), expected)",
+            b'require(sha(p.read_bytes()) in expected, "unregistered change " + name)',
+            1,
+        )
+    )

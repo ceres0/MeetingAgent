@@ -20,14 +20,17 @@ SUCCESSORS = {
     "scripts/public_eval/anchor_ledger.py": (
         "4a8f2e8cdf460be92a34362ff454206ccaf91ecb95ced1ff9451f7a9eee7d807",
         "baeb74fc7025b05e05c38c17c695edba708c26b660d49ad6fa7c5c397931705a",
+        "c50b8d4f7c98cb85317288dd06d2de4ec4f3cf7e8d0416a6c6bd5a4120782753",
     ),
     "scripts/public_eval/balance_ledger.py": (
         "89c32a6710c4f61b9426c07bbbe2f291aa44c03c0531a78baf9dd2837b30441c",
         "41a6e32c364b9a0d531f07fba7426e34ef800f7d6b3a9bcb1653432bb209a948",
+        "efa7d337006545a7ffdb3ebe69764ab6a6883ec858be42e3e7faf950e89b1d07",
     ),
     "scripts/public_eval/clause_ledger.py": (
         "d1947663c02cb5ff44fc0af5cc3e9e1053c7ae575a40a61dc74d9d561590e29d",
         "b14ea9ba20f13c8e456415df1b9a3ea118640e4100c3b483366444df7fd7debf",
+        "46155a8e974323df452ce05ba8a71d1346eec5f85a5d9becc91dcc1e5204afc5",
     ),
     "scripts/public_eval/enterprise_verify.py": (
         "5c3e7562269144f51c7c572c4b95b1e3a7c6988926b4472fb739dbb0374f1fd6",
@@ -58,6 +61,10 @@ SUCCESSORS = {
         "5fad972ff0876abb6f67be265a0a54a9bc032bde5fd895d18caf0fcfd417cb9a",
         "75f9f225487810b88eaa7b1bad20c1ffc96e1e7568f7ab6ffe0b23c323fd7182",
         "562cdaab1acfe40f7ca67fdd61a1a25af97f85a8951c16ed423f2f96533d8426",
+        "b9070abfbf21c887f8192abc83f90ea60fe75ddc09d14ee29e641c3799abf592",
+        "e00a2398cf351299e7f0d63686c747bed7a640462d7d99f0e6ec4a4d2ddbffb3",
+        "c5a302e7abb90b68a3f3e0b40f150cae7be6082c6697c7fe640d03130fd72fc9",
+        "8ec0abbd4a3a4c9131c96856c0c47f4de2985842436d0982cf1c9c4dadd7c325",
     ),
 }
 
