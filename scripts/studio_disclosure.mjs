@@ -39,13 +39,19 @@ const { port } = sock.address();
 await new Promise((done) => sock.close(done));
 const url = "http://127.0.0.1:" + port;
 const py = process.env.STUDIO_PYTHON || join(root, ".venv", "bin", "python");
-const researchOnly = process.argv.includes("--recovery-experiment");
+const forceRecovery = process.argv.includes("--recovery-experiment");
+const wholeOnly = process.argv.includes("--whole-response");
+assert(!(forceRecovery && wholeOnly));
+// The shipping branch is checked without passing either override to Python.
+const defaultRecovery = false;
+const expectPartial = forceRecovery || (!wholeOnly && defaultRecovery);
 const server = spawn(
   py,
   [
     join(root, "tests/studio/disclosure_server.py"),
     String(port),
-    ...(researchOnly ? ["--recovery-experiment"] : []),
+    ...(forceRecovery ? ["--recovery-experiment"] : []),
+    ...(wholeOnly ? ["--whole-response"] : []),
   ],
   {
     cwd: temp,
@@ -320,7 +326,17 @@ try {
   await advice.locator("summary").click();
   assert.match(await advice.innerText(), /因果关系/);
   assert.match(await advice.innerText(), /第 2 条/);
-  assert.equal(await advice.getByRole("button").count(), 2);
+  assert.equal(await advice.getByRole("button").count(), 3);
+  const wholePair = advice.getByRole("button", {
+    name: "同屏对照 2 段发言",
+    exact: true,
+  });
+  await wholePair.click();
+  await dialog.getByText("按发言顺序对照", { exact: true }).waitFor();
+  assert.equal(await dialog.locator(".contrast-card").count(), 2);
+  assert.equal(await dialog.locator(".between-switch").count(), 0);
+  assert.equal(await dialog.locator(".contrast-card mark").count(), 0);
+  await dialog.getByRole("button", { name: "返回", exact: true }).click();
   assert.equal(await original.count(), 2);
   await original.last().locator("summary").click();
   assert.equal(await original.last().locator("blockquote").count(), 2);
@@ -1024,6 +1040,27 @@ try {
   );
   assert.equal(bounds[0], bounds[1]);
   await page.screenshot({ path: join(out, "evidence-comparison-wide.png") });
+  const between = dialog.getByRole("button", {
+    name: "查看中间 1 段发言",
+    exact: true,
+  });
+  assert.equal(await between.getAttribute("aria-expanded"), "false");
+  assert(!(await dialog.innerText()).includes(sources[1]));
+  await between.click();
+  assert.equal(
+    await dialog.locator(".between-line .flow-text").textContent(),
+    sources[1],
+  );
+  assert.equal(await sourceCards.count(), 2);
+  assert.equal(await dialog.locator(".between-line button").count(), 0);
+  assert.equal(
+    await dialog
+      .getByRole("button", { name: "收起中间发言" })
+      .getAttribute("aria-expanded"),
+    "true",
+  );
+  noRejectedWording(await dialog.innerHTML());
+  await page.screenshot({ path: join(out, "between-turns-wide.png") });
   await button("核对本句副本").click();
   assert.equal(await paste.inputValue(), result.items[0].text);
   assert.deepEqual(await checkedTurns(), ["小徐"]);
@@ -1067,10 +1104,110 @@ try {
     () => document.documentElement.dataset.copied,
   );
   assert(clip.includes(scope.reason) && clip.includes(result.items[0].text));
+  assert(!clip.includes(sources[1]));
   noRejectedWording(clip);
   assert.equal(summary.confirmed, 3);
   assert.equal(calls, 3);
   summary.semanticSpanFixture = true;
+
+  {
+    // Long, non-adjacent references can straddle a correction. Show intervening
+    // remarks only on demand. Never promote one to a citation or a checked item.
+    const interposed = [
+      "这次先安排两家门店试跑。",
+      "那就确定所有门店都能申请了？",
+      "先等等，西区还没确认。",
+      "更正一下，西区本月不能申请。",
+      "我会把区域名单发给设备组。",
+    ];
+    const speakers = ["小林", "小陈", "小徐", "小林", "小陈"];
+    const middle = interposed.map((text, i) => ({
+      ...doc.turns[1],
+      id: "t" + (i + 2),
+      text,
+      speaker: speakers[i],
+    }));
+    const expandedDoc = {
+      ...doc,
+      turns: [
+        { ...doc.turns[0], text: "试点反馈不错，建议所有门店都开放延期申请。" },
+        ...middle,
+        { ...doc.turns[2], id: "t7" },
+      ],
+    };
+    const list = {
+      ...result,
+      scanned_turns: 7,
+      total_turns: 7,
+      withheld: [{ ...subject, refs: ["t1", "t7"], source_span: undefined }],
+      claim_advice: [],
+    };
+    const fixture = { ...job, job_id: "between", result: list };
+    async function openView(data) {
+      await page.route(
+        endpoint,
+        (r) => r.fulfill({ json: { ...data, recent_jobs: [fixture] } }),
+        { times: 1 },
+      );
+      await page.reload();
+      await button("打开会议助手").click();
+      await page
+        .locator("#ans-between")
+        .getByRole("button", { name: "同屏对照 2 段发言" })
+        .click();
+      await dialog.getByText("按发言顺序对照", { exact: true }).waitFor();
+    }
+    await openView(expandedDoc);
+    page.on("request", watchCompare);
+    assert.equal(await dialog.locator(".between-line").count(), 0);
+    const middleControl = dialog.getByRole("button", {
+      name: "查看中间 5 段发言",
+    });
+    await middleControl.click();
+    const lines = dialog.locator(".between-line .flow-text");
+    assert.deepEqual(await lines.allTextContents(), interposed.slice(0, 3));
+    const region = dialog.getByRole("region", { name: /之间的未引用发言/ });
+    assert.equal(await region.getByRole("checkbox").count(), 0);
+    const next = region.getByRole("button", { name: /下一组/ });
+    const prev = region.getByRole("button", { name: /上一组/ });
+    assert(await prev.isDisabled());
+    await next.click();
+    assert.deepEqual(await lines.allTextContents(), interposed.slice(3));
+    assert(await next.isDisabled());
+    assert(await dialog.evaluate((n) => n.scrollWidth <= n.clientWidth + 1));
+    noRejectedWording(await dialog.innerHTML());
+    await region.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: join(out, "between-turns-mobile.png") });
+    await prev.click();
+    await dialog.getByRole("button", { name: "收起中间发言" }).click();
+    assert.equal(await lines.count(), 0);
+    await middleControl.click();
+    assert.deepEqual(await lines.allTextContents(), interposed.slice(0, 3));
+    await next.click();
+    const audit = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+      .analyze();
+    assert.deepEqual(
+      audit.violations.map((x) => [x.id, x.nodes[0]?.failureSummary]),
+      [],
+    );
+    await button("用原引用写一句").click();
+    assert.equal(await paste.inputValue(), "");
+    assert.deepEqual(await checkedTurns(), ["小林", "小徐"]);
+    await button("关闭并清空").click();
+    assert.deepEqual(compareCalls, []);
+    page.off("request", watchCompare);
+    // Same two displayed anchors. A boundary inside the gap forbids
+    // showing another document's words as the missing part of this file.
+    await openView({
+      ...expandedDoc,
+      parts: [doc.parts[0], { ...doc.parts[0], name: "另一文件" }],
+      turns: expandedDoc.turns.map((t, i) => (i === 3 ? { ...t, part: 1 } : t)),
+    });
+    assert.equal(await dialog.locator(".between-switch").count(), 0);
+    await dialog.getByRole("button", { name: "返回", exact: true }).click();
+    summary.contextPage = true;
+  }
 
   {
     // Partial answers expose a *separate* source-only supplement for each
@@ -1728,7 +1865,7 @@ try {
   await button("确认发送并分析").click();
   const remaining = page.locator(".messages");
   const reduced = remaining.locator(".partial-validation");
-  if (!researchOnly) {
+  if (!expectPartial) {
     await sourcesAfterError.waitFor();
     assert.equal(summary.confirmed, 6);
     assert.equal(await reduced.count(), 0);

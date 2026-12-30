@@ -1,0 +1,152 @@
+{
+  "actions": "6b9d152bc9ffd1f197572102c783c188462dfd60eec1104a2a070eafca495f3e",
+  "controls": {
+    "aim": {
+      "pairs": 20,
+      "separated": 0,
+      "stopped_edited": 0,
+      "stopped_plain": 3
+    },
+    "citation": {
+      "pairs": 29,
+      "separated": 28,
+      "stopped_edited": 28,
+      "stopped_plain": 0
+    },
+    "voice": {
+      "pairs": 36,
+      "separated": 35,
+      "stopped_edited": 35,
+      "stopped_plain": 0
+    }
+  },
+  "cost": {
+    "additional": 0,
+    "alignments": 0,
+    "appeals": 0,
+    "blocks": 0,
+    "blocks_hit": 0,
+    "bylines": 0,
+    "bylines_hit": 0,
+    "calls": 72,
+    "forced": 0,
+    "graphs": 0,
+    "graphs_hit": 0,
+    "inferences": 0,
+    "isolation": 0,
+    "isolation_hit": 0,
+    "ms": {
+      "p50": 13.247,
+      "p95": 51.188
+    },
+    "partially_visible": 0,
+    "paths": 0,
+    "prior_scores": 0,
+    "probes": 0,
+    "probes_hit": 0,
+    "ranks": 0,
+    "routes": 0,
+    "routes_hit": 0,
+    "scores": 0,
+    "sequences": 0,
+    "shown": 0,
+    "single": 0,
+    "single_hit": 0,
+    "structural": 0
+  },
+  "cost_ledger": "65e6bacf682ccfb5908a6612932c59a410a408239925076034cdfe3c922c4481",
+  "count": 72,
+  "history": "3e5521eeceb4f23b1e9b0cc22f7dc109aa99e0fda0c0e84ba5413f84a1f39d24",
+  "history_count": 3244,
+  "requests": {
+    "all_held_after_validation": 11,
+    "any_visible": 51,
+    "mixed_after": 10,
+    "mixed_reply": 14,
+    "only_supported_and_useful": 17,
+    "partial_recovery": 0,
+    "requests": 72,
+    "restored": {},
+    "risk_visible": 32,
+    "some_held": 12,
+    "supported_lost_on_error": 2,
+    "unknown_visible": 3,
+    "useful_visible": 28,
+    "whole_failed": 10,
+    "with_risk": 46
+  },
+  "scores": {
+    "A": 50,
+    "R": 70,
+    "U": 3,
+    "X": 0,
+    "by_kind": {
+      "A": [
+        40,
+        47
+      ],
+      "C": [
+        8,
+        11
+      ],
+      "O": [
+        18,
+        23
+      ],
+      "P": [
+        3,
+        3
+      ],
+      "S": [
+        4,
+        7
+      ],
+      "T": [
+        16,
+        29
+      ]
+    },
+    "errors": 53,
+    "false": 7,
+    "false_pct": 14.0,
+    "miss": 46,
+    "miss_pct": 65.714,
+    "n": 123,
+    "types": {
+      "\u4e3b\u4f53": [
+        10,
+        16
+      ],
+      "\u5171\u8bc6": [
+        1,
+        2
+      ],
+      "\u53cd\u5411": [
+        0,
+        0
+      ],
+      "\u53d1\u8a00": [
+        5,
+        11
+      ],
+      "\u663e\u56e0": [
+        0,
+        0
+      ],
+      "\u6697\u56e0": [
+        7,
+        10
+      ],
+      "\u6761\u4ef6": [
+        1,
+        1
+      ]
+    },
+    "uncertain_stopped": 0,
+    "usable": 43,
+    "warnings": 16
+  },
+  "selected": "previous",
+  "study": "0d5a78478e69762cd250f6253a628ffcbee319af847cef052ce3a0f1fde5037a",
+  "version": "1.84.0"
+}

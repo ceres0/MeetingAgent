@@ -28,7 +28,7 @@ from scripts.public_eval.enterprise_verify import require
 from scripts.public_eval.owner_metrics import stats
 from scripts.public_eval.semantic_runner import save
 
-OUT = PUBLIC / "summit-slices.json"
+OUT = PUBLIC / "summit-slices-v2.json"
 
 
 def partitions():
@@ -101,7 +101,7 @@ def matched():
         a, b = form[i : i + 2]
         require(a[0] == b[0] and a[1] == 0 and b[1] == 1, "broken contrast pair")
         x = a[2][0] in ("A", "P") and b[2][0] in ("T", "C", "S", "O")
-        y = tuple(other[i : i + 2]) == ("A", "R")
+        y = tuple(code[1] for code in other[i : i + 2]) == ("A", "R")
         for label, flag in [("primary", x), ("secondary", y), ("both", x and y)]:
             agreement[a[0] + "_" + label] += int(flag)
     return agreement

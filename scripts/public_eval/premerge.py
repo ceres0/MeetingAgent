@@ -153,6 +153,8 @@ GATES = {
         "Refit the two evidence views across ten completed cohorts",
         "Verify three-party dialogues, byline counterfactuals and unchanged release actions",
         "Check management speakers, recovered claims, hidden citations and the shipped policy",
+        "Verify joint company evidence, decision probes and the shipped product",
+        "Refit local evidence probes on thirteen completed cohorts",
         "Verify product journeys, correction, recovery and delivery receipts",
     ),
     "studio-browser": ("Check web formatting and lint", "Run the Studio browser suite"),

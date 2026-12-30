@@ -1,0 +1,1626 @@
+{
+  "family": 15,
+  "plan": "85292703f3baf7432f55d56f74d0530a6b099ea56a212b3026075205f30e4016",
+  "study": "0d5a78478e69762cd250f6253a628ffcbee319af847cef052ce3a0f1fde5037a",
+  "table": {
+    "corroborate": {
+      "balanced": {
+        "bonferroni_p": 1.0,
+        "complete": {
+          "budget": false,
+          "fewer_focus": true,
+          "less_error": true,
+          "less_missed": true
+        },
+        "exceptions": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33
+        ],
+        "fewer_missed_pp": [
+          7.8125,
+          11.7647
+        ],
+        "focus_gain": [
+          1,
+          2
+        ],
+        "groups": 33,
+        "kept": {
+          "budget": 0,
+          "fewer_focus": 33,
+          "less_error": 33,
+          "less_missed": 33
+        },
+        "largest_requests": 6,
+        "losses": 4,
+        "more_wrong_pp": [
+          2.0833,
+          6.1224
+        ],
+        "overall": {
+          "A": 50,
+          "R": 70,
+          "errors": 5,
+          "focus": 2,
+          "miss": 7,
+          "target": 26,
+          "wrong": 2
+        },
+        "sign_p": 0.38769531,
+        "ties": 21,
+        "together": 0,
+        "wins": 8
+      },
+      "new_strict": {
+        "bonferroni_p": 1.0,
+        "complete": {
+          "budget": true,
+          "fewer_focus": false,
+          "less_error": false,
+          "less_missed": false
+        },
+        "exceptions": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33
+        ],
+        "fewer_missed_pp": [
+          -31.25,
+          -24.6154
+        ],
+        "focus_gain": [
+          -7,
+          -6
+        ],
+        "groups": 33,
+        "kept": {
+          "budget": 33,
+          "fewer_focus": 0,
+          "less_error": 0,
+          "less_missed": 0
+        },
+        "largest_requests": 6,
+        "losses": 13,
+        "more_wrong_pp": [
+          -22.2222,
+          -17.0213
+        ],
+        "overall": {
+          "A": 50,
+          "R": 70,
+          "errors": -10,
+          "focus": -7,
+          "miss": -20,
+          "target": 26,
+          "wrong": -10
+        },
+        "sign_p": 0.09625244,
+        "ties": 15,
+        "together": 0,
+        "wins": 5
+      },
+      "old": {
+        "bonferroni_p": null,
+        "complete": {
+          "budget": false,
+          "fewer_focus": true,
+          "less_error": true,
+          "less_missed": true
+        },
+        "exceptions": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33
+        ],
+        "fewer_missed_pp": [
+          26.5625,
+          32.3077
+        ],
+        "focus_gain": [
+          6,
+          7
+        ],
+        "groups": 33,
+        "kept": {
+          "budget": 0,
+          "fewer_focus": 33,
+          "less_error": 33,
+          "less_missed": 33
+        },
+        "largest_requests": 6,
+        "losses": 4,
+        "more_wrong_pp": [
+          8.1633,
+          11.1111
+        ],
+        "overall": {
+          "A": 50,
+          "R": 70,
+          "errors": 16,
+          "focus": 7,
+          "miss": 21,
+          "target": 26,
+          "wrong": 5
+        },
+        "sign_p": 0.07681274,
+        "ties": 17,
+        "together": 0,
+        "wins": 12
+      },
+      "previous": {
+        "bonferroni_p": null,
+        "complete": {
+          "budget": false,
+          "fewer_focus": true,
+          "less_error": true,
+          "less_missed": true
+        },
+        "exceptions": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33
+        ],
+        "fewer_missed_pp": [
+          10.9375,
+          15.3846
+        ],
+        "focus_gain": [
+          1,
+          2
+        ],
+        "groups": 33,
+        "kept": {
+          "budget": 0,
+          "fewer_focus": 33,
+          "less_error": 33,
+          "less_missed": 33
+        },
+        "largest_requests": 6,
+        "losses": 3,
+        "more_wrong_pp": [
+          4.1667,
+          6.6667
+        ],
+        "overall": {
+          "A": 50,
+          "R": 70,
+          "errors": 7,
+          "focus": 2,
+          "miss": 10,
+          "target": 26,
+          "wrong": 3
+        },
+        "sign_p": 0.2265625,
+        "ties": 22,
+        "together": 0,
+        "wins": 8
+      },
+      "strict": {
+        "bonferroni_p": 0.73562622,
+        "complete": {
+          "budget": true,
+          "fewer_focus": false,
+          "less_error": false,
+          "less_missed": false
+        },
+        "exceptions": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33
+        ],
+        "fewer_missed_pp": [
+          -28.7879,
+          -21.5385
+        ],
+        "focus_gain": [
+          -7,
+          -6
+        ],
+        "groups": 33,
+        "kept": {
+          "budget": 33,
+          "fewer_focus": 0,
+          "less_error": 0,
+          "less_missed": 0
+        },
+        "largest_requests": 6,
+        "losses": 13,
+        "more_wrong_pp": [
+          -17.7778,
+          -12.766
+        ],
+        "overall": {
+          "A": 50,
+          "R": 70,
+          "errors": -10,
+          "focus": -7,
+          "miss": -18,
+          "target": 26,
+          "wrong": -8
+        },
+        "sign_p": 0.04904175,
+        "ties": 16,
+        "together": 0,
+        "wins": 4
+      },
+      "uniform": {
+        "bonferroni_p": 1.0,
+        "complete": {
+          "budget": false,
+          "fewer_focus": true,
+          "less_error": true,
+          "less_missed": true
+        },
+        "exceptions": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33
+        ],
+        "fewer_missed_pp": [
+          4.4118,
+          6.1538
+        ],
+        "focus_gain": [
+          0,
+          1
+        ],
+        "groups": 33,
+        "kept": {
+          "budget": 0,
+          "fewer_focus": 32,
+          "less_error": 33,
+          "less_missed": 33
+        },
+        "largest_requests": 6,
+        "losses": 2,
+        "more_wrong_pp": [
+          2.0833,
+          4.4444
+        ],
+        "overall": {
+          "A": 50,
+          "R": 70,
+          "errors": 2,
+          "focus": 1,
+          "miss": 4,
+          "target": 26,
+          "wrong": 2
+        },
+        "sign_p": 0.6875,
+        "ties": 27,
+        "together": 0,
+        "wins": 4
+      },
+      "uniform_high": {
+        "bonferroni_p": 1.0,
+        "complete": {
+          "budget": false,
+          "fewer_focus": true,
+          "less_error": true,
+          "less_missed": true
+        },
+        "exceptions": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33
+        ],
+        "fewer_missed_pp": [
+          9.375,
+          12.3077
+        ],
+        "focus_gain": [
+          1,
+          2
+        ],
+        "groups": 33,
+        "kept": {
+          "budget": 0,
+          "fewer_focus": 33,
+          "less_error": 33,
+          "less_missed": 33
+        },
+        "largest_requests": 6,
+        "losses": 2,
+        "more_wrong_pp": [
+          2.0833,
+          4.4444
+        ],
+        "overall": {
+          "A": 50,
+          "R": 70,
+          "errors": 6,
+          "focus": 2,
+          "miss": 8,
+          "target": 26,
+          "wrong": 2
+        },
+        "sign_p": 0.1796875,
+        "ties": 24,
+        "together": 0,
+        "wins": 7
+      }
+    },
+    "investigate": {
+      "balanced": {
+        "bonferroni_p": 1.0,
+        "complete": {
+          "budget": false,
+          "fewer_focus": true,
+          "less_error": true,
+          "less_missed": true
+        },
+        "exceptions": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33
+        ],
+        "fewer_missed_pp": [
+          15.625,
+          18.4615
+        ],
+        "focus_gain": [
+          1,
+          2
+        ],
+        "groups": 33,
+        "kept": {
+          "budget": 0,
+          "fewer_focus": 33,
+          "less_error": 33,
+          "less_missed": 33
+        },
+        "largest_requests": 6,
+        "losses": 4,
+        "more_wrong_pp": [
+          4.1667,
+          10.2041
+        ],
+        "overall": {
+          "A": 50,
+          "R": 70,
+          "errors": 8,
+          "focus": 2,
+          "miss": 12,
+          "target": 26,
+          "wrong": 4
+        },
+        "sign_p": 0.07681274,
+        "ties": 17,
+        "together": 0,
+        "wins": 12
+      },
+      "new_strict": {
+        "bonferroni_p": 1.0,
+        "complete": {
+          "budget": true,
+          "fewer_focus": false,
+          "less_error": false,
+          "less_missed": false
+        },
+        "exceptions": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33
+        ],
+        "fewer_missed_pp": [
+          -23.4375,
+          -18.4615
+        ],
+        "focus_gain": [
+          -7,
+          -6
+        ],
+        "groups": 33,
+        "kept": {
+          "budget": 33,
+          "fewer_focus": 0,
+          "less_error": 0,
+          "less_missed": 0
+        },
+        "largest_requests": 6,
+        "losses": 12,
+        "more_wrong_pp": [
+          -17.7778,
+          -12.766
+        ],
+        "overall": {
+          "A": 50,
+          "R": 70,
+          "errors": -7,
+          "focus": -7,
+          "miss": -15,
+          "target": 26,
+          "wrong": -8
+        },
+        "sign_p": 0.23788452,
+        "ties": 15,
+        "together": 0,
+        "wins": 6
+      },
+      "old": {
+        "bonferroni_p": null,
+        "complete": {
+          "budget": false,
+          "fewer_focus": true,
+          "less_error": true,
+          "less_missed": true
+        },
+        "exceptions": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33
+        ],
+        "fewer_missed_pp": [
+          34.375,
+          40.0
+        ],
+        "focus_gain": [
+          6,
+          7
+        ],
+        "groups": 33,
+        "kept": {
+          "budget": 0,
+          "fewer_focus": 33,
+          "less_error": 33,
+          "less_missed": 33
+        },
+        "largest_requests": 6,
+        "losses": 4,
+        "more_wrong_pp": [
+          10.4167,
+          15.5556
+        ],
+        "overall": {
+          "A": 50,
+          "R": 70,
+          "errors": 19,
+          "focus": 7,
+          "miss": 26,
+          "target": 26,
+          "wrong": 7
+        },
+        "sign_p": 0.01181793,
+        "ties": 13,
+        "together": 0,
+        "wins": 16
+      },
+      "previous": {
+        "bonferroni_p": null,
+        "complete": {
+          "budget": false,
+          "fewer_focus": true,
+          "less_error": true,
+          "less_missed": true
+        },
+        "exceptions": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33
+        ],
+        "fewer_missed_pp": [
+          18.75,
+          23.0769
+        ],
+        "focus_gain": [
+          1,
+          2
+        ],
+        "groups": 33,
+        "kept": {
+          "budget": 0,
+          "fewer_focus": 33,
+          "less_error": 33,
+          "less_missed": 33
+        },
+        "largest_requests": 6,
+        "losses": 3,
+        "more_wrong_pp": [
+          6.25,
+          11.1111
+        ],
+        "overall": {
+          "A": 50,
+          "R": 70,
+          "errors": 10,
+          "focus": 2,
+          "miss": 15,
+          "target": 26,
+          "wrong": 5
+        },
+        "sign_p": 0.03515625,
+        "ties": 18,
+        "together": 0,
+        "wins": 12
+      },
+      "strict": {
+        "bonferroni_p": 1.0,
+        "complete": {
+          "budget": true,
+          "fewer_focus": false,
+          "less_error": false,
+          "less_missed": false
+        },
+        "exceptions": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33
+        ],
+        "fewer_missed_pp": [
+          -21.2121,
+          -15.3846
+        ],
+        "focus_gain": [
+          -7,
+          -6
+        ],
+        "groups": 33,
+        "kept": {
+          "budget": 33,
+          "fewer_focus": 0,
+          "less_error": 0,
+          "less_missed": 0
+        },
+        "largest_requests": 6,
+        "losses": 12,
+        "more_wrong_pp": [
+          -14.2857,
+          -8.5106
+        ],
+        "overall": {
+          "A": 50,
+          "R": 70,
+          "errors": -7,
+          "focus": -7,
+          "miss": -13,
+          "target": 26,
+          "wrong": -6
+        },
+        "sign_p": 0.14346313,
+        "ties": 16,
+        "together": 0,
+        "wins": 5
+      },
+      "uniform": {
+        "bonferroni_p": 1.0,
+        "complete": {
+          "budget": false,
+          "fewer_focus": true,
+          "less_error": true,
+          "less_missed": true
+        },
+        "exceptions": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33
+        ],
+        "fewer_missed_pp": [
+          11.5942,
+          13.8462
+        ],
+        "focus_gain": [
+          0,
+          1
+        ],
+        "groups": 33,
+        "kept": {
+          "budget": 0,
+          "fewer_focus": 32,
+          "less_error": 33,
+          "less_missed": 33
+        },
+        "largest_requests": 6,
+        "losses": 2,
+        "more_wrong_pp": [
+          4.1667,
+          8.8889
+        ],
+        "overall": {
+          "A": 50,
+          "R": 70,
+          "errors": 5,
+          "focus": 1,
+          "miss": 9,
+          "target": 26,
+          "wrong": 4
+        },
+        "sign_p": 0.109375,
+        "ties": 23,
+        "together": 0,
+        "wins": 8
+      },
+      "uniform_high": {
+        "bonferroni_p": 0.33691406,
+        "complete": {
+          "budget": false,
+          "fewer_focus": true,
+          "less_error": true,
+          "less_missed": true
+        },
+        "exceptions": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33
+        ],
+        "fewer_missed_pp": [
+          17.1875,
+          20.0
+        ],
+        "focus_gain": [
+          1,
+          2
+        ],
+        "groups": 33,
+        "kept": {
+          "budget": 0,
+          "fewer_focus": 33,
+          "less_error": 33,
+          "less_missed": 33
+        },
+        "largest_requests": 6,
+        "losses": 2,
+        "more_wrong_pp": [
+          4.1667,
+          8.8889
+        ],
+        "overall": {
+          "A": 50,
+          "R": 70,
+          "errors": 9,
+          "focus": 2,
+          "miss": 13,
+          "target": 26,
+          "wrong": 4
+        },
+        "sign_p": 0.02246094,
+        "ties": 20,
+        "together": 0,
+        "wins": 11
+      }
+    },
+    "precise_review": {
+      "balanced": {
+        "bonferroni_p": 1.0,
+        "complete": {
+          "budget": true,
+          "fewer_focus": true,
+          "less_error": true,
+          "less_missed": true
+        },
+        "exceptions": [
+          1,
+          2,
+          3,
+          5,
+          6,
+          7,
+          8,
+          10,
+          12,
+          14,
+          15,
+          16,
+          17,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          26,
+          28,
+          29,
+          31,
+          32
+        ],
+        "fewer_missed_pp": [
+          6.25,
+          10.2941
+        ],
+        "focus_gain": [
+          1,
+          2
+        ],
+        "groups": 33,
+        "kept": {
+          "budget": 9,
+          "fewer_focus": 33,
+          "less_error": 33,
+          "less_missed": 33
+        },
+        "largest_requests": 6,
+        "losses": 3,
+        "more_wrong_pp": [
+          0.0,
+          4.0816
+        ],
+        "overall": {
+          "A": 50,
+          "R": 70,
+          "errors": 5,
+          "focus": 2,
+          "miss": 6,
+          "target": 26,
+          "wrong": 1
+        },
+        "sign_p": 0.34375,
+        "ties": 23,
+        "together": 9,
+        "wins": 7
+      },
+      "new_strict": {
+        "bonferroni_p": 1.0,
+        "complete": {
+          "budget": true,
+          "fewer_focus": false,
+          "less_error": false,
+          "less_missed": false
+        },
+        "exceptions": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33
+        ],
+        "fewer_missed_pp": [
+          -32.8125,
+          -26.1538
+        ],
+        "focus_gain": [
+          -7,
+          -6
+        ],
+        "groups": 33,
+        "kept": {
+          "budget": 33,
+          "fewer_focus": 0,
+          "less_error": 0,
+          "less_missed": 0
+        },
+        "largest_requests": 6,
+        "losses": 14,
+        "more_wrong_pp": [
+          -24.4444,
+          -18.75
+        ],
+        "overall": {
+          "A": 50,
+          "R": 70,
+          "errors": -10,
+          "focus": -7,
+          "miss": -21,
+          "target": 26,
+          "wrong": -11
+        },
+        "sign_p": 0.1153183,
+        "ties": 13,
+        "together": 0,
+        "wins": 6
+      },
+      "old": {
+        "bonferroni_p": null,
+        "complete": {
+          "budget": false,
+          "fewer_focus": true,
+          "less_error": true,
+          "less_missed": true
+        },
+        "exceptions": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33
+        ],
+        "fewer_missed_pp": [
+          25.0,
+          30.7692
+        ],
+        "focus_gain": [
+          6,
+          7
+        ],
+        "groups": 33,
+        "kept": {
+          "budget": 0,
+          "fewer_focus": 33,
+          "less_error": 33,
+          "less_missed": 33
+        },
+        "largest_requests": 6,
+        "losses": 3,
+        "more_wrong_pp": [
+          6.1224,
+          8.8889
+        ],
+        "overall": {
+          "A": 50,
+          "R": 70,
+          "errors": 16,
+          "focus": 7,
+          "miss": 20,
+          "target": 26,
+          "wrong": 4
+        },
+        "sign_p": 0.05737305,
+        "ties": 19,
+        "together": 0,
+        "wins": 11
+      },
+      "previous": {
+        "bonferroni_p": null,
+        "complete": {
+          "budget": false,
+          "fewer_focus": true,
+          "less_error": true,
+          "less_missed": true
+        },
+        "exceptions": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33
+        ],
+        "fewer_missed_pp": [
+          9.375,
+          13.8462
+        ],
+        "focus_gain": [
+          1,
+          2
+        ],
+        "groups": 33,
+        "kept": {
+          "budget": 0,
+          "fewer_focus": 33,
+          "less_error": 33,
+          "less_missed": 33
+        },
+        "largest_requests": 6,
+        "losses": 2,
+        "more_wrong_pp": [
+          2.0833,
+          4.4444
+        ],
+        "overall": {
+          "A": 50,
+          "R": 70,
+          "errors": 7,
+          "focus": 2,
+          "miss": 9,
+          "target": 26,
+          "wrong": 2
+        },
+        "sign_p": 0.1796875,
+        "ties": 24,
+        "together": 0,
+        "wins": 7
+      },
+      "strict": {
+        "bonferroni_p": 0.95352173,
+        "complete": {
+          "budget": true,
+          "fewer_focus": false,
+          "less_error": false,
+          "less_missed": false
+        },
+        "exceptions": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33
+        ],
+        "fewer_missed_pp": [
+          -30.303,
+          -23.0769
+        ],
+        "focus_gain": [
+          -7,
+          -6
+        ],
+        "groups": 33,
+        "kept": {
+          "budget": 33,
+          "fewer_focus": 0,
+          "less_error": 0,
+          "less_missed": 0
+        },
+        "largest_requests": 6,
+        "losses": 14,
+        "more_wrong_pp": [
+          -20.0,
+          -14.5833
+        ],
+        "overall": {
+          "A": 50,
+          "R": 70,
+          "errors": -10,
+          "focus": -7,
+          "miss": -19,
+          "target": 26,
+          "wrong": -9
+        },
+        "sign_p": 0.06356812,
+        "ties": 14,
+        "together": 0,
+        "wins": 5
+      },
+      "uniform": {
+        "bonferroni_p": 1.0,
+        "complete": {
+          "budget": true,
+          "fewer_focus": true,
+          "less_error": true,
+          "less_missed": true
+        },
+        "exceptions": [
+          1,
+          2,
+          3,
+          5,
+          6,
+          7,
+          8,
+          10,
+          12,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          26,
+          28,
+          29,
+          31,
+          32
+        ],
+        "fewer_missed_pp": [
+          2.9851,
+          4.6154
+        ],
+        "focus_gain": [
+          0,
+          1
+        ],
+        "groups": 33,
+        "kept": {
+          "budget": 8,
+          "fewer_focus": 32,
+          "less_error": 33,
+          "less_missed": 33
+        },
+        "largest_requests": 6,
+        "losses": 1,
+        "more_wrong_pp": [
+          0.0,
+          2.2222
+        ],
+        "overall": {
+          "A": 50,
+          "R": 70,
+          "errors": 2,
+          "focus": 1,
+          "miss": 3,
+          "target": 26,
+          "wrong": 1
+        },
+        "sign_p": 0.625,
+        "ties": 29,
+        "together": 8,
+        "wins": 3
+      },
+      "uniform_high": {
+        "bonferroni_p": 1.0,
+        "complete": {
+          "budget": true,
+          "fewer_focus": true,
+          "less_error": true,
+          "less_missed": true
+        },
+        "exceptions": [
+          1,
+          2,
+          3,
+          5,
+          6,
+          7,
+          8,
+          10,
+          12,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          26,
+          28,
+          29,
+          31,
+          32
+        ],
+        "fewer_missed_pp": [
+          7.8125,
+          10.7692
+        ],
+        "focus_gain": [
+          1,
+          2
+        ],
+        "groups": 33,
+        "kept": {
+          "budget": 8,
+          "fewer_focus": 33,
+          "less_error": 33,
+          "less_missed": 33
+        },
+        "largest_requests": 6,
+        "losses": 1,
+        "more_wrong_pp": [
+          0.0,
+          2.2222
+        ],
+        "overall": {
+          "A": 50,
+          "R": 70,
+          "errors": 6,
+          "focus": 2,
+          "miss": 7,
+          "target": 26,
+          "wrong": 1
+        },
+        "sign_p": 0.125,
+        "ties": 26,
+        "together": 8,
+        "wins": 6
+      }
+    }
+  }
+}

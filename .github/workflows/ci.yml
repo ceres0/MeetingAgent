@@ -227,6 +227,19 @@ jobs:
           uv run --frozen --extra codex python -m scripts.public_eval.executive_reconstruction
           uv run --frozen --extra codex python -m scripts.public_eval.executive_slices
           uv run --frozen --extra codex python -m scripts.public_eval.executive_cost
+      - name: Verify joint company evidence, decision probes and the shipped product
+        run: |
+          uv run --frozen --extra codex python -m scripts.public_eval.summit_panels
+          uv run --frozen --extra codex python -m scripts.public_eval.summit_boundaries
+          uv run --frozen --extra codex python -m scripts.public_eval.summit_observations
+          uv run --frozen --extra codex python -m scripts.public_eval.summit_reference
+          uv run --frozen --extra codex python -m scripts.public_eval.summit_regression
+          uv run --frozen --extra codex python -m scripts.public_eval.summit_report
+          uv run --frozen --extra codex python -m scripts.public_eval.summit_checks
+          uv run --frozen --extra codex python -m scripts.public_eval.summit_reconstruction
+          uv run --frozen --extra codex python -m scripts.public_eval.summit_slices
+          uv run --frozen --extra codex python -m scripts.public_eval.summit_affiliation
+          uv run --frozen --extra codex python -m scripts.public_eval.summit_cost
       - name: Keep the version comparison in sync with the measured results
         run: uv run --extra codex python -m scripts.public_eval.field_scorecard
       - run: uv run --extra codex ruff check .
@@ -283,6 +296,11 @@ jobs:
           OPENBLAS_NUM_THREADS: "1"
           MKL_NUM_THREADS: "1"
         run: uv run --frozen --extra speech --group speech-eval python -m scripts.public_eval.turns_fit
+      - name: Refit local evidence probes on thirteen completed cohorts
+        env:
+          OPENBLAS_NUM_THREADS: "1"
+          MKL_NUM_THREADS: "1"
+        run: uv run --frozen --extra speech --group speech-eval python -m scripts.public_eval.summit_fit
       - name: Preserve reports even on failure
         if: always()
         uses: actions/upload-artifact@v4

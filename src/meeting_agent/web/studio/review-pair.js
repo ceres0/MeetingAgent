@@ -84,7 +84,138 @@ function passage(turn, matches) {
   return h("p", "flow-text", view);
 }
 
-export function comparisonCards(original, ids, marks, action) {
+// Adjacent cards in an answer need not be adjacent in the meeting.
+// Keep the intervening text entirely outside the citation and draft models.
+function interleaved(original, cards, { doc, current, stale }) {
+  const positions = original.map((t) => doc.turns.indexOf(t));
+  const groups = positions.map((end, i) =>
+    i ? doc.turns.slice(positions[i - 1] + 1, end) : [],
+  );
+  const count = groups.reduce((n, rows) => n + rows.length, 0);
+  const grid = div("contrast-turns", cards);
+  const valid = (t) =>
+    t &&
+    S.byId.get(t.id) === t &&
+    t.part === original[0].part &&
+    typeof t.text === "string";
+  if (!count || groups.some((rows) => rows.some((t) => !valid(t)))) return grid;
+
+  const label = "查看中间 " + count + " 段发言";
+  const explanation = "核对前提或改口。中间发言不会变成引用。";
+  const status = h(
+    "span",
+    { class: "muted", "aria-live": "polite" },
+    explanation,
+  );
+  let cleanupRegistered = false;
+  let expanded = false;
+  function fresh() {
+    if (!grid.isConnected || !dialog.open) return false;
+    if (
+      current() &&
+      positions.every(
+        (n, i) =>
+          doc.turns[n] === original[i] &&
+          groups[i].every(
+            (t, k) => valid(t) && doc.turns[n - groups[i].length + k] === t,
+          ),
+      )
+    )
+      return true;
+    grid.replaceChildren();
+    stale();
+    return false;
+  }
+  function gap(rows, index) {
+    const title =
+      "第 " +
+      original[index - 1].id.slice(1) +
+      " 段和第 " +
+      original[index].id.slice(1) +
+      " 段之间";
+    const where = h("span", { class: "tiny muted", "aria-live": "polite" });
+    const stream = div("between-lines");
+    const size = 3;
+    let cursor = 0;
+    const step = (n) => {
+      if (!fresh()) return;
+      cursor = Math.max(
+        0,
+        Math.min(cursor + n, Math.floor((rows.length - 1) / size) * size),
+      );
+      render();
+      stream.querySelector("strong").focus();
+    };
+    const earlier = btn("上一组", () => step(-size), "btn sm", null, {
+      "aria-label": title + "上一组",
+    });
+    const later = btn("下一组", () => step(size), "btn sm", null, {
+      "aria-label": title + "下一组",
+    });
+    function render() {
+      const end = Math.min(cursor + size, rows.length);
+      earlier.disabled = cursor === 0;
+      later.disabled = end === rows.length;
+      where.textContent =
+        rows.length > size
+          ? cursor + 1 + "–" + end + " / " + rows.length
+          : title;
+      stream.replaceChildren(
+        ...rows
+          .slice(cursor, end)
+          .map((t) =>
+            div(
+              "between-line",
+              div(
+                "row wrap",
+                h("strong", { tabindex: -1 }, t.speaker || "未标注"),
+                span("tiny muted", stamp(t)),
+              ),
+              h("p", "flow-text", t.text),
+            ),
+          ),
+      );
+    }
+    render();
+    return h(
+      "section",
+      { class: "between", "aria-label": title + "的未引用发言" },
+      div("row wrap", badge("未引用 · 仅供回看", "gold"), where),
+      stream,
+      rows.length > size && div("row wrap", earlier, later),
+    );
+  }
+
+  const toggle = btn(
+    label,
+    (b) => {
+      if (!fresh()) return;
+      expanded = !expanded;
+      b.setAttribute("aria-expanded", String(expanded));
+      b.textContent = expanded ? "收起中间发言" : label;
+      status.textContent = expanded
+        ? "另有 " + count + " 段未引用发言，仅供回看。"
+        : explanation;
+      if (expanded && !cleanupRegistered) {
+        cleanupRegistered = true;
+        dialog.addEventListener("close", () => grid.replaceChildren(), {
+          once: true,
+        });
+      }
+      grid.replaceChildren(
+        ...cards.flatMap((card, i) =>
+          expanded && groups[i].length ? [gap(groups[i], i), card] : [card],
+        ),
+      );
+    },
+    "btn sm",
+    null,
+    { "aria-expanded": "false" },
+  );
+  return div("contrast-sequence", div("between-switch", toggle, status), grid);
+}
+
+export function comparisonCards(original, ids, marks, action, context) {
   const cards = original.map((t) => {
     const matches = marks
       .filter((point) => point.turn === t)
@@ -118,7 +249,9 @@ export function comparisonCards(original, ids, marks, action) {
     );
   });
 
-  return div("contrast-turns", cards);
+  return context && original.length > 1
+    ? interleaved(original, cards, context)
+    : div("contrast-turns", cards);
 }
 
 export function compareTurns(result, note, locate) {
@@ -147,7 +280,7 @@ export function compareTurns(result, note, locate) {
     !ids.length ||
     ids.length > 5 ||
     new Set(ids).size !== ids.length ||
-    !marks.length ||
+    (!marks.length && (ids.length < 2 || note.review_evidence?.length)) ||
     !ids.every((id) => S.byId.has(id)) ||
     !marks.every((p) => p.loc.cited === ids.includes(p.turn.id))
   )
@@ -215,43 +348,50 @@ export function compareTurns(result, note, locate) {
                 " 段未引用的背景。下一步只带入原引用。"
               : "以下是原引用。高亮只用于定位，请结合完整发言判断。",
         ),
-        comparisonCards(original, ids, marks, (t, matches) =>
-          local.length
-            ? div(
-                "row wrap spot-links",
-                local.map((point, i) =>
-                  btn(
-                    "第 " + (i + 1) + " 处 · " + point.title,
-                    () => {
-                      if (!summary.isConnected || !dialog.open) return;
-                      if (!current()) {
-                        stale();
-                        return;
-                      }
-                      closeModal();
-                      locate(t.id, point.loc, ids);
-                    },
-                    "btn sm",
-                    "right",
-                    { "aria-label": "定位第 " + (i + 1) + " 处" + point.title },
+        comparisonCards(
+          original,
+          ids,
+          marks,
+          (t, matches) =>
+            local.length
+              ? div(
+                  "row wrap spot-links",
+                  local.map((point, i) =>
+                    btn(
+                      "第 " + (i + 1) + " 处 · " + point.title,
+                      () => {
+                        if (!summary.isConnected || !dialog.open) return;
+                        if (!current()) {
+                          stale();
+                          return;
+                        }
+                        closeModal();
+                        locate(t.id, point.loc, ids);
+                      },
+                      "btn sm",
+                      "right",
+                      {
+                        "aria-label": "定位第 " + (i + 1) + " 处" + point.title,
+                      },
+                    ),
                   ),
+                )
+              : btn(
+                  "定位原话",
+                  () => {
+                    if (!summary.isConnected || !dialog.open) return;
+                    if (!current()) {
+                      stale();
+                      return;
+                    }
+                    closeModal();
+                    locate(t.id, matches[0]?.loc || null, ids);
+                  },
+                  "plain sm link",
+                  "right",
+                  { "aria-label": "定位原稿第 " + t.id.slice(1) + " 段" },
                 ),
-              )
-            : btn(
-                "定位原话",
-                () => {
-                  if (!summary.isConnected || !dialog.open) return;
-                  if (!current()) {
-                    stale();
-                    return;
-                  }
-                  closeModal();
-                  locate(t.id, matches[0]?.loc || null, ids);
-                },
-                "plain sm link",
-                "right",
-                { "aria-label": "定位原稿第 " + t.id.slice(1) + " 段" },
-              ),
+          { doc, current, stale },
         ),
         buttons(
           btn("返回", closeModal, "plain sm"),

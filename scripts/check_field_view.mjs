@@ -482,10 +482,10 @@ async function checkTradeoffs(width, theme) {
       ),
     );
   await check();
-  assert.equal(await chosen.locator("option").count(), 7);
+  assert.equal(await chosen.locator("option").count(), 8);
   assert.equal(
     await chosen.locator("option").first().textContent(),
-    "第十三批 · 43 段",
+    "第十四批 · 36 段",
   );
   assert.equal(await page.locator("#sheet .live").count(), 1);
   if (out)
@@ -503,6 +503,17 @@ async function checkTradeoffs(width, theme) {
   const focus = page.getByLabel("额外关注");
   const actual = page.locator("#sheet .live");
   assert.equal(await actual.getAttribute("data-key"), "previous");
+  assert.equal(await page.locator("#limit").innerText(), "6 / 50");
+  assert.equal(await actual.locator(".focus small").textContent(), "17 / 26");
+  assert.equal(await actual.locator(".pill").textContent(), "超过 1 条");
+  const proposed = page.locator('[data-key="investigate"]');
+  assert.equal(await proposed.locator(".pill").textContent(), "超过 6 条");
+  await page.locator("#basis").selectOption("both");
+  assert.equal(await page.locator("#limit").innerText(), "4 / 43");
+  await focus.selectOption("implied");
+  assert.equal(await actual.locator(".focus small").textContent(), "5 / 6");
+  await page.locator("#reset").click();
+  await chosen.selectOption({ label: "第十三批 · 43 段" });
   assert.equal(await page.locator("#limit").innerText(), "11 / 50");
   assert.equal(await actual.locator(".focus small").textContent(), "11 / 18");
   assert.equal(await actual.locator(".pill").textContent(), "超过 2 条");
@@ -677,7 +688,7 @@ try {
       "review-lab.html",
     );
     const count = await p.locator("#choices button").count();
-    assert(count >= 137);
+    assert(count >= 143);
     const newest = JSON.parse(
       await readFile(
         resolve(dirname(file), "field-validation/link-evaluation.json"),
@@ -693,6 +704,39 @@ try {
     const ratios = () => p.locator("#focus .after .ratio").allTextContents();
     const choose = (name) =>
       p.locator("#choices button").filter({ hasText: name }).first().click();
+    assert.match(await p.locator("#focus h2").innerText(), /多家企业同场/);
+    assert.deepEqual(await ratios(), [
+      "31 / 70",
+      "12 / 50",
+      "22 / 72",
+      "16 / 72",
+    ]);
+    if (out)
+      await p.screenshot({
+        path: resolve(out, "summit-summary-" + width + ".png"),
+      });
+    await choose("署名清楚");
+    assert.deepEqual(await ratios(), ["0 / 11", "8 / 16", "7 / 10"]);
+    await choose("只换公司");
+    assert.deepEqual(await ratios(), ["31 / 31", "31 / 31", "0 / 31"]);
+    await choose("按需复查比固定");
+    assert.deepEqual(await ratios(), [
+      "31 / 70",
+      "12 / 50",
+      "22 / 72",
+      "16 / 72",
+    ]);
+    await choose("日常判断与严格检查");
+    assert.deepEqual(await ratios(), [
+      "18 / 70",
+      "18 / 50",
+      "14 / 72",
+      "17 / 72",
+    ]);
+    await choose("第十四批的分歧");
+    await p.getByRole("button", { name: "共同确认", exact: true }).click();
+    assert.deepEqual(await ratios(), ["18 / 43", "10 / 43"]);
+    await choose("少漏 12 条");
     assert.match(await p.locator("#focus h2").innerText(), /少漏 12 条/);
     assert.deepEqual(await ratios(), [
       "23 / 80",
@@ -782,7 +826,7 @@ try {
     await choose("第十一批的判读");
     await p.getByRole("button", { name: "共同确认", exact: true }).click();
     assert.deepEqual(await ratios(), ["21 / 54", "16 / 88"]);
-    await choose("少漏 15 条");
+    await choose("少漏 15 条，为什么没换");
     assert.match(await p.locator("#focus h2").innerText(), /少漏 15 条/);
     assert.deepEqual(await ratios(), [
       "76 / 165",

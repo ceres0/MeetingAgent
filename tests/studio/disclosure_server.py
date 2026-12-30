@@ -94,11 +94,11 @@ class LocalFixture:
 
 
 if __name__ == "__main__":
-    if sys.argv[2:] == ["--recovery-experiment"]:
-        # Isolated research replay only. The default run exercises shipped behavior.
+    if sys.argv[2:] in (["--recovery-experiment"], ["--whole-response"]):
+        # Test process only. With no argument exercise the packaged default.
         from meeting_agent.studio import clause_policy
 
-        clause_policy.RECOVER = True
+        clause_policy.RECOVER = sys.argv[2] == "--recovery-experiment"
 
     app = create_app(
         Settings(_env_file=None, provider="fake", data_dir=Path.cwd()), FakeModel(), offline=True

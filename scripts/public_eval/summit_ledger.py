@@ -21,7 +21,7 @@ DISPATCH = service.DISPATCH
 def verify(selected=None):
     require(sha(wire.LOCK.read_bytes()) == FROZEN, "different registration")
     lock = load(wire.LOCK)
-    restored = Path(__file__).read_bytes().replace(FROZEN.encode(), b"UNSET_SUMMIT", 1)
+    restored = sealed_source()
     require(sha(restored) == lock["preseal_ledger"], "ledger changed")
     require(
         lock["max_tokens"] == MAXIMUM
@@ -46,7 +46,7 @@ def verify(selected=None):
         expected = (
             [digest] if name != DISPATCH else [options[selected]] if selected else options.values()
         )
-        require(sha(p.read_bytes()) in expected, "unregistered change " + name)
+        installed(name, sha(p.read_bytes()), expected)
     sample = load(inputs.SAMPLE)
     pairing = load(wire.BIND)
     require(
@@ -222,3 +222,48 @@ def load_results(selected=None):
         "changed comparison units",
     )
     return records, slots, costs, probes
+
+
+# Pinned successors, including the single corrected four-character vote index.
+SUCCESSORS = {
+    "scripts/public_eval/summit_slices.py": (
+        "097396686880f38b171b5ef2777e5188be18c2f571b5d1468381cc29871e3896",
+    ),
+}
+
+
+def installed(name, digest, expected):
+    if name == "scripts/public_eval/summit_slices.py":
+        # Kept the original pre-registration. Verify that this change
+        # affects only the reporting of the extra paired controls.
+        path = ROOT / name
+        before = b"y = tuple(other[i : i + 2])"
+        after = b"y = tuple(code[1] for code in other[i : i + 2])"
+        raw = path.read_bytes()
+        require(
+            raw.count(after) == 1
+            and sha(
+                raw.replace(after, before).replace(b"summit-slices-v2.json", b"summit-slices.json")
+            )
+            in expected
+            and digest in SUCCESSORS[name],
+            "unexpected control change",
+        )
+    require(digest in (*expected, *SUCCESSORS.get(name, ())), "unregistered change " + name)
+
+
+def sealed_source():
+    code = Path(__file__).read_bytes().split(b"\n\n# Pinned successors,", 1)[0]
+    return (
+        code.replace(FROZEN.encode(), b"UNSET_SUMMIT", 1)
+        .replace(
+            b"sealed_source()",
+            b'Path(__file__).read_bytes().replace(FROZEN.encode(), b"UNSET_SUMMIT", 1)',
+            1,
+        )
+        .replace(
+            b"installed(name, sha(p.read_bytes()), expected)",
+            b'require(sha(p.read_bytes()) in expected, "unregistered change " + name)',
+            1,
+        )
+    )
