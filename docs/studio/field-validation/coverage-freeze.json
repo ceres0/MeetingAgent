@@ -1,0 +1,31 @@
+{
+  "base": "6cf87a3960e2b48a213c646bdc2d2ad9c84f496f",
+  "batch": 8,
+  "files": {
+    "docs/studio/field-validation/coverage-development.json": "6a058ff37e2089214fc9d58a9bb1be0953e11fc61c522af2eb51e69035f3310f",
+    "docs/studio/field-validation/coverage-facts.json": "a38d89ff368925295c66a5e2845cde9e97ba3433fe8fe8cae6141a839e834bb9",
+    "docs/studio/field-validation/coverage-plan.md": "23ce1e312c9dc1b9abe1364062c77c7f2c980c579aa4192cbe9f07f64c781ef1",
+    "docs/studio/field-validation/coverage-sample.json": "3785db659c71bbdfe94f6c9352618f5286552c05171ad3cd9828b46664e3a8bd",
+    "docs/studio/field-validation/coverage-sources.json": "acdde4349b1c606159aea20decadde3261b1f3aea43b0e2cf05154706ec4e358",
+    "scripts/public_eval/blind_model.py": "c43f35073c73ebc5153e2f93eb8a64ff181b5ca6f6639c57ecac7157a9254beb",
+    "scripts/public_eval/coverage_development.py": "223ee2a83428afd92cb62075fb51032018cde7987e1ff743122017bca6bb19f3",
+    "scripts/public_eval/coverage_facts.py": "1c5f8b15f73ffb13da412d6cda2cbf35cb4904d3ef02d94bfcbce8e43303bed1",
+    "scripts/public_eval/coverage_service.py": "f601538e41130aaf0414182f8519bd3a6f9545ea73dbd4be00ec3fe6ad347ca4",
+    "scripts/public_eval/coverage_sources.py": "ff4d6e0af8a500181d613dd9eb209c5bd1f3b6e3c47118eea42f1fbc63d06c60",
+    "scripts/public_eval/coverage_wire.py": "8436ad3fe9a51894b0d9f7f77c813e5ce7958ea4bfd019c3abcfbba18691a430",
+    "scripts/public_eval/exchange_service.py": "12f482e3cd79de6fd2599a98fd182067818f31f700f2c56f53efb10f54885fe4",
+    "scripts/public_eval/exchange_wire.py": "a1a268dd76c5667f210e5b07c250e7a592517beca8b01e0fac0f3397f5d1ef50",
+    "scripts/public_eval/turns_generate.py": "28761a3c17bbeef403792c6f041d0c3d36b7433f16e219307532ff4748e04f95",
+    "src/meeting_agent/studio/claim_guard.py": "be8643c045e71556f03d702283ce07df014a4e32e68268973a52f36957a4d1d3",
+    "src/meeting_agent/studio/clause_policy.py": "b2957aa86a684ff4e34e1abc8c9aec9233c9cb2caf337983f317202e684c4ce9",
+    "src/meeting_agent/studio/evidence_generation.py": "352e63f410b3f4b0676a640c0d414f86ccc098951c1dfaa89e798b1c94c96542",
+    "src/meeting_agent/studio/evidence_index.py": "2405a7862053338ae1fb5ea5e76493b405463057fde9b0a87ecd657268a79bf4",
+    "src/meeting_agent/studio/evidence_routing.py": "eb4ab808e5d41a8e05635111ac4aca140f98184d87c2fd1fdffc9f8388591e9b",
+    "src/meeting_agent/studio/evidence_windows.py": "9a63647c865c199b3a2929266068a2fe8892aa05853e3dda51b549e2978b18de",
+    "src/meeting_agent/studio/exchange_prompt.py": "36f5aff5fab3f310b4a00fed38a2e5db169a42e17d96ec694f5b916d55b78f86",
+    "src/meeting_agent/studio/intelligence.py": "d2d5bdc8627844dec64befeaedca253f9c4647f3ab0900b72d20f495d16cdef7",
+    "src/meeting_agent/studio/masking.py": "56acc26d2eafd2cb550ab17526c06240e24ba55147d7a6662e54fdd1e856b5e2",
+    "tests/studio/test_evidence_windows.py": "5f4ae967225020cb0ea0c4a759c1a658ced9b532238f12e91186501d449665c5"
+  },
+  "limit": 420
+}

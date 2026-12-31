@@ -1,0 +1,1117 @@
+{
+  "entries": [
+    {
+      "bounds": [
+        39,
+        40,
+        41,
+        42,
+        43,
+        44
+      ],
+      "group": 1,
+      "kind": 0,
+      "lengths": [
+        120,
+        93,
+        362,
+        322,
+        312
+      ],
+      "page": 72,
+      "page_text": "bc1a10bf6f4c4602555e092b4d7889d22aa916754c235b14a4343ae581ed6618",
+      "seats": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "speech": "45256191ea22b2d8b82b9032026a2a96f82839ef0c77078c28ef5ce37a6152e0",
+      "year": 2019
+    },
+    {
+      "bounds": [
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68
+      ],
+      "group": 2,
+      "kind": 1,
+      "lengths": [
+        115,
+        206,
+        27,
+        77,
+        10,
+        209
+      ],
+      "page": 112,
+      "page_text": "db7facde74d6781c62c146b0ad50de7e9e46c7056d261a6d62167404207696dc",
+      "seats": [
+        "A",
+        "B",
+        "C",
+        "A",
+        "B",
+        "C"
+      ],
+      "speech": "8409f52b6b0a28574705c68ec8de63d778e5ef035506f439ef5fddfa57c96c65",
+      "year": 2024
+    },
+    {
+      "bounds": [
+        37,
+        39,
+        40,
+        42,
+        43,
+        45,
+        46
+      ],
+      "group": 3,
+      "kind": 0,
+      "lengths": [
+        85,
+        547,
+        65,
+        134,
+        77,
+        114
+      ],
+      "page": 75,
+      "page_text": "477fbf90fece43a6c22c3c260bac159cdee6efa9f3e080fd24774d57cee0a6ce",
+      "seats": [
+        "A",
+        "B",
+        "A",
+        "C",
+        "A",
+        "C"
+      ],
+      "speech": "28a43c8a46e252222ee0b86cc941c98d4b05deedd34c7fe86f8f7cede4611396",
+      "year": 2025
+    },
+    {
+      "bounds": [
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95
+      ],
+      "group": 4,
+      "kind": 1,
+      "lengths": [
+        43,
+        353,
+        165,
+        234,
+        39,
+        128,
+        345
+      ],
+      "page": 123,
+      "page_text": "53f7a397fdcfa0a431e3241662e2187b761044e636a393b047d7b60dd63ada81",
+      "seats": [
+        "A",
+        "B",
+        "A",
+        "B",
+        "A",
+        "B",
+        "C"
+      ],
+      "speech": "8063f084e88afb01d6be0e200e20384722d367196f9c9b1c4eff2837265bb9e0",
+      "year": 2022
+    },
+    {
+      "bounds": [
+        85,
+        86,
+        87,
+        88,
+        89,
+        91
+      ],
+      "group": 5,
+      "kind": 0,
+      "lengths": [
+        138,
+        297,
+        23,
+        146,
+        243
+      ],
+      "page": 120,
+      "page_text": "f88934003124dc8b401ab03e108385fde527e10b54c2db3231ffc721af0531aa",
+      "seats": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "B"
+      ],
+      "speech": "ca0fadba52d8c85515c668cca4d8aeb3be384784a88ce8e0a5371f2a344828b4",
+      "year": 2017
+    },
+    {
+      "bounds": [
+        84,
+        85,
+        87,
+        88,
+        90,
+        92,
+        94,
+        95,
+        97
+      ],
+      "group": 6,
+      "kind": 1,
+      "lengths": [
+        30,
+        188,
+        36,
+        228,
+        159,
+        290,
+        101,
+        222
+      ],
+      "page": 58,
+      "page_text": "1749be5710997243209e0b1c7e54540e196b238ac67525b10e964b318f98a122",
+      "seats": [
+        "A",
+        "B",
+        "A",
+        "C",
+        "A",
+        "D",
+        "A",
+        "C"
+      ],
+      "speech": "244a8b82d51acd0ea2e476d7af19d317c685598445d469993661bc1dfca4b39b",
+      "year": 2026
+    },
+    {
+      "bounds": [
+        58,
+        59,
+        63,
+        64,
+        68
+      ],
+      "group": 7,
+      "kind": 0,
+      "lengths": [
+        52,
+        357,
+        73,
+        423
+      ],
+      "page": 119,
+      "page_text": "a37db462099f6ad349d663b29c775cd1cdfd1be7d18e54bf2101d87c622e710c",
+      "seats": [
+        "A",
+        "B",
+        "A",
+        "C"
+      ],
+      "speech": "74e59c72dbaea0a79a758c09b4f6c6de0dc5b022002ef732f0cf56b885b464b5",
+      "year": 2021
+    },
+    {
+      "bounds": [
+        97,
+        98,
+        101,
+        102,
+        104,
+        105,
+        106,
+        107,
+        108
+      ],
+      "group": 6,
+      "kind": 1,
+      "lengths": [
+        111,
+        274,
+        20,
+        180,
+        116,
+        31,
+        82,
+        95
+      ],
+      "page": 92,
+      "page_text": "80ddfb94fc5988a10ce2d8112b56d4109b85b8ff82519bde6df2d59dd262b547",
+      "seats": [
+        "A",
+        "B",
+        "A",
+        "B",
+        "A",
+        "B",
+        "A",
+        "B"
+      ],
+      "speech": "e4ae1fcb4ad9acbafd1c5164ebc062973557da6b755be1eb6b2040b1f60b74a9",
+      "year": 2024
+    },
+    {
+      "bounds": [
+        23,
+        24,
+        26,
+        27,
+        29,
+        30,
+        31,
+        32,
+        33
+      ],
+      "group": 6,
+      "kind": 0,
+      "lengths": [
+        38,
+        262,
+        23,
+        195,
+        34,
+        99,
+        9,
+        50
+      ],
+      "page": 80,
+      "page_text": "0c79c733a8ce389a78ba350e29439f9d6096482fac40cfbc626d5401fb19a766",
+      "seats": [
+        "A",
+        "B",
+        "A",
+        "B",
+        "C",
+        "B",
+        "A",
+        "B"
+      ],
+      "speech": "9e101cf0b5f27eee4af7c7391d286fd05807d5fd30ebd65c4615c685dfbd32e4",
+      "year": 2020
+    },
+    {
+      "bounds": [
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        73
+      ],
+      "group": 8,
+      "kind": 1,
+      "lengths": [
+        89,
+        62,
+        117,
+        180,
+        16,
+        521
+      ],
+      "page": 118,
+      "page_text": "c72e3c1431c39358cd9e25a6b11cc6eab5449c5745635799ac83b5b43d35c7ee",
+      "seats": [
+        "A",
+        "B",
+        "A",
+        "C",
+        "A",
+        "B"
+      ],
+      "speech": "6b34bb1b5cca2ec5991a414482f4f128c65f61ca728a7850e41f81fd18b1c708",
+      "year": 2019
+    },
+    {
+      "bounds": [
+        41,
+        42,
+        45,
+        46,
+        49,
+        50,
+        55
+      ],
+      "group": 6,
+      "kind": 0,
+      "lengths": [
+        57,
+        397,
+        75,
+        300,
+        43,
+        319
+      ],
+      "page": 89,
+      "page_text": "250aa44671196a6f18df92e58277800940c2264290839fc50b1c90a157eb7705",
+      "seats": [
+        "A",
+        "B",
+        "A",
+        "B",
+        "A",
+        "B"
+      ],
+      "speech": "74a4fec6f2dc79229b4aaf31205a8429ebc0f9b79a646aa9c20d7b7522dd9efe",
+      "year": 2023
+    },
+    {
+      "bounds": [
+        36,
+        37,
+        38,
+        41,
+        43,
+        45
+      ],
+      "group": 9,
+      "kind": 1,
+      "lengths": [
+        79,
+        191,
+        555,
+        200,
+        276
+      ],
+      "page": 132,
+      "page_text": "f6f6f223d4e0a0df90ea1ff0bdb3cba1a07449c9d55465bd8f2099bece18c4af",
+      "seats": [
+        "A",
+        "B",
+        "C",
+        "A",
+        "B"
+      ],
+      "speech": "7440646d4654ee3659290e961e8b9643ac0a9957c918a9af1df24354b0e5a43f",
+      "year": 2025
+    },
+    {
+      "bounds": [
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58
+      ],
+      "group": 10,
+      "kind": 0,
+      "lengths": [
+        145,
+        315,
+        215,
+        243,
+        82,
+        53
+      ],
+      "page": 125,
+      "page_text": "189e9e777db0687dbb69e639329cc24abe9de460881635184540c176004b7fc7",
+      "seats": [
+        "A",
+        "B",
+        "A",
+        "C",
+        "A",
+        "C"
+      ],
+      "speech": "62f8fbacc518f75d2a7091a2783a709568545b72a0702c39e2d617c69dbc4d3b",
+      "year": 2024
+    },
+    {
+      "bounds": [
+        84,
+        86,
+        87,
+        88,
+        90,
+        93,
+        95,
+        96,
+        99
+      ],
+      "group": 6,
+      "kind": 1,
+      "lengths": [
+        161,
+        56,
+        31,
+        133,
+        165,
+        164,
+        33,
+        222
+      ],
+      "page": 79,
+      "page_text": "b1ae97f48d3f1fe0c8837e3a16bc6b36f26a647a498a1ae534cd1d1800652ee8",
+      "seats": [
+        "A",
+        "B",
+        "C",
+        "B",
+        "D",
+        "B",
+        "C",
+        "A"
+      ],
+      "speech": "92aa193b72691c93e440c5e1a7864de71fef31c8bd2e6021a9073d7817104650",
+      "year": 2023
+    },
+    {
+      "bounds": [
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        75
+      ],
+      "group": 11,
+      "kind": 0,
+      "lengths": [
+        83,
+        239,
+        59,
+        165,
+        83,
+        487
+      ],
+      "page": 122,
+      "page_text": "8839a09a65e9b11a01fc92996c4a5a4577f3e6ce01c2204e5121da79d729f708",
+      "seats": [
+        "A",
+        "B",
+        "C",
+        "A",
+        "D",
+        "C"
+      ],
+      "speech": "331e9cc83024c2a7f7da56d3ab3bb8cded8c5595a3bc4107418e7934ded4cf2a",
+      "year": 2023
+    },
+    {
+      "bounds": [
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        45,
+        46,
+        47
+      ],
+      "group": 6,
+      "kind": 1,
+      "lengths": [
+        118,
+        139,
+        25,
+        41,
+        68,
+        231,
+        49,
+        41
+      ],
+      "page": 61,
+      "page_text": "b0d285bbd8850685e6250c5d7a63aee956550e9b6245467e53f9e6edeefec848",
+      "seats": [
+        "A",
+        "B",
+        "A",
+        "B",
+        "A",
+        "B",
+        "A",
+        "B"
+      ],
+      "speech": "ed48b5561953efc436717fdd01b3bc5a9b103c2a4e33fb260831ff629ea59ea7",
+      "year": 2024
+    },
+    {
+      "bounds": [
+        62,
+        63,
+        65,
+        66,
+        68,
+        69
+      ],
+      "group": 12,
+      "kind": 0,
+      "lengths": [
+        163,
+        444,
+        111,
+        496,
+        192
+      ],
+      "page": 146,
+      "page_text": "20db5b9abc34be33d23ee96417cde79de8a8fcda15488d0083f105a1a359ba83",
+      "seats": [
+        "A",
+        "B",
+        "A",
+        "B",
+        "C"
+      ],
+      "speech": "7d5691c2ecc48920a545965f3f73860d477739ea4243b6311b79db2e5f9ad79b",
+      "year": 2020
+    },
+    {
+      "bounds": [
+        112,
+        113,
+        114,
+        115,
+        117,
+        118,
+        119,
+        120,
+        121
+      ],
+      "group": 6,
+      "kind": 1,
+      "lengths": [
+        143,
+        26,
+        5,
+        196,
+        3,
+        71,
+        15,
+        102
+      ],
+      "page": 81,
+      "page_text": "ac51e7db1c733dbd0a0ddc1556c204bab5ac3be5c9c297af7c260fa3e74dbbab",
+      "seats": [
+        "A",
+        "B",
+        "A",
+        "C",
+        "A",
+        "C",
+        "A",
+        "C"
+      ],
+      "speech": "15930286f3e0183c5b404208710448f2b1c86931f8bc90cec0b1756e68c5e084",
+      "year": 2021
+    },
+    {
+      "bounds": [
+        79,
+        81,
+        82,
+        87,
+        90
+      ],
+      "group": 13,
+      "kind": 0,
+      "lengths": [
+        403,
+        86,
+        406,
+        469
+      ],
+      "page": 73,
+      "page_text": "5d8ff821cd2fb28e5c14c8f82baace97d16cd8f2450613a6b5766313054b3add",
+      "seats": [
+        "A",
+        "B",
+        "A",
+        "C"
+      ],
+      "speech": "f6aff8f8799340c6643306fddbf1b9a6cb7f05662082d023275b94f624ff2dd8",
+      "year": 2025
+    },
+    {
+      "bounds": [
+        113,
+        114,
+        115,
+        117,
+        118,
+        119
+      ],
+      "group": 2,
+      "kind": 1,
+      "lengths": [
+        130,
+        184,
+        432,
+        33,
+        45
+      ],
+      "page": 111,
+      "page_text": "1fedbd00435238cea564ce69b7fbbca2fea4b2555fd8a762eb9bad75a6186102",
+      "seats": [
+        "A",
+        "B",
+        "C",
+        "B",
+        "C"
+      ],
+      "speech": "333c8cbb1fc9a0bc88289a8bc38ce0b73f15bfc908baa1c8cf3c14784066eebb",
+      "year": 2026
+    },
+    {
+      "bounds": [
+        72,
+        73,
+        74,
+        75,
+        77,
+        78,
+        79,
+        80,
+        81
+      ],
+      "group": 6,
+      "kind": 0,
+      "lengths": [
+        79,
+        105,
+        11,
+        204,
+        29,
+        116,
+        27,
+        161
+      ],
+      "page": 88,
+      "page_text": "efa2b791b5f1b35e416e0b554ba12a1c844143ff0511ff887a324c6a7e5e37f0",
+      "seats": [
+        "A",
+        "B",
+        "A",
+        "B",
+        "A",
+        "B",
+        "A",
+        "B"
+      ],
+      "speech": "ae01621ddbf7463d51986bb40d55d57e82565d99b5b49ea34bcde9d77ddbff11",
+      "year": 2023
+    },
+    {
+      "bounds": [
+        100,
+        101,
+        105,
+        106,
+        109,
+        110,
+        112
+      ],
+      "group": 6,
+      "kind": 1,
+      "lengths": [
+        49,
+        428,
+        39,
+        343,
+        46,
+        212
+      ],
+      "page": 63,
+      "page_text": "2e23ce7fe0678111e0c79b9bad5548c4b5ce326fe9608eec80a01739600edf18",
+      "seats": [
+        "A",
+        "B",
+        "A",
+        "B",
+        "A",
+        "B"
+      ],
+      "speech": "002dc9d172db72f049ffc0167df8d4299564ec869b35426a4815c47502d55e1f",
+      "year": 2025
+    },
+    {
+      "bounds": [
+        111,
+        112,
+        113,
+        114,
+        115
+      ],
+      "group": 10,
+      "kind": 0,
+      "lengths": [
+        47,
+        147,
+        237,
+        106
+      ],
+      "page": 108,
+      "page_text": "5226c37f8a167cb5a7cd2db914ee396951b7c8f285661e54ffde1577dc93a4bc",
+      "seats": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "speech": "a042867018a8087511b9ccc92e0bb69f36368d43e5f7ef8791e394a84b130d7a",
+      "year": 2026
+    },
+    {
+      "bounds": [
+        36,
+        37,
+        44,
+        45,
+        46,
+        47,
+        50,
+        51,
+        52
+      ],
+      "group": 6,
+      "kind": 1,
+      "lengths": [
+        93,
+        401,
+        35,
+        54,
+        15,
+        152,
+        60,
+        111
+      ],
+      "page": 85,
+      "page_text": "387104e66472bd9154411f1e860d57be05d1c365bfab9098d5df25d89d0c6b37",
+      "seats": [
+        "A",
+        "B",
+        "A",
+        "B",
+        "A",
+        "B",
+        "A",
+        "B"
+      ],
+      "speech": "a3f888a640dec35fc514bed05db724b8454252178af0e1cb19518bf8c1726b72",
+      "year": 2026
+    },
+    {
+      "bounds": [
+        190,
+        191,
+        192,
+        193,
+        194,
+        195,
+        200,
+        201
+      ],
+      "group": 14,
+      "kind": 0,
+      "lengths": [
+        53,
+        48,
+        39,
+        58,
+        51,
+        287,
+        85
+      ],
+      "page": 36,
+      "page_text": "91d73a6d40d9e7ad298218ec32422ef088c1be17dfa14b328eabac0270e38478",
+      "seats": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G"
+      ],
+      "speech": "04edbc15432565b0b7495d5778f71f7323e09dde359101721737e00b63813ad7",
+      "year": 2026
+    },
+    {
+      "bounds": [
+        94,
+        95,
+        97,
+        98,
+        104,
+        105,
+        109
+      ],
+      "group": 15,
+      "kind": 1,
+      "lengths": [
+        75,
+        117,
+        111,
+        509,
+        138,
+        326
+      ],
+      "page": 74,
+      "page_text": "0ef09471e47739c6ea2bde5134d4ece4d400b4101ae60a17653ba941d65bcb47",
+      "seats": [
+        "A",
+        "B",
+        "A",
+        "C",
+        "A",
+        "B"
+      ],
+      "speech": "5e4e5994de6d79975b7c0e8ee7d865cec1ef7e3ee09b8874672ac5047f7c8747",
+      "year": 2026
+    },
+    {
+      "bounds": [
+        61,
+        66,
+        68,
+        69,
+        70,
+        71,
+        74,
+        75,
+        77
+      ],
+      "group": 16,
+      "kind": 0,
+      "lengths": [
+        321,
+        216,
+        56,
+        15,
+        10,
+        257,
+        27,
+        310
+      ],
+      "page": 124,
+      "page_text": "0d7c5b4b890cdb702f0c3fe1a5f7224ab3d5cd1f723077af8fa9f24d8d8eeecb",
+      "seats": [
+        "A",
+        "B",
+        "A",
+        "B",
+        "A",
+        "C",
+        "A",
+        "D"
+      ],
+      "speech": "ca0e7d8d2309c6fcccb6d05d89765cdcb6b54880b29e399d9af6767beffec810",
+      "year": 2021
+    },
+    {
+      "bounds": [
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59
+      ],
+      "group": 12,
+      "kind": 1,
+      "lengths": [
+        45,
+        137,
+        80,
+        178,
+        32,
+        113,
+        254
+      ],
+      "page": 116,
+      "page_text": "516b0f42bcce42e437754a860748f077379028d2d39ab6559bb91f7501a855a5",
+      "seats": [
+        "A",
+        "B",
+        "A",
+        "B",
+        "A",
+        "B",
+        "C"
+      ],
+      "speech": "30dc84e730e219cf8675d002757af48ebd4625c1f595ad37b66c94b6d9adbb5c",
+      "year": 2018
+    },
+    {
+      "bounds": [
+        68,
+        69,
+        71,
+        72,
+        74,
+        75,
+        76,
+        77,
+        79
+      ],
+      "group": 6,
+      "kind": 0,
+      "lengths": [
+        116,
+        166,
+        23,
+        226,
+        44,
+        13,
+        54,
+        245
+      ],
+      "page": 83,
+      "page_text": "273d0a67c3f30df8f3182212899195d393e04bf4bfff74e5196de81ddc08337c",
+      "seats": [
+        "A",
+        "B",
+        "A",
+        "B",
+        "A",
+        "B",
+        "A",
+        "B"
+      ],
+      "speech": "7f69a0592c2e14dd0837d9c78fa3ac9315384e0a7e9395da88295d39e89de844",
+      "year": 2021
+    },
+    {
+      "bounds": [
+        87,
+        88,
+        90,
+        91,
+        92,
+        94,
+        95,
+        97,
+        99
+      ],
+      "group": 17,
+      "kind": 1,
+      "lengths": [
+        49,
+        130,
+        9,
+        14,
+        126,
+        163,
+        253,
+        181
+      ],
+      "page": 27,
+      "page_text": "8e2c929a1096fa59ed665eb9145a3a0c56deb159af6fc7fda0fcf954f96a3e8a",
+      "seats": [
+        "A",
+        "B",
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "speech": "7a26648fcd640b65be187ffdf96a1c3bfc7b1f70fbc402496c2135308c032f4c",
+      "year": 2025
+    },
+    {
+      "bounds": [
+        128,
+        129,
+        133,
+        137,
+        138,
+        146,
+        147,
+        152,
+        157
+      ],
+      "group": 18,
+      "kind": 0,
+      "lengths": [
+        36,
+        195,
+        166,
+        39,
+        354,
+        71,
+        256,
+        163
+      ],
+      "page": 59,
+      "page_text": "2be026755e533f3ce6d9e166ec4af49b5219d66238a4892a2acb67ce02c3ebd0",
+      "seats": [
+        "A",
+        "B",
+        "C",
+        "A",
+        "D",
+        "A",
+        "C",
+        "D"
+      ],
+      "speech": "8b89ddb2f96daf854cd297430bfc4a76af44e5243811ff5a881478e6a5fc7490",
+      "year": 2026
+    },
+    {
+      "bounds": [
+        49,
+        50,
+        53,
+        54,
+        56,
+        57,
+        58,
+        59,
+        60
+      ],
+      "group": 6,
+      "kind": 1,
+      "lengths": [
+        68,
+        271,
+        96,
+        173,
+        39,
+        128,
+        45,
+        151
+      ],
+      "page": 90,
+      "page_text": "4a34b5f45bd5427fbe66489be256742593c4a11ada43b6887c9be8e47efd6810",
+      "seats": [
+        "A",
+        "B",
+        "A",
+        "B",
+        "A",
+        "B",
+        "A",
+        "B"
+      ],
+      "speech": "eaecd453bd0e13cfeefc6b3d46e38f82375933f4056a02b78de2f6ccf714549f",
+      "year": 2023
+    }
+  ],
+  "events": "36a0387a499f9fa19ae1813eeeb33f600b89ec432e984d834eecdb2dd946bee2",
+  "material": "cdb8b28d803d7aaf2f75029e00034b2f7404141f36b06a61f31f5fec68c5926a",
+  "register": "acdde4349b1c606159aea20decadde3261b1f3aea43b0e2cf05154706ec4e358"
+}

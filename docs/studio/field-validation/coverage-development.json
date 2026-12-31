@@ -1,0 +1,176 @@
+{
+  "dev": {
+    "copied": 17,
+    "cost": {
+      "large-index": {
+        "input": 20007,
+        "ms": 122190,
+        "output": 340,
+        "sha": "1c5c15baf096d0ba8190c4e0930f42630bd9b3dc3e8f0d6eae4ad9a50a718bee"
+      },
+      "large-legacy": {
+        "input": 21456,
+        "ms": 188351,
+        "output": 3739,
+        "sha": "cd4a85070b497cb35ebee941d08db2132f529fb50d20339841c117ac5d9282ef"
+      },
+      "small-index": {
+        "input": 20083,
+        "ms": 37206,
+        "output": 179,
+        "sha": "209dbfd076a79e82d6a690921b25377176d6af5218ad0e49cb8161d12e931902"
+      },
+      "small-legacy": {
+        "input": 21532,
+        "ms": 53907,
+        "output": 3697,
+        "sha": "e9912934aa34f8039457fb58503a17657c08a4dd0771ab94e414fe288125a695"
+      }
+    },
+    "table": {
+      "context": {
+        "blocked": 0,
+        "chars": 9313,
+        "failed": 0,
+        "items": 87,
+        "quote": 33,
+        "shown": 38,
+        "turn": 51
+      },
+      "direct": {
+        "blocked": 2,
+        "chars": 4890,
+        "failed": 0,
+        "items": 89,
+        "quote": 22,
+        "shown": 38,
+        "turn": 52
+      }
+    }
+  },
+  "pointer": {
+    "copied": 0,
+    "cost": {
+      "large-index": {
+        "input": 20026,
+        "ms": 168879,
+        "output": 360,
+        "sha": "e3526796b6e3de521eeb739e168b4d123a13437f4d620dd3e66156099670266d"
+      },
+      "large-legacy": {
+        "input": 21456,
+        "ms": 188351,
+        "output": 3739,
+        "sha": "cd4a85070b497cb35ebee941d08db2132f529fb50d20339841c117ac5d9282ef"
+      },
+      "small-index": {
+        "input": 20102,
+        "ms": 58790,
+        "output": 744,
+        "sha": "a588c78bd87b03e18bd175bfaa79373bc8e1aaf7e5c2b86c8e2180a7811a02ea"
+      },
+      "small-legacy": {
+        "input": 21532,
+        "ms": 53907,
+        "output": 3697,
+        "sha": "e9912934aa34f8039457fb58503a17657c08a4dd0771ab94e414fe288125a695"
+      }
+    },
+    "table": {
+      "context": {
+        "blocked": 0,
+        "chars": 6753,
+        "failed": 12,
+        "items": 68,
+        "quote": 18,
+        "shown": 26,
+        "turn": 36
+      },
+      "direct": {
+        "blocked": 3,
+        "chars": 3541,
+        "failed": 12,
+        "items": 69,
+        "quote": 15,
+        "shown": 26,
+        "turn": 37
+      }
+    }
+  },
+  "schema": {
+    "copied": 0,
+    "cost": {
+      "large-index": {
+        "input": 20387,
+        "ms": 189596,
+        "output": 336,
+        "sha": "7db9126da5390a1986645d71c8d1414025e741628af58e72f455cd3f234f8ebf"
+      },
+      "large-legacy": {
+        "input": 21456,
+        "ms": 188351,
+        "output": 3739,
+        "sha": "cd4a85070b497cb35ebee941d08db2132f529fb50d20339841c117ac5d9282ef"
+      },
+      "small-index": {
+        "input": 20463,
+        "ms": 76342,
+        "output": 657,
+        "sha": "b127cf628311603247ba08310af5c194fff9d41c2e04d9e8ff1ec5f79b4d0ead"
+      },
+      "small-legacy": {
+        "input": 21532,
+        "ms": 53907,
+        "output": 3697,
+        "sha": "e9912934aa34f8039457fb58503a17657c08a4dd0771ab94e414fe288125a695"
+      }
+    },
+    "table": {
+      "context": {
+        "blocked": 0,
+        "chars": 9504,
+        "failed": 1,
+        "items": 94,
+        "quote": 31,
+        "shown": 37,
+        "turn": 55
+      },
+      "direct": {
+        "blocked": 8,
+        "chars": 5265,
+        "failed": 1,
+        "items": 98,
+        "quote": 20,
+        "shown": 37,
+        "turn": 52
+      },
+      "fixed": {
+        "blocked": 0,
+        "chars": 10866,
+        "failed": 0,
+        "items": 112,
+        "quote": 38,
+        "shown": 38,
+        "turn": 64
+      },
+      "hierarchy": {
+        "blocked": 0,
+        "chars": 6097,
+        "failed": 1,
+        "items": 94,
+        "quote": 21,
+        "shown": 37,
+        "turn": 55
+      },
+      "legacy": {
+        "blocked": 0,
+        "chars": 3987,
+        "failed": 1,
+        "items": 70,
+        "quote": 17,
+        "shown": 37,
+        "turn": 42
+      }
+    }
+  }
+}
