@@ -1,0 +1,28 @@
+{
+  "pointer": {
+    "answered": 3,
+    "blank": 0,
+    "cards": 9,
+    "evidence": 1,
+    "failed": 1,
+    "input": 7909,
+    "output": 706,
+    "raw": "ad00629df939b6e3fafb32aa464fe8072401cf7c4156ffac039f61c7fd9cb577",
+    "selected": 4,
+    "speaker": 2,
+    "together": 0
+  },
+  "slots": {
+    "answered": 8,
+    "blank": 0,
+    "cards": 23,
+    "evidence": 17,
+    "input": 8221,
+    "output": 1832,
+    "raw": "6126d3f98712782578eb5158ec209a0ed48a406e0bebbe8dc569a26c25c3e10d",
+    "selected": 16,
+    "speaker": 21,
+    "together": 0
+  },
+  "system": "280600fbe99d357b18d2ebbd21842a9c3c8a9591af07dfa625c1f1d90beff5c3"
+}

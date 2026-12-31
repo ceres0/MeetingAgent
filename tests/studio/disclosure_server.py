@@ -45,6 +45,18 @@ class LocalFixture:
             s not in raw for s in ("林悦", "周航", "拾光", "example.test", "13800123456", "项目甲")
         )
         ref, alias, _ = payload["turns"][0]
+        if "多轮原句演练" in (payload.get("question") or ""):
+            assert '"actor"' in _system and '"evidence"' in _system
+            return {
+                "items": [
+                    {
+                        "refs": ["t7"],
+                        "actor": "凭空补出的负责人",
+                        "action": "采购报价导致产品通过检验。",
+                        "evidence": "研发小组已经完成产品检验",
+                    }
+                ]
+            }, 32
         if "格式失败演练" in (payload.get("question") or ""):
             return {"fragment": "不可作为答案的半行内容"}, 20
         if "空回答演练" in (payload.get("question") or ""):

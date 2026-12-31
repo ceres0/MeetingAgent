@@ -8,7 +8,7 @@ from meeting_agent.storage import Conflict, NotFound, _json, _now
 from meeting_agent.studio.analysis_cache import AnalysisCache
 from meeting_agent.studio.comparison import compare_actions
 from meeting_agent.studio.gateway import AgentError
-from meeting_agent.studio.intelligence import ApprovedTool, generate, prepare
+from meeting_agent.studio.generation_mode import ApprovedTool, generate, prepare
 from meeting_agent.studio.minutes import local_minutes
 from meeting_agent.studio.source_receipt import CODE, VALUE_ERRORS, SourceReceipt
 

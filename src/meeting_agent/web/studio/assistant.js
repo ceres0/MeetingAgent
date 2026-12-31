@@ -137,6 +137,10 @@ export async function cloud(
   const strict =
     tool === "ask" &&
     strictEvidenceOption(tool, plan.strict_evidence, plan.balanced_evidence);
+  const extracts =
+    tool === "ask" &&
+    typeof plan.source_sentences === "boolean" &&
+    choice("按发言人选取原句（多轮问答）", plan.source_sentences);
   const words = h("textarea", {
     placeholder: "可填项目代号、机构名称等，每行一个",
     maxlength: 2100,
@@ -180,6 +184,13 @@ export async function cloud(
       const next = concise
         ? {
             ...extra,
+            source_sentences:
+              extracts &&
+              !concise.node.checked &&
+              !strict.node.checked &&
+              !strict.balanced.checked
+                ? extracts.node.checked
+                : null,
             condense: concise.node.checked,
             strict_evidence: strict.node.checked,
             balanced_evidence: strict.balanced.checked,
@@ -204,6 +215,7 @@ export async function cloud(
     if (renew.hasAttribute("aria-busy")) ++latestPreview;
   };
   masked.node.addEventListener("change", invalidate);
+  if (extracts) extracts.node.addEventListener("change", invalidate);
   if (concise) concise.node.addEventListener("change", invalidate);
   if (strict) {
     strict.node.addEventListener("change", invalidate);
@@ -218,6 +230,10 @@ export async function cloud(
         ? "以及本次问题"
         : "";
   disposition.append(
+    plan.source_sentences &&
+      sub(
+        "模型分别查找执行者、动作和依据。每段展示一句原话，最多两段。署名只表示谁说过这句话。开启压缩、严格或平衡核验将切回改写。",
+      ),
     plan.condense &&
       sub(
         "本次将要求模型保留主体、条件和语气，尽量缩短回答。改写可能有偏差，返回后请对照原话。",
@@ -269,6 +285,7 @@ export async function cloud(
       selector,
     ),
     group(
+      extracts && extracts.view,
       concise && concise.view,
       strict && strict.view,
       masked.view,
@@ -1021,6 +1038,16 @@ function meetingMismatch(period, question) {
   );
 }
 
+function sourceLabel(result, item) {
+  if (result.generation !== "speaker-evidence-1") return "";
+  const cited = S.byId.get(item.refs[0]);
+  const speaker =
+    S.doc?.content_revision === result.content_revision &&
+    cited?.text.includes(item.text) &&
+    cited.speaker;
+  return speaker ? speaker + "的原话" : "发言原句";
+}
+
 function dialogueAnswer(result) {
   return group(
     ...result.items.map((item) =>
@@ -1113,7 +1140,12 @@ function copyAnswer(result) {
           t.id.slice(1) +
           " 段",
       );
-    lines.push(item.text + (refs.length ? " [" + refs.join("、") + "]" : ""));
+    const source = sourceLabel(result, item);
+    lines.push(
+      (source ? "【" + source + "】" : "") +
+        item.text +
+        (refs.length ? " [" + refs.join("、") + "]" : ""),
+    );
   }
   return copy(lines.join("\n"));
 }
@@ -1674,6 +1706,8 @@ function chat() {
                         ),
                       )
                     : result.items.map((item, index) => [
+                        sourceLabel(result, item) &&
+                          span("muted tiny", sourceLabel(result, item)),
                         h(
                           "p",
                           "answer-text",

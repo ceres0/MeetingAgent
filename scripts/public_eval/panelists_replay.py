@@ -39,6 +39,8 @@ def one(row, mode, system):
     api = intelligence
     if mode == "extract":
         from meeting_agent.studio import evidence_generation as api
+    if mode == "shipping":
+        from meeting_agent.studio import generation_mode as api
     if mode == "action":
         # No new generation. Use only the previously decoded action field(s).
         row = dict(row, raw=canonical({"items": row["items"]}).decode())
@@ -71,6 +73,10 @@ def run(folder):
 
     old = folder / "long.json"
     if __version__ == "1.56.0":
+        from scripts.public_eval.trio_service import stamp
+
+        base = load(PUBLIC / "operators-freeze.json")["versions"]["old"]
+        require(stamp(Path(intelligence.__file__).parent) == base["studio"], "1.56 source tree")
         save(old, dict(pack=votes["pack"], actions=compute("prior")))
         return
     require(__version__ in ("1.94.0", "1.95.0") and load(old)["pack"] == votes["pack"], "service")
@@ -78,6 +84,18 @@ def run(folder):
 
     check()
     result = {mode: compute(mode) for mode in pack}
+    if __version__ == "1.95.0":
+        from scripts.public_eval.panelists_report import OUT
+
+        # Only after the recorded result exists, check the actual default
+        # against the frozen candidate or the original service, as selected.
+        if OUT.is_file():
+            use = load(OUT)["deploy"]
+            source = "extract" if use else "prior"
+            prompt = frozen["prompts"]["slots" if use else "prior"]
+            delivered = [one(r, "shipping", prompt) for r in pack[source]]
+            require(delivered == result[source], "changed shipping behavior")
+            print(len(delivered), "default replays identical")
     save(RUN, dict(votes=sha(VOTES.read_bytes()), arms=dict(result, long=load(old)["actions"])))
 
 

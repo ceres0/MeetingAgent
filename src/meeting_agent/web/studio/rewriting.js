@@ -458,7 +458,19 @@ export function compareQuote(result, item) {
     turns.every(
       (t) => t.part === turns[0].part && Array.from(t.text).length <= 1000,
     );
-  const messages = turns.map((t) => h("p", {}, t.text));
+  const excerpt = result.generation === "speaker-evidence-1";
+  const messages = turns.map((t) => {
+    const offset = excerpt ? t.text.indexOf(item.text) : -1;
+    if (offset < 0 || t.text.indexOf(item.text, offset + 1) !== -1)
+      return h("p", {}, t.text);
+    return h(
+      "p",
+      {},
+      t.text.slice(0, offset),
+      h("mark", {}, item.text),
+      t.text.slice(offset + item.text.length),
+    );
+  });
   const onScreen = () =>
     S.doc === doc &&
     revision === doc.content_revision &&
@@ -488,7 +500,7 @@ export function compareQuote(result, item) {
         messages[i],
       ),
     ),
-    turns.length === 1 && changes(turns[0].text, item.text),
+    !excerpt && turns.length === 1 && changes(turns[0].text, item.text),
     canReview &&
       btn(
         "带入本句核对",

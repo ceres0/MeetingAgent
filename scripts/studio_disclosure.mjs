@@ -2725,6 +2725,37 @@ try {
   assert.equal(localCalls.length, 1);
   assert.equal(calls, 3);
   summary.explicitLocalRecovery = true;
+  await askMode.selectOption("model");
+  await localDraft.fill("多轮原句演练，这几轮发言中各方分别做了什么？");
+  await button("发送问题").click();
+  const sourceOnly = page.getByLabel("按发言人选取原句（多轮问答）");
+  await sourceOnly.waitFor();
+  const originalChoice = await sourceOnly.isChecked();
+  await sourceOnly.click();
+  assert(!(await button("确认发送并分析").isVisible()));
+  await button("更新发送预览").click();
+  await button("确认发送并分析").waitFor();
+  assert.equal(await sourceOnly.isChecked(), !originalChoice);
+  if (originalChoice) {
+    await sourceOnly.check();
+    await button("更新发送预览").click();
+  }
+  await page.getByText(/署名只表示谁说过这句话/).waitFor();
+  const posted = page.waitForRequest((req) => req.url().endsWith("/assist"));
+  await button("确认发送并分析").click();
+  assert.equal((await posted).postDataJSON().source_sentences, true);
+  await remaining.getByText("技术部的原话", { exact: true }).waitFor();
+  const messages = await remaining.innerText();
+  assert(messages.includes("研发小组已经完成产品检验"));
+  assert.doesNotMatch(messages, /凭空补出的负责人|报价导致产品通过检验/);
+  const sourceDetail = remaining.locator("details.answer-source").last();
+  await sourceDetail.locator(":scope > summary").click();
+  assert.equal(
+    await sourceDetail.locator("blockquote mark").innerText(),
+    "研发小组已经完成产品检验。",
+  );
+  assert.equal(summary.confirmed, 9);
+  summary.separateSpeakerFromActor = true;
   assert.equal(summary.external, 0);
   assert.deepEqual(errors, []);
   assert.deepEqual(summary.violations, []);

@@ -4,6 +4,8 @@
 
 [演练](docs/studio/tour.md) · [使用指南](docs/studio/guide.md) · [实测与取舍](docs/studio/iterations.md) · [成本试算](docs/studio/review-lab.html) · [调研依据](docs/studio/research.md) · [接入协议](docs/studio/connectors.md) · [版本记录](CHANGELOG.md)
 
+**1.95 的多轮问答** 可以按发言人选取原句。问“结合这几轮发言，各方分别做了什么？”时，发送预览中可切换原句与改写。点开出处可在整段中核对原话。[19 场测试、风险与成本](docs/studio/panelists-study.md)
+
 ## 先体验，再导入自己的会议
 
 没有现成材料时，在仓库根目录使用 [uv](https://docs.astral.sh/uv/) 启动独立演练。首次会安装依赖。

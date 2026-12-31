@@ -314,6 +314,12 @@ jobs:
           uv run --frozen --extra codex python -m scripts.public_eval.operators_intervals
           uv run --frozen --extra codex python -m scripts.public_eval.operators_lookup
           uv run --frozen --extra codex python -m scripts.public_eval.operators_fragility
+      - name: Check speaker extraction, blind ballots and the paired generation gate
+        run: |
+          uv run --frozen --extra codex python -m scripts.public_eval.panelists_panels
+          uv run --frozen --extra codex python -m scripts.public_eval.panelists_boundaries
+          uv run --frozen --extra codex python -m scripts.public_eval.panelists_report
+          uv run --frozen --extra codex python -m scripts.public_eval.panelists_sensitivity
       - name: Keep the version comparison in sync with the measured results
         run: uv run --extra codex python -m scripts.public_eval.field_scorecard
       - run: uv run --extra codex ruff check .

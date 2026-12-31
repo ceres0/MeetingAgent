@@ -163,6 +163,7 @@ GATES = {
         "Check repeated company speakers, two reading passes and quote comparisons",
         "Refit evidence comparisons on seventeen completed studies",
         "Verify industrial discussion evidence, blocked claims and label sensitivity",
+        "Check speaker extraction, blind ballots and the paired generation gate",
         "Refit the local reconsideration model on eighteen closed studies",
         "Verify product journeys, correction, recovery and delivery receipts",
     ),

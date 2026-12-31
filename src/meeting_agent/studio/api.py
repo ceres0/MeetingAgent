@@ -20,8 +20,8 @@ from meeting_agent.studio.exports import Export, export_document
 from meeting_agent.studio.followups import SCHEMA as FOLLOWUPS_SCHEMA
 from meeting_agent.studio.followups import Followup, apply_followup, followups, task_detail
 from meeting_agent.studio.gateway import AgentError
+from meeting_agent.studio.generation_mode import ApprovedTool, ToolRequest, prepare
 from meeting_agent.studio.inquiry import Inquiry, investigate
-from meeting_agent.studio.intelligence import ApprovedTool, ToolRequest, prepare
 from meeting_agent.studio.jobs import SCHEMA as JOB_SCHEMA
 from meeting_agent.studio.library import SCHEMA as LIBRARY_SCHEMA
 from meeting_agent.studio.library import catalog, ingest
