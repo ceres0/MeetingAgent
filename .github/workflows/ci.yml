@@ -320,6 +320,11 @@ jobs:
           uv run --frozen --extra codex python -m scripts.public_eval.panelists_boundaries
           uv run --frozen --extra codex python -m scripts.public_eval.panelists_report
           uv run --frozen --extra codex python -m scripts.public_eval.panelists_sensitivity
+      - name: Verify paired coverage, reference anchors and routing costs
+        run: |
+          uv run --frozen --extra codex python -m scripts.public_eval.coverage_sources
+          uv run --frozen --extra codex python -m scripts.public_eval.coverage_report
+          uv run --frozen --extra codex python -m scripts.public_eval.coverage_short
       - name: Keep the version comparison in sync with the measured results
         run: uv run --extra codex python -m scripts.public_eval.field_scorecard
       - run: uv run --extra codex ruff check .

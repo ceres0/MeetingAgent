@@ -438,6 +438,12 @@ function beyondQuotes(item, turns, doc, current) {
   return box;
 }
 
+export function isSourceExcerpt(result) {
+  return ["speaker-evidence-1", "indexed-excerpts-1"].includes(
+    result.generation,
+  );
+}
+
 export function compareQuote(result, item) {
   if (
     !result.claim_checks ||
@@ -458,7 +464,7 @@ export function compareQuote(result, item) {
     turns.every(
       (t) => t.part === turns[0].part && Array.from(t.text).length <= 1000,
     );
-  const excerpt = result.generation === "speaker-evidence-1";
+  const excerpt = isSourceExcerpt(result);
   const messages = turns.map((t) => {
     const offset = excerpt ? t.text.indexOf(item.text) : -1;
     if (offset < 0 || t.text.indexOf(item.text, offset + 1) !== -1)
@@ -503,7 +509,9 @@ export function compareQuote(result, item) {
     !excerpt && turns.length === 1 && changes(turns[0].text, item.text),
     canReview &&
       btn(
-        "带入本句核对",
+        result.generation === "indexed-excerpts-1"
+          ? "带入原话核对"
+          : "带入本句核对",
         () => {
           if (onScreen()) sentenceDialog(turns[0], item.refs, item.text);
         },

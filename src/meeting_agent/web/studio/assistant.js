@@ -9,6 +9,7 @@ import { compareTurns } from "./review-pair.js";
 import {
   localRewrite,
   compareQuote,
+  isSourceExcerpt,
   strictEvidenceOption,
 } from "./rewriting.js";
 import { fieldContext, fieldLabel, gapReason } from "./outcomes.js";
@@ -104,6 +105,7 @@ export async function cloud(
     doc.revision !== revision
   )
     return;
+  const localOnly = plan.indexed_evidence === true && plan.max_requests === 0;
   const request_key = uid();
   let dirty = false;
   const confirm = async () => {
@@ -117,7 +119,7 @@ export async function cloud(
     const job = await api(base, {
       ...packet,
       preview_hash: plan.preview_hash,
-      allow_cloud: true,
+      allow_cloud: !localOnly,
       request_key,
     });
     closeModal();
@@ -141,6 +143,21 @@ export async function cloud(
     tool === "ask" &&
     typeof plan.source_sentences === "boolean" &&
     choice("按发言人选取原句（多轮问答）", plan.source_sentences);
+  const indexed =
+    extracts &&
+    plan.indexed_available === true &&
+    choice("按编号选句并补全上下文", plan.indexed_evidence);
+  const sourceSelection = () =>
+    extracts &&
+    !concise.node.checked &&
+    !strict.node.checked &&
+    !strict.balanced.checked
+      ? extracts.node.checked
+      : null;
+  const syncIndexed = () => {
+    if (indexed) indexed.node.disabled = !sourceSelection();
+  };
+  syncIndexed();
   const words = h("textarea", {
     placeholder: "可填项目代号、机构名称等，每行一个",
     maxlength: 2100,
@@ -164,9 +181,13 @@ export async function cloud(
       badge(plan.characters.toLocaleString() + " 字"),
     ),
   );
-  const action = primary("确认发送并分析", confirm, "spark");
+  const action = primary(
+    localOnly ? "仅在本机选句" : "确认发送并分析",
+    confirm,
+    localOnly ? "shield" : "spark",
+  );
   const renew = primary(
-    "更新发送预览",
+    localOnly ? "更新处理预览" : "更新发送预览",
     async () => {
       const entries = words.value
         .split(/\r?\n/)
@@ -181,16 +202,12 @@ export async function cloud(
       )
         throw Error("请填写最多 24 个遮盖词，每行 2 至 80 个字符。");
       changeModel(selector.value);
+      const source = sourceSelection();
       const next = concise
         ? {
             ...extra,
-            source_sentences:
-              extracts &&
-              !concise.node.checked &&
-              !strict.node.checked &&
-              !strict.balanced.checked
-                ? extracts.node.checked
-                : null,
+            source_sentences: source,
+            indexed_evidence: source && indexed ? indexed.node.checked : null,
             condense: concise.node.checked,
             strict_evidence: strict.node.checked,
             balanced_evidence: strict.balanced.checked,
@@ -205,10 +222,11 @@ export async function cloud(
     "history",
   );
   renew.hidden = true;
-  const stale = hint("选项已改变，请更新发送预览后再核对。", "alert");
+  const stale = hint("选项已改变，请更新预览后核对处理方式和范围。", "alert");
   stale.hidden = true;
   const invalidate = () => {
     dirty = true;
+    syncIndexed();
     action.disabled = action.hidden = disposition.hidden = true;
     stale.hidden = renew.hidden = false;
     extraBox.hidden = !masked.node.checked;
@@ -216,6 +234,7 @@ export async function cloud(
   };
   masked.node.addEventListener("change", invalidate);
   if (extracts) extracts.node.addEventListener("change", invalidate);
+  if (indexed) indexed.node.addEventListener("change", invalidate);
   if (concise) concise.node.addEventListener("change", invalidate);
   if (strict) {
     strict.node.addEventListener("change", invalidate);
@@ -229,33 +248,52 @@ export async function cloud(
       : tool === "ask"
         ? "以及本次问题"
         : "";
-  disposition.append(
-    plan.source_sentences &&
+  if (plan.source_sentences) {
+    const method = localOnly
+      ? "本机仅从下方发言中选取原句"
+      : "带【数字】的句子是候选原话。模型只返回编号，本机按编号摘取原话";
+    disposition.append(
       sub(
-        "模型分别查找执行者、动作和依据。每段展示一句原话，最多两段。署名只表示谁说过这句话。开启压缩、严格或平衡核验将切回改写。",
+        (plan.indexed_evidence
+          ? method +
+            "，按需补入相邻的限定条件。按预览文字计，最多 3 段，共不超过 320 字。"
+          : "模型分别查找执行者、动作和依据。每段展示一句原话，最多两段。") +
+          "署名只表示发言人，实际执行人请核对原话。开启压缩、严格或平衡复核将切回改写。",
       ),
-    plan.condense &&
+    );
+  }
+  if (plan.condense)
+    disposition.append(
       sub(
         "本次将要求模型保留主体、条件和语气，尽量缩短回答。改写可能有偏差，返回后请对照原话。",
       ),
-    sub(
-      "接收方为 " +
-        new URL(plan.endpoint).hostname +
-        "，本次最多 " +
-        plan.max_requests +
-        " 次模型请求，可能消耗额度。",
-    ),
-    sub(
-      "将发送" +
-        (plan.mask_sensitive ? "代称与遮盖后的发言" : "发言人和当前发言文本") +
-        "、会议日期与时区" +
-        detail +
-        "。不含媒体、会后笔记和任务历史。",
-    ),
+    );
+  if (localOnly)
+    disposition.append(hint("本次仅在本机处理，不向模型发送内容，不收费。"));
+  else
+    disposition.append(
+      sub(
+        "接收方为 " +
+          new URL(plan.endpoint).hostname +
+          "，本次最多 " +
+          plan.max_requests +
+          " 次模型请求，可能消耗额度。",
+      ),
+      sub(
+        "将发送" +
+          (plan.mask_sensitive
+            ? "代称与遮盖后的发言"
+            : "发言人和当前发言文本") +
+          "、会议日期与时区" +
+          detail +
+          "。不含媒体、会后笔记和任务历史。",
+      ),
+    );
+  disposition.append(
     h(
       "details",
       { class: "details", open: !!privacy.words && privacy.mask },
-      h("summary", {}, "查看将发送的会议内容"),
+      h("summary", {}, localOnly ? "查看本机处理范围" : "查看将发送的会议内容"),
       h(
         "pre",
         "preview",
@@ -275,25 +313,31 @@ export async function cloud(
   );
   if (plan.turns < plan.total_turns)
     disposition.append(
-      hint("只发送相关片段及邻近上下文，未覆盖全文。", "alert"),
+      hint(
+        (localOnly ? "本机只处理" : "只发送") +
+          "相关片段及邻近上下文，未覆盖全文。",
+        "alert",
+      ),
     );
   modal(
-    "确认使用 " + plan.provider,
+    localOnly ? "确认本机处理范围" : "确认使用 " + plan.provider,
     div(
       "title-row",
       group(h("h3", {}, operation[tool]), sub(doc.title)),
-      selector,
+      !localOnly && selector,
     ),
     group(
       extracts && extracts.view,
+      indexed && indexed.view,
       concise && concise.view,
       strict && strict.view,
       masked.view,
       extraBox,
     ),
-    hint(
-      "仅确认后才调用模型。独立标题也可能含姓名，单字标签不会在全文替换。请检查下方内容并补充遮盖词。",
-    ),
+    !localOnly &&
+      hint(
+        "仅确认后才调用模型。独立标题也可能含姓名，单字标签不会在全文替换。请检查下方内容并补充遮盖词。",
+      ),
     stale,
     disposition,
     buttons(
@@ -416,14 +460,16 @@ async function watch(job, doc, question = null) {
   }
 }
 const statusText = (job) =>
-  operation[job.tool] +
-  (job.status === "queued"
-    ? "已排队"
-    : "中 · 第 " +
-      Math.max(1, job.part) +
-      " / " +
-      job.max_requests +
-      " 次请求");
+  job.max_requests === 0
+    ? "正在本机选句…"
+    : operation[job.tool] +
+      (job.status === "queued"
+        ? "已排队"
+        : "中 · 第 " +
+          Math.max(1, job.part) +
+          " / " +
+          job.max_requests +
+          " 次请求");
 const valueRejections = new Set([
   "unverified_number",
   "unverified_quantity",
@@ -945,9 +991,13 @@ function recent() {
               span("muted", day(j.created_at)),
             ),
             sub(
-              j.model +
-                " · " +
-                (j.result?.tokens ? j.result.tokens + " tokens" : "用量未知"),
+              j.max_requests === 0
+                ? (j.result?.model || "本机选句") + " · 未调用模型"
+                : j.model +
+                    " · " +
+                    (j.result?.tokens
+                      ? j.result.tokens + " tokens"
+                      : "用量未知"),
             ),
             j.error && sub(errors[j.error] || "请求失败"),
             rejectedSources(j),
@@ -991,6 +1041,8 @@ function recent() {
 }
 
 function modeHint(mode) {
+  if (mode === "excerpts")
+    return "本机选取多轮原话 · 试问“结合这几轮发言，各方分别做了什么？”";
   if (mode === "strict") return "本机核对前五处依据，最多检查 12 个词或数值";
   if (mode === "semantic")
     return S.semantic_engine === "local_cross"
@@ -1039,13 +1091,13 @@ function meetingMismatch(period, question) {
 }
 
 function sourceLabel(result, item) {
-  if (result.generation !== "speaker-evidence-1") return "";
+  if (!isSourceExcerpt(result)) return "";
   const cited = S.byId.get(item.refs[0]);
   const speaker =
     S.doc?.content_revision === result.content_revision &&
     cited?.text.includes(item.text) &&
     cited.speaker;
-  return speaker ? speaker + "的原话" : "发言原句";
+  return speaker ? speaker + "的原话" : "原话摘录";
 }
 
 function dialogueAnswer(result) {
@@ -1448,14 +1500,23 @@ function chat() {
       S.unsent = e.target.value;
     },
   });
+  const excerptsAvailable =
+    !chapter &&
+    doc.turns.length >= 4 &&
+    doc.turns.length <= 12 &&
+    doc.turns.reduce((n, t) => n + Array.from(t.text).length, 0) <= 2400;
   const mode = select(
     [
       ["local", "本地问答"],
+      ...(excerptsAvailable ? [["excerpts", "本机多轮摘录"]] : []),
       ["strict", "谨慎查证"],
       ...(S.semantic_available ? [["semantic", "本地语义增强"]] : []),
       ...(S.gateway.available && !chapter ? [["model", "模型问答"]] : []),
     ],
-    chapter && S.askMode === "model" ? "local" : S.askMode || "local",
+    (chapter && S.askMode === "model") ||
+      (!excerptsAvailable && S.askMode === "excerpts")
+      ? "local"
+      : S.askMode || "local",
     {
       "aria-label": "问答方式",
       onchange: (e) => {
@@ -1483,6 +1544,9 @@ function chat() {
       const answer = await api(path("/ask", doc), {
         ...version(doc),
         question: question.trim(),
+        ...(!recheck && mode.value === "excerpts"
+          ? { local_excerpts: true }
+          : {}),
         semantic: !recheck && mode.value === "semantic",
         strict: recheck || mode.value === "strict",
         chapter_start: chapter?.first,
@@ -1545,6 +1609,8 @@ function chat() {
         m.showTimes && m.answer.other_times
           ? { ...m.answer, items: m.answer.other_times, switched: true }
           : m.answer;
+      const localExcerpt =
+        result.generation === "indexed-excerpts-1" && result.requests === 0;
       content.append(
         h(
           "div",
@@ -1641,7 +1707,9 @@ function chat() {
           result.low_coverage &&
             !result.joint_refs?.length &&
             sub("单段原话覆盖的关键词较少，可能遗漏问题的限定条件。"),
-          result.mask_sensitive && badge("已遮盖后发送", "sea"),
+          localExcerpt
+            ? badge("未调用模型", "sea")
+            : result.mask_sensitive && badge("已遮盖后发送", "sea"),
           result.strict_evidence && badge("本次严格复核", "violet"),
           result.balanced_evidence && badge("本次平衡复核（试验）", "violet"),
           result.condense && badge("模型压缩稿 · 请核对原意", "sea"),
@@ -1806,7 +1874,7 @@ function chat() {
         "assist-disclaimer",
         chapter
           ? chapter.title || chapter.excerpt.slice(0, 38)
-          : modeHint(S.askMode),
+          : modeHint(mode.value),
       ),
     ),
   ];

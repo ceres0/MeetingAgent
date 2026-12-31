@@ -3,7 +3,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
-from pydantic import Field
+from pydantic import Field, StrictBool
 
 from meeting_agent import __version__
 from meeting_agent.schemas import ExactText
@@ -20,7 +20,7 @@ from meeting_agent.studio.exports import Export, export_document
 from meeting_agent.studio.followups import SCHEMA as FOLLOWUPS_SCHEMA
 from meeting_agent.studio.followups import Followup, apply_followup, followups, task_detail
 from meeting_agent.studio.gateway import AgentError
-from meeting_agent.studio.generation_mode import ApprovedTool, ToolRequest, prepare
+from meeting_agent.studio.generation_mode import ApprovedTool, ToolRequest, local_excerpts, prepare
 from meeting_agent.studio.inquiry import Inquiry, investigate
 from meeting_agent.studio.jobs import SCHEMA as JOB_SCHEMA
 from meeting_agent.studio.library import SCHEMA as LIBRARY_SCHEMA
@@ -75,6 +75,7 @@ class TermReview(Versioned):
 
 
 class Ask(Versioned):
+    local_excerpts: StrictBool = False
     semantic: bool = False
     strict: bool = False
     chapter_start: str | None = Field(default=None, pattern=r"^t[1-9][0-9]{0,6}$")
@@ -271,6 +272,10 @@ def install_studio(app, workspace):
     def ask(mid: str, payload: Ask, request: Request, scope: str = Depends(workspace)):
         doc = load(request.app.state.store, scope, mid)
         check_version(doc, payload)
+        if payload.local_excerpts:
+            if payload.semantic or payload.strict or payload.chapter_start:
+                raise AgentError("invalid_tool_input")
+            return local_excerpts(doc, payload.question, scope, request.app.state.studio.verifier)
         reranker = request.app.state.semantic if payload.semantic else None
         if payload.semantic and reranker is None:
             raise AgentError("semantic_unavailable")

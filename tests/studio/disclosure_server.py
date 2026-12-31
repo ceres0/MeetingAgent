@@ -1,6 +1,7 @@
 """Standalone loopback fixture for the disclosure browser test. No HTTP gateway."""
 
 import json
+import re
 import sys
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -46,6 +47,14 @@ class LocalFixture:
         )
         ref, alias, _ = payload["turns"][0]
         if "多轮原句演练" in (payload.get("question") or ""):
+            if '"ids"' in _system:
+                ids = [
+                    int(number)
+                    for _, _, text in payload["turns"]
+                    for number in re.findall(r"【([0-9]+)】采购小组已开始确认到货时间。", text)
+                ]
+                assert len(ids) == 1
+                return {"ids": ids}, 9
             assert '"actor"' in _system and '"evidence"' in _system
             return {
                 "items": [

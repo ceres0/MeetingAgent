@@ -420,6 +420,8 @@ export const errors = {
   gateway_rejected: "网关没有接受这次请求，请尝试其他已配置模型。",
   gateway_error: "无法连接模型网关。",
   unverified_number: "回答中的数字与所引发言不符，已拦截。请先查看本地原文。",
+  excerpt_scope:
+    "仅适用于简短的多轮讨论。请试问“结合这几轮发言，各方分别做了什么？”，或切回本地问答。",
   unverified_relation:
     "引文中的数值与事项或变化方向对不上，已拦截。请查看原话。",
   unverified_quantity: "未能在引文中核对相同数值和单位，已拦截。请查看原话。",

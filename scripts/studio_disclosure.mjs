@@ -297,8 +297,13 @@ try {
   assert(await mask.isChecked());
   const compact = dialog.getByRole("checkbox", { name: /压缩改写/ });
   const strict = dialog.getByRole("checkbox", { name: "本次严格复核" });
+  const indexed = dialog.getByRole("checkbox", {
+    name: "按编号选句并补全上下文",
+    exact: true,
+  });
   assert.equal(await compact.count(), 0);
   assert.equal(await strict.count(), 0);
+  assert.equal(await indexed.count(), 0);
   await mask.uncheck();
   assert(!(await button("确认发送并分析").isVisible()));
   await button("更新发送预览").click();
@@ -356,6 +361,7 @@ try {
   const wire = await refreshed;
   assert.equal(wire.request().postDataJSON().strict_evidence, true);
   assert.equal(wire.request().postDataJSON().balanced_evidence, false);
+  assert.equal(wire.request().postDataJSON().indexed_evidence, null);
   assert.equal((await wire.json()).strict_evidence, true);
   await preview.waitFor();
   assert.equal(await preview.innerText(), actual);
@@ -2165,7 +2171,7 @@ try {
         content: [
           "采购部：供应商已报价。",
           "工程部：试验场仍在筹备。",
-          "渠道部：已开始确认到货时间。",
+          "渠道部：谢谢。采购小组已开始确认到货时间。但具体日期仍需供应商确认。",
           "门店：需要再核对库存。",
           "项目组：下周安排核验。",
           "运营部：对账尚未完成。",
@@ -2726,24 +2732,81 @@ try {
   assert.equal(calls, 3);
   summary.explicitLocalRecovery = true;
   await askMode.selectOption("model");
-  await localDraft.fill("多轮原句演练，这几轮发言中各方分别做了什么？");
-  await button("发送问题").click();
   const sourceOnly = page.getByLabel("按发言人选取原句（多轮问答）");
-  await sourceOnly.waitFor();
-  const originalChoice = await sourceOnly.isChecked();
-  await sourceOnly.click();
-  assert(!(await button("确认发送并分析").isVisible()));
-  await button("更新发送预览").click();
-  await button("确认发送并分析").waitFor();
-  assert.equal(await sourceOnly.isChecked(), !originalChoice);
-  if (originalChoice) {
-    await sourceOnly.check();
-    await button("更新发送预览").click();
+  const confirmEvidence = dialog.getByRole("button", {
+    name: /^(确认发送并分析|仅在本机选句)$/,
+  });
+  const renewEvidence = dialog.getByRole("button", {
+    name: /^更新(发送|处理)预览$/,
+  });
+  const evidencePreview = async (start = false) => {
+    if (!start) assert(!(await confirmEvidence.isVisible()));
+    const pending = page.waitForResponse((r) =>
+      r.url().endsWith("/assist/preview"),
+    );
+    await (start ? button("发送问题") : renewEvidence).click();
+    const response = await pending;
+    const plan = await response.json();
+    await confirmEvidence.waitFor();
+    assert.equal(
+      await button("仅在本机选句").isVisible(),
+      plan.max_requests === 0,
+    );
+    assert.equal(await sourceOnly.isChecked(), plan.source_sentences);
+    if (plan.indexed_available === true) {
+      assert.equal(await indexed.isChecked(), plan.indexed_evidence);
+      assert.equal(await indexed.isEnabled(), plan.source_sentences);
+    } else assert.equal(await indexed.count(), 0);
+    return response.request().postDataJSON();
+  };
+  const startEvidence = async (focus = "") => {
+    const question = "多轮原句演练，这几轮发言中各方分别做了什么？" + focus;
+    await localDraft.fill(question);
+    await evidencePreview(true);
+    if (!(await sourceOnly.isChecked())) {
+      await sourceOnly.check();
+      await evidencePreview();
+    }
+    await indexed.waitFor();
+    return question;
+  };
+  // Exercise transitions in both directions regardless of the packaged default.
+  const chooseIndexed = async (enabled) => {
+    if ((await indexed.isChecked()) === enabled) {
+      await indexed.click();
+      await evidencePreview();
+    }
+    await indexed.setChecked(enabled);
+    const sent = await evidencePreview();
+    assert.equal(sent.source_sentences, true);
+    assert.equal(sent.indexed_evidence, enabled);
+    assert.equal(await indexed.isChecked(), enabled);
+    await dialog.getByText(/署名只表示发言人/).waitFor();
+    await dialog.locator("summary").click();
+    return preview.innerText();
+  };
+  await startEvidence();
+  await sourceOnly.uncheck();
+  assert(await indexed.isDisabled());
+  const disabled = await evidencePreview();
+  assert.equal(disabled.source_sentences, false);
+  assert.equal(disabled.indexed_evidence, null);
+  await sourceOnly.check();
+  await evidencePreview();
+  for (const incompatible of [compact, strict, balanced]) {
+    await incompatible.check();
+    assert(await indexed.isDisabled());
+    await incompatible.uncheck();
+    assert(await indexed.isEnabled());
   }
-  await page.getByText(/署名只表示谁说过这句话/).waitFor();
+  assert.doesNotMatch(await chooseIndexed(false), /【\d+】/);
+  await dialog.getByText(/每段展示一句原话/).waitFor();
   const posted = page.waitForRequest((req) => req.url().endsWith("/assist"));
-  await button("确认发送并分析").click();
-  assert.equal((await posted).postDataJSON().source_sentences, true);
+  await confirmEvidence.click();
+  const legacyRequest = (await posted).postDataJSON();
+  assert.equal(legacyRequest.source_sentences, true);
+  assert.equal(legacyRequest.indexed_evidence, false);
+  assert.equal(legacyRequest.allow_cloud, true);
   await remaining.getByText("技术部的原话", { exact: true }).waitFor();
   const messages = await remaining.innerText();
   assert(messages.includes("研发小组已经完成产品检验"));
@@ -2756,6 +2819,113 @@ try {
   );
   assert.equal(summary.confirmed, 9);
   summary.separateSpeakerFromActor = true;
+  // A more focused question resolves the last available slot locally if
+  // the broader one needed a model to choose among several similar replies.
+  for (const focus of ["", "到货、检验和对账有何进展？"]) {
+    const before = summary.confirmed;
+    const question = await startEvidence(focus);
+    const disclosed = await chooseIndexed(true);
+    const localOnly = await button("仅在本机选句").isVisible();
+    assert.doesNotMatch(disclosed, /渠道部/);
+    await dialog.getByText(/相邻的限定条件.*按预览文字计.*320 字/).waitFor();
+    if (localOnly) {
+      assert.doesNotMatch(disclosed, /【\d+】/);
+      assert.match(await dialog.innerText(), /不向模型发送内容，不收费/);
+      assert.doesNotMatch(
+        await dialog.innerText(),
+        /接收方|将发送|确认后才调用模型|模型只返回编号/,
+      );
+    } else {
+      assert.match(
+        disclosed,
+        /【\d+】采购小组已开始确认到货时间。【\d+】但具体日期/,
+      );
+      await dialog.getByText(/模型只返回编号/).waitFor();
+    }
+    assert.equal(summary.confirmed, before);
+    const numberedPost = page.waitForRequest((req) =>
+      req.url().endsWith("/assist"),
+    );
+    await confirmEvidence.click();
+    const indexedRequest = (await numberedPost).postDataJSON();
+    assert.equal(indexedRequest.indexed_evidence, true);
+    assert.equal(indexedRequest.allow_cloud, !localOnly);
+    const excerpt = "采购小组已开始确认到货时间。但具体日期仍需供应商确认。";
+    const lastAnswer = remaining.locator(".exchange").last();
+    await lastAnswer.getByText(question, { exact: true }).waitFor();
+    await lastAnswer.getByText("渠道部的原话", { exact: true }).waitFor();
+    assert.doesNotMatch(
+      await lastAnswer.innerText(),
+      /凭空补出的负责人|报价导致产品通过检验|【\d+】/,
+    );
+    if (localOnly) {
+      await lastAnswer.getByText("本机选句", { exact: true }).waitFor();
+      assert.doesNotMatch(await lastAnswer.innerText(), /已遮盖后发送/);
+    } else
+      await lastAnswer.getByText("已遮盖后发送", { exact: true }).waitFor();
+    const excerptRow = lastAnswer
+      .locator(".answer-text")
+      .filter({ hasText: excerpt });
+    assert.equal(
+      await excerptRow.locator(".cite").getAttribute("data-ref"),
+      "t3",
+    );
+    const detail = lastAnswer
+      .locator("details.answer-source")
+      .filter({ hasText: excerpt });
+    await detail.locator(":scope > summary").click();
+    assert.equal(await detail.locator("blockquote mark").innerText(), excerpt);
+    assert.equal(await detail.locator(".wording-compare").count(), 0);
+    await page.evaluate(() => {
+      delete document.documentElement.dataset.copied;
+      Object.defineProperty(navigator, "clipboard", {
+        configurable: true,
+        value: {
+          writeText: async (v) => {
+            document.documentElement.dataset.copied = v;
+          },
+        },
+      });
+    });
+    await lastAnswer.getByRole("button", { name: "复制回答" }).click();
+    const excerptCopy = await page.evaluate(
+      () => document.documentElement.dataset.copied,
+    );
+    assert(excerptCopy.includes("【渠道部的原话】" + excerpt));
+    assert.match(excerptCopy, /第 3 段/);
+    assert.doesNotMatch(excerptCopy, /【\d+】|谢谢|〔成员/);
+    assert.equal(summary.confirmed, before + 1);
+    if (localOnly) {
+      await button("模型调用记录").click();
+      await dialog
+        .getByText("本机选句 · 未调用模型", { exact: true })
+        .waitFor();
+      await page.keyboard.press("Escape");
+      summary.indexedLocal = true;
+      break;
+    }
+    summary.indexedModel = true;
+  }
+  assert.equal(summary.indexedLocal, true);
+  summary.indexedExcerpts = true;
+  const priorApproved = summary.confirmed;
+  await askMode.selectOption("excerpts");
+  const standaloneQuestion =
+    "结合这几轮发言，各方分别做了什么？哪些日期仍待确认？";
+  await localDraft.fill(standaloneQuestion);
+  const localResponse = page.waitForResponse((r) => r.url().endsWith("/ask"));
+  await button("发送问题").click();
+  const localResult = await (await localResponse).json();
+  assert.equal(localResult.requests, 0);
+  assert.equal(localResult.engine, "local-index");
+  assert(localResult.items.length >= 1);
+  await remaining
+    .locator(".exchange")
+    .last()
+    .getByText(standaloneQuestion, { exact: true })
+    .waitFor();
+  assert.equal(summary.confirmed, priorApproved);
+  summary.localExcerpts = true;
   assert.equal(summary.external, 0);
   assert.deepEqual(errors, []);
   assert.deepEqual(summary.violations, []);
