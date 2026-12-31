@@ -90,10 +90,13 @@ AMBIGUOUS = re.compile(
     r"大概|大约|左右|可能|争取|预计|尽量|暂定|待定|不一定|尚未|不早于|不晚于.+或|非(?:常)?确定|不确定"
 )
 NAME = r"[\u3400-\u9fff·]{2,4}?|[A-Za-z][\w.-]{0,38}?"
+# Keep scope adverbs with the verb instead of absorbing them into the owner.
+_RESPONSIBLE = r"(?:只|仅)?负责"
+_DENIES_ROLE = re.compile(r"(?:不|未|没|并非|不必|无需)(?:来|会|将)?负责")
 ACTION = re.compile(
     rf"(?:^|[，,。；;！!：:\s])(?:那|好[的啊]?，?|这部分|这件事|接下来|确认)?"
     rf"(?:(?:{DATE.pattern})前?)?(?:改由|交给|由|请)?(?P<name>我|{NAME})"
-    rf"(?:将会|将负责|会负责|会在|负责|来负责|(?<!未)(?<!原)来|会(?=把|发|写|提交|整理|跟进|处理|更新|同步|完成|补|安排|确认|在|联系|准备|做|给|把|跟|明天|下周|本周|这周|周)|"
+    rf"(?:将会|将负责|会负责|会在|{_RESPONSIBLE}|来负责|(?<!未)(?<!原)来|会(?=把|发|写|提交|整理|跟进|处理|更新|同步|完成|补|安排|确认|在|联系|准备|做|给|把|跟|明天|下周|本周|这周|周)|"
     rf"(?=\s*(?:今天|明天|后天|(?:这|本|下)?周[一二三四五六日天]).{{0,6}}(?:完成|提交|更新|交付|发送|发给|整理|核对|确认)))"
     rf"\s*(?P<task>.+)"
 )
@@ -101,11 +104,11 @@ ENGLISH_ACTION = re.compile(
     r"^(?P<name>I|[A-Z][a-zA-Z-]{1,35})\s*(?:will |'ll |’ll |is responsible for )(?P<task>.+)"
 )
 PASSIVE = re.compile(
-    rf"(?:^|[,，。;；])(?P<task>[^，,。！；;]{{2,80}}?)(?:改由|交给|由)(?P<name>我|{NAME})负责(?=[，,。；;]|$)"
+    rf"(?:^|[,，。;；])(?P<task>[^，,。！；;]{{2,80}}?)(?:改由|交给|由)(?P<name>我|{NAME}){_RESPONSIBLE}(?=[，,。；;]|$)"
 )
 _VERB = r"(?:检查|整理|发送|更新|完成|提交|复测|核对|撰写|编写|联系|交付|撰稿|核实|准备|汇总|修复|跟进|监控|编制|排查|设计|起草|制作|复核|演示|分发|打包|核验|审批|通知|同步|安排|确认|测试|维护|发布|写)"
 _DIRECT = re.compile(
-    rf"(?:(?:确认|确定|决定|改)由|^由)(?P<name>我|{NAME})(?:负责|来)?(?:在|于)?\s*"
+    rf"(?:(?:确认|确定|决定|改)由|^由)(?P<name>我|{NAME})(?:{_RESPONSIBLE}|来)?(?:在|于)?\s*"
     rf"(?:{DATE.pattern})?(?:之前|前)?\s*(?P<task>{_VERB}.+)"
 )
 _OBJECT_FIRST = re.compile(
@@ -199,6 +202,12 @@ def action_for(text, turn, doc):
             return None
         owner, title = commitment
     elif personal:
+        # Check only the assignment, not the task description or another clause.
+        assignment = text[personal.start("name") : personal.start("task")]
+        if personal.re is PASSIVE:
+            assignment = text[personal.start("name") : personal.end()]
+        if _DENIES_ROLE.search(assignment):
+            return None
         owner = raw_owner = personal["name"]
         title = personal["task"]
         if owner not in {"我", "I"} and (
@@ -285,7 +294,7 @@ _TENTATIVE_COMMITMENT = re.compile(
     r"尚未确认|没有确认|还没确认|可能由|暂时由|假设|假如|拟由|不确定|能否"
 )
 _EXTRA_CLAUSE = re.compile(
-    rf"[,，;；、]\s*(?=(?:另外|同时|然后|并)?(?:请|由)?(?:我|{NAME})(?:将负责|负责|来|会在))"
+    rf"[,，;；、]\s*(?=(?:另外|同时|然后|并)?(?:请|由)?(?:我|{NAME})(?:将负责|{_RESPONSIBLE}|来|会在))"
 )
 
 
